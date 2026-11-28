@@ -113,6 +113,13 @@
    "lesson": "lessons/garch-volatility.html"
   },
   {
+   "slug": "heston-model",
+   "title": "The Heston model, from scratch",
+   "minutes": 18,
+   "blurb": "Volatility gets its own rubber band and its own randomness, tied to price by one correlation: the two Heston equations built piece by piece, simulated, and turned into the skew.",
+   "lesson": "lessons/heston-model.html"
+  },
+  {
    "slug": "hurst-variance-ratio",
    "title": "The Hurst exponent and the variance ratio, from scratch",
    "minutes": 20,

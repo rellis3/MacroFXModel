@@ -1,0 +1,5734 @@
+{
+ "slug": "heston-model",
+ "title": "The Heston model, from scratch",
+ "lesson": "lessons/heston-model.html",
+ "minutes": 18,
+ "blurb": "Volatility gets its own rubber band and its own randomness, tied to price by one correlation: the two Heston equations built piece by piece, simulated, and turned into the skew.",
+ "sources": [
+  "lessons/heston-model.html"
+ ],
+ "scenes": [
+  {
+   "title": "One number, forever",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the Black-Scholes class, we priced an option with one volatility number, sigma. Volatility is how big the price's wiggles are.",
+     "speak": "In the Black Scholes class, we priced an option with one volatility number, sigma. Volatility is how big the price's wiggles are.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 84,
+       "text": "Black-Scholes: one volatility, σ",
+       "sub": "how big the wiggles are",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And that one number is held fixed, for every strike and every day, from now until the option expires.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 84,
+       "text": "the same σ for every strike, every day",
+       "sub": "fixed until expiry",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But the GARCH class showed that real volatility doesn't sit still. It rises and falls, calm spells and wild spells come and go. Black-Scholes, taken literally, has no room for that.",
+     "speak": "But the garch class showed that real volatility doesn't sit still. It rises and falls, calm spells and wild spells come and go. Black Scholes, taken literally, has no room for that.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 84,
+       "text": "real volatility rises and falls",
+       "sub": "calm spells, wild spells",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 1993, Steven Heston fixed this. Stop treating volatility as a constant. Let it be its own random process. That's this lesson.",
+     "speak": "In nineteen ninety three, Steven Heston fixed this. Stop treating volatility as a constant. Let it be its own random process. That's this lesson.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "Heston, 1993: volatility gets a life of its own",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Weather that has its own weather",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a picture. Say the average temperature this month is 20 degrees. A naive forecaster says every single day will be exactly 20 degrees.",
+     "do": [
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 60,
+       "y": 60,
+       "s": 0.9,
+       "label": "\"every day: 20°\"",
+       "tone": "blue"
+      },
+      {
+       "box": "w1",
+       "x": 240,
+       "y": 70,
+       "w": 500,
+       "h": 84,
+       "text": "the naive forecast: always 20°",
+       "sub": "that is Black-Scholes's flat σ",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's wrong in a structured way. Hot days follow hot days. Cold spells cluster. That clustering is the GARCH idea, volatility has memory.",
+     "speak": "That's wrong in a structured way. Hot days follow hot days. Cold spells cluster. That clustering is the garch idea, volatility has memory.",
+     "do": [
+      {
+       "icon": "fi",
+       "name": "fire",
+       "x": 60,
+       "y": 190,
+       "s": 0.9,
+       "label": "hot spells cluster",
+       "tone": "red"
+      },
+      {
+       "box": "w2",
+       "x": 240,
+       "y": 200,
+       "w": 500,
+       "h": 84,
+       "text": "hot spells and cold spells cluster",
+       "sub": "volatility has memory",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Heston builds a second little model, running alongside the price, whose whole job is to say how today's temperature drifts, wiggles and fades back toward the seasonal average.",
+     "do": [
+      {
+       "icon": "um",
+       "name": "umbrella",
+       "x": 60,
+       "y": 320,
+       "s": 0.9,
+       "label": "storms come with cold",
+       "tone": "amber"
+      },
+      {
+       "box": "w3",
+       "x": 240,
+       "y": 330,
+       "w": 500,
+       "h": 84,
+       "text": "a second model for the weather itself",
+       "sub": "drifts, wiggles, fades back",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And one more detail. On unusually cold days, storms are more likely too. The two are linked. For prices, that means the wiggles get bigger exactly when price falls.",
+     "do": [
+      {
+       "pulse": "um"
+      },
+      {
+       "pulse": "w3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step one: swap σ for √v",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths, one piece at a time. Here's the Black-Scholes price equation. The change in price, d S, is a steady drift plus a random kick.",
+     "speak": "Now the maths, one piece at a time. Here's the Black Scholes price equation. The change in price, d S, is a steady drift plus a random kick.",
+     "do": [
+      {
+       "eq": "bs",
+       "x": 400,
+       "y": 70,
+       "size": 38,
+       "parts": [
+        [
+         "dS = ",
+         "l"
+        ],
+        [
+         "μ S dt",
+         "dr"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "σ",
+         "sig"
+        ],
+        [
+         " S dW",
+         "k"
+        ]
+       ]
+      },
+      {
+       "hl": "bs",
+       "part": [
+        "dr",
+        "k"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The size of every kick is set by sigma, one constant.",
+     "do": [
+      {
+       "hl": "bs",
+       "part": "sig",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Heston's first move is tiny on paper. Replace sigma with the square root of v. And v, the variance, now moves through time.",
+     "do": [
+      {
+       "cross": "bs"
+      },
+      {
+       "eq": "hs",
+       "x": 400,
+       "y": 190,
+       "size": 38,
+       "parts": [
+        [
+         "dS = μ S dt + ",
+         "a"
+        ],
+        [
+         "√v",
+         "rv",
+         "amber"
+        ],
+        [
+         " S ",
+         "b"
+        ],
+        [
+         "dW¹",
+         "w1",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "note": "nv",
+       "x": 400,
+       "y": 250,
+       "text": "v = the variance right now; √v plays σ's old role",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Variance is just volatility squared. A volatility of 20 percent is a variance of 0.04. And the price's random shock gets a label, d W one, because a second shock is coming.",
+     "speak": "Variance is just volatility squared. A volatility of 20 percent is a variance of nought point nought four. And the price's random shock gets a label, d W one, because a second shock is coming.",
+     "do": [
+      {
+       "reveal": "hs",
+       "part": "w1"
+      },
+      {
+       "hl": "hs",
+       "part": "w1",
+       "tone": "blue"
+      },
+      {
+       "box": "c1",
+       "x": 140,
+       "y": 300,
+       "w": 520,
+       "h": 84,
+       "text": "vol 20%  ↔  variance 0.04",
+       "sub": "variance = volatility²",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That one swap is the whole conceptual leap. But now v needs its own equation, telling us how it moves.",
+     "do": [
+      {
+       "hl": "hs"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 420,
+       "text": "next: an equation for v itself",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step two: the rubber band",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the first part of that equation. The change in variance, d v, equals kappa times theta minus v, times d t.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 64,
+       "size": 40,
+       "parts": [
+        [
+         "dv = ",
+         "l"
+        ],
+        [
+         "κ",
+         "k"
+        ],
+        [
+         "(",
+         "o"
+        ],
+        [
+         "θ",
+         "th"
+        ],
+        [
+         " − v",
+         "v"
+        ],
+        [
+         ")",
+         "c"
+        ],
+        [
+         " dt",
+         "dt"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Theta is the long-run level, the average variance it keeps coming back to. Careful: this theta is not the option Greek theta, time decay. Same letter, different job.",
+     "do": [
+      {
+       "hl": "v",
+       "part": "th",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 120,
+       "text": "θ = long-run variance (not the Greek!)",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Kappa is the speed. How hard the band pulls back.",
+     "do": [
+      {
+       "hl": "v",
+       "part": "k",
+       "tone": "blue"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 120,
+       "text": "κ = speed of the pull",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If variance is above theta, theta minus v is negative, so variance gets pulled down. If it's below, it gets pulled up. And the further away it is, the harder the pull.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 160,
+       "w": 330,
+       "h": 96,
+       "text": "v above θ",
+       "sub": "pull is negative → down",
+       "tone": "red"
+      },
+      {
+       "box": "a2",
+       "x": 410,
+       "y": 160,
+       "w": 330,
+       "h": 96,
+       "text": "v below θ",
+       "sub": "pull is positive → up",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If that looks familiar, it should. It's the Ornstein-Uhlenbeck rubber band from the mean reversion class, with X swapped for variance. Heston didn't invent a new kind of randomness. He reused the rubber band.",
+     "do": [
+      {
+       "eq": "ou",
+       "x": 400,
+       "y": 320,
+       "size": 32,
+       "parts": [
+        [
+         "OU:  dX = ",
+         "l"
+        ],
+        [
+         "κ(μ − X) dt",
+         "d",
+         "amber"
+        ],
+        [
+         " + σ dW",
+         "n"
+        ]
+       ]
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 390,
+       "text": "same pull, now pointed at variance",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The band in numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put in the lesson's numbers. Volatility is 30 percent today. Its long-run level is 20 percent. And kappa is 2.",
+     "do": [
+      {
+       "chart": "hb",
+       "x": 60,
+       "y": 70,
+       "w": 470,
+       "h": 340,
+       "title": "volatility with the noise switched off (κ = 2)",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        15,
+        32
+       ],
+       "yt": [
+        [
+         20,
+         "20%"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         30,
+         "30%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "today"
+        ],
+        [
+         0.5,
+         "6 mo"
+        ],
+        [
+         1,
+         "1 yr"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "lr",
+       "chart": "hb",
+       "pts": [
+        [
+         0,
+         20
+        ],
+        [
+         1,
+         20
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "long run 20%",
+       "lat": [
+        0.72,
+        20
+       ],
+       "ldy": -14
+      },
+      {
+       "dot": "d0",
+       "chart": "hb",
+       "at": [
+        0,
+        30
+       ],
+       "text": "30%",
+       "dx": 12,
+       "dy": -6,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "With the noise switched off, the gap shrinks smoothly. The band pulls hard at first, when the gap is wide, then gently as it closes.",
+     "do": [
+      {
+       "series": "bd",
+       "chart": "hb",
+       "pts": [
+        [
+         0.0,
+         30.0
+        ],
+        [
+         0.02,
+         29.67
+        ],
+        [
+         0.04,
+         29.35
+        ],
+        [
+         0.06,
+         29.04
+        ],
+        [
+         0.08,
+         28.74
+        ],
+        [
+         0.1,
+         28.45
+        ],
+        [
+         0.12,
+         28.17
+        ],
+        [
+         0.14,
+         27.89
+        ],
+        [
+         0.16,
+         27.62
+        ],
+        [
+         0.18,
+         27.36
+        ],
+        [
+         0.2,
+         27.11
+        ],
+        [
+         0.22,
+         26.87
+        ],
+        [
+         0.24,
+         26.63
+        ],
+        [
+         0.26,
+         26.41
+        ],
+        [
+         0.28,
+         26.18
+        ],
+        [
+         0.3,
+         25.97
+        ],
+        [
+         0.32,
+         25.76
+        ],
+        [
+         0.34,
+         25.56
+        ],
+        [
+         0.36,
+         25.36
+        ],
+        [
+         0.38,
+         25.18
+        ],
+        [
+         0.4,
+         24.99
+        ],
+        [
+         0.42,
+         24.82
+        ],
+        [
+         0.44,
+         24.65
+        ],
+        [
+         0.46,
+         24.48
+        ],
+        [
+         0.48,
+         24.32
+        ],
+        [
+         0.5,
+         24.16
+        ],
+        [
+         0.52,
+         24.02
+        ],
+        [
+         0.54,
+         23.87
+        ],
+        [
+         0.56,
+         23.73
+        ],
+        [
+         0.58,
+         23.6
+        ],
+        [
+         0.6,
+         23.46
+        ],
+        [
+         0.62,
+         23.34
+        ],
+        [
+         0.64,
+         23.22
+        ],
+        [
+         0.66,
+         23.1
+        ],
+        [
+         0.68,
+         22.99
+        ],
+        [
+         0.7,
+         22.88
+        ],
+        [
+         0.72,
+         22.77
+        ],
+        [
+         0.74,
+         22.67
+        ],
+        [
+         0.76,
+         22.57
+        ],
+        [
+         0.78,
+         22.47
+        ],
+        [
+         0.8,
+         22.38
+        ],
+        [
+         0.82,
+         22.29
+        ],
+        [
+         0.84,
+         22.21
+        ],
+        [
+         0.86,
+         22.13
+        ],
+        [
+         0.88,
+         22.05
+        ],
+        [
+         0.9,
+         21.97
+        ],
+        [
+         0.92,
+         21.9
+        ],
+        [
+         0.94,
+         21.82
+        ],
+        [
+         0.96,
+         21.76
+        ],
+        [
+         0.98,
+         21.69
+        ],
+        [
+         1.0,
+         21.63
+        ]
+       ],
+       "tone": "amber",
+       "ms": 2200,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "How fast? Half of the gap closes in the natural log of 2 over kappa. That's 0.693 over 2, about 0.35 years, or about 126 days. That's called the half-life.",
+     "speak": "How fast? Half of the gap closes in the natural log of 2 over kappa. That's nought point six nine three over 2, about nought point three five years, or about 126 days. That's called the half-life.",
+     "do": [
+      {
+       "eq": "h",
+       "x": 665,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "half-life = ",
+         "l"
+        ],
+        [
+         "ln 2 / κ",
+         "f",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "box": "h1",
+       "x": 555,
+       "y": 160,
+       "w": 220,
+       "h": 96,
+       "text": "0.693 / 2",
+       "sub": "≈ 0.35 yr ≈ 126 days",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "dot": "dh",
+       "chart": "hb",
+       "at": [
+        0.347,
+        25.5
+       ],
+       "text": "126 days",
+       "dx": 10,
+       "dy": -12,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's a useful sanity check. If a fitted model said two days, or ten years, you'd distrust the fit.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 555,
+       "y": 290,
+       "w": 220,
+       "h": 96,
+       "text": "2 days? 10 yrs?",
+       "sub": "distrust the fit",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: a shock fades",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Kappa is 1.5. The long-run variance is 0.04, that's 20 percent vol. A shock has lifted variance to 0.16, that's 40 percent vol. What's the half-life in days, and what's the variance after one half-life? Pause and work it out.",
+     "speak": "Your turn. Kappa is one point five. The long-run variance is nought point nought four, that's 20 percent vol. A shock has lifted variance to nought point one six, that's 40 percent vol. What's the half-life in days, and what's the variance after one half-life? Pause and work it out.",
+     "ask": {
+      "q": "κ = 1.5, θ = 0.04, v now = 0.16. Half-life in days? Variance after one half-life?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 96,
+       "text": "κ = 1.5 · θ = 0.04 (20%) · v now = 0.16 (40%)",
+       "sub": "half-life in days? variance after one half-life?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The half-life is 0.693 over 1.5, about 0.46 years. Times 365, that's about 169 days. A slower band than before.",
+     "speak": "The half-life is nought point six nine three over one point five, about nought point four six years. Times 365, that's about 169 days. A slower band than before.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 175,
+       "w": 330,
+       "h": 96,
+       "text": "0.693 / 1.5 ≈ 0.46 yr",
+       "sub": "≈ 169 days",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The gap was 0.16 minus 0.04, which is 0.12. After one half-life, half of it is gone, so variance is 0.04 plus 0.06, which is 0.10.",
+     "speak": "The gap was nought point one six minus nought point nought four, which is nought point one two. After one half-life, half of it is gone, so variance is nought point nought four plus nought point nought six, which is nought point one nought.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 175,
+       "w": 330,
+       "h": 96,
+       "text": "gap 0.12 → half left",
+       "sub": "0.04 + 0.06 = 0.10",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And volatility is the square root of variance. The square root of 0.10 is about 31.6 percent. Not 30, halfway between 40 and 20. The band works on variance, not on vol.",
+     "speak": "And volatility is the square root of variance. The square root of nought point one nought is about 31 point six percent. Not 30, halfway between 40 and 20. The band works on variance, not on vol.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 96,
+       "text": "√0.10 ≈ 31.6% vol",
+       "sub": "the band halves the variance gap, not the vol gap",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step three: vol of vol",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A smooth curve is too tidy. Real variance gets shocked too. So Heston adds a second random kick, to the variance equation.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 50,
+       "size": 34,
+       "parts": [
+        [
+         "dv = κ(θ − v) dt",
+         "d"
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "ξ",
+         "xi",
+         null,
+         true
+        ],
+        [
+         "√v",
+         "rv",
+         null,
+         true
+        ],
+        [
+         " dW²",
+         "w2",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Xi, written like a squiggly E, is the vol of vol. How big variance's own wiggles are.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": [
+        "p",
+        "xi",
+        "rv",
+        "w2"
+       ]
+      },
+      {
+       "hl": "v",
+       "part": "xi",
+       "tone": "amber"
+      },
+      {
+       "chart": "vv",
+       "x": 60,
+       "y": 90,
+       "w": 680,
+       "h": 330,
+       "title": "three simulated vol paths from 30% (κ = 2, ξ = 0.4)",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        5,
+        45
+       ],
+       "yt": [
+        [
+         10,
+         "10%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         30,
+         "30%"
+        ],
+        [
+         40,
+         "40%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "today"
+        ],
+        [
+         0.5,
+         "6 mo"
+        ],
+        [
+         1,
+         "1 yr"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "bd",
+       "chart": "vv",
+       "pts": [
+        [
+         0.0,
+         30.0
+        ],
+        [
+         0.02,
+         29.67
+        ],
+        [
+         0.04,
+         29.35
+        ],
+        [
+         0.06,
+         29.04
+        ],
+        [
+         0.08,
+         28.74
+        ],
+        [
+         0.1,
+         28.45
+        ],
+        [
+         0.12,
+         28.17
+        ],
+        [
+         0.14,
+         27.89
+        ],
+        [
+         0.16,
+         27.62
+        ],
+        [
+         0.18,
+         27.36
+        ],
+        [
+         0.2,
+         27.11
+        ],
+        [
+         0.22,
+         26.87
+        ],
+        [
+         0.24,
+         26.63
+        ],
+        [
+         0.26,
+         26.41
+        ],
+        [
+         0.28,
+         26.18
+        ],
+        [
+         0.3,
+         25.97
+        ],
+        [
+         0.32,
+         25.76
+        ],
+        [
+         0.34,
+         25.56
+        ],
+        [
+         0.36,
+         25.36
+        ],
+        [
+         0.38,
+         25.18
+        ],
+        [
+         0.4,
+         24.99
+        ],
+        [
+         0.42,
+         24.82
+        ],
+        [
+         0.44,
+         24.65
+        ],
+        [
+         0.46,
+         24.48
+        ],
+        [
+         0.48,
+         24.32
+        ],
+        [
+         0.5,
+         24.16
+        ],
+        [
+         0.52,
+         24.02
+        ],
+        [
+         0.54,
+         23.87
+        ],
+        [
+         0.56,
+         23.73
+        ],
+        [
+         0.58,
+         23.6
+        ],
+        [
+         0.6,
+         23.46
+        ],
+        [
+         0.62,
+         23.34
+        ],
+        [
+         0.64,
+         23.22
+        ],
+        [
+         0.66,
+         23.1
+        ],
+        [
+         0.68,
+         22.99
+        ],
+        [
+         0.7,
+         22.88
+        ],
+        [
+         0.72,
+         22.77
+        ],
+        [
+         0.74,
+         22.67
+        ],
+        [
+         0.76,
+         22.57
+        ],
+        [
+         0.78,
+         22.47
+        ],
+        [
+         0.8,
+         22.38
+        ],
+        [
+         0.82,
+         22.29
+        ],
+        [
+         0.84,
+         22.21
+        ],
+        [
+         0.86,
+         22.13
+        ],
+        [
+         0.88,
+         22.05
+        ],
+        [
+         0.9,
+         21.97
+        ],
+        [
+         0.92,
+         21.9
+        ],
+        [
+         0.94,
+         21.82
+        ],
+        [
+         0.96,
+         21.76
+        ],
+        [
+         0.98,
+         21.69
+        ],
+        [
+         1.0,
+         21.63
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "width": 2
+      },
+      {
+       "series": "p1",
+       "chart": "vv",
+       "pts": [
+        [
+         0.0,
+         30.0
+        ],
+        [
+         0.012,
+         28.9
+        ],
+        [
+         0.024,
+         27.9
+        ],
+        [
+         0.036,
+         28.2
+        ],
+        [
+         0.048,
+         27.5
+        ],
+        [
+         0.06,
+         24.5
+        ],
+        [
+         0.071,
+         24.3
+        ],
+        [
+         0.083,
+         22.5
+        ],
+        [
+         0.095,
+         21.8
+        ],
+        [
+         0.107,
+         20.9
+        ],
+        [
+         0.119,
+         22.2
+        ],
+        [
+         0.131,
+         22.4
+        ],
+        [
+         0.143,
+         20.4
+        ],
+        [
+         0.155,
+         22.6
+        ],
+        [
+         0.167,
+         25.9
+        ],
+        [
+         0.179,
+         21.0
+        ],
+        [
+         0.19,
+         20.6
+        ],
+        [
+         0.202,
+         16.9
+        ],
+        [
+         0.214,
+         20.3
+        ],
+        [
+         0.226,
+         22.2
+        ],
+        [
+         0.238,
+         24.7
+        ],
+        [
+         0.25,
+         23.5
+        ],
+        [
+         0.262,
+         22.5
+        ],
+        [
+         0.274,
+         24.9
+        ],
+        [
+         0.286,
+         25.4
+        ],
+        [
+         0.298,
+         23.2
+        ],
+        [
+         0.31,
+         21.1
+        ],
+        [
+         0.321,
+         22.0
+        ],
+        [
+         0.333,
+         18.7
+        ],
+        [
+         0.345,
+         19.0
+        ],
+        [
+         0.357,
+         21.4
+        ],
+        [
+         0.369,
+         21.1
+        ],
+        [
+         0.381,
+         21.1
+        ],
+        [
+         0.393,
+         16.5
+        ],
+        [
+         0.405,
+         16.1
+        ],
+        [
+         0.417,
+         15.4
+        ],
+        [
+         0.429,
+         17.4
+        ],
+        [
+         0.44,
+         17.4
+        ],
+        [
+         0.452,
+         16.8
+        ],
+        [
+         0.464,
+         16.8
+        ],
+        [
+         0.476,
+         13.2
+        ],
+        [
+         0.488,
+         13.9
+        ],
+        [
+         0.5,
+         10.8
+        ],
+        [
+         0.512,
+         14.4
+        ],
+        [
+         0.524,
+         12.2
+        ],
+        [
+         0.536,
+         15.8
+        ],
+        [
+         0.548,
+         14.3
+        ],
+        [
+         0.56,
+         15.9
+        ],
+        [
+         0.571,
+         15.1
+        ],
+        [
+         0.583,
+         13.3
+        ],
+        [
+         0.595,
+         13.2
+        ],
+        [
+         0.607,
+         16.9
+        ],
+        [
+         0.619,
+         19.2
+        ],
+        [
+         0.631,
+         17.7
+        ],
+        [
+         0.643,
+         18.3
+        ],
+        [
+         0.655,
+         20.0
+        ],
+        [
+         0.667,
+         23.3
+        ],
+        [
+         0.679,
+         22.2
+        ],
+        [
+         0.69,
+         22.0
+        ],
+        [
+         0.702,
+         19.7
+        ],
+        [
+         0.714,
+         16.2
+        ],
+        [
+         0.726,
+         14.0
+        ],
+        [
+         0.738,
+         14.8
+        ],
+        [
+         0.75,
+         15.6
+        ],
+        [
+         0.762,
+         18.0
+        ],
+        [
+         0.774,
+         14.1
+        ],
+        [
+         0.786,
+         14.7
+        ],
+        [
+         0.798,
+         13.7
+        ],
+        [
+         0.81,
+         14.2
+        ],
+        [
+         0.821,
+         16.8
+        ],
+        [
+         0.833,
+         21.9
+        ],
+        [
+         0.845,
+         22.4
+        ],
+        [
+         0.857,
+         21.4
+        ],
+        [
+         0.869,
+         19.4
+        ],
+        [
+         0.881,
+         17.6
+        ],
+        [
+         0.893,
+         19.8
+        ],
+        [
+         0.905,
+         19.2
+        ],
+        [
+         0.917,
+         22.3
+        ],
+        [
+         0.929,
+         24.4
+        ],
+        [
+         0.94,
+         20.4
+        ],
+        [
+         0.952,
+         18.0
+        ],
+        [
+         0.964,
+         18.7
+        ],
+        [
+         0.976,
+         18.8
+        ],
+        [
+         0.988,
+         20.1
+        ],
+        [
+         1.0,
+         23.8
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1600,
+       "width": 2.2
+      },
+      {
+       "series": "p2",
+       "chart": "vv",
+       "pts": [
+        [
+         0.0,
+         30.0
+        ],
+        [
+         0.012,
+         27.3
+        ],
+        [
+         0.024,
+         30.1
+        ],
+        [
+         0.036,
+         32.3
+        ],
+        [
+         0.048,
+         34.6
+        ],
+        [
+         0.06,
+         35.3
+        ],
+        [
+         0.071,
+         34.5
+        ],
+        [
+         0.083,
+         35.1
+        ],
+        [
+         0.095,
+         34.1
+        ],
+        [
+         0.107,
+         35.2
+        ],
+        [
+         0.119,
+         35.3
+        ],
+        [
+         0.131,
+         37.5
+        ],
+        [
+         0.143,
+         39.3
+        ],
+        [
+         0.155,
+         38.2
+        ],
+        [
+         0.167,
+         34.8
+        ],
+        [
+         0.179,
+         33.0
+        ],
+        [
+         0.19,
+         32.9
+        ],
+        [
+         0.202,
+         32.2
+        ],
+        [
+         0.214,
+         34.1
+        ],
+        [
+         0.226,
+         32.9
+        ],
+        [
+         0.238,
+         35.6
+        ],
+        [
+         0.25,
+         36.0
+        ],
+        [
+         0.262,
+         35.5
+        ],
+        [
+         0.274,
+         32.6
+        ],
+        [
+         0.286,
+         35.7
+        ],
+        [
+         0.298,
+         37.0
+        ],
+        [
+         0.31,
+         35.9
+        ],
+        [
+         0.321,
+         35.9
+        ],
+        [
+         0.333,
+         36.3
+        ],
+        [
+         0.345,
+         31.6
+        ],
+        [
+         0.357,
+         28.5
+        ],
+        [
+         0.369,
+         30.2
+        ],
+        [
+         0.381,
+         32.8
+        ],
+        [
+         0.393,
+         35.4
+        ],
+        [
+         0.405,
+         34.1
+        ],
+        [
+         0.417,
+         31.6
+        ],
+        [
+         0.429,
+         35.8
+        ],
+        [
+         0.44,
+         36.7
+        ],
+        [
+         0.452,
+         38.0
+        ],
+        [
+         0.464,
+         37.6
+        ],
+        [
+         0.476,
+         39.2
+        ],
+        [
+         0.488,
+         36.7
+        ],
+        [
+         0.5,
+         37.4
+        ],
+        [
+         0.512,
+         35.8
+        ],
+        [
+         0.524,
+         35.3
+        ],
+        [
+         0.536,
+         35.3
+        ],
+        [
+         0.548,
+         35.5
+        ],
+        [
+         0.56,
+         32.5
+        ],
+        [
+         0.571,
+         32.3
+        ],
+        [
+         0.583,
+         32.3
+        ],
+        [
+         0.595,
+         32.8
+        ],
+        [
+         0.607,
+         31.4
+        ],
+        [
+         0.619,
+         32.8
+        ],
+        [
+         0.631,
+         31.1
+        ],
+        [
+         0.643,
+         30.4
+        ],
+        [
+         0.655,
+         29.8
+        ],
+        [
+         0.667,
+         28.6
+        ],
+        [
+         0.679,
+         28.2
+        ],
+        [
+         0.69,
+         26.2
+        ],
+        [
+         0.702,
+         26.3
+        ],
+        [
+         0.714,
+         25.2
+        ],
+        [
+         0.726,
+         27.0
+        ],
+        [
+         0.738,
+         25.4
+        ],
+        [
+         0.75,
+         26.2
+        ],
+        [
+         0.762,
+         22.9
+        ],
+        [
+         0.774,
+         24.1
+        ],
+        [
+         0.786,
+         26.0
+        ],
+        [
+         0.798,
+         24.0
+        ],
+        [
+         0.81,
+         24.1
+        ],
+        [
+         0.821,
+         24.7
+        ],
+        [
+         0.833,
+         28.8
+        ],
+        [
+         0.845,
+         31.4
+        ],
+        [
+         0.857,
+         29.4
+        ],
+        [
+         0.869,
+         26.6
+        ],
+        [
+         0.881,
+         29.7
+        ],
+        [
+         0.893,
+         31.5
+        ],
+        [
+         0.905,
+         35.3
+        ],
+        [
+         0.917,
+         37.5
+        ],
+        [
+         0.929,
+         34.9
+        ],
+        [
+         0.94,
+         30.9
+        ],
+        [
+         0.952,
+         27.2
+        ],
+        [
+         0.964,
+         27.7
+        ],
+        [
+         0.976,
+         25.9
+        ],
+        [
+         0.988,
+         28.0
+        ],
+        [
+         1.0,
+         24.0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1600,
+       "width": 2.2
+      },
+      {
+       "series": "p3",
+       "chart": "vv",
+       "pts": [
+        [
+         0.0,
+         30.0
+        ],
+        [
+         0.012,
+         32.1
+        ],
+        [
+         0.024,
+         29.9
+        ],
+        [
+         0.036,
+         28.7
+        ],
+        [
+         0.048,
+         26.8
+        ],
+        [
+         0.06,
+         28.2
+        ],
+        [
+         0.071,
+         29.8
+        ],
+        [
+         0.083,
+         33.4
+        ],
+        [
+         0.095,
+         33.7
+        ],
+        [
+         0.107,
+         34.0
+        ],
+        [
+         0.119,
+         35.5
+        ],
+        [
+         0.131,
+         35.1
+        ],
+        [
+         0.143,
+         33.4
+        ],
+        [
+         0.155,
+         33.7
+        ],
+        [
+         0.167,
+         34.5
+        ],
+        [
+         0.179,
+         32.8
+        ],
+        [
+         0.19,
+         30.7
+        ],
+        [
+         0.202,
+         30.9
+        ],
+        [
+         0.214,
+         32.1
+        ],
+        [
+         0.226,
+         31.6
+        ],
+        [
+         0.238,
+         29.5
+        ],
+        [
+         0.25,
+         27.8
+        ],
+        [
+         0.262,
+         29.2
+        ],
+        [
+         0.274,
+         29.1
+        ],
+        [
+         0.286,
+         30.9
+        ],
+        [
+         0.298,
+         29.5
+        ],
+        [
+         0.31,
+         27.0
+        ],
+        [
+         0.321,
+         30.3
+        ],
+        [
+         0.333,
+         28.2
+        ],
+        [
+         0.345,
+         25.3
+        ],
+        [
+         0.357,
+         25.4
+        ],
+        [
+         0.369,
+         22.0
+        ],
+        [
+         0.381,
+         21.0
+        ],
+        [
+         0.393,
+         19.4
+        ],
+        [
+         0.405,
+         19.7
+        ],
+        [
+         0.417,
+         20.1
+        ],
+        [
+         0.429,
+         18.9
+        ],
+        [
+         0.44,
+         17.3
+        ],
+        [
+         0.452,
+         18.7
+        ],
+        [
+         0.464,
+         17.6
+        ],
+        [
+         0.476,
+         21.6
+        ],
+        [
+         0.488,
+         23.5
+        ],
+        [
+         0.5,
+         20.2
+        ],
+        [
+         0.512,
+         19.4
+        ],
+        [
+         0.524,
+         21.0
+        ],
+        [
+         0.536,
+         21.9
+        ],
+        [
+         0.548,
+         20.4
+        ],
+        [
+         0.56,
+         22.2
+        ],
+        [
+         0.571,
+         20.7
+        ],
+        [
+         0.583,
+         21.0
+        ],
+        [
+         0.595,
+         20.6
+        ],
+        [
+         0.607,
+         18.0
+        ],
+        [
+         0.619,
+         15.4
+        ],
+        [
+         0.631,
+         14.6
+        ],
+        [
+         0.643,
+         15.5
+        ],
+        [
+         0.655,
+         18.7
+        ],
+        [
+         0.667,
+         20.1
+        ],
+        [
+         0.679,
+         20.4
+        ],
+        [
+         0.69,
+         22.8
+        ],
+        [
+         0.702,
+         20.8
+        ],
+        [
+         0.714,
+         24.2
+        ],
+        [
+         0.726,
+         24.8
+        ],
+        [
+         0.738,
+         26.3
+        ],
+        [
+         0.75,
+         26.6
+        ],
+        [
+         0.762,
+         25.6
+        ],
+        [
+         0.774,
+         22.5
+        ],
+        [
+         0.786,
+         25.3
+        ],
+        [
+         0.798,
+         24.2
+        ],
+        [
+         0.81,
+         20.4
+        ],
+        [
+         0.821,
+         18.2
+        ],
+        [
+         0.833,
+         19.9
+        ],
+        [
+         0.845,
+         19.4
+        ],
+        [
+         0.857,
+         18.9
+        ],
+        [
+         0.869,
+         18.8
+        ],
+        [
+         0.881,
+         20.3
+        ],
+        [
+         0.893,
+         24.4
+        ],
+        [
+         0.905,
+         27.3
+        ],
+        [
+         0.917,
+         27.9
+        ],
+        [
+         0.929,
+         26.2
+        ],
+        [
+         0.94,
+         22.5
+        ],
+        [
+         0.952,
+         26.4
+        ],
+        [
+         0.964,
+         23.5
+        ],
+        [
+         0.976,
+         22.2
+        ],
+        [
+         0.988,
+         23.7
+        ],
+        [
+         1.0,
+         22.6
+        ]
+       ],
+       "tone": "green",
+       "ms": 1600,
+       "width": 2.2
+      }
+     ]
+    },
+    {
+     "say": "Now the band still pulls toward 20 percent, the dashed line, but each path wanders. Some rise for a while before they fall back.",
+     "do": []
+    },
+    {
+     "say": "The kick is scaled by the square root of v. So as variance gets close to zero, its noise shrinks toward zero too, and it can't be pushed below zero. Negative jumpiness doesn't mean anything.",
+     "do": [
+      {
+       "hl": "v",
+       "part": "rv",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "This square-root version comes from Cox, Ingersoll and Ross, who built it for interest rates, another thing that shouldn't go negative. It's called a CIR process. And d W two is variance's own source of randomness.",
+     "speak": "This square-root version comes from Cox, Ingersoll and Ross, who built it for interest rates, another thing that shouldn't go negative. It's called a C I R process. And d W two is variance's own source of randomness.",
+     "do": [
+      {
+       "hl": "v",
+       "part": "w2",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step four: tie the shocks together",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "We have two shocks now. d W one moves the price. d W two moves the variance. The last piece says how they're linked.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 60,
+       "w": 300,
+       "h": 90,
+       "text": "dW¹",
+       "sub": "moves the price",
+       "tone": "blue",
+       "size": 26
+      },
+      {
+       "box": "k2",
+       "x": 440,
+       "y": 60,
+       "w": 300,
+       "h": 90,
+       "text": "dW²",
+       "sub": "moves the variance",
+       "tone": "purple",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "They're correlated, with a number called rho. Rho runs from minus one to plus one.",
+     "do": [
+      {
+       "line": "lk",
+       "points": [
+        [
+         365,
+         105
+        ],
+        [
+         435,
+         105
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "lr",
+       "x": 400,
+       "y": 80,
+       "text": "ρ",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "rho",
+       "x": 400,
+       "y": 210,
+       "size": 40,
+       "parts": [
+        [
+         "Corr(dW¹, dW²) = ",
+         "l"
+        ],
+        [
+         "ρ",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. In stock markets, rho is usually negative. In plain words, what does a negative rho mean happens when the price falls? Pause and decide.",
+     "ask": {
+      "q": "Rho is usually negative in equities. What happens to volatility when the price falls?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Volatility tends to rise. When price draws a big fall, variance tends to draw a jump up, more often than chance alone would give. It's called the leverage effect.",
+     "do": [
+      {
+       "box": "le",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 90,
+       "text": "ρ < 0: price falls → volatility rises",
+       "sub": "the leverage effect",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The name comes from companies: a falling share price raises a firm's leverage, so its shares get riskier. But the pattern shows up far beyond that story, even in FX. There, the sign depends on the pair, and flipping the quote flips it.",
+     "speak": "The name comes from companies: a falling share price raises a firm's leverage, so its shares get riskier. But the pattern shows up far beyond that story, even in F X. There, the sign depends on the pair, and flipping the quote flips it.",
+     "do": [
+      {
+       "note": "fx",
+       "x": 400,
+       "y": 405,
+       "text": "FX: the sign depends on the pair; flip the quote, flip ρ",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole model",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put the pieces together and that's the Heston model. Three lines.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the Heston model",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "m1",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "dS = μ S dt + ",
+         "a"
+        ],
+        [
+         "√v",
+         "rv",
+         "amber"
+        ],
+        [
+         " S dW¹",
+         "b"
+        ]
+       ]
+      },
+      {
+       "eq": "m2",
+       "x": 400,
+       "y": 170,
+       "size": 34,
+       "parts": [
+        [
+         "dv = ",
+         "a"
+        ],
+        [
+         "κ(θ − v) dt",
+         "band",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "ξ√v dW²",
+         "vv",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "eq": "m3",
+       "x": 400,
+       "y": 240,
+       "size": 34,
+       "parts": [
+        [
+         "Corr(dW¹, dW²) = ",
+         "a"
+        ],
+        [
+         "ρ",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Line one: the price wiggles, with a size set by the square root of variance.",
+     "do": [
+      {
+       "hl": "m1",
+       "part": "rv",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Line two: variance has a rubber band toward theta, and its own kicks, sized by xi.",
+     "do": [
+      {
+       "hl": "m1"
+      },
+      {
+       "hl": "m2",
+       "part": [
+        "band",
+        "vv"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Line three: the two kicks are tied by rho. Rho is the one parameter with no match in Black-Scholes or the OU process. It's what lets the model make a skew.",
+     "speak": "Line three: the two kicks are tied by rho. Rho is the one parameter with no match in Black Scholes or the O U process. It's what lets the model make a skew.",
+     "do": [
+      {
+       "hl": "m2"
+      },
+      {
+       "hl": "m3",
+       "part": "r",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Five numbers describe it: kappa, theta, xi, rho, and v nought, today's variance.",
+     "do": [
+      {
+       "hl": "m3"
+      },
+      {
+       "box": "five",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 96,
+       "text": "κ · θ · ξ · ρ · v₀",
+       "sub": "speed · long-run level · vol of vol · link · today",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One simulated Heston year",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run it. Here's one simulated year, using the model's own equations. Volatility starts at 30 percent, rho is minus 0.7.",
+     "speak": "Let's run it. Here's one simulated year, using the model's own equations. Volatility starts at 30 percent, rho is minus nought point seven.",
+     "do": [
+      {
+       "chart": "pp",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 175,
+       "title": "price",
+       "xd": [
+        0,
+        252
+       ],
+       "yd": [
+        75,
+        125
+       ],
+       "yt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         80,
+         "80"
+        ],
+        [
+         90,
+         "90"
+        ],
+        [
+         110,
+         "110"
+        ]
+       ],
+       "xt": [],
+       "pl": 48
+      },
+      {
+       "chart": "pv",
+       "x": 60,
+       "y": 245,
+       "w": 680,
+       "h": 175,
+       "title": "volatility",
+       "xd": [
+        0,
+        252
+       ],
+       "yd": [
+        0,
+        40
+       ],
+       "yt": [
+        [
+         10,
+         "10%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         30,
+         "30%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         126,
+         "6 mo"
+        ],
+        [
+         252,
+         "1 yr"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "lr",
+       "chart": "pv",
+       "pts": [
+        [
+         0,
+         20
+        ],
+        [
+         252,
+         20
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "width": 1.6
+      }
+     ]
+    },
+    {
+     "say": "Watch the price on top and its volatility underneath, drawn at the same time.",
+     "do": [
+      {
+       "series": "sp",
+       "chart": "pp",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         103.9
+        ],
+        [
+         2,
+         104.67
+        ],
+        [
+         3,
+         103.44
+        ],
+        [
+         4,
+         104.15
+        ],
+        [
+         5,
+         106.43
+        ],
+        [
+         6,
+         104.28
+        ],
+        [
+         7,
+         103.95
+        ],
+        [
+         8,
+         101.4
+        ],
+        [
+         9,
+         103.26
+        ],
+        [
+         10,
+         101.98
+        ],
+        [
+         11,
+         101.38
+        ],
+        [
+         12,
+         101.6
+        ],
+        [
+         13,
+         100.72
+        ],
+        [
+         14,
+         99.46
+        ],
+        [
+         15,
+         103.11
+        ],
+        [
+         16,
+         103.5
+        ],
+        [
+         17,
+         103.19
+        ],
+        [
+         18,
+         102.72
+        ],
+        [
+         19,
+         103.73
+        ],
+        [
+         20,
+         106.99
+        ],
+        [
+         21,
+         108.21
+        ],
+        [
+         22,
+         108.2
+        ],
+        [
+         23,
+         106.8
+        ],
+        [
+         24,
+         105.44
+        ],
+        [
+         25,
+         107.17
+        ],
+        [
+         26,
+         107.49
+        ],
+        [
+         27,
+         105.83
+        ],
+        [
+         28,
+         102.45
+        ],
+        [
+         29,
+         102.63
+        ],
+        [
+         30,
+         101.69
+        ],
+        [
+         31,
+         100.92
+        ],
+        [
+         32,
+         97.77
+        ],
+        [
+         33,
+         95.98
+        ],
+        [
+         34,
+         94.45
+        ],
+        [
+         35,
+         96.32
+        ],
+        [
+         36,
+         98.8
+        ],
+        [
+         37,
+         100.43
+        ],
+        [
+         38,
+         103.11
+        ],
+        [
+         39,
+         107.0
+        ],
+        [
+         40,
+         105.76
+        ],
+        [
+         41,
+         108.87
+        ],
+        [
+         42,
+         108.82
+        ],
+        [
+         43,
+         106.65
+        ],
+        [
+         44,
+         107.47
+        ],
+        [
+         45,
+         110.4
+        ],
+        [
+         46,
+         110.9
+        ],
+        [
+         47,
+         109.89
+        ],
+        [
+         48,
+         109.22
+        ],
+        [
+         49,
+         110.53
+        ],
+        [
+         50,
+         111.46
+        ],
+        [
+         51,
+         111.07
+        ],
+        [
+         52,
+         112.28
+        ],
+        [
+         53,
+         111.73
+        ],
+        [
+         54,
+         111.55
+        ],
+        [
+         55,
+         110.81
+        ],
+        [
+         56,
+         108.39
+        ],
+        [
+         57,
+         106.93
+        ],
+        [
+         58,
+         105.92
+        ],
+        [
+         59,
+         106.83
+        ],
+        [
+         60,
+         104.81
+        ],
+        [
+         61,
+         104.64
+        ],
+        [
+         62,
+         104.15
+        ],
+        [
+         63,
+         102.49
+        ],
+        [
+         64,
+         103.17
+        ],
+        [
+         65,
+         102.03
+        ],
+        [
+         66,
+         103.06
+        ],
+        [
+         67,
+         102.66
+        ],
+        [
+         68,
+         102.14
+        ],
+        [
+         69,
+         103.08
+        ],
+        [
+         70,
+         105.08
+        ],
+        [
+         71,
+         104.84
+        ],
+        [
+         72,
+         105.5
+        ],
+        [
+         73,
+         106.25
+        ],
+        [
+         74,
+         104.75
+        ],
+        [
+         75,
+         104.31
+        ],
+        [
+         76,
+         105.41
+        ],
+        [
+         77,
+         105.81
+        ],
+        [
+         78,
+         107.36
+        ],
+        [
+         79,
+         108.83
+        ],
+        [
+         80,
+         107.17
+        ],
+        [
+         81,
+         109.48
+        ],
+        [
+         82,
+         108.98
+        ],
+        [
+         83,
+         110.77
+        ],
+        [
+         84,
+         109.99
+        ],
+        [
+         85,
+         110.86
+        ],
+        [
+         86,
+         113.16
+        ],
+        [
+         87,
+         112.58
+        ],
+        [
+         88,
+         114.02
+        ],
+        [
+         89,
+         113.18
+        ],
+        [
+         90,
+         113.16
+        ],
+        [
+         91,
+         115.16
+        ],
+        [
+         92,
+         116.15
+        ],
+        [
+         93,
+         117.0
+        ],
+        [
+         94,
+         116.92
+        ],
+        [
+         95,
+         117.09
+        ],
+        [
+         96,
+         116.86
+        ],
+        [
+         97,
+         117.57
+        ],
+        [
+         98,
+         116.06
+        ],
+        [
+         99,
+         115.66
+        ],
+        [
+         100,
+         115.66
+        ],
+        [
+         101,
+         116.23
+        ],
+        [
+         102,
+         113.29
+        ],
+        [
+         103,
+         114.17
+        ],
+        [
+         104,
+         113.26
+        ],
+        [
+         105,
+         115.66
+        ],
+        [
+         106,
+         118.28
+        ],
+        [
+         107,
+         119.1
+        ],
+        [
+         108,
+         119.09
+        ],
+        [
+         109,
+         119.2
+        ],
+        [
+         110,
+         119.09
+        ],
+        [
+         111,
+         117.03
+        ],
+        [
+         112,
+         117.37
+        ],
+        [
+         113,
+         115.49
+        ],
+        [
+         114,
+         116.09
+        ],
+        [
+         115,
+         115.74
+        ],
+        [
+         116,
+         114.74
+        ],
+        [
+         117,
+         115.94
+        ],
+        [
+         118,
+         116.45
+        ],
+        [
+         119,
+         117.45
+        ],
+        [
+         120,
+         116.4
+        ],
+        [
+         121,
+         115.98
+        ],
+        [
+         122,
+         116.45
+        ],
+        [
+         123,
+         116.59
+        ],
+        [
+         124,
+         115.06
+        ],
+        [
+         125,
+         117.15
+        ],
+        [
+         126,
+         116.05
+        ],
+        [
+         127,
+         117.54
+        ],
+        [
+         128,
+         118.67
+        ],
+        [
+         129,
+         117.45
+        ],
+        [
+         130,
+         117.8
+        ],
+        [
+         131,
+         117.59
+        ],
+        [
+         132,
+         115.96
+        ],
+        [
+         133,
+         115.52
+        ],
+        [
+         134,
+         116.41
+        ],
+        [
+         135,
+         116.98
+        ],
+        [
+         136,
+         116.57
+        ],
+        [
+         137,
+         117.25
+        ],
+        [
+         138,
+         116.82
+        ],
+        [
+         139,
+         116.36
+        ],
+        [
+         140,
+         117.9
+        ],
+        [
+         141,
+         117.55
+        ],
+        [
+         142,
+         117.06
+        ],
+        [
+         143,
+         118.06
+        ],
+        [
+         144,
+         117.27
+        ],
+        [
+         145,
+         119.12
+        ],
+        [
+         146,
+         117.13
+        ],
+        [
+         147,
+         117.57
+        ],
+        [
+         148,
+         119.11
+        ],
+        [
+         149,
+         118.44
+        ],
+        [
+         150,
+         119.64
+        ],
+        [
+         151,
+         119.23
+        ],
+        [
+         152,
+         116.92
+        ],
+        [
+         153,
+         116.71
+        ],
+        [
+         154,
+         117.46
+        ],
+        [
+         155,
+         116.31
+        ],
+        [
+         156,
+         115.29
+        ],
+        [
+         157,
+         116.67
+        ],
+        [
+         158,
+         114.67
+        ],
+        [
+         159,
+         113.37
+        ],
+        [
+         160,
+         113.92
+        ],
+        [
+         161,
+         114.62
+        ],
+        [
+         162,
+         114.46
+        ],
+        [
+         163,
+         115.08
+        ],
+        [
+         164,
+         114.36
+        ],
+        [
+         165,
+         111.98
+        ],
+        [
+         166,
+         113.48
+        ],
+        [
+         167,
+         114.64
+        ],
+        [
+         168,
+         113.37
+        ],
+        [
+         169,
+         113.47
+        ],
+        [
+         170,
+         113.28
+        ],
+        [
+         171,
+         113.65
+        ],
+        [
+         172,
+         115.24
+        ],
+        [
+         173,
+         116.59
+        ],
+        [
+         174,
+         116.17
+        ],
+        [
+         175,
+         114.75
+        ],
+        [
+         176,
+         114.96
+        ],
+        [
+         177,
+         115.94
+        ],
+        [
+         178,
+         115.25
+        ],
+        [
+         179,
+         114.98
+        ],
+        [
+         180,
+         114.14
+        ],
+        [
+         181,
+         114.8
+        ],
+        [
+         182,
+         114.92
+        ],
+        [
+         183,
+         116.45
+        ],
+        [
+         184,
+         115.77
+        ],
+        [
+         185,
+         115.05
+        ],
+        [
+         186,
+         117.83
+        ],
+        [
+         187,
+         118.28
+        ],
+        [
+         188,
+         116.84
+        ],
+        [
+         189,
+         116.96
+        ],
+        [
+         190,
+         115.86
+        ],
+        [
+         191,
+         113.97
+        ],
+        [
+         192,
+         115.14
+        ],
+        [
+         193,
+         115.12
+        ],
+        [
+         194,
+         113.48
+        ],
+        [
+         195,
+         111.99
+        ],
+        [
+         196,
+         111.08
+        ],
+        [
+         197,
+         109.59
+        ],
+        [
+         198,
+         108.0
+        ],
+        [
+         199,
+         105.41
+        ],
+        [
+         200,
+         104.55
+        ],
+        [
+         201,
+         101.87
+        ],
+        [
+         202,
+         103.09
+        ],
+        [
+         203,
+         102.81
+        ],
+        [
+         204,
+         101.5
+        ],
+        [
+         205,
+         98.96
+        ],
+        [
+         206,
+         96.06
+        ],
+        [
+         207,
+         92.39
+        ],
+        [
+         208,
+         89.24
+        ],
+        [
+         209,
+         86.9
+        ],
+        [
+         210,
+         88.2
+        ],
+        [
+         211,
+         89.66
+        ],
+        [
+         212,
+         91.36
+        ],
+        [
+         213,
+         92.36
+        ],
+        [
+         214,
+         90.66
+        ],
+        [
+         215,
+         87.4
+        ],
+        [
+         216,
+         87.47
+        ],
+        [
+         217,
+         87.8
+        ],
+        [
+         218,
+         85.89
+        ],
+        [
+         219,
+         86.87
+        ],
+        [
+         220,
+         86.72
+        ],
+        [
+         221,
+         85.12
+        ],
+        [
+         222,
+         83.93
+        ],
+        [
+         223,
+         84.43
+        ],
+        [
+         224,
+         85.78
+        ],
+        [
+         225,
+         84.64
+        ],
+        [
+         226,
+         86.54
+        ],
+        [
+         227,
+         87.01
+        ],
+        [
+         228,
+         90.59
+        ],
+        [
+         229,
+         88.21
+        ],
+        [
+         230,
+         87.42
+        ],
+        [
+         231,
+         89.1
+        ],
+        [
+         232,
+         87.53
+        ],
+        [
+         233,
+         86.77
+        ],
+        [
+         234,
+         84.06
+        ],
+        [
+         235,
+         84.99
+        ],
+        [
+         236,
+         84.29
+        ],
+        [
+         237,
+         85.23
+        ],
+        [
+         238,
+         84.86
+        ],
+        [
+         239,
+         86.58
+        ],
+        [
+         240,
+         85.81
+        ],
+        [
+         241,
+         84.89
+        ],
+        [
+         242,
+         85.68
+        ],
+        [
+         243,
+         89.76
+        ],
+        [
+         244,
+         89.33
+        ],
+        [
+         245,
+         87.51
+        ],
+        [
+         246,
+         87.25
+        ],
+        [
+         247,
+         88.03
+        ],
+        [
+         248,
+         87.2
+        ],
+        [
+         249,
+         89.55
+        ],
+        [
+         250,
+         91.2
+        ],
+        [
+         251,
+         91.64
+        ],
+        [
+         252,
+         92.13
+        ]
+       ],
+       "tone": "amber",
+       "ms": 3200,
+       "width": 2.2
+      },
+      {
+       "series": "sv",
+       "chart": "pv",
+       "pts": [
+        [
+         0,
+         30.0
+        ],
+        [
+         1,
+         30.8
+        ],
+        [
+         2,
+         31.0
+        ],
+        [
+         3,
+         32.4
+        ],
+        [
+         4,
+         32.6
+        ],
+        [
+         5,
+         31.7
+        ],
+        [
+         6,
+         32.4
+        ],
+        [
+         7,
+         32.4
+        ],
+        [
+         8,
+         32.9
+        ],
+        [
+         9,
+         31.0
+        ],
+        [
+         10,
+         29.9
+        ],
+        [
+         11,
+         28.7
+        ],
+        [
+         12,
+         28.1
+        ],
+        [
+         13,
+         28.1
+        ],
+        [
+         14,
+         27.9
+        ],
+        [
+         15,
+         25.6
+        ],
+        [
+         16,
+         26.4
+        ],
+        [
+         17,
+         27.4
+        ],
+        [
+         18,
+         27.3
+        ],
+        [
+         19,
+         27.0
+        ],
+        [
+         20,
+         26.1
+        ],
+        [
+         21,
+         24.5
+        ],
+        [
+         22,
+         24.7
+        ],
+        [
+         23,
+         24.9
+        ],
+        [
+         24,
+         25.6
+        ],
+        [
+         25,
+         24.9
+        ],
+        [
+         26,
+         23.8
+        ],
+        [
+         27,
+         24.2
+        ],
+        [
+         28,
+         26.5
+        ],
+        [
+         29,
+         26.9
+        ],
+        [
+         30,
+         28.3
+        ],
+        [
+         31,
+         28.1
+        ],
+        [
+         32,
+         28.4
+        ],
+        [
+         33,
+         28.7
+        ],
+        [
+         34,
+         29.8
+        ],
+        [
+         35,
+         27.8
+        ],
+        [
+         36,
+         26.5
+        ],
+        [
+         37,
+         26.5
+        ],
+        [
+         38,
+         24.1
+        ],
+        [
+         39,
+         19.5
+        ],
+        [
+         40,
+         20.3
+        ],
+        [
+         41,
+         18.1
+        ],
+        [
+         42,
+         19.2
+        ],
+        [
+         43,
+         20.0
+        ],
+        [
+         44,
+         20.9
+        ],
+        [
+         45,
+         20.8
+        ],
+        [
+         46,
+         21.4
+        ],
+        [
+         47,
+         21.7
+        ],
+        [
+         48,
+         21.6
+        ],
+        [
+         49,
+         22.1
+        ],
+        [
+         50,
+         21.5
+        ],
+        [
+         51,
+         21.8
+        ],
+        [
+         52,
+         22.5
+        ],
+        [
+         53,
+         22.5
+        ],
+        [
+         54,
+         21.4
+        ],
+        [
+         55,
+         22.6
+        ],
+        [
+         56,
+         23.7
+        ],
+        [
+         57,
+         23.1
+        ],
+        [
+         58,
+         23.2
+        ],
+        [
+         59,
+         22.8
+        ],
+        [
+         60,
+         24.3
+        ],
+        [
+         61,
+         23.7
+        ],
+        [
+         62,
+         24.5
+        ],
+        [
+         63,
+         25.8
+        ],
+        [
+         64,
+         26.9
+        ],
+        [
+         65,
+         27.1
+        ],
+        [
+         66,
+         26.7
+        ],
+        [
+         67,
+         26.5
+        ],
+        [
+         68,
+         26.2
+        ],
+        [
+         69,
+         25.1
+        ],
+        [
+         70,
+         23.4
+        ],
+        [
+         71,
+         24.5
+        ],
+        [
+         72,
+         25.2
+        ],
+        [
+         73,
+         24.2
+        ],
+        [
+         74,
+         24.4
+        ],
+        [
+         75,
+         23.5
+        ],
+        [
+         76,
+         22.7
+        ],
+        [
+         77,
+         22.3
+        ],
+        [
+         78,
+         21.5
+        ],
+        [
+         79,
+         20.5
+        ],
+        [
+         80,
+         22.3
+        ],
+        [
+         81,
+         22.4
+        ],
+        [
+         82,
+         23.6
+        ],
+        [
+         83,
+         23.2
+        ],
+        [
+         84,
+         23.5
+        ],
+        [
+         85,
+         23.6
+        ],
+        [
+         86,
+         21.0
+        ],
+        [
+         87,
+         21.8
+        ],
+        [
+         88,
+         21.1
+        ],
+        [
+         89,
+         21.9
+        ],
+        [
+         90,
+         20.6
+        ],
+        [
+         91,
+         18.2
+        ],
+        [
+         92,
+         15.2
+        ],
+        [
+         93,
+         13.9
+        ],
+        [
+         94,
+         14.9
+        ],
+        [
+         95,
+         16.6
+        ],
+        [
+         96,
+         16.7
+        ],
+        [
+         97,
+         16.2
+        ],
+        [
+         98,
+         18.1
+        ],
+        [
+         99,
+         19.8
+        ],
+        [
+         100,
+         20.9
+        ],
+        [
+         101,
+         20.6
+        ],
+        [
+         102,
+         21.3
+        ],
+        [
+         103,
+         21.5
+        ],
+        [
+         104,
+         22.1
+        ],
+        [
+         105,
+         20.3
+        ],
+        [
+         106,
+         18.2
+        ],
+        [
+         107,
+         16.6
+        ],
+        [
+         108,
+         17.6
+        ],
+        [
+         109,
+         16.8
+        ],
+        [
+         110,
+         17.7
+        ],
+        [
+         111,
+         19.0
+        ],
+        [
+         112,
+         16.8
+        ],
+        [
+         113,
+         17.0
+        ],
+        [
+         114,
+         14.6
+        ],
+        [
+         115,
+         14.4
+        ],
+        [
+         116,
+         15.6
+        ],
+        [
+         117,
+         15.8
+        ],
+        [
+         118,
+         15.4
+        ],
+        [
+         119,
+         14.8
+        ],
+        [
+         120,
+         16.0
+        ],
+        [
+         121,
+         17.5
+        ],
+        [
+         122,
+         15.9
+        ],
+        [
+         123,
+         15.7
+        ],
+        [
+         124,
+         17.9
+        ],
+        [
+         125,
+         15.3
+        ],
+        [
+         126,
+         16.1
+        ],
+        [
+         127,
+         15.0
+        ],
+        [
+         128,
+         15.3
+        ],
+        [
+         129,
+         15.9
+        ],
+        [
+         130,
+         16.1
+        ],
+        [
+         131,
+         16.2
+        ],
+        [
+         132,
+         16.2
+        ],
+        [
+         133,
+         16.8
+        ],
+        [
+         134,
+         15.4
+        ],
+        [
+         135,
+         15.2
+        ],
+        [
+         136,
+         16.7
+        ],
+        [
+         137,
+         16.4
+        ],
+        [
+         138,
+         15.9
+        ],
+        [
+         139,
+         15.6
+        ],
+        [
+         140,
+         15.4
+        ],
+        [
+         141,
+         15.3
+        ],
+        [
+         142,
+         17.1
+        ],
+        [
+         143,
+         15.8
+        ],
+        [
+         144,
+         16.0
+        ],
+        [
+         145,
+         15.8
+        ],
+        [
+         146,
+         18.9
+        ],
+        [
+         147,
+         18.3
+        ],
+        [
+         148,
+         16.0
+        ],
+        [
+         149,
+         16.6
+        ],
+        [
+         150,
+         14.0
+        ],
+        [
+         151,
+         15.2
+        ],
+        [
+         152,
+         17.7
+        ],
+        [
+         153,
+         14.8
+        ],
+        [
+         154,
+         14.7
+        ],
+        [
+         155,
+         16.4
+        ],
+        [
+         156,
+         18.7
+        ],
+        [
+         157,
+         16.5
+        ],
+        [
+         158,
+         18.8
+        ],
+        [
+         159,
+         19.5
+        ],
+        [
+         160,
+         20.3
+        ],
+        [
+         161,
+         18.8
+        ],
+        [
+         162,
+         19.2
+        ],
+        [
+         163,
+         17.5
+        ],
+        [
+         164,
+         16.9
+        ],
+        [
+         165,
+         18.4
+        ],
+        [
+         166,
+         16.9
+        ],
+        [
+         167,
+         16.5
+        ],
+        [
+         168,
+         17.7
+        ],
+        [
+         169,
+         18.5
+        ],
+        [
+         170,
+         18.2
+        ],
+        [
+         171,
+         18.0
+        ],
+        [
+         172,
+         17.0
+        ],
+        [
+         173,
+         16.2
+        ],
+        [
+         174,
+         15.3
+        ],
+        [
+         175,
+         16.0
+        ],
+        [
+         176,
+         15.8
+        ],
+        [
+         177,
+         14.7
+        ],
+        [
+         178,
+         15.7
+        ],
+        [
+         179,
+         16.2
+        ],
+        [
+         180,
+         15.7
+        ],
+        [
+         181,
+         15.4
+        ],
+        [
+         182,
+         15.5
+        ],
+        [
+         183,
+         14.2
+        ],
+        [
+         184,
+         14.5
+        ],
+        [
+         185,
+         15.7
+        ],
+        [
+         186,
+         12.0
+        ],
+        [
+         187,
+         10.9
+        ],
+        [
+         188,
+         13.4
+        ],
+        [
+         189,
+         15.1
+        ],
+        [
+         190,
+         14.7
+        ],
+        [
+         191,
+         16.4
+        ],
+        [
+         192,
+         17.4
+        ],
+        [
+         193,
+         18.3
+        ],
+        [
+         194,
+         20.8
+        ],
+        [
+         195,
+         22.3
+        ],
+        [
+         196,
+         25.0
+        ],
+        [
+         197,
+         25.1
+        ],
+        [
+         198,
+         26.2
+        ],
+        [
+         199,
+         28.2
+        ],
+        [
+         200,
+         28.2
+        ],
+        [
+         201,
+         28.9
+        ],
+        [
+         202,
+         27.5
+        ],
+        [
+         203,
+         28.0
+        ],
+        [
+         204,
+         27.9
+        ],
+        [
+         205,
+         29.3
+        ],
+        [
+         206,
+         29.5
+        ],
+        [
+         207,
+         32.1
+        ],
+        [
+         208,
+         34.1
+        ],
+        [
+         209,
+         34.1
+        ],
+        [
+         210,
+         32.6
+        ],
+        [
+         211,
+         31.4
+        ],
+        [
+         212,
+         28.8
+        ],
+        [
+         213,
+         27.7
+        ],
+        [
+         214,
+         28.0
+        ],
+        [
+         215,
+         30.2
+        ],
+        [
+         216,
+         31.2
+        ],
+        [
+         217,
+         30.6
+        ],
+        [
+         218,
+         31.3
+        ],
+        [
+         219,
+         31.8
+        ],
+        [
+         220,
+         32.2
+        ],
+        [
+         221,
+         32.3
+        ],
+        [
+         222,
+         32.3
+        ],
+        [
+         223,
+         31.7
+        ],
+        [
+         224,
+         29.8
+        ],
+        [
+         225,
+         29.6
+        ],
+        [
+         226,
+         30.1
+        ],
+        [
+         227,
+         27.2
+        ],
+        [
+         228,
+         25.7
+        ],
+        [
+         229,
+         27.2
+        ],
+        [
+         230,
+         27.2
+        ],
+        [
+         231,
+         27.0
+        ],
+        [
+         232,
+         28.2
+        ],
+        [
+         233,
+         28.4
+        ],
+        [
+         234,
+         29.0
+        ],
+        [
+         235,
+         28.0
+        ],
+        [
+         236,
+         28.8
+        ],
+        [
+         237,
+         29.0
+        ],
+        [
+         238,
+         29.4
+        ],
+        [
+         239,
+         29.1
+        ],
+        [
+         240,
+         29.8
+        ],
+        [
+         241,
+         29.5
+        ],
+        [
+         242,
+         28.6
+        ],
+        [
+         243,
+         26.7
+        ],
+        [
+         244,
+         25.9
+        ],
+        [
+         245,
+         26.4
+        ],
+        [
+         246,
+         25.9
+        ],
+        [
+         247,
+         26.4
+        ],
+        [
+         248,
+         25.8
+        ],
+        [
+         249,
+         24.7
+        ],
+        [
+         250,
+         24.0
+        ],
+        [
+         251,
+         24.9
+        ],
+        [
+         252,
+         24.8
+        ]
+       ],
+       "tone": "purple",
+       "ms": 3200,
+       "width": 2.2
+      }
+     ]
+    },
+    {
+     "say": "Look at the biggest volatility spike. It arrives together with a fall in price, here about 27 percent. That's negative rho at work.",
+     "do": [
+      {
+       "dot": "ds",
+       "chart": "pv",
+       "at": [
+        209,
+        34.1
+       ],
+       "text": "vol spike",
+       "dx": 10,
+       "dy": -8,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "dot": "df",
+       "chart": "pp",
+       "at": [
+        209,
+        86.9
+       ],
+       "text": "price falls",
+       "dx": 10,
+       "dy": 16,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And over the year, the band keeps tugging volatility back toward its 20 percent level. Calm spells and wild spells, from two equations.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "A fatter left tail",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now run that model thousands of times, over six months, and count the big moves. A fall of more than 20 percent, against a rise of more than 20 percent.",
+     "do": [
+      {
+       "chart": "tl",
+       "x": 90,
+       "y": 70,
+       "w": 620,
+       "h": 300,
+       "title": "chance of a move over 20% in six months (40,000 paths)",
+       "xd": [
+        0.3,
+        5.7
+       ],
+       "yd": [
+        0,
+        12
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5%"
+        ],
+        [
+         10,
+         "10%"
+        ]
+       ],
+       "xt": [
+        [
+         1.5,
+         "ρ = 0"
+        ],
+        [
+         4.5,
+         "ρ = −0.7"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "With rho at zero, the two are roughly even: about 7 percent down, about 8 percent up.",
+     "do": [
+      {
+       "bars": "b0",
+       "chart": "tl",
+       "data": [
+        [
+         1,
+         6.7,
+         "fall 7%",
+         "red"
+        ],
+        [
+         2,
+         7.7,
+         "rise 8%",
+         "green"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "With rho at minus 0.7, big falls become about twice as likely as big rises: about 9 percent against about 4 percent.",
+     "speak": "With rho at minus nought point seven, big falls become about twice as likely as big rises: about 9 percent against about 4 percent.",
+     "do": [
+      {
+       "bars": "b7",
+       "chart": "tl",
+       "data": [
+        [
+         4,
+         8.5,
+         "fall 9%",
+         "red"
+        ],
+        [
+         5,
+         4.4,
+         "rise 4%",
+         "green"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Why? A fall tends to come with a vol spike, so the fall keeps going in big steps. A rise tends to calm things down. The left tail gets fat, the right tail thin.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "falls come with bigger wiggles → fat left tail",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Notice there's no jump anywhere in these equations. In the Merton class, a jump injected rare big moves. Here, ordinary wiggling just gets wider exactly when price is falling.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "From the tail to the skew",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now connect that to option prices. An out-of-the-money put, one with a strike well below today's price, only pays off after a big fall.",
+     "do": [
+      {
+       "icon": "sh",
+       "name": "shield",
+       "x": 60,
+       "y": 60,
+       "s": 0.9,
+       "label": "OTM put",
+       "tone": "blue"
+      },
+      {
+       "box": "p1",
+       "x": 240,
+       "y": 70,
+       "w": 500,
+       "h": 84,
+       "text": "pays only after a big fall",
+       "sub": "insurance against a crash",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. Negative rho makes those puts dearer. But why does it tilt the curve, instead of just lifting every strike's implied vol by the same amount? Pause and think.",
+     "ask": {
+      "q": "Why does negative ρ make low-strike puts dearer, rather than lifting every strike equally?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because the extra probability lands in one place: big falls with vol spikes. It doesn't add big rises with vol spikes. So it raises the value of low strikes far more than at-the-money or high strikes.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 240,
+       "y": 190,
+       "w": 500,
+       "h": 84,
+       "text": "extra odds only on the downside",
+       "sub": "low strikes gain most",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now take each Heston price, and ask what single Black-Scholes volatility would give the same price. That's the implied volatility. Do it strike by strike, and the low strikes come out higher. That's the skew.",
+     "speak": "Now take each Heston price, and ask what single Black Scholes volatility would give the same price. That's the implied volatility. Do it strike by strike, and the low strikes come out higher. That's the skew.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 90,
+       "text": "back out a Black-Scholes vol at each strike",
+       "sub": "low strikes come out higher = the skew",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Xi curves it, rho tilts it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are real Heston prices, turned into implied vols, strike by strike. Six months out, volatility 20 percent, xi 0.4. First, flat Black-Scholes: one line, no slope.",
+     "speak": "Here are real Heston prices, turned into implied vols, strike by strike. Six months out, volatility 20 percent, xi nought point four. First, flat Black Scholes: one line, no slope.",
+     "do": [
+      {
+       "chart": "sm",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 340,
+       "title": "implied vol by strike (Heston prices, 6 months, spot 100)",
+       "xd": [
+        73,
+        127
+       ],
+       "yd": [
+        13,
+        27
+       ],
+       "yt": [
+        [
+         15,
+         "15%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         25,
+         "25%"
+        ]
+       ],
+       "xt": [
+        [
+         80,
+         "80 (puts)"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         120,
+         "120 (calls)"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "fl",
+       "chart": "sm",
+       "pts": [
+        [
+         75,
+         20
+        ],
+        [
+         125,
+         20
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "label": "flat: Black-Scholes",
+       "lat": [
+        108,
+        20
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "And with rho at minus 0.7, here's the skew. Low strikes, about 24 percent. High strikes, about 15.",
+     "speak": "And with rho at minus nought point seven, here's the skew. Low strikes, about 24 percent. High strikes, about 15.",
+     "do": [
+      {
+       "series": "ng",
+       "chart": "sm",
+       "pts": [
+        [
+         75,
+         25.54
+        ],
+        [
+         80,
+         24.21
+        ],
+        [
+         85,
+         22.89
+        ],
+        [
+         90,
+         21.56
+        ],
+        [
+         95,
+         20.22
+        ],
+        [
+         100,
+         18.89
+        ],
+        [
+         105,
+         17.62
+        ],
+        [
+         110,
+         16.49
+        ],
+        [
+         115,
+         15.6
+        ],
+        [
+         120,
+         15.01
+        ],
+        [
+         125,
+         14.7
+        ]
+       ],
+       "tone": "red",
+       "ms": 1800,
+       "width": 3,
+       "label": "ρ = −0.7",
+       "lat": [
+        117,
+        15.6
+       ],
+       "ldy": 24
+      }
+     ]
+    },
+    {
+     "say": "Predict first. Keep xi the same, but set rho to zero. What shape is left? A flat line? A symmetric smile? The same skew, a bit weaker? Pause and decide.",
+     "ask": {
+      "q": "Keep ξ, set ρ = 0. What shape is left: flat, a symmetric smile, or a weaker skew?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "A symmetric smile. Higher at both ends, no tilt.",
+     "do": [
+      {
+       "series": "z",
+       "chart": "sm",
+       "pts": [
+        [
+         75,
+         21.77
+        ],
+        [
+         80,
+         20.96
+        ],
+        [
+         85,
+         20.25
+        ],
+        [
+         90,
+         19.69
+        ],
+        [
+         95,
+         19.34
+        ],
+        [
+         100,
+         19.22
+        ],
+        [
+         105,
+         19.32
+        ],
+        [
+         110,
+         19.61
+        ],
+        [
+         115,
+         20.01
+        ],
+        [
+         120,
+         20.47
+        ],
+        [
+         125,
+         20.96
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1800,
+       "width": 3,
+       "label": "ρ = 0",
+       "lat": [
+        121,
+        20.47
+       ],
+       "ldy": -16
+      }
+     ]
+    },
+    {
+     "say": "The two numbers do different jobs. Xi, variance that really moves, fattens both tails and bends the line into a smile. Rho, that movement tied to the price's direction, tilts it. Set both to zero and you're back to the flat line.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Why flat σ can never smile",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more question from the lesson's self-test. Why can constant-sigma Black-Scholes never make a smile, whatever sigma you choose? Pause and think.",
+     "speak": "One more question from the lesson's self-test. Why can constant-sigma Black Scholes never make a smile, whatever sigma you choose? Pause and think.",
+     "ask": {
+      "q": "Why can constant-σ Black-Scholes never produce a smile, whatever σ you pick?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 90,
+       "text": "why can't any single σ make a smile?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because it has exactly one number, applied the same way to every strike. There's nothing in the model that could make the right sigma differ by strike.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 90,
+       "text": "one σ, applied to every strike",
+       "sub": "no part of the model can tilt it",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So when implied vols differ across strikes in the market, that's evidence the real process isn't flat-sigma. Heston adds the two missing parts: xi to curve, rho to tilt.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "a smile in the market = the process isn't flat σ",
+       "sub": "Heston: ξ curves, ρ tilts",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How Heston gets a price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do you get a price out? Black-Scholes has a formula simple enough for a calculator.",
+     "speak": "So how do you get a price out? Black Scholes has a formula simple enough for a calculator.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 60,
+       "w": 330,
+       "h": 110,
+       "text": "Black-Scholes",
+       "sub": "a calculator formula",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Heston's big achievement in 1993 was showing that, even with two linked random processes, European option prices still have what's called a semi-closed-form answer.",
+     "speak": "Heston's big achievement in nineteen ninety three was showing that, even with two linked random processes, European option prices still have what's called a semi-closed-form answer.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 60,
+       "w": 330,
+       "h": 110,
+       "text": "Heston",
+       "sub": "semi-closed-form",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's a precise formula, built from the model's characteristic function, a Fourier transform of the log-price distribution. But to get a number, a computer has to integrate it numerically.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 90,
+       "text": "characteristic function → numerical integration",
+       "sub": "precise, not guesswork; needs a computer",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "No simulation of paths is needed. The smile you just saw was priced exactly this way. The lesson doesn't derive it; it's a big piece of applied maths on its own.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "not derived here: the model, not the machinery, is the point",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 1987",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the history. On 19 October 1987, the Dow Jones fell about 22.6 percent in one day.",
+     "speak": "Now the history. On the nineteenth of October nineteen eighty seven, the Dow Jones fell about 22 point six percent in one day.",
+     "do": [
+      {
+       "icon": "dn",
+       "name": "down",
+       "x": 60,
+       "y": 60,
+       "s": 0.9,
+       "label": "19 Oct 1987",
+       "tone": "red"
+      },
+      {
+       "box": "e1",
+       "x": 240,
+       "y": 70,
+       "w": 500,
+       "h": 84,
+       "text": "the Dow: about −22.6% in one day",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Before the crash, implied vol on index options was fairly flat across strikes. Afterwards, out-of-the-money puts stayed richer. And the skew never went away.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 240,
+       "y": 180,
+       "w": 500,
+       "h": 84,
+       "text": "before: flat · after: puts richer",
+       "sub": "the skew became permanent",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Picture yourself as a trader then. Your model uses one flat sigma, and by it those puts look overpriced. Is the move to sell them? Pause and think.",
+     "ask": {
+      "q": "After 1987, your flat-σ model says the puts are overpriced. Do you sell them?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. The flat model can't make a skew at all, so its verdict says more about the model than the market. Selling those puts means taking the very crash risk the premium pays for. The Heston reading: falls arrive with vol spikes, so downside puts really are worth more.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 100,
+       "text": "the skew is real structure, not an error",
+       "sub": "price and hedge off the skewed vols",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How Heston reached the desks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Earlier stochastic volatility models, from Hull and White in 1987 and Stein and Stein in 1991, lacked either the price-vol link or fast pricing.",
+     "speak": "Earlier stochastic volatility models, from Hull and White in nineteen eighty seven and Stein and Stein in nineteen ninety one, lacked either the price-vol link or fast pricing.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 84,
+       "text": "earlier models: no ρ, or slow pricing",
+       "sub": "Hull & White 1987 · Stein & Stein 1991",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Heston took the square-root process, correlated it with price, and priced through the characteristic function. His paper's title names bond and currency options, so FX was in the story from the start.",
+     "speak": "Heston took the square-root process, correlated it with price, and priced through the characteristic function. His paper's title names bond and currency options, so F X was in the story from the start.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 60,
+       "y": 155,
+       "w": 680,
+       "h": 84,
+       "text": "Heston 1993: √ process + ρ + fast pricing",
+       "sub": "bond and currency options",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In 1996, Bates added Merton-style jumps on top, to fit Deutsche mark options.",
+     "speak": "In nineteen ninety six, Bates added Merton-style jumps on top, to fit Deutschmark options.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 84,
+       "text": "Bates 1996: Heston + jumps",
+       "sub": "fitted to Deutsche mark options",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Today it's the reference stochastic-vol model: a base for the local-stochastic-vol models used on FX and equity exotics, and the standard test case for Fourier pricing such as Carr-Madan.",
+     "speak": "Today it's the reference stochastic-vol model: a base for the local-stochastic-vol models used on F X and equity exotics, and the standard test case for Fourier pricing such as Carr Madan.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "the desk's reference stochastic-vol model",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On a desk, Heston is used by calibration. You take the option prices you can see, across strikes and expiries, and tune the five numbers until the model matches them.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 84,
+       "text": "calibrate κ, θ, ξ, ρ, v₀ to quoted prices",
+       "sub": "fast enough to rerun through the day",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then you use the fitted model to price options nobody is quoting, and to compute Greeks that know volatility itself moves.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 60,
+       "y": 155,
+       "w": 680,
+       "h": 84,
+       "text": "price the unquoted · hedge with vol-aware Greeks",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It's not the last word. No single model fits every smile at every expiry. Bates adds jumps, for short-dated tail risk. Local-vol and local-stochastic-vol models fit today's prices exactly, at the cost of cleaner dynamics.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 60,
+       "y": 260,
+       "w": 330,
+       "h": 96,
+       "text": "Bates",
+       "sub": "+ jumps for short expiries",
+       "tone": "purple"
+      },
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 260,
+       "w": 330,
+       "h": 96,
+       "text": "local vol / LSV",
+       "sub": "exact fit, messier dynamics",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Which one a desk picks is a trade-off: fit, speed, and how it behaves for hedging. Not a claim that one is correct.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "fit · speed · hedging behaviour: a trade-off",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the traps. First: fitted parameters are a snapshot, not physical laws. They're risk-neutral values, and refitting a week later, especially after a regime shift, can give quite different numbers.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 40,
+       "w": 350,
+       "h": 110,
+       "text": "1 · a snapshot,\nnot a law",
+       "sub": "refit next week → new numbers",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, the Feller condition. Two kappa theta must be at least xi squared, or variance can touch zero. With kappa 2 and theta 0.04, two kappa theta is 0.16, so xi up to 0.4 passes. Many real calibrations land outside this.",
+     "speak": "Second, the Feller condition. Two kappa theta must be at least xi squared, or variance can touch zero. With kappa 2 and theta nought point nought four, two kappa theta is nought point one six, so xi up to nought point four passes. Many real calibrations land outside this.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 410,
+       "y": 40,
+       "w": 350,
+       "h": 110,
+       "text": "2 · Feller: 2κθ ≥ ξ²",
+       "sub": "2 × 2 × 0.04 = 0.16 → ξ ≤ 0.4",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third: one constant rho is a simplification. The leverage effect may not be the same strength in calm and in crisis.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 110,
+       "text": "3 · one ρ is a\nsimplification",
+       "sub": "calm and crisis can differ",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Fourth: naive code for the pricing integral can hit a jump in the complex logarithm, called a branch cut, and silently give wrong prices for some parameters.",
+     "do": [
+      {
+       "box": "f4",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 110,
+       "text": "4 · branch cuts",
+       "sub": "naive code: silently wrong prices",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Fifth, and most important: a good smile fit is not a trading edge. Calibration fits by design. Whether a strategy built on it works has to be tested on data the fit never saw.",
+     "do": [
+      {
+       "box": "f5",
+       "x": 40,
+       "y": 310,
+       "w": 720,
+       "h": 100,
+       "text": "5 · a good fit is not an edge",
+       "sub": "test on data the calibration never saw",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So is the skew free money? Sell the expensive puts? No. It's a structural price for a real risk: falls and vol spikes arriving together. Selling it means taking on that tail risk.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 90,
+       "text": "the skew is not free money",
+       "sub": "it pays for falls + vol spikes together",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In this project, there's no options-pricing module and no Heston code. This lesson is theory background. No desk test has been run on it.",
+     "do": [
+      {
+       "box": "y2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 90,
+       "text": "no options-pricing module here",
+       "sub": "theory background; not tested on this desk",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What it does have is GARCH, one of three sigma estimators. GARCH is the discrete-time cousin: variance with memory. Heston adds the explicit link between variance shocks and price shocks.",
+     "speak": "What it does have is garch, one of three sigma estimators. garch is the discrete-time cousin: variance with memory. Heston adds the explicit link between variance shocks and price shocks.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 90,
+       "text": "GARCH(1,1) here = Heston's discrete cousin",
+       "sub": "same idea, minus ρ",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the Volatility Intelligence page shows each pair's risk reversal, put vol minus call vol: the skew that negative rho produces, read off today's option chain.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "on the desk: risk reversals on Volatility Intelligence",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Heston replaces the one constant sigma with a variance that has its own rubber band, toward theta at speed kappa, and its own kicks, sized by xi.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "σ → √v, and v has a rubber band + kicks",
+       "sub": "κ speed · θ level · ξ vol of vol",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Rho ties the variance kicks to the price kicks. Negative rho, the leverage effect, means falls come with vol spikes, and that fattens the left tail.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "ρ < 0: falls come with vol spikes",
+       "sub": "a fatter left tail",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Xi curves the line into a smile, rho tilts it into the skew. It's a description of how markets price risk, not a trading signal.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "ξ curves, ρ tilts → the skew",
+       "sub": "description, not a signal",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the formula build, the practice rounds and the 1987 drill. Thanks for watching.",
+     "speak": "The full lesson has the formula build, the practice rounds and the nineteen eighty seven drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the formula build, practice rounds and the 1987 drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
