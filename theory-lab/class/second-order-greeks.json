@@ -1,0 +1,3385 @@
+{
+ "slug": "second-order-greeks",
+ "title": "Second-order Greeks, from scratch",
+ "lesson": "lessons/second-order-greeks.html",
+ "minutes": 18,
+ "blurb": "How a vol move alone, or a day passing alone, forces a dealer to re-hedge: vanna, charm, vomma and the niche three, and the day the small terms became the loss.",
+ "sources": [
+  "lessons/second-order-greeks.html",
+  "js/deskEvidence.js: gex-range"
+ ],
+ "scenes": [
+  {
+   "title": "One level deeper",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the Black-Scholes class we met the Greeks. Each one says how an option's price reacts when one input changes. Today we go one level deeper.",
+     "do": [
+      {
+       "box": "C",
+       "x": 270,
+       "y": 60,
+       "w": 260,
+       "h": 80,
+       "text": "option price",
+       "tone": "amber"
+      },
+      {
+       "box": "iS",
+       "x": 60,
+       "y": 200,
+       "w": 200,
+       "h": 80,
+       "text": "price",
+       "sub": "of the underlying",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "iv",
+       "x": 300,
+       "y": 200,
+       "w": 200,
+       "h": 80,
+       "text": "volatility",
+       "sub": "how jumpy",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "it",
+       "x": 540,
+       "y": 200,
+       "w": 200,
+       "h": 80,
+       "text": "time",
+       "sub": "left to expiry",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "iS",
+        "C"
+       ]
+      },
+      {
+       "arrow": [
+        "iv",
+        "C"
+       ]
+      },
+      {
+       "arrow": [
+        "it",
+        "C"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Delta is the first Greek. It says how much the option's value moves when the underlying, the thing the option is on, moves by one dollar.",
+     "do": [
+      {
+       "box": "dl",
+       "x": 40,
+       "y": 320,
+       "w": 300,
+       "h": 90,
+       "text": "delta",
+       "sub": "value change per $1 move",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Gamma, from the gamma exposure class, asks the next question. When the price moves, how much does delta itself change? Delta is a rate of change, and gamma is the rate of change of that.",
+     "do": [
+      {
+       "box": "gm",
+       "x": 460,
+       "y": 320,
+       "w": 300,
+       "h": 90,
+       "text": "gamma",
+       "sub": "how fast delta changes",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "dl",
+        "gm"
+       ],
+       "label": "price moves",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Today's six Greeks ask the same question about the other two things that change on their own: how jumpy the market feels, and how much time is left.",
+     "do": [
+      {
+       "pulse": "iv"
+      },
+      {
+       "pulse": "it"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three things move a hedge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole idea in one picture. Picture a dealer, the bank on the other side of your option. A dealer hedges, trading the underlying so it doesn't care which way the market goes.",
+     "do": [
+      {
+       "box": "dd",
+       "x": 520,
+       "y": 160,
+       "w": 240,
+       "h": 110,
+       "text": "dealer's delta\nmust re-hedge",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If the price moves, the dealer's delta changes, and it has to trade. That's gamma. You know that one.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 60,
+       "w": 270,
+       "h": 76,
+       "text": "the price moves",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "m1",
+        "dd"
+       ],
+       "label": "gamma",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now suppose implied volatility moves, and the price sits still. Implied volatility is the size of move the option's price assumes. Delta changes anyway. That's vanna.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 40,
+       "y": 177,
+       "w": 270,
+       "h": 76,
+       "text": "vol moves, price still",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "m2",
+        "dd"
+       ],
+       "label": "vanna",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And if a day simply passes, with nothing else happening, delta drifts again. That's charm.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 40,
+       "y": 294,
+       "w": 270,
+       "h": 76,
+       "text": "a day passes",
+       "sub": "nothing else",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "m3",
+        "dd"
+       ],
+       "label": "charm",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Both flows are real and mechanical, but far smaller than gamma flows. We'll measure how much smaller later.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "real and mechanical, but far smaller than gamma",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The risk report, term by term",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A bank's risk report estimates how much a book of options could gain or lose. Delta V is that change in value. It starts with delta times the price move, d S.",
+     "speak": "A bank's risk report estimates how much a book of options could gain or lose. Delta V is that change in value. It starts with delta times the price move, d S.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 90,
+       "size": 36,
+       "parts": [
+        [
+         "ΔV ≈ ",
+         "l"
+        ],
+        [
+         "Δ dS",
+         "d",
+         "blue"
+        ],
+        [
+         "  + ½Γ dS²",
+         "g",
+         "blue",
+         true
+        ],
+        [
+         "  + ν dσ",
+         "v",
+         "blue",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "k1",
+       "x": 400,
+       "y": 230,
+       "text": "dS = the price move,  dσ = the vol move,  dt = time passing",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Add gamma: half of gamma, times the price move squared. That's the bend in price, the term the gamma exposure class added up across a market.",
+     "do": [
+      {
+       "reveal": "e1",
+       "part": "g"
+      },
+      {
+       "hl": "e1",
+       "part": "g",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Add vega, times the move in implied vol. From the vega class, vega is how much the option gains when vol rises.",
+     "do": [
+      {
+       "reveal": "e1",
+       "part": "v"
+      },
+      {
+       "hl": "e1",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now the new ones. Vanna times the price move times the vol move, a cross term. And half of vomma times the vol move squared, which is vega's own bend.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 160,
+       "size": 36,
+       "parts": [
+        [
+         "+ Vanna dS dσ",
+         "va",
+         "purple",
+         true
+        ],
+        [
+         "  + ½ Vomma dσ²",
+         "vo",
+         "purple",
+         true
+        ],
+        [
+         "  + Θ dt",
+         "th",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e2",
+       "part": [
+        "va",
+        "vo"
+       ]
+      },
+      {
+       "hl": "e2",
+       "part": [
+        "va",
+        "vo"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Last, theta times the time passing. Charm hides in here too. It's how the delta in the very first term drifts as time moves on.",
+     "do": [
+      {
+       "reveal": "e2",
+       "part": "th"
+      },
+      {
+       "hl": "e2",
+       "part": "th",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On a normal day, the price move and the vol move are both small. Multiply two small numbers, and you get a tiny one. So the new terms look like rounding errors. Hold on to that: one famous day, it stopped being true.",
+     "speak": "On a normal day, the price move and the vol move are both small. Multiply two small numbers, and you get a tiny one. So the new terms look like rounding errors. Hold on to that: one famous day, it stopped being true.",
+     "do": [
+      {
+       "hl": "e2"
+      },
+      {
+       "box": "sm",
+       "x": 130,
+       "y": 280,
+       "w": 540,
+       "h": 110,
+       "text": "small × small = tiny",
+       "sub": "so Vanna and Vomma look like rounding errors",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A family tree",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Each new Greek is a first-order Greek, nudged by a different input. Mathematicians call that a partial derivative: the rate of change when you nudge one input and hold the rest still.",
+     "do": [
+      {
+       "box": "fD",
+       "x": 60,
+       "y": 70,
+       "w": 160,
+       "h": 66,
+       "text": "Delta",
+       "tone": "blue"
+      },
+      {
+       "box": "fV",
+       "x": 300,
+       "y": 70,
+       "w": 160,
+       "h": 66,
+       "text": "Vega",
+       "tone": "blue"
+      },
+      {
+       "box": "fG",
+       "x": 497,
+       "y": 70,
+       "w": 160,
+       "h": 66,
+       "text": "Gamma",
+       "tone": "blue"
+      },
+      {
+       "note": "fl",
+       "x": 400,
+       "y": 40,
+       "text": "first-order Greeks",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Nudge delta by volatility, and you get vanna. Nudge delta by time, and you get charm.",
+     "do": [
+      {
+       "box": "cC",
+       "x": 34,
+       "y": 300,
+       "w": 110,
+       "h": 66,
+       "text": "Charm",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "cV",
+       "x": 156,
+       "y": 300,
+       "w": 110,
+       "h": 66,
+       "text": "Vanna",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "fD",
+        "cC"
+       ],
+       "label": "time",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "fD",
+        "cV"
+       ],
+       "label": "vol",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Now vega. Nudge vega by price, and you land on vanna again. The same box. That's not a drawing accident, and soon we'll see why. Nudge vega by volatility, and you get vomma.",
+     "do": [
+      {
+       "box": "cO",
+       "x": 278,
+       "y": 300,
+       "w": 110,
+       "h": 66,
+       "text": "Vomma",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "fV",
+        "cV"
+       ],
+       "label": "price",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "fV",
+        "cO"
+       ],
+       "label": "vol",
+       "tone": "purple"
+      },
+      {
+       "pulse": "cV"
+      }
+     ]
+    },
+    {
+     "say": "Gamma has three children. Speed, by price. Color, by time. And zomma, by volatility.",
+     "do": [
+      {
+       "box": "cS",
+       "x": 400,
+       "y": 300,
+       "w": 110,
+       "h": 66,
+       "text": "Speed",
+       "size": 21
+      },
+      {
+       "box": "cL",
+       "x": 522,
+       "y": 300,
+       "w": 110,
+       "h": 66,
+       "text": "Color",
+       "size": 21
+      },
+      {
+       "box": "cZ",
+       "x": 644,
+       "y": 300,
+       "w": 110,
+       "h": 66,
+       "text": "Zomma",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "fG",
+        "cS"
+       ],
+       "label": "price"
+      },
+      {
+       "arrow": [
+        "fG",
+        "cL"
+       ],
+       "label": "time"
+      },
+      {
+       "arrow": [
+        "fG",
+        "cZ"
+       ],
+       "label": "vol"
+      }
+     ]
+    },
+    {
+     "say": "None of this is exotic new maths. All six come from the same Black-Scholes formula. Two of them matter most in practice: vanna and charm.",
+     "do": [
+      {
+       "note": "so",
+       "x": 400,
+       "y": 410,
+       "text": "second-order Greeks: vanna and charm matter most",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "pulse": "cV"
+      },
+      {
+       "pulse": "cC"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The ingredients",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's compute one by hand. Price 100. Strike 105, the fixed price in the contract. The price is below the strike, so this call is out of the money: it would pay nothing today. Rates 2%, volatility 25%, and half a year to go.",
+     "speak": "Let's compute one by hand. Price 100. Strike 105, the fixed price in the contract. The price is below the strike, so this call is out of the money: it would pay nothing today. Rates two percent, volatility twenty five percent, and half a year to go.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 100,
+       "y": 60,
+       "w": 600,
+       "h": 80,
+       "text": "S = 100,  K = 105,  r = 2%,  σ = 25%,  T = 0.5",
+       "sub": "a call, a bit out of the money",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "We reuse d one from the Black-Scholes class. Log of price over strike, plus a small drift, all over volatility times root T. Here, minus 0.04879 plus 0.02563, over 0.17678. That's about minus 0.1310.",
+     "speak": "We reuse d one from the Black Scholes class. Log of price over strike, plus a small drift, all over volatility times root T. Here, minus nought point nought four eight seven nine plus nought point nought two five six three, over nought point one seven six seven eight. That's about minus nought point one three one.",
+     "do": [
+      {
+       "eq": "d1",
+       "x": 400,
+       "y": 185,
+       "size": 28,
+       "parts": [
+        [
+         "d₁ = (−0.04879 + 0.02563) / 0.17678",
+         "a"
+        ],
+        [
+         " ≈ −0.1310",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then d two is d one minus volatility times root T. Minus 0.1310 minus 0.17678 gives about minus 0.3078. Both are negative, because the call is out of the money.",
+     "speak": "Then d two is d one minus volatility times root T. Minus nought point one three one minus nought point one seven six seven eight gives about minus nought point three nought seven eight. Both are negative, because the call is out of the money.",
+     "do": [
+      {
+       "eq": "d2",
+       "x": 400,
+       "y": 240,
+       "size": 28,
+       "parts": [
+        [
+         "d₂ = −0.1310 − 0.17678",
+         "a"
+        ],
+        [
+         " ≈ −0.3078",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One new ingredient: phi, the height of the bell curve at a point. Not N, the area under it, which we used for delta. Here, the height at d one is about 0.3955.",
+     "speak": "One new ingredient: phi, the height of the bell curve at a point. Not N, the area under it, which we used for delta. Here, the height at d one is about nought point three nine five five.",
+     "do": [
+      {
+       "chart": "bc",
+       "x": 150,
+       "y": 275,
+       "w": 500,
+       "h": 165,
+       "title": "φ: height of the bell curve",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        0.52
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 44,
+       "pt": 30
+      },
+      {
+       "series": "bl",
+       "chart": "bc",
+       "pts": [
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.8,
+         0.0079
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.6,
+         0.0136
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.3,
+         0.0283
+        ],
+        [
+         -2.2,
+         0.0355
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "bd",
+       "chart": "bc",
+       "at": [
+        -0.131,
+        0.3955
+       ],
+       "text": "φ(d₁) ≈ 0.3955",
+       "dx": 14,
+       "dy": -16,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Vanna",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now vanna. It's how much delta shifts when implied vol moves. Or, and this is the same number, how much vega shifts when the price moves.",
+     "do": [
+      {
+       "eq": "vn",
+       "x": 400,
+       "y": 90,
+       "size": 36,
+       "parts": [
+        [
+         "Vanna = ",
+         "l"
+        ],
+        [
+         "∂Δ/∂σ",
+         "a",
+         "purple"
+        ],
+        [
+         " = ",
+         "e1"
+        ],
+        [
+         "∂ν/∂S",
+         "b",
+         "purple"
+        ],
+        [
+         " = ",
+         "e2",
+         null,
+         true
+        ],
+        [
+         "−φ(d₁) d₂ / σ",
+         "f",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "vn",
+       "part": "a",
+       "tone": "purple"
+      },
+      {
+       "note": "na",
+       "x": 285,
+       "y": 150,
+       "text": "delta, per unit of vol",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "note": "nb",
+       "x": 430,
+       "y": 190,
+       "text": "vega, per $1 of price",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And the formula is short. Minus phi of d one, times d two, over sigma, the volatility.",
+     "do": [
+      {
+       "reveal": "vn",
+       "part": [
+        "e2",
+        "f"
+       ]
+      },
+      {
+       "hl": "vn",
+       "part": "f",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why care? A delta hedge set at one vol level can drift out of line purely because vol moved. The price doesn't have to move at all.",
+     "do": [
+      {
+       "hl": "vn"
+      },
+      {
+       "box": "wv",
+       "x": 140,
+       "y": 260,
+       "w": 520,
+       "h": 110,
+       "text": "a hedge can drift from a vol move alone",
+       "sub": "price unchanged",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Vanna by hand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put the pieces together. Minus 0.3955, times minus 0.3078 over 0.25. The fraction is about minus 1.2313. Two minus signs cancel, and vanna is about plus 0.4870.",
+     "speak": "Put the pieces together. Minus nought point three nine five five, times minus nought point three nought seven eight over nought point two five. The fraction is about minus one point two three one three. Two minus signs cancel, and vanna is about plus nought point four eight seven.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 80,
+       "size": 30,
+       "parts": [
+        [
+         "Vanna = −(0.3955)(−0.3078 / 0.25)",
+         "a"
+        ],
+        [
+         "  ≈ +0.4870",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Vanna came out positive. Why does a positive sign make sense for this out-of-the-money call? Pause and decide.",
+     "ask": {
+      "q": "Vanna came out positive (about +0.4870) for the 105-strike call with the price at 100. Why does that make economic sense?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 170,
+       "text": "why is vanna positive for this call?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Higher vol makes it more likely the price ends above 105 by expiry. So delta rises. Positive vanna says exactly that: delta goes up when vol goes up, for this option.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "why",
+       "x": 90,
+       "y": 140,
+       "w": 620,
+       "h": 100,
+       "text": "more vol → more chance of ending above 105",
+       "sub": "so delta rises: vanna > 0",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That raw number is per one whole unit of sigma, a hundred vol points. Multiply by 0.01 to get per vol point: about 0.0049. Vol goes from 25% to 26%, and delta rises about half a delta point, with the price not moving a cent.",
+     "speak": "That raw number is per one whole unit of sigma, a hundred vol points. Multiply by nought point nought one to get per vol point: about nought point nought nought four nine. Vol goes from twenty five percent to twenty six percent, and delta rises about half a delta point, with the price not moving a cent.",
+     "do": [
+      {
+       "box": "pp",
+       "x": 90,
+       "y": 270,
+       "w": 620,
+       "h": 110,
+       "text": "per vol point: 0.4870 × 0.01 ≈ 0.0049",
+       "sub": "25% → 26% vol: delta up about half a point",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Flip the strike",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now predict. Keep everything the same, but move the strike to 95, so the call is in the money. Does vanna get bigger, shrink a little, or turn negative? Pause and decide.",
+     "ask": {
+      "q": "Same inputs, but strike 95 (in the money). Does vanna get bigger, shrink a little, or turn negative?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 40,
+       "text": "strike 95: bigger, a little smaller, or negative?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It turns negative: about minus 0.375. For an in-the-money call, more vol makes finishing below the strike more plausible. So delta falls when vol rises.",
+     "speak": "It turns negative: about minus nought point three seven five. For an in-the-money call, more vol makes finishing below the strike more plausible. So delta falls when vol rises.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "chart": "vk",
+       "x": 50,
+       "y": 30,
+       "w": 700,
+       "h": 400,
+       "title": "vanna across strikes (price 100, vol 25%, 6 months)",
+       "xd": [
+        80,
+        120
+       ],
+       "yd": [
+        -0.9,
+        1.2
+       ],
+       "yt": [
+        [
+         -0.8,
+         "−0.8"
+        ],
+        [
+         -0.4,
+         "−0.4"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "+0.4"
+        ],
+        [
+         0.8,
+         "+0.8"
+        ]
+       ],
+       "xt": [
+        [
+         80,
+         "80"
+        ],
+        [
+         90,
+         "90"
+        ],
+        [
+         95,
+         "95"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         105,
+         "105"
+        ],
+        [
+         110,
+         "110"
+        ],
+        [
+         120,
+         "120"
+        ]
+       ],
+       "zero": true,
+       "pl": 50
+      },
+      {
+       "series": "vc",
+       "chart": "vk",
+       "pts": [
+        [
+         80,
+         -0.7295
+        ],
+        [
+         81,
+         -0.7574
+        ],
+        [
+         82,
+         -0.7795
+        ],
+        [
+         83,
+         -0.795
+        ],
+        [
+         84,
+         -0.8032
+        ],
+        [
+         85,
+         -0.8039
+        ],
+        [
+         86,
+         -0.7965
+        ],
+        [
+         87,
+         -0.7808
+        ],
+        [
+         88,
+         -0.7568
+        ],
+        [
+         89,
+         -0.7246
+        ],
+        [
+         90,
+         -0.6842
+        ],
+        [
+         91,
+         -0.636
+        ],
+        [
+         92,
+         -0.5804
+        ],
+        [
+         93,
+         -0.5179
+        ],
+        [
+         94,
+         -0.4492
+        ],
+        [
+         95,
+         -0.375
+        ],
+        [
+         96,
+         -0.2961
+        ],
+        [
+         97,
+         -0.2132
+        ],
+        [
+         98,
+         -0.1272
+        ],
+        [
+         99,
+         -0.0391
+        ],
+        [
+         100,
+         0.0502
+        ],
+        [
+         101,
+         0.14
+        ],
+        [
+         102,
+         0.2294
+        ],
+        [
+         103,
+         0.3175
+        ],
+        [
+         104,
+         0.4036
+        ],
+        [
+         105,
+         0.487
+        ],
+        [
+         106,
+         0.567
+        ],
+        [
+         107,
+         0.6431
+        ],
+        [
+         108,
+         0.7147
+        ],
+        [
+         109,
+         0.7815
+        ],
+        [
+         110,
+         0.843
+        ],
+        [
+         111,
+         0.8991
+        ],
+        [
+         112,
+         0.9495
+        ],
+        [
+         113,
+         0.994
+        ],
+        [
+         114,
+         1.0327
+        ],
+        [
+         115,
+         1.0655
+        ],
+        [
+         116,
+         1.0925
+        ],
+        [
+         117,
+         1.1138
+        ],
+        [
+         118,
+         1.1296
+        ],
+        [
+         119,
+         1.14
+        ],
+        [
+         120,
+         1.1454
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1800
+      },
+      {
+       "dot": "k95",
+       "chart": "vk",
+       "at": [
+        95,
+        -0.375
+       ],
+       "text": "95: −0.375",
+       "dx": 12,
+       "dy": 14,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "At 105 we had plus 0.4870. Right at 100, it's close to zero, about plus 0.05. So vanna changes sign as the strike passes through the money.",
+     "speak": "At 105 we had plus nought point four eight seven. Right at 100, it's close to zero, about plus nought point nought five. So vanna changes sign as the strike passes through the money.",
+     "do": [
+      {
+       "dot": "k105",
+       "chart": "vk",
+       "at": [
+        105,
+        0.487
+       ],
+       "text": "105: +0.4870",
+       "dx": 10,
+       "dy": -16,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "dot": "k100",
+       "chart": "vk",
+       "at": [
+        100,
+        0.0502
+       ],
+       "text": "100: +0.05",
+       "dx": -10,
+       "dy": -16,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "That matters for a real book. Strikes with opposite signs partly cancel each other out.",
+     "do": [
+      {
+       "note": "off",
+       "chart": "vk",
+       "at": [
+        82,
+        0.75
+       ],
+       "text": "opposite signs partly cancel",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same number, two ways",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to vanna's two definitions. Change delta's vol and watch it move. Or change vega's price and watch it move. They sound like two different questions.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 50,
+       "y": 60,
+       "w": 320,
+       "h": 100,
+       "text": "∂(∂C/∂S)/∂σ",
+       "sub": "delta, as vol changes",
+       "tone": "blue"
+      },
+      {
+       "box": "w2",
+       "x": 430,
+       "y": 60,
+       "w": 320,
+       "h": 100,
+       "text": "∂(∂C/∂σ)/∂S",
+       "sub": "vega, as price changes",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Picture a smooth hill. Your slope going north changes as you walk east. Your slope going east changes as you walk north. On a smooth hill, those two changes are always equal.",
+     "do": [
+      {
+       "line": "hill",
+       "points": [
+        [
+         120,
+         330
+        ],
+        [
+         190,
+         270
+        ],
+        [
+         260,
+         225
+        ],
+        [
+         330,
+         210
+        ],
+        [
+         400,
+         225
+        ],
+        [
+         470,
+         270
+        ],
+        [
+         540,
+         330
+        ]
+       ],
+       "tone": "green",
+       "width": 3
+      },
+      {
+       "note": "hn",
+       "x": 330,
+       "y": 370,
+       "text": "north-slope change going east = east-slope change going north",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's a theorem, Clairaut's theorem, also called Schwarz's. For any smooth function, the order you take mixed derivatives in doesn't matter. The Black-Scholes price is smooth enough for it to apply.",
+     "speak": "That's a theorem, Clairaut's theorem, also called Schwarz's. For any smooth function, the order you take mixed derivatives in doesn't matter. The Black Scholes price is smooth enough for it to apply.",
+     "do": [
+      {
+       "box": "th",
+       "x": 580,
+       "y": 220,
+       "w": 190,
+       "h": 100,
+       "text": "Clairaut",
+       "sub": "Schwarz",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So both routes must give the same 0.4870, not only in our example but always. Working it out the second way, from the price directly, gives 0.4870 again. That's why vanna gets one name, not two.",
+     "speak": "So both routes must give the same nought point four eight seven, not only in our example but always. Working it out the second way, from the price directly, gives nought point four eight seven again. That's why vanna gets one name, not two.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 420,
+       "text": "both routes: 0.4870. Guaranteed, not lucky.",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "pulse": "w1"
+      },
+      {
+       "pulse": "w2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Charm: delta decay",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Charm is delta decay. It's how much delta drifts when one day passes, with price and vol held still.",
+     "do": [
+      {
+       "eq": "ch",
+       "x": 400,
+       "y": 60,
+       "size": 30,
+       "parts": [
+        [
+         "Charm = ∂Δ/∂t = ",
+         "l"
+        ],
+        [
+         "−φ(d₁) [2rτ − d₂σ√τ]",
+         "top"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "(2τσ√τ)",
+         "bot",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The formula looks busy. Tau is the time left, in years. Look underneath: tau, and the square root of tau. As time runs out, those shrink, so charm grows.",
+     "do": [
+      {
+       "hl": "ch",
+       "part": "bot",
+       "tone": "amber"
+      },
+      {
+       "note": "cn",
+       "x": 400,
+       "y": 110,
+       "text": "τ = time left in years; small τ underneath → big charm",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In the gamma class, gamma exploded as expiry came near. What do you expect charm to do in the last few days? Pause and decide.",
+     "ask": {
+      "q": "Gamma explodes as expiry nears. What do you expect charm (delta's drift per day) to do in the last few days, and why?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 200,
+       "text": "last few days: what does charm do?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It speeds up too, for the same reason: time to expiry shrinking towards zero. Here's a call struck just above the price, at 102. A month out its delta drifts a tiny amount each day. On the last day, about forty-five times faster.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "hl": "ch"
+      },
+      {
+       "hide": "cn"
+      },
+      {
+       "chart": "cc",
+       "x": 60,
+       "y": 110,
+       "w": 680,
+       "h": 320,
+       "title": "delta lost per day, in delta points (strike 102, price 100, vol 25%)",
+       "xd": [
+        0,
+        30
+       ],
+       "yd": [
+        0,
+        11
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "30 days left"
+        ],
+        [
+         16,
+         "14"
+        ],
+        [
+         23,
+         "7"
+        ],
+        [
+         29,
+         "1"
+        ]
+       ],
+       "pl": 46,
+       "size": 17
+      },
+      {
+       "series": "cs",
+       "chart": "cc",
+       "pts": [
+        [
+         0,
+         0.218
+        ],
+        [
+         2,
+         0.238
+        ],
+        [
+         4,
+         0.262
+        ],
+        [
+         6,
+         0.291
+        ],
+        [
+         8,
+         0.326
+        ],
+        [
+         10,
+         0.369
+        ],
+        [
+         12,
+         0.425
+        ],
+        [
+         14,
+         0.496
+        ],
+        [
+         16,
+         0.593
+        ],
+        [
+         18,
+         0.727
+        ],
+        [
+         20,
+         0.926
+        ],
+        [
+         21,
+         1.064
+        ],
+        [
+         22,
+         1.241
+        ],
+        [
+         23,
+         1.476
+        ],
+        [
+         24,
+         1.798
+        ],
+        [
+         25,
+         2.259
+        ],
+        [
+         25.5,
+         2.571
+        ],
+        [
+         26,
+         2.961
+        ],
+        [
+         26.5,
+         3.461
+        ],
+        [
+         27,
+         4.116
+        ],
+        [
+         27.5,
+         4.996
+        ],
+        [
+         28,
+         6.205
+        ],
+        [
+         28.25,
+         6.973
+        ],
+        [
+         28.5,
+         7.866
+        ],
+        [
+         28.75,
+         8.861
+        ],
+        [
+         29,
+         9.831
+        ]
+       ],
+       "tone": "red",
+       "ms": 2200
+      },
+      {
+       "dot": "c30",
+       "chart": "cc",
+       "at": [
+        0,
+        0.218
+       ],
+       "text": "0.22",
+       "dx": 6,
+       "dy": -16,
+       "anchor": "start"
+      },
+      {
+       "dot": "c1",
+       "chart": "cc",
+       "at": [
+        29,
+        9.831
+       ],
+       "text": "9.8",
+       "dx": -10,
+       "dy": 0,
+       "anchor": "end",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Think of a parking meter that keeps draining while your car sits perfectly still. Desks use charm to plan an overnight or weekend rebalance, when time passes but nothing trades.",
+     "do": [
+      {
+       "note": "pm",
+       "chart": "cc",
+       "at": [
+        2,
+        7.5
+       ],
+       "text": "a parking meter: time alone drains it",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Vomma: vega's bend",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Vomma, also called volga, is vega's own sensitivity to vol. It's how vega changes as vol changes: vega's bend, or convexity.",
+     "do": [
+      {
+       "eq": "vo",
+       "x": 400,
+       "y": 50,
+       "size": 32,
+       "parts": [
+        [
+         "Vomma = ∂ν/∂σ = ",
+         "l"
+        ],
+        [
+         "ν d₁d₂ / σ",
+         "f",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's vega, per vol point, as implied vol rises, for two six-month calls. At the money, struck at 100, vega barely changes. Its vomma is close to zero.",
+     "do": [
+      {
+       "chart": "vg",
+       "x": 60,
+       "y": 90,
+       "w": 680,
+       "h": 300,
+       "title": "vega per vol point as implied vol rises (6 months)",
+       "xd": [
+        10,
+        50
+       ],
+       "yd": [
+        0,
+        0.32
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.1,
+         "0.10"
+        ],
+        [
+         0.2,
+         "0.20"
+        ],
+        [
+         0.3,
+         "0.30"
+        ]
+       ],
+       "xt": [
+        [
+         10,
+         "10%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         30,
+         "30%"
+        ],
+        [
+         40,
+         "40%"
+        ],
+        [
+         50,
+         "50% vol"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "va",
+       "chart": "vg",
+       "pts": [
+        [
+         10,
+         0.2777
+        ],
+        [
+         12,
+         0.2785
+        ],
+        [
+         14,
+         0.2789
+        ],
+        [
+         16,
+         0.2791
+        ],
+        [
+         18,
+         0.2793
+        ],
+        [
+         20,
+         0.2793
+        ],
+        [
+         22,
+         0.2793
+        ],
+        [
+         24,
+         0.2792
+        ],
+        [
+         26,
+         0.2791
+        ],
+        [
+         28,
+         0.279
+        ],
+        [
+         30,
+         0.2788
+        ],
+        [
+         32,
+         0.2786
+        ],
+        [
+         34,
+         0.2784
+        ],
+        [
+         36,
+         0.2782
+        ],
+        [
+         38,
+         0.278
+        ],
+        [
+         40,
+         0.2777
+        ],
+        [
+         42,
+         0.2775
+        ],
+        [
+         44,
+         0.2772
+        ],
+        [
+         46,
+         0.2769
+        ],
+        [
+         48,
+         0.2766
+        ],
+        [
+         50,
+         0.2762
+        ]
+       ],
+       "tone": "blue",
+       "label": "strike 100",
+       "lat": [
+        12,
+        0.279
+       ],
+       "ldy": -14,
+       "lanchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Far out of the money, struck at 120, it's different. Vega climbs as vol climbs. That's positive vomma.",
+     "do": [
+      {
+       "series": "vb",
+       "chart": "vg",
+       "pts": [
+        [
+         10,
+         0.0158
+        ],
+        [
+         12,
+         0.0391
+        ],
+        [
+         14,
+         0.0675
+        ],
+        [
+         16,
+         0.0962
+        ],
+        [
+         18,
+         0.1227
+        ],
+        [
+         20,
+         0.146
+        ],
+        [
+         22,
+         0.166
+        ],
+        [
+         24,
+         0.183
+        ],
+        [
+         26,
+         0.1973
+        ],
+        [
+         28,
+         0.2095
+        ],
+        [
+         30,
+         0.2198
+        ],
+        [
+         32,
+         0.2286
+        ],
+        [
+         34,
+         0.2361
+        ],
+        [
+         36,
+         0.2425
+        ],
+        [
+         38,
+         0.2481
+        ],
+        [
+         40,
+         0.2529
+        ],
+        [
+         42,
+         0.257
+        ],
+        [
+         44,
+         0.2606
+        ],
+        [
+         46,
+         0.2637
+        ],
+        [
+         48,
+         0.2664
+        ],
+        [
+         50,
+         0.2688
+        ]
+       ],
+       "tone": "purple",
+       "label": "strike 120",
+       "lat": [
+        17,
+        0.06
+       ],
+       "ldx": 8,
+       "ldy": 0,
+       "lanchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So a position with positive vomma, like a long strangle, buying a call and a put both away from the price, gains vega faster as vol rises. That's the basis of volga trades: bets that vol itself becomes more volatile.",
+     "do": [
+      {
+       "note": "vt",
+       "x": 400,
+       "y": 420,
+       "text": "long strangle: positive vomma, a bet on vol-of-vol",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Gamma's three children",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The last three all describe gamma. Speed is how gamma changes with price. Gamma is already a second derivative, so speed is a third.",
+     "do": [
+      {
+       "eq": "sp",
+       "x": 400,
+       "y": 60,
+       "size": 30,
+       "parts": [
+        [
+         "Speed = ∂Γ/∂S = ",
+         "l"
+        ],
+        [
+         "−(Γ/S)(d₁/(σ√τ) + 1)",
+         "f"
+        ]
+       ]
+      },
+      {
+       "box": "bS",
+       "x": 40,
+       "y": 120,
+       "w": 230,
+       "h": 110,
+       "text": "Speed",
+       "sub": "gamma vs price",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Color is how gamma decays with time. It tells a gamma scalper, from the delta hedging class, how their gamma will change over several days, even with no price move.",
+     "do": [
+      {
+       "box": "bL",
+       "x": 285,
+       "y": 120,
+       "w": 230,
+       "h": 110,
+       "text": "Color",
+       "sub": "gamma vs time",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Zomma is how gamma changes with vol. When vol reprices fast, the gamma a hedger thought they had can change before the price moves at all.",
+     "do": [
+      {
+       "box": "bZ",
+       "x": 530,
+       "y": 120,
+       "w": 230,
+       "h": 110,
+       "text": "Zomma",
+       "sub": "gamma vs vol",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "To be honest, these three are niche. Most desks never quote them. They matter for very large gamma books, or in gaps, where gamma itself changes within one move.",
+     "do": [
+      {
+       "dim": "bS"
+      },
+      {
+       "dim": "bL"
+      },
+      {
+       "dim": "bZ"
+      },
+      {
+       "box": "ni",
+       "x": 120,
+       "y": 270,
+       "w": 560,
+       "h": 110,
+       "text": "real, but niche",
+       "sub": "very large books, or gaps",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A vanna flow, step by step",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's scenario. A dealer desk is short a big book of slightly out-of-the-money calls on a major currency pair. A central bank decision is two days away.",
+     "do": [
+      {
+       "box": "dk",
+       "x": 250,
+       "y": 50,
+       "w": 300,
+       "h": 80,
+       "text": "dealer: short OTM calls",
+       "sub": "bank decision in 2 days",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Before the announcement, traders bid up implied vol, a normal pre-event pattern. Spot, the current price, barely moves, drifting in a twenty-pip range.",
+     "do": [
+      {
+       "chip": "vu",
+       "x": 160,
+       "y": 175,
+       "text": "implied vol ↑",
+       "tone": "purple"
+      },
+      {
+       "chip": "sf",
+       "x": 160,
+       "y": 225,
+       "text": "spot: flat",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Positive vanna means those calls' delta rises with vol. The desk is short them, so its delta keeps getting shorter. To stay flat, it buys the currency. Real buying, on a day the price did nothing.",
+     "do": [
+      {
+       "box": "by",
+       "x": 40,
+       "y": 260,
+       "w": 270,
+       "h": 100,
+       "text": "desk buys",
+       "sub": "to stay hedged",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's not someone expecting a breakout. It's a vanna flow: vol repricing, not a view on direction.",
+     "do": [
+      {
+       "note": "nd",
+       "x": 400,
+       "y": 410,
+       "text": "vanna flow: vol repricing, not direction",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then the decision lands, and vol collapses: the usual vol crush. Delta drifts back down, and the desk sells back what it bought. A desk watching only gamma would miss both legs.",
+     "do": [
+      {
+       "chip": "vd",
+       "x": 600,
+       "y": 175,
+       "text": "vol crush ↓",
+       "tone": "purple"
+      },
+      {
+       "box": "sl",
+       "x": 490,
+       "y": 260,
+       "w": 270,
+       "h": 100,
+       "text": "desk sells back",
+       "sub": "vol fell, not price",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "by",
+        "sl"
+       ],
+       "label": "after the decision",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Adding it up across a book",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The gamma exposure class turned one option's gamma into a dollar figure for a whole strike. Vanna adds up the same way.",
+     "do": [
+      {
+       "eq": "ve",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "VannaExp",
+         "l"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "Vanna",
+         "a"
+        ],
+        [
+         " × ",
+         "x1"
+        ],
+        [
+         "OI",
+         "b"
+        ],
+        [
+         " × 100",
+         "c"
+        ],
+        [
+         " × S",
+         "d"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "OI is open interest, the number of contracts still outstanding at that strike. Each contract covers a hundred shares. Times the price, S, turns shares into dollars.",
+     "speak": "O I is open interest, the number of contracts still outstanding at that strike. Each contract covers a hundred shares. Times the price, S, turns shares into dollars.",
+     "do": [
+      {
+       "hl": "ve",
+       "part": [
+        "b",
+        "c",
+        "d"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "oi",
+       "x": 50,
+       "y": 130,
+       "w": 330,
+       "h": 100,
+       "text": "OI × 100",
+       "sub": "contracts → shares",
+       "tone": "blue"
+      },
+      {
+       "box": "ss",
+       "x": 420,
+       "y": 130,
+       "w": 330,
+       "h": 100,
+       "text": "× S",
+       "sub": "shares → dollars",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One scaling step. The raw formula is per hundred vol points. Multiply by 0.01 to read it per vol point, the way flow tools quote it.",
+     "speak": "One scaling step. The raw formula is per hundred vol points. Multiply by nought point nought one to read it per vol point, the way flow tools quote it.",
+     "do": [
+      {
+       "hl": "ve"
+      },
+      {
+       "note": "sc",
+       "x": 400,
+       "y": 270,
+       "text": "× 0.01 → per 1 vol point",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And we still have to assume whether dealers are net long or short at each strike. That's an assumption, not something we can see, exactly as in the gamma class. A fancier formula doesn't make it more certain.",
+     "do": [
+      {
+       "box": "sg",
+       "x": 150,
+       "y": 310,
+       "w": 500,
+       "h": 100,
+       "text": "dealer sign: assumed",
+       "sub": "not observed",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A toy book",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's toy book. Price 100, and assume dealers are short every strike, to keep the sums simple. The 105 strike uses our 0.4870. The 95 and 100 strikes use made-up round figures, just to show the arithmetic.",
+     "speak": "Here's the lesson's toy book. Price 100, and assume dealers are short every strike, to keep the sums simple. The 105 strike uses our nought point four eight seven. The 95 and 100 strikes use made-up round figures, just to show the arithmetic.",
+     "do": [
+      {
+       "chart": "tb",
+       "x": 40,
+       "y": 40,
+       "w": 450,
+       "h": 380,
+       "title": "dealer vanna exposure, per vol point",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        -400000,
+        0
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         -200000,
+         "−200k"
+        ],
+        [
+         -400000,
+         "−400k"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "95"
+        ],
+        [
+         2,
+         "100"
+        ],
+        [
+         3,
+         "105"
+        ]
+       ],
+       "pl": 54,
+       "zero": true
+      }
+     ]
+    },
+    {
+     "say": "Minus vanna, times open interest, times a hundred. That's minus 50 thousand dollars at 95, minus 270 thousand at 100, and minus 340,900 at 105. In total, about 661 thousand dollars.",
+     "speak": "Minus vanna, times open interest, times a hundred. That's minus fifty thousand dollars at 95, minus two hundred and seventy thousand at 100, and minus three hundred and forty thousand nine hundred at 105. In total, about six hundred and sixty one thousand dollars.",
+     "do": [
+      {
+       "bars": "tbb",
+       "chart": "tb",
+       "data": [
+        [
+         1,
+         -50000,
+         "−$50k",
+         "red"
+        ],
+        [
+         2,
+         -270000,
+         "−$270k",
+         "red"
+        ],
+        [
+         3,
+         -340900,
+         "−$341k",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "tot",
+       "x": 520,
+       "y": 60,
+       "w": 250,
+       "h": 100,
+       "text": "total",
+       "sub": "≈ $661,000",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So a one point rise in implied vol across this book forces about 661 thousand dollars of buying, with the price unchanged. The gamma class's toy book, under the same simplification, gave about 17 million dollars per 1% move.",
+     "speak": "So a one point rise in implied vol across this book forces about six hundred and sixty one thousand dollars of buying, with the price unchanged. The gamma class's toy book, under the same simplification, gave about seventeen million dollars per one percent move.",
+     "do": [
+      {
+       "box": "gx",
+       "x": 520,
+       "y": 180,
+       "w": 250,
+       "h": 100,
+       "text": "gamma book",
+       "sub": "≈ $17.0M per 1%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "About twenty-six times apart. One reason is the units. Gamma exposure has S squared in it: a 1% move is measured in units of the price, so it brings a second S. A vol point isn't, so vanna exposure has only one. And the two are quoted per different shocks.",
+     "speak": "About twenty six times apart. One reason is the units. Gamma exposure has S squared in it: a one percent move is measured in units of the price, so it brings a second S. A vol point isn't, so vanna exposure has only one. And the two are quoted per different shocks.",
+     "do": [
+      {
+       "box": "rt",
+       "x": 520,
+       "y": 300,
+       "w": 250,
+       "h": 100,
+       "text": "≈ 26× apart",
+       "sub": "S² against S",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Charm flows",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Charm adds up the same way: charm, times open interest, times a hundred. That's the shares of delta that shift per day across a strike. Times the price, for dollars.",
+     "do": [
+      {
+       "eq": "ce",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "CharmExp = Charm × OI × 100",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The raw formula is per year. Divide by 365 to get per calendar day, which is how a desk plans its day-to-day rebalancing.",
+     "do": [
+      {
+       "note": "d365",
+       "x": 400,
+       "y": 140,
+       "text": "÷ 365 → per calendar day",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "As expiry nears, dealers' combined delta shifts purely because time passes. No price move, no vol move. That forced, time-driven rebalancing is a charm flow.",
+     "do": [
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 120,
+       "y": 190,
+       "s": 1.0,
+       "label": "time alone",
+       "tone": "red"
+      },
+      {
+       "box": "cf",
+       "x": 290,
+       "y": 200,
+       "w": 400,
+       "h": 90,
+       "text": "charm flow",
+       "sub": "re-hedging from the calendar",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And it's biggest in the final few days. That's the same window where the gamma class found gamma jumped about 5.5 times, from thirty days out to one. Both blow up as time to expiry heads for zero.",
+     "speak": "And it's biggest in the final few days. That's the same window where the gamma class found gamma jumped about five and a half times, from thirty days out to one. Both blow up as time to expiry heads for zero.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 360,
+       "text": "same final days as gamma's ~5.5× jump",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "15 January 2015",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the day the small terms became the whole story. From September 2011, the Swiss National Bank held a floor. It promised a euro would cost at least 1.20 francs, and would buy unlimited euros to defend it.",
+     "speak": "Now the day the small terms became the whole story. From September twenty eleven, the Swiss National Bank held a floor. It promised a euro would cost at least one point two nought francs, and would buy unlimited euros to defend it.",
+     "do": [
+      {
+       "chart": "fx",
+       "x": 40,
+       "y": 30,
+       "w": 460,
+       "h": 390,
+       "title": "EUR/CHF, a sketch (not data)",
+       "xd": [
+        0,
+        16
+       ],
+       "yd": [
+        0.8,
+        1.3
+       ],
+       "yt": [
+        [
+         0.85,
+         "~0.85"
+        ],
+        [
+         1.2,
+         "1.20"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "2011"
+        ],
+        [
+         14,
+         "15 Jan 2015"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "series": "fl",
+       "chart": "fx",
+       "pts": [
+        [
+         0,
+         1.2
+        ],
+        [
+         14,
+         1.2
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "the floor",
+       "lat": [
+        4,
+        1.2
+       ],
+       "ldy": 16
+      }
+     ]
+    },
+    {
+     "say": "For more than three years, the rate sat just above the line. Implied vol on its options fell very low. Selling out-of-the-money puts, which pay only if the floor breaks, looked like collecting rent on an event the bank had promised wouldn't happen.",
+     "do": [
+      {
+       "series": "px",
+       "chart": "fx",
+       "pts": [
+        [
+         0,
+         1.205
+        ],
+        [
+         3,
+         1.202
+        ],
+        [
+         6,
+         1.204
+        ],
+        [
+         9,
+         1.201
+        ],
+        [
+         12,
+         1.203
+        ],
+        [
+         14,
+         1.201
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1500
+      },
+      {
+       "box": "sp",
+       "x": 520,
+       "y": 50,
+       "w": 250,
+       "h": 100,
+       "text": "short OTM puts",
+       "sub": "looked like rent",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "On the morning of 15 January 2015, the bank removed the floor without warning, and cut its deposit rate to minus 0.75%. The euro traded as low as about 0.85 francs within minutes. Close to a thirty percent fall, before recovering part of the way.",
+     "speak": "On the morning of the fifteenth of January twenty fifteen, the bank removed the floor without warning, and cut its deposit rate to minus nought point seven five percent. The euro traded as low as about nought point eight five francs within minutes. Close to a thirty percent fall, before recovering part of the way.",
+     "do": [
+      {
+       "series": "gp",
+       "chart": "fx",
+       "pts": [
+        [
+         14,
+         1.201
+        ],
+        [
+         14.3,
+         0.86
+        ],
+        [
+         14.8,
+         1.0
+        ],
+        [
+         16,
+         1.02
+        ]
+       ],
+       "tone": "red",
+       "ms": 900
+      },
+      {
+       "box": "gap",
+       "x": 520,
+       "y": 170,
+       "w": 250,
+       "h": 100,
+       "text": "~30% in minutes",
+       "sub": "vol jumps too",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Many orders filled far from where they were placed. FXCM needed a rescue loan of about 300 million dollars, and Alpari's UK arm went insolvent. The broker story is in the four option positions class.",
+     "speak": "Many orders filled far from where they were placed. F X C M needed a rescue loan of about three hundred million dollars, and Alpari's U K arm went insolvent. The broker story is in the four option positions class.",
+     "do": [
+      {
+       "box": "br",
+       "x": 520,
+       "y": 290,
+       "w": 250,
+       "h": 100,
+       "text": "brokers hit",
+       "sub": "FXCM ~$300m loan",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the small terms became the P&L",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the risk report. On a normal day, the price move and the vol move are small, so the vanna and vomma terms are tiny.",
+     "do": [
+      {
+       "eq": "r1",
+       "x": 400,
+       "y": 60,
+       "size": 34,
+       "parts": [
+        [
+         "ΔV ≈ Δ dS + ½Γ dS² + ν dσ",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "r2",
+       "x": 400,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "+ Vanna dS dσ",
+         "va",
+         "purple"
+        ],
+        [
+         "  + ½ Vomma dσ²",
+         "vo",
+         "purple"
+        ],
+        [
+         "  + Θ dt",
+         "th"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That morning, both were enormous at the same time. So their product wasn't small any more.",
+     "speak": "That morning, both were enormous at the same time. So their product wasn't small any more.",
+     "do": [
+      {
+       "hl": "r2",
+       "part": [
+        "va",
+        "vo"
+       ],
+       "tone": "amber"
+      },
+      {
+       "chip": "bs",
+       "x": 260,
+       "y": 185,
+       "text": "dS: huge",
+       "tone": "red"
+      },
+      {
+       "chip": "bv",
+       "x": 540,
+       "y": 185,
+       "text": "dσ: huge",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For a short out-of-the-money put, both terms hurt the seller. Vanna: as vol rose, the position's long delta grew while spot was falling. Vomma: its short vega grew too, so each extra vol point cost more than the last.",
+     "do": [
+      {
+       "box": "pv",
+       "x": 60,
+       "y": 225,
+       "w": 330,
+       "h": 100,
+       "text": "Vanna",
+       "sub": "long delta grows as spot falls",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "po",
+       "x": 410,
+       "y": 225,
+       "w": 330,
+       "h": 100,
+       "text": "Vomma",
+       "sub": "each vol point costs more",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A book hedged flat on delta and vega was, by design, unhedged against exactly these terms.",
+     "do": [
+      {
+       "note": "fl",
+       "x": 400,
+       "y": 355,
+       "text": "flat on delta and vega ≠ safe",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then the move went past every strike, with no tradeable prices along the way. The expansion stopped describing the book. Even the niche terms, like speed and zomma, weren't small.",
+     "do": [
+      {
+       "dim": "r1"
+      },
+      {
+       "dim": "r2"
+      },
+      {
+       "dim": "pv"
+      },
+      {
+       "dim": "po"
+      },
+      {
+       "note": "br",
+       "x": 400,
+       "y": 410,
+       "text": "past every strike: the expansion itself breaks",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how is this used? Options-flow tools that publish dealer gamma estimates increasingly publish vanna and charm too. They explain flow on days when the price barely moved but implied vol did.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 160,
+       "text": "vol-event\nflow commentary",
+       "sub": "price still, vol moved",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Mostly it's used after the fact, to explain why a hedging flow happened. Closer to a forensic tool than a signal to enter a trade.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 160,
+       "text": "explaining,\nnot predicting",
+       "sub": "a forensic tool",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On the vomma side, a desk that expects vol-of-vol to rise can build a position with positive vomma, like a long strangle.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 240,
+       "w": 350,
+       "h": 160,
+       "text": "volga trades",
+       "sub": "positive vomma on purpose",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And before a weekend, when nothing trades but time still passes, a desk uses charm to estimate how stale its delta hedge will be by Monday.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 240,
+       "w": 350,
+       "h": 160,
+       "text": "charm before\nthe weekend",
+       "sub": "how stale by Monday?",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the common mistakes. One: assuming every desk watches all six. Vanna and charm show up in real flow talk. Speed, color and zomma rarely do.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 110,
+       "text": "all six watched?",
+       "sub": "no: mainly vanna, charm",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two. A commentator says a large positive dealer vanna exposure at a strike means the market is bullish. What's wrong with that? Pause and decide.",
+     "ask": {
+      "q": "\"Large positive dealer vanna exposure at a strike means the market is bullish.\" What's wrong with that claim?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 595,
+       "y": 115,
+       "text": "\"big vanna = bullish\"?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It mixes up a hedging description with a forecast. It means a vol move at that strike will force a big hedging flow. It says nothing about which way the price will go.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 110,
+       "text": "hedging, not forecast",
+       "sub": "no direction in it",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: forgetting the dealer-sign assumption travels with every one of these numbers. Four: treating vanna and charm flows as gamma-sized. On the toy books they were about twenty-six times smaller.",
+     "speak": "Three: forgetting the dealer-sign assumption travels with every one of these numbers. Four: treating vanna and charm flows as gamma-sized. On the toy books they were about twenty six times smaller.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "dealer sign",
+       "sub": "still assumed",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "gamma-sized?",
+       "sub": "no: ~26× smaller",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Vanna and charm explain real flow that gamma can't. They just aren't the same size.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "real, distinct, and smaller",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has our desk tested? The popular claim is that vanna and charm flows push index prices in a predictable direction in the days around monthly options expiry. That claim hasn't been tested here.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 100,
+       "y": 50,
+       "w": 600,
+       "h": 100,
+       "text": "vanna and charm flows into expiry",
+       "sub": "not tested here",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A fair test would need a daily dealer vanna and charm series, built from each morning's open interest. A direction and window fixed in advance. Matched weeks with the same vol as controls. And a held-out period. None of that has been run.",
+     "do": [
+      {
+       "note": "ft",
+       "x": 400,
+       "y": 185,
+       "text": "needs: point-in-time series, fixed window, controls, held-out data",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "The nearest result is about gamma, on the Nasdaq. The dealer-gamma range effect came out at plus 0.306 on ordinary days, and plus 0.306 on event days, which include options expiry. Expiry added nothing to gamma's range effect.",
+     "speak": "The nearest result is about gamma, on the Nasdaq. The dealer-gamma range effect came out at plus nought point three nought six on ordinary days, and plus nought point three nought six on event days, which include options expiry. Expiry added nothing to gamma's range effect.",
+     "do": [
+      {
+       "chart": "gr",
+       "x": 80,
+       "y": 215,
+       "w": 380,
+       "h": 220,
+       "title": "gamma range effect (gex-range)",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        0.42
+       ],
+       "pt": 44,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "ordinary days"
+        ],
+        [
+         2,
+         "event days"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "grb",
+       "chart": "gr",
+       "data": [
+        [
+         1,
+         0.306,
+         "+0.306",
+         "blue"
+        ],
+        [
+         2,
+         0.306,
+         "+0.306",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Our records have since updated that study. Its verdict is now too small to tell, and about half its size turned out to be recent market falls. It's about how far prices travel, never direction. And it says nothing either way about vanna or charm.",
+     "do": [
+      {
+       "box": "up",
+       "x": 490,
+       "y": 225,
+       "w": 280,
+       "h": 200,
+       "text": "now: too small\nto tell",
+       "sub": "range only, not direction",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Second-order Greeks ask how a first-order Greek itself responds to price, vol or time. They all come from the same Black-Scholes formula.",
+     "speak": "Let's recap. Second-order Greeks ask how a first-order Greek itself responds to price, vol or time. They all come from the same Black Scholes formula.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 80,
+       "text": "How a Greek itself responds to price, vol or time",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Vanna and charm matter most. A vol move alone, or a day passing alone, forces dealers to re-hedge. Those flows are real, mechanical, and much smaller than gamma's, and they carry no direction.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 175,
+       "w": 680,
+       "h": 80,
+       "text": "Vanna and charm: vol or time alone forces re-hedging",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the small terms matter when price and vol jump together. Then, as on 15 January 2015, the whole expansion can fail.",
+     "speak": "And the small terms matter when price and vol jump together. Then, as on the fifteenth of January twenty fifteen, the whole expansion can fail.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 275,
+       "w": 680,
+       "h": 80,
+       "text": "Big joint jumps: small terms matter, then fail",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has every formula, a live vanna calculator and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: every formula, a live calculator, practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,3448 @@
+{
+ "slug": "investor-mood-forced-selling",
+ "title": "Mood, the quote and forced selling, from scratch",
+ "lesson": "lessons/investor-mood-forced-selling.html",
+ "minutes": 18,
+ "blurb": "What a quoted price really is, the margin, risk-limit and volatility rules that turn investors into forced sellers, and why forced selling makes everything fall together.",
+ "sources": [
+  "lessons/investor-mood-forced-selling.html",
+  "js/deskEvidence.js: breadth-all-down, squeeze-fuel, fear-gold, funding-stress"
+ ],
+ "scenes": [
+  {
+   "title": "Why this lesson matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A price is just where the last willing buyer met the last willing seller. Most of the time, both of them are choosing.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a price: where a buyer and a seller met",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "person",
+       "x": 150,
+       "y": 70,
+       "s": 0.9,
+       "label": "buyer: choosing",
+       "tone": "green"
+      },
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 350,
+       "y": 70,
+       "s": 0.9,
+       "tone": "blue"
+      },
+      {
+       "icon": "s",
+       "name": "person",
+       "x": 550,
+       "y": 70,
+       "s": 0.9,
+       "label": "seller: choosing",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In a crisis, one side stops choosing. Margin calls, fund redemptions and risk limits turn sellers into people who must sell, at any price, whatever they can.",
+     "do": [
+      {
+       "box": "m",
+       "x": 400,
+       "y": 205,
+       "w": 360,
+       "h": 60,
+       "text": "seller: MUST sell",
+       "size": 22,
+       "sub": "any price, anything",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The days people remember, like March 2020, the UK gilt spiral and August 2024, were like that. The move came less from people changing their minds than from people who no longer had a choice.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 110,
+       "y": 220,
+       "text": "March 2020",
+       "tone": "red"
+      },
+      {
+       "chip": "c2",
+       "x": 125,
+       "y": 262,
+       "text": "UK gilt spiral",
+       "tone": "red"
+      },
+      {
+       "chip": "c3",
+       "x": 275,
+       "y": 220,
+       "text": "August 2024",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This class builds three things. What a quoted price really is. The rules that turn an investor into a forced seller. And why forced selling makes the safest bond in the world fall on the same day as stocks.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 340,
+       "w": 230,
+       "h": 70,
+       "text": "what a quote is",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 285,
+       "y": 340,
+       "w": 230,
+       "h": 70,
+       "text": "who is forced",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "k3",
+       "x": 540,
+       "y": 340,
+       "w": 230,
+       "h": 70,
+       "text": "what they sell",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The car-boot sale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a car-boot sale. The price of a lamp is whatever the keenest buyer and the most willing seller agree on.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a car-boot sale",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "lamp",
+       "name": "house",
+       "x": 350,
+       "y": 70,
+       "s": 0.9,
+       "label": "the lamp",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If the seller is in no hurry and nobody offers enough, they take the lamp home. That's a voluntary seller: they have a floor.",
+     "do": [
+      {
+       "box": "v",
+       "x": 40,
+       "y": 220,
+       "w": 330,
+       "h": 90,
+       "text": "voluntary seller",
+       "size": 22,
+       "sub": "has a floor; can take it home",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now imagine the landlord is at the gate, demanding the rent in cash, in the next ten minutes. The seller will take whatever is offered.",
+     "do": [
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 600,
+       "y": 70,
+       "s": 0.8,
+       "label": "rent due: 10 min",
+       "tone": "red"
+      },
+      {
+       "box": "f",
+       "x": 430,
+       "y": 220,
+       "w": 330,
+       "h": 90,
+       "text": "forced seller",
+       "size": 22,
+       "sub": "no floor; sells now",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And they'll sell the thing people will actually pay cash for right now. That might be their best item, not their worst. Nothing about the lamp changed. The seller did. That's forced selling, and it's how a perfectly good asset can fall hard for reasons that have nothing to do with it.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 595,
+       "y": 340,
+       "text": "sells what turns into cash",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "nothing about the lamp changed: the seller did",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The order book and the quote",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real thing. An order book is a list of waiting orders. Bids are buyers, each with a price and a size. Asks are sellers.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an order book",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "ask",
+       "x": 40,
+       "y": 75,
+       "w": 300,
+       "h": 60,
+       "text": "asks (sellers)",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "mid",
+       "x": 40,
+       "y": 145,
+       "w": 300,
+       "h": 44,
+       "text": "mid 100.00",
+       "size": 20
+      },
+      {
+       "box": "b0",
+       "x": 40,
+       "y": 199,
+       "w": 300,
+       "h": 50,
+       "text": "99.95   ·   20 units",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 257,
+       "w": 300,
+       "h": 50,
+       "text": "99.90   ·   32 units",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 40,
+       "y": 315,
+       "w": 300,
+       "h": 50,
+       "text": "99.85   ·   44 units",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "more",
+       "x": 190,
+       "y": 392,
+       "text": "… and so on down",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The best bid and the best ask together are the quote. The gap between them is the spread.",
+     "do": [
+      {
+       "pulse": "b0"
+      },
+      {
+       "pulse": "ask"
+      },
+      {
+       "box": "q",
+       "x": 400,
+       "y": 80,
+       "w": 370,
+       "h": 70,
+       "text": "quote = best bid + best ask",
+       "size": 21,
+       "sub": "the gap = the spread",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The price printed on your screen is the last trade. One marginal buyer met one marginal seller, for whatever size they traded. It says nothing about how much more would trade there.",
+     "do": [
+      {
+       "box": "lt",
+       "x": 400,
+       "y": 170,
+       "w": 370,
+       "h": 70,
+       "text": "screen price = last trade",
+       "size": 21,
+       "sub": "for a size that may be tiny",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Look at the best bid here: only 20 units. A sell order bigger than that fills this level, then the next one down, and so on. Traders say it walks the book.",
+     "do": [
+      {
+       "line": "wl",
+       "points": [
+        [
+         358,
+         205
+        ],
+        [
+         358,
+         375
+        ],
+        [
+         348,
+         362
+        ],
+        [
+         358,
+         375
+        ],
+        [
+         368,
+         362
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "note": "wk",
+       "x": 580,
+       "y": 270,
+       "text": "a big sell order walks down",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Your average price is the size-weighted average of every level you touched. Each price times the amount filled there, all added up, divided by the total amount.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 585,
+       "y": 325,
+       "size": 30,
+       "parts": [
+        [
+         "p̄ = ",
+         "pb",
+         "amber"
+        ],
+        [
+         "Σ pᵢ qᵢ",
+         "top",
+         null,
+         true
+        ],
+        [
+         " / ",
+         "sl",
+         null,
+         true
+        ],
+        [
+         "Σ qᵢ",
+         "bot",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e1",
+       "part": [
+        "top",
+        "sl",
+        "bot"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And the impact is how far the deepest fill landed below the mid-price, the halfway point before you arrived, as a fraction of that mid.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 585,
+       "y": 390,
+       "size": 22,
+       "parts": [
+        [
+         "impact = ",
+         "i",
+         "red"
+        ],
+        [
+         "(p_last − p_mid) / p_mid",
+         "f"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Size, depth and the square-root law",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of selling a mountain. The first buyer only wants a little, so you keep going to buyers who pay less, and less, until it's gone. The bigger the mountain, and the fewer the buyers, the lower you end up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "selling a mountain",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "mt",
+       "name": "crowd",
+       "x": 60,
+       "y": 70,
+       "s": 0.9,
+       "label": "fewer buyers, lower prices",
+       "tone": "blue"
+      },
+      {
+       "line": "stairs",
+       "points": [
+        [
+         250,
+         90
+        ],
+        [
+         330,
+         90
+        ],
+        [
+         330,
+         130
+        ],
+        [
+         410,
+         130
+        ],
+        [
+         410,
+         175
+        ],
+        [
+         490,
+         175
+        ],
+        [
+         490,
+         225
+        ],
+        [
+         570,
+         225
+        ],
+        [
+         570,
+         280
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Quick check. The screen shows a stock at 50.00. Why might selling a million shares get an average price well below 50? Pause and decide.",
+     "speak": "Quick check. The screen shows a stock at 50 point nought nought. Why might selling a million shares get an average price well below 50? Pause and decide.",
+     "ask": {
+      "q": "The screen shows 50.00. Why might selling 1 million shares average well below 50?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "qq",
+       "x": 400,
+       "y": 300,
+       "w": 370,
+       "h": 76,
+       "text": "screen: 50.00",
+       "size": 22,
+       "sub": "sell 1,000,000 shares?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because 50.00 is where the last small trade happened. The best bid may hold only a few thousand shares. A big order fills that, then walks down through lower bids, so the average sits below the quote, and the last fill lower still.",
+     "speak": "Because 50 point nought nought is where the last small trade happened. The best bid may hold only a few thousand shares. A big order fills that, then walks down through lower bids, so the average sits below the quote, and the last fill lower still.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 30,
+       "y": 300,
+       "w": 350,
+       "h": 76,
+       "text": "50.00 = the last small trade",
+       "size": 21,
+       "sub": "the rest walks down",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Across many markets, the average impact of a large order grows roughly with the square root of its size relative to normal volume, scaled by volatility. It's called the square-root law.",
+     "do": [
+      {
+       "hide": "mt"
+      },
+      {
+       "hide": "stairs"
+      },
+      {
+       "hide": "qq"
+      },
+      {
+       "hide": "ans"
+      },
+      {
+       "hide": "t"
+      },
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 40,
+       "text": "the square-root law",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "sq",
+       "x": 400,
+       "y": 120,
+       "size": 28,
+       "parts": [
+        [
+         "impact ≈ ",
+         "i"
+        ],
+        [
+         "volatility",
+         "v",
+         null,
+         true
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "√(size / normal volume)",
+         "r",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "sq",
+       "part": [
+        "v",
+        "x",
+        "r"
+       ]
+      },
+      {
+       "hl": "sq",
+       "part": "r",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So two inputs matter. How much you must trade, and how deep and calm the book is.",
+     "do": [
+      {
+       "hl": "sq"
+      },
+      {
+       "box": "in1",
+       "x": 60,
+       "y": 190,
+       "w": 320,
+       "h": 80,
+       "text": "how much you must sell",
+       "size": 22,
+       "sub": "(the order)",
+       "tone": "blue"
+      },
+      {
+       "box": "in2",
+       "x": 420,
+       "y": 190,
+       "w": 320,
+       "h": 80,
+       "text": "how deep and calm the book is",
+       "size": 20,
+       "sub": "(the market)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Forced selling makes the first one large at exactly the moment the second is thin. The rest of the class explains why.",
+     "do": [
+      {
+       "sub": "in1",
+       "text": "forced: LARGE"
+      },
+      {
+       "sub": "in2",
+       "text": "at that moment: THIN"
+      },
+      {
+       "note": "key",
+       "x": 400,
+       "y": 340,
+       "text": "large sale + thin book, at the same moment",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four kinds of move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The everyday reading of a move is mood. Buying is optimism. Selling is fear. Not knowing is uncertainty, which shows up as volatility: how much prices swing.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four kinds of move",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "o",
+       "name": "up",
+       "x": 45,
+       "y": 80,
+       "s": 0.85,
+       "label": "optimism",
+       "tone": "green"
+      },
+      {
+       "icon": "fe",
+       "name": "down",
+       "x": 235,
+       "y": 80,
+       "s": 0.85,
+       "label": "fear",
+       "tone": "red"
+      },
+      {
+       "icon": "u",
+       "name": "dice",
+       "x": 425,
+       "y": 80,
+       "s": 0.85,
+       "label": "uncertainty",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That framing is useful, but it's missing a fourth kind of move. Systematic: selling that happens because a rule or a contract requires it, whatever the seller thinks.",
+     "do": [
+      {
+       "icon": "sy",
+       "name": "scroll",
+       "x": 615,
+       "y": 80,
+       "s": 0.85,
+       "label": "systematic",
+       "tone": "amber"
+      },
+      {
+       "box": "sb",
+       "x": 120,
+       "y": 240,
+       "w": 560,
+       "h": 70,
+       "text": "systematic = a rule makes them sell",
+       "size": 22,
+       "sub": "whatever they think",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Asking whether a move was forced is a different question from asking whether the market is scared. And it often has a better answer.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "\"was it forced?\" is not \"is the market scared?\"",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Voluntary versus forced",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two sellers, side by side. The voluntary seller sells because their view changed. They have a reservation price, a floor below which they stop and wait. They pick what to sell, usually what they like least, and can spread the sale over days.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two kinds of seller",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "vh",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 60,
+       "text": "voluntary seller",
+       "size": 22,
+       "sub": "my view changed",
+       "tone": "green"
+      },
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 150,
+       "w": 340,
+       "h": 56,
+       "text": "has a floor",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "v2",
+       "x": 40,
+       "y": 216,
+       "w": 340,
+       "h": 56,
+       "text": "sells what they like least",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "v3",
+       "x": 40,
+       "y": 282,
+       "w": 340,
+       "h": 56,
+       "text": "can take days",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The forced seller sells because a rule says so: a margin call, a redemption, a risk limit breached, or a volatility target cut. They have no floor. They sell whatever turns into cash fastest, often the most liquid or most profitable holding, and they must sell now.",
+     "do": [
+      {
+       "box": "fh",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 60,
+       "text": "forced seller",
+       "size": 22,
+       "sub": "a rule says so",
+       "tone": "red"
+      },
+      {
+       "box": "f1",
+       "x": 420,
+       "y": 150,
+       "w": 340,
+       "h": 56,
+       "text": "no floor at all",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "f2",
+       "x": 420,
+       "y": 216,
+       "w": 340,
+       "h": 56,
+       "text": "sells what turns to cash",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "f3",
+       "x": 420,
+       "y": 282,
+       "w": 340,
+       "h": 56,
+       "text": "must sell now",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "next: the rules that create forced sellers",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Leverage, then a 10% fall",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The first forcing rule is the margin call. A leveraged fund holds assets, A, paid for partly with a loan, L. Here, 500 of assets and a 400 loan.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a leveraged fund",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "ah",
+       "x": 120,
+       "y": 92,
+       "text": "assets 500",
+       "size": 20
+      },
+      {
+       "box": "eq0",
+       "x": 50,
+       "y": 110.0,
+       "w": 140,
+       "h": 60.0,
+       "text": "equity 100",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "ln0",
+       "x": 50,
+       "y": 170.0,
+       "w": 140,
+       "h": 240.0,
+       "text": "loan 400",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The fund's own money, the equity E, is assets minus loan. 500 minus 400 is 100.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 590,
+       "y": 110,
+       "size": 28,
+       "parts": [
+        [
+         "E = A − L",
+         "f"
+        ],
+        [
+         " = 500 − 400 = 100",
+         "n",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e1",
+       "part": "n"
+      }
+     ]
+    },
+    {
+     "say": "Leverage, written lambda, is assets over equity. 500 over 100 is 5. The lender allows at most 5 times, so the fund is right at its limit.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 590,
+       "y": 170,
+       "size": 28,
+       "parts": [
+        [
+         "λ = A / E",
+         "f"
+        ],
+        [
+         " = 500 / 100 = 5",
+         "n",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e2",
+       "part": "n"
+      }
+     ]
+    },
+    {
+     "say": "Now prices fall 10 percent. Assets drop from 500 to 450. But the loan doesn't move. It's still 400.",
+     "do": [
+      {
+       "note": "ah1",
+       "x": 290,
+       "y": 122,
+       "text": "after −10%: 450",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "eq1",
+       "x": 220,
+       "y": 140.0,
+       "w": 140,
+       "h": 30.0,
+       "text": "equity 50",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "ln1",
+       "x": 220,
+       "y": 170.0,
+       "w": 140,
+       "h": 240.0,
+       "text": "loan 400",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So equity has halved, from 100 to 50. A fall of x cuts equity by lambda times x, as a fraction. Five times 10 percent is half.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 590,
+       "y": 240,
+       "size": 28,
+       "parts": [
+        [
+         "E′ = 450 − 400 = 50",
+         "n"
+        ]
+       ]
+      },
+      {
+       "note": "e4",
+       "x": 590,
+       "y": 290,
+       "text": "equity falls λ·x = 5 × 10% = 50%",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And leverage has jumped to 450 over 50, which is 9. The lender's limit is still 5.",
+     "do": [
+      {
+       "box": "over",
+       "x": 420,
+       "y": 330,
+       "w": 340,
+       "h": 70,
+       "text": "leverage now 9×",
+       "size": 22,
+       "sub": "the limit is 5×",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The forced sale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "To get back within the limit, the fund must sell. The sale S is the assets now, minus the lender's maximum leverage times the equity now.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how much must it sell?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "S = ",
+         "s",
+         "amber"
+        ],
+        [
+         "A′",
+         "a"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "λmax",
+         "l"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "E′",
+         "e"
+        ]
+       ]
+      },
+      {
+       "hl": "s",
+       "part": "a",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So 450 minus 5 times 50. That's 450 minus 250, which is 200.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "eq": "s2",
+       "x": 400,
+       "y": 180,
+       "size": 34,
+       "parts": [
+        [
+         "= 450 − 5 × 50 = ",
+         "n"
+        ],
+        [
+         "200",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The fund must sell 200 of its 450. That's 44 percent of everything it owns, because prices fell 10 percent. And it sells at any price.",
+     "do": [
+      {
+       "box": "big",
+       "x": 150,
+       "y": 225,
+       "w": 500,
+       "h": 80,
+       "text": "a 10% fall → a 44% forced sale",
+       "size": 24,
+       "sub": "200 of 450, at any price",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It gets worse. Lenders tend to cut the maximum leverage when markets turn volatile. That makes the required sale bigger, at the very moment selling is most costly.",
+     "do": [
+      {
+       "hl": "s",
+       "part": "l",
+       "tone": "red"
+      },
+      {
+       "note": "cut",
+       "x": 400,
+       "y": 335,
+       "text": "volatile markets → lenders cut λmax → a bigger sale",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Economists Brunnermeier and Pedersen describe this as a margin spiral. Funding drying up and the market drying up, each draining the other.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "note": "bp",
+       "x": 400,
+       "y": 395,
+       "text": "the margin spiral (Brunnermeier and Pedersen)",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: a 4× fund",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. A fund at its maximum leverage of 4 times holds 400 of assets. Prices fall 5 percent. How much must it sell? Pause and work it out.",
+     "ask": {
+      "q": "A fund at its 4× maximum holds 400 of assets. Prices fall 5%. How much must it sell?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "g",
+       "x": 150,
+       "y": 75,
+       "w": 500,
+       "h": 80,
+       "text": "A = 400,  λmax = 4,  prices −5%",
+       "size": 22,
+       "sub": "how much must it sell?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Leverage of 4 on 400 of assets means equity is 100 and the loan is 300. After the fall, assets are 380 and equity is 80.",
+     "do": [
+      {
+       "eq": "w1",
+       "x": 400,
+       "y": 200,
+       "size": 26,
+       "parts": [
+        [
+         "E = 100,  L = 300",
+         "a"
+        ],
+        [
+         "   →   A′ = 380,  E′ = 80",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The sale is 380 minus 4 times 80. That's 380 minus 320, which is 60.",
+     "do": [
+      {
+       "eq": "w2",
+       "x": 400,
+       "y": 260,
+       "size": 32,
+       "parts": [
+        [
+         "S = 380 − 4 × 80 = ",
+         "a"
+        ],
+        [
+         "60",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 16 percent of its holdings, because prices fell 5 percent. Less leverage, a smaller multiplier, but the same machine.",
+     "do": [
+      {
+       "box": "r",
+       "x": 150,
+       "y": 310,
+       "w": 500,
+       "h": 80,
+       "text": "a 5% fall → a 16% forced sale",
+       "size": 22,
+       "sub": "lower leverage, smaller multiplier",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Risk limits: Value-at-Risk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second forcing rule lives inside banks and dealers. A dealer is a firm that buys from sellers and sells to buyers, holding stock in between. Dealers run under Value-at-Risk limits.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a dealer's risk limit",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "d",
+       "name": "bank",
+       "x": 30,
+       "y": 70,
+       "s": 0.8,
+       "label": "dealer",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Value-at-Risk is a loss that should only be exceeded with small probability over a short horizon. For a position of size Q, it's z, times the daily volatility sigma, times the square root of the horizon h, times Q.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 460,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "VaR = ",
+         "l"
+        ],
+        [
+         "z",
+         "z",
+         null,
+         true
+        ],
+        [
+         " σ",
+         "s",
+         null,
+         true
+        ],
+        [
+         " √h",
+         "h",
+         null,
+         true
+        ],
+        [
+         " Q",
+         "q",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "v",
+       "part": [
+        "z",
+        "s",
+        "h",
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "z is the confidence multiplier, 2.33 for 99 percent. h is the horizon in days.",
+     "speak": "z is the confidence multiplier, 2 point three three for 99 percent. h is the horizon in days.",
+     "do": [
+      {
+       "hl": "v",
+       "part": [
+        "z",
+        "h"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "zn",
+       "x": 460,
+       "y": 160,
+       "text": "z = 2.33 at 99%,  h = horizon in days",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now flip it round. The biggest position the limit allows is the limit divided by z sigma root h. Volatility sits on the bottom.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "eq": "qm",
+       "x": 400,
+       "y": 230,
+       "size": 34,
+       "parts": [
+        [
+         "Q_max = ",
+         "l"
+        ],
+        [
+         "VaR limit",
+         "t"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "(z σ √h)",
+         "b"
+        ]
+       ]
+      },
+      {
+       "hl": "qm",
+       "part": "b",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So double sigma, keep the limit the same, and the dealer may hold only half as much. Triple it, say from 0.5 percent a day to 1.5 percent, and they may hold a third.",
+     "speak": "So double sigma, keep the limit the same, and the dealer may hold only half as much. Triple it, say from nought point five percent a day to 1 point five percent, and they may hold a third.",
+     "do": [
+      {
+       "hl": "qm"
+      },
+      {
+       "box": "x2",
+       "x": 60,
+       "y": 290,
+       "w": 320,
+       "h": 80,
+       "text": "volatility × 2",
+       "size": 22,
+       "sub": "inventory ÷ 2",
+       "tone": "red"
+      },
+      {
+       "box": "x3",
+       "x": 420,
+       "y": 290,
+       "w": 320,
+       "h": 80,
+       "text": "0.5% → 1.5% a day",
+       "size": 22,
+       "sub": "inventory ÷ 3",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Less inventory means smaller quotes and wider spreads, just when sellers arrive.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "less inventory → smaller quotes, wider spreads",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The dealer-inventory spiral",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In a market run through dealers, like government bonds, liquidity depends on who is holding inventory, not on an anonymous exchange book. So the risk limit is a direct cut in how much dealers can absorb.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the dealer spiral",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "l1",
+       "x": 290,
+       "y": 70,
+       "w": 220,
+       "h": 60,
+       "text": "bond volatility ▲",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Bond volatility rises. With the same limit and a higher sigma, dealers are forced to hold less inventory. So they quote smaller size, with wider spreads.",
+     "do": [
+      {
+       "box": "l2",
+       "x": 560,
+       "y": 170,
+       "w": 210,
+       "h": 76,
+       "text": "dealers hold less",
+       "size": 20,
+       "sub": "same limit, higher σ",
+       "tone": "blue"
+      },
+      {
+       "box": "l3",
+       "x": 490,
+       "y": 320,
+       "w": 280,
+       "h": 60,
+       "text": "smaller size, wider spreads",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "l1",
+        "l2"
+       ],
+       "tone": "red",
+       "bend": 20
+      },
+      {
+       "arrow": [
+        "l2",
+        "l3"
+       ],
+       "tone": "red",
+       "bend": 20
+      }
+     ]
+    },
+    {
+     "say": "Each sale now walks a thinner book, so the price moves further. And bigger moves raise volatility again. The loop goes round.",
+     "do": [
+      {
+       "box": "l4",
+       "x": 30,
+       "y": 320,
+       "w": 280,
+       "h": 60,
+       "text": "each sale moves price further",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "l5",
+       "x": 30,
+       "y": 170,
+       "w": 210,
+       "h": 76,
+       "text": "bigger moves",
+       "size": 20,
+       "sub": "→ volatility ▲ again",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "l3",
+        "l4"
+       ],
+       "tone": "red",
+       "bend": 20
+      },
+      {
+       "arrow": [
+        "l4",
+        "l5"
+       ],
+       "tone": "red",
+       "bend": 20
+      },
+      {
+       "arrow": [
+        "l5",
+        "l1"
+       ],
+       "tone": "red",
+       "bend": 20
+      }
+     ]
+    },
+    {
+     "say": "The simple version: a shopkeeper may only keep so much risky stuff. When things get jumpy, every item counts as riskier, so they keep fewer, and stop buying from sellers who walk in. Those sellers accept worse prices.",
+     "do": [
+      {
+       "icon": "shop",
+       "name": "house",
+       "x": 335,
+       "y": 170,
+       "s": 0.8,
+       "label": "the shopkeeper",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Volatility targeting",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The third rule is volatility targeting. Many systematic funds size their exposure to keep their portfolio's volatility near a target.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "volatility targeting",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 40,
+       "y": 70,
+       "s": 0.8,
+       "label": "measured vol",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Exposure, w, is the target volatility divided by the recently measured volatility.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 440,
+       "y": 130,
+       "size": 44,
+       "parts": [
+        [
+         "w = ",
+         "l"
+        ],
+        [
+         "σ*",
+         "t",
+         "green"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "σ̂",
+         "m",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "wl",
+       "x": 440,
+       "y": 190,
+       "text": "target ÷ measured recently",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "If measured volatility doubles, exposure halves. Mechanically, after the fact, and across everyone running the same rule.",
+     "do": [
+      {
+       "hl": "w",
+       "part": "m",
+       "tone": "red"
+      },
+      {
+       "box": "h",
+       "x": 200,
+       "y": 230,
+       "w": 400,
+       "h": 76,
+       "text": "measured vol × 2",
+       "size": 22,
+       "sub": "→ exposure ÷ 2, for everyone",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Risk-parity portfolios behave the same way when bonds and stocks both turn volatile. None of this selling expresses a view. It's arithmetic on a rear-view-mirror number.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "note": "rp",
+       "x": 400,
+       "y": 340,
+       "text": "risk parity: same reflex when bonds and stocks both swing",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "no view at all: arithmetic on a rear-view number",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The toy book: 300 units, forced",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's toy book. Twelve bid levels, from 99.95 down to 99.40, holding 1,032 units at normal volatility. A forced seller dumps 300 units: 20 at 99.95, 32 at 99.90, and on down to 80 at 99.70.",
+     "speak": "Now the lesson's toy book. Twelve bid levels, from 99 point nine five down to 99 point four nought, holding 1,032 units at normal volatility. A forced seller dumps 300 units: 20 at 99 point nine five, 32 at 99 point nine nought, and on down to 80 at 99 point seven nought.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "bids: units waiting at each price",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "chart": "k1",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 250,
+       "title": "normal volatility",
+       "xd": [
+        -0.8,
+        11.8
+       ],
+       "yd": [
+        0,
+        160
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         150,
+         "150"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "99.95"
+        ],
+        [
+         5,
+         "99.70"
+        ],
+        [
+         11,
+         "99.40"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b1",
+       "chart": "k1",
+       "data": [
+        [
+         0,
+         20.0,
+         "",
+         "blue"
+        ],
+        [
+         1,
+         32.0,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         44.0,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         56.0,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         68.0,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         80.0,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         92.0,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         104.0,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         116.0,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         128.0,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         140.0,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         152.0,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 18
+      },
+      {
+       "bars": "fl1",
+       "chart": "k1",
+       "data": [
+        [
+         0,
+         20.0,
+         "",
+         "amber"
+        ],
+        [
+         1,
+         32.0,
+         "",
+         "amber"
+        ],
+        [
+         2,
+         44.0,
+         "",
+         "amber"
+        ],
+        [
+         3,
+         56.0,
+         "",
+         "amber"
+        ],
+        [
+         4,
+         68.0,
+         "",
+         "amber"
+        ],
+        [
+         5,
+         80.0,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 18
+      }
+     ]
+    },
+    {
+     "say": "The average fill is 99.79, about 21 basis points below the mid. A basis point is a hundredth of a percent. The last fill, 99.70, is 30 below.",
+     "speak": "The average fill is 99 point seven nine, about 21 basis points below the mid. A basis point is a hundredth of a percent. The last fill, 99 point seven nought, is 30 below.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 210,
+       "y": 352,
+       "text": "avg 99.79 (−21bp)",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "n1b",
+       "x": 210,
+       "y": 382,
+       "text": "last fill 99.70 (−30bp)",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now volatility doubles. Dealers quote half the size, and pull the level nearest the mid. The same 300 units walk down to 99.50. The average is 99.68, minus 32, and the last fill is minus 50.",
+     "speak": "Now volatility doubles. Dealers quote half the size, and pull the level nearest the mid. The same 300 units walk down to 99 point five nought. The average is 99 point six eight, minus 32, and the last fill is minus 50.",
+     "do": [
+      {
+       "chart": "k2",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 250,
+       "title": "volatility doubled",
+       "xd": [
+        -0.8,
+        11.8
+       ],
+       "yd": [
+        0,
+        160
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         150,
+         "150"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "99.95"
+        ],
+        [
+         5,
+         "99.70"
+        ],
+        [
+         11,
+         "99.40"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b2",
+       "chart": "k2",
+       "data": [
+        [
+         1,
+         16.0,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         22.0,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         28.0,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         34.0,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         40.0,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         46.0,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         52.0,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         58.0,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         64.0,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         70.0,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         76.0,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 18
+      },
+      {
+       "bars": "fl2",
+       "chart": "k2",
+       "data": [
+        [
+         1,
+         16.0,
+         "",
+         "amber"
+        ],
+        [
+         2,
+         22.0,
+         "",
+         "amber"
+        ],
+        [
+         3,
+         28.0,
+         "",
+         "amber"
+        ],
+        [
+         4,
+         34.0,
+         "",
+         "amber"
+        ],
+        [
+         5,
+         40.0,
+         "",
+         "amber"
+        ],
+        [
+         6,
+         46.0,
+         "",
+         "amber"
+        ],
+        [
+         7,
+         52.0,
+         "",
+         "amber"
+        ],
+        [
+         8,
+         58.0,
+         "",
+         "amber"
+        ],
+        [
+         9,
+         4.0,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 18
+      },
+      {
+       "note": "n2",
+       "x": 590,
+       "y": 352,
+       "text": "avg 99.68 (−32bp)",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "n2b",
+       "x": 590,
+       "y": 382,
+       "text": "last fill 99.50 (−50bp)",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A voluntary seller with a floor at 99.70 would sell 140 and stop, and wait. The forced seller can't.",
+     "speak": "A voluntary seller with a floor at 99 point seven nought would sell 140 and stop, and wait. The forced seller can't.",
+     "do": [
+      {
+       "note": "vs",
+       "x": 400,
+       "y": 422,
+       "text": "voluntary seller, floor 99.70: sells 140, then waits",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Predict. Normal volatility, minus 30. Double, minus 50. Now volatility triples. How far below the mid will the last fill land? Pause and decide.",
+     "ask": {
+      "q": "At 1× the last fill is −30bp, at 2× it is −50bp. At 3× volatility, where does it land?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hide": "vs"
+      }
+     ]
+    },
+    {
+     "say": "Minus 60. Each level holds a third of its size, and dealers pull the top two levels, so the 300 units walk all the way to 99.40, the last level in view. Push to four times, and the 300 no longer fit at all.",
+     "speak": "Minus 60. Each level holds a third of its size, and dealers pull the top two levels, so the 300 units walk all the way to 99 point four nought, the last level in view. Push to four times, and the 300 no longer fit at all.",
+     "do": [
+      {
+       "hide": "k2"
+      },
+      {
+       "hide": "b2"
+      },
+      {
+       "hide": "fl2"
+      },
+      {
+       "hide": "n2"
+      },
+      {
+       "hide": "n2b"
+      },
+      {
+       "chart": "k3",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 250,
+       "title": "volatility tripled",
+       "xd": [
+        -0.8,
+        11.8
+       ],
+       "yd": [
+        0,
+        160
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         150,
+         "150"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "99.95"
+        ],
+        [
+         5,
+         "99.70"
+        ],
+        [
+         11,
+         "99.40"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b3",
+       "chart": "k3",
+       "data": [
+        [
+         2,
+         14.7,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         18.7,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         22.7,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         26.7,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         30.7,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         34.7,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         38.7,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         42.7,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         46.7,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         50.7,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 18
+      },
+      {
+       "bars": "fl3",
+       "chart": "k3",
+       "data": [
+        [
+         2,
+         14.7,
+         "",
+         "amber"
+        ],
+        [
+         3,
+         18.7,
+         "",
+         "amber"
+        ],
+        [
+         4,
+         22.7,
+         "",
+         "amber"
+        ],
+        [
+         5,
+         26.7,
+         "",
+         "amber"
+        ],
+        [
+         6,
+         30.7,
+         "",
+         "amber"
+        ],
+        [
+         7,
+         34.7,
+         "",
+         "amber"
+        ],
+        [
+         8,
+         38.7,
+         "",
+         "amber"
+        ],
+        [
+         9,
+         42.7,
+         "",
+         "amber"
+        ],
+        [
+         10,
+         46.7,
+         "",
+         "amber"
+        ],
+        [
+         11,
+         24.0,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 18
+      },
+      {
+       "note": "n3",
+       "x": 590,
+       "y": 352,
+       "text": "avg ≈ −41bp, last fill 99.40 (−60bp)",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "n3b",
+       "x": 590,
+       "y": 382,
+       "text": "at 4×: units left unsold",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sell what you can, not what you want",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A forced seller needs cash, quickly, at the least cost per dollar raised. That points them at the most liquid holdings: Treasuries, large-cap stocks, gold and index futures.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "sell what you can, not what you want",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "hold",
+       "name": "person",
+       "x": 360,
+       "y": 60,
+       "s": 0.8,
+       "tone": "red"
+      },
+      {
+       "note": "hl",
+       "x": 450,
+       "y": 100,
+       "text": "one forced holder",
+       "size": 20,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "box": "a1",
+       "x": 30,
+       "y": 200,
+       "w": 170,
+       "h": 60,
+       "text": "Treasuries",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "a2",
+       "x": 220,
+       "y": 200,
+       "w": 170,
+       "h": 60,
+       "text": "big stocks",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "a3",
+       "x": 410,
+       "y": 200,
+       "w": 170,
+       "h": 60,
+       "text": "gold",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "a4",
+       "x": 600,
+       "y": 200,
+       "w": 170,
+       "h": 60,
+       "text": "index futures",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "hold",
+        "a1"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "hold",
+        "a2"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "hold",
+        "a3"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "hold",
+        "a4"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And often at the most profitable ones. Selling a winner raises the most cash, and may not lock in a loss.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 290,
+       "text": "and often the winners",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Consequence one: correlations go to one. Assets with nothing in common fall together, because they share a holder who is selling, not a fundamental.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 30,
+       "y": 320,
+       "w": 360,
+       "h": 90,
+       "text": "correlations → 1",
+       "size": 22,
+       "sub": "a shared seller, not a story",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Consequence two is a claim. The rally's leader may lead the decline: if everyone raises cash from their biggest winner, the winner falls first and hardest. It's plausible and testable. We'll come back to it.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 320,
+       "w": 360,
+       "h": 90,
+       "text": "the leader leads down?",
+       "size": 22,
+       "sub": "plausible, testable",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "March 2020: the dash for cash",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It actually happened. As COVID-19 spread in March 2020, investors of every kind scrambled for cash at the same time.",
+     "speak": "It actually happened. As covid nineteen spread in March 2020, investors of every kind scrambled for cash at the same time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "March 2020: everyone needs cash",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Funds faced redemptions, companies drew on credit lines, foreign holders sold dollar assets to raise dollars, and leveraged Treasury trades were forced to unwind.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 30,
+       "y": 75,
+       "w": 175,
+       "h": 60,
+       "text": "redemptions",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "r2",
+       "x": 220,
+       "y": 75,
+       "w": 175,
+       "h": 60,
+       "text": "credit lines",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "r3",
+       "x": 410,
+       "y": 75,
+       "w": 175,
+       "h": 60,
+       "text": "need dollars",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "r4",
+       "x": 600,
+       "y": 75,
+       "w": 175,
+       "h": 60,
+       "text": "unwinds",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For several days in mid-March, Treasury yields rose, which means Treasuries were being sold, while stocks fell too. Even gold fell for a stretch.",
+     "do": [
+      {
+       "box": "tf",
+       "x": 30,
+       "y": 160,
+       "w": 230,
+       "h": 76,
+       "text": "Treasuries ▼",
+       "size": 22,
+       "sub": "yields ▲",
+       "tone": "red"
+      },
+      {
+       "box": "sf",
+       "x": 285,
+       "y": 160,
+       "w": 230,
+       "h": 76,
+       "text": "stocks ▼",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "gf",
+       "x": 540,
+       "y": 160,
+       "w": 230,
+       "h": 76,
+       "text": "gold ▼",
+       "size": 22,
+       "sub": "for a stretch",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Why would the world's safest bond fall with stocks? Because it was the easiest thing to sell. The selling was about who was holding Treasuries, not about Treasuries themselves.",
+     "do": [
+      {
+       "note": "why",
+       "x": 400,
+       "y": 270,
+       "text": "the easiest thing to sell, so it was sold",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Dealers quoted less size: the dealer spiral in action. The Fed cut rates to near zero on the 15th, with at least 700 billion dollars of bond buying, and on the 23rd made the buying open-ended.",
+     "do": [
+      {
+       "box": "fed",
+       "x": 120,
+       "y": 300,
+       "w": 560,
+       "h": 70,
+       "text": "15 Mar: rates near zero, $700bn+ buying",
+       "size": 21,
+       "sub": "23 Mar: buying made open-ended",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The forced sellers had met a buyer with no risk limit. And the scramble subsided.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "a buyer with no risk limit ended it",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Archegos: the race to sell first",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A year later, March 2021. Archegos, a family office, had built huge, concentrated positions in a handful of stocks, mostly through swaps with several banks.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "March 2021: Archegos",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "ar",
+       "name": "person",
+       "x": 360,
+       "y": 60,
+       "s": 0.8,
+       "tone": "red"
+      },
+      {
+       "note": "arl",
+       "x": 450,
+       "y": 100,
+       "text": "Archegos",
+       "size": 22,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "icon": "k1",
+       "name": "bank",
+       "x": 60,
+       "y": 175,
+       "s": 0.7,
+       "label": "bank",
+       "tone": "blue"
+      },
+      {
+       "icon": "k2",
+       "name": "bank",
+       "x": 250,
+       "y": 175,
+       "s": 0.7,
+       "label": "bank",
+       "tone": "blue"
+      },
+      {
+       "icon": "k3",
+       "name": "bank",
+       "x": 480,
+       "y": 175,
+       "s": 0.7,
+       "label": "bank",
+       "tone": "blue"
+      },
+      {
+       "icon": "k4",
+       "name": "bank",
+       "x": 670,
+       "y": 175,
+       "s": 0.7,
+       "label": "bank",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "ar",
+        "k1"
+       ],
+       "dash": true
+      },
+      {
+       "arrow": [
+        "ar",
+        "k2"
+       ],
+       "dash": true
+      },
+      {
+       "arrow": [
+        "ar",
+        "k3"
+       ],
+       "dash": true
+      },
+      {
+       "arrow": [
+        "ar",
+        "k4"
+       ],
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Because the exposure sat on the banks' books, no single bank saw the whole position.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 330,
+       "text": "each bank saw only its own piece",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "When ViacomCBS fell after announcing a share sale, Archegos couldn't meet its margin calls. On Friday the 26th, banks began dumping huge blocks of the same stocks.",
+     "speak": "When Viacom C B S fell after announcing a share sale, Archegos couldn't meet its margin calls. On Friday the 26th, banks began dumping huge blocks of the same stocks.",
+     "do": [
+      {
+       "hide": "n1"
+      },
+      {
+       "box": "sell",
+       "x": 200,
+       "y": 300,
+       "w": 400,
+       "h": 60,
+       "text": "26 Mar: everyone sells the same stocks",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Banks that sold early limited their losses. Credit Suisse later reported about 5.5 billion dollars lost, and Nomura close to 3 billion.",
+     "speak": "Banks that sold early limited their losses. Credit Suisse later reported about 5 point five billion dollars lost, and Nomura close to 3 billion.",
+     "do": [
+      {
+       "note": "loss",
+       "x": 400,
+       "y": 388,
+       "text": "early sellers lost less;  Credit Suisse ≈ $5.5bn,  Nomura ≈ $3bn",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "When several forced sellers hold the same thing, the liquidation becomes a race. And the slowest seller walks the book the furthest.",
+     "do": [
+      {
+       "note": "race",
+       "x": 400,
+       "y": 425,
+       "text": "a race: the slowest seller walks the book furthest",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fear, or forced?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a day where every major index closes down. Treasuries are down too, and gold is off. The headlines say panic. A trader runs a checklist instead.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "is this fear, or is this forced?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Are safe assets falling with risky ones? Are the year's biggest winners falling hardest? Are spreads widening in normally deep markets?",
+     "do": [
+      {
+       "box": "q1",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 60,
+       "text": "safe assets falling with risky ones?",
+       "size": 21,
+       "sub": "selling what can be sold",
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 60,
+       "y": 155,
+       "w": 680,
+       "h": 60,
+       "text": "the biggest winners falling hardest?",
+       "size": 21,
+       "sub": "raising cash from profits",
+       "tone": "blue"
+      },
+      {
+       "box": "q3",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 60,
+       "text": "spreads widening in deep markets?",
+       "size": 21,
+       "sub": "dealers pulling inventory",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Yes on all three points to forced de-leveraging, not a change of view.",
+     "do": [
+      {
+       "note": "y",
+       "x": 400,
+       "y": 325,
+       "text": "three yeses → probably forced de-leveraging",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So, on this desk's evidence, what can you say about next week after a day when every index falls? Pause and decide.",
+     "ask": {
+      "q": "Every index closes down today. On this desk's evidence, what can you say about next week?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 385,
+       "text": "after an all-down day: what about next week?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: the wider week",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It has tended to be wider. After over a thousand all-down sessions since 2008, the next week's range was wider by about 0.31 of a typical day's range, called ATR, on the S&P 500, and 0.26 on the Nasdaq. That one held up.",
+     "speak": "It has tended to be wider. After over a thousand all-down sessions since 2008, the next week's range was wider by about nought point three one of a typical day's range, called A T R, on the S and P 500, and nought point two six on the Nasdaq. That one held up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "held up: an all-down day → a wider week",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "chart": "br",
+       "x": 60,
+       "y": 80,
+       "w": 440,
+       "h": 300,
+       "title": "next-week range vs control (ATR)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        0.7
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.6,
+         "0.6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "S&P"
+        ],
+        [
+         2,
+         "Nasdaq"
+        ],
+        [
+         3,
+         "S&P"
+        ],
+        [
+         4,
+         "Nasdaq"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "bb1",
+       "chart": "br",
+       "data": [
+        [
+         1,
+         0.31,
+         "+0.31",
+         "green"
+        ],
+        [
+         2,
+         0.26,
+         "+0.26",
+         "green"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "note": "lb1",
+       "x": 200,
+       "y": 402,
+       "text": "one day (n=1,002)",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "Two all-down days in a row was rarer, and wider still: 0.55 and 0.35.",
+     "speak": "Two all-down days in a row was rarer, and wider still: nought point five five and nought point three five.",
+     "do": [
+      {
+       "bars": "bb2",
+       "chart": "br",
+       "data": [
+        [
+         3,
+         0.55,
+         "+0.55",
+         "green"
+        ],
+        [
+         4,
+         0.35,
+         "+0.35",
+         "green"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "note": "lb2",
+       "x": 392,
+       "y": 402,
+       "text": "two in a row (n=243)",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "But nothing about direction. Five sessions later, the market was up 58 to 61 percent of the time, which is just the ordinary drift.",
+     "do": [
+      {
+       "box": "dir",
+       "x": 530,
+       "y": 120,
+       "w": 240,
+       "h": 110,
+       "text": "direction?",
+       "size": 22,
+       "sub": "up 58-61%: ordinary",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So it's a range fact, not a bounce call. Expect the coming week to swing more. Don't expect it to tell you which way.",
+     "do": [
+      {
+       "box": "rf",
+       "x": 530,
+       "y": 260,
+       "w": 240,
+       "h": 110,
+       "text": "a range fact",
+       "size": 22,
+       "sub": "not a bounce call",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: the rest",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three other claims were tested. First, a crowded, underwater retail position is squeeze fuel. Nothing found. Those days weren't wider on any of four instruments over nine years, and retail is about 60% long on every major, every day.",
+     "speak": "Three other claims were tested. First, a crowded, underwater retail position is squeeze fuel. Nothing found. Those days weren't wider on any of four instruments over nine years, and retail is about 60 percent long on every major, every day.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the other claims",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "sq",
+       "x": 30,
+       "y": 70,
+       "w": 740,
+       "h": 64,
+       "text": "crowded retail = squeeze fuel?",
+       "size": 21,
+       "sub": "nothing found: not wider, 4 markets, 9 years",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second: fear buys gold. Too small to tell. After 63 VIX spikes, gold's extra return over five sessions was about +0.19%, with a band from minus 0.46 to plus 0.87. An earlier finding that gold lags after a fear spike was withdrawn on the re-run.",
+     "speak": "Second: fear buys gold. Too small to tell. After 63 vix spikes, gold's extra return over five sessions was about plus nought point one nine percent, with a band from minus nought point four six to plus nought point eight seven. An earlier finding that gold lags after a fear spike was withdrawn on the re-run.",
+     "do": [
+      {
+       "box": "fg",
+       "x": 30,
+       "y": 144,
+       "w": 740,
+       "h": 64,
+       "text": "fear buys gold?",
+       "size": 21,
+       "sub": "too small to tell: 63 spikes; the 'gold lags' claim withdrawn",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third: a drawn backstop warns of a wider tape. Nothing found. The Fed's Standing Repo Facility is drawn on 31% of sessions, so it's routine plumbing, and markets were calmer afterwards, not wider. That sample has no 2008-style crisis in it.",
+     "speak": "Third: a drawn backstop warns of a wider tape. Nothing found. The Fed's Standing Repo Facility is drawn on 31 percent of sessions, so it's routine plumbing, and markets were calmer afterwards, not wider. That sample has no 2008-style crisis in it.",
+     "do": [
+      {
+       "box": "fs",
+       "x": 30,
+       "y": 218,
+       "w": 740,
+       "h": 64,
+       "text": "a drawn backstop = a wider tape?",
+       "size": 21,
+       "sub": "nothing found: drawn on 31% of days, calmer after",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And the rally's leader leading the decline? Not tested here. A fair test must control for beta, how much a sector moves with the market, because the leader is usually the high-beta sector that falls more in any sell-off.",
+     "do": [
+      {
+       "box": "ld",
+       "x": 30,
+       "y": 292,
+       "w": 740,
+       "h": 64,
+       "text": "the rally's leader leads the decline?",
+       "size": 21,
+       "sub": "not tested here: control for beta first",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "None of these proves an idea false. They're what the data here can and can't show.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "null is not \"false\": it is \"not shown here\"",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do practitioners use this? First, label the move: fear, optimism, uncertainty or systematic. Forced flows stop when the forcing stops, not when the news improves.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 75,
+       "w": 360,
+       "h": 100,
+       "text": "label the move",
+       "size": 22,
+       "sub": "it stops when the forcing stops",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, watch what falls together. Havens falling with risk assets, winners falling hardest, unrelated assets moving as one: the fingerprints of a shared seller.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 75,
+       "w": 360,
+       "h": 100,
+       "text": "watch what falls together",
+       "size": 21,
+       "sub": "fingerprints of a shared seller",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Third, size for range. Book depth thins exactly when you need it, so risk managers cut size and widen stops, and execution algorithms slow down.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 30,
+       "y": 195,
+       "w": 360,
+       "h": 100,
+       "text": "size for range",
+       "size": 22,
+       "sub": "smaller size, wider stops",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, know who has no limit. Spirals end when a buyer without a balance-sheet constraint appears, usually a central bank. Knowing whether that buyer exists is half the analysis.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 195,
+       "w": 360,
+       "h": 100,
+       "text": "know who has no limit",
+       "size": 22,
+       "sub": "usually a central bank",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On this site, the board measures size and direction, not whether a move was forced. Bond volatility is a disclosed gap, and margin data is only quarterly, so any test here works from the price fingerprint.",
+     "do": [
+      {
+       "note": "site",
+       "x": 400,
+       "y": 340,
+       "text": "the board here does not label a move \"forced\"",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "site2",
+       "x": 400,
+       "y": 380,
+       "text": "bond vol is a disclosed gap; margin data is only quarterly",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common pitfalls. One: reading the last price as the price. It's the price for the last small trade. Ask what size stands behind it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "x1",
+       "x": 30,
+       "y": 75,
+       "w": 360,
+       "h": 80,
+       "text": "the last price is the price",
+       "size": 21,
+       "sub": "ask what size stands behind it",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: calling every sell-off forced. Most falls are people changing their minds, so the label needs evidence.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 410,
+       "y": 75,
+       "w": 360,
+       "h": 80,
+       "text": "every sell-off is forced",
+       "size": 21,
+       "sub": "most are minds changing",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: treating visible positioning as the fuel. The big forced sellers, like swaps at prime brokers or volatility-target funds, rarely show up on a free feed.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 30,
+       "y": 170,
+       "w": 360,
+       "h": 80,
+       "text": "visible positioning is the fuel",
+       "size": 21,
+       "sub": "the big forced sellers are hidden",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four, the big one: assuming the reversal. Forced selling always reverses, so buy the liquidation, sounds like the obvious trade.",
+     "do": [
+      {
+       "box": "x4",
+       "x": 410,
+       "y": 170,
+       "w": 360,
+       "h": 80,
+       "text": "\"forced selling always reverses\"",
+       "size": 21,
+       "sub": "so buy the liquidation?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But the evidence here supports a wider week after an all-down session, and nothing about which way it goes. The reversal in March 2020 needed a central bank with an unlimited balance sheet. You don't get to assume one.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 110,
+       "y": 280,
+       "w": 580,
+       "h": 100,
+       "text": "the evidence: a wider week, no direction",
+       "size": 22,
+       "sub": "March 2020's reversal needed the Fed",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A quote is a meeting point for a small size. A big order walks the book, and forced selling makes the order big just as the book is thin.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "a quote is a small-size meeting point",
+       "size": 22,
+       "sub": "big orders walk a book that thins under stress",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Margin calls, Value-at-Risk limits and volatility targets make selling forced, with no floor. At 5 times leverage, a 10 percent fall forces a 44 percent sale.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "rules force the selling: no floor",
+       "size": 22,
+       "sub": "5× leverage: a 10% fall → a 44% sale",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Forced sellers sell what they can, not what they want, so correlations go to one. And on this desk's evidence, an all-down day means a wider week, not a direction.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "sell what you can → correlations go to one",
+       "size": 22,
+       "sub": "tested: a wider week, not a bounce call",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the order-book simulator, the Archegos drill and the full self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the book simulator, the Archegos drill, the self-test",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

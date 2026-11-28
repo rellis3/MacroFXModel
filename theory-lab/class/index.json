@@ -127,6 +127,13 @@
    "lesson": "lessons/interest-rate-parity.html"
   },
   {
+   "slug": "investor-mood-forced-selling",
+   "title": "Mood, the quote and forced selling, from scratch",
+   "minutes": 18,
+   "blurb": "What a quoted price really is, the margin, risk-limit and volatility rules that turn investors into forced sellers, and why forced selling makes everything fall together.",
+   "lesson": "lessons/investor-mood-forced-selling.html"
+  },
+  {
    "slug": "ito-lemma",
    "title": "Brownian motion and Itô's lemma, from scratch",
    "minutes": 7,
@@ -237,6 +244,13 @@
    "minutes": 20,
    "blurb": "Five stages, in order: a mechanism, the plainest test, counted tweaks, a bar written first, and an honest out-of-sample number.",
    "lesson": "lessons/research-pipeline-hypothesis-to-backtest.html"
+  },
+  {
+   "slug": "second-order-greeks",
+   "title": "Second-order Greeks, from scratch",
+   "minutes": 18,
+   "blurb": "How a vol move alone, or a day passing alone, forces a dealer to re-hedge: vanna, charm, vomma and the niche three, and the day the small terms became the loss.",
+   "lesson": "lessons/second-order-greeks.html"
   },
   {
    "slug": "sharpe-family-deflated",
