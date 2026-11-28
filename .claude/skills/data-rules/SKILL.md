@@ -25,7 +25,7 @@ fault: record it there, then fix the code.
    Sunday stubs. A σ is only valid for the bar shape it was fitted on.
 3. **Realised quantities are % of the session open:** HL = high − low, OH, OL, OC = |close − open|. KV
    `vol_session_<date>` stores `oc` *signed*, so take abs. Drop late audits with `auditUsable`.
-4. **No lookahead.** Anything computed for window `i` uses data `< i` only. Macro values are point-in-time (first print,
+4. **No lookahead.** Anything computed for window `i` uses data `< i` only. **Inside a bar too (2026-11-28, third time):** a fill, skip or exit decided in bar `j` may not use bar `j`'s close, or its high/low order. Report every backtest two ways, optimistic and "no fill in the trigger bar / worst-case order", and headline the honest one. This is how the Fib Atlas (`prevOutcomeSameDay`) and the gold line system (arming-minute close) were overstated. Macro values are point-in-time (first print,
    published before the session). Calendar tags after coverage are `unknown` and excluded, never imputed. Full-sample
    statistics (variance, z-scores, weights) are lookahead.
 5. **Respect the lockbox.** Sessions after **2026-08-21** are the H-A holdout (`forge/LOCKBOX_PROTOCOL.md`). Don't score
