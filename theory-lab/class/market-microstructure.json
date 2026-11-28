@@ -1,0 +1,2721 @@
+{
+ "slug": "market-microstructure",
+ "title": "Market microstructure, from scratch",
+ "lesson": "lessons/market-microstructure.html",
+ "minutes": 18,
+ "blurb": "Why there is a bid-ask spread at all and why bigger orders move the price: Glosten-Milgrom and Kyle's lambda by hand, the 2010 Flash Crash, and what our tests found.",
+ "sources": [
+  "lessons/market-microstructure.html",
+  "js/deskEvidence.js: execution-gate"
+ ],
+ "scenes": [
+  {
+   "title": "Who is on the other side?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture yourself as a market maker in a currency pair: the one who always stands ready to buy or sell. An order arrives: someone wants to buy. You have no idea who they are, or why.",
+     "do": [
+      {
+       "icon": "mm",
+       "name": "bank",
+       "x": 340,
+       "y": 60,
+       "s": 1.1,
+       "label": "you: the market maker",
+       "tone": "amber"
+      },
+      {
+       "icon": "q",
+       "name": "person",
+       "x": 70,
+       "y": 60,
+       "s": 1.0,
+       "label": "someone buying",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "q",
+        "mm"
+       ],
+       "label": "buy order",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Maybe it's a company converting export money back home. That has nothing to do with where the price is headed. Call that a noise trader, or a liquidity trader.",
+     "do": [
+      {
+       "box": "nz",
+       "x": 40,
+       "y": 230,
+       "w": 340,
+       "h": 90,
+       "text": "noise trader",
+       "sub": "trades for other reasons",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Or maybe it's a trader who knows the fair price is higher than your quote: a faster news feed, a better model, or even inside knowledge. Call that an informed trader.",
+     "do": [
+      {
+       "box": "inf",
+       "x": 420,
+       "y": 230,
+       "w": 340,
+       "h": 90,
+       "text": "informed trader",
+       "sub": "knows something you don't",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's the catch. They look exactly the same to you. Every order is anonymous. That single piece of uncertainty is where the bid-ask spread comes from, and why big orders move the price.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 375,
+       "text": "they look exactly the same to you",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "note": "same2",
+       "x": 400,
+       "y": 415,
+       "text": "the origin of the spread, and of price impact",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One price is a losing game",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Suppose you quote one single best-guess price, and trade with anyone who shows up.",
+     "do": [
+      {
+       "box": "one",
+       "x": 250,
+       "y": 70,
+       "w": 300,
+       "h": 70,
+       "text": "one price: 100",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Against noise traders you do fine on average. Their buys and sells have nothing to do with where the price is going, so you win about as often as you lose.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 90,
+       "text": "vs noise traders",
+       "sub": "win some, lose some: even",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Against informed traders you lose, every time. They only show up on the side that's bad for you, because they know something you don't.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 90,
+       "text": "vs informed traders",
+       "sub": "they only come when you're wrong",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So over time, one price is a losing strategy. Without realising it, you're handing out free options to anyone with better information.",
+     "do": [
+      {
+       "cross": "one"
+      },
+      {
+       "note": "fo",
+       "x": 400,
+       "y": 310,
+       "text": "one price = free options for the informed",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Think of a lemonade stand where a few customers secretly know the lemon crop is about to be ruined. They only buy right before the price should rise.",
+     "do": [
+      {
+       "note": "lem",
+       "x": 400,
+       "y": 370,
+       "text": "a lemonade stand with secret insiders",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two prices, not one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The fix is to quote two prices. The bid is where you buy, a little below your best guess. The ask is where you sell, a little above it.",
+     "do": [
+      {
+       "box": "ask",
+       "x": 250,
+       "y": 70,
+       "w": 300,
+       "h": 70,
+       "text": "ask: where you sell",
+       "tone": "green"
+      },
+      {
+       "box": "mid",
+       "x": 250,
+       "y": 160,
+       "w": 300,
+       "h": 60,
+       "text": "your best guess",
+       "size": 20
+      },
+      {
+       "box": "bid",
+       "x": 250,
+       "y": 240,
+       "w": 300,
+       "h": 70,
+       "text": "bid: where you buy",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The gap between them is the spread. Every noise trader who crosses it pays you a little. That money covers what you lose, on average, to the informed traders.",
+     "do": [
+      {
+       "note": "sp",
+       "x": 650,
+       "y": 195,
+       "text": "the spread",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "line": "br",
+       "points": [
+        [
+         565,
+         105
+        ],
+        [
+         585,
+         105
+        ],
+        [
+         585,
+         275
+        ],
+        [
+         565,
+         275
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "This has a name: adverse selection. The people most keen to trade with you, exactly when it's bad for you, are the people who know something you don't.",
+     "do": [
+      {
+       "box": "as",
+       "x": 60,
+       "y": 335,
+       "w": 680,
+       "h": 80,
+       "text": "adverse selection",
+       "sub": "the worst counterparties are the keenest",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So a spread is not an arbitrary fee. It's self-defence. And the more of the flow you suspect is informed, the wider it has to be. Glosten and Milgrom made that exact, in 1985.",
+     "speak": "So a spread is not an arbitrary fee. It's self-defence. And the more of the flow you suspect is informed, the wider it has to be. Glosten and Milgrom made that exact, in nineteen eighty-five.",
+     "do": [
+      {
+       "pulse": "as"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Setting up the model",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build their model. There's a true value of the asset, called V. To keep it simple, V is one of two numbers: a high value, V high, or a low value, V low. Before any orders arrive, each is equally likely, fifty-fifty.",
+     "do": [
+      {
+       "box": "vh",
+       "x": 60,
+       "y": 70,
+       "w": 320,
+       "h": 80,
+       "text": "V high",
+       "sub": "50% likely",
+       "tone": "green"
+      },
+      {
+       "box": "vl",
+       "x": 420,
+       "y": 70,
+       "w": 320,
+       "h": 80,
+       "text": "V low",
+       "sub": "50% likely",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Orders arrive one at a time. Each order is informed with probability alpha. An informed trader knows V exactly: they buy if it's high, and sell if it's low.",
+     "do": [
+      {
+       "box": "ai",
+       "x": 60,
+       "y": 180,
+       "w": 320,
+       "h": 100,
+       "text": "informed: share α",
+       "sub": "buys if high, sells if low",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Otherwise, with probability one minus alpha, the order is noise. A noise trader buys or sells fifty-fifty, whatever V is.",
+     "do": [
+      {
+       "box": "an",
+       "x": 420,
+       "y": 180,
+       "w": 320,
+       "h": 100,
+       "text": "noise: share 1 − α",
+       "sub": "buy or sell 50/50",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Alpha, the informed share, is the whole story. Everything about the spread will come from it.",
+     "do": [
+      {
+       "note": "al",
+       "x": 400,
+       "y": 315,
+       "text": "α = the share of orders that are informed",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One more rule. Market makers compete, so each quote earns zero profit on average. So the ask must be your best estimate of V after a buy, and the bid your best estimate after a sell.",
+     "do": [
+      {
+       "box": "zp",
+       "x": 60,
+       "y": 345,
+       "w": 680,
+       "h": 75,
+       "text": "competition: zero expected profit on each quote",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A trade is a clue",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what does one buy order tell you? First, how likely is a buy if the value is really high?",
+     "do": [
+      {
+       "eq": "l1",
+       "x": 400,
+       "y": 75,
+       "size": 30,
+       "parts": [
+        [
+         "P(buy | VH) = ",
+         "a"
+        ],
+        [
+         "α·1",
+         "i",
+         "red",
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "(1−α)·½",
+         "n",
+         "blue",
+         true
+        ],
+        [
+         " = (1+α)/2",
+         "r",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Every informed trader buys in that world: alpha times one. Plus the noise traders who happen to buy, half of the rest. Together, one plus alpha, over two.",
+     "do": [
+      {
+       "reveal": "l1",
+       "part": "i"
+      },
+      {
+       "hl": "l1",
+       "part": "i",
+       "tone": "red"
+      },
+      {
+       "reveal": "l1",
+       "part": [
+        "p",
+        "n"
+       ]
+      },
+      {
+       "reveal": "l1",
+       "part": "r"
+      },
+      {
+       "hl": "l1"
+      }
+     ]
+    },
+    {
+     "say": "Now the low world. An informed trader never buys something they know is overpriced. Only the noise half can produce a buy. So it's one minus alpha, over two.",
+     "do": [
+      {
+       "eq": "l2",
+       "x": 400,
+       "y": 145,
+       "size": 30,
+       "parts": [
+        [
+         "P(buy | VL) = ",
+         "a"
+        ],
+        [
+         "α·0",
+         "i",
+         "red"
+        ],
+        [
+         " + (1−α)·½",
+         "n",
+         "blue"
+        ],
+        [
+         " = (1−α)/2",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That gap is the engine of the whole model. A buy is more likely when the value is high. And how much more likely depends on alpha.",
+     "do": [
+      {
+       "box": "eng",
+       "x": 60,
+       "y": 205,
+       "w": 680,
+       "h": 80,
+       "text": "a buy is more likely in the high world",
+       "sub": "by how much? that's set by α",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In plain words: a buy is slightly more likely when the value is high, because the people who know only buy then. So just watching trades quietly shifts your best guess.",
+     "do": [
+      {
+       "note": "clue",
+       "x": 400,
+       "y": 340,
+       "text": "a trade is a clue, not just a transaction",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Updating the belief",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now Bayes' theorem turns that clue into a new belief. Your belief after the buy is the likelihood, times your fifty-fifty starting belief, divided by the overall chance of a buy.",
+     "do": [
+      {
+       "eq": "b1",
+       "x": 400,
+       "y": 70,
+       "size": 30,
+       "parts": [
+        [
+         "P(VH | buy) = ",
+         "a"
+        ],
+        [
+         "P(buy | VH)",
+         "l",
+         "amber"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "½",
+         "pr",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "P(buy)",
+         "pb",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Noise traders are symmetric, so overall a buy has a chance of one half. The halves cancel, leaving one plus alpha, over two.",
+     "do": [
+      {
+       "hl": "b1",
+       "part": [
+        "pr",
+        "pb"
+       ],
+       "tone": "blue"
+      },
+      {
+       "eq": "b2",
+       "x": 400,
+       "y": 125,
+       "size": 32,
+       "parts": [
+        [
+         "P(VH | buy) = ",
+         "a"
+        ],
+        [
+         "(1+α)/2",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question. If alpha is zero, so nobody is ever informed, how far should one buy move your belief that the value is high? Pause and decide.",
+     "ask": {
+      "q": "Nobody is informed (α = 0). How far should one buy move the belief that value is high?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hl": "b1"
+      },
+      {
+       "chart": "pc",
+       "x": 120,
+       "y": 170,
+       "w": 560,
+       "h": 250,
+       "title": "belief that value is high, after one buy",
+       "xd": [
+        -0.5,
+        2.5
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "pl": 48,
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "α = 0"
+        ],
+        [
+         1,
+         "α = 0.3"
+        ],
+        [
+         2,
+         "α = 0.6"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Not at all. With alpha at zero, both likelihoods are one half, and the belief stays at fifty percent. A buy tells you nothing.",
+     "do": [
+      {
+       "bars": "pb0",
+       "chart": "pc",
+       "data": [
+        [
+         0,
+         0.5,
+         "50%",
+         "blue"
+        ]
+       ],
+       "bw": 60,
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "At alpha 0.3, one buy lifts the belief to 65%. At alpha 0.6, to 80%. The more of the flow is informed, the stronger the clue. That's why prices move on trades even with no public news: the trade itself is the news.",
+     "speak": "At alpha nought point three, one buy lifts the belief to 65 percent. At alpha nought point six, to 80 percent. The more of the flow is informed, the stronger the clue. That's why prices move on trades even with no public news: the trade itself is the news.",
+     "do": [
+      {
+       "bars": "pb1",
+       "chart": "pc",
+       "data": [
+        [
+         1,
+         0.65,
+         "65%",
+         "amber"
+        ],
+        [
+         2,
+         0.8,
+         "80%",
+         "red"
+        ]
+       ],
+       "bw": 60,
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From belief to the ask",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now turn the belief into a price. The ask is the expected value of V after a buy: the updated chance of high times V high, plus the chance of low times V low.",
+     "do": [
+      {
+       "eq": "ak",
+       "x": 400,
+       "y": 70,
+       "size": 30,
+       "parts": [
+        [
+         "Ask = ",
+         "a"
+        ],
+        [
+         "(1+α)/2",
+         "ph",
+         "green"
+        ],
+        [
+         " · VH + ",
+         "h"
+        ],
+        [
+         "(1−α)/2",
+         "pl",
+         "red"
+        ],
+        [
+         " · VL",
+         "l"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Why exactly there? Set the ask any lower, and informed buyers eat you alive. Set it any higher, and a competing market maker undercuts you.",
+     "do": [
+      {
+       "box": "lo",
+       "x": 60,
+       "y": 120,
+       "w": 330,
+       "h": 80,
+       "text": "ask too low",
+       "sub": "informed buyers eat you",
+       "tone": "red"
+      },
+      {
+       "box": "hi",
+       "x": 410,
+       "y": 120,
+       "w": 330,
+       "h": 80,
+       "text": "ask too high",
+       "sub": "a rival undercuts you",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The bid is the mirror image. A sell is a clue that the value is low, so now the big weight goes on V low.",
+     "do": [
+      {
+       "eq": "bd",
+       "x": 400,
+       "y": 250,
+       "size": 30,
+       "parts": [
+        [
+         "Bid = ",
+         "a"
+        ],
+        [
+         "(1+α)/2",
+         "ph",
+         "red"
+        ],
+        [
+         " · VL + ",
+         "h"
+        ],
+        [
+         "(1−α)/2",
+         "pl",
+         "green"
+        ],
+        [
+         " · VH",
+         "l"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the ask sits above the middle, and the bid sits below it, by the same amount.",
+     "do": [
+      {
+       "note": "sym",
+       "x": 400,
+       "y": 330,
+       "text": "ask above the middle, bid below, by the same amount",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The spread falls out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another self-test question. Why does a market maker widen the spread when they believe more of the incoming flow is informed? Pause and decide.",
+     "ask": {
+      "q": "Why widen the spread when more of the flow is believed informed?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 50,
+       "text": "more informed flow → why a wider spread?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because each informed order is a sure loss for them, and the quotes must break even. More informed flow means a bigger expected loss, so the gap must be bigger to cover it. Watch it fall out of the maths.",
+     "do": [
+      {
+       "box": "why",
+       "x": 60,
+       "y": 85,
+       "w": 680,
+       "h": 75,
+       "text": "more informed flow = bigger loss to cover",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Subtract the bid from the ask. Almost everything cancels.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 215,
+       "size": 40,
+       "parts": [
+        [
+         "Spread = Ask − Bid = ",
+         "a"
+        ],
+        [
+         "α",
+         "al",
+         "red",
+         true
+        ],
+        [
+         "(VH − VL)",
+         "u",
+         "blue",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "What's left is alpha, the informed share, times V high minus V low, the total uncertainty about value. That's it. The spread is the informed share times the uncertainty.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": "al"
+      },
+      {
+       "hl": "s",
+       "part": "al",
+       "tone": "red"
+      },
+      {
+       "reveal": "s",
+       "part": "u"
+      },
+      {
+       "hl": "s",
+       "part": [
+        "al",
+        "u"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two things to notice. The midpoint is always the plain average of the two values, whatever alpha is: the quotes widen evenly around it. And the spread grows in a straight line with alpha: double alpha, and the spread doubles.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 280,
+       "w": 330,
+       "h": 90,
+       "text": "midpoint fixed",
+       "sub": "= (VH + VL) / 2",
+       "tone": "blue"
+      },
+      {
+       "box": "m2",
+       "x": 410,
+       "y": 280,
+       "w": 330,
+       "h": 90,
+       "text": "spread grows with α",
+       "sub": "double α, double spread",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: 30% informed",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now real numbers, from the lesson. V high is 101 and V low is 99, a band of one either side of 100.",
+     "do": [
+      {
+       "line": "aax",
+       "points": [
+        [
+         70,
+         250
+        ],
+        [
+         730,
+         250
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "line": "at99",
+       "points": [
+        [
+         100,
+         238
+        ],
+        [
+         100,
+         262
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "an99",
+       "x": 100,
+       "y": 290,
+       "text": "VL = 99",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "line": "at100",
+       "points": [
+        [
+         400,
+         238
+        ],
+        [
+         400,
+         262
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "an100",
+       "x": 400,
+       "y": 290,
+       "text": "mid 100",
+       "size": 20
+      },
+      {
+       "line": "at101",
+       "points": [
+        [
+         700,
+         238
+        ],
+        [
+         700,
+         262
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "an101",
+       "x": 700,
+       "y": 290,
+       "text": "VH = 101",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 50,
+       "text": "VH = 101,  VL = 99",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Say 30% of the flow is informed, so alpha is 0.3. After a buy, the chance of high is 0.65. So the ask is 0.65 times 101 plus 0.35 times 99. That's 100.30.",
+     "speak": "Say 30 percent of the flow is informed, so alpha is nought point three. After a buy, the chance of high is nought point six five. So the ask is nought point six five times 101 plus nought point three five times 99. That's 100 point three nought.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 100,
+       "size": 28,
+       "parts": [
+        [
+         "Ask = 0.65(101) + 0.35(99) = ",
+         "a"
+        ],
+        [
+         "100.30",
+         "v",
+         "green"
+        ]
+       ]
+      },
+      {
+       "line": "q3a",
+       "points": [
+        [
+         489.99999999999915,
+         220
+        ],
+        [
+         489.99999999999915,
+         252
+        ]
+       ],
+       "tone": "amber",
+       "width": 5
+      }
+     ]
+    },
+    {
+     "say": "The bid flips the weights: 0.35 times 101 plus 0.65 times 99. That's 99.70.",
+     "speak": "The bid flips the weights: nought point three five times 101 plus nought point six five times 99. That's 99 point seven nought.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 145,
+       "size": 28,
+       "parts": [
+        [
+         "Bid = 0.35(101) + 0.65(99) = ",
+         "a"
+        ],
+        [
+         "99.70",
+         "v",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "line": "q3b",
+       "points": [
+        [
+         310.00000000000085,
+         220
+        ],
+        [
+         310.00000000000085,
+         252
+        ]
+       ],
+       "tone": "amber",
+       "width": 5
+      }
+     ]
+    },
+    {
+     "say": "Ask minus bid is 0.60. Check it against the formula: 0.3 times 2 is 0.60. And the midpoint sits at exactly 100.",
+     "speak": "Ask minus bid is nought point six nought. Check it against the formula: nought point three times 2 is nought point six nought. And the midpoint sits at exactly 100.",
+     "do": [
+      {
+       "line": "q3g",
+       "points": [
+        [
+         310.00000000000085,
+         232
+        ],
+        [
+         489.99999999999915,
+         232
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "q3bl",
+       "x": 310.00000000000085,
+       "y": 210,
+       "text": "bid 99.70",
+       "size": 19,
+       "tone": "amber",
+       "anchor": "end"
+      },
+      {
+       "note": "q3al",
+       "x": 489.99999999999915,
+       "y": 210,
+       "text": "ask 100.30",
+       "size": 19,
+       "tone": "amber",
+       "anchor": "start"
+      },
+      {
+       "box": "res",
+       "x": 200,
+       "y": 330,
+       "w": 400,
+       "h": 80,
+       "text": "spread 0.60",
+       "sub": "= 0.3 × 2, mid 100.00",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Double the informed share",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now suppose the market maker thinks 60% of the flow is informed. Alpha doubles to 0.6.",
+     "speak": "Now suppose the market maker thinks 60 percent of the flow is informed. Alpha doubles to nought point six.",
+     "do": [
+      {
+       "line": "bax",
+       "points": [
+        [
+         70,
+         250
+        ],
+        [
+         730,
+         250
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "line": "bt99",
+       "points": [
+        [
+         100,
+         238
+        ],
+        [
+         100,
+         262
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "bn99",
+       "x": 100,
+       "y": 290,
+       "text": "VL = 99",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "line": "bt100",
+       "points": [
+        [
+         400,
+         238
+        ],
+        [
+         400,
+         262
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "bn100",
+       "x": 400,
+       "y": 290,
+       "text": "mid 100",
+       "size": 20
+      },
+      {
+       "line": "bt101",
+       "points": [
+        [
+         700,
+         238
+        ],
+        [
+         700,
+         262
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "bn101",
+       "x": 700,
+       "y": 290,
+       "text": "VH = 101",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "line": "q3b",
+       "points": [
+        [
+         310.00000000000085,
+         220
+        ],
+        [
+         310.00000000000085,
+         252
+        ]
+       ],
+       "tone": "amber",
+       "width": 5
+      },
+      {
+       "line": "q3a",
+       "points": [
+        [
+         489.99999999999915,
+         220
+        ],
+        [
+         489.99999999999915,
+         252
+        ]
+       ],
+       "tone": "amber",
+       "width": 5
+      },
+      {
+       "line": "q3g",
+       "points": [
+        [
+         310.00000000000085,
+         232
+        ],
+        [
+         489.99999999999915,
+         232
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "q3bl",
+       "x": 310.00000000000085,
+       "y": 210,
+       "text": "bid 99.70",
+       "size": 19,
+       "tone": "amber",
+       "anchor": "end"
+      },
+      {
+       "note": "q3al",
+       "x": 489.99999999999915,
+       "y": 210,
+       "text": "ask 100.30",
+       "size": 19,
+       "tone": "amber",
+       "anchor": "start"
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 50,
+       "text": "now 60% informed: α = 0.6",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The weights become 0.80 and 0.20. The ask is 100.60, the bid is 99.40, and the spread is 1.20. Exactly double.",
+     "speak": "The weights become nought point eight nought and nought point two nought. The ask is 100 point six nought, the bid is 99 point four nought, and the spread is 1 point two nought. Exactly double.",
+     "do": [
+      {
+       "hide": "t"
+      },
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 50,
+       "text": "α = 0.6:  ask 100.60,  bid 99.40",
+       "size": 26
+      },
+      {
+       "line": "q6b",
+       "points": [
+        [
+         220.0000000000017,
+         220
+        ],
+        [
+         220.0000000000017,
+         252
+        ]
+       ],
+       "tone": "red",
+       "width": 5
+      },
+      {
+       "line": "q6a",
+       "points": [
+        [
+         579.9999999999983,
+         220
+        ],
+        [
+         579.9999999999983,
+         252
+        ]
+       ],
+       "tone": "red",
+       "width": 5
+      },
+      {
+       "line": "q6g",
+       "points": [
+        [
+         220.0000000000017,
+         232
+        ],
+        [
+         579.9999999999983,
+         232
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "note": "q6bl",
+       "x": 220.0000000000017,
+       "y": 180,
+       "text": "bid 99.40",
+       "size": 19,
+       "tone": "red",
+       "anchor": "end"
+      },
+      {
+       "note": "q6al",
+       "x": 579.9999999999983,
+       "y": 180,
+       "text": "ask 100.60",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The formula agrees: 0.6 times 2 is 1.20. And the midpoint is still pinned at 100. The quotes just spread out evenly.",
+     "speak": "The formula agrees: nought point six times 2 is 1 point two nought. And the midpoint is still pinned at 100. The quotes just spread out evenly.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 320,
+       "w": 330,
+       "h": 85,
+       "text": "30% informed",
+       "sub": "spread 0.60",
+       "tone": "amber"
+      },
+      {
+       "box": "r2",
+       "x": 410,
+       "y": 320,
+       "w": 330,
+       "h": 85,
+       "text": "60% informed",
+       "sub": "spread 1.20",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the spread is the price of protection, sized exactly to the risk the market maker perceives. Double the suspicion, double the protection.",
+     "do": [
+      {
+       "pulse": "r2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Kyle: what about size?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Glosten and Milgrom price one order at a time, with no idea of size. In the same year, Kyle extended the same logic to size.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 45,
+       "text": "Kyle, 1985: the same logic, for size",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "His headline result is one short line. Delta p equals lambda times Q.",
+     "do": [
+      {
+       "eq": "k",
+       "x": 400,
+       "y": 110,
+       "size": 46,
+       "parts": [
+        [
+         "Δp",
+         "dp",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "λ",
+         "l",
+         "red"
+        ],
+        [
+         " · ",
+         "x"
+        ],
+        [
+         "Q",
+         "q",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Q is the signed order flow. Positive for net buying, negative for net selling, and bigger for a bigger order.",
+     "do": [
+      {
+       "hl": "k",
+       "part": "q",
+       "tone": "blue"
+      },
+      {
+       "box": "bq",
+       "x": 30,
+       "y": 170,
+       "w": 240,
+       "h": 90,
+       "text": "Q",
+       "sub": "signed order size",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Delta p is the price impact: how far the price moves as a direct result of that order.",
+     "do": [
+      {
+       "hl": "k",
+       "part": "dp",
+       "tone": "amber"
+      },
+      {
+       "box": "bp",
+       "x": 280,
+       "y": 170,
+       "w": 240,
+       "h": 90,
+       "text": "Δp",
+       "sub": "how far price moves",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And lambda, Kyle's lambda, is how much the price moves per unit of order flow. It's the object the whole model exists to explain.",
+     "do": [
+      {
+       "hl": "k",
+       "part": "l",
+       "tone": "red"
+      },
+      {
+       "box": "bl",
+       "x": 530,
+       "y": 170,
+       "w": 240,
+       "h": 90,
+       "text": "λ",
+       "sub": "price move per unit",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Picture stones and ponds. A stone in a small pond ripples a lot. The same stone in a big lake barely shows. The order is the stone, the impact is the ripple, and lambda is how rippled this pond gets per stone.",
+     "do": [
+      {
+       "hl": "k"
+      },
+      {
+       "note": "pd1",
+       "x": 210,
+       "y": 320,
+       "text": "small pond: big ripple",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "pd2",
+       "x": 590,
+       "y": 320,
+       "text": "big lake: barely a ripple",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "pd3",
+       "x": 400,
+       "y": 380,
+       "text": "order = stone · impact = ripple · λ = this pond",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What sets lambda",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Kyle's setup has an insider who knows the true value, and a crowd of noise traders. The market maker only sees their total flow, mixed together.",
+     "do": [
+      {
+       "icon": "ins",
+       "name": "key",
+       "x": 50,
+       "y": 60,
+       "s": 0.8,
+       "label": "insider",
+       "tone": "red"
+      },
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 50,
+       "y": 200,
+       "s": 0.8,
+       "label": "noise traders",
+       "tone": "blue"
+      },
+      {
+       "box": "tot",
+       "x": 230,
+       "y": 135,
+       "w": 220,
+       "h": 80,
+       "text": "total flow",
+       "sub": "mixed together",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "ins",
+        "tot"
+       ]
+      },
+      {
+       "arrow": [
+        "cr",
+        "tot"
+       ]
+      },
+      {
+       "icon": "mk",
+       "name": "bank",
+       "x": 650,
+       "y": 110,
+       "s": 0.9,
+       "label": "market maker",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "tot",
+        "mk"
+       ],
+       "label": "sees only this"
+      }
+     ]
+    },
+    {
+     "say": "Solving the equilibrium is beyond this lesson. The answer is: lambda equals sigma v, over two times sigma u.",
+     "do": [
+      {
+       "eq": "lm",
+       "x": 400,
+       "y": 345,
+       "size": 42,
+       "parts": [
+        [
+         "λ = ",
+         "l"
+        ],
+        [
+         "σv",
+         "v",
+         "red"
+        ],
+        [
+         " / (2 ",
+         "d"
+        ],
+        [
+         "σu",
+         "u",
+         "blue"
+        ],
+        [
+         ")",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Sigma v is how uncertain the true value is. More of it means more for an insider to know, so the market maker protects harder, and lambda rises.",
+     "do": [
+      {
+       "hl": "lm",
+       "part": "v",
+       "tone": "red"
+      },
+      {
+       "note": "nv",
+       "x": 400,
+       "y": 400,
+       "text": "σv: value uncertainty, up → λ up",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Self-test question. Sigma u is how much ordinary noise trading the market has. Hold sigma v fixed. Why is lambda higher in a thin market than a deep one? Pause and decide.",
+     "ask": {
+      "q": "Thin market, same value uncertainty: why is Kyle's lambda higher?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hide": "nv"
+      },
+      {
+       "hl": "lm",
+       "part": "u",
+       "tone": "blue"
+      },
+      {
+       "note": "nu",
+       "x": 400,
+       "y": 400,
+       "text": "σu: noise-trading depth. Thin market: why is λ higher?",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Because a thin market has little ordinary trading to hide an order in. Any order is more likely to be informed, so the market maker demands a bigger concession. Kyle called one over lambda the market's depth: how much flow it takes to move the price one unit.",
+     "do": [
+      {
+       "hl": "lm"
+      },
+      {
+       "hide": "nu"
+      },
+      {
+       "note": "dep",
+       "x": 400,
+       "y": 400,
+       "text": "depth = 1 / λ: thin market, small σu, high λ",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: same order, two markets",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's numbers. Hold the value uncertainty at 2. A normal, liquid session has noise volume of 100. A thin session has 20, a fifth as much.",
+     "do": [
+      {
+       "chart": "ky",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 350,
+       "title": "price impact vs order size",
+       "xd": [
+        0,
+        1000
+       ],
+       "yd": [
+        0,
+        32
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "$0"
+        ],
+        [
+         10,
+         "$10"
+        ],
+        [
+         20,
+         "$20"
+        ],
+        [
+         30,
+         "$30"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1000"
+        ]
+       ]
+      },
+      {
+       "box": "liq",
+       "x": 540,
+       "y": 75,
+       "w": 230,
+       "h": 80,
+       "text": "liquid: σu = 100",
+       "sub": "λ = 2 / 200 = 0.01",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "box": "thn",
+       "x": 540,
+       "y": 170,
+       "w": 230,
+       "h": 80,
+       "text": "thin: σu = 20",
+       "sub": "λ = 2 / 40 = 0.05",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So lambda is 0.01 in the liquid session, and 0.05 in the thin one. Five times steeper. Both lines start at zero: no order, no impact.",
+     "speak": "So lambda is nought point nought one in the liquid session, and nought point nought five in the thin one. Five times steeper. Both lines start at zero: no order, no impact.",
+     "do": [
+      {
+       "series": "sl",
+       "chart": "ky",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1000,
+         10
+        ]
+       ],
+       "tone": "green",
+       "label": "λ = 0.01",
+       "lat": [
+        1000,
+        10
+       ]
+      },
+      {
+       "series": "st",
+       "chart": "ky",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         640,
+         32
+        ]
+       ],
+       "tone": "red",
+       "label": "λ = 0.05",
+       "lat": [
+        560,
+        28
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now push the same order, 500 units, through both. Liquid: 0.01 times 500 is $5. Thin: 0.05 times 500 is $25.",
+     "speak": "Now push the same order, 500 units, through both. Liquid: nought point nought one times 500 is 5 dollars. Thin: nought point nought five times 500 is 25 dollars.",
+     "do": [
+      {
+       "dot": "d5",
+       "chart": "ky",
+       "at": [
+        500,
+        5
+       ],
+       "text": "$5",
+       "dx": 12,
+       "dy": 18,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "dot": "d25",
+       "chart": "ky",
+       "at": [
+        500,
+        25
+       ],
+       "text": "$25",
+       "dx": 12,
+       "dy": 6,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "box": "imp",
+       "x": 540,
+       "y": 275,
+       "w": 230,
+       "h": 80,
+       "text": "Q = 500",
+       "sub": "$5 vs $25",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Same order, five times the cost. Only the depth of the market changed. Halve the noise volume to 50, and it would cost $10.",
+     "speak": "Same order, five times the cost. Only the depth of the market changed. Halve the noise volume to 50, and it would cost 10 dollars.",
+     "do": [
+      {
+       "note": "fifth",
+       "x": 655,
+       "y": 390,
+       "text": "a fifth the depth,",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "note": "fifth2",
+       "x": 655,
+       "y": 415,
+       "text": "five times the cost",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Spread versus impact",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Self-test question. What's the practical difference between the spread and price impact, as costs of trading? Pause and decide.",
+     "ask": {
+      "q": "Spread versus price impact: how do the two costs differ?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 75,
+       "w": 330,
+       "h": 90,
+       "text": "the spread",
+       "sub": "Glosten-Milgrom",
+       "tone": "blue"
+      },
+      {
+       "box": "i",
+       "x": 410,
+       "y": 75,
+       "w": 330,
+       "h": 90,
+       "text": "price impact",
+       "sub": "Kyle: λ × Q",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The spread is a roughly fixed cost per trade. You pay it once, by crossing from bid to ask, and it barely depends on your size, at least for small orders.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 60,
+       "y": 185,
+       "w": 330,
+       "h": 90,
+       "text": "paid once per trade",
+       "sub": "barely depends on size",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Impact grows with the size of the order. A bigger order moves the price further against you, on top of the spread.",
+     "do": [
+      {
+       "box": "i2",
+       "x": 410,
+       "y": 185,
+       "w": 330,
+       "h": 90,
+       "text": "grows with size",
+       "sub": "on top of the spread",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So a small retail order mostly pays the spread. A big institutional order can pay far more in impact. That's why execution algorithms slice size over time: slicing manages impact, not the spread.",
+     "do": [
+      {
+       "note": "sl",
+       "x": 400,
+       "y": 330,
+       "text": "small order: mostly spread",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "sl2",
+       "x": 400,
+       "y": 370,
+       "text": "big order: mostly impact, so slice it",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It happened: 6 May 2010",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a day when both formulas went to extremes: the Flash Crash, on 6 May 2010. Markets were already nervous and falling.",
+     "speak": "Now a day when both formulas went to extremes: the Flash Crash, on 6 May twenty ten. Markets were already nervous and falling.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the Flash Crash, 6 May 2010",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "At 2:32 pm Eastern, a large mutual fund complex started selling 75,000 E-mini S&P 500 futures, about $4.1 billion. It used an algorithm that sold a fixed share of recent volume, without regard to price or time.",
+     "speak": "At two thirty-two p m Eastern, a large mutual fund complex started selling 75000 E mini S and P 500 futures, about 4 point one billion dollars. It used an algorithm that sold a fixed share of recent volume, without regard to price or time.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 30,
+       "y": 70,
+       "w": 235,
+       "h": 110,
+       "text": "a big seller",
+       "sub": "75,000 E-minis",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "High-frequency traders bought the first contracts, then sold them on, increasingly to each other: hot potato trading. In one 14-second window they traded more than 27,000 contracts, while adding only about 200 to their position.",
+     "speak": "High-frequency traders bought the first contracts, then sold them on, increasingly to each other: hot potato trading. In one 14-second window they traded more than 27000 contracts, while adding only about 200 to their position.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 283,
+       "y": 70,
+       "w": 235,
+       "h": 110,
+       "text": "hot potato",
+       "sub": "volume, not buyers",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "f1",
+        "f2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Volume was huge. Real buying interest was not. Buy-side depth in the E-mini fell to about $58 million, less than 1% of the morning's level. The contract fell more than 5% in about four and a half minutes.",
+     "speak": "Volume was huge. Real buying interest was not. Buy-side depth in the E mini fell to about 58 million dollars, less than 1 percent of the morning's level. The contract fell more than 5 percent in about four and a half minutes.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 536,
+       "y": 70,
+       "w": 235,
+       "h": 110,
+       "text": "book empties",
+       "sub": "depth < 1% of morning",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "f2",
+        "f3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then the exchange paused E-mini trading for five seconds. Sellers thinned out, buyers came in, and prices began to recover.",
+     "speak": "Then the exchange paused E mini trading for five seconds. Sellers thinned out, buyers came in, and prices began to recover.",
+     "do": [
+      {
+       "box": "f4",
+       "x": 536,
+       "y": 230,
+       "w": 235,
+       "h": 100,
+       "text": "5-second pause",
+       "sub": "recovery starts",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "f3",
+        "f4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In single stocks it was worse. Many liquidity providers pulled out, doubting their own data feeds.",
+     "do": [
+      {
+       "box": "f5",
+       "x": 30,
+       "y": 230,
+       "w": 300,
+       "h": 100,
+       "text": "single stocks: worse",
+       "sub": "market makers pull out",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A penny for Accenture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "With them gone, some books held only stub quotes: placeholder bids at a penny and offers at $100,000, never meant to be hit.",
+     "speak": "With them gone, some books held only stub quotes: placeholder bids at a penny and offers at 100000 dollars, never meant to be hit.",
+     "do": [
+      {
+       "box": "sq",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "stub quotes: bid $0.01 · offer $100,000",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Market sell orders hit them. Accenture traded at one cent. More than 20,000 trades, in over 300 securities, went off more than 60% away from their 2:40 pm prices, and were later cancelled.",
+     "speak": "Market sell orders hit them. Accenture traded at one cent. More than 20000 trades, in over 300 securities, went off more than 60 percent away from their two forty p m prices, and were later cancelled.",
+     "do": [
+      {
+       "box": "ac",
+       "x": 60,
+       "y": 165,
+       "w": 330,
+       "h": 85,
+       "text": "Accenture: 1 cent",
+       "tone": "red"
+      },
+      {
+       "box": "cx",
+       "x": 410,
+       "y": 165,
+       "w": 330,
+       "h": 85,
+       "text": "20,000+ trades",
+       "sub": "cancelled afterwards",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The Dow fell nearly 1,000 points, and recovered most of it within about twenty minutes. Afterwards, the SEC banned stub quotes and brought in single-stock circuit breakers.",
+     "speak": "The Dow fell nearly 1000 points, and recovered most of it within about twenty minutes. Afterwards, the S E C banned stub quotes and brought in single-stock circuit breakers.",
+     "do": [
+      {
+       "note": "dow",
+       "x": 400,
+       "y": 290,
+       "text": "Dow: nearly −1,000, mostly back in ~20 minutes",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Run it through our two formulas. A market maker who can't tell why prices are falling has to assume alpha is high, and the value range has widened too. So the spread blows out. And sigma u, the ordinary flow, fell close to zero, so lambda became enormous.",
+     "do": [
+      {
+       "box": "gmx",
+       "x": 60,
+       "y": 320,
+       "w": 330,
+       "h": 90,
+       "text": "α(VH − VL) blows out",
+       "sub": "spread: widen or leave",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "kyx",
+       "x": 410,
+       "y": 320,
+       "w": 330,
+       "h": 90,
+       "text": "σu → 0, λ huge",
+       "sub": "impact: near vertical",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Both models assume liquidity is always there. Glosten and Milgrom's market maker always quotes. Kyle's noise trading is a fixed amount. On that day, neither held.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "the models assume: liquidity is always there",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Market makers can simply leave. And the depth that sets lambda disappears exactly when a big one-sided order needs it most.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "reality: depth leaves when you need it most",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The straight line also assumes a smooth book. A book with nothing between the last real bid and a one-cent stub turns impact into a jump, not a slope.",
+     "do": [
+      {
+       "note": "j",
+       "x": 400,
+       "y": 285,
+       "text": "an empty book: impact is a jump, not a slope",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If you had to sell that afternoon, a market order took whatever bids were left, and a stop-loss became a market order into the thinnest book of the day. The calmer choice was a limit order, or standing aside until two-way quotes came back.",
+     "do": [
+      {
+       "box": "mo",
+       "x": 60,
+       "y": 320,
+       "w": 330,
+       "h": 90,
+       "text": "market or stop order",
+       "sub": "hits what's left",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "lo",
+       "x": 410,
+       "y": 320,
+       "w": 330,
+       "h": 90,
+       "text": "limit, or stand aside",
+       "sub": "stop paying for speed",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How desks use this",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Nobody solves these models by hand before an order. But they motivate three habits desks use all the time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three habits",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One. Widen quotes around scheduled events. Ahead of a rate decision or a jobs report, market makers know alpha, the informed share, is about to spike.",
+     "do": [
+      {
+       "icon": "ev",
+       "name": "megaphone",
+       "x": 40,
+       "y": 70,
+       "s": 0.75,
+       "tone": "amber"
+      },
+      {
+       "box": "h1",
+       "x": 150,
+       "y": 75,
+       "w": 610,
+       "h": 80,
+       "text": "widen around events",
+       "sub": "α is about to jump",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two. Slice large orders over time. Algorithms like TWAP and VWAP exist to avoid dumping one big Q at once. One big clip costs more than the same size spread over many small ones, each letting the market absorb and recover.",
+     "speak": "Two. Slice large orders over time. Algorithms like T WAP and V WAP exist to avoid dumping one big Q at once. One big clip costs more than the same size spread over many small ones, each letting the market absorb and recover.",
+     "do": [
+      {
+       "icon": "sl",
+       "name": "clock",
+       "x": 40,
+       "y": 175,
+       "s": 0.75,
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 150,
+       "y": 180,
+       "w": 610,
+       "h": 80,
+       "text": "slice big orders",
+       "sub": "TWAP, VWAP: many small clips",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three. Estimate lambda from data. Regress the price change on the order flow, bar by bar, to get a live, regime-specific estimate instead of a textbook constant.",
+     "do": [
+      {
+       "icon": "es",
+       "name": "scales",
+       "x": 40,
+       "y": 280,
+       "s": 0.75,
+       "tone": "green"
+      },
+      {
+       "box": "h3",
+       "x": 150,
+       "y": 285,
+       "w": 610,
+       "h": 80,
+       "text": "estimate λ from data",
+       "sub": "regress Δp on Q",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "All three are one idea. Informed risk and thin liquidity both raise the true cost of demanding to trade right now.",
+     "do": [
+      {
+       "note": "one",
+       "x": 400,
+       "y": 405,
+       "text": "the cost of immediacy is real, and it varies",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The same order, twice",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An everyday case. A retail trader sends a fairly large market order in a thin pair, in the quiet handover from Asia to London. The fill comes back worse than the quote.",
+     "do": [
+      {
+       "box": "fill",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "a market order in the Asia-to-London lull",
+       "sub": "fills worse than the quote",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's not a broken platform, a scam broker or bad luck. It's Kyle's lambda. In that window, sigma u, the ordinary depth, has collapsed, so lambda is high.",
+     "do": [
+      {
+       "box": "k5",
+       "x": 60,
+       "y": 170,
+       "w": 330,
+       "h": 85,
+       "text": "5am London",
+       "sub": "thin: high λ",
+       "tone": "red"
+      },
+      {
+       "box": "k9",
+       "x": 410,
+       "y": 170,
+       "w": 330,
+       "h": 85,
+       "text": "9am London",
+       "sub": "deep: low λ",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The takeaway isn't to avoid the market. It's to size down, or avoid market and stop orders, in known thin windows.",
+     "do": [
+      {
+       "note": "tk",
+       "x": 400,
+       "y": 290,
+       "text": "thin window: size down, avoid market and stop orders",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's also why this project charges extra slippage on stop and breakout entries. They fire in fast moves, when depth thins: a high lambda moment. The backtester charges it on every trade, as its records don't say which entries were stops.",
+     "do": [
+      {
+       "box": "hr",
+       "x": 60,
+       "y": 325,
+       "w": 680,
+       "h": 90,
+       "text": "stop and breakout entries = high-λ moments",
+       "sub": "the backtester charges the slippage on every trade",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five common misreads. First, treating lambda as fixed for an instrument. The same pair has a low lambda in the London and New York overlap, and a high one at a thin session change.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "five common misreads",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 62,
+       "text": "λ is not a constant: it moves with the hour",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, treating the whole spread as adverse selection. Real spreads also cover processing costs and the risk of holding unwanted inventory.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 134,
+       "w": 720,
+       "h": 62,
+       "text": "the spread is not all adverse selection",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, assuming impact is a straight line at every size. For very large orders, research finds impact grows more slowly, closer to a square-root law. The straight line is a first approximation.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 206,
+       "w": 720,
+       "h": 62,
+       "text": "impact is not linear at huge size (≈ square root)",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, treating all impact as permanent. Kyle's lambda is the permanent part. Real trades also have temporary impact, which partly comes back once the rush to trade is over.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 278,
+       "w": 720,
+       "h": 62,
+       "text": "some impact is temporary and reverts",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fifth, reading a wide spread as proof informed traders are present. It shows a belief, which can be wrong, stale, or just nerves before an event.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 350,
+       "w": 720,
+       "h": 62,
+       "text": "a wide spread is a belief, not proof",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So is the spread a real cost on our own data? The desk test is called the execution gate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our own tests found",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "It measured the spread as a share of the day's typical range, called spread over ATR. Above 0.15, none of 30 strategy and timeframe combinations was profitable. Zero out of 30.",
+     "speak": "It measured the spread as a share of the day's typical range, called spread over A T R. Above nought point one five, none of 30 strategy and timeframe combinations was profitable. Zero out of 30.",
+     "do": [
+      {
+       "box": "g",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 95,
+       "text": "spread / ATR above 0.15",
+       "sub": "0 of 30 strategy × timeframe cells profitable",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Cost outruns edge as the timeframe gets faster, the same way across strategies. Verdict: held up. The spread is real, and it decides whether a short-horizon idea survives.",
+     "do": [
+      {
+       "box": "v",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 80,
+       "text": "verdict: held up",
+       "sub": "the spread decides short-horizon ideas",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "How it's used: work out spread over ATR before any new intraday idea. Above 0.15, it's dead before it starts.",
+     "speak": "How it's used: work out spread over A T R before any new intraday idea. Above nought point one five, it's dead before it starts.",
+     "do": [
+      {
+       "note": "u",
+       "x": 400,
+       "y": 310,
+       "text": "check spread / ATR first; above 0.15 it's dead",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Be clear about the limits. This tests the ordinary quoted spread on normal days. It says nothing about size-driven impact or a Flash Crash withdrawal, which this desk has never measured.",
+     "do": [
+      {
+       "box": "n",
+       "x": 60,
+       "y": 340,
+       "w": 680,
+       "h": 80,
+       "text": "impact and withdrawals: not tested here",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The spread is self-defence against informed traders. Spread equals alpha times V high minus V low: double the informed share, double the spread, around the same midpoint.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "Spread = α(VH − VL): protection, not a fee",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Size costs too. Delta p equals lambda times Q, and lambda is sigma v over two sigma u. A fifth the depth, five times the cost.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "Δp = λQ, λ = σv / (2σu): thin markets cost more",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And liquidity leaves when you need it most. On our data the spread alone held up as a real cost, deciding which short-horizon ideas survive.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "Liquidity can vanish; the spread is a real cost",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the derivation in detail, a live lambda calculator and the Flash Crash drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the derivation, a lambda calculator, the drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

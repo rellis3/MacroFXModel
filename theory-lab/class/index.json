@@ -92,6 +92,13 @@
    "lesson": "lessons/kelly-criterion.html"
   },
   {
+   "slug": "market-microstructure",
+   "title": "Market microstructure, from scratch",
+   "minutes": 18,
+   "blurb": "Why there is a bid-ask spread at all and why bigger orders move the price: Glosten-Milgrom and Kyle's lambda by hand, the 2010 Flash Crash, and what our tests found.",
+   "lesson": "lessons/market-microstructure.html"
+  },
+  {
    "slug": "merton-jump-diffusion",
    "title": "Merton jump-diffusion, from scratch",
    "minutes": 18,
