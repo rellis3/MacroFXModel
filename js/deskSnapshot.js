@@ -233,6 +233,7 @@ export const FULL_EXCLUDED = [
   // the H.E.L.I.X. podcast (js/jarvis/helixPodcast.js, 2026-11-28): push-auth or owner routes the laptop's podcast builder calls; the episodes themselves are the record (R2 helix/podcast/)
   { path: 'helix/podcast/script', why: 'owner / push-auth POST: a two-voice script rewritten from a fact pack of other routes (one model call, fact gate); the published MP3 in R2 helix/podcast/ is the record' },
   { path: 'helix/podcast/voice', why: 'owner / push-auth POST: speaks one script line with the free Edge voice (or ElevenLabs); audio for the laptop, nothing to snapshot' },
+  { path: 'helix/podcast/forward', why: 'owner / push-auth POST: stores the forward items of a weekly episode for the "Last week we said" look-back a week later (R2 helix/podcast/forward/); a write, nothing to snapshot' },
   { path: 'helix/podcast/voice/info', why: 'owner / push-auth: which two voices the podcast uses and the ElevenLabs budget left; configuration, not data' },
   // the PUBLIC podcast (js/jarvis/helixPodcastPublic.js, 2026-11-28): no-auth read-only list, feed and MP3s for the standalone site's player; the R2 index is the record
   { path: 'helix/podcast/public/episodes', why: 'public read-only list of the public podcast episodes, a filtered copy of R2 helix/podcast/index.json; the index is the record' },

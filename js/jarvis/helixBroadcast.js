@@ -6,6 +6,8 @@
 //   GET  /api/helix/broadcasts           owner only: the last published videos and podcast episodes, and the podcast feed's address
 //   GET  /api/helix/special-due          the rank-3 release (payrolls, CPI, a rate decision) printed 30-80 minutes ago that has no special yet, or none (read-only)
 //   POST /api/helix/podcast/episode?id=&title=&part=&seconds=  (audio/mpeg body) -> R2 helix/podcast/<id>.mp3, the feed, and the note. The push secret when set.
+//        A podcast-weekly upload also marks its forward items (R2 helix/podcast/forward/<id>.json) PUBLISHED, so next week's look-back reads them; an optional `forward`
+//        query (the script's { builtAt, items } as JSON, the laptop passes it) is stored there first (js/jarvis/helixPodcastLookback.js cleanForward).
 //   GET  /api/helix/podcast/<feedKey>/feed.xml | /<id>.mp3     the private podcast feed (an obscure address, not listed anywhere)
 //        (the PUBLIC list, feed and MP3s are js/jarvis/helixPodcastPublic.js: /api/helix/podcast/public/..., a subset of episodes, never this key)
 //   GET  /api/helix/weekly-digest?week=YYYY-MM-DD[&format=text|json]  owner only: the WRITTEN weekly digest (a printable page; js/jarvis/helixDigestCore.js), read-only.
@@ -20,6 +22,7 @@ import { KV_KEY, readStore, addItem, addFailure, validatePublished, validateFail
 import { DEFAULT_PUBLIC_BASE } from './helixPodcastPublic.js';
 import { weekDates, buildDigest, digestText, digestHtml } from './helixDigestCore.js';
 import { byteRange } from './helixMediaCore.js';
+import { cleanForward, R2_FORWARD } from './helixPodcastLookback.js';
 
 const R2_PREFIX = 'helix/podcast/';
 const origin = req => { const h = String(req.get('host') ?? ''); return `${/^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(h) ? 'http' : 'https'}://${h}`; };      // Railway terminates TLS in front of us
@@ -39,6 +42,17 @@ export function pushOk(header, secret, open) {
 export function feedKey(env = process.env) {
   const k = String(env.HELIX_PODCAST_KEY ?? '').trim(); if (/^[A-Za-z0-9_-]{16,80}$/.test(k)) return k;
   const s = String(env.KV_WRITE_SECRET ?? '').trim(); return s ? createHash('sha256').update(`helix-podcast|${s}`).digest('hex').slice(0, 32) : null;
+}
+
+/** A published weekly's forward items: the upload's own `forward` metadata when valid, else what the script route stored; either way marked published. */
+export async function markForwardPublished(r2, id, forwardParam = null) {
+  const key = `${R2_FORWARD}${id}.json`;
+  let fw = null;
+  if (forwardParam && String(forwardParam).length <= 12000) { try { fw = cleanForward({ ...JSON.parse(String(forwardParam)), episodeId: id }); } catch { fw = null; } }
+  if (!fw?.items?.length) { const old = await r2.getJSON(key).catch(() => null); fw = old ? cleanForward({ ...old, episodeId: id }) : null; }
+  if (!fw?.items?.length) return false;
+  await r2.putJSON(key, { ...fw, published: true });
+  return true;
 }
 
 export async function mount(app, deps) {
@@ -142,6 +156,7 @@ export async function mount(app, deps) {
         const item = { id: `pod-${ep.id}`, kind: 'podcast', part: /^podcast-/.test(ep.part) ? ep.part : 'podcast', title: ep.title, url: `${base}/${ep.id}.mp3`, seconds: ep.seconds, at: ep.at };
         return { ...addItem(s, item, londonDay(deps)), item };
       });
+      if (ep.part === 'podcast-weekly') await markForwardPublished(deps.r2, ep.id, req.query.forward).catch(e => console.warn('[helixBroadcast] forward items', e?.message));
       if (r.duplicate) return res.json({ ok: true, duplicate: true });
       // the note links to the friends' PLAYER page at this episode (a podcast-* show episode); the raw RSS feed is for podcast apps, not people (2026-11-28)
       const player = /^podcast-/.test(ep.part) ? `${String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '')}/podcast?ep=${encodeURIComponent(ep.id)}` : `${base}/feed.xml`;

@@ -102,14 +102,17 @@ def notify_failed(base: str, part: str, error: str, **kw) -> bool:
     return bool(j and j.get('ok'))
 
 
-def upload_podcast(base: str, mp3: Path, ep_id: str, title: str, part: str, seconds=None, chapters=None, **kw) -> dict | None:
-    """chapters: optional [{title, start, end}] (seconds), the same list written into the MP3's ID3 CHAP frames; the public player lists them (server: readChapters)."""
+def upload_podcast(base: str, mp3: Path, ep_id: str, title: str, part: str, seconds=None, chapters=None, forward=None, **kw) -> dict | None:
+    """chapters: optional [{title, start, end}] (seconds), the same list written into the MP3's ID3 CHAP frames; the public player lists them (server: readChapters).
+    forward: optional { builtAt, items } (a weekly script's forward items, for next week's look-back); left out when its JSON is over 6000 characters (the server keeps its own copy)."""
     import json
     from urllib.parse import urlencode
     ch = [{'title': str(c.get('title', ''))[:80], 'start': round(float(c['start']), 1), **({'end': round(float(c['end']), 1)} if c.get('end') else {})}
           for c in (chapters or [])[:60] if c.get('title') and c.get('start') is not None]
+    fw = json.dumps({'builtAt': forward.get('builtAt'), 'items': forward.get('items') or []}, separators=(',', ':'), ensure_ascii=False) if isinstance(forward, dict) else ''
     q = urlencode({'id': ep_id, 'title': title, 'part': part, **({'seconds': int(seconds)} if seconds else {}),
-                   **({'chapters': json.dumps(ch, separators=(',', ':'), ensure_ascii=False)} if ch else {})})
+                   **({'chapters': json.dumps(ch, separators=(',', ':'), ensure_ascii=False)} if ch else {}),
+                   **({'forward': fw} if fw and len(fw) <= 6000 else {})})
     return call(base, f'/api/helix/podcast/episode?{q}', data=Path(mp3).read_bytes(), ctype='audio/mpeg', timeout=180, **kw)
 
 
