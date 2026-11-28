@@ -21,7 +21,7 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 CDIR = os.path.join(ROOT, 'theory-lab', 'class')
-VOICE, SPEED, SR = 'bm_george', 0.96, 24000
+VOICE, SPEED, SR = 'bm_daniel', 0.96, 24000   # owner 2026-11-28: Daniel, not George (classes made before keep George)
 LEAD, TAIL, GAP_SENT, GAP_STEP, GAP_SCENE = 2.6, 2.4, 0.28, 0.75, 1.3
 SENT = re.compile(r'.+?(?:[.!?]+["”’)]*(?=\s|$)|$)', re.S)   # a full stop inside a number (0.07) is not a sentence end
 
