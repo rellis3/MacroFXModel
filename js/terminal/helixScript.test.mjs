@@ -90,13 +90,13 @@ test('4. zero as a count is "zero of" / "none", and the scored-calls scene is ou
   assert.ok(!planBroadcast(inpOf(BUSY, NOW.friEve), { hooks: HOOKS, have: HAVE, mode: 'guide' }).items.some(x => x.scene?.id === 'biasday'));
 });
 
-test('5. a figure stays on screen: the segue never speaks it as a bare number', () => {
-  const s = spoken(plan(inpOf(BUSY, NOW.friEve)));
+test('5. a figure stays on screen: the segue never speaks it as a bare number (the morning lens carries the macro and positioning, 28 Nov 2026)', () => {
+  const s = spoken(plan(inpOf(BUSY, NOW.friAm)));
   for (const bad of [/the of 38/, /The bigger picture: 4/, /where the options sit: 0\.4 percent/, /The headline number:/]) assert.doesNotMatch(s, bad);
   assert.match(s, /The bigger picture\. Policy rates from the BIS/); assert.match(s, /Positioning, and where the options sit\. In Nasdaq options/);
   assert.match(s, /moves have tended to be amplified/, 'the gamma wording is kept');
   assert.match(gpillarLine, /^In Nasdaq options, spot is 26,721, which is 0\.4 percent below the gamma flip at 26,830/);
-  const it = plan(inpOf(BUSY, NOW.friEve)).items.find(x => x.scene?.id === 'moneyglobe'); assert.equal(it.figure.value, '4', 'the figure is still on the card');
+  const it = plan(inpOf(BUSY, NOW.friAm)).items.find(x => x.scene?.id === 'moneyglobe'); assert.equal(it.figure.value, '4', 'the figure is still on the card');
 });
 
 test('6. rate paths: the Fed\'s 75bp of hikes is the strip itself; the sanity guard drops expired and implausible rungs and says which', () => {

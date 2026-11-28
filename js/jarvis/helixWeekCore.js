@@ -1,0 +1,307 @@
+// js/jarvis/helixWeekCore.js: the pure half of the H.E.L.I.X. WEEK programmes (owner, 28 Nov 2026: the Saturday "weekly recap" was a daily snapshot recorded on a Saturday).
+// Two blocks, assembled server-side (js/helixRoutes.js GET /api/helix/week and /api/helix/week-ahead) and narrated by js/terminal/weekProgrammeCore.js:
+//   buildWeek(inp)       THE WEEK IN REVIEW, every figure for the week to Friday: each desk market's Monday-open to Friday-close change and its weekly high-low range against its
+//                        usual WEEKLY range (median of the previous 26 weeks, point-in-time), breadth, each day in one line, the week's high-impact releases with what followed
+//                        (30 minutes and the London close, from 15-minute bars), central-bank decisions and the week's change in pricing, rates and credit over the week,
+//                        CFTC positioning week on week, the chain's breaks and heals, Helix's own scorecard, and a next-week teaser.
+//   buildWeekAhead(inp)  THE WEEK AHEAD: next week's calendar ranked by impact, central-bank meetings with what is priced, holidays, positioning, the vol regime, and the desk's
+//                        validated base rates for that calendar. Last week in two sentences.
+// No fetch, no clock (now is passed in), no Intl (London time by the DST rule below). DESCRIPTION ONLY: sizes, prints and base rates; never a direction or a trade.
+import { weekDates, buildDigest, dayLabel } from './helixDigestCore.js';
+
+const fin = v => v != null && v !== '' && Number.isFinite(+v);
+const num = v => (fin(v) ? +v : null);
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const DAY = 864e5;
+const r = (v, d = 2) => (fin(v) ? Math.round(+v * 10 ** d) / 10 ** d : null);
+const isoOf = ms => new Date(ms).toISOString().slice(0, 10);
+const addDays = (iso, n) => isoOf(Date.parse(`${iso}T12:00:00Z`) + n * DAY);
+const dow = iso => new Date(`${iso}T12:00:00Z`).getUTCDay();
+const median = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const DOW3 = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const dm = iso => { const d = new Date(`${iso}T12:00:00Z`); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+
+// ── London time without Intl: GMT, or BST from 01:00 UTC on the last Sunday of March to 01:00 UTC on the last Sunday of October ──
+const lastSunday = (y, m) => { const d = new Date(Date.UTC(y, m + 1, 0)); return Date.UTC(y, m, d.getUTCDate() - d.getUTCDay(), 1); };
+export function londonOffsetMs(ms) { const y = new Date(ms).getUTCFullYear(); return ms >= lastSunday(y, 2) && ms < lastSunday(y, 9) ? 3600e3 : 0; }
+export const londonIso = ms => isoOf(ms + londonOffsetMs(ms));
+export const londonHm = ms => { const d = new Date(ms + londonOffsetMs(ms)); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+/** The instant of a London wall-clock time on a London date. */
+export function londonMs(iso, hh = 0, mm = 0) { const guess = Date.parse(`${iso}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00Z`); return guess - londonOffsetMs(guess - 3600e3); }
+
+/** Are the markets shut? From Friday 22:00 London (the FX close) to Sunday 22:00 London (the Asia open), and all of 25 December and 1 January. */
+export function marketsClosed(ms) {
+  const iso = londonIso(ms), d = dow(iso), mins = (() => { const t = new Date(ms + londonOffsetMs(ms)); return t.getUTCHours() * 60 + t.getUTCMinutes(); })();
+  if (/-12-25$|-01-01$/.test(iso)) return true;
+  return (d === 5 && mins >= 22 * 60) || d === 6 || (d === 0 && mins < 22 * 60);
+}
+/** The week that has just ended (Mon..Fri) for a London date: Saturday and Sunday give the week just done; a weekday gives the week before when `done` (the last full week). */
+export function lastWeek(iso) { const d = dow(iso); return weekDates(d === 6 || d === 0 ? iso : addDays(iso, -7)); }
+/** The coming week (Mon..Fri): from Saturday or Sunday the next one; from a weekday the week that holds it. */
+export function comingWeek(iso) { const d = dow(iso); return weekDates(d === 6 ? addDays(iso, 2) : d === 0 ? addDays(iso, 1) : iso); }
+/** The on-screen labels: "WEEK TO FRI 27 NOV" and "WEEK AHEAD · 30 NOV–4 DEC". */
+export const weekToLabel = fri => `WEEK TO ${DOW3[dow(fri)]} ${dm(fri)}`;
+export function weekAheadLabel(mon, fri) { const a = dm(mon), b = dm(fri); return `WEEK AHEAD · ${a.split(' ')[1] === b.split(' ')[1] ? a.split(' ')[0] : a}–${b}`; }
+
+// ── the week's moves from daily bars ──
+const barDate = b => String(b?.datetime ?? '').slice(0, 10) || (fin(b?.t) ? londonIso(+b.t * 1000) : '');
+/** One week of daily bars (Sunday's Asia-open sliver counts as Monday's start) into { open, close, high, low, oc %, hl % } or null. */
+function weekBar(bars, mon, fri) {
+  const sun = addDays(mon, -1), w = bars.filter(b => { const d = barDate(b); return d >= sun && d <= fri; });
+  if (!w.length) return null;
+  const o = num(w[0].open), c = num(w[w.length - 1].close), hs = w.map(b => num(b.high)).filter(Number.isFinite), ls = w.map(b => num(b.low)).filter(Number.isFinite);
+  if (!(o > 0) || !fin(c) || !hs.length || !ls.length) return null;
+  const hi = Math.max(...hs), lo = Math.min(...ls);
+  return { open: o, close: c, high: hi, low: lo, oc: (c / o - 1) * 100, hl: ((hi - lo) / o) * 100, days: new Set(w.map(barDate).filter(d => dow(d) >= 1 && dow(d) <= 5)).size, last: barDate(w[w.length - 1]) };
+}
+export const USUAL_WEEKS = 26;
+/**
+ * barsByKey { KEY: daily bars (London-aligned, oldest first) }. Each market's week to Friday against its own usual week: the median weekly high-low range and the median absolute
+ * weekly change over the previous USUAL_WEEKS complete weeks (point-in-time: the week never sets its own yardstick). Rows need 12+ prior weeks.
+ */
+export function weekMoves(barsByKey, mon, fri, { lookback = USUAL_WEEKS } = {}) {
+  const rows = [], missing = [];
+  for (const [key, bars0] of Object.entries(barsByKey ?? {})) {
+    const bars = (Array.isArray(bars0) ? bars0 : []).filter(b => barDate(b)).sort((a, b) => (barDate(a) < barDate(b) ? -1 : 1));
+    const wk = weekBar(bars, mon, fri); if (!wk || wk.days < 3) { missing.push(key); continue; }
+    const prior = []; for (let k = 1; k <= lookback; k++) { const m = addDays(mon, -7 * k), x = weekBar(bars, m, addDays(m, 4)); if (x && x.days >= 3) prior.push(x); }
+    if (prior.length < 12) { missing.push(key); continue; }
+    const usualHl = median(prior.map(x => x.hl)), usualOc = median(prior.map(x => Math.abs(x.oc)));
+    if (!(usualHl > 0) || !(usualOc > 0)) { missing.push(key); continue; }
+    rows.push({ key, oc: r(wk.oc, 3), hl: r(wk.hl, 3), hi: r((wk.high / wk.open - 1) * 100, 3), lo: r((wk.low / wk.open - 1) * 100, 3), usualHl: r(usualHl, 3), usualOc: r(usualOc, 3), rangeX: r(wk.hl / usualHl, 2), moveX: r(Math.abs(wk.oc) / usualOc, 2), close: wk.close, weeks: prior.length });
+  }
+  rows.sort((a, b) => b.moveX - a.moveX);
+  const up = rows.filter(x => x.oc > 0).length, dn = rows.filter(x => x.oc < 0).length, wide = rows.filter(x => x.rangeX > 1).length;
+  return { rows, missing, breadth: { n: rows.length, up, dn, flat: rows.length - up - dn, wide, narrow: rows.length - wide } };
+}
+/** Each day of the week in one line: the day's biggest mover against that market's median absolute daily change of the previous 40 sessions (from the bars). */
+export function dayMovers(barsByKey, dates) {
+  const out = [];
+  for (const date of dates) {
+    let best = null;
+    for (const [key, bars0] of Object.entries(barsByKey ?? {})) {
+      const bars = Array.isArray(bars0) ? bars0 : [], i = bars.findIndex(b => barDate(b) === date); if (i < 0) continue;
+      const prior = bars.slice(0, i).filter(b => { const d = dow(barDate(b)); return d >= 1 && d <= 5; }).slice(-40).map(b => Math.abs(num(b.close) / num(b.open) - 1) * 100);
+      const u = median(prior), o = num(bars[i].open), c = num(bars[i].close); if (!(u > 0) || !(o > 0) || !fin(c) || prior.length < 20) continue;
+      const oc = (c / o - 1) * 100, x = Math.abs(oc) / u; if (!best || x > best.x) best = { key, oc: r(oc, 3), x: r(x, 2) };
+    }
+    out.push({ date, label: dayLabel(date), src: best ? 'bars' : null, key: best?.key ?? null, oc: best?.oc ?? null, x: best?.x ?? null });
+  }
+  return out;
+}
+
+/** The week heat-strip: markets x Mon..Fri, each cell the day's open-to-close move against that market's median absolute daily move of the previous 40 sessions (signed). */
+export function dayHeat(barsByKey, dates, keys) {
+  return keys.map(key => {
+    const bars = Array.isArray(barsByKey?.[key]) ? barsByKey[key] : [];
+    const cells = dates.map(date => {
+      const i = bars.findIndex(b => barDate(b) === date); if (i < 0) return null;
+      const prior = bars.slice(0, i).filter(b => { const d = dow(barDate(b)); return d >= 1 && d <= 5; }).slice(-40).map(b => Math.abs(num(b.close) / num(b.open) - 1) * 100);
+      const u = median(prior), o = num(bars[i].open), c = num(bars[i].close); if (!(u > 0) || !(o > 0) || !fin(c) || prior.length < 20) return null;
+      return r(((c / o - 1) * 100) / u, 2);
+    });
+    return { key, cells };
+  }).filter(x => x.cells.some(v => v != null));
+}
+
+// ── the releases and what followed (15-minute bars) ──
+export const CTRY_CCY = { US: 'USD', EU: 'EUR', EZ: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', GB: 'GBP', UK: 'GBP', JP: 'JPY', AU: 'AUD', NZ: 'NZD', CA: 'CAD', CH: 'CHF', CN: 'CNY' };
+/** The markets a release is read on: its currency's dollar pair; US releases on the euro, the yen, the Nasdaq and gold. */
+export const HOME = { USD: ['EURUSD', 'USDJPY', 'NQ', 'GOLD'], EUR: ['EURUSD'], GBP: ['GBPUSD'], JPY: ['USDJPY'], AUD: ['AUDUSD'], NZD: ['NZDUSD'], CAD: ['USDCAD'], CHF: ['USDCHF'], CNY: ['AUDUSD'] };
+export const REACT_KEYS = [...new Set(Object.values(HOME).flat())];
+const evCcy = e => { const c = String(e?.ccy ?? e?.currency ?? '').toUpperCase(); return c.length === 3 ? c : CTRY_CCY[String(e?.country ?? '').toUpperCase()] ?? String(e?.country ?? '').toUpperCase(); };
+const evMs = e => (fin(e?.ms) ? +e.ms : Date.parse(e?.date ?? e?.time ?? ''));
+const evRank = e => (fin(e?.rank) ? +e.rank : { high: 3, medium: 2, low: 1 }[String(e?.impact ?? '').toLowerCase()] ?? 0);
+const evName = e => String(e?.event ?? e?.title ?? '').trim();
+export const CB_RE = /\b(rate decision|cash rate|official bank rate|bank rate|overnight rate|policy rate|federal funds rate|monetary policy (statement|decision)|main refinancing rate|deposit (facility )?rate|ocr)\b/i;
+export const BANK = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', AUD: 'the RBA', NZD: 'the RBNZ', CAD: 'the Bank of Canada', CHF: 'the SNB', CNY: 'the PBoC' };
+export const TIER1_RE = /\b(non-?farm|payrolls|cpi|fomc|federal funds|ppi)\b/i;
+
+/** The move from the 15-minute bar that opens at (or holds) msFrom to the close of the bar that ends at msTo, in percent; null without bars. */
+function moveBetween(bars, msFrom, msTo) {
+  const i = bars.findIndex(b => b.t * 1000 + 900e3 > msFrom); if (i < 0) return null;
+  let j = -1; for (let k = i; k < bars.length && bars[k].t * 1000 + 900e3 <= msTo + 1; k++) j = k;
+  if (j < i) return null;
+  const o = num(bars[i].open), c = num(bars[j].close); return o > 0 && fin(c) ? (c / o - 1) * 100 : null;
+}
+/** The usual size of an ordinary half hour in these bars: the median absolute change over consecutive non-overlapping 30-minute windows. */
+export function usualHalfHour(bars) { const a = []; for (let k = 0; k + 1 < bars.length; k += 2) { const o = num(bars[k].open), c = num(bars[k + 1].close); if (o > 0 && fin(c) && bars[k + 1].t - bars[k].t === 900) a.push(Math.abs(c / o - 1) * 100); } return a.length >= 40 ? median(a) : null; }
+const normBars = a => (Array.isArray(a) ? a : []).map(b => ({ t: fin(b?.t) ? +b.t : Math.floor(Date.parse(b?.time ?? '') / 1000), open: num(b?.open ?? b?.o), close: num(b?.close ?? b?.c) })).filter(b => fin(b.t) && b.open > 0 && fin(b.close)).sort((a, b) => a.t - b.t);
+/**
+ * The week's high-impact prints (actual present) with what followed: for each home market the move in the 30 minutes after and to the London close (21:00 London; four hours on for a
+ * print after 19:00), and the 30-minute move against an ordinary half hour that week. surprise: abs(actual - forecast) in the release's own units, and z when the reactions log has it.
+ */
+export function weekReleases(events, mon, fri, m15ByKey = {}, { now = Date.now(), reactions = [], printed = [] } = {}) {
+  const bars = Object.fromEntries(Object.entries(m15ByKey ?? {}).map(([k, v]) => [k, normBars(v)]));
+  const usual = Object.fromEntries(Object.entries(bars).map(([k, v]) => [k, usualHalfHour(v)]));
+  const zOf = (ccy, name, ms) => { const x = (reactions ?? []).find(q => Math.abs(Date.parse(q?.at ?? '') - ms) < 5 * 60e3 && String(q?.event ?? '').toLowerCase() === name.toLowerCase()); return fin(x?.surprise?.z) ? r(x.surprise.z, 1) : null; };
+  // the actual: the calendar's own, else the printed-rows feed (/api/calendar-feed printed, same minute and a shared word), else the reactions log; null when no store holds it
+  const words = t => new Set(String(t ?? '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !/^(the|and|rate|index|change|prelim|final|flash)$/.test(w)));
+  const actualOf = (e, ms, name) => {
+    if (e.actual != null && e.actual !== '') return String(e.actual);
+    const w = words(name), p = (printed ?? []).find(x => Math.abs(+x?.ms - ms) <= 5 * 60e3 && x?.actual != null && x.actual !== '' && [...words(x.event)].some(t => w.has(t)));
+    if (p) return String(p.raw?.actual ?? p.actual);
+    const q = (reactions ?? []).find(x => Math.abs(Date.parse(x?.at ?? '') - ms) < 5 * 60e3 && String(x?.event ?? '').toLowerCase() === name.toLowerCase() && x?.surprise?.actual != null);
+    return q ? String(q.surprise.actual) : null;
+  };
+  const out = [];
+  for (const e of Array.isArray(events) ? events : []) {
+    const ms = evMs(e), d = Number.isFinite(ms) ? londonIso(ms) : ''; if (!d || d < mon || d > fri || ms > now || evRank(e) < 3) continue;
+    const ccy = evCcy(e), name = evName(e), lateAt = londonMs(d, 19), closeAt = ms >= lateAt ? ms + 4 * 3600e3 : londonMs(d, 21);
+    const react = (HOME[ccy] ?? []).map(key => {
+      const b = bars[key]; if (!b?.length) return null;
+      const m30 = moveBetween(b, ms, ms + 30 * 60e3), mc = moveBetween(b, ms, closeAt); if (m30 == null) return null;
+      return { key, m30: r(m30, 3), mClose: r(mc, 3), x30: usual[key] > 0 ? r(Math.abs(m30) / usual[key], 1) : null };
+    }).filter(Boolean);
+    out.push({ date: d, time: londonHm(ms), ms, ccy, event: name, actual: actualOf(e, ms, name), forecast: e.estimate ?? e.forecast ?? null, previous: e.prev ?? e.previous ?? null,
+      cb: CB_RE.test(name), tier1: TIER1_RE.test(name), z: zOf(ccy, name, ms), closeLabel: ms >= lateAt ? 'four hours on' : 'the London close', react });
+  }
+  return out.sort((a, b) => a.ms - b.ms).slice(0, 30);
+}
+
+// ── central banks ──
+/** The priced path per bank (/api/cb-expectations banks): basis points above or below the policy rate 3, 6 and 12 months out, and the change over the past week. */
+export function cbPriced(cbx) {
+  const out = [];
+  for (const [ccy, b] of Object.entries(cbx?.banks ?? {})) {
+    if (!b) continue; const leg = k => (b[k] && fin(b[k].bp) ? { bp: +b[k].bp, weekBp: num(b[k].weekBp), month: b[k].month ?? null } : null);
+    const row = { ccy, bank: BANK[ccy] ?? ccy, policy: num(b.policy ?? cbx?.policy?.[ccy]?.rate), m3: leg('m3'), m6: leg('m6'), m12: leg('m12'), source: b.source ?? null };
+    if (row.m3 || row.m6 || row.m12) out.push(row);
+  }
+  return out;
+}
+
+// ── rates, credit, vol over the week (/api/weekmap, the G10 yield series, the VIX curve) ──
+const pickWm = (wm, id) => { const s = wm?.series?.[id]?.latest; return s && fin(s.value) ? { value: +s.value, chg: num(s.change), date: s.date ?? null, word: s.word ?? null } : null; };
+/** The value on or before a date in date-sorted points, and the one on or before 7 days earlier: the change over the week. */
+function weekChange(pts, end) {
+  const a = (Array.isArray(pts) ? pts : []).map(p => (Array.isArray(p) ? { date: p[0], value: +p[1] } : { date: p?.date, value: +p?.value })).filter(p => ISO.test(String(p.date)) && Number.isFinite(p.value)).sort((x, y) => (x.date < y.date ? -1 : 1));
+  const at = d => { let v = null; for (const p of a) { if (p.date <= d) v = p; else break; } return v; };
+  const e = at(end), s = at(addDays(end, -7)); return e && s ? { value: e.value, date: e.date, start: s.value, chg: e.value - s.value } : e ? { value: e.value, date: e.date, start: null, chg: null } : null;
+}
+export const G10_2Y = [['USD', 'fred/DGS2', '2y'], ['EUR', 'g10_yields/EA_2Y', '2y'], ['GBP', 'g10_yields/UK_5Y', '5y'], ['JPY', 'g10_yields/JP_2Y', '2y'], ['CAD', 'g10_yields/CA_2Y', '2y'], ['AUD', 'g10_yields/AU_2Y', '2y'], ['NZD', 'g10_yields/NZ_2Y', '2y'], ['CHF', 'g10_yields/CH_2Y', '2y']];
+export function ratesWeek({ weekmap = null, g10Series = {}, vixHist = null, end }) {
+  const us2y = pickWm(weekmap, 'us2y'), us10y = pickWm(weekmap, 'us10y'), s2s10 = pickWm(weekmap, 's2s10'), hy = pickWm(weekmap, 'hy'), vix = pickWm(weekmap, 'vix'), dxy = pickWm(weekmap, 'dxy');
+  const g10 = G10_2Y.map(([ccy, k, tenor]) => { const w = weekChange(g10Series?.[k], end); return w && fin(w.chg) ? { ccy, tenor, value: r(w.value, 3), chgBp: r(w.chg * 100, 0), date: w.date } : null; }).filter(Boolean);
+  const vx = weekChange(vixHist?.vix, end), v3 = weekChange(vixHist?.vix3m, end);
+  const curve = vx && v3 && fin(vx.value) && fin(v3.value) ? { vix: r(vx.value, 2), vix3m: r(v3.value, 2), inverted: vx.value > v3.value, date: vx.date } : null;
+  const bp = x => (x ? { value: x.value, chgBp: fin(x.chg) ? r(x.chg, 0) : null } : null);
+  return { us2y: bp(us2y), us10y: bp(us10y), s2s10: s2s10 ? { bp: r(s2s10.value * 100, 0), chgBp: r(s2s10.chg, 0) } : null, hy: hy ? { bp: r(hy.value * 100, 0), chgBp: r(hy.chg, 0) } : null,
+    vix: vix ? { value: r(vix.value, 1), chg: r(vix.chg, 1), start: fin(vix.chg) ? r(vix.value - vix.chg, 1) : null } : vx ? { value: r(vx.value, 1), chg: r(vx.chg, 1), start: r(vx.start, 1) } : null,
+    dxy: dxy && fin(dxy.chg) ? { chgPct: r(dxy.chg, 2) } : null, curve, g10, asOf: weekmap?.asOf ?? null };
+}
+
+// ── positioning (CFTC, /api/desk-cot-history) ──
+export const COT_CCY = ['EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'];
+/** The latest report's speculator net share of open interest per currency and its change on the report before. Description only. */
+export function cotWeek(hist, { asOf = null } = {}) {
+  const rows = [];
+  let reportDate = null, prevDate = null;
+  for (const ccy of COT_CCY) {
+    const s = hist?.series?.[ccy]; if (!s?.dates?.length || !s?.specShare?.length) continue;
+    const n = Math.min(s.dates.length, s.specShare.length), k = n - 1; if (k < 1 || !fin(s.specShare[k]) || !fin(s.specShare[k - 1])) continue;
+    reportDate = reportDate && reportDate > s.dates[k] ? reportDate : s.dates[k]; prevDate = s.dates[k - 1];
+    rows.push({ ccy, share: r(s.specShare[k], 1), chg: r(s.specShare[k] - s.specShare[k - 1], 1) });
+  }
+  rows.sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg));
+  const ageDays = reportDate && asOf ? Math.round((Date.parse(`${asOf}T12:00:00Z`) - Date.parse(`${reportDate}T12:00:00Z`)) / DAY) : null;
+  return rows.length ? { reportDate, prevDate, ageDays, late: ageDays != null && ageDays > 10, rows } : null;
+}
+
+// ── Helix's own scorecard for the week (helix/scores/<date>.json) ──
+export function scoreWeek(scores) {
+  let hit = 0, miss = 0; const days = [];
+  for (const [date, s] of Object.entries(scores ?? {})) {
+    const res = Array.isArray(s?.results) ? s.results : []; const h = res.filter(x => x?.hit === true).length, m = res.filter(x => x?.hit === false).length;
+    if (h + m) { days.push(date); hit += h; miss += m; }
+  }
+  return hit + miss ? { days: days.sort(), hit, miss, n: hit + miss } : null;
+}
+
+// ── the next week's calendar ──
+const BIGNAME = /\b(non-?farm|payrolls|cpi|inflation|fomc|rate decision|cash rate|bank rate|gdp|retail sales|employment change|unemployment|pmi|pce|ism|press conference)\b/i;
+/** The high-impact rows between two London dates, ranked: central-bank decisions and tier-1 US prints first, then by time. */
+export function calendarRows(events, from, to, { reactions = [] } = {}) {
+  const usual = name => { const q = (reactions ?? []).find(x => String(x?.event ?? '').toLowerCase() === name.toLowerCase()); const m = q?.markets?.find(y => fin(y?.usual30)); return m ? { label: m.label, usual30: r(m.usual30, 3) } : null; };
+  return (Array.isArray(events) ? events : []).map(e => ({ e, ms: evMs(e) })).filter(x => Number.isFinite(x.ms)).map(({ e, ms }) => ({ e, ms, d: londonIso(ms) }))
+    .filter(x => x.d >= from && x.d <= to && evRank(x.e) >= 3)
+    .map(({ e, ms, d }) => { const name = evName(e); return { date: d, day: dayLabel(d), time: londonHm(ms), ms, ccy: evCcy(e), event: name, forecast: e.estimate ?? e.forecast ?? null, previous: e.prev ?? e.previous ?? null, cb: CB_RE.test(name), tier1: TIER1_RE.test(name) && evCcy(e) === 'USD', big: BIGNAME.test(name), usual: usual(name) }; })
+    .sort((a, b) => a.ms - b.ms);
+}
+const rankScore = x => (x.cb ? 3 : 0) + (x.tier1 ? 2.5 : 0) + (x.big ? 1 : 0) + (x.ccy === 'USD' ? 0.5 : 0);
+export const topEvents = (rows, n = 3) => [...rows].sort((a, b) => rankScore(b) - rankScore(a) || a.ms - b.ms).slice(0, n);
+
+// ── the validated base rates the week-ahead may say (js/deskEvidence.js; the test checks each id exists with this verdict) ──
+export const WEEK_EVIDENCE = {
+  'event-impact-map': { verdict: 'validated', line: 'The desk\'s event book measures the first half hour after a release against an ordinary half hour: central-bank decisions run five to nine times, US payrolls about three times, US core CPI 2.8 times, and most releases move nothing. Size, not direction.' },
+  'pre-release-ranging': { verdict: 'validated', line: 'On a tier-one US release day the London morning into the print has run about 10 percent narrower than an ordinary morning, for payrolls and CPI; about half of the day\'s range comes after the number.' },
+  'calendar-range-profile': { verdict: 'context', line: 'Mondays have been the quietest day of the week on every market the desk measured, about 8 percent under an average day; the first two sessions of a month have run about 12 percent wider.' },
+  'forecast-miss-month-end-fx': { verdict: 'validated', line: 'Around a month end, the last two and first two London sessions, currency ranges have run about 7 percent beyond the desk\'s range forecast.' },
+  'surprise-size-pooled-fx': { verdict: 'validated', line: 'A big surprise, two standard deviations against half of one, has made the home currency\'s first 30 minutes about 10 percent wider; by the close the difference is gone.' },
+  'vix-inversion': { verdict: 'validated', line: 'When the VIX first rises above its three-month, the following week has run wider on US indices, the yen and gold. That is range, not direction.' },
+};
+/** Which base rates fit a calendar: always the impact map when there are high-impact prints; pre-release ranging with payrolls or CPI; Monday and month-start profiles; the VIX inversion when inverted. */
+export function evidenceFor(rows, mon, fri, { inverted = false } = {}) {
+  const ids = [];
+  if (rows.length) ids.push('event-impact-map');
+  if (rows.some(x => x.ccy === 'USD' && /\b(non-?farm|payrolls|cpi)\b/i.test(x.event))) ids.push('pre-release-ranging');
+  const days = [0, 1, 2, 3, 4].map(k => addDays(mon, k)), monthTurn = days.some(d => +d.slice(8) <= 2) || days.some(d => addDays(d, 3).slice(5, 7) !== d.slice(5, 7) && dow(d) === 5);
+  ids.push('calendar-range-profile');
+  if (monthTurn) ids.push('forecast-miss-month-end-fx');
+  if (rows.some(x => x.big)) ids.push('surprise-size-pooled-fx');
+  if (inverted) ids.push('vix-inversion');
+  return ids.map(id => ({ id, ...WEEK_EVIDENCE[id] }));
+}
+
+// ── the blocks ──
+const CAP = { moves: 30, days: 5, cot: 7, cb: 9 };
+/**
+ * THE WEEK IN REVIEW. inp = { end (the Friday, ISO), now, daily: { KEY: daily bars }, m15: { KEY: 15-min bars }, records: { date: helix day record }, scores: { date: score file },
+ * events, weekmap, g10Series, vixHist, cbx, cot, reactions, items (published list) }. Every block that has no data is null and listed in `missing`.
+ */
+export function buildWeek(inp = {}) {
+  const week = weekDates(inp.end ?? ''); if (!week.length) return { ok: false, error: 'end=YYYY-MM-DD' };
+  const mon = week[0], fri = week[4], now = inp.now ?? Date.now(), missing = [];
+  const dg = buildDigest({ week, records: inp.records ?? {}, events: inp.events ?? [], items: inp.items ?? [], now });
+  const mv = weekMoves(inp.daily ?? {}, mon, fri); if (!mv.rows.length) missing.push('moves');
+  // each day in one line: the stored briefing's headline and biggest mover where a record exists, else the bars
+  const fromBars = dayMovers(inp.daily ?? {}, week);
+  const days = week.map((date, i) => {
+    const rec = inp.records?.[date], run = rec?.runs?.evening ?? rec?.runs?.morning ?? null, head = run?.headline?.headline ?? (typeof run?.headline === 'string' ? run.headline : null);
+    const top = (run?.inputs?.movers ?? []).filter(m => m?.key && fin(m.vsUsual) && fin(m.oc)).sort((a, b) => Math.abs(b.vsUsual) - Math.abs(a.vsUsual))[0];
+    if (top) return { date, label: dayLabel(date), src: 'record', key: top.key, oc: r(top.oc, 3), x: r(Math.abs(top.vsUsual), 2), headline: head ? String(head).slice(0, 160) : null };
+    return { ...fromBars[i], headline: null };
+  }).filter(d => d.key);
+  if (!days.length) missing.push('days');
+  const releases = weekReleases(inp.events ?? [], mon, fri, inp.m15 ?? {}, { now, reactions: inp.reactions ?? [], printed: inp.printed ?? [] }); if (!releases.length) missing.push('releases');
+  const decisions = releases.filter(x => x.cb).map(x => ({ date: x.date, time: x.time, ccy: x.ccy, bank: BANK[x.ccy] ?? x.ccy, event: x.event, actual: x.actual, forecast: x.forecast, previous: x.previous }));
+  const priced = cbPriced(inp.cbx); if (!priced.length && !decisions.length) missing.push('cb');
+  const rates = ratesWeek({ weekmap: inp.weekmap, g10Series: inp.g10Series, vixHist: inp.vixHist, end: fri }); if (!rates.us2y && !rates.g10.length) missing.push('rates');
+  const cot = cotWeek(inp.cot, { asOf: fri }); if (!cot) missing.push('cot');
+  const chain = dg.ok && dg.chain?.days?.length ? { broke: dg.chain.broke, healed: dg.chain.healed, stillBroken: dg.chain.stillBroken, days: dg.chain.days } : null; if (!chain) missing.push('chain');
+  const score = scoreWeek(inp.scores); if (!score) missing.push('score');
+  const next = dg.ok ? topEvents(calendarRows(inp.events ?? [], addDays(fri, 3), addDays(fri, 7)), 3) : [];
+  const heat = dayHeat(inp.daily ?? {}, week, mv.rows.slice(0, 14).map(x => x.key));
+  return { ok: true, kind: 'week', from: mon, to: fri, label: weekToLabel(fri), builtAt: new Date(now).toISOString(), dates: week, heat,
+    moves: mv.rows.slice(0, CAP.moves), breadth: mv.breadth, days: days.slice(0, CAP.days), releases, cb: { decisions: decisions.slice(0, CAP.cb), priced: priced.slice(0, CAP.cb) },
+    rates, cot: cot ? { ...cot, rows: cot.rows.slice(0, CAP.cot) } : null, chain, score, next, missing, recordDays: week.filter(d => inp.records?.[d]) };
+}
+/** THE WEEK AHEAD. inp = { start (the Monday, ISO), now, events, cbx, cot, vixHist, weekmap, reactions, closures: [{date, market, name, kind}], last: buildWeek() of the week before or null, move: { value, chg } or null }. */
+export function buildWeekAhead(inp = {}) {
+  const week = weekDates(inp.start ?? ''); if (!week.length) return { ok: false, error: 'start=YYYY-MM-DD' };
+  const mon = week[0], fri = week[4], now = inp.now ?? Date.now(), missing = [];
+  const rows = calendarRows(inp.events ?? [], mon, fri, { reactions: inp.reactions ?? [] }); if (!rows.length) missing.push('calendar');
+  const priced = cbPriced(inp.cbx);
+  const meetings = rows.filter(x => x.cb).map(x => ({ ...x, bank: BANK[x.ccy] ?? x.ccy, priced: priced.find(p => p.ccy === x.ccy) ?? null }));
+  const closures = (Array.isArray(inp.closures) ? inp.closures : []).filter(c => c?.date >= mon && c?.date <= fri).slice(0, 12);
+  const cot = cotWeek(inp.cot, { asOf: addDays(mon, -3) }); if (!cot) missing.push('cot');
+  const rates = ratesWeek({ weekmap: inp.weekmap, g10Series: {}, vixHist: inp.vixHist, end: addDays(mon, -3) });
+  const vol = rates.vix || rates.curve ? { vix: rates.vix, curve: rates.curve, move: inp.move ?? null } : null; if (!vol) missing.push('vol');
+  const evidence = evidenceFor(rows, mon, fri, { inverted: !!rates.curve?.inverted });
+  const L = inp.last?.ok ? inp.last : null;
+  const last = L ? { label: L.label, top: (L.moves ?? []).slice(0, 2).map(m => ({ key: m.key, oc: m.oc, moveX: m.moveX })), breadth: L.breadth, releases: (L.releases ?? []).length } : null;
+  return { ok: true, kind: 'weekahead', from: mon, to: fri, label: weekAheadLabel(mon, fri), builtAt: new Date(now).toISOString(),
+    events: rows.slice(0, 40), top: topEvents(rows, 3), counts: { high: rows.length, byDay: week.map(d => ({ date: d, day: dayLabel(d), n: rows.filter(x => x.date === d).length })) },
+    meetings, priced: priced.slice(0, CAP.cb), closures, cot: cot ? { ...cot, rows: cot.rows.slice(0, CAP.cot) } : null, vol, evidence, last, missing };
+}

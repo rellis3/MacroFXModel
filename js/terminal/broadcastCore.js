@@ -9,6 +9,7 @@ import { spokenName, marketName } from './jarvisNames.js';
 import { readSeconds } from './showCore.js';
 import { holidayTag, londonParts } from './dayAheadCore.js';
 import { tuneHeadline } from './broadcastHeadline.js';
+import { planWeek, marketsClosed, lastPricedLabel, weekendWords } from './weekProgrammeCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const list = a => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
@@ -251,7 +252,9 @@ const isFx = k => /^[A-Z]{6}$/.test(k) && FX.has(k.slice(0, 3)) && FX.has(k.slic
  * Each has its own shape, so no two segues share a phrase; none of them counts ("First" belongs to the lead).
  */
 export const SEGMENTS = [
-  { id: 'markets', name: 'Markets', segue: 'Starting with the markets.', tiers: [['candles', 'wx']],
+  // FIVE LENSES (owner, 28 Nov 2026: each programme its own analysis and pictures): am = the MORNING's tiers (what is set up for the day), ev = the EVENING's (what happened and why);
+  // null = the segment is not in that programme. The specials and the two week programmes have their own scene lists (SPECIAL_SEGMENTS below, weekProgrammeCore.js).
+  { id: 'markets', name: 'Markets', segue: 'Starting with the markets.', tiers: [['candles', 'wx']], am: [['candles']], ev: [['wx'], ['candles']],
     say: ({ inp }) => { const b = inp.board; return b?.n ? `Starting with the markets. Of ${b.n} on the board, ${b.up} ${isAre(b.up)} up, ${b.dn} down, ${b.quiet} ${inp.pod === 'evening' ? 'little changed' : 'barely moving'}.` : null; } },
   { id: 'chain', name: 'The Chain', segue: 'The chain.', bodyless: true, tiers: [['reactor'], ['chainfly'], ['chain']],      // one line (owner, 24 Nov 2026): the counts, no body
     say: ({ inp, leadKinds }) => {
@@ -259,37 +262,43 @@ export const SEGMENTS = [
       if (!c.broken) return `The chain is intact: all ${c.holding} judged links hold.`;
       return `The chain: ${c.holding} links holding, ${c.broken} broken.`;
     } },
-  { id: 'macro', name: 'The Macro', segue: 'The bigger picture.', tiers: [['moneyglobe', 'surprise', 'cycle']] },      // the figure stays on screen; a bare figure is not a sentence (Helix 27 Nov 2026)
-  { id: 'rates', name: 'Rates', segue: 'Rates.', tiers: [['cbpaths', 'yields']] },
-  { id: 'ccy', name: 'Currencies', segue: 'Currencies.', tiers: [['fxgrid'], ['ccy']],
+  { id: 'macro', name: 'The Macro', segue: 'The bigger picture.', tiers: [['moneyglobe', 'surprise', 'cycle']], am: [['moneyglobe', 'cycle']], ev: null },      // the figure stays on screen; a bare figure is not a sentence (Helix 27 Nov 2026)
+  { id: 'rates', name: 'Rates', segue: 'Rates.', tiers: [['cbpaths', 'yields']], ev: null },
+  { id: 'ccy', name: 'Currencies', segue: 'Currencies.', tiers: [['fxgrid'], ['ccy']], am: null,
     say: ({ inp }) => {       // a count, not a name: the scene names the pairs itself
       const fx = (inp.rows ?? []).filter(r => r && isFx(r.key) && fin(r.ratio)); if (!fx.length) return null;
       const moving = fx.filter(r => r.tone !== 'quiet').length;
       return !moving ? `Currencies. All ${fx.length} pairs are quiet.` : moving === fx.length ? `Currencies. All ${fx.length} pairs are on the move.` : `Currencies. ${cap1(numWord(moving))} of ${fx.length} pairs are on the move.`;
     } },
-  { id: 'vol', name: 'Volatility', segue: 'Volatility.', words: 70, tiers: [['vol'], ['ivsurf']],
+  { id: 'vol', name: 'Volatility', segue: 'Volatility.', words: 70, tiers: [['vol'], ['ivsurf']], ev: null,
     say: ({ inp, fig }) => {
       const rows = (inp.rows ?? []).filter(r => r && fin(r.ratio)), big = rows.filter(r => Math.abs(r.ratio) >= 2).length;
       return big ? `Over to volatility. ${cap1(numWord(big))} of ${rows.length} markets are moving at least twice their usual size.` : null;
     } },
-  { id: 'pos', name: 'Positioning', segue: 'Positioning, and where the options sit.', words: 70, tiers: [['gpillar', 'gterrain', 'cot'], ['gamma']] },
+  { id: 'pos', name: 'Positioning', segue: 'Positioning, and where the options sit.', words: 70, tiers: [['gpillar', 'gterrain', 'cot'], ['gamma']], ev: null },
   // THE WIDE programme's market-wide sections (25 Nov 2026; not in the phone Short): the tone and the news first, the bias after the outlook (morning) or the releases (evening)
   { id: 'tone', name: 'Market Tone', wide: true, keep: 2, segue: '', tiers: [['tone', 'wire'], ['wire']] },
   { id: 'deskview', name: "The Desk's View", wide: true, morning: true, segue: '', tiers: [['deskview']] },
   { id: 'bias', name: 'The Bias', wide: true, morning: true, segue: '', tiers: [['biasboard']] },
-  { id: 'curve', name: 'The Curve', wide: true, segue: '', tiers: [['curve']] },
-  { id: 'stress', name: 'Stress & Positioning', wide: true, keep: 2, segue: '', tiers: [['stress', 'skew'], ['skew']] },
-  { id: 'cross', name: 'Cross-Asset', wide: true, words: 75, segue: '', tiers: [['net']] },
+  { id: 'curve', name: 'The Curve', wide: true, segue: '', tiers: [['curve']], ev: null },
+  { id: 'stress', name: 'Stress & Positioning', wide: true, keep: 2, segue: '', tiers: [['stress', 'skew'], ['skew']], am: null },
+  { id: 'cross', name: 'Cross-Asset', wide: true, words: 75, segue: '', tiers: [['net']], am: null },
   // THE EVENING programme (after 18:00 London) opens on THE DAY and THE RELEASES and closes on TOMORROW, and drops THE OUTLOOK. evening: true = only in the evening.
   { id: 'day', name: 'The Day', evening: true, keep: 2, segue: 'The day, looking back.', tiers: [['daymove', 'rangeused'], ['rangeused']], say: () => 'The day, looking back.' },
-  { id: 'releases', name: 'The Releases', evening: true, keep: 2, words: 75, segue: '', tiers: [['shocktoday', 'dayreview'], ['dayreview']] },      // the scene opens with its own words
+  { id: 'releases', name: 'The Releases', evening: true, keep: 2, words: 75, segue: '', tiers: [['shocktoday', 'dayreview'], ['dayreview']], ev: [['dayreview']] },      // the scene opens with its own words
   { id: 'next', name: 'Tomorrow', evening: true, words: 45, segue: '', tiers: [['tomorrow']] },
   // THE OUTLOOK: what today holds: the calendar with its expectations and typical reaction, then today's typical ranges. keep: 2 = both scenes play even in the quick and short cuts. First in the morning.
-  { id: 'ahead', name: 'The Outlook', segue: 'The outlook for today.', keep: 2, tiers: [['dayahead', 'ranges', 'shockwave'], ['ahead', 'ranges'], ['ranges']],
+  { id: 'ahead', name: 'The Outlook', segue: 'The outlook for today.', keep: 2, tiers: [['dayahead', 'ranges', 'shockwave'], ['ahead', 'ranges'], ['ranges']], am: [['dayahead', 'ranges'], ['ahead', 'ranges'], ['ranges']],
     say: ({ inp }) => { const n = (inp.events ?? []).map(normEvent).filter(Boolean).length; return n ? `The outlook for today: ${numWord(n)} high-impact release${n === 1 ? '' : 's'} on the clock.` : null; } },
 ];
+/** THE RELEASE SPECIAL's own scenes (the release itself: the reaction this time against every past one, the release's history, the surprise map), never the evening's. */
+export const SPECIAL_SEGMENTS = [
+  { id: 'sprint', name: 'The Reaction', keep: 1, words: 75, segue: '', tiers: [['shocktoday'], ['dayreview']] },
+  { id: 'sphist', name: 'Against History', keep: 1, words: 70, segue: '', tiers: [['shockwave']] },
+  { id: 'spsurp', name: 'The Surprise Map', keep: 1, words: 60, segue: '', tiers: [['surprise']] },
+];
 /** Every hook scene id the programme may use (so the director only prepares those). */
-export const wantedSceneIds = () => [...new Set(SEGMENTS.flatMap(s => s.tiers.flat()))].filter(id => !BUILTIN[id]);
+export const wantedSceneIds = () => [...new Set([...SEGMENTS, ...SPECIAL_SEGMENTS].flatMap(s => s.tiers.flat()))].filter(id => !BUILTIN[id]);
 /** In the QUICK broadcast a scene's line is cut to whole sentences of about this many words (eight segments, a little over two minutes). */
 // ───────── THE VISUAL GUIDE (owner, 26 Nov 2026): one reference video that explains every picture, so the briefs can be all analysis ─────────
 /** What each picture shows and how to read it, spoken in the guide video (a scene's own guide text, when it has one, is used instead). */
@@ -343,7 +352,7 @@ export const SHORT_DROP_EVENING = ['chain', 'vol', 'pos', 'ccy', 'macro', 'rates
 /** The one spoken disclaimer of the programme. */
 export const SIGNOFF_TEXT = 'That is the briefing. Description, not advice. Until tomorrow.';
 /** The programmes beyond the daily briefing (the laptop records them as their own videos): the Friday weekly recap and the release-day special. */
-export const PROGRAMMES = { briefing: 'briefing', weekly: 'weekly recap', special: 'release special' };
+export const PROGRAMMES = { briefing: 'briefing', weekly: 'week in review', weekahead: 'week ahead', special: 'release special' };
 /** The hook ahead of the greeting when the headline carries a number, rotated by the day of the year (deterministic, so a recording is reproducible). */
 export const HOOKS = [
   (fig, when) => `${cap1(fig)}. That is the number ${when}.`,
@@ -417,6 +426,14 @@ export function keyFigure(text) {
  */
 export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick', rate = 1, budgetSec = SHORT_BUDGET_SEC, programme = 'briefing', pod: podAs = null, release = null } = {}) {
   if (!PROGRAMMES[programme]) programme = 'briefing';
+  // THE WEEK PROGRAMMES: their own planner over the server's week blocks (never the day's live feeds)
+  if (programme === 'weekly' || programme === 'weekahead') {
+    const d = dateWords(inp.now ?? new Date());
+    return planWeek(programme, programme === 'weekly' ? inp.week : inp.weekAhead, { have: v => !have || have.has(v) || CORE_VIEWS.has(v), hour: d.hour, short: mode === 'short', date: d });
+  }
+  // WEEKEND MODE: a briefing played while the markets are shut reads every figure as last priced, at Friday's close
+  const closedAt = programme === 'briefing' && mode !== 'guide' && (inp.closed ?? marketsClosed(+(inp.now ?? Date.now())));
+  if (closedAt) { const P = planBroadcast({ ...inp, closed: false }, { hooks, have, mode, rate, budgetSec, programme, pod: podAs, release }); return weekendPlan(P, +(inp.now ?? Date.now())); }
   const guide = mode === 'guide'; if (guide) { inp = { ...inp, guide: true }; mode = 'full'; }
   const quick = mode !== 'full', short = mode === 'short', words = short ? SHORT_WORDS : QUICK_WORDS, date = dateWords(inp.now ?? new Date()), viewOk = v => !have || have.has(v) || CORE_VIEWS.has(v);
   const built = {}, sceneFor = id => {
@@ -434,7 +451,10 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
   day.splice(day.findIndex(s => s.id === 'rates') + 1, 0, ...[w('curve')].filter(Boolean));      // wide: the Treasury curve straight after rates
   day.splice(day.findIndex(s => s.id === 'vol'), 0, ...[w('cross'), w('stress')].filter(Boolean));      // wide: cross-asset before volatility
   // morning: the outlook first; afternoon: the outlook last; evening: the day and its releases first, tomorrow last, no outlook (the day is done)
-  const order = guide ? [seg('tone'), seg('deskview'), seg('bias'), seg('ahead'), ...day, seg('day'), seg('releases'), seg('next')].filter(Boolean) : (pod === 'morning' ? [w('tone'), seg('ahead'), w('deskview'), w('bias'), ...day] : pod === 'evening' ? [w('tone'), seg('day'), seg('releases'), ...day, seg('next')] : [w('tone'), ...day, seg('ahead')]).filter(Boolean);
+  const lens = s => { const t = pod === 'morning' || pod === 'afternoon' ? s.am : pod === 'evening' ? s.ev : undefined; return t === undefined ? s : t === null ? null : { ...s, tiers: t }; };
+  const lensed = programme === 'special' ? SPECIAL_SEGMENTS : null;
+  const order0 = guide ? [seg('tone'), seg('deskview'), seg('bias'), seg('ahead'), ...day, seg('day'), seg('releases'), seg('next')].filter(Boolean) : (pod === 'morning' ? [w('tone'), seg('ahead'), w('deskview'), w('bias'), ...day] : pod === 'evening' ? [w('tone'), seg('day'), seg('releases'), ...day, seg('next')] : [w('tone'), ...day, seg('ahead')]).filter(Boolean);
+  const order = lensed ?? (guide ? order0 : order0.map(lens).filter(Boolean));
   for (const s of order) {
     let scenes = [];
     for (const tier of s.tiers) { scenes = tier.map(sceneFor).filter(Boolean); if (scenes.length) break; }
@@ -458,7 +478,7 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
     if (head) items.push({ kind: 'headline', head, title: 'The Headline', view: head.key ? 'session' : 'globe', cam: head.key ? { chart: head.key, tf: '1h', back: head.day && pod !== 'evening' ? 1 : 0 } : { region: 'world' }, hold: 0.9, text: headText });
     lead.forEach((x, i) => items.push({ kind: 'lead', idx: i, n: lead.length, lead: x, title: 'The Lead', view: 'globe', cam: x.key ? { focus: x.key } : { region: 'world' }, hold: 0.6, text: lines[i] }));
     for (const s of list) {
-      const seg = { id: s.id, name: s.name, num: s.num, total }, def = SEGMENTS.find(x => x.id === s.id);
+      const seg = { id: s.id, name: s.name, num: s.num, total }, def = SEGMENTS.find(x => x.id === s.id) ?? SPECIAL_SEGMENTS.find(x => x.id === s.id);
       items.push({ kind: 'bumper', seg, title: s.name, view: s.scenes[0].view, cam: null, hold: short ? 1.2 : 1.9, text: '' });
       s.scenes.forEach((sc, j) => {
         const src = sc.id === 'candles' ? (BUILTIN.candles(ctxInp)?.text ?? sc.text) : sc.text;          // the board's body knows what the lead already said
@@ -482,6 +502,15 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
   if (short) for (const id of (pod === 'evening' ? SHORT_DROP_EVENING : SHORT_DROP)) { if (P.totalSec <= budget) break; if (segsUsed.some(x => x.id === id)) { segsUsed = segsUsed.filter(x => x.id !== id); P = build(segsUsed.map(x => ({ ...x }))); } }
   const { items, total, totalSec } = P;
   return { guide, programme, date, lead, segments: segsUsed.map((s, i) => ({ id: s.id, name: s.name, num: i + 1, total, scenes: s.scenes.map(x => x.id) })), items, ticker: tickerItems(inp.rows ?? inp.movers ?? []), totalSec };
+}
+
+/** A briefing on a shut market: every line said as last priced (Friday's close), the lead's cards too, and the header label "WEEK TO FRI 27 NOV · LAST PRICED" (never STALE). */
+export function weekendPlan(P, nowMs) {
+  const fix = t => (t == null ? t : weekendWords(t));
+  const items = P.items.map(x => ({ ...x, text: x.kind === 'open' ? `${x.text} The markets are closed, so every figure is last priced, at Friday's close.` : fix(x.text),
+    lead: x.lead ? { ...x.lead, headline: fix(x.lead.headline), sub: fix(x.lead.sub) } : x.lead, head: x.head ? { ...x.head, kicker: fix(x.head.kicker), headline: fix(x.head.headline), means: fix(x.head.means), say: fix(x.head.say) } : x.head }));
+  return { ...P, items, lead: P.lead.map(l => ({ ...l, say: fix(l.say), text: fix(l.text), sub: fix(l.sub), headline: fix(l.headline) })), closed: true, weekLabel: lastPricedLabel(nowMs),
+    totalSec: Math.round(items.reduce((a, x) => a + (x.text ? readSeconds(x.text) : 0) + (x.hold ?? 0), 0)) };
 }
 
 /** How long an item holds on screen with the voice off, at a speed: reading time plus its card hold. */

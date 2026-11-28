@@ -15,6 +15,7 @@ import { boardSummary, topMovers } from './jarvisCandles.js';
 import { enterScene, sceneMotion, makeRecorder, voiceButton, voiceWord } from './jarvisModShow.js';
 import { buildHeadline } from './broadcastHeadline.js';
 import { PANEL_CSS } from './broadcastPanels.js';
+import { WEEK_CSS, marketsClosed } from './weekProgrammeCore.js';
 import { dayDelta, londonToday } from './helixDeltas.js';
 import { chartCommand } from './jarvisViewSession.js';
 import { dayRecordBody, postDayRecord } from './helixRecord.js';
@@ -160,7 +161,7 @@ function makeOverlay(api) {
   const doc = api.doc, root = doc.getElementById(api.ID); if (!root) return null;
   doc.getElementById(`${api.ID}-bc`)?.remove();
   const el = doc.createElement('div'); el.className = 'bc'; el.id = `${api.ID}-bc`; el.setAttribute('aria-live', 'polite');
-  el.innerHTML = `<style>${css(api.ID)}${PANEL_CSS(api.ID)}</style><div class="bc-veil"></div>
+  el.innerHTML = `<style>${css(api.ID)}${PANEL_CSS(api.ID)}${WEEK_CSS(api.ID)}</style><div class="bc-veil"></div>
 <div class="bc-card bc-open"><div class="bc-scan"></div><div class="bc-ring"></div><div class="bc-line"></div><div class="bc-tc bc-reveal"><canvas class="bc-helix" data-b="hx" aria-hidden="true"></canvas><div class="bc-kick">H.E.L.I.X.</div><h1 class="bc-h1">THE <b data-b="part">MORNING</b> <span data-b="pkind">BRIEFING</span></h1><div class="bc-date" data-b="odate"></div></div></div>
 <div class="bc-card bc-head"><div class="bc-hw"><div class="bc-hk" data-b="hk"></div><div class="bc-tag">THE HEADLINE</div><div class="bc-hh" data-b="hh"></div><div class="bc-hf" data-b="hf"><b data-b="hfv"></b><small data-b="hfl"></small></div><div class="bc-hm" data-b="hm"></div></div></div>
 <div class="bc-card bc-panel"><div class="bc-pw"><div class="bc-pk" data-b="pk"></div><div class="bc-pt" data-b="pt"></div><div class="bc-pb" data-b="pb"></div></div></div>
@@ -169,9 +170,9 @@ function makeOverlay(api) {
 <div class="bc-card bc-close"><div class="bc-scan"></div><div class="bc-ring"></div><div class="bc-tc"><div class="bc-h1" data-b="chead">That is the briefing.</div><div class="bc-not">Description, not advice.</div><div class="bc-date" data-b="cdate"></div><div class="bc-sig" data-b="sig">H.E.L.I.X. · THE MORNING BRIEFING</div></div></div>
 <div class="bc-scrim"></div><div class="bc-l3"><div class="n" data-b="l3n"></div><div class="m"><div class="s" data-b="l3s"></div><div class="t" data-b="l3t"></div></div><div class="f" data-b="l3f"><b data-b="l3v"></b><small data-b="l3l"></small></div></div>
 <div class="bc-sub off" data-b="sub"></div>
-<div class="bc-tick"><div class="lb">MARKETS <small>MOVE · ×USUAL</small></div><div class="cw"><div class="tr" data-b="tr"></div></div></div>
+<div class="bc-tick"><div class="lb" data-b="tlb">MARKETS <small>MOVE · ×USUAL</small></div><div class="cw"><div class="tr" data-b="tr"></div></div></div>
 <div class="bc-wipe"></div>
-<div class="bc-bug"><i></i><span>H.E.L.I.X. · <span class="ld">LIVE DATA · </span><span class="d">DESCRIPTION ONLY</span></span><span class="clk" data-b="clk"></span></div>
+<div class="bc-bug"><i></i><span>H.E.L.I.X. · <span class="ld" data-b="ld">LIVE DATA · </span><span class="d">DESCRIPTION ONLY</span></span><span class="clk" data-b="clk"></span></div>
 <div class="bc-count" data-b="count"><small>RECORDING STARTS</small><b></b></div>`;
   root.appendChild(el); root.classList.add('jv-bcast');
   const $ = k => el.querySelector(`[data-b="${k}"]`), card = c => el.querySelector(`.bc-${c}`);
@@ -187,7 +188,13 @@ function makeOverlay(api) {
     },
     veil(on) { el.querySelector('.bc-veil').classList.toggle('on', !!on); },
     wipe() { const w = el.querySelector('.bc-wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); },
-    open(date, guide = false, programme = 'briefing') { $('odate').textContent = guide ? 'HOW TO READ THE BRIEFINGS' : date.card; $('cdate').textContent = guide ? '' : date.card; const pk = PROG_CARD[programme], part = guide ? 'VISUAL' : pk ? pk[0] : partOfDay(date.hour).toUpperCase(), kind = guide ? 'GUIDE' : pk ? pk[1] : 'BRIEFING'; $('part').textContent = part; $('pkind').textContent = kind; $('chead').textContent = guide ? 'That is the visual guide.' : 'That is the briefing.'; $('sig').textContent = `H.E.L.I.X. · THE ${part} ${kind}`; },
+    // the WEEK programmes and a closed-market briefing: the bug and the ticker say what the figures are ("WEEK TO FRI 27 NOV · LAST PRICED"), and the extra programmes carry their own accent
+    week(P) {
+      const lab = P.weekLabel ?? null; globalThis.__helixAsOfOverride = lab;
+      if (lab) { $('ld').textContent = `${lab} · `; $('tlb').innerHTML = P.programme === 'weekly' ? `${ESC(lab)} <small>MOVE · ×USUAL WEEK</small>` : `${ESC(lab)} <small>MOVE · ×USUAL</small>`; }
+      if (P.accent) el.style.setProperty('--bca', P.accent); else if (ACCENT[P.programme]) el.style.setProperty('--bca', ACCENT[P.programme]);
+    },
+    open(date, guide = false, programme = 'briefing', P = null) { $('odate').textContent = guide ? 'HOW TO READ THE BRIEFINGS' : date.card; $('cdate').textContent = guide ? '' : date.card; const pk = PROG_CARD[programme], part = guide ? 'VISUAL' : pk ? pk[0] : partOfDay(date.hour).toUpperCase(), kind = guide ? 'GUIDE' : pk ? pk[1] : 'BRIEFING'; $('part').textContent = part; $('pkind').textContent = kind; $('chead').textContent = guide ? 'That is the visual guide.' : CLOSE_HEAD[programme] ?? 'That is the briefing.'; if (P?.weekLabel && (programme === 'weekly' || programme === 'weekahead')) { $('odate').textContent = P.weekLabel; $('cdate').textContent = P.weekLabel; } $('sig').textContent = `H.E.L.I.X. · THE ${part} ${kind}`; },
     lead(x, i, n) {
       $('lnum').textContent = `· ${i + 1} OF ${n}`; $('ghost').textContent = String(i + 1);
       const fig = $('fig'); fig.textContent = x.figure; fig.parentElement.style.setProperty('--tc', TONE[x.tone] ?? TONE.tx);
@@ -223,12 +230,14 @@ function makeOverlay(api) {
       el.classList.add('bc-tkon');
     },
     count(n) { const c = $('count'); c.classList.toggle('on', n > 0); c.querySelector('b').textContent = n > 0 ? String(n) : ''; },
-    remove() { api.win.clearInterval(clockId); el.remove(); root.classList.remove('jv-bcast'); doc.documentElement.classList.remove('jvbc-on'); delete root.dataset.fontFloor; },
+    remove() { globalThis.__helixAsOfOverride = null; api.win.clearInterval(clockId); el.remove(); root.classList.remove('jv-bcast'); doc.documentElement.classList.remove('jvbc-on'); delete root.dataset.fontFloor; },
   };
   return O;
 }
 
-const PROG_CARD = { weekly: ['WEEKLY', 'RECAP'], special: ['RELEASE', 'SPECIAL'] };      // the title card of the extra programmes (broadcastCore PROGRAMMES)
+const PROG_CARD = { weekly: ['WEEK IN', 'REVIEW'], weekahead: ['WEEK', 'AHEAD'], special: ['RELEASE', 'SPECIAL'] };
+const CLOSE_HEAD = { weekly: 'That is the week in review.', weekahead: 'That is the week ahead.', special: 'That is the special.' };
+const ACCENT = { special: 'var(--dn)' };      // the week programmes give their own (weekProgrammeCore WEEK_IDENTITY); the briefings keep the accent that follows each view      // the title card of the extra programmes (broadcastCore PROGRAMMES)
 const sting = api => { try { api.blip(392, 0.5, 'sine', 0.025); api.blip(587, 0.5, 'sine', 0.022, 0.16); api.blip(784, 0.9, 'triangle', 0.02, 0.32); api.blip(1175, 1.2, 'sine', 0.012, 0.5); } catch (e) { /* no audio */ } };
 const tick = api => { try { api.blip(1320, 0.05, 'square', 0.012); api.blip(990, 0.12, 'sine', 0.016, 0.06); } catch (e) { /* no audio */ } };
 
@@ -255,7 +264,7 @@ registerJarvisModule({
     // the morning's data, gathered once (two minutes' cache): candles, the chain summary, the calendar, and the prepared data of every scene the programme may use
     let prevDay = null;                             // the last stored Helix day before today (GET /api/helix/diary?before=), fetched once per London date
     async function gather(force = false) {
-      if (!force && cache && Date.now() - cache.at < 120_000) return cache;
+      if (!force && cache && cache.prog === prog.programme && Date.now() - cache.at < 120_000) return cache;
       // THE SERVER BUNDLE (/api/helix/bundle, plans/HELIX_IMPROVEMENTS.md 3.1): the morning's feeds in one request, each block { asOf, source, stale, degraded, data }. A block that
       // is missing or degraded falls back to its own route below, so the broadcast never depends on the bundle. Full-reply blocks also fill the loader cache for the scenes.
       let hb = null; try { hb = await api.jf('/api/helix/bundle', force ? { cache: 'no-store', timeoutMs: 40_000 } : { timeoutMs: 40_000 }); } catch (e) { hb = null; } if (!hb?.blocks) hb = null;
@@ -281,7 +290,11 @@ registerJarvisModule({
       const helix = hb ? Object.fromEntries(['g10', 'funding', 'wider', 'hitRates', 'qlike', 'xccy', 'cvol', 'fxCarry', 'fundingRead', 'eventImpact', 'releaseReactions', 'dxyIce', 'rollHealth', 'stress'].map(k => [k, blk(k)])) : null;
       const degraded = hb ? { partial: CORE.some(k => bad.includes(k)), core: CORE.filter(k => bad.includes(k)), blocks: bad, stale: Object.values(hb.blocks ?? {}).filter(b => b.stale).map(b => b.id) } : { partial: false, core: [], blocks: ['bundle'], stale: [], bundle: 'unavailable: fetched route by route' };
       let tod = null; try { tod = todShare(hourProfile(await api.jf('/api/vol-forecast/intraday-profile')), Date.now()); } catch (e) { tod = null; }      // the share of a usual day done by now (Helix wave 1.1)
-      cache = { at: Date.now(), inp: { now: new Date(), rows, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod } };
+      // THE WEEK PROGRAMMES (owner-only server blocks, js/helixRoutes.js): the week in review and the week ahead read only these, never the live intraday feeds
+      let week = null, weekAhead = null;
+      if (prog.programme === 'weekly') { try { week = await api.jf('/api/helix/week', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { week = null; } }
+      if (prog.programme === 'weekahead') { try { weekAhead = await api.jf('/api/helix/week-ahead', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { weekAhead = null; } }
+      cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod } };
       // HELIX MEMORY (day on day): the last stored day before today, with its scored close; at most one line from it is said (helixDeltas.js). Optional: no record, no line.
       try { const today = londonToday(Date.now()); if (prevDay?.for !== today) { const j = await api.jf(`/api/helix/diary?before=${today}`, { timeoutMs: 8000 }); prevDay = { for: today, day: j?.ok ? j : null }; } cache.inp.dayDelta = dayDelta(cache.inp, prevDay.day, today); } catch (e) { cache.inp.dayDelta = null; }
       // THE HELIX DAILY RECORD (3.7): when the programme is about to play, what it was given and what it will say goes to R2 (helix/days/<date>.json). Fire and forget.
@@ -337,7 +350,7 @@ registerJarvisModule({
         slow: () => { ctl.rate = [...steps].reverse().find(x => x < ctl.rate - 1e-6) ?? 0.75; api.st.speakCtl?.setRate?.(ctl.rate); sync(); },
       }); sync(); api.caption(null);
       ov?.remove(); ov = makeOverlay(api); if (!ov) { status('The HUD is not open.', true); return; }
-      ov.open(P.date, !!P.guide, P.programme); ov.ticker(P.ticker); ov.on(); api.sfx.ambient(true);
+      ov.open(P.date, !!P.guide, P.programme, P); ov.week(P); ov.ticker(P.ticker); ov.on(); api.sfx.ambient(true);
       if (onAir) { try { await onAir(P); } catch (e) { /* the recorder's hook must never stop the show */ } if (my !== token) return; }      // the daily job starts recording HERE, on the title card, not on the panel while the data loads
       status(`On air: ${P.segments.length} segments, about ${durText(items.reduce((a, x) => a + itemSeconds(x, ctl.rate), 0))}. Voice: ${api.voiceLabel?.() ?? "on"}.`);
       api.voicePrefetch?.(items[0]?.text);
