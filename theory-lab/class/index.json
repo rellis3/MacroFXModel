@@ -211,6 +211,13 @@
    "lesson": "lessons/options-four-positions.html"
   },
   {
+   "slug": "options-trading-styles",
+   "title": "Five ways to trade options, from scratch",
+   "minutes": 18,
+   "blurb": "Buying direction, selling premium, trading volatility, hedging and relative value: what each bets on, how often it wins, and how it fails.",
+   "lesson": "lessons/options-trading-styles.html"
+  },
+  {
    "slug": "ou-mean-reversion",
    "title": "Mean reversion and the OU process, from scratch",
    "minutes": 18,

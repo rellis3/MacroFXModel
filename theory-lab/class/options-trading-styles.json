@@ -1,0 +1,4006 @@
+{
+ "slug": "options-trading-styles",
+ "title": "Five ways to trade options, from scratch",
+ "lesson": "lessons/options-trading-styles.html",
+ "minutes": 18,
+ "blurb": "Buying direction, selling premium, trading volatility, hedging and relative value: what each bets on, how often it wins, and how it fails.",
+ "sources": [
+  "lessons/options-trading-styles.html"
+ ],
+ "scenes": [
+  {
+   "title": "Same contract, five bets",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Saying I trade options tells you almost nothing. One person buys a lottery ticket on a takeover. One is a dealer quoting a thousand strikes. One is a company protecting its euro receipts.",
+     "do": [
+      {
+       "icon": "p1",
+       "name": "dice",
+       "x": 60,
+       "y": 70,
+       "s": 1.0,
+       "label": "lottery ticket",
+       "tone": "blue"
+      },
+      {
+       "icon": "p2",
+       "name": "bank",
+       "x": 350,
+       "y": 70,
+       "s": 1.0,
+       "label": "dealer",
+       "tone": "purple"
+      },
+      {
+       "icon": "p3",
+       "name": "factory",
+       "x": 640,
+       "y": 70,
+       "s": 1.0,
+       "label": "company hedge",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Same four positions from the earlier class, completely different bets.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 245,
+       "text": "same four positions, different bets",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the style decides how you lose. A buyer loses slowly and often. A seller loses rarely, and heavily. A hedger loses the premium on purpose.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 40,
+       "y": 300,
+       "w": 230,
+       "h": 100,
+       "text": "buyer",
+       "sub": "loses slowly, often",
+       "tone": "blue"
+      },
+      {
+       "box": "l2",
+       "x": 285,
+       "y": 300,
+       "w": 230,
+       "h": 100,
+       "text": "seller",
+       "sub": "loses rarely, heavily",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "l3",
+       "x": 530,
+       "y": 300,
+       "w": 230,
+       "h": 100,
+       "text": "hedger",
+       "sub": "pays premium on purpose",
+       "tone": "green",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "For each of five styles, we ask: what's the bet, how often does it win, what edge does it need, and how does it fail? This is a map, not advice.",
+     "do": [
+      {
+       "note": "map",
+       "x": 400,
+       "y": 40,
+       "text": "a map of the styles, not a recommendation",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The insurance shop",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture an insurance shop. Its prices are set so that, if its guess about the risk is right, neither side makes money on average.",
+     "do": [
+      {
+       "icon": "shop",
+       "name": "shield",
+       "x": 340,
+       "y": 60,
+       "s": 1.2,
+       "label": "the shop: sells premium",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A customer hoping to win big on a rare event is buying a lottery ticket: style one, buying direction. The shop itself is style two, selling premium.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 30,
+       "y": 230,
+       "w": 240,
+       "h": 80,
+       "text": "1 buy direction",
+       "sub": "lottery ticket",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "s2",
+       "x": 280,
+       "y": 230,
+       "w": 240,
+       "h": 80,
+       "text": "2 sell premium",
+       "sub": "the shop",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A customer who thinks the weather will be wilder than the shop assumes is trading volatility, style three. A homeowner who wants cover is hedging, style four.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 530,
+       "y": 230,
+       "w": 240,
+       "h": 80,
+       "text": "3 trade volatility",
+       "sub": "wilder weather",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "s4",
+       "x": 150,
+       "y": 330,
+       "w": 240,
+       "h": 80,
+       "text": "4 hedge",
+       "sub": "owns the house",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Buying cover at one shop and selling a near identical policy at another is relative value, style five. The prices are fair on average. So the only ways to win are to know something the price does not, to be paid for a risk you can really carry, or to need the cover.",
+     "do": [
+      {
+       "box": "s5",
+       "x": 410,
+       "y": 330,
+       "w": 240,
+       "h": 80,
+       "text": "5 relative value",
+       "sub": "one shop vs another",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One stock, thirty days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "To compare the five fairly, we use one setup for all of them. A stock at 100. Options that expire in 30 days. Implied volatility of 20 percent. Implied volatility is the swing size built into the option's price.",
+     "do": [
+      {
+       "box": "set",
+       "x": 150,
+       "y": 60,
+       "w": 500,
+       "h": 90,
+       "text": "stock 100 · 30 days · implied vol 20%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "How big a move does that price assume? One expected move is the price, times the volatility, times the square root of the time in years.",
+     "do": [
+      {
+       "eq": "em",
+       "x": 400,
+       "y": 200,
+       "size": 32,
+       "parts": [
+        [
+         "100",
+         "s",
+         "blue"
+        ],
+        [
+         " × ",
+         "x1"
+        ],
+        [
+         "0.20",
+         "v",
+         "amber"
+        ],
+        [
+         " × ",
+         "x2"
+        ],
+        [
+         "√(30/365)",
+         "t",
+         "purple"
+        ],
+        [
+         " = 5.73",
+         "r",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "100 is the price. 0.20 is the volatility. The square root of 30 over 365 turns a year's swing into a month's. Multiply them, and you get about 5.73. So the market assumes a typical move of about 5.73 either way.",
+     "speak": "One hundred is the price. Nought point two is the volatility. The square root of thirty over three six five turns a year's swing into a month's. Multiply them, and you get about five point seven three. So the market assumes a typical move of about five point seven three either way.",
+     "do": [
+      {
+       "hl": "em",
+       "part": "s",
+       "tone": "blue"
+      },
+      {
+       "hl": "em",
+       "part": "v",
+       "tone": "amber"
+      },
+      {
+       "hl": "em",
+       "part": "t",
+       "tone": "purple"
+      },
+      {
+       "reveal": "em",
+       "part": "r"
+      },
+      {
+       "hl": "em",
+       "part": "r",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two more rules. Costs are 10 cents per option leg, the bid-ask spread and commission. And the price really does swing at 20 percent, so realised volatility equals implied. Everything is fair, except the toll.",
+     "do": [
+      {
+       "hl": "em"
+      },
+      {
+       "box": "c",
+       "x": 60,
+       "y": 270,
+       "w": 320,
+       "h": 100,
+       "text": "costs 10¢ a leg",
+       "sub": "paid win or lose",
+       "tone": "red"
+      },
+      {
+       "box": "rv",
+       "x": 420,
+       "y": 270,
+       "w": 320,
+       "h": 100,
+       "text": "realised = implied",
+       "sub": "fair prices",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Style 1: buy direction",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Style one. Buy a call with a strike of 105, for 64 cents. The strike is the fixed price you may buy at. Here's its profit after 30 days, across where the stock might finish.",
+     "speak": "Style one. Buy a call with a strike of one hundred and five, for sixty four cents. The strike is the fixed price you may buy at. Here's its profit after thirty days, across where the stock might finish.",
+     "do": [
+      {
+       "chart": "c1",
+       "x": 30,
+       "y": 60,
+       "w": 450,
+       "h": 360,
+       "title": "long 105 call, profit at 30 days",
+       "xd": [
+        85,
+        115
+       ],
+       "yd": [
+        -2,
+        10
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "+5"
+        ],
+        [
+         10,
+         "+10"
+        ]
+       ],
+       "xt": [
+        [
+         85,
+         "85"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         115,
+         "115"
+        ]
+       ],
+       "zero": true,
+       "pl": 48
+      },
+      {
+       "series": "lc",
+       "chart": "c1",
+       "pts": [
+        [
+         85.0,
+         -0.745
+        ],
+        [
+         85.5,
+         -0.745
+        ],
+        [
+         86.0,
+         -0.745
+        ],
+        [
+         86.5,
+         -0.745
+        ],
+        [
+         87.0,
+         -0.745
+        ],
+        [
+         87.5,
+         -0.745
+        ],
+        [
+         88.0,
+         -0.745
+        ],
+        [
+         88.5,
+         -0.745
+        ],
+        [
+         89.0,
+         -0.745
+        ],
+        [
+         89.5,
+         -0.745
+        ],
+        [
+         90.0,
+         -0.745
+        ],
+        [
+         90.5,
+         -0.745
+        ],
+        [
+         91.0,
+         -0.745
+        ],
+        [
+         91.5,
+         -0.745
+        ],
+        [
+         92.0,
+         -0.745
+        ],
+        [
+         92.5,
+         -0.745
+        ],
+        [
+         93.0,
+         -0.745
+        ],
+        [
+         93.5,
+         -0.745
+        ],
+        [
+         94.0,
+         -0.745
+        ],
+        [
+         94.5,
+         -0.745
+        ],
+        [
+         95.0,
+         -0.745
+        ],
+        [
+         95.5,
+         -0.745
+        ],
+        [
+         96.0,
+         -0.745
+        ],
+        [
+         96.5,
+         -0.745
+        ],
+        [
+         97.0,
+         -0.745
+        ],
+        [
+         97.5,
+         -0.745
+        ],
+        [
+         98.0,
+         -0.745
+        ],
+        [
+         98.5,
+         -0.745
+        ],
+        [
+         99.0,
+         -0.745
+        ],
+        [
+         99.5,
+         -0.745
+        ],
+        [
+         100.0,
+         -0.745
+        ],
+        [
+         100.5,
+         -0.745
+        ],
+        [
+         101.0,
+         -0.745
+        ],
+        [
+         101.5,
+         -0.745
+        ],
+        [
+         102.0,
+         -0.745
+        ],
+        [
+         102.5,
+         -0.745
+        ],
+        [
+         103.0,
+         -0.745
+        ],
+        [
+         103.5,
+         -0.745
+        ],
+        [
+         104.0,
+         -0.745
+        ],
+        [
+         104.5,
+         -0.745
+        ],
+        [
+         105.0,
+         -0.745
+        ],
+        [
+         105.5,
+         -0.245
+        ],
+        [
+         106.0,
+         0.255
+        ],
+        [
+         106.5,
+         0.755
+        ],
+        [
+         107.0,
+         1.255
+        ],
+        [
+         107.5,
+         1.755
+        ],
+        [
+         108.0,
+         2.255
+        ],
+        [
+         108.5,
+         2.755
+        ],
+        [
+         109.0,
+         3.255
+        ],
+        [
+         109.5,
+         3.755
+        ],
+        [
+         110.0,
+         4.255
+        ],
+        [
+         110.5,
+         4.755
+        ],
+        [
+         111.0,
+         5.255
+        ],
+        [
+         111.5,
+         5.755
+        ],
+        [
+         112.0,
+         6.255
+        ],
+        [
+         112.5,
+         6.755
+        ],
+        [
+         113.0,
+         7.255
+        ],
+        [
+         113.5,
+         7.755
+        ],
+        [
+         114.0,
+         8.255
+        ],
+        [
+         114.5,
+         8.755
+        ],
+        [
+         115.0,
+         9.255
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "You're betting on direction, size and timing, all at once. The stock must finish above 105 plus the premium. That's about 105.74.",
+     "speak": "You're betting on direction, size and timing, all at once. The stock must finish above one hundred and five plus the premium. That's about one hundred and five point seven four.",
+     "do": [
+      {
+       "dot": "be",
+       "chart": "c1",
+       "at": [
+        105.74,
+        0
+       ],
+       "text": "break-even 105.74",
+       "dx": -10,
+       "dy": -20,
+       "anchor": "end",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It wins 15.8 percent of the time. But the average win is 3.26, against an average loss of 73 cents. The win is about four and a half times the loss.",
+     "speak": "It wins fifteen point eight percent of the time. But the average win is three dollars twenty six, against an average loss of seventy three cents. The win is about four and a half times the loss.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 500,
+       "y": 70,
+       "w": 270,
+       "h": 86,
+       "text": "wins 15.8%",
+       "sub": "rarely",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "a1",
+       "x": 500,
+       "y": 170,
+       "w": 270,
+       "h": 86,
+       "text": "avg win $3.26",
+       "sub": "avg loss $0.73",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. It wins only 16 percent of the time. Does that make it a bad trade? Pause and decide.",
+     "ask": {
+      "q": "The long 105 call wins only 16% of the time. Does that make it a bad trade?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "q1",
+       "x": 500,
+       "y": 270,
+       "w": 270,
+       "h": 86,
+       "text": "a bad trade?",
+       "sub": "wins only 16%",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "No. A low win rate is the other half of a big payoff ratio. What matters is edge: is your forecast of a big move better than the price? The usual failure is being right on direction but wrong on size or time. And event buyers also lose when implied volatility drops after the news.",
+     "do": [
+      {
+       "hide": "q1"
+      },
+      {
+       "box": "f1",
+       "x": 500,
+       "y": 270,
+       "w": 270,
+       "h": 100,
+       "text": "fails: right way,",
+       "sub": "too small or too late",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Style 2: sell premium",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Style two. You are the insurer. Sell a put with a strike of 95 and collect 57 cents. A put is the right to sell, so you've promised to buy at 95 if the stock falls below it.",
+     "speak": "Style two. You are the insurer. Sell a put with a strike of ninety five and collect fifty seven cents. A put is the right to sell, so you've promised to buy at ninety five if the stock falls below it.",
+     "do": [
+      {
+       "chart": "c2",
+       "x": 30,
+       "y": 60,
+       "w": 450,
+       "h": 360,
+       "title": "short 95 put, profit at 30 days",
+       "xd": [
+        85,
+        115
+       ],
+       "yd": [
+        -10,
+        2
+       ],
+       "yt": [
+        [
+         -10,
+         "−10"
+        ],
+        [
+         -5,
+         "−5"
+        ],
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         85,
+         "85"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         115,
+         "115"
+        ]
+       ],
+       "zero": true,
+       "pl": 48
+      },
+      {
+       "series": "sp",
+       "chart": "c2",
+       "pts": [
+        [
+         85.0,
+         -9.533
+        ],
+        [
+         85.5,
+         -9.033
+        ],
+        [
+         86.0,
+         -8.533
+        ],
+        [
+         86.5,
+         -8.033
+        ],
+        [
+         87.0,
+         -7.533
+        ],
+        [
+         87.5,
+         -7.033
+        ],
+        [
+         88.0,
+         -6.533
+        ],
+        [
+         88.5,
+         -6.033
+        ],
+        [
+         89.0,
+         -5.533
+        ],
+        [
+         89.5,
+         -5.033
+        ],
+        [
+         90.0,
+         -4.533
+        ],
+        [
+         90.5,
+         -4.033
+        ],
+        [
+         91.0,
+         -3.533
+        ],
+        [
+         91.5,
+         -3.033
+        ],
+        [
+         92.0,
+         -2.533
+        ],
+        [
+         92.5,
+         -2.033
+        ],
+        [
+         93.0,
+         -1.533
+        ],
+        [
+         93.5,
+         -1.033
+        ],
+        [
+         94.0,
+         -0.533
+        ],
+        [
+         94.5,
+         -0.033
+        ],
+        [
+         95.0,
+         0.467
+        ],
+        [
+         95.5,
+         0.467
+        ],
+        [
+         96.0,
+         0.467
+        ],
+        [
+         96.5,
+         0.467
+        ],
+        [
+         97.0,
+         0.467
+        ],
+        [
+         97.5,
+         0.467
+        ],
+        [
+         98.0,
+         0.467
+        ],
+        [
+         98.5,
+         0.467
+        ],
+        [
+         99.0,
+         0.467
+        ],
+        [
+         99.5,
+         0.467
+        ],
+        [
+         100.0,
+         0.467
+        ],
+        [
+         100.5,
+         0.467
+        ],
+        [
+         101.0,
+         0.467
+        ],
+        [
+         101.5,
+         0.467
+        ],
+        [
+         102.0,
+         0.467
+        ],
+        [
+         102.5,
+         0.467
+        ],
+        [
+         103.0,
+         0.467
+        ],
+        [
+         103.5,
+         0.467
+        ],
+        [
+         104.0,
+         0.467
+        ],
+        [
+         104.5,
+         0.467
+        ],
+        [
+         105.0,
+         0.467
+        ],
+        [
+         105.5,
+         0.467
+        ],
+        [
+         106.0,
+         0.467
+        ],
+        [
+         106.5,
+         0.467
+        ],
+        [
+         107.0,
+         0.467
+        ],
+        [
+         107.5,
+         0.467
+        ],
+        [
+         108.0,
+         0.467
+        ],
+        [
+         108.5,
+         0.467
+        ],
+        [
+         109.0,
+         0.467
+        ],
+        [
+         109.5,
+         0.467
+        ],
+        [
+         110.0,
+         0.467
+        ],
+        [
+         110.5,
+         0.467
+        ],
+        [
+         111.0,
+         0.467
+        ],
+        [
+         111.5,
+         0.467
+        ],
+        [
+         112.0,
+         0.467
+        ],
+        [
+         112.5,
+         0.467
+        ],
+        [
+         113.0,
+         0.467
+        ],
+        [
+         113.5,
+         0.467
+        ],
+        [
+         114.0,
+         0.467
+        ],
+        [
+         114.5,
+         0.467
+        ],
+        [
+         115.0,
+         0.467
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "You're betting on a quieter market than the price implies. And look at the shape. A small flat gain almost everywhere, and a slope down to large losses on the left.",
+     "do": [
+      {
+       "note": "flat",
+       "chart": "c2",
+       "at": [
+        107,
+        1.3
+       ],
+       "text": "keep 47¢",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It wins 82.9 percent of the time. The average win is 46 cents. The average loss is 2.82. So one loss is worth about six wins.",
+     "speak": "It wins eighty two point nine percent of the time. The average win is forty six cents. The average loss is two dollars eighty two. So one loss is worth about six wins.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 500,
+       "y": 70,
+       "w": 270,
+       "h": 86,
+       "text": "wins 82.9%",
+       "sub": "often",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "a2",
+       "x": 500,
+       "y": 170,
+       "w": 270,
+       "h": 86,
+       "text": "avg win $0.46",
+       "sub": "avg loss $2.82",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It needs implied volatility above what really happens, by more than the tail losses and costs, at a size you can survive. It fails when one loss undoes many wins, often after a winning run tempted bigger size.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 500,
+       "y": 270,
+       "w": 270,
+       "h": 100,
+       "text": "fails: one loss",
+       "sub": "undoes many wins",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Style 3: trade volatility",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Style three bets on how far the price travels, not which way. Buy a straddle: a call and a put, both at 100. It costs about 4.57, plus two legs of costs.",
+     "speak": "Style three bets on how far the price travels, not which way. Buy a straddle: a call and a put, both at one hundred. It costs about four fifty seven, plus two legs of costs.",
+     "do": [
+      {
+       "chart": "c3",
+       "x": 30,
+       "y": 60,
+       "w": 450,
+       "h": 360,
+       "title": "long 100 straddle, profit at 30 days",
+       "xd": [
+        85,
+        115
+       ],
+       "yd": [
+        -6,
+        12
+       ],
+       "yt": [
+        [
+         -5,
+         "−5"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "+5"
+        ],
+        [
+         10,
+         "+10"
+        ]
+       ],
+       "xt": [
+        [
+         85,
+         "85"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         115,
+         "115"
+        ]
+       ],
+       "zero": true,
+       "pl": 48
+      },
+      {
+       "series": "st",
+       "chart": "c3",
+       "pts": [
+        [
+         85.0,
+         10.226
+        ],
+        [
+         85.5,
+         9.726
+        ],
+        [
+         86.0,
+         9.226
+        ],
+        [
+         86.5,
+         8.726
+        ],
+        [
+         87.0,
+         8.226
+        ],
+        [
+         87.5,
+         7.726
+        ],
+        [
+         88.0,
+         7.226
+        ],
+        [
+         88.5,
+         6.726
+        ],
+        [
+         89.0,
+         6.226
+        ],
+        [
+         89.5,
+         5.726
+        ],
+        [
+         90.0,
+         5.226
+        ],
+        [
+         90.5,
+         4.726
+        ],
+        [
+         91.0,
+         4.226
+        ],
+        [
+         91.5,
+         3.726
+        ],
+        [
+         92.0,
+         3.226
+        ],
+        [
+         92.5,
+         2.726
+        ],
+        [
+         93.0,
+         2.226
+        ],
+        [
+         93.5,
+         1.726
+        ],
+        [
+         94.0,
+         1.226
+        ],
+        [
+         94.5,
+         0.726
+        ],
+        [
+         95.0,
+         0.226
+        ],
+        [
+         95.5,
+         -0.274
+        ],
+        [
+         96.0,
+         -0.774
+        ],
+        [
+         96.5,
+         -1.274
+        ],
+        [
+         97.0,
+         -1.774
+        ],
+        [
+         97.5,
+         -2.274
+        ],
+        [
+         98.0,
+         -2.774
+        ],
+        [
+         98.5,
+         -3.274
+        ],
+        [
+         99.0,
+         -3.774
+        ],
+        [
+         99.5,
+         -4.274
+        ],
+        [
+         100.0,
+         -4.774
+        ],
+        [
+         100.5,
+         -4.274
+        ],
+        [
+         101.0,
+         -3.774
+        ],
+        [
+         101.5,
+         -3.274
+        ],
+        [
+         102.0,
+         -2.774
+        ],
+        [
+         102.5,
+         -2.274
+        ],
+        [
+         103.0,
+         -1.774
+        ],
+        [
+         103.5,
+         -1.274
+        ],
+        [
+         104.0,
+         -0.774
+        ],
+        [
+         104.5,
+         -0.274
+        ],
+        [
+         105.0,
+         0.226
+        ],
+        [
+         105.5,
+         0.726
+        ],
+        [
+         106.0,
+         1.226
+        ],
+        [
+         106.5,
+         1.726
+        ],
+        [
+         107.0,
+         2.226
+        ],
+        [
+         107.5,
+         2.726
+        ],
+        [
+         108.0,
+         3.226
+        ],
+        [
+         108.5,
+         3.726
+        ],
+        [
+         109.0,
+         4.226
+        ],
+        [
+         109.5,
+         4.726
+        ],
+        [
+         110.0,
+         5.226
+        ],
+        [
+         110.5,
+         5.726
+        ],
+        [
+         111.0,
+         6.226
+        ],
+        [
+         111.5,
+         6.726
+        ],
+        [
+         112.0,
+         7.226
+        ],
+        [
+         112.5,
+         7.726
+        ],
+        [
+         113.0,
+         8.226
+        ],
+        [
+         113.5,
+         8.726
+        ],
+        [
+         114.0,
+         9.226
+        ],
+        [
+         114.5,
+         9.726
+        ],
+        [
+         115.0,
+         10.226
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "A V shape: a big move either way pays, a quiet month loses.",
+     "do": [
+      {
+       "note": "v",
+       "chart": "c3",
+       "at": [
+        100,
+        3
+       ],
+       "text": "quiet = loss",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Unhedged, it wins 40.5 percent of the time, with an average win of 3.21 against an average loss of 2.52. Professionals usually delta-hedge it, trading the stock against it so that direction drops out.",
+     "speak": "Unhedged, it wins forty point five percent of the time, with an average win of three twenty one against an average loss of two fifty two. Professionals usually delta hedge it, trading the stock against it so that direction drops out.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 500,
+       "y": 70,
+       "w": 270,
+       "h": 86,
+       "text": "wins 40.5%",
+       "sub": "unhedged",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "a3",
+       "x": 500,
+       "y": 170,
+       "w": 270,
+       "h": 86,
+       "text": "avg win $3.21",
+       "sub": "avg loss $2.52",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It needs a better forecast of realised volatility than the implied number. It fails when the move comes but was already priced in, and it pays time decay every day.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 500,
+       "y": 270,
+       "w": 270,
+       "h": 100,
+       "text": "fails: the move",
+       "sub": "was already priced",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Style 4: hedge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Style four bets on nothing. You already own a risk, and you pay to cap it. Say you own 100 shares. The chalk line is the shares alone.",
+     "do": [
+      {
+       "chart": "c4",
+       "x": 30,
+       "y": 60,
+       "w": 450,
+       "h": 360,
+       "title": "100 shares + long 95 put, at 30 days",
+       "xd": [
+        85,
+        115
+       ],
+       "yd": [
+        -16,
+        16
+       ],
+       "yt": [
+        [
+         -15,
+         "−15"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         15,
+         "+15"
+        ]
+       ],
+       "xt": [
+        [
+         85,
+         "85"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         115,
+         "115"
+        ]
+       ],
+       "zero": true,
+       "pl": 48
+      },
+      {
+       "series": "sh",
+       "chart": "c4",
+       "pts": [
+        [
+         85.0,
+         -15.0
+        ],
+        [
+         85.5,
+         -14.5
+        ],
+        [
+         86.0,
+         -14.0
+        ],
+        [
+         86.5,
+         -13.5
+        ],
+        [
+         87.0,
+         -13.0
+        ],
+        [
+         87.5,
+         -12.5
+        ],
+        [
+         88.0,
+         -12.0
+        ],
+        [
+         88.5,
+         -11.5
+        ],
+        [
+         89.0,
+         -11.0
+        ],
+        [
+         89.5,
+         -10.5
+        ],
+        [
+         90.0,
+         -10.0
+        ],
+        [
+         90.5,
+         -9.5
+        ],
+        [
+         91.0,
+         -9.0
+        ],
+        [
+         91.5,
+         -8.5
+        ],
+        [
+         92.0,
+         -8.0
+        ],
+        [
+         92.5,
+         -7.5
+        ],
+        [
+         93.0,
+         -7.0
+        ],
+        [
+         93.5,
+         -6.5
+        ],
+        [
+         94.0,
+         -6.0
+        ],
+        [
+         94.5,
+         -5.5
+        ],
+        [
+         95.0,
+         -5.0
+        ],
+        [
+         95.5,
+         -4.5
+        ],
+        [
+         96.0,
+         -4.0
+        ],
+        [
+         96.5,
+         -3.5
+        ],
+        [
+         97.0,
+         -3.0
+        ],
+        [
+         97.5,
+         -2.5
+        ],
+        [
+         98.0,
+         -2.0
+        ],
+        [
+         98.5,
+         -1.5
+        ],
+        [
+         99.0,
+         -1.0
+        ],
+        [
+         99.5,
+         -0.5
+        ],
+        [
+         100.0,
+         0.0
+        ],
+        [
+         100.5,
+         0.5
+        ],
+        [
+         101.0,
+         1.0
+        ],
+        [
+         101.5,
+         1.5
+        ],
+        [
+         102.0,
+         2.0
+        ],
+        [
+         102.5,
+         2.5
+        ],
+        [
+         103.0,
+         3.0
+        ],
+        [
+         103.5,
+         3.5
+        ],
+        [
+         104.0,
+         4.0
+        ],
+        [
+         104.5,
+         4.5
+        ],
+        [
+         105.0,
+         5.0
+        ],
+        [
+         105.5,
+         5.5
+        ],
+        [
+         106.0,
+         6.0
+        ],
+        [
+         106.5,
+         6.5
+        ],
+        [
+         107.0,
+         7.0
+        ],
+        [
+         107.5,
+         7.5
+        ],
+        [
+         108.0,
+         8.0
+        ],
+        [
+         108.5,
+         8.5
+        ],
+        [
+         109.0,
+         9.0
+        ],
+        [
+         109.5,
+         9.5
+        ],
+        [
+         110.0,
+         10.0
+        ],
+        [
+         110.5,
+         10.5
+        ],
+        [
+         111.0,
+         11.0
+        ],
+        [
+         111.5,
+         11.5
+        ],
+        [
+         112.0,
+         12.0
+        ],
+        [
+         112.5,
+         12.5
+        ],
+        [
+         113.0,
+         13.0
+        ],
+        [
+         113.5,
+         13.5
+        ],
+        [
+         114.0,
+         14.0
+        ],
+        [
+         114.5,
+         14.5
+        ],
+        [
+         115.0,
+         15.0
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "label": "shares alone",
+       "lat": [
+        104,
+        4
+       ],
+       "ldx": -40,
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "Now add a 95 put for 57 cents. Below 95, the put pays, and the loss stops falling. The worst case is a loss of 5.67 a share.",
+     "speak": "Now add a ninety five put for fifty seven cents. Below ninety five, the put pays, and the loss stops falling. The worst case is a loss of five sixty seven a share.",
+     "do": [
+      {
+       "series": "hd",
+       "chart": "c4",
+       "pts": [
+        [
+         85.0,
+         -5.667
+        ],
+        [
+         85.5,
+         -5.667
+        ],
+        [
+         86.0,
+         -5.667
+        ],
+        [
+         86.5,
+         -5.667
+        ],
+        [
+         87.0,
+         -5.667
+        ],
+        [
+         87.5,
+         -5.667
+        ],
+        [
+         88.0,
+         -5.667
+        ],
+        [
+         88.5,
+         -5.667
+        ],
+        [
+         89.0,
+         -5.667
+        ],
+        [
+         89.5,
+         -5.667
+        ],
+        [
+         90.0,
+         -5.667
+        ],
+        [
+         90.5,
+         -5.667
+        ],
+        [
+         91.0,
+         -5.667
+        ],
+        [
+         91.5,
+         -5.667
+        ],
+        [
+         92.0,
+         -5.667
+        ],
+        [
+         92.5,
+         -5.667
+        ],
+        [
+         93.0,
+         -5.667
+        ],
+        [
+         93.5,
+         -5.667
+        ],
+        [
+         94.0,
+         -5.667
+        ],
+        [
+         94.5,
+         -5.667
+        ],
+        [
+         95.0,
+         -5.667
+        ],
+        [
+         95.5,
+         -5.167
+        ],
+        [
+         96.0,
+         -4.667
+        ],
+        [
+         96.5,
+         -4.167
+        ],
+        [
+         97.0,
+         -3.667
+        ],
+        [
+         97.5,
+         -3.167
+        ],
+        [
+         98.0,
+         -2.667
+        ],
+        [
+         98.5,
+         -2.167
+        ],
+        [
+         99.0,
+         -1.667
+        ],
+        [
+         99.5,
+         -1.167
+        ],
+        [
+         100.0,
+         -0.667
+        ],
+        [
+         100.5,
+         -0.167
+        ],
+        [
+         101.0,
+         0.333
+        ],
+        [
+         101.5,
+         0.833
+        ],
+        [
+         102.0,
+         1.333
+        ],
+        [
+         102.5,
+         1.833
+        ],
+        [
+         103.0,
+         2.333
+        ],
+        [
+         103.5,
+         2.833
+        ],
+        [
+         104.0,
+         3.333
+        ],
+        [
+         104.5,
+         3.833
+        ],
+        [
+         105.0,
+         4.333
+        ],
+        [
+         105.5,
+         4.833
+        ],
+        [
+         106.0,
+         5.333
+        ],
+        [
+         106.5,
+         5.833
+        ],
+        [
+         107.0,
+         6.333
+        ],
+        [
+         107.5,
+         6.833
+        ],
+        [
+         108.0,
+         7.333
+        ],
+        [
+         108.5,
+         7.833
+        ],
+        [
+         109.0,
+         8.333
+        ],
+        [
+         109.5,
+         8.833
+        ],
+        [
+         110.0,
+         9.333
+        ],
+        [
+         110.5,
+         9.833
+        ],
+        [
+         111.0,
+         10.333
+        ],
+        [
+         111.5,
+         10.833
+        ],
+        [
+         112.0,
+         11.333
+        ],
+        [
+         112.5,
+         11.833
+        ],
+        [
+         113.0,
+         12.333
+        ],
+        [
+         113.5,
+         12.833
+        ],
+        [
+         114.0,
+         13.333
+        ],
+        [
+         114.5,
+         13.833
+        ],
+        [
+         115.0,
+         14.333
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400
+      },
+      {
+       "dot": "fl",
+       "chart": "c4",
+       "at": [
+        90,
+        -5.67
+       ],
+       "text": "floor −5.67",
+       "dy": -18,
+       "tone": "green"
+      },
+      {
+       "box": "w4",
+       "x": 500,
+       "y": 70,
+       "w": 270,
+       "h": 86,
+       "text": "worst −$5.67",
+       "sub": "premium $0.57",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Question. Why is win rate the wrong way to judge a hedge? Pause and decide.",
+     "ask": {
+      "q": "Why is win rate the wrong way to judge a hedge?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "q4",
+       "x": 500,
+       "y": 170,
+       "w": 270,
+       "h": 86,
+       "text": "judge by",
+       "sub": "win rate?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Most months the put expires unused, and the premium is lost by design. Judge a hedge by the floor it buys and what that floor costs.",
+     "do": [
+      {
+       "hide": "q4"
+      },
+      {
+       "box": "j4",
+       "x": 500,
+       "y": 170,
+       "w": 270,
+       "h": 86,
+       "text": "judge by the floor",
+       "sub": "and its price",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It needs a reason, not a forecast, and a fair price. It fails by hedging the wrong exposure, buying after the shock at peak prices, or dropping it after a long bleed.",
+     "do": [
+      {
+       "box": "f4",
+       "x": 500,
+       "y": 270,
+       "w": 270,
+       "h": 100,
+       "text": "fails: wrong risk,",
+       "sub": "late, or dropped",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Style 5: relative value",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Style five bets that one option is rich or cheap against another, with direction mostly hedged out. The example is a calendar. Sell the 30-day call at 100, and buy the 90-day call at 100.",
+     "speak": "Style five bets that one option is rich or cheap against another, with direction mostly hedged out. The example is a calendar. Sell the thirty day call at one hundred, and buy the ninety day call at one hundred.",
+     "do": [
+      {
+       "chart": "c5",
+       "x": 30,
+       "y": 60,
+       "w": 450,
+       "h": 360,
+       "title": "calendar at 100, profit at 30 days",
+       "xd": [
+        85,
+        115
+       ],
+       "yd": [
+        -2.2,
+        1.8
+       ],
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1"
+        ]
+       ],
+       "xt": [
+        [
+         85,
+         "85"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         115,
+         "115"
+        ]
+       ],
+       "zero": true,
+       "pl": 48
+      },
+      {
+       "series": "cl",
+       "chart": "c5",
+       "pts": [
+        [
+         85.0,
+         -1.811
+        ],
+        [
+         85.5,
+         -1.797
+        ],
+        [
+         86.0,
+         -1.781
+        ],
+        [
+         86.5,
+         -1.762
+        ],
+        [
+         87.0,
+         -1.741
+        ],
+        [
+         87.5,
+         -1.716
+        ],
+        [
+         88.0,
+         -1.686
+        ],
+        [
+         88.5,
+         -1.653
+        ],
+        [
+         89.0,
+         -1.615
+        ],
+        [
+         89.5,
+         -1.572
+        ],
+        [
+         90.0,
+         -1.523
+        ],
+        [
+         90.5,
+         -1.467
+        ],
+        [
+         91.0,
+         -1.406
+        ],
+        [
+         91.5,
+         -1.336
+        ],
+        [
+         92.0,
+         -1.26
+        ],
+        [
+         92.5,
+         -1.175
+        ],
+        [
+         93.0,
+         -1.081
+        ],
+        [
+         93.5,
+         -0.978
+        ],
+        [
+         94.0,
+         -0.866
+        ],
+        [
+         94.5,
+         -0.743
+        ],
+        [
+         95.0,
+         -0.61
+        ],
+        [
+         95.5,
+         -0.466
+        ],
+        [
+         96.0,
+         -0.311
+        ],
+        [
+         96.5,
+         -0.144
+        ],
+        [
+         97.0,
+         0.034
+        ],
+        [
+         97.5,
+         0.225
+        ],
+        [
+         98.0,
+         0.427
+        ],
+        [
+         98.5,
+         0.642
+        ],
+        [
+         99.0,
+         0.869
+        ],
+        [
+         99.5,
+         1.109
+        ],
+        [
+         100.0,
+         1.361
+        ],
+        [
+         100.5,
+         1.125
+        ],
+        [
+         101.0,
+         0.901
+        ],
+        [
+         101.5,
+         0.69
+        ],
+        [
+         102.0,
+         0.49
+        ],
+        [
+         102.5,
+         0.302
+        ],
+        [
+         103.0,
+         0.125
+        ],
+        [
+         103.5,
+         -0.041
+        ],
+        [
+         104.0,
+         -0.196
+        ],
+        [
+         104.5,
+         -0.341
+        ],
+        [
+         105.0,
+         -0.476
+        ],
+        [
+         105.5,
+         -0.602
+        ],
+        [
+         106.0,
+         -0.718
+        ],
+        [
+         106.5,
+         -0.826
+        ],
+        [
+         107.0,
+         -0.925
+        ],
+        [
+         107.5,
+         -1.017
+        ],
+        [
+         108.0,
+         -1.101
+        ],
+        [
+         108.5,
+         -1.178
+        ],
+        [
+         109.0,
+         -1.249
+        ],
+        [
+         109.5,
+         -1.313
+        ],
+        [
+         110.0,
+         -1.372
+        ],
+        [
+         110.5,
+         -1.425
+        ],
+        [
+         111.0,
+         -1.474
+        ],
+        [
+         111.5,
+         -1.517
+        ],
+        [
+         112.0,
+         -1.557
+        ],
+        [
+         112.5,
+         -1.593
+        ],
+        [
+         113.0,
+         -1.625
+        ],
+        [
+         113.5,
+         -1.654
+        ],
+        [
+         114.0,
+         -1.68
+        ],
+        [
+         114.5,
+         -1.703
+        ],
+        [
+         115.0,
+         -1.723
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "It earns a small hump if the price stays near the strike. It wins 42.7 percent of the time. The best case is 1.36, and the worst case is the whole debit, 1.87.",
+     "speak": "It earns a small hump if the price stays near the strike. It wins forty two point seven percent of the time. The best case is one thirty six, and the worst case is the whole debit, one eighty seven.",
+     "do": [
+      {
+       "box": "w5",
+       "x": 500,
+       "y": 70,
+       "w": 270,
+       "h": 86,
+       "text": "wins 42.7%",
+       "sub": "best +$1.36",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "a5",
+       "x": 500,
+       "y": 170,
+       "w": 270,
+       "h": 86,
+       "text": "worst −$1.87",
+       "sub": "the whole debit",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It needs a view of fair value, tight execution on every leg, and funding to wait. It fails when the gap widens before it closes, or liquidity vanishes in stress.",
+     "do": [
+      {
+       "box": "f5",
+       "x": 500,
+       "y": 270,
+       "w": 270,
+       "h": 100,
+       "text": "fails: the gap",
+       "sub": "widens first",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Real positions blend styles. A collar sells upside to pay for downside cover. So name the main bet, then the second bet you did not mean to take.",
+     "do": [
+      {
+       "note": "bl",
+       "x": 400,
+       "y": 40,
+       "text": "real trades blend styles: name both bets",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The average result",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths. Every trade has a win rate, p, an average win, W, and an average loss, L, as a positive number.",
+     "do": [
+      {
+       "eq": "ar",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "average = ",
+         "a"
+        ],
+        [
+         "p",
+         "p",
+         "blue"
+        ],
+        [
+         "·W",
+         "w",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "(1 − p)",
+         "q",
+         "blue",
+         true
+        ],
+        [
+         "·L",
+         "l",
+         "red",
+         true
+        ],
+        [
+         "  −  c",
+         "c",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "ar",
+       "part": [
+        "p",
+        "w"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Weight each by how often it happens. You win W with chance p. You lose L the rest of the time, with chance one minus p.",
+     "do": [
+      {
+       "reveal": "ar",
+       "part": [
+        "q",
+        "l"
+       ]
+      },
+      {
+       "hl": "ar",
+       "part": [
+        "q",
+        "l"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then take off costs, c, on every leg, in and out, win or lose. What's left is your edge.",
+     "do": [
+      {
+       "reveal": "ar",
+       "part": "c"
+      },
+      {
+       "hl": "ar",
+       "part": "c",
+       "tone": "amber"
+      },
+      {
+       "box": "ed",
+       "x": 200,
+       "y": 220,
+       "w": 400,
+       "h": 90,
+       "text": "that whole line = your edge",
+       "sub": "before costs, then after",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Try the lesson's own numbers. A seller wins 90 percent of the time, wins 50 cents, and loses 4 dollars. 0.9 times 0.5 is 0.45. 0.1 times 4 is 0.40. So it makes 5 cents before costs. Take off 10 cents, and it's minus 5. A 90 percent win rate barely pays for a loss eight times the win.",
+     "speak": "Try the lesson's own numbers. A seller wins ninety percent of the time, wins fifty cents, and loses four dollars. Nought point nine times nought point five is nought point four five. Nought point one times four is nought point four. So it makes five cents before costs. Take off ten cents, and it's minus five. A ninety percent win rate barely pays for a loss eight times the win.",
+     "do": [
+      {
+       "hl": "ar"
+      },
+      {
+       "box": "ex",
+       "x": 100,
+       "y": 330,
+       "w": 600,
+       "h": 90,
+       "text": "0.90 × 0.50 − 0.10 × 4.00 = +0.05",
+       "sub": "after 10¢ costs: −0.05",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Win rate and shape: one fact",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The big idea. At a fair price, an option's average payoff equals its price. So before costs, wins and losses cancel.",
+     "do": [
+      {
+       "eq": "of",
+       "x": 400,
+       "y": 100,
+       "size": 40,
+       "parts": [
+        [
+         "p·W",
+         "pw",
+         "green"
+        ],
+        [
+         "  =  ",
+         "eqs"
+        ],
+        [
+         "(1 − p)·L",
+         "ql",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That means win rate and payoff shape are one fact, seen twice. A trade that wins nine times in ten must lose about nine times as much when it loses. One that wins one time in five must win about four times as much.",
+     "do": [
+      {
+       "box": "n9",
+       "x": 60,
+       "y": 180,
+       "w": 320,
+       "h": 100,
+       "text": "wins 9 in 10",
+       "sub": "loses ~9× the win",
+       "tone": "red"
+      },
+      {
+       "box": "n2",
+       "x": 420,
+       "y": 180,
+       "w": 320,
+       "h": 100,
+       "text": "wins 1 in 5",
+       "sub": "wins ~4× the loss",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question. A short put wins 83 percent of the time, and still averages a loss. How? Pause and decide.",
+     "ask": {
+      "q": "A short put wins 83% of the time and still averages a loss. How?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 330,
+       "text": "wins 83%… and still loses on average?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Its average win is small and its average loss is large. 0.829 times 0.46, minus 0.171 times 2.82, comes to minus 10 cents after costs. The high win rate is just the shape of the bet. Quoting a win rate without the average win and loss is quoting half a fact.",
+     "speak": "Its average win is small and its average loss is large. Nought point eight two nine times nought point four six, minus nought point one seven one times two point eight two, comes to minus ten cents after costs. The high win rate is just the shape of the bet. Quoting a win rate without the average win and loss is quoting half a fact.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "ans",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 100,
+       "text": "0.829 × 0.46 − 0.171 × 2.82 = −0.10",
+       "sub": "a high win rate is not an edge",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The win rate you need",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Turn it round. Given a payoff shape, what win rate just pays for itself? Set the edge to zero, and solve for p.",
+     "do": [
+      {
+       "eq": "ps",
+       "x": 400,
+       "y": 100,
+       "size": 40,
+       "parts": [
+        [
+         "p* = ",
+         "a"
+        ],
+        [
+         "(L + c)",
+         "top",
+         "red"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "(W + L)",
+         "bot",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The top is the loss plus costs, what you must cover. The bottom is the full swing between a win and a loss.",
+     "do": [
+      {
+       "hl": "ps",
+       "part": "top",
+       "tone": "red"
+      },
+      {
+       "hl": "ps",
+       "part": "bot",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A seller with a big average loss needs a win rate near 100 percent. Take a trade that wins 35 cents and loses 5 dollars, with 8 cents of costs. It needs about 95 percent. Winning 92 percent of the time sounds great, and it falls short.",
+     "speak": "A seller with a big average loss needs a win rate near one hundred percent. Take a trade that wins thirty five cents and loses five dollars, with eight cents of costs. It needs about ninety five percent. Winning ninety two percent of the time sounds great, and it falls short.",
+     "do": [
+      {
+       "hl": "ps"
+      },
+      {
+       "box": "sel",
+       "x": 60,
+       "y": 190,
+       "w": 320,
+       "h": 110,
+       "text": "W 0.35 · L 5.00",
+       "sub": "needs ~95%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A buyer with big average wins can survive a win rate of 20 percent. That's the seller's problem, and the buyer's comfort, in one line.",
+     "do": [
+      {
+       "box": "buy",
+       "x": 420,
+       "y": 190,
+       "w": 320,
+       "h": 110,
+       "text": "big W, small L",
+       "sub": "20% can be enough",
+       "tone": "green"
+      },
+      {
+       "note": "tr",
+       "x": 400,
+       "y": 370,
+       "text": "the trap: a high win rate is not an edge",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Edge = your forecast minus the price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The same edge can be written from the pricing side. V you is what the position is worth on average, if your forecast is right. P is what you pay, or minus what you collect. And c is the toll.",
+     "speak": "The same edge can be written from the pricing side. V you is what the position is worth on average, if your forecast is right. P is what you pay, or minus what you collect. And c is the toll.",
+     "do": [
+      {
+       "eq": "ev",
+       "x": 400,
+       "y": 90,
+       "size": 40,
+       "parts": [
+        [
+         "edge = ",
+         "a"
+        ],
+        [
+         "V(you)",
+         "v",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "P",
+         "p",
+         "blue"
+        ],
+        [
+         " − ",
+         "m2"
+        ],
+        [
+         "c",
+         "c",
+         "red"
+        ]
+       ]
+      },
+      {
+       "box": "bv",
+       "x": 40,
+       "y": 160,
+       "w": 230,
+       "h": 90,
+       "text": "V(you)",
+       "sub": "your forecast",
+       "tone": "green"
+      },
+      {
+       "box": "bp",
+       "x": 285,
+       "y": 160,
+       "w": 230,
+       "h": 90,
+       "text": "P",
+       "sub": "the market's price",
+       "tone": "blue"
+      },
+      {
+       "box": "bc",
+       "x": 530,
+       "y": 160,
+       "w": 230,
+       "h": 90,
+       "text": "c",
+       "sub": "the toll",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Win rate and payoff shape are just the two halves of V you minus P. Without a forecast of your own, you have no V you.",
+     "speak": "Win rate and payoff shape are just the two halves of V you minus P. Without a forecast of your own, you have no V you.",
+     "do": [
+      {
+       "hl": "ev",
+       "part": [
+        "v",
+        "p"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Self-test. If implied volatility equals realised, what does each style average before costs, and what do costs do? Pause and decide.",
+     "ask": {
+      "q": "If implied volatility equals realised, what does each style average before costs? What do costs do?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "hl": "ev"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 300,
+       "text": "implied = realised → each style averages… ?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Zero, before costs. Your forecast matches the price, so V you equals P. Then costs come off every leg. The single-leg styles average minus 10 cents, and the two-leg straddle and calendar average minus 20.",
+     "speak": "Zero, before costs. Your forecast matches the price, so V you equals P. Then costs come off every leg. The single-leg styles average minus ten cents, and the two-leg straddle and calendar average minus twenty.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "z",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 110,
+       "text": "V(you) = P  →  edge = −c",
+       "sub": "every style averages minus its costs",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same zero, different faces",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's check that with the lesson's worked example, before costs. The call buyer wins 16.2 percent of the time, wins 3.28, and loses 63 cents. That comes to about zero.",
+     "speak": "Let's check that with the lesson's worked example, before costs. The call buyer wins sixteen point two percent of the time, wins three twenty eight, and loses sixty three cents. That comes to about zero.",
+     "do": [
+      {
+       "box": "bb",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 100,
+       "text": "buyer: 0.162 × 3.28 − 0.838 × 0.63 ≈ 0",
+       "sub": "wins rarely, wins big",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The put seller wins 83.4 percent of the time, wins 56 cents, and loses 2.81. Also about zero.",
+     "speak": "The put seller wins eighty three point four percent of the time, wins fifty six cents, and loses two eighty one. Also about zero.",
+     "do": [
+      {
+       "box": "ss",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 100,
+       "text": "seller: 0.834 × 0.56 − 0.166 × 2.81 ≈ 0",
+       "sub": "wins often, loses big",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The same zero, wearing a completely different face. After the same 10 cents, both are minus 10.",
+     "speak": "The same zero, wearing a completely different face. After the same ten cents, both are minus ten.",
+     "do": [
+      {
+       "note": "sz",
+       "x": 400,
+       "y": 340,
+       "text": "same average, different feel",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "eli",
+       "x": 400,
+       "y": 395,
+       "text": "fair games: you walk out with nothing, minus the fee at the door",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who gets paid: volatility decides",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now give someone an edge. If the only difference is volatility, the edge is roughly vega times the gap in volatility, minus costs. Vega is how much the position's value changes for one point of volatility. Plus if you're long options, minus if you're short.",
+     "do": [
+      {
+       "eq": "vg",
+       "x": 400,
+       "y": 85,
+       "size": 34,
+       "parts": [
+        [
+         "edge ≈ ",
+         "a"
+        ],
+        [
+         "vega",
+         "nu",
+         "purple"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "(σ you − σ market)",
+         "gap",
+         "amber"
+        ],
+        [
+         " − c",
+         "c",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Say realised volatility turns out 25 percent, while options were priced at 20. The straddle's vega is about 0.23 per point. Times 5 points is about 1.14. After 20 cents of costs, the straddle buyer averages plus 94 cents.",
+     "speak": "Say realised volatility turns out twenty five percent, while options were priced at twenty. The straddle's vega is about nought point two three per point. Times five points is about one fourteen. After twenty cents of costs, the straddle buyer averages plus ninety four cents.",
+     "do": [
+      {
+       "hl": "vg",
+       "part": [
+        "nu",
+        "gap"
+       ],
+       "tone": "amber"
+      },
+      {
+       "chart": "b",
+       "x": 40,
+       "y": 140,
+       "w": 720,
+       "h": 290,
+       "title": "average result per share, after costs",
+       "xd": [
+        0,
+        8
+       ],
+       "yd": [
+        -1.6,
+        1.3
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1"
+        ]
+       ],
+       "xt": [
+        [
+         2.0,
+         "realised 25%"
+        ],
+        [
+         5.9,
+         "realised 15%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b25",
+       "chart": "b",
+       "data": [
+        [
+         1.1,
+         0.94,
+         "straddle +0.94"
+        ],
+        [
+         2.0,
+         0.34,
+         "call +0.34"
+        ],
+        [
+         2.9,
+         -0.5,
+         "put seller −0.50"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "At 25 percent, the call buyer averages plus 34 cents, and the put seller minus 50. Now flip it. At 15 percent realised, the put seller averages plus 23 cents. The call buyer, minus 46. The straddle buyer, minus 1.34.",
+     "speak": "At twenty five percent, the call buyer averages plus thirty four cents, and the put seller minus fifty. Now flip it. At fifteen percent realised, the put seller averages plus twenty three cents. The call buyer, minus forty six. The straddle buyer, minus one thirty four.",
+     "do": [
+      {
+       "hl": "vg"
+      },
+      {
+       "bars": "b15",
+       "chart": "b",
+       "data": [
+        [
+         5.0,
+         -1.34,
+         "straddle −1.34"
+        ],
+        [
+         5.9,
+         -0.46,
+         "call −0.46"
+        ],
+        [
+         6.8,
+         0.23,
+         "put seller +0.23"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Volatility, not the style, decides who gets paid.",
+     "do": [
+      {
+       "pulse": "vg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same view, different style",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A scenario. You think the stock at 100 will rise to about 108 in a month. Two ways to be bullish. Buy the 105 call, or sell the 95 put. Both held to expiry, with costs.",
+     "speak": "A scenario. You think the stock at one hundred will rise to about one hundred and eight in a month. Two ways to be bullish. Buy the one oh five call, or sell the ninety five put. Both held to expiry, with costs.",
+     "do": [
+      {
+       "note": "h1",
+       "x": 230,
+       "y": 50,
+       "text": "stock ends at",
+       "size": 22
+      },
+      {
+       "note": "h2",
+       "x": 450,
+       "y": 50,
+       "text": "105 call",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "h3",
+       "x": 650,
+       "y": 50,
+       "text": "short 95 put",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If you're exactly right, at 108, the call makes 2.26. The put only earns its credit, 47 cents, however far the stock rises.",
+     "speak": "If you're exactly right, at one hundred and eight, the call makes two twenty six. The put only earns its credit, forty seven cents, however far the stock rises.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 120,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "108 (your view)",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "r1c",
+       "x": 360,
+       "y": 80,
+       "w": 180,
+       "h": 80,
+       "text": "+$2.26",
+       "tone": "green"
+      },
+      {
+       "box": "r1p",
+       "x": 560,
+       "y": 80,
+       "w": 180,
+       "h": 80,
+       "text": "+$0.47",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If the stock rises just 3 percent, to 103, you were right about direction, and the call still loses its whole premium plus costs. The put keeps its 47 cents.",
+     "speak": "If the stock rises just three percent, to one hundred and three, you were right about direction, and the call still loses its whole premium plus costs. The put keeps its forty seven cents.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 120,
+       "y": 180,
+       "w": 220,
+       "h": 80,
+       "text": "103 (up 3%)",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "r2c",
+       "x": 360,
+       "y": 180,
+       "w": 180,
+       "h": 80,
+       "text": "−$0.74",
+       "tone": "red"
+      },
+      {
+       "box": "r2p",
+       "x": 560,
+       "y": 180,
+       "w": 180,
+       "h": 80,
+       "text": "+$0.47",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If you're wrong, at 90, the call loses 74 cents, and the put loses 4.53. A view about direction doesn't choose the style. How big a move you expect, what you want to be paid for, and how much you can afford to lose does.",
+     "speak": "If you're wrong, at ninety, the call loses seventy four cents, and the put loses four fifty three. A view about direction doesn't choose the style. How big a move you expect, what you want to be paid for, and how much you can afford to lose does.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 120,
+       "y": 280,
+       "w": 220,
+       "h": 80,
+       "text": "90 (wrong)",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "r3c",
+       "x": 360,
+       "y": 280,
+       "w": 180,
+       "h": 80,
+       "text": "−$0.74",
+       "tone": "red"
+      },
+      {
+       "box": "r3p",
+       "x": 560,
+       "y": 280,
+       "w": 180,
+       "h": 80,
+       "text": "−$4.53",
+       "tone": "red"
+      },
+      {
+       "note": "nd",
+       "x": 400,
+       "y": 405,
+       "text": "direction alone doesn't choose the style",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: Berkshire, 2008",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real case of style two at huge scale, from Berkshire Hathaway's letter for 2008. Berkshire sold put options on four stock indices: the S and P 500, the FTSE 100, the Euro Stoxx 50 and the Nikkei 225.",
+     "do": [
+      {
+       "icon": "brk",
+       "name": "bank",
+       "x": 60,
+       "y": 60,
+       "s": 1.0,
+       "label": "Berkshire",
+       "tone": "amber"
+      },
+      {
+       "box": "idx",
+       "x": 220,
+       "y": 70,
+       "w": 540,
+       "h": 90,
+       "text": "sold index puts",
+       "sub": "S&P 500 · FTSE 100 · Euro Stoxx 50 · Nikkei 225",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The contracts ran 15 or 20 years. They paid out only if an index was below its starting level on the final day. The most it could owe, if every index went to zero, was 37.1 billion dollars. It had been paid 4.9 billion up front.",
+     "speak": "The contracts ran fifteen or twenty years. They paid out only if an index was below its starting level on the final day. The most it could owe, if every index went to zero, was thirty seven point one billion dollars. It had been paid four point nine billion up front.",
+     "do": [
+      {
+       "box": "max",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 90,
+       "text": "worst case $37.1bn",
+       "sub": "15 to 20 years",
+       "tone": "red"
+      },
+      {
+       "box": "prm",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 90,
+       "text": "premium $4.9bn",
+       "sub": "received up front",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "At the end of 2008, with markets down, Berkshire valued the puts at a 10 billion dollar liability. That's a paper loss of 5.1 billion, with nothing yet paid.",
+     "speak": "At the end of two thousand and eight, with markets down, Berkshire valued the puts at a ten billion dollar liability. That's a paper loss of five point one billion, with nothing yet paid.",
+     "do": [
+      {
+       "box": "mtm",
+       "x": 40,
+       "y": 310,
+       "w": 720,
+       "h": 90,
+       "text": "end 2008: marked at $10bn liability",
+       "sub": "a $5.1bn paper loss",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So why wasn't it forced to sell? That comes next.",
+     "do": [
+      {
+       "pulse": "mtm"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The funding, not the month",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It was the structure. Neither side could settle early. Only the final day counts. And only a small share of its derivative contracts needed collateral. Even in the chaotic end of 2008, it posted less than 1 percent of its securities portfolio.",
+     "speak": "It was the structure. Neither side could settle early. Only the final day counts. And only a small share of its derivative contracts needed collateral. Even in the chaotic end of two thousand and eight, it posted less than one percent of its securities portfolio.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 100,
+       "text": "no early settlement",
+       "sub": "only the final day counts",
+       "tone": "green"
+      },
+      {
+       "box": "k2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 100,
+       "text": "little collateral",
+       "sub": "under 1% of securities",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the cushion was thick: 37.1 over 4.9 is about 7.6 times. Our 30-day put is about 167 to 1. Different instruments, so a scale comparison only.",
+     "speak": "And the cushion was thick: thirty seven point one over four point nine is about seven point six times. Our thirty day put is about one hundred and sixty seven to one. Different instruments, so a scale comparison only.",
+     "do": [
+      {
+       "eq": "cu",
+       "x": 400,
+       "y": 205,
+       "size": 30,
+       "parts": [
+        [
+         "37.1 / 4.9 = 7.6×",
+         "a",
+         "blue"
+        ],
+        [
+         "   vs   ",
+         "v"
+        ],
+        [
+         "30-day put ≈ 167 to 1",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "What saved it was funding, not skill. A retail seller faces daily margin. The broker reprices the account every day, and can close you out when equity falls, turning a paper loss into a real one at the worst moment.",
+     "do": [
+      {
+       "box": "rt",
+       "x": 40,
+       "y": 260,
+       "w": 720,
+       "h": 100,
+       "text": "retail seller: daily margin",
+       "sub": "can be closed out at the worst moment",
+       "tone": "red"
+      },
+      {
+       "note": "fd",
+       "x": 400,
+       "y": 400,
+       "text": "the maths gives the average; funding decides if you're still there",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who tends to use which",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Who uses which? Tendencies, not rules. Retail mostly buys calls and puts, or sells simple premium.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 100,
+       "text": "retail",
+       "sub": "styles 1 and 2",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Dealers quote both sides, earn the spread, and hedge what's left. Their book is everyone else's other side.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 100,
+       "text": "dealers",
+       "sub": "earn spread, hedge the book",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Volatility and relative-value funds run styles three and five, usually delta-hedged.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 100,
+       "text": "funds",
+       "sub": "styles 3 and 5, hedged",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And corporates, asset managers and insurers mostly hedge.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 100,
+       "text": "corporates, insurers",
+       "sub": "style 4: hedge",
+       "tone": "green"
+      },
+      {
+       "note": "mx",
+       "x": 400,
+       "y": 350,
+       "text": "most participants use more than one style",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the retail data say",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two peer-reviewed studies looked at individual option traders. Both describe averages, not every trader.",
+     "do": [
+      {
+       "icon": "sc",
+       "name": "scroll",
+       "x": 350,
+       "y": 50,
+       "s": 0.9,
+       "label": "two studies",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Bauer, Cosemans and Eichholtz, 2009, studied investors in the Netherlands. Most lost substantially on options, pointing to poor timing and high costs. Entertainment looked a bigger motive than hedging.",
+     "do": [
+      {
+       "box": "st1",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 110,
+       "text": "Netherlands, 2009",
+       "sub": "losses: timing and costs",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Bryzgalova, Pavlova and Sikorskaya, 2023, studied the United States. Retail traders favoured cheap weekly options, with an average bid-ask spread of 12.6 percent, and lost money on average.",
+     "speak": "Bryzgalova, Pavlova and Sikorskaya, twenty twenty three, studied the United States. Retail traders favoured cheap weekly options, with an average bid-ask spread of twelve point six percent, and lost money on average.",
+     "do": [
+      {
+       "box": "st2",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 110,
+       "text": "United States, 2023",
+       "sub": "weekly options, 12.6% spread",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For scale, a 12.6 percent spread on our 64 cent call is about 8 cents wide. A round trip pays that whole width. So the 10 cents a leg we've used is realistic, not pessimistic.",
+     "speak": "For scale, a twelve point six percent spread on our sixty four cent call is about eight cents wide. A round trip pays that whole width. So the ten cents a leg we've used is realistic, not pessimistic.",
+     "do": [
+      {
+       "note": "sp",
+       "x": 400,
+       "y": 360,
+       "text": "12.6% of $0.64 ≈ 8¢ a round trip",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which style fits your edge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So start from what you can actually forecast. Then the style is whichever one pays for that forecast, and nothing else.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 40,
+       "text": "your edge  →  the style that pays for it",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Direction points to buying: check break-even and decay. Rich volatility points to selling: size by the worst case. Move size points to delta-hedged volatility: beat implied, out of sample.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "direction → buy",
+       "sub": "check break-even, decay",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "e2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "rich vol → sell",
+       "sub": "size by the worst case",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "e3",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "move size → vol",
+       "sub": "beat implied, out of sample",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "An existing risk points to hedging. A mispricing points to relative value.",
+     "do": [
+      {
+       "box": "e4",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "existing risk → hedge",
+       "sub": "reason, budget, fair price",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "e5",
+       "x": 40,
+       "y": 260,
+       "w": 350,
+       "h": 80,
+       "text": "mispricing → RV",
+       "sub": "tight legs, funding",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And if you can't finish the sentence, I get paid because, then none of the five. Not trading is a position. Without an edge, every style averages minus its costs.",
+     "do": [
+      {
+       "box": "e6",
+       "x": 410,
+       "y": 260,
+       "w": 350,
+       "h": 80,
+       "text": "no edge → none",
+       "sub": "average = minus costs",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "note": "gp",
+       "x": 400,
+       "y": 390,
+       "text": "finish the sentence: \"I get paid because…\"",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Six pitfalls. One: reading a win rate as skill. A seller's long run of wins is exactly what the shape predicts. Two: choosing the style from the view, not from the price. We saw the right direction still lose money.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 90,
+       "text": "win rate ≠ skill",
+       "tone": "red"
+      },
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 90,
+       "text": "style from the price",
+       "sub": "not from the view",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: mistaking defined risk for small risk. A spread capped at a 500 dollar loss can still lose 500 on every trade. Four: ignoring costs. Costs are certain, and an edge is not.",
+     "speak": "Three: mistaking defined risk for small risk. A spread capped at a five hundred dollar loss can still lose five hundred on every trade. Four: ignoring costs. Costs are certain, and an edge is not.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 90,
+       "text": "defined ≠ small",
+       "tone": "red"
+      },
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 90,
+       "text": "costs are certain",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five: style drift, changing styles without changing risk limits. Write down your bet first. Six: sizing from margin. Short options can lose several times the margin held against them.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 280,
+       "w": 350,
+       "h": 90,
+       "text": "style drift",
+       "sub": "write the bet down",
+       "tone": "red"
+      },
+      {
+       "box": "p6",
+       "x": 410,
+       "y": 280,
+       "w": 350,
+       "h": 90,
+       "text": "margin ≠ risk",
+       "sub": "size by the worst case",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: an earnings week",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One last drill, a made-up example with round numbers. A stock at 100 reports results tomorrow. The straddle costs 6.40, so the market is pricing a move of roughly 6 percent either way. You also expect about 6 percent, with no view on direction.",
+     "speak": "One last drill, a made-up example with round numbers. A stock at one hundred reports results tomorrow. The straddle costs six forty, so the market is pricing a move of roughly six percent either way. You also expect about six percent, with no view on direction.",
+     "do": [
+      {
+       "box": "dr",
+       "x": 120,
+       "y": 60,
+       "w": 560,
+       "h": 100,
+       "text": "straddle $6.40: market prices ~6%",
+       "sub": "your forecast: also ~6%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Buy it, because a big move is coming? The price already contains your forecast. After 20 cents of costs, the average is negative.",
+     "speak": "Buy it, because a big move is coming? The price already contains your forecast. After twenty cents of costs, the average is negative.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 190,
+       "w": 230,
+       "h": 100,
+       "text": "buy it?",
+       "sub": "already priced",
+       "tone": "red"
+      },
+      {
+       "cross": "o1"
+      }
+     ]
+    },
+    {
+     "say": "Sell it, because the price is high? A price that matches a fair forecast isn't high. A 15 percent move would lose about 8.60 against the 6.40 collected.",
+     "speak": "Sell it, because the price is high? A price that matches a fair forecast isn't high. A fifteen percent move would lose about eight sixty against the six forty collected.",
+     "do": [
+      {
+       "box": "o2",
+       "x": 285,
+       "y": 190,
+       "w": 230,
+       "h": 100,
+       "text": "sell it?",
+       "sub": "not actually high",
+       "tone": "red"
+      },
+      {
+       "cross": "o2"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's answer: pass, unless you can say why you expect a move bigger or smaller than 6.4 percent. Where your forecast and the price agree, both sides average minus 20 cents, the toll to the market maker.",
+     "speak": "The lesson's answer: pass, unless you can say why you expect a move bigger or smaller than six point four percent. Where your forecast and the price agree, both sides average minus twenty cents, the toll to the market maker.",
+     "do": [
+      {
+       "box": "o3",
+       "x": 530,
+       "y": 190,
+       "w": 230,
+       "h": 100,
+       "text": "pass",
+       "sub": "unless you differ",
+       "tone": "green"
+      },
+      {
+       "note": "tl",
+       "x": 400,
+       "y": 350,
+       "text": "both sides: −$0.20, paid to the market maker",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This lesson cites no desk test, so there's no verdict to report.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 100,
+       "y": 60,
+       "w": 600,
+       "h": 90,
+       "text": "no desk test cited",
+       "sub": "a map, not a signal",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But every style turns on one comparison: your forecast against the price. On the desk, the Expected moves page shows the desk's own forecast range for each pair, to set beside an option's implied move.",
+     "do": [
+      {
+       "box": "em",
+       "x": 100,
+       "y": 180,
+       "w": 600,
+       "h": 100,
+       "text": "desk forecast vs implied move",
+       "sub": "the Expected moves page",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It tells you which bet a trade really is, and how it loses. Description, not advice.",
+     "do": [
+      {
+       "note": "wc",
+       "x": 400,
+       "y": 340,
+       "text": "which bet · how often · how it loses · what must be true",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. There are five styles, and each is a different bet: buy direction, sell premium, trade volatility, hedge, and relative value. Name which one you're making.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "Five styles, five different bets",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Win rate and payoff shape are one fact. At fair prices, p times W equals one minus p times L. A high win rate means a large average loss.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "Win rate and shape: one fact",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And edge is your forecast against the price, minus costs. Without a forecast that differs from the price, every style averages minus its costs. And funding decides whether you survive to collect.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "Edge = V(you) − P − c",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the style lab and the edge calculator to play with. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the style lab and the edge calculator",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
