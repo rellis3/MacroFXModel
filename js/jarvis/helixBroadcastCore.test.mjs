@@ -99,3 +99,12 @@ res = await call('GET /api/helix/podcast/:key/feed.xml', { params: { key: 'wrong
 if (prevSecret == null) delete process.env.KV_WRITE_SECRET; else process.env.KV_WRITE_SECRET = prevSecret;
 { const { isMp3 } = await import('./helixBroadcast.js'); assert.ok(isMp3(Buffer.from([0x49,0x44,0x33,4,0,0])) && isMp3(Buffer.from([0xff,0xfb,0x90,0x64,0])) && !isMp3(Buffer.alloc(10)), 'MP3 sniff'); }
 console.log('helixBroadcastCore: all tests passed');
+
+// ── the week programmes (28 Nov 2026): the Sunday week ahead and the Saturday week in review are both published parts, with a podcast episode each ──
+{
+  const wa = validatePublished({ videoId: 'abcdefghijk', title: 'H.E.L.I.X. Week Ahead · 30 Nov – 4 Dec', part: 'weekahead' }, T);
+  assert.ok(wa.ok && wa.item.part === 'weekahead', 'weekahead is a video part');
+  assert.match(publishedText(wa.item), /Week ahead/);
+  assert.ok(validatePublished({ videoId: 'abcdefghijk', title: 'H.E.L.I.X. Week in Review · week to Fri 27 Nov', part: 'weekly' }, T).ok);
+  assert.ok(validateFailed({ part: 'weekahead', error: 'x' }).ok);
+}

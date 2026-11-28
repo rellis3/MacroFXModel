@@ -22,7 +22,8 @@ Usage:
   python record_broadcast.py --youtube-auth     one-off: sign in to YouTube (opens a browser), saves token.json
   python record_broadcast.py --youtube-auth-captions   one-off, optional: the captions sign-in (token_captions.json)
   python record_broadcast.py                    the daily run (record + upload unlisted); the clock picks morning or evening, outside their windows it is skipped
-  python record_broadcast.py --part weekly --wait-busy          the Friday weekly recap (run_weekly.bat)
+  python record_broadcast.py --part weekly --wait-busy          the Saturday week in review (run_weekly.bat)
+  python record_broadcast.py --part weekahead --wait-busy       the Sunday week ahead (run_weekahead.bat)
   python record_broadcast.py --part special --release-key K ... a release special (run_special_check.bat starts it)
   python record_broadcast.py --retry-queue      retry failed uploads (run_upload_retry.bat);  --upload-only DIR  upload one recorded folder
   python record_broadcast.py --no-upload --show record only, with the window on screen (to watch a test run)
@@ -403,9 +404,9 @@ def end_stuck_run(out_dir: Path) -> None:
     if old and old != os.getpid():
         try:
             q = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ProcessId={old}").CommandLine'], capture_output=True, text=True, timeout=30)
-            if 'record_broadcast' in (q.stdout or '') and ('--part special' in q.stdout or '--part weekly' in q.stdout):
-                # a release special or the weekly recap is a live, healthy run (not a stuck one): the briefing waits for it, up to 45 minutes, then ends it
-                log(f'a {"special" if "--part special" in q.stdout else "weekly recap"} (process {old}) is still recording: waiting for it, up to 45 min')
+            if 'record_broadcast' in (q.stdout or '') and any(f'--part {x}' in q.stdout for x in ('special', 'weekly', 'weekahead')):
+                # a release special or a week programme is a live, healthy run (not a stuck one): the briefing waits for it, up to 45 minutes, then ends it
+                log(f'a {"special" if "--part special" in q.stdout else "week ahead" if "--part weekahead" in q.stdout else "week in review"} (process {old}) is still recording: waiting for it, up to 45 min')
                 t0 = time.time()
                 while time.time() - t0 < 45 * 60 and recorder_alive(out_dir):
                     time.sleep(20)
@@ -542,7 +543,7 @@ def build_meta(cap: dict, mp4: Path, part: str, fmt: str, rel: dict | None, guid
     lg = cap.get('log') or {}
     secs = cap.get('seconds') or 0
     rel_name = (rel or {}).get('name')
-    head = lg.get('headline') if part in ('morning', 'evening', 'afternoon', 'weekly') else None
+    head = lg.get('headline') if part in ('morning', 'evening', 'afternoon') else None      # the week programmes have fixed titles (broadcast_core.title_for)
     title = title_for(today, part, head)
     if part == 'special' and rel_name:
         title = title_for(today, 'special', f"{(rel or {}).get('ccy', '')} {rel_name}".strip())
@@ -599,7 +600,7 @@ def publish(meta: dict, base: str, out_dir: Path, *, short_cut: bool = True, pod
         jpg = make_thumbnail(ff, mp4, meta['thumbAt'], mp4.with_suffix('.jpg'))
         log(f'[dry run] thumbnail {"made" if jpg else "NOT made"}; captions {"written" if meta.get("srt") else "none"}')
     # the podcast episode (audio only, private feed): every wide briefing, recap and special
-    if podcast and fmt == 'wide' and part in ('morning', 'evening', 'weekly', 'special') and meta.get('audio') and Path(meta['audio']).exists():
+    if podcast and fmt == 'wide' and part in ('morning', 'evening', 'weekly', 'weekahead', 'special') and meta.get('audio') and Path(meta['audio']).exists():
         try:
             mp3 = make_mp3(ff, Path(meta['audio']), mp4.with_suffix('.mp3'))
             ep = podcast_id(datetime.fromisoformat(meta['date']).date(), part, meta.get('releaseKey'))
@@ -711,7 +712,7 @@ def main() -> None:
     ap.add_argument('--live', action='store_true', help='record in real time (the old way; drops frames on a busy machine)')
     ap.add_argument('--frames', action='store_true', help='record frame by frame (the morning default)')
     ap.add_argument('--fps', type=int, choices=[24, 25, 30], default=30, help='frame-by-frame: frames per second (default 30)')
-    ap.add_argument('--part', choices=['morning', 'evening', 'weekly', 'special'], default=None, help='the programme (default: the clock, morning or evening); a run outside its window is skipped')
+    ap.add_argument('--part', choices=['morning', 'evening', 'weekly', 'weekahead', 'special'], default=None, help='the programme (default: the clock, morning or evening); a run outside its window is skipped')
     ap.add_argument('--force', action='store_true', help='record even outside the time window')
     ap.add_argument('--release-key', default=None, help='special: the release key from /api/helix/special-due (one special per release)')
     ap.add_argument('--release-name', default=None, help='special: the release, e.g. "Non-Farm Employment Change"')
@@ -768,7 +769,7 @@ def main() -> None:
             return
     programme, pod = PAGE_PROGRAMME.get(part, ('briefing', None))
     rel = {'key': a.release_key, 'name': a.release_name, 'ccy': (a.release_ccy or '').upper() or None, 'hm': a.release_hm} if part == 'special' else None
-    page = {'programme': programme, 'pod': pod, 'release': ({k: rel[k] for k in ('name', 'ccy', 'hm')} if rel else None), 'chainWin': 5 if part == 'weekly' else None}
+    page = {'programme': programme, 'pod': pod, 'release': ({k: rel[k] for k in ('name', 'ccy', 'hm')} if rel else None), 'chainWin': None}      # the week in review reads its own week block (/api/helix/week), not the 5-day chain switch
     prog = {'part': part, 'page': page}
     notify = not a.no_upload and not a.dry_run
     keep_awake(True)

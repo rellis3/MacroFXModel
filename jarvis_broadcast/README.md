@@ -148,18 +148,19 @@ https://youtu.be/<id>
 | Programme | When | How |
 |---|---|---|
 | **Short** (45-60 s) | after each morning upload | The wide video's opening (title, headline, lead), reframed to 1080×1920 over a blurred copy. Uploaded as a Short. `--no-short` skips it |
-| **Podcast episode** | after each morning, evening, weekly and special upload | The loudnormed sound as an MP3, uploaded to the server (R2) and listed in a private RSS feed at `/api/helix/podcast/<key>/feed.xml` (the address is on the briefing panel). `--no-podcast` skips it |
-| **Weekly recap** | Fridays 22:00, task **Helix Weekly Recap** | **After** the Friday evening briefing, which still goes out at 21:00. The evening look-back with the 5-day chain, its own title card, opener and sign-off. It queues behind the evening run if that is still recording |
+| **Podcast episode** | after each morning, evening, weekly, week-ahead and special upload | The loudnormed sound as an MP3, uploaded to the server (R2) and listed in a private RSS feed at `/api/helix/podcast/<key>/feed.xml` (the address is on the briefing panel). `--no-podcast` skips it |
+| **Week in Review** | Saturdays 09:00, task **Helix Weekly Recap** (`run_weekly.bat`, `--part weekly`) | The week to Friday: each market's week against its usual week, the days in a line each, the releases and what followed, central banks, rates and credit, positioning, the chain's breaks and heals, next week's top events. Title "H.E.L.I.X. Week in Review · week to Fri 27 Nov". Window Saturday 07:00 to Sunday 12:00 |
+| **Week Ahead** | Sundays 18:00, task **Helix Week Ahead** (`run_weekahead.bat`, `--part weekahead`) | Before the Asia open: next week's calendar by impact, central-bank meetings and what is priced, holidays, positioning, the vol regime and validated base rates only. Title "H.E.L.I.X. Week Ahead · 30 Nov – 4 Dec". Window Sunday 16:00-23:59 |
 | **Release special** | task **Helix Release Special**, every 10 min on weekdays 07:00-22:30 | It exits at once unless a rank-3 release (payrolls, CPI, the Fed's or another central bank's rate decision, from the same ForexFactory week the evening briefing uses) printed 30-80 min ago and has no special yet. One short wide special per release |
 
-`setup_tasks.ps1` registers the three new tasks (Weekly Recap, Release Special, Upload Retry). It only adds tasks that are missing and never touches the existing ones: `powershell -ExecutionPolicy Bypass -File setup_tasks.ps1 -WhatIf` shows what it would do.
+`setup_tasks.ps1` registers the Helix tasks (Weekly Recap, Week Ahead, Release Special, Upload Retry). It adds tasks that are missing; the one task it re-creates is its own **Helix Weekly Recap** (moved from Friday 22:00 to Saturday 09:00). It never touches the Jarvis Broadcast, Evening or Desk Run tasks: `powershell -ExecutionPolicy Bypass -File setup_tasks.ps1 -WhatIf` shows what it would do.
 
 YouTube quota: each upload costs about 1,600 of the 10,000 daily units, captions 400, and a thumbnail 50. A Friday with one special uses about 9,800, so a second special that day would run out of quota: its upload fails and goes into the retry queue for the next day.
 
 ### The checks before upload
 
 - **Every line voiced.** Every line is rendered before going on air, and the run stops if one cannot be. The page then counts the voiced lines, and anything under 100% is not uploaded. The old -50 dB check passed on the drone alone.
-- **Time window.** Morning runs from 06:45 to 11:30, evening and weekly from 18:00 to 23:59, and specials from 07:00 to 22:30. A late or missed run is skipped, never recorded under the wrong name; `--force` overrides this.
+- **Time window.** Morning runs from 06:45 to 11:30, evening from 18:00 to 23:59, the week in review Saturday 07:00 to Sunday 12:00, the week ahead Sunday 16:00-23:59, and specials from 07:00 to 22:30. A late or missed run is skipped, never recorded under the wrong name; `--force` overrides this.
 - **Loudness.** A limiter sits on the page's sound bus. The encoder then runs a two-pass `loudnorm` to -14 LUFS and -1 dBTP. The drone ducks about 8 dB under the voice.
 - **Picture.** `freezedetect` refuses a picture stuck for 20 s; `blackdetect` refuses a video that is 25% black.
 - **Retry.** A failed upload goes into `out\upload_queue.json`. Task **Helix Upload Retry** retries it every 2 h with back-off. `--upload-only DIR` uploads one folder by hand.

@@ -1,9 +1,9 @@
 // js/terminal/mediaCore.js: the pure half of the MEDIA section (js/terminal/mediaView.js: the desk terminal's Media tab and Helix's MEDIA panel). No DOM, no fetch.
-// Days are London days. Within a day the programmes run in broadcast order: morning, short, afternoon, evening, weekly, specials, the visual guide.
+// Days are London days. Within a day the programmes run in broadcast order: morning, short, afternoon, evening, weekly, the week ahead, specials, the visual guide.
 // Description only: a row is a title, a programme, a length and a date.
 
-export const PART_ORDER = ['morning', 'short', 'afternoon', 'evening', 'weekly', 'special', 'guide', 'podcast'];
-export const PART_LABEL = { morning: 'MORNING', short: 'SHORT', afternoon: 'AFTERNOON', evening: 'EVENING', weekly: 'WEEKLY', special: 'SPECIAL', guide: 'GUIDE', podcast: 'PODCAST' };
+export const PART_ORDER = ['morning', 'short', 'afternoon', 'evening', 'weekly', 'weekahead', 'special', 'guide', 'podcast'];
+export const PART_LABEL = { morning: 'MORNING', short: 'SHORT', afternoon: 'AFTERNOON', evening: 'EVENING', weekly: 'WEEKLY', weekahead: 'WEEK AHEAD', special: 'SPECIAL', guide: 'GUIDE', podcast: 'PODCAST' };
 export const SPEEDS = [1, 1.25, 1.5];
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
