@@ -29,6 +29,13 @@
    "lesson": "lessons/delta-hedging-gamma-scalping.html"
   },
   {
+   "slug": "drawdowns-risk-of-ruin",
+   "title": "Drawdowns and risk of ruin, from scratch",
+   "minutes": 18,
+   "blurb": "Why the climb back is steeper than the fall, how long a normal losing streak gets, and why bet size, not win rate, decides ruin.",
+   "lesson": "lessons/drawdowns-risk-of-ruin.html"
+  },
+  {
    "slug": "emh",
    "title": "The Efficient Market Hypothesis, from scratch",
    "minutes": 17,
