@@ -29,6 +29,13 @@
    "lesson": "lessons/central-bank-policy.html"
   },
   {
+   "slug": "cornish-fisher-expansion",
+   "title": "The Cornish-Fisher expansion, from scratch",
+   "minutes": 16,
+   "blurb": "Why the bell-curve VaR formula understates skewed, fat-tailed losses, and how one nudged number fixes it, until it doesn't. No maths background needed.",
+   "lesson": "lessons/cornish-fisher-expansion.html"
+  },
+  {
    "slug": "covered-call-equals-short-put",
    "title": "The covered call is a short put, from scratch",
    "minutes": 20,
@@ -209,6 +216,13 @@
    "minutes": 18,
    "blurb": "A ball on a rubber band, the equation behind 'mean-reverting', and how a regression on daily closes becomes a half-life in days. No maths background needed.",
    "lesson": "lessons/ou-mean-reversion.html"
+  },
+  {
+   "slug": "payoff-shape-vs-greek-signs",
+   "title": "Same Greeks, different risk, from scratch",
+   "minutes": 18,
+   "blurb": "Why a short put and a short call show the same Greeks yet one can lose at most the strike and the other without limit: parity, local slopes, and the VW squeeze.",
+   "lesson": "lessons/payoff-shape-vs-greek-signs.html"
   },
   {
    "slug": "point-in-time-data-survivorship-bias",
