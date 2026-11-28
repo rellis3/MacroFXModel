@@ -1,0 +1,6100 @@
+{
+ "slug": "ou-mean-reversion",
+ "title": "Mean reversion and the OU process, from scratch",
+ "lesson": "lessons/ou-mean-reversion.html",
+ "minutes": 18,
+ "blurb": "A ball on a rubber band, the equation behind 'mean-reverting', and how a regression on daily closes becomes a half-life in days. No maths background needed.",
+ "sources": [
+  "lessons/ou-mean-reversion.html",
+  "js/deskEvidence.js: ou-bands-fx-crosses, daily-band-fade"
+ ],
+ "scenes": [
+  {
+   "title": "Fade or follow?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a question traders ask over and over, at every timescale. If price has moved away from normal, does it tend to come back? And if so, how fast?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the question behind half of all trading",
+       "size": 26
+      },
+      {
+       "icon": "q",
+       "name": "scales",
+       "x": 360,
+       "y": 66,
+       "s": 0.8,
+       "label": "comes back, or keeps going?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fading the move and following the move are opposite bets on that answer. Fading means betting price comes back. Following means betting it keeps going.",
+     "do": [
+      {
+       "box": "fd",
+       "x": 40,
+       "y": 190,
+       "w": 260,
+       "h": 90,
+       "text": "fade the move",
+       "size": 22,
+       "sub": "bet it comes back",
+       "tone": "blue"
+      },
+      {
+       "box": "fo",
+       "x": 500,
+       "y": 190,
+       "w": 260,
+       "h": 90,
+       "text": "follow the move",
+       "size": 22,
+       "sub": "bet it keeps going",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Most tools give you a vague score. The Ornstein-Uhlenbeck process, OU for short, gives you one number you can say out loud. How many days price takes to get halfway back to its mean.",
+     "speak": "Most tools give you a vague score. The Ornstein Uhlenbeck process, O U for short, gives you one number you can say out loud. How many days price takes to get halfway back to its mean.",
+     "do": [
+      {
+       "box": "ou",
+       "x": 130,
+       "y": 300,
+       "w": 540,
+       "h": 80,
+       "text": "OU: halfway back in N days",
+       "size": 24,
+       "sub": "one number you can say out loud",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It isn't a trading strategy. It's a precise description of mean reversion: does a series revert at all, and how fast?",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 412,
+       "text": "not a strategy: a precise description of 'mean-reverting'",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A ball on a rubber band",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a ball tied to a post by a rubber band, floating in a tub of water. The water is choppy, so random currents keep knocking the ball about.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the picture to keep in your head",
+       "size": 24
+      },
+      {
+       "line": "water",
+       "points": [
+        [
+         40,
+         300
+        ],
+        [
+         110,
+         290
+        ],
+        [
+         180,
+         302
+        ],
+        [
+         250,
+         290
+        ],
+        [
+         320,
+         302
+        ],
+        [
+         390,
+         290
+        ],
+        [
+         460,
+         302
+        ],
+        [
+         530,
+         290
+        ],
+        [
+         600,
+         302
+        ],
+        [
+         670,
+         290
+        ],
+        [
+         760,
+         300
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "box": "post",
+       "x": 140,
+       "y": 90,
+       "w": 70,
+       "h": 220,
+       "text": "post",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "chip": "ball",
+       "x": 560,
+       "y": 250,
+       "text": "ball",
+       "tone": "amber"
+      },
+      {
+       "icon": "dice",
+       "name": "dice",
+       "x": 640,
+       "y": 70,
+       "s": 0.75,
+       "label": "random jostling",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two things act on the ball at every instant. The band pulls it back toward the post, and the further away it is, the harder the pull. The jostling pushes it in a random direction, by a random amount.",
+     "do": [
+      {
+       "arrow": [
+        "ball",
+        "post"
+       ],
+       "label": "the band pulls back",
+       "tone": "amber",
+       "bend": -30,
+       "id": "band"
+      }
+     ]
+    },
+    {
+     "say": "So the ball never sits still at the post. But it never wanders off forever either.",
+     "do": []
+    },
+    {
+     "say": "Now name the parts. The post is the long-run mean, called mu. The stiffness of the band is the speed of reversion, called theta. The size of the jostling is the volatility, called sigma.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 340,
+       "w": 236,
+       "h": 70,
+       "text": "post = μ",
+       "size": 20,
+       "sub": "the long-run mean",
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 282,
+       "y": 340,
+       "w": 236,
+       "h": 70,
+       "text": "stiffness = θ",
+       "size": 20,
+       "sub": "speed of reversion",
+       "tone": "amber"
+      },
+      {
+       "box": "p3",
+       "x": 534,
+       "y": 340,
+       "w": 236,
+       "h": 70,
+       "text": "jostling = σ",
+       "size": 20,
+       "sub": "volatility",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And here is the special case. Cut the band, and nothing pulls the ball back. It can drift off as far as it likes. That's a plain random walk: theta equals zero.",
+     "do": [
+      {
+       "hide": "band"
+      },
+      {
+       "note": "cut",
+       "x": 380,
+       "y": 200,
+       "text": "band cut: θ = 0",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "pulse": "p2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same shocks, different fate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's see that in a simulation. Both paths start in the same place and get exactly the same random shocks, day by day. The only difference is the band.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 30,
+       "w": 740,
+       "h": 390,
+       "title": "150 simulated days, same shocks each day",
+       "xd": [
+        0,
+        150
+       ],
+       "yd": [
+        -20,
+        20
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -15,
+         "−15"
+        ],
+        [
+         0,
+         "μ"
+        ],
+        [
+         15,
+         "+15"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         150,
+         "150 days"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "The red path is the random walk, theta equals zero. If you watched the Brownian motion class, this is our old friend, spreading out with the square root of time. With nothing pulling it back, it drifts a long way.",
+     "do": [
+      {
+       "series": "rw",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         -0.83
+        ],
+        [
+         2,
+         -0.58
+        ],
+        [
+         3,
+         -0.65
+        ],
+        [
+         4,
+         -0.74
+        ],
+        [
+         5,
+         -0.42
+        ],
+        [
+         6,
+         0.25
+        ],
+        [
+         7,
+         0.44
+        ],
+        [
+         8,
+         0.62
+        ],
+        [
+         9,
+         -0.52
+        ],
+        [
+         10,
+         0.06
+        ],
+        [
+         11,
+         -0.27
+        ],
+        [
+         12,
+         0.72
+        ],
+        [
+         13,
+         2.03
+        ],
+        [
+         14,
+         0.4
+        ],
+        [
+         15,
+         1.73
+        ],
+        [
+         16,
+         1.05
+        ],
+        [
+         17,
+         0.01
+        ],
+        [
+         18,
+         -0.22
+        ],
+        [
+         19,
+         0.08
+        ],
+        [
+         20,
+         1.09
+        ],
+        [
+         21,
+         3.91
+        ],
+        [
+         22,
+         2.45
+        ],
+        [
+         23,
+         2.08
+        ],
+        [
+         24,
+         2.46
+        ],
+        [
+         25,
+         1.92
+        ],
+        [
+         26,
+         0.21
+        ],
+        [
+         27,
+         -0.02
+        ],
+        [
+         28,
+         -0.05
+        ],
+        [
+         29,
+         0.34
+        ],
+        [
+         30,
+         -0.05
+        ],
+        [
+         31,
+         1.3
+        ],
+        [
+         32,
+         1.52
+        ],
+        [
+         33,
+         2.31
+        ],
+        [
+         34,
+         1.28
+        ],
+        [
+         35,
+         -1.27
+        ],
+        [
+         36,
+         -0.49
+        ],
+        [
+         37,
+         -0.12
+        ],
+        [
+         38,
+         0.58
+        ],
+        [
+         39,
+         0.73
+        ],
+        [
+         40,
+         0.43
+        ],
+        [
+         41,
+         0.19
+        ],
+        [
+         42,
+         1.22
+        ],
+        [
+         43,
+         0.48
+        ],
+        [
+         44,
+         0.21
+        ],
+        [
+         45,
+         0.2
+        ],
+        [
+         46,
+         0.54
+        ],
+        [
+         47,
+         2.76
+        ],
+        [
+         48,
+         2.25
+        ],
+        [
+         49,
+         4.78
+        ],
+        [
+         50,
+         4.96
+        ],
+        [
+         51,
+         5.0
+        ],
+        [
+         52,
+         4.58
+        ],
+        [
+         53,
+         5.51
+        ],
+        [
+         54,
+         7.21
+        ],
+        [
+         55,
+         6.34
+        ],
+        [
+         56,
+         6.26
+        ],
+        [
+         57,
+         6.03
+        ],
+        [
+         58,
+         5.5
+        ],
+        [
+         59,
+         4.54
+        ],
+        [
+         60,
+         5.0
+        ],
+        [
+         61,
+         5.77
+        ],
+        [
+         62,
+         6.1
+        ],
+        [
+         63,
+         5.63
+        ],
+        [
+         64,
+         5.89
+        ],
+        [
+         65,
+         6.9
+        ],
+        [
+         66,
+         7.4
+        ],
+        [
+         67,
+         8.43
+        ],
+        [
+         68,
+         8.29
+        ],
+        [
+         69,
+         9.15
+        ],
+        [
+         70,
+         9.86
+        ],
+        [
+         71,
+         9.33
+        ],
+        [
+         72,
+         9.25
+        ],
+        [
+         73,
+         8.61
+        ],
+        [
+         74,
+         8.81
+        ],
+        [
+         75,
+         8.7
+        ],
+        [
+         76,
+         8.81
+        ],
+        [
+         77,
+         8.84
+        ],
+        [
+         78,
+         8.3
+        ],
+        [
+         79,
+         8.85
+        ],
+        [
+         80,
+         7.77
+        ],
+        [
+         81,
+         7.81
+        ],
+        [
+         82,
+         5.55
+        ],
+        [
+         83,
+         4.57
+        ],
+        [
+         84,
+         5.3
+        ],
+        [
+         85,
+         5.08
+        ],
+        [
+         86,
+         5.38
+        ],
+        [
+         87,
+         4.46
+        ],
+        [
+         88,
+         2.96
+        ],
+        [
+         89,
+         1.9
+        ],
+        [
+         90,
+         1.9
+        ],
+        [
+         91,
+         1.5
+        ],
+        [
+         92,
+         3.25
+        ],
+        [
+         93,
+         5.13
+        ],
+        [
+         94,
+         6.0
+        ],
+        [
+         95,
+         5.19
+        ],
+        [
+         96,
+         5.32
+        ],
+        [
+         97,
+         4.87
+        ],
+        [
+         98,
+         4.34
+        ],
+        [
+         99,
+         4.03
+        ],
+        [
+         100,
+         4.05
+        ],
+        [
+         101,
+         3.78
+        ],
+        [
+         102,
+         3.73
+        ],
+        [
+         103,
+         1.9
+        ],
+        [
+         104,
+         1.36
+        ],
+        [
+         105,
+         2.03
+        ],
+        [
+         106,
+         2.57
+        ],
+        [
+         107,
+         1.27
+        ],
+        [
+         108,
+         1.52
+        ],
+        [
+         109,
+         1.55
+        ],
+        [
+         110,
+         0.3
+        ],
+        [
+         111,
+         0.41
+        ],
+        [
+         112,
+         0.86
+        ],
+        [
+         113,
+         0.8
+        ],
+        [
+         114,
+         2.51
+        ],
+        [
+         115,
+         1.91
+        ],
+        [
+         116,
+         2.13
+        ],
+        [
+         117,
+         2.58
+        ],
+        [
+         118,
+         3.03
+        ],
+        [
+         119,
+         2.55
+        ],
+        [
+         120,
+         3.04
+        ],
+        [
+         121,
+         3.33
+        ],
+        [
+         122,
+         5.63
+        ],
+        [
+         123,
+         6.93
+        ],
+        [
+         124,
+         6.9
+        ],
+        [
+         125,
+         8.25
+        ],
+        [
+         126,
+         7.3
+        ],
+        [
+         127,
+         7.55
+        ],
+        [
+         128,
+         9.15
+        ],
+        [
+         129,
+         7.3
+        ],
+        [
+         130,
+         8.35
+        ],
+        [
+         131,
+         8.86
+        ],
+        [
+         132,
+         8.23
+        ],
+        [
+         133,
+         9.07
+        ],
+        [
+         134,
+         7.87
+        ],
+        [
+         135,
+         8.79
+        ],
+        [
+         136,
+         8.76
+        ],
+        [
+         137,
+         9.75
+        ],
+        [
+         138,
+         8.58
+        ],
+        [
+         139,
+         9.16
+        ],
+        [
+         140,
+         9.98
+        ],
+        [
+         141,
+         8.98
+        ],
+        [
+         142,
+         10.58
+        ],
+        [
+         143,
+         9.45
+        ],
+        [
+         144,
+         11.58
+        ],
+        [
+         145,
+         13.58
+        ],
+        [
+         146,
+         12.77
+        ],
+        [
+         147,
+         14.43
+        ],
+        [
+         148,
+         14.77
+        ],
+        [
+         149,
+         15.14
+        ],
+        [
+         150,
+         15.5
+        ]
+       ],
+       "tone": "red",
+       "ms": 2600,
+       "width": 2.2,
+       "label": "random walk, θ = 0",
+       "lat": [
+        118,
+        3.031544004029651
+       ],
+       "ldy": -18
+      }
+     ]
+    },
+    {
+     "say": "The amber path has a band, with theta of 0.15 per day. Same shocks. But every time it strays, it gets reeled back toward the mean.",
+     "speak": "The amber path has a band, with theta of nought point one five per day. Same shocks. But every time it strays, it gets reeled back toward the mean.",
+     "do": [
+      {
+       "series": "ou",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         -0.77
+        ],
+        [
+         2,
+         -0.44
+        ],
+        [
+         3,
+         -0.43
+        ],
+        [
+         4,
+         -0.46
+        ],
+        [
+         5,
+         -0.1
+        ],
+        [
+         6,
+         0.54
+        ],
+        [
+         7,
+         0.64
+        ],
+        [
+         8,
+         0.71
+        ],
+        [
+         9,
+         -0.44
+        ],
+        [
+         10,
+         0.16
+        ],
+        [
+         11,
+         -0.17
+        ],
+        [
+         12,
+         0.78
+        ],
+        [
+         13,
+         1.89
+        ],
+        [
+         14,
+         0.11
+        ],
+        [
+         15,
+         1.33
+        ],
+        [
+         16,
+         0.51
+        ],
+        [
+         17,
+         -0.52
+        ],
+        [
+         18,
+         -0.67
+        ],
+        [
+         19,
+         -0.3
+        ],
+        [
+         20,
+         0.68
+        ],
+        [
+         21,
+         3.21
+        ],
+        [
+         22,
+         1.4
+        ],
+        [
+         23,
+         0.87
+        ],
+        [
+         24,
+         1.1
+        ],
+        [
+         25,
+         0.45
+        ],
+        [
+         26,
+         -1.21
+        ],
+        [
+         27,
+         -1.25
+        ],
+        [
+         28,
+         -1.11
+        ],
+        [
+         29,
+         -0.59
+        ],
+        [
+         30,
+         -0.87
+        ],
+        [
+         31,
+         0.51
+        ],
+        [
+         32,
+         0.64
+        ],
+        [
+         33,
+         1.29
+        ],
+        [
+         34,
+         0.15
+        ],
+        [
+         35,
+         -2.24
+        ],
+        [
+         36,
+         -1.2
+        ],
+        [
+         37,
+         -0.7
+        ],
+        [
+         38,
+         0.05
+        ],
+        [
+         39,
+         0.18
+        ],
+        [
+         40,
+         -0.12
+        ],
+        [
+         41,
+         -0.32
+        ],
+        [
+         42,
+         0.68
+        ],
+        [
+         43,
+         -0.1
+        ],
+        [
+         44,
+         -0.34
+        ],
+        [
+         45,
+         -0.31
+        ],
+        [
+         46,
+         0.06
+        ],
+        [
+         47,
+         2.11
+        ],
+        [
+         48,
+         1.34
+        ],
+        [
+         49,
+         3.51
+        ],
+        [
+         50,
+         3.19
+        ],
+        [
+         51,
+         2.78
+        ],
+        [
+         52,
+         2.0
+        ],
+        [
+         53,
+         2.59
+        ],
+        [
+         54,
+         3.81
+        ],
+        [
+         55,
+         2.47
+        ],
+        [
+         56,
+         2.05
+        ],
+        [
+         57,
+         1.55
+        ],
+        [
+         58,
+         0.85
+        ],
+        [
+         59,
+         -0.17
+        ],
+        [
+         60,
+         0.28
+        ],
+        [
+         61,
+         0.97
+        ],
+        [
+         62,
+         1.14
+        ],
+        [
+         63,
+         0.53
+        ],
+        [
+         64,
+         0.71
+        ],
+        [
+         65,
+         1.55
+        ],
+        [
+         66,
+         1.79
+        ],
+        [
+         67,
+         2.5
+        ],
+        [
+         68,
+         2.02
+        ],
+        [
+         69,
+         2.54
+        ],
+        [
+         70,
+         2.85
+        ],
+        [
+         71,
+         1.96
+        ],
+        [
+         72,
+         1.61
+        ],
+        [
+         73,
+         0.8
+        ],
+        [
+         74,
+         0.87
+        ],
+        [
+         75,
+         0.65
+        ],
+        [
+         76,
+         0.66
+        ],
+        [
+         77,
+         0.59
+        ],
+        [
+         78,
+         0.01
+        ],
+        [
+         79,
+         0.52
+        ],
+        [
+         80,
+         -0.55
+        ],
+        [
+         81,
+         -0.44
+        ],
+        [
+         82,
+         -2.48
+        ],
+        [
+         83,
+         -3.05
+        ],
+        [
+         84,
+         -1.95
+        ],
+        [
+         85,
+         -1.88
+        ],
+        [
+         86,
+         -1.34
+        ],
+        [
+         87,
+         -2.01
+        ],
+        [
+         88,
+         -3.12
+        ],
+        [
+         89,
+         -3.67
+        ],
+        [
+         90,
+         -3.16
+        ],
+        [
+         91,
+         -3.1
+        ],
+        [
+         92,
+         -1.03
+        ],
+        [
+         93,
+         0.86
+        ],
+        [
+         94,
+         1.55
+        ],
+        [
+         95,
+         0.58
+        ],
+        [
+         96,
+         0.62
+        ],
+        [
+         97,
+         0.12
+        ],
+        [
+         98,
+         -0.39
+        ],
+        [
+         99,
+         -0.63
+        ],
+        [
+         100,
+         -0.52
+        ],
+        [
+         101,
+         -0.7
+        ],
+        [
+         102,
+         -0.65
+        ],
+        [
+         103,
+         -2.26
+        ],
+        [
+         104,
+         -2.45
+        ],
+        [
+         105,
+         -1.49
+        ],
+        [
+         106,
+         -0.78
+        ],
+        [
+         107,
+         -1.88
+        ],
+        [
+         108,
+         -1.39
+        ],
+        [
+         109,
+         -1.16
+        ],
+        [
+         110,
+         -2.16
+        ],
+        [
+         111,
+         -1.75
+        ],
+        [
+         112,
+         -1.1
+        ],
+        [
+         113,
+         -1.0
+        ],
+        [
+         114,
+         0.73
+        ],
+        [
+         115,
+         0.07
+        ],
+        [
+         116,
+         0.26
+        ],
+        [
+         117,
+         0.64
+        ],
+        [
+         118,
+         0.98
+        ],
+        [
+         119,
+         0.39
+        ],
+        [
+         120,
+         0.79
+        ],
+        [
+         121,
+         0.95
+        ],
+        [
+         122,
+         2.96
+        ],
+        [
+         123,
+         3.76
+        ],
+        [
+         124,
+         3.21
+        ],
+        [
+         125,
+         4.01
+        ],
+        [
+         126,
+         2.57
+        ],
+        [
+         127,
+         2.45
+        ],
+        [
+         128,
+         3.59
+        ],
+        [
+         129,
+         1.37
+        ],
+        [
+         130,
+         2.15
+        ],
+        [
+         131,
+         2.33
+        ],
+        [
+         132,
+         1.42
+        ],
+        [
+         133,
+         2.0
+        ],
+        [
+         134,
+         0.61
+        ],
+        [
+         135,
+         1.38
+        ],
+        [
+         136,
+         1.16
+        ],
+        [
+         137,
+         1.92
+        ],
+        [
+         138,
+         0.57
+        ],
+        [
+         139,
+         1.03
+        ],
+        [
+         140,
+         1.64
+        ],
+        [
+         141,
+         0.48
+        ],
+        [
+         142,
+         1.91
+        ],
+        [
+         143,
+         0.59
+        ],
+        [
+         144,
+         2.49
+        ],
+        [
+         145,
+         4.0
+        ],
+        [
+         146,
+         2.69
+        ],
+        [
+         147,
+         3.86
+        ],
+        [
+         148,
+         3.64
+        ],
+        [
+         149,
+         3.47
+        ],
+        [
+         150,
+         3.32
+        ]
+       ],
+       "tone": "amber",
+       "ms": 2600,
+       "width": 2.4
+      },
+      {
+       "note": "oul",
+       "chart": "c",
+       "at": [
+        75,
+        -12
+       ],
+       "text": "OU, θ = 0.15: reeled back to μ",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Bar to bar, the two look alike, and for the first few days they almost overlap. The difference only shows over time. That pull back, not the noise, is the whole signature of mean reversion.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Start with pure noise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build the equation, one piece at a time. It's written for a tiny moment of time. The tiny change in X over that moment is called d X.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "building the OU equation",
+       "size": 24
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 130,
+       "size": 44,
+       "parts": [
+        [
+         "dX",
+         "dx"
+        ],
+        [
+         " = ",
+         "eqs"
+        ],
+        [
+         "θ(μ − X) dt",
+         "drift",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "plus",
+         null,
+         true
+        ],
+        [
+         "σ dW",
+         "noise"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "dx",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "X is whatever we're watching. Usually not a raw price that trends, but something with a stable centre: a spread between two markets, or how far price sits from its moving average.",
+     "do": [
+      {
+       "box": "x",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 76,
+       "text": "X: something with a home level",
+       "size": 21,
+       "sub": "a spread, or a deviation from a moving average",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Start with noise alone. Sigma is the volatility, the size of the shocks. And d W is the tiny Brownian wiggle from the Brownian motion class: mean zero, no memory, unpredictable direction.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "noise",
+       "tone": "red"
+      },
+      {
+       "box": "w",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 76,
+       "text": "σ dW: the random jostle",
+       "size": 21,
+       "sub": "dW: mean zero, variance dt, no memory",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "With only this term, the equation is a random walk. Nothing in it knows where the mean is, so nothing pulls X back. That's the model behind the idea that prices have no memory.",
+     "do": [
+      {
+       "note": "rw",
+       "x": 400,
+       "y": 410,
+       "text": "noise alone = a random walk",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Add the rubber band",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now add the rubber band. This is the drift term: theta, times mu minus X, times d t.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 70,
+       "size": 44,
+       "parts": [
+        [
+         "dX",
+         "dx"
+        ],
+        [
+         " = ",
+         "eqs"
+        ],
+        [
+         "θ(μ − X) dt",
+         "drift",
+         "amber"
+        ],
+        [
+         " + ",
+         "plus"
+        ],
+        [
+         "σ dW",
+         "noise"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "drift",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Mu minus X is the gap to the mean, with its sign. If X is above the mean, the gap is negative, so the pull is down. If X is below, it's positive, so the pull is up. The pull always points home.",
+     "do": [
+      {
+       "box": "ab",
+       "x": 60,
+       "y": 130,
+       "w": 320,
+       "h": 90,
+       "text": "X above μ",
+       "size": 21,
+       "sub": "gap < 0 → pulled down",
+       "tone": "blue"
+      },
+      {
+       "box": "be",
+       "x": 420,
+       "y": 130,
+       "w": 320,
+       "h": 90,
+       "text": "X below μ",
+       "size": 21,
+       "sub": "gap > 0 → pulled up",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Theta is the stiffness. The pull is the gap times theta, so the further away you are, the harder you're pulled. That's exactly how a spring works.",
+     "do": [
+      {
+       "box": "th",
+       "x": 60,
+       "y": 240,
+       "w": 680,
+       "h": 76,
+       "text": "pull = θ × gap",
+       "size": 21,
+       "sub": "further away → harder pull, like a spring",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the whole equation says: the next tiny move is a predictable nudge back toward the mean, plus a random shock. Drift is the shove. Diffusion, the noise, is the jolt.",
+     "do": [
+      {
+       "box": "sum",
+       "x": 60,
+       "y": 336,
+       "w": 680,
+       "h": 76,
+       "text": "next move = nudge home + random jolt",
+       "size": 21,
+       "sub": "drift + diffusion",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here's one to think about. What happens to this process as theta shrinks toward zero? And what happens to how fast it comes back? Pause and decide.",
+     "ask": {
+      "q": "As θ shrinks toward zero, what happens to the OU process, and to how fast it comes back?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The drift term shrinks to nothing, however far X has strayed. The band goes slack, and you're left with pure noise: a random walk. So a random walk isn't a different model. It's the OU process with theta set to zero.",
+     "speak": "The drift term shrinks to nothing, however far X has strayed. The band goes slack, and you're left with pure noise: a random walk. So a random walk isn't a different model. It's the O U process with theta set to zero.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "noise",
+       "tone": "red"
+      },
+      {
+       "hide": "sum"
+      },
+      {
+       "box": "ans",
+       "x": 60,
+       "y": 336,
+       "w": 680,
+       "h": 76,
+       "text": "θ → 0: the drift vanishes",
+       "size": 21,
+       "sub": "OU collapses to a random walk",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where it settles",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Because the band always pulls back, an OU process doesn't blow up the way a random walk does. Leave it long enough and it settles into a stable cloud of likely positions around the mean.",
+     "speak": "Because the band always pulls back, an O U process doesn't blow up the way a random walk does. Leave it long enough and it settles into a stable cloud of likely positions around the mean.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the resting spread, same shocks, two bands",
+       "size": 24
+      },
+      {
+       "chart": "a",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 270,
+       "title": "weak band, θ = 0.05",
+       "xd": [
+        0,
+        300
+       ],
+       "yd": [
+        -8,
+        8
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -6,
+         "−6"
+        ],
+        [
+         0,
+         "μ"
+        ],
+        [
+         6,
+         "+6"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         300,
+         "300 days"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "chart": "b",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 270,
+       "title": "stiff band, θ = 0.5",
+       "xd": [
+        0,
+        300
+       ],
+       "yd": [
+        -8,
+        8
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -6,
+         "−6"
+        ],
+        [
+         0,
+         "μ"
+        ],
+        [
+         6,
+         "+6"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         300,
+         "300 days"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "wa",
+       "chart": "a",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         2,
+         -1.46
+        ],
+        [
+         4,
+         -2.69
+        ],
+        [
+         6,
+         -0.47
+        ],
+        [
+         8,
+         -1.0
+        ],
+        [
+         10,
+         -1.68
+        ],
+        [
+         12,
+         -1.98
+        ],
+        [
+         14,
+         -1.87
+        ],
+        [
+         16,
+         -1.98
+        ],
+        [
+         18,
+         -2.8
+        ],
+        [
+         20,
+         0.13
+        ],
+        [
+         22,
+         1.08
+        ],
+        [
+         24,
+         1.44
+        ],
+        [
+         26,
+         0.54
+        ],
+        [
+         28,
+         -2.65
+        ],
+        [
+         30,
+         -3.96
+        ],
+        [
+         32,
+         -3.38
+        ],
+        [
+         34,
+         -2.97
+        ],
+        [
+         36,
+         -2.65
+        ],
+        [
+         38,
+         -2.1
+        ],
+        [
+         40,
+         -2.15
+        ],
+        [
+         42,
+         -0.88
+        ],
+        [
+         44,
+         -0.48
+        ],
+        [
+         46,
+         0.34
+        ],
+        [
+         48,
+         0.08
+        ],
+        [
+         50,
+         0.06
+        ],
+        [
+         52,
+         0.83
+        ],
+        [
+         54,
+         -0.51
+        ],
+        [
+         56,
+         -2.44
+        ],
+        [
+         58,
+         -1.25
+        ],
+        [
+         60,
+         1.7
+        ],
+        [
+         62,
+         1.17
+        ],
+        [
+         64,
+         1.23
+        ],
+        [
+         66,
+         0.33
+        ],
+        [
+         68,
+         1.24
+        ],
+        [
+         70,
+         3.92
+        ],
+        [
+         72,
+         2.75
+        ],
+        [
+         74,
+         -0.32
+        ],
+        [
+         76,
+         0.3
+        ],
+        [
+         78,
+         0.99
+        ],
+        [
+         80,
+         0.02
+        ],
+        [
+         82,
+         1.41
+        ],
+        [
+         84,
+         2.47
+        ],
+        [
+         86,
+         1.91
+        ],
+        [
+         88,
+         1.29
+        ],
+        [
+         90,
+         3.18
+        ],
+        [
+         92,
+         3.34
+        ],
+        [
+         94,
+         4.73
+        ],
+        [
+         96,
+         4.2
+        ],
+        [
+         98,
+         3.79
+        ],
+        [
+         100,
+         5.43
+        ],
+        [
+         102,
+         2.04
+        ],
+        [
+         104,
+         0.56
+        ],
+        [
+         106,
+         -1.94
+        ],
+        [
+         108,
+         -2.08
+        ],
+        [
+         110,
+         0.79
+        ],
+        [
+         112,
+         1.08
+        ],
+        [
+         114,
+         -0.76
+        ],
+        [
+         116,
+         -2.29
+        ],
+        [
+         118,
+         -3.0
+        ],
+        [
+         120,
+         -4.53
+        ],
+        [
+         122,
+         -4.6
+        ],
+        [
+         124,
+         -3.37
+        ],
+        [
+         126,
+         0.0
+        ],
+        [
+         128,
+         -0.78
+        ],
+        [
+         130,
+         -1.33
+        ],
+        [
+         132,
+         -1.37
+        ],
+        [
+         134,
+         -3.22
+        ],
+        [
+         136,
+         -5.52
+        ],
+        [
+         138,
+         -3.12
+        ],
+        [
+         140,
+         -1.7
+        ],
+        [
+         142,
+         -2.47
+        ],
+        [
+         144,
+         -2.61
+        ],
+        [
+         146,
+         -4.02
+        ],
+        [
+         148,
+         -4.1
+        ],
+        [
+         150,
+         -4.69
+        ],
+        [
+         152,
+         -3.88
+        ],
+        [
+         154,
+         -1.58
+        ],
+        [
+         156,
+         -1.1
+        ],
+        [
+         158,
+         -3.96
+        ],
+        [
+         160,
+         -3.55
+        ],
+        [
+         162,
+         -1.85
+        ],
+        [
+         164,
+         -2.9
+        ],
+        [
+         166,
+         -2.89
+        ],
+        [
+         168,
+         -3.4
+        ],
+        [
+         170,
+         -2.48
+        ],
+        [
+         172,
+         -0.6
+        ],
+        [
+         174,
+         1.9
+        ],
+        [
+         176,
+         2.29
+        ],
+        [
+         178,
+         2.91
+        ],
+        [
+         180,
+         4.07
+        ],
+        [
+         182,
+         4.62
+        ],
+        [
+         184,
+         3.8
+        ],
+        [
+         186,
+         2.44
+        ],
+        [
+         188,
+         4.4
+        ],
+        [
+         190,
+         3.06
+        ],
+        [
+         192,
+         3.49
+        ],
+        [
+         194,
+         4.69
+        ],
+        [
+         196,
+         4.78
+        ],
+        [
+         198,
+         6.79
+        ],
+        [
+         200,
+         6.15
+        ],
+        [
+         202,
+         4.18
+        ],
+        [
+         204,
+         3.68
+        ],
+        [
+         206,
+         3.08
+        ],
+        [
+         208,
+         4.29
+        ],
+        [
+         210,
+         6.02
+        ],
+        [
+         212,
+         5.51
+        ],
+        [
+         214,
+         6.81
+        ],
+        [
+         216,
+         5.71
+        ],
+        [
+         218,
+         4.45
+        ],
+        [
+         220,
+         3.85
+        ],
+        [
+         222,
+         3.94
+        ],
+        [
+         224,
+         4.12
+        ],
+        [
+         226,
+         2.57
+        ],
+        [
+         228,
+         2.5
+        ],
+        [
+         230,
+         2.71
+        ],
+        [
+         232,
+         1.66
+        ],
+        [
+         234,
+         1.84
+        ],
+        [
+         236,
+         2.03
+        ],
+        [
+         238,
+         1.14
+        ],
+        [
+         240,
+         2.22
+        ],
+        [
+         242,
+         0.62
+        ],
+        [
+         244,
+         -0.55
+        ],
+        [
+         246,
+         -2.13
+        ],
+        [
+         248,
+         -2.4
+        ],
+        [
+         250,
+         -1.6
+        ],
+        [
+         252,
+         0.22
+        ],
+        [
+         254,
+         -2.0
+        ],
+        [
+         256,
+         -0.03
+        ],
+        [
+         258,
+         0.25
+        ],
+        [
+         260,
+         -1.24
+        ],
+        [
+         262,
+         -0.96
+        ],
+        [
+         264,
+         -0.19
+        ],
+        [
+         266,
+         -2.01
+        ],
+        [
+         268,
+         -0.45
+        ],
+        [
+         270,
+         -0.27
+        ],
+        [
+         272,
+         -0.59
+        ],
+        [
+         274,
+         -0.96
+        ],
+        [
+         276,
+         -1.25
+        ],
+        [
+         278,
+         -0.67
+        ],
+        [
+         280,
+         -1.11
+        ],
+        [
+         282,
+         -0.05
+        ],
+        [
+         284,
+         0.9
+        ],
+        [
+         286,
+         1.61
+        ],
+        [
+         288,
+         4.26
+        ],
+        [
+         290,
+         3.95
+        ],
+        [
+         292,
+         4.88
+        ],
+        [
+         294,
+         4.31
+        ],
+        [
+         296,
+         4.01
+        ],
+        [
+         298,
+         4.04
+        ],
+        [
+         300,
+         4.06
+        ]
+       ],
+       "tone": "purple",
+       "ms": 2000,
+       "width": 1.8
+      },
+      {
+       "series": "sb",
+       "chart": "b",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         2,
+         -0.78
+        ],
+        [
+         4,
+         -1.18
+        ],
+        [
+         6,
+         0.68
+        ],
+        [
+         8,
+         -0.12
+        ],
+        [
+         10,
+         -0.62
+        ],
+        [
+         12,
+         -0.64
+        ],
+        [
+         14,
+         -0.07
+        ],
+        [
+         16,
+         -0.06
+        ],
+        [
+         18,
+         -0.81
+        ],
+        [
+         20,
+         1.29
+        ],
+        [
+         22,
+         1.02
+        ],
+        [
+         24,
+         0.86
+        ],
+        [
+         26,
+         -0.06
+        ],
+        [
+         28,
+         -2.24
+        ],
+        [
+         30,
+         -2.06
+        ],
+        [
+         32,
+         -0.74
+        ],
+        [
+         34,
+         -0.17
+        ],
+        [
+         36,
+         0.22
+        ],
+        [
+         38,
+         0.42
+        ],
+        [
+         40,
+         -0.21
+        ],
+        [
+         42,
+         0.55
+        ],
+        [
+         44,
+         0.28
+        ],
+        [
+         46,
+         0.35
+        ],
+        [
+         48,
+         -0.18
+        ],
+        [
+         50,
+         0.16
+        ],
+        [
+         52,
+         0.44
+        ],
+        [
+         54,
+         -0.89
+        ],
+        [
+         56,
+         -1.61
+        ],
+        [
+         58,
+         0.13
+        ],
+        [
+         60,
+         1.76
+        ],
+        [
+         62,
+         0.96
+        ],
+        [
+         64,
+         0.38
+        ],
+        [
+         66,
+         -0.57
+        ],
+        [
+         68,
+         -0.13
+        ],
+        [
+         70,
+         1.63
+        ],
+        [
+         72,
+         -0.22
+        ],
+        [
+         74,
+         -2.05
+        ],
+        [
+         76,
+         -0.34
+        ],
+        [
+         78,
+         0.36
+        ],
+        [
+         80,
+         -0.33
+        ],
+        [
+         82,
+         0.87
+        ],
+        [
+         84,
+         1.07
+        ],
+        [
+         86,
+         0.04
+        ],
+        [
+         88,
+         -0.13
+        ],
+        [
+         90,
+         1.44
+        ],
+        [
+         92,
+         1.26
+        ],
+        [
+         94,
+         1.75
+        ],
+        [
+         96,
+         0.52
+        ],
+        [
+         98,
+         0.3
+        ],
+        [
+         100,
+         1.43
+        ],
+        [
+         102,
+         -1.61
+        ],
+        [
+         104,
+         -1.34
+        ],
+        [
+         106,
+         -2.2
+        ],
+        [
+         108,
+         -1.02
+        ],
+        [
+         110,
+         1.6
+        ],
+        [
+         112,
+         1.01
+        ],
+        [
+         114,
+         -0.56
+        ],
+        [
+         116,
+         -1.53
+        ],
+        [
+         118,
+         -1.05
+        ],
+        [
+         120,
+         -1.41
+        ],
+        [
+         122,
+         -1.08
+        ],
+        [
+         124,
+         0.32
+        ],
+        [
+         126,
+         2.33
+        ],
+        [
+         128,
+         0.39
+        ],
+        [
+         130,
+         -0.24
+        ],
+        [
+         132,
+         -0.29
+        ],
+        [
+         134,
+         -1.41
+        ],
+        [
+         136,
+         -2.05
+        ],
+        [
+         138,
+         0.67
+        ],
+        [
+         140,
+         1.1
+        ],
+        [
+         142,
+         -0.27
+        ],
+        [
+         144,
+         -0.6
+        ],
+        [
+         146,
+         -1.51
+        ],
+        [
+         148,
+         -0.73
+        ],
+        [
+         150,
+         -0.94
+        ],
+        [
+         152,
+         -0.66
+        ],
+        [
+         154,
+         1.1
+        ],
+        [
+         156,
+         0.93
+        ],
+        [
+         158,
+         -1.58
+        ],
+        [
+         160,
+         -0.45
+        ],
+        [
+         162,
+         0.53
+        ],
+        [
+         164,
+         -0.66
+        ],
+        [
+         166,
+         -0.64
+        ],
+        [
+         168,
+         -0.96
+        ],
+        [
+         170,
+         0.16
+        ],
+        [
+         172,
+         1.28
+        ],
+        [
+         174,
+         2.29
+        ],
+        [
+         176,
+         1.08
+        ],
+        [
+         178,
+         1.53
+        ],
+        [
+         180,
+         1.66
+        ],
+        [
+         182,
+         1.22
+        ],
+        [
+         184,
+         0.36
+        ],
+        [
+         186,
+         -0.67
+        ],
+        [
+         188,
+         1.38
+        ],
+        [
+         190,
+         0.14
+        ],
+        [
+         192,
+         0.17
+        ],
+        [
+         194,
+         1.18
+        ],
+        [
+         196,
+         0.5
+        ],
+        [
+         198,
+         1.92
+        ],
+        [
+         200,
+         0.62
+        ],
+        [
+         202,
+         -0.58
+        ],
+        [
+         204,
+         -0.24
+        ],
+        [
+         206,
+         -0.64
+        ],
+        [
+         208,
+         0.84
+        ],
+        [
+         210,
+         1.66
+        ],
+        [
+         212,
+         0.49
+        ],
+        [
+         214,
+         1.42
+        ],
+        [
+         216,
+         0.25
+        ],
+        [
+         218,
+         -0.34
+        ],
+        [
+         220,
+         -0.14
+        ],
+        [
+         222,
+         -0.25
+        ],
+        [
+         224,
+         0.46
+        ],
+        [
+         226,
+         -0.55
+        ],
+        [
+         228,
+         -0.37
+        ],
+        [
+         230,
+         0.28
+        ],
+        [
+         232,
+         -0.24
+        ],
+        [
+         234,
+         0.29
+        ],
+        [
+         236,
+         0.03
+        ],
+        [
+         238,
+         -0.34
+        ],
+        [
+         240,
+         0.82
+        ],
+        [
+         242,
+         -0.59
+        ],
+        [
+         244,
+         -0.69
+        ],
+        [
+         246,
+         -1.39
+        ],
+        [
+         248,
+         -0.87
+        ],
+        [
+         250,
+         -0.33
+        ],
+        [
+         252,
+         1.14
+        ],
+        [
+         254,
+         -0.92
+        ],
+        [
+         256,
+         0.9
+        ],
+        [
+         258,
+         0.49
+        ],
+        [
+         260,
+         -0.82
+        ],
+        [
+         262,
+         -0.08
+        ],
+        [
+         264,
+         0.43
+        ],
+        [
+         266,
+         -1.46
+        ],
+        [
+         268,
+         0.26
+        ],
+        [
+         270,
+         0.32
+        ],
+        [
+         272,
+         -0.15
+        ],
+        [
+         274,
+         -0.43
+        ],
+        [
+         276,
+         -0.71
+        ],
+        [
+         278,
+         0.36
+        ],
+        [
+         280,
+         -0.01
+        ],
+        [
+         282,
+         0.6
+        ],
+        [
+         284,
+         0.81
+        ],
+        [
+         286,
+         1.03
+        ],
+        [
+         288,
+         2.22
+        ],
+        [
+         290,
+         0.79
+        ],
+        [
+         292,
+         1.22
+        ],
+        [
+         294,
+         0.54
+        ],
+        [
+         296,
+         -0.16
+        ],
+        [
+         298,
+         0.27
+        ],
+        [
+         300,
+         0.6
+        ]
+       ],
+       "tone": "amber",
+       "ms": 2000,
+       "width": 1.8
+      }
+     ]
+    },
+    {
+     "say": "That cloud is a bell curve, centred on mu. Its width, the variance, is sigma squared over two theta.",
+     "do": [
+      {
+       "gap": "ga",
+       "chart": "a",
+       "top": [
+        [
+         0,
+         3.162277660168379
+        ],
+        [
+         300,
+         3.162277660168379
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         -3.162277660168379
+        ],
+        [
+         300,
+         -3.162277660168379
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.18
+      },
+      {
+       "gap": "gb",
+       "chart": "b",
+       "top": [
+        [
+         0,
+         1.0
+        ],
+        [
+         300,
+         1.0
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         -1.0
+        ],
+        [
+         300,
+         -1.0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 385,
+       "size": 34,
+       "parts": [
+        [
+         "resting variance = ",
+         "l"
+        ],
+        [
+         "σ²",
+         "s",
+         null
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "2θ",
+         "t",
+         null
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Both paths here get the same shocks, the same sigma. Yet the right one stays much closer to home. Why does a bigger theta give a smaller resting spread? Pause and decide.",
+     "ask": {
+      "q": "Same shocks, same σ. Why does a bigger θ mean a smaller resting spread?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Theta sits underneath, so a bigger theta means a smaller spread. A stiffer band corrects each stray faster, so the ball never gets far before it's pulled back. More noise, a bigger sigma, widens the cloud instead.",
+     "do": [
+      {
+       "hl": "v",
+       "part": "t",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So high volatility and fast mean reversion aren't opposites. A market can be loud and quick to revert at the same time. The two combine into how wide its resting range is.",
+     "do": [
+      {
+       "hl": "v",
+       "part": [
+        "s",
+        "t"
+       ],
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The gap shrinks exponentially",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the most useful number in the lesson: the half-life. Start from today's gap to the mean, X nought minus mu. What do we expect that gap to be later?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "deriving the half-life, part 1",
+       "size": 24
+      },
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "E[gap at t] = ",
+         "l"
+        ],
+        [
+         "(X₀ − μ)",
+         "g0"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "e^(−θt)",
+         "k",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "g0",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The noise averages to zero, so in expectation we can ignore it. What's left is the drift: the gap shrinks at a rate of theta times its own size.",
+     "do": [
+      {
+       "box": "n",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 76,
+       "text": "noise averages to zero",
+       "size": 21,
+       "sub": "only the pull is left: gap shrinks at rate θ × gap",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Something that shrinks in proportion to its own size decays exponentially. So the expected gap is today's gap, times e to the minus theta t.",
+     "do": [
+      {
+       "reveal": "d",
+       "part": "k"
+      },
+      {
+       "hl": "d",
+       "part": "k",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Each day it loses the same fraction of whatever is left, so it never quite reaches zero.",
+     "do": [
+      {
+       "box": "f",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 76,
+       "text": "same fraction lost each day",
+       "size": 21,
+       "sub": "closer and closer, never exactly zero",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Solving for the half-life",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The half-life is the time when the expected gap has shrunk to exactly half. So set the decay factor equal to one half.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "deriving the half-life, part 2",
+       "size": 24
+      },
+      {
+       "eq": "h1",
+       "x": 400,
+       "y": 100,
+       "size": 36,
+       "parts": [
+        [
+         "e^(−θ t½) = ½",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take the natural log of both sides. The log undoes the exponential, leaving minus theta times the half-life. And the log of a half is minus the log of two.",
+     "do": [
+      {
+       "eq": "h2",
+       "x": 400,
+       "y": 170,
+       "size": 36,
+       "parts": [
+        [
+         "−θ t½",
+         "a",
+         "blue"
+        ],
+        [
+         " = ln(½) = ",
+         "b"
+        ],
+        [
+         "−ln 2",
+         "c",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The minus signs cancel. Divide by theta, and there it is. The half-life is the log of two, about 0.693, divided by theta.",
+     "speak": "The minus signs cancel. Divide by theta, and there it is. The half-life is the log of two, about nought point six nine three, divided by theta.",
+     "do": [
+      {
+       "eq": "h3",
+       "x": 400,
+       "y": 250,
+       "size": 48,
+       "tone": "amber",
+       "parts": [
+        [
+         "t½ = ",
+         "a"
+        ],
+        [
+         "ln 2",
+         "l"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "θ",
+         "t"
+        ]
+       ]
+      },
+      {
+       "note": "c",
+       "x": 400,
+       "y": 300,
+       "text": "ln 2 ≈ 0.693",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's the same constant as in radioactive decay, or how fast a drug leaves the body. Same exponential maths, different thing decaying.",
+     "do": [
+      {
+       "box": "r",
+       "x": 60,
+       "y": 330,
+       "w": 330,
+       "h": 80,
+       "text": "same maths as",
+       "size": 21,
+       "sub": "radioactive decay",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A half-life of 1 day is a snappy series. A half-life of 60 days is lazy, too slow to trade over a few days. And as theta goes to zero, the half-life goes to infinity: a random walk never comes back.",
+     "do": [
+      {
+       "box": "s",
+       "x": 410,
+       "y": 330,
+       "w": 330,
+       "h": 80,
+       "text": "1 day: snappy · 60 days: lazy",
+       "size": 19,
+       "sub": "θ → 0: t½ → infinity",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From daily closes: AR(1)",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice you don't have theta. You have daily closes. So you run the simplest regression there is: predict today's value from yesterday's.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "fitting it to real data",
+       "size": 24
+      },
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "Xₜ = ",
+         "l"
+        ],
+        [
+         "μ(1 − φ)",
+         "c"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "φ",
+         "phi",
+         "amber"
+        ],
+        [
+         " Xₜ₋₁",
+         "y"
+        ],
+        [
+         " + ε",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This is called an AR(1), an autoregression with one step back. Phi is the coefficient on yesterday. And epsilon is the regression's noise, the daily stand-in for sigma d W.",
+     "speak": "This is called an A R one, an autoregression with one step back. Phi is the coefficient on yesterday. And epsilon is the regression's noise, the daily stand-in for sigma d W.",
+     "do": [
+      {
+       "hl": "a",
+       "part": "phi",
+       "tone": "amber"
+      },
+      {
+       "box": "ph",
+       "x": 60,
+       "y": 160,
+       "w": 330,
+       "h": 76,
+       "text": "φ: weight on yesterday",
+       "size": 20,
+       "sub": "an ordinary regression slope",
+       "tone": "amber"
+      },
+      {
+       "box": "ep",
+       "x": 410,
+       "y": 160,
+       "w": 330,
+       "h": 76,
+       "text": "ε: daily noise",
+       "size": 20,
+       "sub": "stands in for σ dW",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For an OU process sampled once a day, phi equals e to the minus theta. Flip that around, and theta is minus the log of phi, divided by the time step.",
+     "speak": "For an O U process sampled once a day, phi equals e to the minus theta. Flip that around, and theta is minus the log of phi, divided by the time step.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 290,
+       "size": 40,
+       "tone": "amber",
+       "parts": [
+        [
+         "θ = −ln(φ) / Δt",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "dt",
+       "x": 400,
+       "y": 335,
+       "text": "Δt = 1 day for daily bars",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Phi close to 1 means yesterday explains almost everything: slow reversion, long half-life. Phi close to 0 means yesterday barely matters: a fast snap back.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 360,
+       "w": 330,
+       "h": 60,
+       "text": "φ near 1: slow, long t½",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "p0",
+       "x": 410,
+       "y": 360,
+       "w": 330,
+       "h": 60,
+       "text": "φ near 0: fast, short t½",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: φ = 0.90",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do the lesson's worked example. A daily fit comes back with phi equals 0.90.",
+     "speak": "Let's do the lesson's worked example. A daily fit comes back with phi equals nought point nine nought.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from φ = 0.90 to a half-life in days",
+       "size": 24
+      },
+      {
+       "box": "s0",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "fitted φ",
+       "size": 22,
+       "sub": "0.90",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step one. The natural log of 0.90 is about minus 0.10536. Negate it, and theta is about 0.10536 per day.",
+     "speak": "Step one. The natural log of nought point nine nought is about minus nought point one nought five three six. Negate it, and theta is about nought point one nought five three six per day.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "θ = −ln 0.90",
+       "size": 22,
+       "sub": "≈ 0.10536 / day",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Step two. The half-life is 0.6931 divided by 0.10536. That's about 6.58 days.",
+     "speak": "Step two. The half-life is nought point six nine three one divided by nought point one nought five three six. That's about 6 point five eight days.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "t½ = 0.6931/0.10536",
+       "size": 20,
+       "sub": "≈ 6.58 days",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So if this spread is 40 pips away from its mean today, you'd expect about 20 pips after six or seven trading days. And about 10 pips after another six or seven.",
+     "do": [
+      {
+       "chart": "g",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 250,
+       "title": "expected gap to the mean, pips",
+       "xd": [
+        0,
+        30
+       ],
+       "yd": [
+        0,
+        45
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30 days"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "g90",
+       "chart": "g",
+       "pts": [
+        [
+         0.0,
+         40.0
+        ],
+        [
+         0.5,
+         37.95
+        ],
+        [
+         1.0,
+         36.0
+        ],
+        [
+         1.5,
+         34.15
+        ],
+        [
+         2.0,
+         32.4
+        ],
+        [
+         2.5,
+         30.74
+        ],
+        [
+         3.0,
+         29.16
+        ],
+        [
+         3.5,
+         27.66
+        ],
+        [
+         4.0,
+         26.24
+        ],
+        [
+         4.5,
+         24.9
+        ],
+        [
+         5.0,
+         23.62
+        ],
+        [
+         5.5,
+         22.41
+        ],
+        [
+         6.0,
+         21.26
+        ],
+        [
+         6.5,
+         20.17
+        ],
+        [
+         7.0,
+         19.13
+        ],
+        [
+         7.5,
+         18.15
+        ],
+        [
+         8.0,
+         17.22
+        ],
+        [
+         8.5,
+         16.34
+        ],
+        [
+         9.0,
+         15.5
+        ],
+        [
+         9.5,
+         14.7
+        ],
+        [
+         10.0,
+         13.95
+        ],
+        [
+         10.5,
+         13.23
+        ],
+        [
+         11.0,
+         12.55
+        ],
+        [
+         11.5,
+         11.91
+        ],
+        [
+         12.0,
+         11.3
+        ],
+        [
+         12.5,
+         10.72
+        ],
+        [
+         13.0,
+         10.17
+        ],
+        [
+         13.5,
+         9.65
+        ],
+        [
+         14.0,
+         9.15
+        ],
+        [
+         14.5,
+         8.68
+        ],
+        [
+         15.0,
+         8.24
+        ],
+        [
+         15.5,
+         7.81
+        ],
+        [
+         16.0,
+         7.41
+        ],
+        [
+         16.5,
+         7.03
+        ],
+        [
+         17.0,
+         6.67
+        ],
+        [
+         17.5,
+         6.33
+        ],
+        [
+         18.0,
+         6.0
+        ],
+        [
+         18.5,
+         5.7
+        ],
+        [
+         19.0,
+         5.4
+        ],
+        [
+         19.5,
+         5.13
+        ],
+        [
+         20.0,
+         4.86
+        ],
+        [
+         20.5,
+         4.61
+        ],
+        [
+         21.0,
+         4.38
+        ],
+        [
+         21.5,
+         4.15
+        ],
+        [
+         22.0,
+         3.94
+        ],
+        [
+         22.5,
+         3.74
+        ],
+        [
+         23.0,
+         3.55
+        ],
+        [
+         23.5,
+         3.36
+        ],
+        [
+         24.0,
+         3.19
+        ],
+        [
+         24.5,
+         3.03
+        ],
+        [
+         25.0,
+         2.87
+        ],
+        [
+         25.5,
+         2.72
+        ],
+        [
+         26.0,
+         2.58
+        ],
+        [
+         26.5,
+         2.45
+        ],
+        [
+         27.0,
+         2.33
+        ],
+        [
+         27.5,
+         2.21
+        ],
+        [
+         28.0,
+         2.09
+        ],
+        [
+         28.5,
+         1.99
+        ],
+        [
+         29.0,
+         1.88
+        ],
+        [
+         29.5,
+         1.79
+        ],
+        [
+         30.0,
+         1.7
+        ]
+       ],
+       "tone": "green",
+       "ms": 1800,
+       "width": 2.6
+      },
+      {
+       "dot": "d1",
+       "chart": "g",
+       "at": [
+        6.58,
+        20
+       ],
+       "text": "6.6 days: 20 pips",
+       "tone": "green",
+       "dx": 62,
+       "dy": -6,
+       "anchor": "start"
+      },
+      {
+       "dot": "d2",
+       "chart": "g",
+       "at": [
+        13.16,
+        10
+       ],
+       "text": "13.2 days: 10 pips",
+       "tone": "green",
+       "dx": 14,
+       "dy": -14,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Now compare. If the fit had been phi equals 0.98, the half-life stretches to about 34.3 days. Still mean-reverting, but far too slow for a fade of a few days. And with no band at all, the expected gap just stays at 40.",
+     "speak": "Now compare. If the fit had been phi equals nought point nine eight, the half-life stretches to about 34 point three days. Still mean-reverting, but far too slow for a fade of a few days. And with no band at all, the expected gap just stays at 40.",
+     "do": [
+      {
+       "series": "g98",
+       "chart": "g",
+       "pts": [
+        [
+         0.0,
+         40.0
+        ],
+        [
+         0.5,
+         39.6
+        ],
+        [
+         1.0,
+         39.2
+        ],
+        [
+         1.5,
+         38.81
+        ],
+        [
+         2.0,
+         38.42
+        ],
+        [
+         2.5,
+         38.03
+        ],
+        [
+         3.0,
+         37.65
+        ],
+        [
+         3.5,
+         37.27
+        ],
+        [
+         4.0,
+         36.89
+        ],
+        [
+         4.5,
+         36.52
+        ],
+        [
+         5.0,
+         36.16
+        ],
+        [
+         5.5,
+         35.79
+        ],
+        [
+         6.0,
+         35.43
+        ],
+        [
+         6.5,
+         35.08
+        ],
+        [
+         7.0,
+         34.73
+        ],
+        [
+         7.5,
+         34.38
+        ],
+        [
+         8.0,
+         34.03
+        ],
+        [
+         8.5,
+         33.69
+        ],
+        [
+         9.0,
+         33.35
+        ],
+        [
+         9.5,
+         33.01
+        ],
+        [
+         10.0,
+         32.68
+        ],
+        [
+         10.5,
+         32.35
+        ],
+        [
+         11.0,
+         32.03
+        ],
+        [
+         11.5,
+         31.71
+        ],
+        [
+         12.0,
+         31.39
+        ],
+        [
+         12.5,
+         31.07
+        ],
+        [
+         13.0,
+         30.76
+        ],
+        [
+         13.5,
+         30.45
+        ],
+        [
+         14.0,
+         30.15
+        ],
+        [
+         14.5,
+         29.84
+        ],
+        [
+         15.0,
+         29.54
+        ],
+        [
+         15.5,
+         29.25
+        ],
+        [
+         16.0,
+         28.95
+        ],
+        [
+         16.5,
+         28.66
+        ],
+        [
+         17.0,
+         28.37
+        ],
+        [
+         17.5,
+         28.09
+        ],
+        [
+         18.0,
+         27.81
+        ],
+        [
+         18.5,
+         27.53
+        ],
+        [
+         19.0,
+         27.25
+        ],
+        [
+         19.5,
+         26.98
+        ],
+        [
+         20.0,
+         26.7
+        ],
+        [
+         20.5,
+         26.44
+        ],
+        [
+         21.0,
+         26.17
+        ],
+        [
+         21.5,
+         25.91
+        ],
+        [
+         22.0,
+         25.65
+        ],
+        [
+         22.5,
+         25.39
+        ],
+        [
+         23.0,
+         25.13
+        ],
+        [
+         23.5,
+         24.88
+        ],
+        [
+         24.0,
+         24.63
+        ],
+        [
+         24.5,
+         24.38
+        ],
+        [
+         25.0,
+         24.14
+        ],
+        [
+         25.5,
+         23.9
+        ],
+        [
+         26.0,
+         23.66
+        ],
+        [
+         26.5,
+         23.42
+        ],
+        [
+         27.0,
+         23.18
+        ],
+        [
+         27.5,
+         22.95
+        ],
+        [
+         28.0,
+         22.72
+        ],
+        [
+         28.5,
+         22.49
+        ],
+        [
+         29.0,
+         22.26
+        ],
+        [
+         29.5,
+         22.04
+        ],
+        [
+         30.0,
+         21.82
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1500,
+       "width": 2.4,
+       "label": "φ = 0.98: 34.3 days",
+       "lat": [
+        24,
+        24.63121346036313
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "g0",
+       "chart": "g",
+       "pts": [
+        [
+         0,
+         40
+        ],
+        [
+         30,
+         40
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "θ = 0: no pull back",
+       "lat": [
+        22,
+        40
+       ],
+       "ldy": -12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Predict: φ = 0.95",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Phi of 0.90 gave 6.58 days. Suppose the fit had come back at 0.95 instead. What's the half-life now? Pause and make a guess.",
+     "speak": "Your turn. Phi of nought point nine nought gave 6 point five eight days. Suppose the fit had come back at nought point nine five instead. What's the half-life now? Pause and make a guess.",
+     "ask": {
+      "q": "φ = 0.90 gave a 6.58-day half-life. What is the half-life if φ = 0.95?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 26
+      },
+      {
+       "box": "q",
+       "x": 150,
+       "y": 80,
+       "w": 500,
+       "h": 80,
+       "text": "φ = 0.95 → t½ = ?",
+       "size": 24,
+       "sub": "φ = 0.90 gave 6.58 days",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "About 13.5 days. Minus the log of 0.95 is about 0.0513. And 0.6931 divided by 0.0513 is about 13.51.",
+     "speak": "About 13 point five days. Minus the log of nought point nine five is about nought point nought five one three. And nought point six nine three one divided by nought point nought five one three is about 13 point five one.",
+     "do": [
+      {
+       "box": "a",
+       "x": 150,
+       "y": 180,
+       "w": 500,
+       "h": 80,
+       "text": "θ ≈ 0.0513 / day",
+       "size": 22,
+       "sub": "t½ ≈ 0.6931/0.0513 ≈ 13.51 days",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Notice what happened. Halving the distance from 1, from 0.10 to 0.05, roughly doubled the half-life. Near 1, small changes in phi make big changes in the half-life.",
+     "speak": "Notice what happened. Halving the distance from 1, from nought point one nought to nought point nought five, roughly doubled the half-life. Near 1, small changes in phi make big changes in the half-life.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 150,
+       "y": 280,
+       "w": 500,
+       "h": 150,
+       "title": "half-life vs φ",
+       "xd": [
+        0.88,
+        1.0
+       ],
+       "yd": [
+        0,
+        40
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         35,
+         "35 d"
+        ]
+       ],
+       "xt": [
+        [
+         0.9,
+         "0.90"
+        ],
+        [
+         0.95,
+         "0.95"
+        ],
+        [
+         0.98,
+         "0.98"
+        ],
+        [
+         1.0,
+         "1"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "kk",
+       "chart": "k",
+       "pts": [
+        [
+         0.88,
+         5.42
+        ],
+        [
+         0.8826,
+         5.55
+        ],
+        [
+         0.8852,
+         5.69
+        ],
+        [
+         0.8878,
+         5.83
+        ],
+        [
+         0.8905,
+         5.97
+        ],
+        [
+         0.8931,
+         6.13
+        ],
+        [
+         0.8957,
+         6.29
+        ],
+        [
+         0.8983,
+         6.46
+        ],
+        [
+         0.9009,
+         6.64
+        ],
+        [
+         0.9035,
+         6.83
+        ],
+        [
+         0.9062,
+         7.03
+        ],
+        [
+         0.9088,
+         7.25
+        ],
+        [
+         0.9114,
+         7.47
+        ],
+        [
+         0.914,
+         7.71
+        ],
+        [
+         0.9166,
+         7.96
+        ],
+        [
+         0.9192,
+         8.23
+        ],
+        [
+         0.9218,
+         8.52
+        ],
+        [
+         0.9245,
+         8.82
+        ],
+        [
+         0.9271,
+         9.15
+        ],
+        [
+         0.9297,
+         9.51
+        ],
+        [
+         0.9323,
+         9.89
+        ],
+        [
+         0.9349,
+         10.3
+        ],
+        [
+         0.9375,
+         10.75
+        ],
+        [
+         0.9402,
+         11.23
+        ],
+        [
+         0.9428,
+         11.76
+        ],
+        [
+         0.9454,
+         12.34
+        ],
+        [
+         0.948,
+         12.98
+        ],
+        [
+         0.9506,
+         13.69
+        ],
+        [
+         0.9532,
+         14.47
+        ],
+        [
+         0.9558,
+         15.35
+        ],
+        [
+         0.9585,
+         16.34
+        ],
+        [
+         0.9611,
+         17.46
+        ],
+        [
+         0.9637,
+         18.74
+        ],
+        [
+         0.9663,
+         20.22
+        ],
+        [
+         0.9689,
+         21.96
+        ],
+        [
+         0.9715,
+         24.01
+        ],
+        [
+         0.9742,
+         26.47
+        ],
+        [
+         0.9768,
+         29.49
+        ],
+        [
+         0.9794,
+         33.28
+        ],
+        [
+         0.982,
+         38.16
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1500,
+       "width": 2.4
+      },
+      {
+       "dot": "k1",
+       "chart": "k",
+       "at": [
+        0.9,
+        6.58
+       ],
+       "text": "6.6",
+       "tone": "green",
+       "dy": -14
+      },
+      {
+       "dot": "k2",
+       "chart": "k",
+       "at": [
+        0.95,
+        13.51
+       ],
+       "text": "13.5",
+       "tone": "green",
+       "dx": -24,
+       "dy": -10
+      },
+      {
+       "dot": "k3",
+       "chart": "k",
+       "at": [
+        0.98,
+        34.31
+       ],
+       "text": "34.3",
+       "tone": "amber",
+       "dx": -30,
+       "dy": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the model doesn't apply",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more. A daily regression comes back with phi equals 1.02, just above one. What does that do to the half-life formula, and what should a careful analyst conclude? Pause and decide.",
+     "speak": "One more. A daily regression comes back with phi equals 1 point nought two, just above one. What does that do to the half-life formula, and what should a careful analyst conclude? Pause and decide.",
+     "ask": {
+      "q": "An AR(1) on daily data gives φ = 1.02. What happens to θ and the half-life, and what should you conclude?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what if φ is 1 or more?",
+       "size": 26
+      },
+      {
+       "box": "q",
+       "x": 150,
+       "y": 80,
+       "w": 500,
+       "h": 80,
+       "text": "φ = 1.02 → θ = −ln(1.02) = ?",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The log of 1.02 is positive, so theta comes out negative. A negative speed would mean the band pushes away from the mean. That's explosive, not mean-reverting.",
+     "speak": "The log of 1 point nought two is positive, so theta comes out negative. A negative speed would mean the band pushes away from the mean. That's explosive, not mean-reverting.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 76,
+       "text": "ln(1.02) > 0 → θ < 0",
+       "size": 21,
+       "sub": "the 'band' would push away: explosive",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Phi of exactly one is the random walk itself. So phi of one or more doesn't mean very slow reversion. It means the OU model doesn't apply. Don't force a half-life out of it.",
+     "speak": "Phi of exactly one is the random walk itself. So phi of one or more doesn't mean very slow reversion. It means the O U model doesn't apply. Don't force a half-life out of it.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 76,
+       "text": "φ ≥ 1: the model doesn't apply",
+       "size": 21,
+       "sub": "not 'very slow': no half-life at all",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A careful analyst says: no evidence of mean reversion in this sample. Then checks the estimate again, because estimates near one are noisy. That's a useful, humbling result, not something to explain away.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 395,
+       "text": "a null to respect, not a number to force",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The average path, not your path",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the most important warning in the lesson. The half-life describes the expected path, the average over many possible futures. It doesn't promise anything about the one path you'll get.",
+     "do": [
+      {
+       "chart": "p",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 390,
+       "title": "one simulated path from a 40-pip gap, φ = 0.90",
+       "xd": [
+        0,
+        30
+       ],
+       "yd": [
+        -30,
+        75
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "μ"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         60,
+         "60"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30 days"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "pe",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         40.0
+        ],
+        [
+         1,
+         36.0
+        ],
+        [
+         2,
+         32.4
+        ],
+        [
+         3,
+         29.16
+        ],
+        [
+         4,
+         26.24
+        ],
+        [
+         5,
+         23.62
+        ],
+        [
+         6,
+         21.26
+        ],
+        [
+         7,
+         19.13
+        ],
+        [
+         8,
+         17.22
+        ],
+        [
+         9,
+         15.5
+        ],
+        [
+         10,
+         13.95
+        ],
+        [
+         11,
+         12.55
+        ],
+        [
+         12,
+         11.3
+        ],
+        [
+         13,
+         10.17
+        ],
+        [
+         14,
+         9.15
+        ],
+        [
+         15,
+         8.24
+        ],
+        [
+         16,
+         7.41
+        ],
+        [
+         17,
+         6.67
+        ],
+        [
+         18,
+         6.0
+        ],
+        [
+         19,
+         5.4
+        ],
+        [
+         20,
+         4.86
+        ],
+        [
+         21,
+         4.38
+        ],
+        [
+         22,
+         3.94
+        ],
+        [
+         23,
+         3.55
+        ],
+        [
+         24,
+         3.19
+        ],
+        [
+         25,
+         2.87
+        ],
+        [
+         26,
+         2.58
+        ],
+        [
+         27,
+         2.33
+        ],
+        [
+         28,
+         2.09
+        ],
+        [
+         29,
+         1.88
+        ],
+        [
+         30,
+         1.7
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "expected path",
+       "lat": [
+        24,
+        3.190657723074902
+       ],
+       "ldy": -30
+      }
+     ]
+    },
+    {
+     "say": "The shaded band shows where one path typically lands, around that average. It's wide, because the noise never stops.",
+     "do": [
+      {
+       "gap": "pf",
+       "chart": "p",
+       "top": [
+        [
+         0,
+         40.0
+        ],
+        [
+         1,
+         42.0
+        ],
+        [
+         2,
+         40.47
+        ],
+        [
+         3,
+         38.58
+        ],
+        [
+         4,
+         36.63
+        ],
+        [
+         5,
+         34.73
+        ],
+        [
+         6,
+         32.92
+        ],
+        [
+         7,
+         31.22
+        ],
+        [
+         8,
+         29.64
+        ],
+        [
+         9,
+         28.19
+        ],
+        [
+         10,
+         26.85
+        ],
+        [
+         11,
+         25.62
+        ],
+        [
+         12,
+         24.5
+        ],
+        [
+         13,
+         23.48
+        ],
+        [
+         14,
+         22.55
+        ],
+        [
+         15,
+         21.71
+        ],
+        [
+         16,
+         20.94
+        ],
+        [
+         17,
+         20.24
+        ],
+        [
+         18,
+         19.61
+        ],
+        [
+         19,
+         19.04
+        ],
+        [
+         20,
+         18.53
+        ],
+        [
+         21,
+         18.06
+        ],
+        [
+         22,
+         17.64
+        ],
+        [
+         23,
+         17.26
+        ],
+        [
+         24,
+         16.91
+        ],
+        [
+         25,
+         16.6
+        ],
+        [
+         26,
+         16.32
+        ],
+        [
+         27,
+         16.07
+        ],
+        [
+         28,
+         15.84
+        ],
+        [
+         29,
+         15.63
+        ],
+        [
+         30,
+         15.45
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         40.0
+        ],
+        [
+         1,
+         30.0
+        ],
+        [
+         2,
+         24.33
+        ],
+        [
+         3,
+         19.74
+        ],
+        [
+         4,
+         15.86
+        ],
+        [
+         5,
+         12.51
+        ],
+        [
+         6,
+         9.6
+        ],
+        [
+         7,
+         7.04
+        ],
+        [
+         8,
+         4.79
+        ],
+        [
+         9,
+         2.81
+        ],
+        [
+         10,
+         1.05
+        ],
+        [
+         11,
+         -0.52
+        ],
+        [
+         12,
+         -1.91
+        ],
+        [
+         13,
+         -3.15
+        ],
+        [
+         14,
+         -4.25
+        ],
+        [
+         15,
+         -5.23
+        ],
+        [
+         16,
+         -6.11
+        ],
+        [
+         17,
+         -6.9
+        ],
+        [
+         18,
+         -7.61
+        ],
+        [
+         19,
+         -8.24
+        ],
+        [
+         20,
+         -8.8
+        ],
+        [
+         21,
+         -9.31
+        ],
+        [
+         22,
+         -9.76
+        ],
+        [
+         23,
+         -10.17
+        ],
+        [
+         24,
+         -10.53
+        ],
+        [
+         25,
+         -10.86
+        ],
+        [
+         26,
+         -11.15
+        ],
+        [
+         27,
+         -11.42
+        ],
+        [
+         28,
+         -11.65
+        ],
+        [
+         29,
+         -11.87
+        ],
+        [
+         30,
+         -12.06
+        ]
+       ],
+       "tone": "green",
+       "op": 0.15
+      }
+     ]
+    },
+    {
+     "say": "And here is one simulated path. Same model, same speed. It widens first, to over 55 pips, before it comes back. A stop sized only off the half-life would have been hit right before the reversion arrived.",
+     "do": [
+      {
+       "series": "pp",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         40.0
+        ],
+        [
+         1,
+         45.13
+        ],
+        [
+         2,
+         41.13
+        ],
+        [
+         3,
+         45.72
+        ],
+        [
+         4,
+         53.5
+        ],
+        [
+         5,
+         56.01
+        ],
+        [
+         6,
+         50.24
+        ],
+        [
+         7,
+         44.38
+        ],
+        [
+         8,
+         42.08
+        ],
+        [
+         9,
+         31.52
+        ],
+        [
+         10,
+         28.2
+        ],
+        [
+         11,
+         19.9
+        ],
+        [
+         12,
+         6.16
+        ],
+        [
+         13,
+         0.26
+        ],
+        [
+         14,
+         -3.85
+        ],
+        [
+         15,
+         -6.23
+        ],
+        [
+         16,
+         -12.99
+        ],
+        [
+         17,
+         -16.17
+        ],
+        [
+         18,
+         -11.46
+        ],
+        [
+         19,
+         2.49
+        ],
+        [
+         20,
+         11.63
+        ],
+        [
+         21,
+         2.8
+        ],
+        [
+         22,
+         3.6
+        ],
+        [
+         23,
+         6.52
+        ],
+        [
+         24,
+         3.81
+        ],
+        [
+         25,
+         5.03
+        ],
+        [
+         26,
+         -4.19
+        ],
+        [
+         27,
+         -8.1
+        ],
+        [
+         28,
+         -13.03
+        ],
+        [
+         29,
+         -9.09
+        ],
+        [
+         30,
+         -7.94
+        ]
+       ],
+       "tone": "amber",
+       "ms": 2400,
+       "width": 2.6
+      },
+      {
+       "dot": "pk",
+       "chart": "p",
+       "at": [
+        5,
+        56.0
+       ],
+       "text": "wider first",
+       "tone": "red",
+       "dx": 50,
+       "dy": -2,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So a half-life of 3 days tells a trader the natural timescale: a few days to a couple of weeks, not minutes and not months. It doesn't say any one trade will revert on schedule, or that the mean itself will stay put.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: August 2007",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This warning came true for a whole industry at once, in August 2007. That summer, losses on US subprime mortgages were spreading through credit markets.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "7–10 August 2007: the 'quant quake'",
+       "size": 26
+      },
+      {
+       "icon": "fire",
+       "name": "fire",
+       "x": 60,
+       "y": 80,
+       "s": 0.8,
+       "label": "credit turmoil",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then quantitative long-short equity funds broke. Their books leaned on short-horizon mean reversion: buy stocks that had fallen too far against their peers, sell ones that had risen too far, and wait for the drift term to close the gap.",
+     "do": [
+      {
+       "box": "f",
+       "x": 220,
+       "y": 90,
+       "w": 520,
+       "h": 90,
+       "text": "quant long/short equity funds",
+       "size": 22,
+       "sub": "buy recent losers, sell recent winners",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Many held the same trades: in effect, the same rubber band.",
+     "do": [
+      {
+       "box": "c",
+       "x": 220,
+       "y": 200,
+       "w": 520,
+       "h": 76,
+       "text": "crowded: the same rubber band",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "With no obvious news in the stocks themselves, many of these funds suffered sudden, severe losses over a few days. One large bank's flagship quant fund took in about $3 billion of new capital after its losses.",
+     "speak": "With no obvious news in the stocks themselves, many of these funds suffered sudden, severe losses over a few days. One large bank's flagship quant fund took in about 3 billion dollars of new capital after its losses.",
+     "do": [
+      {
+       "box": "l",
+       "x": 220,
+       "y": 296,
+       "w": 520,
+       "h": 90,
+       "text": "sudden, severe losses",
+       "size": 22,
+       "sub": "no obvious news in the stocks",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three days the wrong way",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Amir Khandani and Andrew Lo rebuilt the week with a deliberately simple strategy. Each day, buy the previous day's losers and sell its winners. A pure bet on short-horizon reversion.",
+     "do": [
+      {
+       "chart": "q",
+       "x": 40,
+       "y": 30,
+       "w": 450,
+       "h": 390,
+       "title": "simple reversion strategy, daily return",
+       "xd": [
+        6.4,
+        10.6
+       ],
+       "yd": [
+        -3.5,
+        1.5
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -3,
+         "−3%"
+        ],
+        [
+         -2,
+         "−2%"
+        ],
+        [
+         -1,
+         "−1%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1%"
+        ]
+       ],
+       "xt": [
+        [
+         7,
+         "7 Aug"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         9,
+         "9"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "It lost on the seventh, about 1.16 percent. It lost 2.83 percent on the eighth, and 2.86 percent on the ninth. Mean reversion ran backwards for three days.",
+     "speak": "It lost on the seventh, about 1 point one six percent. It lost 2 point eight three percent on the eighth, and 2 point eight six percent on the ninth. Mean reversion ran backwards for three days.",
+     "do": [
+      {
+       "bars": "qb",
+       "chart": "q",
+       "data": [
+        [
+         7,
+         -1.16,
+         "−1.16%",
+         "red"
+        ],
+        [
+         8,
+         -2.83,
+         "−2.83%",
+         "red"
+        ],
+        [
+         9,
+         -2.86,
+         "−2.86%",
+         "red"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "Then on Friday the tenth, the reversion came, sharply. But funds forced to cut on the Wednesday and Thursday had sold near the bottom, and missed it.",
+     "do": [
+      {
+       "note": "qr",
+       "chart": "q",
+       "at": [
+        10,
+        0.7
+       ],
+       "text": "sharp rebound",
+       "size": 17,
+       "tone": "green"
+      },
+      {
+       "box": "m",
+       "x": 510,
+       "y": 60,
+       "w": 260,
+       "h": 100,
+       "text": "10 Aug: rebound\ntoo late for funds\nalready forced out",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Their explanation, offered as a hypothesis, not a proven fact: at least one large fund unwound a quant book fast, probably to raise cash or cut risk. Its selling pushed the same stocks the same way for days. Others hit their risk limits and had to sell too.",
+     "do": [
+      {
+       "box": "h",
+       "x": 510,
+       "y": 175,
+       "w": 260,
+       "h": 100,
+       "text": "hypothesis: one big\nfund unwinds; others\nare forced to sell",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "They also found the strategy's returns had been shrinking for years as more money chased it. That pushed funds to use more leverage to keep returns up.",
+     "do": [
+      {
+       "box": "lv",
+       "x": 510,
+       "y": 300,
+       "w": 260,
+       "h": 100,
+       "text": "returns shrinking",
+       "size": 20,
+       "sub": "more leverage",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where does the textbook version break? The model assumes the push away from the mean is sigma d W: mean zero, no memory, independent of anyone's positions.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two assumptions that failed",
+       "size": 26
+      },
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "assumed: push = σ dW",
+       "size": 21,
+       "sub": "random, mean zero",
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "Aug 2007: steady selling",
+       "size": 21,
+       "sub": "a drift away from μ",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "a1",
+        "b1"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In August 2007 the push was a large, steady, one-way flow. So for as long as it lasted, it acted like a drift away from the mean.",
+     "do": [
+      {
+       "pulse": "b1"
+      }
+     ]
+    },
+    {
+     "say": "The model also treats theta as a constant of nature. In practice, the pull back is supplied by traders with capital to buy what others are selling.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 40,
+       "y": 220,
+       "w": 340,
+       "h": 100,
+       "text": "assumed: θ is constant",
+       "size": 21,
+       "sub": "a law of nature",
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 220,
+       "w": 340,
+       "h": 100,
+       "text": "θ = traders with capital",
+       "size": 21,
+       "sub": "who can be forced out",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "a2",
+        "b2"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "When those traders are the ones being forced out, theta drops toward zero exactly when the gap is widest.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 375,
+       "text": "the pull weakens exactly when the gap is widest",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "note": "k2",
+       "x": 400,
+       "y": 410,
+       "text": "lesson: size so you survive the gap widening first",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do practitioners actually use OU? The best-known place is pairs trading. Build a spread between two related markets, then fit an OU process to that spread's history.",
+     "speak": "So how do practitioners actually use O U? The best-known place is pairs trading. Build a spread between two related markets, then fit an O U process to that spread's history.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on a real desk",
+       "size": 26
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "1. pairs trading",
+       "size": 21,
+       "sub": "fit OU to a spread",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The fitted theta says whether the spread reverts fast enough to trade. The half-life gives a sane holding period. And the resting spread gives natural entry and exit levels, like a z-score: say, enter two resting standard deviations away, exit near the mean.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "θ, t½ and the resting spread",
+       "size": 21,
+       "sub": "enter ~2 sd out, exit near μ",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Second, the half-life is a horizon filter. If a signal's half-life is 2 days, a trade held for 3 weeks is fighting the wrong timescale. And one closed in 10 minutes never lets the edge play out.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "2. horizon filter",
+       "size": 21,
+       "sub": "hold on the half-life's clock",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Third, it's a diagnostic. If a fit gives phi of one or more, that's evidence the series behaves like a random walk, not a mean-reverter.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "3. diagnostic",
+       "size": 21,
+       "sub": "φ ≥ 1: no reversion found",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "One caveat from day one. A half-life is an estimate from noisy data, so give it a confidence interval, and test any trading rule on fresh data.",
+     "do": [
+      {
+       "box": "u5",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 90,
+       "text": "a half-life is an estimate, not a constant",
+       "size": 21,
+       "sub": "give it an interval · test it out of sample",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five pitfalls. One: treating the mean as fixed when it isn't. Real fair values and moving averages drift. Some of what looks like pulling back to the old mean is really chasing a new one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where OU fitting goes wrong",
+       "size": 26
+      },
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "1. μ drifts",
+       "size": 20,
+       "sub": "re-estimate it on a rolling basis",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: small-sample bias. On short, noisy samples, the fitted phi is biased downward, away from 1. So reversion looks faster than it is, and the half-life looks too short.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "2. φ biased low",
+       "size": 20,
+       "sub": "reversion looks too fast",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: failing to tell phi apart from 1 in a small sample doesn't prove it's a random walk. There may just not be enough data to see a slow but real reversion. Absence of evidence isn't evidence of absence.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 90,
+       "text": "3. 'can't reject' ≠ θ = 0",
+       "size": 20,
+       "sub": "maybe too little data",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: regimes. Theta, mu and sigma are all assumed constant. A spread can revert briskly in calm markets and barely at all in a crisis. One full-sample theta averages over both.",
+     "do": [
+      {
+       "box": "m4",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 90,
+       "text": "4. regimes change θ",
+       "size": 20,
+       "sub": "calm ≠ crisis",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five, the one August 2007 taught: the half-life is about the average path, not a promise about any one trade. Size the stop and the holding time for the noise too.",
+     "do": [
+      {
+       "box": "m5",
+       "x": 220,
+       "y": 300,
+       "w": 360,
+       "h": 90,
+       "text": "5. t½ is not a promise",
+       "size": 20,
+       "sub": "allow for the noise",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What did this desk's own tests find? First, a literal OU-band test on four currency crosses: Aussie New Zealand, euro Swiss, euro sterling and Aussie Canada. Verdict: too small to tell.",
+     "speak": "What did this desk's own tests find? First, a literal O U band test on four currency crosses: Aussie New Zealand, euro Swiss, euro sterling and Aussie Canada. Verdict: too small to tell.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "desk test: ou-bands-fx-crosses",
+       "size": 24
+      },
+      {
+       "box": "v",
+       "x": 40,
+       "y": 66,
+       "w": 300,
+       "h": 70,
+       "text": "too small to tell",
+       "size": 24,
+       "sub": "underpowered",
+       "tone": "amber"
+      },
+      {
+       "chart": "x",
+       "x": 370,
+       "y": 66,
+       "w": 400,
+       "h": 240,
+       "title": "how 68 closed OU trades ended",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        55
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         25,
+         "25"
+        ],
+        [
+         50,
+         "50"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "time stop"
+        ],
+        [
+         2,
+         "stop"
+        ],
+        [
+         3,
+         "target"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "It produced only 22 out-of-sample trades, against a floor of 30. So this universe can't test the idea on daily data. The out-of-sample score looked good, but the in-sample one went the other way.",
+     "speak": "It produced only 22 out of sample trades, against a floor of 30. So this universe can't test the idea on daily data. The out of sample score looked good, but the in sample one went the other way.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 150,
+       "w": 300,
+       "h": 70,
+       "text": "22 OOS trades",
+       "size": 21,
+       "sub": "floor was 30",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The telling number: of 68 closed trades, 46 ended on the time stop at three half-lives, 18 on the stop, and only 4, 6 percent, reached the OU target. These crosses mostly drifted part of the way back and rarely finished the reversion.",
+     "speak": "The telling number: of 68 closed trades, 46 ended on the time stop at three half-lives, 18 on the stop, and only 4, 6 percent, reached the O U target. These crosses mostly drifted part of the way back and rarely finished the reversion.",
+     "do": [
+      {
+       "bars": "xb",
+       "chart": "x",
+       "data": [
+        [
+         1,
+         46,
+         "46",
+         "amber"
+        ],
+        [
+         2,
+         18,
+         "18",
+         "red"
+        ],
+        [
+         3,
+         4,
+         "4 (6%)",
+         "green"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Second, a plainer daily band fade: a close outside a volatility band, faded back toward the twenty-day average, on 25 pairs plus gold, with costs. Verdict: nothing found. Price outside the band was no more likely to come back than shuffled prices were.",
+     "do": [
+      {
+       "box": "w",
+       "x": 40,
+       "y": 330,
+       "w": 720,
+       "h": 90,
+       "text": "daily-band-fade: nothing found",
+       "size": 21,
+       "sub": "t 0.85 vs a shuffled-price bar of 2.00 · no better than chance",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So, read plainly. Neither result is proof against mean reversion. But nothing here shows that OU bands work. On this desk, OU is a description and a research candidate, not a validated feature.",
+     "speak": "So, read plainly. Neither result is proof against mean reversion. But nothing here shows that O U bands work. On this desk, O U is a description and a research candidate, not a validated feature.",
+     "do": [
+      {
+       "box": "w0",
+       "x": 40,
+       "y": 230,
+       "w": 300,
+       "h": 80,
+       "text": "description, not a signal",
+       "size": 20,
+       "sub": "not validated here",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The OU equation is drift plus diffusion: a pull back toward the mean, sized by theta and the gap, plus random noise sized by sigma. Set theta to zero and it's a random walk.",
+     "speak": "Let's recap. The O U equation is drift plus diffusion: a pull back toward the mean, sized by theta and the gap, plus random noise sized by sigma. Set theta to zero and it's a random walk.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 36,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "dX = θ(μ − X)dt + σ dW",
+       "size": 22,
+       "sub": "pull home + noise · θ = 0 is a random walk",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The half-life, the log of two over theta, turns that into days. Fit it from daily data with an AR(1), then theta is minus the log of phi. Phi of 0.90 gives about 6.6 days, and phi of one or more means the model doesn't apply.",
+     "speak": "The half-life, the log of two over theta, turns that into days. Fit it from daily data with an A R one, then theta is minus the log of phi. Phi of nought point nine nought gives about 6 point six days, and phi of one or more means the model doesn't apply.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "t½ = ln 2 / θ,  θ = −ln φ",
+       "size": 22,
+       "sub": "φ = 0.90 → ≈ 6.6 days · φ ≥ 1: no model",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the half-life is the average path, not your path. A crowded band can run backwards first, as August 2007 showed. On this desk, the OU bands were too small to tell, and the daily band fade found nothing.",
+     "speak": "And the half-life is the average path, not your path. A crowded band can run backwards first, as August 2007 showed. On this desk, the O U bands were too small to tell, and the daily band fade found nothing.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "the average path, not your path",
+       "size": 22,
+       "sub": "size to survive the gap widening first",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the calculator, the live slider and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: the φ → θ → half-life calculator, slider and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

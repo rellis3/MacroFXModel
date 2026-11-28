@@ -106,6 +106,13 @@
    "lesson": "lessons/options-four-positions.html"
   },
   {
+   "slug": "ou-mean-reversion",
+   "title": "Mean reversion and the OU process, from scratch",
+   "minutes": 18,
+   "blurb": "A ball on a rubber band, the equation behind 'mean-reverting', and how a regression on daily closes becomes a half-life in days. No maths background needed.",
+   "lesson": "lessons/ou-mean-reversion.html"
+  },
+  {
    "slug": "point-in-time-data-survivorship-bias",
    "title": "What did we know at the time? Point-in-time data and survivorship bias",
    "minutes": 19,
