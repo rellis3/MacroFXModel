@@ -42,11 +42,11 @@ async function server({ owner = false } = {}) {
 test('the public filter: public parts only, both hidden lists honoured, newest first', () => {
   const hidden = new Set([...readHiddenIds({ ids: ['2026-11-24-podcast-daily'] }), ...readHiddenIds({ ids: ['pod-2026-11-21-podcast-daily'] })]);
   const rows = publicEpisodes(EPISODES, hidden);
-  assert.deepEqual(rows.map(r => r.id), ['2026-11-27-podcast-weekly', '2026-11-26-podcast-flash-cpi', '2026-11-25-podcast-daily', '2026-11-23-weekahead', '2026-11-22-weekly']);
+  assert.deepEqual(rows.map(r => r.id), ['2026-11-27-podcast-weekly', '2026-11-26-podcast-flash-cpi', '2026-11-25-podcast-daily']);     // no video soundtrack, ever
   assert.ok(rows.every(r => PUBLIC_PARTS.includes(r.part) && r.label));
   assert.deepEqual(rows[0].chapters, [{ title: 'Open', start: 0 }, { title: 'Rates', start: 61.2 }]);
   assert.equal(rows[1].chapters, undefined);
-  assert.equal(rows.find(r => r.part === 'weekly').label, 'Week in Review');
+  assert.equal(rows[1].label, 'Release flash');
 });
 
 test('chapters on upload are optional and tolerant', () => {
@@ -63,7 +63,7 @@ test('routes: list, MP3 with Range 206/416, private parts and hidden ids 404, fe
   try {
     const r = await fetch(`${s.base}/api/helix/podcast/public/episodes`); assert.equal(r.status, 200);
     assert.match(r.headers.get('cache-control'), /public/);
-    const j = await r.json(); assert.equal(j.episodes.length, 5); assert.ok(!JSON.stringify(j).includes('privatekey'));
+    const j = await r.json(); assert.equal(j.episodes.length, 3); assert.ok(!JSON.stringify(j).includes('privatekey'));
 
     const full = await fetch(`${s.base}/api/helix/podcast/public/2026-11-27-podcast-weekly.mp3`); assert.equal(full.status, 200);
     assert.equal(full.headers.get('content-type'), 'audio/mpeg'); assert.match(full.headers.get('cache-control'), /public/); assert.equal((await full.arrayBuffer()).byteLength, 4000);
@@ -72,7 +72,7 @@ test('routes: list, MP3 with Range 206/416, private parts and hidden ids 404, fe
     const bad = await fetch(`${s.base}/api/helix/podcast/public/2026-11-27-podcast-weekly.mp3`, { headers: { Range: 'bytes=5000-' } });
     assert.equal(bad.status, 416); assert.equal(bad.headers.get('content-range'), 'bytes */4000'); await bad.arrayBuffer();
 
-    for (const id of ['2026-11-27-morning', '2026-11-27-special-x', '2026-11-24-podcast-daily', '2026-11-21-podcast-daily', 'nope-not-there']) {
+    for (const id of ['2026-11-27-morning', '2026-11-27-special-x', '2026-11-22-weekly', '2026-11-23-weekahead', '2026-11-24-podcast-daily', '2026-11-21-podcast-daily', 'nope-not-there']) {
       const x = await fetch(`${s.base}/api/helix/podcast/public/${id}.mp3`); assert.equal(x.status, 404, id); await x.arrayBuffer();
     }
     const trav = await fetch(`${s.base}/api/helix/podcast/public/..%2Findex.json`); assert.equal(trav.status, 404); await trav.arrayBuffer();
@@ -83,8 +83,8 @@ test('routes: list, MP3 with Range 206/416, private parts and hidden ids 404, fe
     assert.match(f.headers.get('x-robots-tag'), /noindex/);
     assert.ok(xml.includes('Description only: not advice.'));
     const encl = [...xml.matchAll(/enclosure url="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(encl.length, 5); assert.ok(encl.every(u => u.startsWith('https://standalone.example/api/podcast/') && u.endsWith('.mp3')));
-    assert.ok(!xml.includes('morning'));
+    assert.equal(encl.length, 3); assert.ok(encl.every(u => u.startsWith('https://standalone.example/api/podcast/') && u.endsWith('.mp3')));
+    assert.ok(!xml.includes('morning') && !xml.includes('weekahead') && !xml.includes('2026-11-22-weekly'));
 
     // the private feed still answers on its own key (the /public/ skip did not break it)
     const priv = await fetch(`${s.base}/api/helix/podcast/privatekey0123456789abcd/feed.xml`); assert.equal(priv.status, 200); await priv.text();

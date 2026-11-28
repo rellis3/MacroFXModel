@@ -7,14 +7,14 @@
 //   GET  /api/helix/podcast/public/feed.xml   no auth: the public RSS feed (Apple Podcasts, Pocket Casts); enclosures point at the STANDALONE site's MP3 path
 //   POST /api/helix/podcast/hide { id, hidden?: false }  owner only: take an episode off (or back onto) the public list (R2 helix/podcast/hidden.json)
 //
-// PUBLIC = the audio-first programmes (podcast-weekly, podcast-flash, podcast-daily) and the weekly / weekahead programmes' audio, MINUS the ids in
-// helix/podcast/hidden.json and helix/media/hidden.json. The morning / evening / special soundtracks stay on the private feed only. The private feed key is never
+// PUBLIC = the real two-voice show only (parts podcast-weekly, podcast-flash, podcast-daily), MINUS the ids in helix/podcast/hidden.json and
+// helix/media/hidden.json. No video soundtrack (morning / evening / weekly / weekahead / special) is ever public, even if one is in the index. The private feed key is never
 // read or printed here. Description and education only: titles, lengths, dates and chapter names; no P&L, no trade calls.
 import { PARTS } from './helixBroadcastCore.js';
 import { byteRange } from './helixMediaCore.js';
 
-export const PUBLIC_PARTS = ['podcast-weekly', 'podcast-flash', 'podcast-daily', 'weekly', 'weekahead'];
-export const PART_LABEL = { 'podcast-weekly': 'Weekly deep-dive', 'podcast-flash': 'Release flash', 'podcast-daily': 'Daily', weekly: 'Week in Review', weekahead: 'Week Ahead' };
+export const PUBLIC_PARTS = ['podcast-weekly', 'podcast-flash', 'podcast-daily'];       // the real two-voice show ONLY, never a video soundtrack
+export const PART_LABEL = { 'podcast-weekly': 'Weekly deep-dive', 'podcast-flash': 'Release flash', 'podcast-daily': 'Daily' };
 export const PODCAST_HIDDEN_KEY = 'helix/podcast/hidden.json';
 export const MEDIA_HIDDEN_KEY = 'helix/media/hidden.json';
 export const INDEX_KEY = 'helix/podcast/index.json';
@@ -50,9 +50,7 @@ export function publicEpisodes(episodes, hidden = new Set()) {
 }
 
 const hms = s => { const t = Math.max(0, Math.round(+s || 0)); return `${String(Math.floor(t / 3600)).padStart(2, '0')}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
-const itemText = e => (/^podcast-/.test(e.part)
-  ? `${PART_LABEL[e.part]}: two voices, written for the ear, on what happened in markets and why. Description and education only. Not a forecast, not advice, not a trade.`
-  : `${PART_LABEL[e.part]}: the desk's programme, narrated by H.E.L.I.X. Description and education only. Not a forecast, not advice, not a trade.`);
+const itemText = e => `${PART_LABEL[e.part]}: two voices, written for the ear, on what happened in markets and why. Description and education only. Not a forecast, not advice, not a trade.`;
 
 /** The PUBLIC RSS feed. site = the standalone site's origin (enclosures at <site>/api/podcast/<id>.mp3, the page at <site>/podcast). Shared with a small group of
  * friends, not for discovery: itunes:block keeps it out of every directory (subscribing by pasting the URL still works). */
