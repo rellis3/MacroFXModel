@@ -267,6 +267,13 @@
    "lesson": "lessons/sharpe-family-deflated.html"
   },
   {
+   "slug": "tail-risk-hedging-convexity",
+   "title": "Tail-risk hedging and convexity, from scratch",
+   "minutes": 18,
+   "blurb": "Pennies in front of a steamroller: why the bend in a payoff matters more than its average, what a tail hedge costs every calm year, and what it paid in March 2020.",
+   "lesson": "lessons/tail-risk-hedging-convexity.html"
+  },
+  {
    "slug": "taylor-rule",
    "title": "The Taylor Rule, from scratch",
    "minutes": 19,
