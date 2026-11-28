@@ -8941,7 +8941,10 @@ app.get('/api/residual-fx8-forward', async (_req, res) => {
     const raw = await kv.get('residual_fx8_forward_v1').catch(() => null), p = raw ? JSON.parse(raw) : null, payload = p?.data ?? p;
     if (!payload?.latest) return res.json({ ok: false, error: 'no record yet: the Railway recorder runs nightly at 22:40 London (service residualFx8Forward)' });
     const craw = await kv.get('residual_fx8_carry_forward_v1').catch(() => null), cp = craw ? JSON.parse(craw) : null;
-    res.json({ ok: true, ...payload, carryShadow: cp?.data ?? null });
+    // the last recorder run in this process (since the last deploy): what it printed or why it failed, so a broken night is visible
+    const lastRun = _rfx8Run ? { source: _rfx8Run.source, startedAt: new Date(_rfx8Run.startedAt).toISOString(), done: _rfx8Run.done,
+      result: _rfx8Run.result ?? null, error: _rfx8Run.error ?? null } : null;
+    res.json({ ok: true, ...payload, carryShadow: cp?.data ?? null, lastRun });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // Nightly recorder on Railway (owner 2026-11-28: nothing runs on the laptop, so the record stalled after 2026-11-12).
@@ -9010,7 +9013,9 @@ if (process.env.OANDA_KEY && process.env.OANDA_ACCOUNT_ID && svcEnabled('residua
   setTimeout(async () => {
     try {
       const raw = await kv.get('residual_fx8_forward_v1'), p = raw ? JSON.parse(raw) : null, asOf = Date.parse((p?.data ?? p)?.asOf ?? 0);
-      if (!(asOf > Date.now() - 24 * 3600_000)) svcRun('residualFx8Forward', () => _rfx8Tick('boot catch-up').promise);
+      const shadow = await kv.get('residual_fx8_carry_forward_v1');
+      // also when the carry shadow has never saved a summary (a re-run of the main record is idempotent: rows are de-duplicated by date)
+      if (!(asOf > Date.now() - 24 * 3600_000) || !shadow) svcRun('residualFx8Forward', () => _rfx8Tick(shadow ? 'boot catch-up' : 'boot: shadow missing').promise);
     } catch (e) { console.error('[residual-fx8-forward] boot check:', e.message); }
   }, 3 * 60_000);
   console.log('[residual-fx8-forward] nightly recorder armed at 22:40 London (SVC_RESIDUAL_FX8_FORWARD=0 to disable)');

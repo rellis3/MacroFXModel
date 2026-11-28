@@ -77,6 +77,15 @@ const _CF_EXACT = new Set([
                              // 2026-10-20 and its outcome; not re-derivable once the live window moves on. Must also be in _worker.js PERMANENT_KEYS.
   'cb_rate_futures_v1',     // the other central banks' rate futures, pushed from the owner's TWS by scripts/rates_line/refresh_cb_expectations.py
   'residual_fx8_forward_v1', // FX8 residual book forward paper record (forge/RESIDUAL_FX8_FORWARD_PREREG.md), pushed nightly by scripts/residual-fx8-forward/record.py. Also in _worker.js (both lists).
+  // The Railway recorder (server.js _rfx8Tick) keeps the record's own files here between runs: written by server.js directly, so
+  // _worker.js is not involved. Without these the container-local store would lose them on every redeploy, and the financing
+  // log cannot be re-fetched (OANDA only serves today's rates).
+  'residual_fx8_forward_record_csv_v1',        // record.csv: the hash-chained daily rows of the frozen FX8 forward record
+  'residual_fx8_forward_finlog_csv_v1',        // financing_log.csv: OANDA financing rates logged each night (not re-derivable)
+  'residual_fx8_forward_disc_v1',              // discrepancies.log: recorded rows the rebuild no longer reproduces
+  'residual_fx8_carry_forward_v1',             // carry-guard forward shadow summary (forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md)
+  'residual_fx8_carry_forward_record_csv_v1',  // carry-guard shadow record.csv
+  'residual_fx8_carry_forward_disc_v1',        // carry-guard shadow discrepancies.log
   'xccy_basis_v1',
   'xccy_basis_hist',
   'options_skew_v1',        // the laptop's IBKR options-skew pull (scripts/rates_line/refresh_options_skew.py)
