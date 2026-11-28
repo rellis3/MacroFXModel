@@ -1,0 +1,779 @@
+{
+ "slug": "options-four-positions",
+ "title": "What is an option? The four positions",
+ "lesson": "lessons/options-four-positions.html",
+ "minutes": 7,
+ "blurb": "Options from zero: insurance on a price, the two choices that make four positions, and why 'lots of puts' doesn't mean bearish.",
+ "sources": [
+  "lessons/options-four-positions.html"
+ ],
+ "scenes": [
+  {
+   "title": "Insurance on a price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with something you already know: house insurance. You pay a small amount every year. If something bad happens, the insurer pays out. If nothing happens, you've lost the premium, and that's it.",
+     "do": [
+      {
+       "icon": "you",
+       "name": "house",
+       "x": 70,
+       "y": 80,
+       "s": 1.2,
+       "label": "you",
+       "tone": "blue"
+      },
+      {
+       "icon": "ins",
+       "name": "shield",
+       "x": 610,
+       "y": 80,
+       "s": 1.2,
+       "label": "the insurer",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "you",
+        "ins"
+       ],
+       "label": "small premium",
+       "bend": -30,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "ins",
+        "you"
+       ],
+       "label": "pays out if disaster",
+       "bend": -30,
+       "tone": "amber",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "An option is exactly that, but on a price. A put is insurance on a stock or an index. You pay a premium, and you get the right to sell at a fixed price, called the strike, even if the market crashes.",
+     "do": [
+      {
+       "box": "put",
+       "x": 190,
+       "y": 300,
+       "w": 420,
+       "h": 100,
+       "text": "a PUT",
+       "sub": "the right to SELL at the strike",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "And the person who sold you that put is the insurance company. They pocket the premium on day one, and in exchange they're obliged to pay out if the bad thing happens, however bad it gets.",
+     "do": [
+      {
+       "note": "obl",
+       "x": 400,
+       "y": 40,
+       "text": "buyer: a right  ·  seller: an obligation",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two choices, four positions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A call is the same deal pointed the other way: the right to buy at the strike. Useful if the price rockets.",
+     "do": [
+      {
+       "note": "hc",
+       "x": 300,
+       "y": 40,
+       "text": "CALL: right to buy",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "note": "hp",
+       "x": 610,
+       "y": 40,
+       "text": "PUT: right to sell",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So every option position comes from just two choices. Is it a call or a put? And did you buy it, or sell it?",
+     "do": [
+      {
+       "note": "rb",
+       "x": 75,
+       "y": 140,
+       "text": "BOUGHT",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "rs",
+       "x": 75,
+       "y": 330,
+       "text": "SOLD",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That gives four boxes. Bought a call, and you want the price to go up. Bought a put, and you want it to go down.",
+     "do": [
+      {
+       "box": "lc",
+       "x": 160,
+       "y": 80,
+       "w": 280,
+       "h": 120,
+       "text": "long call",
+       "sub": "wants UP",
+       "tone": "green"
+      },
+      {
+       "box": "lp",
+       "x": 470,
+       "y": 80,
+       "w": 280,
+       "h": 120,
+       "text": "long put",
+       "sub": "wants DOWN",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now a question for you. If you sold a put, so you're the insurance company, are you hoping the price goes up, or down? Pause and decide.",
+     "ask": {
+      "q": "You SOLD a put (you're the insurer). Do you want the price to go up or down?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "sp",
+       "x": 470,
+       "y": 270,
+       "w": 280,
+       "h": 120,
+       "text": "short put",
+       "sub": "wants … ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Up, or at least not down. The insurer wants nothing bad to happen, so a sold put is a bullish position. And a sold call wants the price to stay put or fall.",
+     "do": [
+      {
+       "sub": "sp",
+       "text": "wants UP (or calm)"
+      },
+      {
+       "box": "sc",
+       "x": 160,
+       "y": 270,
+       "w": 280,
+       "h": 120,
+       "text": "short call",
+       "sub": "wants DOWN (or calm)",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rights and obligations",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put real numbers on it. A strike of 100, three months to go, and 20 percent volatility. The call costs 4.23, and the put costs 3.73.",
+     "speak": "Let's put real numbers on it. A strike of 100, three months to go, and 20 percent volatility. The call costs four point two three, and the put costs three point seven three.",
+     "do": [
+      {
+       "box": "cc",
+       "x": 90,
+       "y": 50,
+       "w": 280,
+       "h": 90,
+       "text": "call costs 4.23",
+       "tone": "green"
+      },
+      {
+       "box": "pc",
+       "x": 430,
+       "y": 50,
+       "w": 280,
+       "h": 90,
+       "text": "put costs 3.73",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "If you bought, the worst that can happen is losing what you paid. A right can always be walked away from.",
+     "do": [
+      {
+       "box": "buy",
+       "x": 90,
+       "y": 180,
+       "w": 620,
+       "h": 90,
+       "text": "buyer's worst case: lose the premium",
+       "sub": "4.23 on the call, 3.73 on the put",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If you sold, the best that can happen is keeping the premium. The worst is much bigger, because an obligation can't be walked away from. Sell a call, and there's no limit to how high the price can go.",
+     "do": [
+      {
+       "box": "sell",
+       "x": 90,
+       "y": 300,
+       "w": 620,
+       "h": 90,
+       "text": "seller's best case: keep the premium",
+       "sub": "worst case: a sold call has no limit",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The hockey stick",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how a bought call pays out on the day it expires. Below the strike, it's worthless. Above the strike, it's worth one point for every point the price is above it.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 36,
+       "size": 30,
+       "parts": [
+        [
+         "call pays ",
+         "a"
+        ],
+        [
+         "max(price − strike, 0)",
+         "pay",
+         "green"
+        ],
+        [
+         "  −  premium",
+         "prem",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "chart": "hs",
+       "x": 110,
+       "y": 70,
+       "w": 580,
+       "h": 360,
+       "title": "profit at expiry",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        -42,
+        42
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -30,
+         "−30"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         30,
+         "+30"
+        ]
+       ],
+       "xt": [
+        [
+         60,
+         "60"
+        ],
+        [
+         100,
+         "strike 100"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "Take off the 4.23 you paid, and you get this shape: a hockey stick. You can lose 4.23 at most. Your gain has no ceiling.",
+     "speak": "Take off the four point two three you paid, and you get this shape: a hockey stick. You can lose four point two three at most. Your gain has no ceiling.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "prem"
+      },
+      {
+       "hl": "e",
+       "part": "prem",
+       "tone": "amber"
+      },
+      {
+       "series": "lc",
+       "chart": "hs",
+       "pts": [
+        [
+         60,
+         -4.23
+        ],
+        [
+         65,
+         -4.23
+        ],
+        [
+         70,
+         -4.23
+        ],
+        [
+         75,
+         -4.23
+        ],
+        [
+         80,
+         -4.23
+        ],
+        [
+         85,
+         -4.23
+        ],
+        [
+         90,
+         -4.23
+        ],
+        [
+         95,
+         -4.23
+        ],
+        [
+         100,
+         -4.23
+        ],
+        [
+         105,
+         0.77
+        ],
+        [
+         110,
+         5.77
+        ],
+        [
+         115,
+         10.77
+        ],
+        [
+         120,
+         15.77
+        ],
+        [
+         125,
+         20.77
+        ],
+        [
+         130,
+         25.77
+        ],
+        [
+         135,
+         30.77
+        ],
+        [
+         140,
+         35.77
+        ]
+       ],
+       "tone": "green",
+       "label": "bought call",
+       "lat": [
+        128,
+        23.8
+       ],
+       "ldx": -10,
+       "ldy": -16,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "The seller holds the mirror image. Flip the picture upside down. They keep 4.23 at most, and their loss has no floor.",
+     "speak": "The seller holds the mirror image. Flip the picture upside down. They keep four point two three at most, and their loss has no floor.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "series": "sc",
+       "chart": "hs",
+       "pts": [
+        [
+         60,
+         4.23
+        ],
+        [
+         65,
+         4.23
+        ],
+        [
+         70,
+         4.23
+        ],
+        [
+         75,
+         4.23
+        ],
+        [
+         80,
+         4.23
+        ],
+        [
+         85,
+         4.23
+        ],
+        [
+         90,
+         4.23
+        ],
+        [
+         95,
+         4.23
+        ],
+        [
+         100,
+         4.23
+        ],
+        [
+         105,
+         -0.77
+        ],
+        [
+         110,
+         -5.77
+        ],
+        [
+         115,
+         -10.77
+        ],
+        [
+         120,
+         -15.77
+        ],
+        [
+         125,
+         -20.77
+        ],
+        [
+         130,
+         -25.77
+        ],
+        [
+         135,
+         -30.77
+        ],
+        [
+         140,
+         -35.77
+        ]
+       ],
+       "tone": "red",
+       "label": "sold call",
+       "lat": [
+        128,
+        -23.8
+       ],
+       "ldx": -10,
+       "ldy": 18,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "Every option trade is like this. One person's hockey stick is exactly the other person's, upside down.",
+     "do": [
+      {
+       "note": "mir",
+       "chart": "hs",
+       "at": [
+        96,
+        34
+       ],
+       "text": "same contract, opposite sides",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Buyers and sellers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a pattern worth remembering. Both buyers, the bought call and the bought put, have time working against them. Every day nothing happens, their option is worth a little less.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 60,
+       "w": 320,
+       "h": 130,
+       "text": "BUYERS\ntime works against you",
+       "sub": "they want big moves",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 165,
+       "y": 210,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "a little less each day"
+      }
+     ]
+    },
+    {
+     "say": "Both sellers have time on their side. They collect that slow decay every quiet day, and they're hurt by big moves.",
+     "do": [
+      {
+       "box": "s",
+       "x": 420,
+       "y": 60,
+       "w": 320,
+       "h": 130,
+       "text": "SELLERS\ntime works for you",
+       "sub": "big moves hurt them",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "icon": "pig",
+       "name": "piggy",
+       "x": 530,
+       "y": 210,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "collects quiet days",
+       "sym": "£"
+      }
+     ]
+    },
+    {
+     "say": "Later lessons give these names: theta for time, gamma and vega for moves. But it all comes back to this one question: did you buy, or did you sell?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 412,
+       "text": "the key question: bought or sold?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lots of puts isn't bearish",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's where this matters on a trading screen. People say there are a lot of puts out there, so the market is bearish.",
+     "do": [
+      {
+       "icon": "mega",
+       "name": "megaphone",
+       "x": 70,
+       "y": 60,
+       "s": 1.0,
+       "tone": "red",
+       "label": "\"lots of puts = bearish!\""
+      }
+     ]
+    },
+    {
+     "say": "But every put has a buyer and a seller. The buyer is bearish and the seller is bullish, and they're holding the same piece of paper. Counting the puts can't tell you which side anyone is on.",
+     "do": [
+      {
+       "box": "pb",
+       "x": 300,
+       "y": 50,
+       "w": 200,
+       "h": 90,
+       "text": "put buyer",
+       "sub": "bearish",
+       "tone": "red"
+      },
+      {
+       "box": "ps",
+       "x": 580,
+       "y": 50,
+       "w": 200,
+       "h": 90,
+       "text": "put seller",
+       "sub": "bullish",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "ps",
+        "pb"
+       ],
+       "label": "same contract",
+       "bend": 30
+      }
+     ]
+    },
+    {
+     "say": "On our own desk, the put to call ratio label hasn't been tested at all, so treat it as a description of how much insurance exists, not a forecast.",
+     "do": [
+      {
+       "box": "pcr",
+       "x": 60,
+       "y": 220,
+       "w": 680,
+       "h": 80,
+       "text": "put/call ratio as a signal",
+       "sub": "not tested here: a description, not a forecast",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the idea that price gets pulled to max pain before expiry was tested, and wasn't shown. A level to know about, not a magnet.",
+     "do": [
+      {
+       "box": "mp",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 80,
+       "text": "price pinned to max pain",
+       "sub": "tested: not shown",
+       "tone": "red"
+      },
+      {
+       "cross": "mp"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. An option is insurance on a price. A call is the right to buy, and a put is the right to sell.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "Call = right to buy · Put = right to sell",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Buyers hold a right and can only lose the premium. Sellers carry an obligation, and can only make the premium.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "Buyer: lose ≤ premium · Seller: make ≤ premium",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And always ask: bought, or sold? A sold put is bullish, and counting puts tells you nothing about direction.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "Always ask: bought or sold?",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the payoff chart to play with, and the exact maths. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: a payoff chart to play with",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

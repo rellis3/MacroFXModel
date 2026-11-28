@@ -28,7 +28,7 @@ Usage:
   python record_broadcast.py --retry-queue      retry failed uploads (run_upload_retry.bat);  --upload-only DIR  upload one recorded folder
   python record_broadcast.py --no-upload --show record only, with the window on screen (to watch a test run)
   python record_broadcast.py --dry-run          no browser, voice, upload or note: a stand-in capture through every later step
-Options: --len short|quick|full  --voice server|kokoro  --rate 1.1  --live (real-time capture)  --fps 30  --base URL  --out DIR  --no-short  --no-podcast  --force
+Options: --len short|quick|full  --voice server|kokoro  --rate 1.1  --live (real-time capture)  --fps 30  --base URL  --out DIR  --no-short  --soundtrack-podcast  --force
 After each upload the SERVER is told (helix_notify.py) and sends the owner's Telegram note; a failed run sends a short failure note the same way. Telegram is never sent from here.
 """
 from __future__ import annotations
@@ -722,7 +722,8 @@ def main() -> None:
     ap.add_argument('--upload-only', default=None, metavar='DIR', help='upload the video already in DIR (its meta.json), with its notes and extras')
     ap.add_argument('--retry-queue', action='store_true', help='retry the failed uploads in out/upload_queue.json, then exit')
     ap.add_argument('--no-short', action='store_true', help='do not cut and upload the 45-60 s Short from the morning video')
-    ap.add_argument('--no-podcast', action='store_true', help='do not publish the audio as a podcast episode')
+    ap.add_argument('--no-podcast', action='store_true', help='(default) do not publish the video soundtrack as a podcast episode')
+    ap.add_argument('--soundtrack-podcast', action='store_true', help='ALSO publish the video soundtrack to the podcast feed. Off by default since 2026-11-28: the podcast is its own two-voice show (podcast_build.py)')
     ap.add_argument('--dry-run', action='store_true', help='no browser, no voice, no upload, no notes: a stand-in capture through every later step (to test the pipeline)')
     ap.add_argument('--base', default=os.environ.get('JARVIS_SITE', BASE))
     ap.add_argument('--out', default=str(OUT))
@@ -750,7 +751,7 @@ def main() -> None:
     if a.upload_only:
         meta = json.loads((Path(a.upload_only) / 'meta.json').read_text(encoding='utf-8'))
         try:
-            res = publish(meta, a.base, out_dir, short_cut=not a.no_short, podcast=not a.no_podcast, dry=a.dry_run)
+            res = publish(meta, a.base, out_dir, short_cut=not a.no_short, podcast=a.soundtrack_podcast and not a.no_podcast, dry=a.dry_run)
             (out_dir / 'last_run.json').write_text(json.dumps({'ok': True, 'uploadOnly': True, **res}, indent=2), encoding='utf-8')
         except Exception as e:
             log(f'FAILED (upload only): {e}')
@@ -817,7 +818,7 @@ def main() -> None:
         stage = 'upload'
         if not a.no_upload:
             try:
-                res = publish(meta, a.base, out_dir, short_cut=not a.no_short, podcast=not a.no_podcast, dry=a.dry_run)
+                res = publish(meta, a.base, out_dir, short_cut=not a.no_short, podcast=a.soundtrack_podcast and not a.no_podcast, dry=a.dry_run)
             except Exception as e:                  # the video is made: queue it for another try instead of losing it
                 if not a.dry_run:
                     (out_dir / QUEUE).write_text(json.dumps(queue_push(read_queue(out_dir), {'dir': str(cap['work']), 'meta': 'meta.json', 'part': part}, time.time()), indent=2), encoding='utf-8')
