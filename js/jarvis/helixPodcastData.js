@@ -38,13 +38,15 @@ export function traderReadFrom(raw, nowMs) {
     const cot = ok(raw.cot), events = eventsOf(raw.events);
     const crowding = cot ? Object.entries(cot.instruments ?? {}).map(([k, v]) => ({ sym: k, state: v.crowd > 0 ? 'crowded long' : v.crowd < 0 ? 'crowded short' : 'mid-range', pct: v.pct })) : null;
     const stories = TR.storyByWindow(links, { events, nowMs, crowding, cotDate: cot?.reportDate ?? null });
+    // each link's verdict per window, compact (the weekly look-back checks a link the last episode described: js/jarvis/helixPodcastLookback.js)
+    const linkStates = Object.fromEntries(Object.entries(links).map(([w, ls]) => [w, (ls ?? []).map(l => ({ id: l.id, verdict: l.verdict, a: l.a?.text ?? null, b: l.b?.text ?? null }))]));
     const win = stories.byWin[1] ? 1 : stories.byWin.live ? 'live' : stories.byWin[5] ? 5 : stories.byWin[20] ? 20 : null;
-    if (win == null) return { win: null, stories, idea: null };
+    if (win == null) return { win: null, stories, idea: null, linkStates };
     const short = win === 20 ? 5 : win, idea = stories.byWin[win];
     const ft = TR.followThrough(vals[short] ?? {}, short), clocks = TR.twoClocks(vals[short] ?? {}, short, vals[20] ?? {}, 20);
     const crowd = TR.crowdedExposed(cot, vals[short] ?? {}, short), news = TR.newsVsPrice(ok(raw.rr)?.recent ?? [], { nowMs });
     const checks = TR.checklist({ idea, links: links[win] ?? [], ft, clocks, crowd, news, events, nowMs });
-    return { win, short, stories, idea, ft, clocks, crowd, news, checks };
+    return { win, short, stories, idea, ft, clocks, crowd, news, checks, linkStates };
   } catch (e) { return { win: null, idea: null, error: String(e?.message ?? e).slice(0, 160) }; }
 }
 
