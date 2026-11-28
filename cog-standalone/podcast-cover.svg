@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1400" width="1400" height="1400" role="img" aria-label="H.E.L.I.X. Briefings cover">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1730"/>
+      <stop offset="1" stop-color="#132a4f"/>
+    </linearGradient>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="1400" fill="url(#bg)"/>
+  <g opacity="0.10" stroke="#ffffff" stroke-width="2">
+    <path d="M0 350H1400M0 700H1400M0 1050H1400M350 0V1400M700 0V1400M1050 0V1400"/>
+  </g>
+  <!-- the double helix: two phase-shifted waves with rungs between them -->
+  <g transform="translate(0 560)">
+    <g stroke="#ffffff" stroke-opacity="0.28" stroke-width="10" stroke-linecap="round">
+      <path d="M88 -92V92M175 -138V138M262 -92V92M438 -92V92M525 -138V138M612 -92V92M788 -92V92M875 -138V138M962 -92V92M1138 -92V92M1225 -138V138M1312 -92V92"/>
+    </g>
+    <path d="M0 0C87.5 -210 262.5 -210 350 0S612.5 210 700 0S962.5 -210 1050 0S1312.5 210 1400 0" fill="none" stroke="url(#a)" stroke-width="34" stroke-linecap="round"/>
+    <path d="M0 0C87.5 210 262.5 210 350 0S612.5 -210 700 0S962.5 210 1050 0S1312.5 -210 1400 0" fill="none" stroke="url(#b)" stroke-width="34" stroke-linecap="round"/>
+  </g>
+  <text x="700" y="1035" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="168" letter-spacing="10" fill="#ffffff">H.E.L.I.X.</text>
+  <text x="700" y="1165" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="600" font-size="78" letter-spacing="30" fill="#93c5fd">BRIEFINGS</text>
+  <text x="700" y="1290" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="500" font-size="40" letter-spacing="4" fill="#cbd5e1" fill-opacity="0.8">MARKETS · ECONOMICS · THE NEWS, EXPLAINED</text>
+</svg>

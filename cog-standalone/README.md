@@ -14,7 +14,7 @@ main site is locked down). It talks **directly** to:
   in your absence), and
 - **OANDA** — for the chart candles.
 
-Every path that isn't the page or one of these four endpoints returns **404**:
+Every path that isn't the page, one of these four endpoints, or the podcast player's routes returns **404**:
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -23,6 +23,31 @@ Every path that isn't the page or one of these four endpoints returns **404**:
 | GET | `/api/vol-forecast/reference/:date` | load one day's raw export |
 | POST | `/api/vol-forecast/reference/:date` | save a day's export to the shared KV |
 | GET | `/api/ohlc-range` | OANDA candles for the chart |
+| GET | `/podcast` (and `/podcast/`, `/podcast?ep=<id>[&t=<seconds>]`) | the H.E.L.I.X. podcast player (`podcast.html`); `?ep=` deep-links one episode |
+| GET | `/podcast/cover.svg`, `/podcast/cover.png` | the generated show cover (`podcast-cover.svg`; the PNG is rendered from it, for podcast apps and the lock screen) |
+| GET | `/api/podcast/episodes` | proxy: the main app's PUBLIC episode list (`/api/helix/podcast/public/episodes`), re-checked, cached 60 s |
+| GET | `/api/podcast/feed.xml` | proxy: the public RSS feed, every address rewritten to this host (subscribe by URL) |
+| GET | `/api/podcast/<id>.mp3` | proxy: streams one public episode, HTTP Range passed through (206/416); `?download=1` saves it |
+| GET | `/robots.txt` | disallows `/podcast` and `/api/podcast` |
+
+### The podcast player (2026-11-28)
+
+Shared with a **small group of friends**: not commercial, not for discovery. The page carries
+`noindex,nofollow`, every podcast route sends `X-Robots-Tag: noindex`, robots.txt disallows it,
+and the feed keeps `<itunes:block>Yes</itunes:block>` so it is never listed in a podcast directory
+(friends can still subscribe by pasting the feed URL). No analytics, no cookies; the page only
+keeps each listener's resume position, speed and volume in their own browser.
+
+The proxies only ever call the main app's `/api/helix/podcast/public/*` routes
+(`js/jarvis/helixPodcastPublic.js`): the real two-voice show only (parts podcast-weekly,
+podcast-flash, podcast-daily; never a video soundtrack), minus the owner's hidden lists. Nothing owner-only is reachable through here.
+To take an episode off the public list, the owner POSTs `/api/helix/podcast/hide {id}` on the main app.
+
+Optional env var on this service: `MAIN_APP_URL` (default `https://macrofxmodel-production.up.railway.app`).
+On the main app, `HELIX_PODCAST_PUBLIC_BASE` (default this service's Railway domain) sets the host the
+main app's own feed names; this service rewrites it to its own host anyway.
+
+`server.test.mjs` checks the allow-list (everything else 404s and never reaches the main app) and the proxies.
 
 ## Required env vars
 
@@ -35,6 +60,7 @@ Set these on the new Railway service — the **same values** as your main app:
 | `CF_ACCOUNT_ID` | KV | required |
 | `CF_API_TOKEN` | KV | token with KV read+write on the namespace |
 | `CF_KV_NAMESPACE_ID` | KV | optional — defaults to the shared namespace (`37e6…b3bb`) |
+| `MAIN_APP_URL` | podcast proxies | optional — defaults to `https://macrofxmodel-production.up.railway.app` |
 
 Check `/api/config` after deploy — it reports `cloudflare_kv: true` / `oanda: true` when
 both backends are configured.

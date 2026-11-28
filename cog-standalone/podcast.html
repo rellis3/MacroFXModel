@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b1730">
+<title>H.E.L.I.X. Briefings</title>
+<meta name="description" content="Informative, analysis-driven briefings on markets, economics and the news, explained for people learning. Description only: not advice.">
+<link rel="icon" href="/podcast/cover.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="H.E.L.I.X. Briefings" href="/api/podcast/feed.xml">
+<!--
+  cog-standalone/podcast.html: the H.E.L.I.X. podcast player, shared with a small group of friends (not commercial, not for discovery).
+  Self-contained: no external scripts, no fonts, no analytics, no cookies. localStorage only remembers where you stopped in each episode, the speed and the volume.
+  Data: /api/podcast/episodes (the public list), /api/podcast/<id>.mp3 (Range), /api/podcast/feed.xml (subscribe by URL). Deep link: /podcast?ep=<id>[&t=<seconds>].
+-->
+<style>
+:root {
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7; --ink: #111827; --ink-2: #4b5563; --ink-3: #6b7280; --line: #dde2ec;
+  --accent: #2563eb; --accent-ink: #ffffff; --accent-soft: #dbe7ff; --warm: #b45309; --focus: #f59e0b; --err: #b91c1c;
+  --b-weekly: #7c3aed; --b-flash: #c2410c; --b-daily: #475569;
+  --shadow: 0 1px 2px rgba(16,24,40,.06), 0 6px 24px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1220; --surface: #121b2d; --surface-2: #1a2540; --ink: #e8edf7; --ink-2: #b4bfd3; --ink-3: #8b97ad; --line: #26324c;
+    --accent: #60a5fa; --accent-ink: #0b1220; --accent-soft: #1e3355; --warm: #fbbf24; --focus: #fbbf24; --err: #f87171;
+    --b-weekly: #a78bfa; --b-flash: #fb923c; --b-daily: #cbd5e1;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 24px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1220; --surface: #121b2d; --surface-2: #1a2540; --ink: #e8edf7; --ink-2: #b4bfd3; --ink-3: #8b97ad; --line: #26324c;
+  --accent: #60a5fa; --accent-ink: #0b1220; --accent-soft: #1e3355; --warm: #fbbf24; --focus: #fbbf24; --err: #f87171;
+  --b-weekly: #a78bfa; --b-flash: #fb923c; --b-daily: #cbd5e1;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 24px rgba(0,0,0,.25);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; overflow-x: hidden; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 64px; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+[hidden] { display: none !important; }
+.card.empty .controls, .card.empty .scrub, .card.empty .row2, .card.empty .ep-actions { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* show header */
+.show { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px; }
+.show img { width: 96px; height: 96px; border-radius: 16px; flex: none; box-shadow: var(--shadow); }
+.show h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.01em; }
+.show p { margin: 6px 0 0; color: var(--ink-2); font-size: .95rem; }
+.friends { margin: 4px 0 0; color: var(--ink-3); font-size: .88rem; }
+.show-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); cursor: pointer; text-decoration: none; color: var(--ink); font-weight: 600; font-size: .92rem; }
+.btn:hover { background: var(--surface-2); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.icon-btn { width: 48px; height: 48px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+.icon-btn:hover { background: var(--surface-2); }
+.icon-btn svg { width: 24px; height: 24px; }
+
+/* the player card */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 20px; }
+.eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink-3); font-size: .85rem; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; letter-spacing: .02em; border: 1px solid currentColor; white-space: nowrap; }
+.badge[data-part="podcast-weekly"] { color: var(--b-weekly); } .badge[data-part="podcast-flash"] { color: var(--b-flash); }
+.badge[data-part="podcast-daily"] { color: var(--b-daily); }
+.ep-title { margin: 8px 0 4px; font-size: 1.3rem; line-height: 1.3; overflow-wrap: anywhere; }
+.now { min-height: 1.5em; color: var(--ink-2); font-size: .9rem; margin: 0 0 14px; }
+
+.controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 8px 0 6px; }
+.play { width: 84px; height: 84px; border-radius: 999px; border: none; background: var(--accent); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow); flex: none; }
+.play svg { width: 40px; height: 40px; }
+.play[aria-busy="true"] svg { opacity: .35; }
+.play[aria-busy="true"]::after { content: ""; position: absolute; width: 84px; height: 84px; border-radius: 999px; border: 4px solid transparent; border-top-color: var(--accent-ink); animation: spin .9s linear infinite; }
+.play { position: relative; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .play[aria-busy="true"]::after { animation: none; } }
+.skip { position: relative; }
+.skip span { position: absolute; font-size: .62rem; font-weight: 800; top: 50%; left: 50%; transform: translate(-50%, -38%); }
+
+.scrub { margin: 14px 0 4px; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; background: transparent; cursor: pointer; margin: 0; touch-action: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--accent) 0 var(--fill, 0%), var(--surface-2) var(--fill, 0%) 100%); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--surface-2); }
+input[type=range]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--accent); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 999px; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 999px; background: var(--accent); border: 3px solid var(--surface); }
+.times { display: flex; justify-content: space-between; color: var(--ink-3); font-size: .82rem; font-variant-numeric: tabular-nums; }
+
+.row2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.speeds { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.speeds button { min-width: 52px; min-height: 44px; border: none; background: var(--surface); cursor: pointer; font-weight: 600; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.speeds button + button { border-left: 1px solid var(--line); }
+.speeds button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.vol { display: inline-flex; align-items: center; gap: 8px; min-width: 160px; flex: 1 1 160px; max-width: 240px; }
+.vol .icon-btn { width: 44px; height: 44px; border: none; background: transparent; }
+.ep-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ep-actions label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink-2); font-size: .88rem; cursor: pointer; }
+.ep-actions input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
+
+.chapters { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.chapters h3 { margin: 0 0 6px; font-size: .95rem; color: var(--ink-2); }
+.chapters ol { list-style: none; margin: 0; padding: 0; }
+.chapters button { width: 100%; display: flex; gap: 12px; align-items: baseline; text-align: left; min-height: 44px; padding: 10px 10px; border: none; border-radius: 10px; background: transparent; cursor: pointer; }
+.chapters button:hover { background: var(--surface-2); }
+.chapters button[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.chapters time { font-variant-numeric: tabular-nums; color: var(--ink-3); font-size: .85rem; min-width: 3.6em; }
+.chapters button[aria-current="true"] time { color: inherit; }
+
+.note { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); color: var(--ink-2); font-size: .85rem; }
+.error { color: var(--err); }
+
+/* the episode list */
+h2.list-h { font-size: 1.05rem; margin: 32px 0 6px; }
+.week { margin-top: 18px; }
+.week h3 { margin: 0 0 8px; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.eps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ep { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 10px 10px 12px; }
+.ep[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.ep-main { flex: 1; min-width: 0; text-align: left; border: none; background: transparent; cursor: pointer; padding: 4px 0; min-height: 44px; }
+.ep-main strong { display: block; font-size: .98rem; line-height: 1.3; overflow-wrap: anywhere; }
+.ep-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 4px; color: var(--ink-3); font-size: .82rem; }
+.ep .icon-btn { width: 44px; height: 44px; }
+.ep .icon-btn svg { width: 20px; height: 20px; }
+.prog { height: 3px; border-radius: 999px; background: var(--surface-2); margin-top: 6px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--accent); }
+
+.skeleton { height: 64px; border-radius: 14px; background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+.toast { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: calc(100% - 32px); max-width: 520px; background: var(--ink); color: var(--bg);
+  padding: 12px 16px; border-radius: 14px; box-shadow: var(--shadow); font-size: .9rem; z-index: 10; }
+.toast[hidden] { display: none; }
+.toast input { width: 100%; margin-top: 8px; padding: 8px; border-radius: 8px; border: none; font: inherit; font-size: .85rem; }
+footer { margin-top: 40px; color: var(--ink-3); font-size: .82rem; }
+footer p { margin: 4px 0; }
+kbd { font: inherit; font-size: .78rem; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; }
+
+@media (max-width: 520px) {
+  .show img { width: 76px; height: 76px; border-radius: 14px; }
+  .show h1 { font-size: 1.3rem; }
+  .card { padding: 16px; border-radius: 18px; }
+  .controls { gap: 14px; }
+  .ep-title { font-size: 1.15rem; }
+  .row2 { justify-content: center; }
+  .vol { max-width: none; }
+  .hide-phone { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="show">
+    <img src="/podcast/cover.svg" alt="" width="96" height="96">
+    <div>
+      <h1>H.E.L.I.X. Briefings</h1>
+      <p>Informative, analysis-driven briefings on markets, economics and the news — explained for people learning. Description only: not advice.</p>
+      <p class="friends">For friends: a weekly deep-dive and short flashes after the big releases, two voices from my desk. Listen here, share an episode, or follow it in your podcast app.</p>
+      <div class="show-actions">
+        <button class="btn" id="subscribe" type="button" aria-describedby="sub-how">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/></svg>
+          Subscribe
+        </button>
+        <span id="sub-how" class="sr">Copies the feed link. Paste it into your podcast app's "follow by URL" option.</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="player" aria-labelledby="ep-title">
+      <div class="eyebrow"><span class="badge" id="ep-badge" hidden></span><span id="ep-date"></span></div>
+      <h2 class="ep-title" id="ep-title">Loading the latest episode…</h2>
+      <p class="now" id="now" aria-live="polite"></p>
+
+      <div class="controls">
+        <button class="icon-btn skip" id="back" type="button" aria-label="Back 15 seconds" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span aria-hidden="true">15</span>
+        </button>
+        <button class="play" id="play" type="button" aria-label="Play" disabled>
+          <svg id="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+          <svg id="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg>
+        </button>
+        <button class="icon-btn skip" id="fwd" type="button" aria-label="Forward 15 seconds" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span aria-hidden="true">15</span>
+        </button>
+      </div>
+
+      <div class="scrub">
+        <label for="seek" class="sr">Position</label>
+        <input type="range" id="seek" min="0" max="0" step="1" value="0" disabled>
+        <div class="times"><span id="elapsed">0:00</span><span id="remaining">-0:00</span></div>
+      </div>
+
+      <div class="row2">
+        <div class="speeds" role="group" aria-label="Playback speed">
+          <button type="button" data-rate="1" aria-pressed="true">1×</button><button type="button" data-rate="1.25" aria-pressed="false">1.25×</button><button type="button" data-rate="1.5" aria-pressed="false">1.5×</button><button type="button" data-rate="2" aria-pressed="false">2×</button>
+        </div>
+        <div class="vol">
+          <button class="icon-btn" id="mute" type="button" aria-label="Mute" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path id="vol-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          </button>
+          <label for="volume" class="sr">Volume</label>
+          <input type="range" id="volume" min="0" max="1" step="0.05" value="1">
+        </div>
+      </div>
+
+      <div class="ep-actions">
+        <button class="btn primary" id="share" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>
+          Share episode
+        </button>
+        <label><input type="checkbox" id="share-at"> <span>from <span id="share-at-t">0:00</span></span></label>
+        <a class="btn" id="download" href="#" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+          Download
+        </a>
+      </div>
+
+      <section class="chapters" id="chapters" aria-labelledby="ch-h" hidden>
+        <h3 id="ch-h">Chapters</h3>
+        <ol id="ch-list"></ol>
+      </section>
+      <p class="note">Description and education only. Not a forecast, not advice, not a trade call.</p>
+      <audio id="audio" preload="metadata"></audio>
+    </section>
+
+    <h2 class="list-h">All episodes</h2>
+    <div id="list" aria-busy="true"><div class="skeleton"></div><div class="skeleton" style="margin-top:8px"></div><div class="skeleton" style="margin-top:8px"></div></div>
+  </main>
+
+  <footer>
+    <p>H.E.L.I.X. Briefings: two voices on what happened in markets and why, for people learning. Description only, not advice, never a trade call.</p>
+    <p class="hide-phone">Keys: <kbd>Space</kbd> play / pause · <kbd>←</kbd> <kbd>→</kbd> 15 s · <kbd>↑</kbd> <kbd>↓</kbd> volume.</p>
+    <p>No cookies, no tracking. Your browser alone remembers where you stopped in each episode.</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const audio = $('audio'), playBtn = $('play'), seek = $('seek'), vol = $('volume');
+  const RATES = [1, 1.25, 1.5, 2];
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private window: fine */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (_) { /* fine */ } },
+  };
+  // one formatter each, made once (never inside a loop)
+  const fmtDay = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
+  const fmtWeek = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+  let episodes = [], current = null, dragging = false, chapters = [], lastSave = 0, pendingSeek = null;
+
+  const clock = s => { s = Math.max(0, Math.floor(+s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+  const mins = s => { s = +s || 0; if (!s) return ''; const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.max(1, m)} min`; };
+  const el = (tag, attrs = {}, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'text') n.textContent = v; else if (v != null && v !== false) n.setAttribute(k, v === true ? '' : v); } for (const c of [].concat(kids)) if (c) n.append(c); return n; };
+  const mp3Url = id => `/api/podcast/${encodeURIComponent(id)}.mp3`;
+  const epLink = (id, t) => `${location.origin}/podcast?ep=${encodeURIComponent(id)}${t ? `&t=${Math.floor(t)}` : ''}`;
+  const posKey = id => `helix-pos:${id}`;
+  const duration = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (current && current.seconds) || 0);
+
+  // ── toast ──
+  let toastTimer = 0;
+  function toast(msg, link) {
+    const t = $('toast'); t.textContent = msg;
+    if (link) { const i = el('input', { type: 'text', readonly: true, value: link, 'aria-label': 'Link' }); t.append(i); setTimeout(() => { i.focus(); i.select(); }, 30); }
+    t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, link ? 9000 : 4500);
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) { return false; }
+  }
+  const phoneLike = () => matchMedia('(pointer: coarse)').matches;
+  async function share(title, url) {
+    if (navigator.share && phoneLike()) {
+      try { await navigator.share({ title, text: `${title} · H.E.L.I.X. Briefings`, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    if (await copy(url)) toast('Link copied. Paste it anywhere to share this episode.');
+    else toast('Copy this link to share:', url);
+  }
+
+  // ── the player ──
+  function setPlaying(on) {
+    $('ico-play').hidden = on; $('ico-pause').hidden = !on;
+    playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
+  }
+  function paintSeek() {
+    const d = duration(), t = dragging ? +seek.value : audio.currentTime;
+    if (!dragging) { seek.max = String(Math.max(1, Math.floor(d))); seek.value = String(Math.floor(t)); }
+    seek.style.setProperty('--fill', `${d ? Math.min(100, (t / d) * 100) : 0}%`);
+    $('elapsed').textContent = clock(t); $('remaining').textContent = `-${clock(Math.max(0, d - t))}`;
+    seek.setAttribute('aria-valuetext', `${clock(t)} of ${clock(d)}`);
+    $('share-at-t').textContent = clock(t);
+    markChapter(t);
+  }
+  function announce(text) { $('now').textContent = text; }
+
+  function select(ep, { autoplay = false, at = null } = {}) {
+    if (!ep) return;
+    if (current && current.id !== ep.id) savePos(true);
+    current = ep; chapters = ep.chapters || [];
+    $('ep-title').textContent = ep.title;
+    const b = $('ep-badge'); b.hidden = false; b.textContent = ep.label || 'Episode'; b.dataset.part = ep.part;
+    $('ep-date').textContent = [fmtDay.format(new Date(ep.at)), mins(ep.seconds)].filter(Boolean).join(' · ');
+    for (const id of ['play', 'back', 'fwd', 'seek', 'share']) $(id).disabled = false;
+    const dl = $('download'); dl.href = `${mp3Url(ep.id)}?download=1`; dl.setAttribute('download', `${ep.id}.mp3`); dl.removeAttribute('aria-disabled');
+    const saved = parseFloat(store.get(posKey(ep.id)) || '');
+    pendingSeek = Number.isFinite(at) && at >= 0 ? at : Number.isFinite(saved) && saved > 5 ? saved : null;
+    audio.src = mp3Url(ep.id); audio.load();
+    audio.playbackRate = currentRate();
+    renderChapters();
+    if (!chapters.length) id3Chapters(ep);
+    paintList();
+    announce(pendingSeek ? `Ready: ${ep.title}. Picks up at ${clock(pendingSeek)}.` : `Ready: ${ep.title}.`);
+    paintSeek();
+    mediaSession(ep);
+    try { const u = new URL(location.href); u.searchParams.set('ep', ep.id); u.searchParams.delete('t'); history.replaceState(null, '', u.pathname + u.search); } catch (_) { /* fine */ }
+    if (autoplay) play();
+  }
+  function play() { const p = audio.play(); if (p && p.catch) p.catch(e => { if (e && e.name !== 'AbortError') announce('Tap play to start.'); }); }
+  function toggle() { if (!current) return; if (audio.paused) play(); else audio.pause(); }
+  function skip(n) { if (!current) return; audio.currentTime = Math.max(0, Math.min(duration() || Infinity, audio.currentTime + n)); paintSeek(); }
+  function savePos(force) {
+    if (!current) return; const now = Date.now(); if (!force && now - lastSave < 5000) return; lastSave = now;
+    const t = audio.currentTime, d = duration();
+    if (d && t > d - 15) store.del(posKey(current.id)); else if (t > 5) store.set(posKey(current.id), t.toFixed(1));
+  }
+
+  audio.addEventListener('loadedmetadata', () => {
+    if (pendingSeek != null) { try { audio.currentTime = Math.min(pendingSeek, Math.max(0, audio.duration - 2)); } catch (_) { /* fine */ } pendingSeek = null; }
+    paintSeek();
+  });
+  audio.addEventListener('timeupdate', () => { paintSeek(); savePos(false); positionState(); });
+  audio.addEventListener('play', () => { setPlaying(true); if (current) announce(`Now playing: ${current.title}`); });
+  audio.addEventListener('pause', () => { setPlaying(false); savePos(true); if (current && !audio.ended) announce(`Paused at ${clock(audio.currentTime)}: ${current.title}`); });
+  audio.addEventListener('ended', () => { setPlaying(false); if (current) { store.del(posKey(current.id)); announce(`Finished: ${current.title}`); paintList(); } });
+  audio.addEventListener('waiting', () => playBtn.setAttribute('aria-busy', 'true'));
+  for (const ev of ['playing', 'canplay', 'pause', 'error']) audio.addEventListener(ev, () => playBtn.removeAttribute('aria-busy'));
+  audio.addEventListener('error', () => { if (current) announce('This episode could not be loaded right now. Check the connection and try again.'); setPlaying(false); });
+  audio.addEventListener('ratechange', () => paintRates());
+
+  playBtn.addEventListener('click', toggle);
+  $('back').addEventListener('click', () => skip(-15));
+  $('fwd').addEventListener('click', () => skip(15));
+  seek.addEventListener('input', () => { dragging = true; paintSeek(); });
+  seek.addEventListener('change', () => { audio.currentTime = +seek.value; dragging = false; paintSeek(); savePos(true); });
+  seek.addEventListener('pointerup', () => { if (dragging) { audio.currentTime = +seek.value; dragging = false; } });
+
+  // speed
+  function currentRate() { const r = parseFloat(store.get('helix-rate') || '1'); return RATES.includes(r) ? r : 1; }
+  function paintRates() { for (const b of document.querySelectorAll('.speeds button')) b.setAttribute('aria-pressed', String(+b.dataset.rate === audio.playbackRate)); }
+  for (const b of document.querySelectorAll('.speeds button')) b.addEventListener('click', () => { audio.playbackRate = +b.dataset.rate; store.set('helix-rate', b.dataset.rate); paintRates(); });
+  audio.playbackRate = currentRate(); paintRates();
+
+  // volume
+  function paintVol() {
+    const v = audio.muted ? 0 : audio.volume; vol.value = String(v); vol.style.setProperty('--fill', `${v * 100}%`);
+    $('mute').setAttribute('aria-pressed', String(audio.muted)); $('mute').setAttribute('aria-label', audio.muted ? 'Unmute' : 'Mute');
+    $('vol-waves').style.opacity = v === 0 ? '0.2' : '1';
+  }
+  const savedVol = parseFloat(store.get('helix-vol') || ''); if (Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 1) audio.volume = savedVol;
+  vol.addEventListener('input', () => { audio.volume = +vol.value; audio.muted = +vol.value === 0; store.set('helix-vol', vol.value); paintVol(); });
+  $('mute').addEventListener('click', () => { audio.muted = !audio.muted; if (!audio.muted && audio.volume === 0) audio.volume = 0.8; paintVol(); });
+  audio.addEventListener('volumechange', paintVol); paintVol();
+
+  // share / subscribe
+  $('share').addEventListener('click', () => current && share(current.title, epLink(current.id, $('share-at').checked ? audio.currentTime : 0)));
+  $('subscribe').addEventListener('click', async () => {
+    const feed = `${location.origin}/api/podcast/feed.xml`;
+    const how = 'In Apple Podcasts: Library, then ⋯, then "Follow a Show by URL". In Pocket Casts or Overcast: search or "Add URL" and paste it.';
+    if (await copy(feed)) toast(`Feed link copied. ${how}`); else toast(`Copy the feed link below. ${how}`, feed);
+  });
+
+  // keyboard: space plays / pauses, arrows seek and change the volume (not while typing or on a slider)
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target, tag = (t && t.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (e.key === ' ' || e.code === 'Space') { if (tag === 'BUTTON' || tag === 'A') return; e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); skip(-15); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); skip(15); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); audio.muted = false; audio.volume = Math.min(1, audio.volume + 0.1); store.set('helix-vol', audio.volume.toFixed(2)); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); audio.volume = Math.max(0, audio.volume - 0.1); store.set('helix-vol', audio.volume.toFixed(2)); }
+  });
+
+  // ── chapters ──
+  function renderChapters() {
+    const box = $('chapters'), ol = $('ch-list'); ol.textContent = '';
+    box.hidden = !chapters.length;
+    chapters.forEach((c, i) => {
+      const b = el('button', { type: 'button', 'data-i': String(i), 'aria-label': `Chapter ${i + 1}: ${c.title}, at ${clock(c.start)}` }, [el('time', { text: clock(c.start) }), el('span', { text: c.title })]);
+      b.addEventListener('click', () => { audio.currentTime = c.start; if (audio.paused) play(); paintSeek(); });
+      ol.append(el('li', {}, b));
+    });
+    markChapter(audio.currentTime);
+  }
+  let curCh = -2;
+  function markChapter(t) {
+    if (!chapters.length) return;
+    let i = -1; for (let k = 0; k < chapters.length; k++) if (chapters[k].start <= t + 0.25) i = k;
+    if (i === curCh) return; curCh = i;
+    for (const b of $('ch-list').querySelectorAll('button')) b.setAttribute('aria-current', String(+b.dataset.i === i));
+  }
+  // Chapters straight from the MP3's ID3v2 CHAP frames, for episodes uploaded before the list carried them (one small Range read of the tag)
+  const syncsafe = (b, p) => ((b[p] & 127) << 21) | ((b[p + 1] & 127) << 14) | ((b[p + 2] & 127) << 7) | (b[p + 3] & 127);
+  const u32 = (b, p) => ((b[p] << 24) >>> 0) + (b[p + 1] << 16) + (b[p + 2] << 8) + b[p + 3];
+  const DEC = { 0: 'latin1', 1: 'utf-16', 2: 'utf-16be', 3: 'utf-8' };
+  function text(b, p, end) {
+    const enc = DEC[b[p]] || 'latin1';
+    try { return new TextDecoder(enc).decode(b.subarray(p + 1, end)).replace(/\u0000+$/g, '').replace(/^﻿/, '').trim(); } catch (_) { return ''; }
+  }
+  function parseChap(b) {
+    if (!(b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33)) return [];
+    const ver = b[3], flags = b[5], end = Math.min(b.length, 10 + syncsafe(b, 6));
+    let p = 10;
+    if (flags & 0x40) p += ver === 4 ? syncsafe(b, 10) : u32(b, 10) + 4;
+    const out = [];
+    while (p + 10 <= end) {
+      const id = String.fromCharCode(b[p], b[p + 1], b[p + 2], b[p + 3]); if (!/^[A-Z0-9]{4}$/.test(id)) break;
+      const size = ver === 4 ? syncsafe(b, p + 4) : u32(b, p + 4), body = p + 10, stop = Math.min(end, body + size);
+      if (id === 'CHAP') {
+        let q = body; while (q < stop && b[q] !== 0) q++; q++;
+        const start = u32(b, q) / 1000; q += 16;
+        let title = '';
+        while (q + 10 <= stop) {
+          const sid = String.fromCharCode(b[q], b[q + 1], b[q + 2], b[q + 3]), ss = ver === 4 ? syncsafe(b, q + 4) : u32(b, q + 4);
+          if (sid === 'TIT2') { title = text(b, q + 10, Math.min(stop, q + 10 + ss)); break; }
+          if (!/^[A-Z0-9]{4}$/.test(sid) || !ss) break; q += 10 + ss;
+        }
+        if (title && Number.isFinite(start)) out.push({ title: title.slice(0, 80), start });
+      }
+      if (!size) break; p = body + size;
+    }
+    return out.sort((x, y) => x.start - y.start);
+  }
+  async function id3Chapters(ep) {
+    try {
+      const r = await fetch(mp3Url(ep.id), { headers: { Range: 'bytes=0-262143' } });
+      if (!r.ok) return;
+      const list = parseChap(new Uint8Array(await r.arrayBuffer()));
+      if (list.length && current && current.id === ep.id) { ep.chapters = list; chapters = list; curCh = -2; renderChapters(); }
+    } catch (_) { /* no chapters: fine */ }
+  }
+
+  // ── Media Session (lock screen) ──
+  function mediaSession(ep) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: ep.title, artist: 'H.E.L.I.X. Briefings', album: ep.label || 'H.E.L.I.X. Briefings',
+        artwork: [{ src: `${location.origin}/podcast/cover.png`, sizes: '1400x1400', type: 'image/png' }, { src: `${location.origin}/podcast/cover.svg`, sizes: 'any', type: 'image/svg+xml' }] });
+      const set = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (_) { /* unsupported action */ } };
+      set('play', play); set('pause', () => audio.pause());
+      set('seekbackward', d => skip(-((d && d.seekOffset) || 15))); set('seekforward', d => skip((d && d.seekOffset) || 15));
+      set('seekto', d => { if (d && Number.isFinite(d.seekTime)) { audio.currentTime = d.seekTime; paintSeek(); } });
+      set('previoustrack', () => skip(-15)); set('nexttrack', () => skip(15));
+    } catch (_) { /* fine */ }
+  }
+  let lastPos = 0;
+  function positionState() {
+    if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+    const now = Date.now(); if (now - lastPos < 1000) return; lastPos = now;
+    const d = audio.duration; if (!Number.isFinite(d) || d <= 0) return;
+    try { navigator.mediaSession.setPositionState({ duration: d, playbackRate: audio.playbackRate, position: Math.min(d, audio.currentTime) }); } catch (_) { /* fine */ }
+  }
+
+  // ── the list ──
+  const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>';
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+  const weekStart = iso => { const d = new Date(iso); const day = (d.getUTCDay() + 6) % 7; return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day)); };
+  function paintList() {
+    const box = $('list'); box.removeAttribute('aria-busy'); box.textContent = '';
+    if (!episodes.length) { box.append(el('p', { class: 'note', text: 'Nothing here yet. The first episode is on its way: the weekly deep-dive lands at the weekend, and short release flashes follow the big data days. Tap Subscribe and your podcast app will fetch it the moment it is out.' })); return; }
+    const groups = new Map();
+    for (const e of episodes) { const k = weekStart(e.at).toISOString().slice(0, 10); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+    const thisWeek = weekStart(new Date().toISOString()).toISOString().slice(0, 10);
+    for (const [k, rows] of groups) {
+      const head = k === thisWeek ? 'This week' : `Week of ${fmtWeek.format(new Date(`${k}T00:00:00Z`))}`;
+      const sec = el('section', { class: 'week', 'aria-label': head }, el('h3', { text: head }));
+      const ul = el('ul', { class: 'eps' });
+      for (const e of rows) {
+        const saved = parseFloat(store.get(posKey(e.id)) || ''), pct = e.seconds && saved > 5 ? Math.min(100, (saved / e.seconds) * 100) : 0;
+        const meta = el('span', { class: 'ep-meta' }, [el('span', { class: 'badge', 'data-part': e.part, text: e.label || 'Episode' }), el('span', { text: fmtDay.format(new Date(e.at)) }), e.seconds ? el('span', { text: mins(e.seconds) }) : null, pct ? el('span', { text: `${clock(saved)} in` }) : null]);
+        const main = el('button', { type: 'button', class: 'ep-main', 'aria-label': `Play ${e.title}` }, [el('strong', { text: e.title }), meta, pct ? el('div', { class: 'prog', 'aria-hidden': 'true' }, el('i', { style: `width:${pct.toFixed(1)}%` })) : null]);
+        main.addEventListener('click', () => { select(e, { autoplay: true }); $('player').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+        const sh = el('button', { type: 'button', class: 'icon-btn', 'aria-label': `Share ${e.title}` }); sh.innerHTML = ICON_SHARE;
+        sh.addEventListener('click', () => share(e.title, epLink(e.id)));
+        const pl = el('button', { type: 'button', class: 'icon-btn hide-phone', 'aria-label': `Play ${e.title}` }); pl.innerHTML = ICON_PLAY;
+        pl.addEventListener('click', () => select(e, { autoplay: true }));
+        ul.append(el('li', { class: 'ep', 'aria-current': current && current.id === e.id ? 'true' : null }, [main, pl, sh]));
+      }
+      sec.append(ul); box.append(sec);
+    }
+  }
+  function failList(msg) {
+    const box = $('list'); box.removeAttribute('aria-busy'); box.textContent = '';
+    const retry = el('button', { type: 'button', class: 'btn', text: 'Try again' }); retry.addEventListener('click', load);
+    box.append(el('p', { class: 'note error', text: msg }), retry);
+    $('ep-title').textContent = 'Episodes are not available right now';
+  }
+
+  async function load() {
+    const box = $('list'); box.setAttribute('aria-busy', 'true');
+    try {
+      const r = await fetch('/api/podcast/episodes', { headers: { accept: 'application/json' } });
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !j || !j.ok) throw new Error('list');
+      episodes = (j.episodes || []).slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    } catch (_) { failList('The episode list could not be loaded. It is usually back within a minute.'); return; }
+    const q = new URLSearchParams(location.search), want = q.get('ep'), t = parseFloat(q.get('t') || '');
+    const deep = want ? episodes.find(e => e.id === want) : null;
+    if (!episodes.length) { $('player').classList.add('empty'); $('ep-title').textContent = 'The first episode is on its way'; announce('Check back at the weekend, or subscribe and it will arrive on its own.'); paintList(); return; }
+    if (want && !deep) toast('That episode is no longer available, so here is the latest one.');
+    select(deep || episodes[0], { at: deep && Number.isFinite(t) && t >= 0 ? t : null });
+    if (deep && Number.isFinite(t) && t > 0) announce(`Shared from ${clock(t)}: ${deep.title}. Press play.`);
+  }
+  window.addEventListener('pagehide', () => savePos(true));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') savePos(true); });
+  load();
+})();
+</script>
+</body>
+</html>

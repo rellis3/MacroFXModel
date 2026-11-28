@@ -7,7 +7,9 @@
 // even when the main site is locked down.
 //
 // It serves ONLY cog-replay.html plus the four endpoints that page calls; every
-// other path returns 404. Deploy this FOLDER on its own (Railway → Root Directory
+// other path returns 404 — except the H.E.L.I.X. podcast player (/podcast, its cover,
+// robots.txt, and three /api/podcast/* proxies to the main app's PUBLIC podcast routes;
+// MAIN_APP_URL, optional). Deploy this FOLDER on its own (Railway → Root Directory
 // = cog-standalone) so nothing else from the repo ships with it.
 //
 // ── Required env vars (set on THIS Railway service — same values as the main app) ──
@@ -198,9 +200,96 @@ app.get('/api/ohlc-range', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// ── The H.E.L.I.X. podcast player (2026-11-28) ─────────────────────────────────
+// Shared with a SMALL GROUP OF FRIENDS: not commercial, not for discovery (noindex everywhere, robots.txt, itunes:block in the feed, no analytics, no cookies).
+// The page is podcast.html; the three /api/podcast/* routes proxy the main app's PUBLIC podcast routes (js/jarvis/helixPodcastPublic.js there), so a listener
+// only ever sees this host. Only public episodes exist upstream; nothing owner-only is reachable through here. MAIN_APP_URL points at the main app.
+const MAIN_APP_URL = String(process.env.MAIN_APP_URL || 'https://macrofxmodel-production.up.railway.app').replace(/\/+$/, '');
+const NOINDEX = 'noindex, nofollow';
+const readFile = (f, enc) => { try { return fs.readFileSync(path.join(__dirname, f), enc); } catch (e) { console.error(`[cog-standalone] could not read ${f}:`, e.message); return null; } };
+const PODCAST_PAGE = readFile('podcast.html', 'utf8') || '';
+const COVER_SVG = readFile('podcast-cover.svg', 'utf8');
+const COVER_PNG = readFile('podcast-cover.png');
+const PAGE_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const hostOrigin = req => { const h = String(req.get('host') ?? ''); return `${/^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(h) ? 'http' : 'https'}://${h}`; };     // Railway terminates TLS in front of us
+const upstream = (p, init = {}) => fetch(`${MAIN_APP_URL}/api/helix/podcast/public/${p}`, { method: init.method || 'GET', headers: init.headers || {}, redirect: 'error', signal: AbortSignal.timeout(init.timeoutMs || 20_000) });
+const cache = new Map();                                     // two slots only: the episode list (60 s) and the raw feed (5 min)
+async function cached(key, ttl, load) {
+  const hit = cache.get(key); if (hit && Date.now() - hit.at < ttl) return hit.v;
+  const v = await load(); cache.set(key, { at: Date.now(), v }); return v;
+}
+
+app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /podcast\nDisallow: /api/podcast\n'));
+
+app.get(['/podcast', '/podcast/'], (_req, res) => {
+  if (!PODCAST_PAGE) return res.status(500).type('text/plain').send('podcast.html not bundled with this deploy');
+  res.set({ 'X-Robots-Tag': NOINDEX, 'Content-Security-Policy': PAGE_CSP, 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache' }).type('html').send(PODCAST_PAGE);
+});
+app.get('/podcast/cover.svg', (_req, res) => (COVER_SVG ? res.set({ 'Cache-Control': 'public, max-age=86400', 'X-Robots-Tag': NOINDEX }).type('image/svg+xml').send(COVER_SVG) : res.status(404).end()));
+app.get('/podcast/cover.png', (_req, res) => (COVER_PNG ? res.set({ 'Cache-Control': 'public, max-age=86400', 'X-Robots-Tag': NOINDEX }).type('image/png').send(COVER_PNG) : res.status(404).end()));
+
+/** The episode rows as the page needs them, re-checked here (only these fields go out). */
+const EP_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/;
+function cleanEpisodes(j) {
+  const rows = Array.isArray(j && j.episodes) ? j.episodes : [];
+  return rows.filter(e => e && EP_ID.test(String(e.id || '')) && Number.isFinite(Date.parse(e.at || ''))).slice(0, 120).map(e => ({
+    id: e.id, title: String(e.title || '').slice(0, 120), part: String(e.part || '').slice(0, 24), label: String(e.label || '').slice(0, 40),
+    seconds: Number.isFinite(+e.seconds) && +e.seconds > 0 ? Math.round(+e.seconds) : null, at: e.at,
+    ...(Array.isArray(e.chapters) ? { chapters: e.chapters.slice(0, 60).filter(c => c && Number.isFinite(+c.start)).map(c => ({ title: String(c.title || '').slice(0, 80), start: +c.start })) } : {}),
+  }));
+}
+app.get('/api/podcast/episodes', async (_req, res) => {
+  res.set('X-Robots-Tag', NOINDEX);
+  try {
+    const episodes = await cached('episodes', 60_000, async () => {
+      const r = await upstream('episodes'); if (!r.ok) throw new Error(`upstream ${r.status}`);
+      return cleanEpisodes(await r.json());
+    });
+    res.set('Cache-Control', 'public, max-age=60').json({ ok: true, episodes });
+  } catch (e) { res.status(502).json({ ok: false, error: 'the episode list is not available right now' }); }
+});
+
+/** The upstream feed with every page / enclosure / cover address moved to this host. */
+const rewriteFeed = (xml, origin) => String(xml).replace(/(url="|href="|<link>|<url>)https?:\/\/[^/"<\s]+(?=\/(?:api\/)?podcast)/g, `$1${origin}`);
+app.get('/api/podcast/feed.xml', async (req, res) => {
+  res.set('X-Robots-Tag', NOINDEX);
+  try {
+    const xml = await cached('feed', 5 * 60_000, async () => {
+      const r = await upstream('feed.xml'); if (!r.ok) throw new Error(`upstream ${r.status}`);
+      const t = await r.text(); if (t.length > 2_000_000 || !t.includes('<rss')) throw new Error('not a feed');
+      return t;
+    });
+    res.set({ 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' }).send(rewriteFeed(xml, hostOrigin(req)));
+  } catch (e) { res.status(502).type('text/plain').send('feed not available right now'); }
+});
+
+const { Readable } = require('stream');
+const PASS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control', 'etag', 'last-modified'];
+app.get('/api/podcast/:file', async (req, res) => {
+  const m = /^([A-Za-z0-9][A-Za-z0-9_-]{5,63})\.mp3$/.exec(req.params.file); if (!m) return res.status(404).type('text/plain').send('Not found');
+  const drop = r => { try { r.body && r.body.cancel && r.body.cancel().catch(() => {}); } catch (_) { /* already closed */ } };
+  try {
+    const range = req.get('range');
+    const r = await upstream(`${m[1]}.mp3`, { method: req.method === 'HEAD' ? 'HEAD' : 'GET', headers: range ? { Range: range } : {}, timeoutMs: 120_000 });
+    if (![200, 206, 416].includes(r.status)) { drop(r); return res.status(r.status === 404 ? 404 : 502).end(); }
+    res.status(r.status);
+    for (const h of PASS) { const v = r.headers.get(h); if (v) res.set(h, v); }
+    res.set('X-Robots-Tag', NOINDEX);
+    if (req.query.download === '1') res.set('Content-Disposition', `attachment; filename="${m[1]}.mp3"`);
+    if (!r.body || req.method === 'HEAD' || r.status === 416) { drop(r); return res.end(); }
+    const body = Readable.fromWeb(r.body);
+    body.on('error', () => res.destroy());
+    res.on('close', () => body.destroy());
+    body.pipe(res);
+  } catch (e) { if (!res.headersSent) res.status(502).end(); else res.destroy(); }
+});
+
 // Everything else is invisible.
 app.use((_req, res) => res.status(404).type('text/plain').send('Not found'));
 
-app.listen(PORT, '0.0.0.0', () => console.log(
-  `[cog-standalone] COG replay on :${PORT} — page ${PAGE.length > 0 ? 'loaded' : 'MISSING'}, CF KV ${CF_OK ? 'configured' : 'MISSING'}, OANDA ${process.env.OANDA_KEY ? 'configured' : 'MISSING'}`
-));
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => console.log(
+    `[cog-standalone] COG replay on :${PORT} — page ${PAGE.length > 0 ? 'loaded' : 'MISSING'}, podcast ${PODCAST_PAGE ? 'loaded' : 'MISSING'} (main app ${MAIN_APP_URL}), CF KV ${CF_OK ? 'configured' : 'MISSING'}, OANDA ${process.env.OANDA_KEY ? 'configured' : 'MISSING'}`
+  ));
+}
+module.exports = { app, rewriteFeed, cleanEpisodes };
