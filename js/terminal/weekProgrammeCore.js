@@ -202,7 +202,7 @@ export const WEEK_SCENES = {
   wacb(a) {
     const m = a.meetings ?? []; if (!m.length) return null;
     const t = [`Central banks meeting this week: ${list(m.map(x => `${x.bank} on ${wday(x.date)}`))}.`];
-    for (const x of m.slice(0, 3)) { const p = x.priced?.m3; if (p) t.push(`For ${x.bank}, futures price ${bpWords(p.bp)} ${p.bp >= 0 ? 'above' : 'below'} the policy rate three months out${fin(p.weekBp) && p.weekBp ? `, ${Math.abs(p.weekBp)} ${p.weekBp > 0 ? 'more' : 'less'} than a week ago` : ''}.`); }
+    for (const x of m.slice(0, 3)) { const p = x.priced?.m3; if (p) t.push(`For ${x.bank}, futures price ${p.bp === 0 ? 'no change from the policy rate' : `${bpWords(p.bp)} ${p.bp > 0 ? 'above' : 'below'} the policy rate`} three months out${fin(p.weekBp) && p.weekBp ? `; that path is ${bpWords(p.weekBp)} ${p.weekBp > 0 ? 'higher' : 'lower'} than a week ago` : ''}.`); }
     return SC('wacb', 'Central banks', t.join(' '), panel('wacb', a.label, 'Central-bank meetings and what is priced', `<div class="wk-cards">${m.map((x, i) => `<div class="wk-card" style="--i:${i}"><h4>${esc(x.bank.replace(/^the /, '').toUpperCase())}</h4><p>${esc(shortDay(x.date))} ${esc(x.time)} UK</p>${x.priced?.policy != null ? `<p>Policy ${esc(x.priced.policy)}%</p>` : ''}${x.priced?.m3 ? `<p>3m priced ${x.priced.m3.bp > 0 ? '+' : ''}${esc(x.priced.m3.bp)} bp${fin(x.priced.m3.weekBp) ? ` (wk ${x.priced.m3.weekBp > 0 ? '+' : ''}${x.priced.m3.weekBp})` : ''}</p>` : ''}${x.forecast ? `<p>Expected ${esc(x.forecast)}</p>` : ''}</div>`).join('')}</div>`));
   },
   wahol(a) {

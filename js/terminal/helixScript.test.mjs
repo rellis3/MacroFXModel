@@ -194,7 +194,7 @@ test('WEEK AHEAD (Sunday): the calendar ranked by impact, meetings with what is 
   assert.equal(P.weekLabel, 'WEEK AHEAD · 30 NOV–4 DEC');
   assert.equal(P.items[0].text, 'Good evening. This is Helix, with the week ahead: Monday the thirtieth of November to Friday the fourth of December.');
   assert.deepEqual(P.segments.map(s => s.id), ['walast', 'wacal', 'wacb', 'wacot', 'wavol', 'waevid']);
-  assert.match(all, /Nonfarm Payrolls/); assert.match(all, /the RBA/); assert.match(all, /futures price \d+ basis points/); assert.match(all, /The vol regime going in: the VIX/);
+  assert.match(all, /Nonfarm Payrolls/); assert.match(all, /the RBA/); assert.match(all, /futures price (\d+ basis points|no change)/); assert.match(all, /The vol regime going in: the VIX/);
   assert.match(all, /What the desk's tests say/); assert.doesNotMatch(all, /\b(buy|sell|bullish|bearish|will rise|will fall)\b/i, 'description and base rates only');
   const last = P.items.find(x => x.scene?.id === 'walast'); assert.ok(last.text.split(/(?<=\.)\s+/).length <= 3, 'last week in at most two sentences (plus the hand-off)');
   assert.equal(P.items.at(-1).text, 'That is the week ahead. Description, not advice. The morning briefing returns on Monday.');

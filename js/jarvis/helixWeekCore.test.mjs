@@ -57,7 +57,8 @@ test('pricing, rates, positioning and the scorecard read their routes; nothing i
   const r = ratesWeek({ weekmap: { series: { us2y: { latest: { value: 4.61, change: -2 } }, s2s10: { latest: { value: 0.24, change: -5 } }, hy: { latest: { value: 3.77, change: 1 } }, vix: { latest: { value: 26.8, change: -9.1 } } } },
     vixHist: { vix: [{ date: '2026-11-27', value: 26.8 }], vix3m: [{ date: '2026-11-27', value: 26.3 }] }, g10Series: { 'g10_yields/EA_2Y': [['2026-11-20', 3.0], ['2026-11-27', 3.05]] }, end: '2026-11-27' });
   assert.deepEqual([r.us2y.chgBp, r.s2s10.bp, r.hy.bp, r.vix.start, r.curve.inverted], [-2, 24, 377, 35.9, true]); assert.equal(r.g10[0].chgBp, 5);
-  const c = cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] } } }, { asOf: '2026-11-27' }); assert.equal(c.rows[0].chg, -0.4); assert.equal(c.late, false); assert.equal(cotWeek(null), null);
+  const c = cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] } } }, { asOf: '2026-11-20' }); assert.equal(c.rows[0].chg, -0.4); assert.equal(c.late, false, 'read on Friday 20 Nov, the 17 Nov report is the one for that week');
+  assert.equal(cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] } } }, { asOf: '2026-11-27' }).late, true, 'on Friday 27 Nov (Thanksgiving week) the 24 Nov report is missing'); assert.equal(cotWeek(null), null);
   assert.deepEqual(scoreWeek({ '2026-11-24': { results: [{ hit: true }, { hit: false }, { hit: null }] } }), { days: ['2026-11-24'], hit: 1, miss: 1, n: 2 }); assert.equal(scoreWeek({}), null);
 });
 

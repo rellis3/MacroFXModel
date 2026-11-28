@@ -206,7 +206,7 @@ export function cotWeek(hist, { asOf = null } = {}) {
   }
   rows.sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg));
   const ageDays = reportDate && asOf ? Math.round((Date.parse(`${asOf}T12:00:00Z`) - Date.parse(`${reportDate}T12:00:00Z`)) / DAY) : null;
-  return rows.length ? { reportDate, prevDate, ageDays, late: ageDays != null && ageDays > 10, rows } : null;
+  return rows.length ? { reportDate, prevDate, ageDays, late: ageDays != null && ageDays > 7, rows } : null;
 }
 
 // ── Helix's own scorecard for the week (helix/scores/<date>.json) ──
