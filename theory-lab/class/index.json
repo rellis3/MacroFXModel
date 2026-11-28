@@ -220,7 +220,7 @@
   {
    "slug": "primer-stats-normal",
    "title": "Mean, spread and the bell curve, from scratch",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "What the mean and standard deviation really measure, why we square and divide by n minus 1, z-scores, the 68/95/99.7 rule, and where the bell curve breaks. No maths background needed.",
    "lesson": "lessons/primer-stats-normal.html"
   },

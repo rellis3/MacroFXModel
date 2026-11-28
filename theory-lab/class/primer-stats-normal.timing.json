@@ -1,0 +1,1986 @@
+{
+ "slug": "primer-stats-normal",
+ "hash": "6813408e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1167.918,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.829,
+     "Every lesson after this one uses sigma, variance and standard deviations as if you already know them."
+    ],
+    [
+     9.109,
+     11.264,
+     "This class builds them from nothing."
+    ]
+   ],
+   "end": 11.264
+  },
+  {
+   "start": 12.014,
+   "sents": [
+    [
+     12.014,
+     15.214,
+     "Picture two buses, both five minutes late on average."
+    ],
+    [
+     15.494,
+     17.926,
+     "One is always four to six minutes late."
+    ],
+    [
+     18.206,
+     22.003,
+     "The other is anywhere from on time to a quarter of an hour late."
+    ]
+   ],
+   "end": 22.003
+  },
+  {
+   "start": 22.753,
+   "sents": [
+    [
+     22.753,
+     24.46,
+     "Markets are the same."
+    ],
+    [
+     24.74,
+     27.663,
+     "Here are two weeks of a currency pair's daily moves."
+    ],
+    [
+     27.943,
+     32.06,
+     "The calm week is five days of about plus 0.1 percent each."
+    ]
+   ],
+   "end": 32.06
+  },
+  {
+   "start": 32.81,
+   "sents": [
+    [
+     32.81,
+     37.866,
+     "The wild week goes plus 5, minus 4, plus 3, minus 3, and minus a half."
+    ],
+    [
+     38.146,
+     41.858,
+     "Both weeks average the same, about plus 0.1 percent."
+    ]
+   ],
+   "end": 41.858
+  },
+  {
+   "start": 42.608,
+   "sents": [
+    [
+     42.608,
+     45.787,
+     "So the average, which we call the mean, can't tell them apart."
+    ],
+    [
+     46.067,
+     50.461,
+     "We need a second number for spread: how far a typical day strays from the centre."
+    ],
+    [
+     50.741,
+     59.637,
+     "That's the standard deviation, written with the Greek letter sigma: about 0.08 percent for the calm week, and about 3.8 for the wild one."
+    ]
+   ],
+   "end": 59.637
+  },
+  {
+   "start": 60.937,
+   "sents": [
+    [
+     60.937,
+     62.857,
+     "Why do traders need this?"
+    ],
+    [
+     63.137,
+     69.089,
+     "To say whether today's move is ordinary or extreme, and how much a position could lose on a bad day."
+    ],
+    [
+     69.369,
+     72.655,
+     "Both need a picture of how price changes are spread out."
+    ]
+   ],
+   "end": 72.655
+  },
+  {
+   "start": 73.405,
+   "sents": [
+    [
+     73.405,
+     82.791,
+     "In 1900, Louis Bachelier modelled the price changes of French government bonds in Paris as following the bell curve, and used that to price options on them."
+    ],
+    [
+     83.071,
+     85.93,
+     "It was the start of mathematical finance."
+    ]
+   ],
+   "end": 85.93
+  },
+  {
+   "start": 86.68,
+   "sents": [
+    [
+     86.68,
+     93.379,
+     "In 1963, Benoit Mandelbrot showed that cotton prices had far fatter tails than the bell allows."
+    ],
+    [
+     93.659,
+     96.027,
+     "Extreme moves came far too often."
+    ]
+   ],
+   "end": 96.027
+  },
+  {
+   "start": 96.777,
+   "sents": [
+    [
+     96.777,
+     103.475,
+     "And in 1994, JP Morgan's RiskMetrics made bell-curve value-at-risk an industry standard."
+    ],
+    [
+     103.755,
+     107.574,
+     "So the bell is the baseline, and the fat-tail fixes start from it."
+    ]
+   ],
+   "end": 107.574
+  },
+  {
+   "start": 108.874,
+   "sents": [
+    [
+     108.874,
+     110.645,
+     "Let's start with the centre."
+    ],
+    [
+     110.925,
+     114.679,
+     "Here are six days of returns for a currency pair, in percent."
+    ],
+    [
+     114.959,
+     118.927,
+     "Plus 1, plus 2, minus 1, plus 3, zero, and plus 1."
+    ]
+   ],
+   "end": 118.927
+  },
+  {
+   "start": 119.677,
+   "sents": [
+    [
+     119.677,
+     122.259,
+     "The mean is just the ordinary average."
+    ],
+    [
+     122.539,
+     124.459,
+     "Add them up, and you get 6."
+    ],
+    [
+     124.739,
+     128.067,
+     "Divide by the six days, and the mean is 1 percent."
+    ]
+   ],
+   "end": 128.067
+  },
+  {
+   "start": 128.817,
+   "sents": [
+    [
+     128.817,
+     130.779,
+     "In symbols it looks like this."
+    ],
+    [
+     131.059,
+     133.598,
+     "The x with a bar on top is the mean."
+    ],
+    [
+     133.878,
+     136.779,
+     "Each little x with an i is one day's number."
+    ]
+   ],
+   "end": 136.779
+  },
+  {
+   "start": 137.529,
+   "sents": [
+    [
+     137.529,
+     141.945,
+     "The zigzag is a capital Greek sigma, and it just means add up every one."
+    ],
+    [
+     142.225,
+     145.319,
+     "Don't confuse it with the small sigma we'll meet soon."
+    ],
+    [
+     145.599,
+     149.055,
+     "And one over n means divide by how many numbers there are."
+    ]
+   ],
+   "end": 149.055
+  },
+  {
+   "start": 149.805,
+   "sents": [
+    [
+     149.805,
+     152.429,
+     "The mean is one number for the typical day."
+    ],
+    [
+     152.709,
+     156.741,
+     "But on its own, it says nothing about how much the days vary around it."
+    ],
+    [
+     157.021,
+     159.602,
+     "That's the gap the rest of this class fills."
+    ]
+   ],
+   "end": 159.602
+  },
+  {
+   "start": 160.902,
+   "sents": [
+    [
+     160.902,
+     165.659,
+     "A natural first guess at spread is to measure how far each day sits from the mean."
+    ],
+    [
+     165.939,
+     168.435,
+     "So take 1 percent away from each day."
+    ]
+   ],
+   "end": 168.435
+  },
+  {
+   "start": 169.185,
+   "sents": [
+    [
+     169.185,
+     173.367,
+     "That gives zero, plus 1, minus 2, plus 2, minus 1, and zero."
+    ],
+    [
+     173.647,
+     178.041,
+     "These are called deviations: one day's distance from the mean, with its sign."
+    ]
+   ],
+   "end": 178.041
+  },
+  {
+   "start": 178.791,
+   "sents": [
+    [
+     178.791,
+     180.391,
+     "Now average them."
+    ],
+    [
+     180.671,
+     182.719,
+     "Add them up, and you get zero."
+    ],
+    [
+     182.999,
+     185.474,
+     "The ups and downs cancel exactly."
+    ]
+   ],
+   "end": 185.474
+  },
+  {
+   "start": 186.224,
+   "sents": [
+    [
+     186.224,
+     187.824,
+     "And that isn't luck."
+    ],
+    [
+     188.104,
+     193.459,
+     "It happens for every dataset, because the mean is the balance point, like the middle of a seesaw."
+    ],
+    [
+     193.739,
+     197.515,
+     "So the plain average distance is useless: it's always zero."
+    ]
+   ],
+   "end": 197.515
+  },
+  {
+   "start": 198.815,
+   "sents": [
+    [
+     198.815,
+     200.351,
+     "There are two fixes."
+    ],
+    [
+     200.631,
+     204.449,
+     "Fix one: ignore the sign, and count every distance as positive."
+    ],
+    [
+     204.729,
+     206.884,
+     "That's called the absolute value."
+    ],
+    [
+     207.164,
+     211.559,
+     "Averaging those gives a real statistic, the mean absolute deviation."
+    ]
+   ],
+   "end": 211.559
+  },
+  {
+   "start": 212.309,
+   "sents": [
+    [
+     212.309,
+     214.442,
+     "Fix two: square each distance."
+    ],
+    [
+     214.722,
+     217.005,
+     "Minus 2 squared is plus 4."
+    ],
+    [
+     217.285,
+     219.567,
+     "Squares are never negative either."
+    ],
+    [
+     219.847,
+     223.346,
+     "Averaging the squares gives the variance, the standard choice."
+    ]
+   ],
+   "end": 223.346
+  },
+  {
+   "start": 224.096,
+   "sents": [
+    [
+     224.096,
+     226.699,
+     "Here's a self-test question from the lesson."
+    ],
+    [
+     226.979,
+     229.624,
+     "Both fixes make every term positive."
+    ],
+    [
+     229.904,
+     232.891,
+     "So why square, instead of just ignoring the sign?"
+    ],
+    [
+     233.171,
+     236.456,
+     "Think about one big loss, and the shapes of the two lines."
+    ],
+    [
+     236.736,
+     238.357,
+     "Pause and decide."
+    ]
+   ],
+   "end": 238.357,
+   "ask": {
+    "q": "Why square the deviations instead of just averaging their absolute values?",
+    "at": 238.357,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 245.107,
+   "sents": [
+    [
+     245.107,
+     246.366,
+     "Two reasons."
+    ],
+    [
+     246.646,
+     251.019,
+     "Squaring makes big misses count far more than small ones, which suits risk."
+    ],
+    [
+     251.299,
+     258.681,
+     "And the square curve is smooth, while ignoring the sign leaves a sharp corner at zero, awkward for the calculus behind most models."
+    ],
+    [
+     258.961,
+     262.523,
+     "That's one reason the mean absolute deviation lost out."
+    ]
+   ],
+   "end": 262.523
+  },
+  {
+   "start": 263.823,
+   "sents": [
+    [
+     263.823,
+     265.722,
+     "Here's the lesson's picture."
+    ],
+    [
+     266.002,
+     269.309,
+     "A class guesses an answer, some too high, some too low."
+    ],
+    [
+     269.589,
+     273.407,
+     "Added up as they are, the misses cancel, as if nobody was wrong."
+    ],
+    [
+     273.687,
+     278.637,
+     "So everyone squares their miss first, and a wild guess counts far more than a tiny one."
+    ]
+   ],
+   "end": 278.637
+  },
+  {
+   "start": 279.387,
+   "sents": [
+    [
+     279.387,
+     280.859,
+     "Look at the numbers."
+    ],
+    [
+     281.139,
+     283.229,
+     "A miss of 1 counts 1."
+    ],
+    [
+     283.509,
+     285.493,
+     "A miss of 2 counts 4."
+    ],
+    [
+     285.773,
+     288.248,
+     "A miss of 5 counts 25."
+    ]
+   ],
+   "end": 288.248
+  },
+  {
+   "start": 288.998,
+   "sents": [
+    [
+     288.998,
+     292.006,
+     "So twice the distance means four times the weight."
+    ],
+    [
+     292.286,
+     295.742,
+     "Five times the distance means twenty-five times the weight."
+    ],
+    [
+     296.022,
+     299.03,
+     "That makes variance very sensitive to big moves."
+    ]
+   ],
+   "end": 299.03
+  },
+  {
+   "start": 299.78,
+   "sents": [
+    [
+     299.78,
+     301.636,
+     "For risk, that's a feature."
+    ],
+    [
+     301.916,
+     308.679,
+     "A strategy cares far more about one day that moved 5 percent against you than about five separate 1 percent days."
+    ],
+    [
+     308.959,
+     312.607,
+     "One large loss can be catastrophic in a way small ones aren't."
+    ]
+   ],
+   "end": 312.607
+  },
+  {
+   "start": 313.907,
+   "sents": [
+    [
+     313.907,
+     315.571,
+     "Back to our six days."
+    ],
+    [
+     315.851,
+     320.779,
+     "Square each deviation and add them: zero, 1, 4, 4, 1 and zero make 10."
+    ],
+    [
+     321.059,
+     323.96,
+     "You'd expect to divide by six to get an average."
+    ],
+    [
+     324.24,
+     326.565,
+     "For a sample, we divide by five."
+    ],
+    [
+     326.845,
+     328.061,
+     "Here's why."
+    ]
+   ],
+   "end": 328.061
+  },
+  {
+   "start": 328.811,
+   "sents": [
+    [
+     328.811,
+     331.051,
+     "There are two versions of variance."
+    ],
+    [
+     331.331,
+     336.473,
+     "The population version needs every value there will ever be, and the true mean, written mu."
+    ],
+    [
+     336.753,
+     338.843,
+     "That's impossible in practice."
+    ],
+    [
+     339.123,
+     340.787,
+     "It divides by n."
+    ]
+   ],
+   "end": 340.787
+  },
+  {
+   "start": 341.537,
+   "sents": [
+    [
+     341.537,
+     349.153,
+     "The sample version is what you really have: a slice, like the last 100 trading days, with a mean worked out from that same slice."
+    ],
+    [
+     349.433,
+     351.78,
+     "That's nearly always the finance case."
+    ]
+   ],
+   "end": 351.78
+  },
+  {
+   "start": 352.53,
+   "sents": [
+    [
+     352.53,
+     357.629,
+     "Picture seeing 5 children from a class of 30, and guessing everyone's average height."
+    ],
+    [
+     357.909,
+     362.431,
+     "Your average was built from those same 5, so it's a little too cosy with them."
+    ],
+    [
+     362.711,
+     366.445,
+     "Dividing by one less corrects for peeking at the same kids twice."
+    ]
+   ],
+   "end": 366.445
+  },
+  {
+   "start": 367.195,
+   "sents": [
+    [
+     367.195,
+     371.461,
+     "So the sample variance, written s squared, divides by n minus 1."
+    ],
+    [
+     371.741,
+     373.832,
+     "This is called Bessel's correction."
+    ],
+    [
+     374.112,
+     376.757,
+     "For us, 10 divided by 5 is 2."
+    ]
+   ],
+   "end": 376.757
+  },
+  {
+   "start": 378.057,
+   "sents": [
+    [
+     378.057,
+     381.407,
+     "Why does measuring around our own mean understate the spread?"
+    ],
+    [
+     381.687,
+     385.953,
+     "Here is the total of squared distances, measured from different centres."
+    ],
+    [
+     386.233,
+     388.9,
+     "Measured from our mean, 1 percent, it's 10."
+    ]
+   ],
+   "end": 388.9
+  },
+  {
+   "start": 389.65,
+   "sents": [
+    [
+     389.65,
+     391.677,
+     "Every other centre gives more."
+    ],
+    [
+     391.957,
+     397.205,
+     "By construction, the sample mean is the centre that makes this total as small as possible."
+    ],
+    [
+     397.485,
+     401.111,
+     "Suppose the true average were really 0.5 percent."
+    ],
+    [
+     401.391,
+     404.634,
+     "Measured from there, the total would be 11.5."
+    ]
+   ],
+   "end": 404.634
+  },
+  {
+   "start": 405.384,
+   "sents": [
+    [
+     405.384,
+     409.885,
+     "So measuring around our own self-chosen centre always comes out a little small."
+    ],
+    [
+     410.165,
+     417.888,
+     "Dividing by n minus 1, a smaller number, inflates the result just enough to cancel that, on average across many samples."
+    ]
+   ],
+   "end": 417.888
+  },
+  {
+   "start": 418.638,
+   "sents": [
+    [
+     418.638,
+     420.281,
+     "Another way to see it."
+    ],
+    [
+     420.561,
+     425.297,
+     "The deviations must add to zero, so once you know five of them, the sixth is forced."
+    ],
+    [
+     425.577,
+     427.219,
+     "Only five are free."
+    ],
+    [
+     427.499,
+     431.937,
+     "Working out the mean used up one piece of information, called a degree of freedom."
+    ]
+   ],
+   "end": 431.937
+  },
+  {
+   "start": 433.237,
+   "sents": [
+    [
+     433.237,
+     435.135,
+     "Another self-test question."
+    ],
+    [
+     435.415,
+     438.21,
+     "A dataset has just four observations."
+    ],
+    [
+     438.49,
+     442.437,
+     "Roughly how different is dividing by 4 from dividing by 3?"
+    ],
+    [
+     442.717,
+     445.127,
+     "And why does the sample size matter?"
+    ],
+    [
+     445.407,
+     447.029,
+     "Pause and decide."
+    ]
+   ],
+   "end": 447.029,
+   "ask": {
+    "q": "With n = 4, how different are ÷4 and ÷3? Why does the sample size matter?",
+    "at": 447.029,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 453.779,
+   "sents": [
+    [
+     453.779,
+     459.795,
+     "Dividing by 3 instead of 4 makes the answer four thirds as big: about 33 percent larger."
+    ],
+    [
+     460.075,
+     461.739,
+     "That's a big difference."
+    ]
+   ],
+   "end": 461.739
+  },
+  {
+   "start": 462.489,
+   "sents": [
+    [
+     462.489,
+     465.347,
+     "But the gap shrinks fast as the sample grows."
+    ],
+    [
+     465.627,
+     468.678,
+     "At 5 observations it's 25 percent."
+    ],
+    [
+     468.958,
+     473.843,
+     "At 100, dividing by 99 changes it by only about 1 percent."
+    ],
+    [
+     474.123,
+     476.641,
+     "At 1000, it's a rounding error."
+    ]
+   ],
+   "end": 476.641
+  },
+  {
+   "start": 477.391,
+   "sents": [
+    [
+     477.391,
+     483.172,
+     "So Bessel's correction matters most when data is scarce, like short backtests and thin trade counts."
+    ]
+   ],
+   "end": 483.172
+  },
+  {
+   "start": 484.472,
+   "sents": [
+    [
+     484.472,
+     486.584,
+     "Variance is in squared units."
+    ],
+    [
+     486.864,
+     492.965,
+     "Our returns are in percent, so the variance is 2 percent squared, and nobody can picture a percent squared."
+    ],
+    [
+     493.245,
+     497.619,
+     "It's like measuring a room in square feet, when what you want is how wide it is."
+    ]
+   ],
+   "end": 497.619
+  },
+  {
+   "start": 498.369,
+   "sents": [
+    [
+     498.369,
+     502.209,
+     "So the standard deviation is the square root of the variance."
+    ],
+    [
+     502.489,
+     505.817,
+     "The square root of 2 is about 1.414."
+    ],
+    [
+     506.097,
+     511.515,
+     "Our sigma is about 1.41 percent per day, back in the same units as the data."
+    ]
+   ],
+   "end": 511.515
+  },
+  {
+   "start": 512.265,
+   "sents": [
+    [
+     512.265,
+     515.38,
+     "This is the sigma used everywhere else in the series."
+    ],
+    [
+     515.66,
+     522.892,
+     "Strictly, sigma is the population version and s the sample one, but in practice people saying sigma mean this sample number."
+    ]
+   ],
+   "end": 522.892
+  },
+  {
+   "start": 523.642,
+   "sents": [
+    [
+     523.642,
+     528.143,
+     "Now you have a two-number summary: the mean for the centre, and sigma for the spread."
+    ],
+    [
+     528.423,
+     531.175,
+     "Here's another self-test question, answered."
+    ],
+    [
+     531.455,
+     534.357,
+     "Two datasets share a mean, but have different sigmas."
+    ]
+   ],
+   "end": 534.357
+  },
+  {
+   "start": 535.107,
+   "sents": [
+    [
+     535.107,
+     540.269,
+     "The one with the bigger sigma swings further from the centre: more volatile, less predictable."
+    ],
+    [
+     540.549,
+     542.768,
+     "The smaller sigma hugs the mean."
+    ],
+    [
+     543.048,
+     545.757,
+     "That's the calm week against the wild week."
+    ]
+   ],
+   "end": 545.757
+  },
+  {
+   "start": 546.507,
+   "sents": [
+    [
+     546.507,
+     552.011,
+     "What the two numbers don't tell you is the shape: lopsided or symmetric, normal or fat-tailed."
+    ],
+    [
+     552.291,
+     555.875,
+     "Nor which dataset is better, or whether the two move together."
+    ],
+    [
+     556.155,
+     558.353,
+     "They're a summary, not the full picture."
+    ]
+   ],
+   "end": 558.353
+  },
+  {
+   "start": 559.653,
+   "sents": [
+    [
+     559.653,
+     561.274,
+     "Now the bell curve."
+    ],
+    [
+     561.554,
+     564.135,
+     "Think of the heights of the children in a class."
+    ],
+    [
+     564.415,
+     571.029,
+     "Lots of average-height kids, a few quite tall or quite short, and almost nobody who's a giant or a tiny mouse."
+    ]
+   ],
+   "end": 571.029
+  },
+  {
+   "start": 571.779,
+   "sents": [
+    [
+     571.779,
+     574.04,
+     "Here's another way to get that shape."
+    ],
+    [
+     574.32,
+     577.008,
+     "Flip a coin 20 times and count the heads."
+    ],
+    [
+     577.288,
+     579.165,
+     "Ten is the most likely."
+    ],
+    [
+     579.445,
+     581.835,
+     "Five or fifteen are much rarer."
+    ],
+    [
+     582.115,
+     584.803,
+     "Zero or twenty almost never happens."
+    ]
+   ],
+   "end": 584.803
+  },
+  {
+   "start": 585.553,
+   "sents": [
+    [
+     585.553,
+     591.377,
+     "Abraham de Moivre found the smooth curve that fits this in 1733."
+    ],
+    [
+     591.657,
+     596.627,
+     "Gauss later used it for errors in astronomy, which is why it's also called the Gaussian."
+    ]
+   ],
+   "end": 596.627
+  },
+  {
+   "start": 597.377,
+   "sents": [
+    [
+     597.377,
+     605.015,
+     "The deep reason is the Central Limit Theorem: add up many small, independent random effects, and the total tends to look like a bell."
+    ],
+    [
+     605.295,
+     609.561,
+     "For now, treat the bell as the reference shape for well-behaved random noise."
+    ]
+   ],
+   "end": 609.561
+  },
+  {
+   "start": 610.861,
+   "sents": [
+    [
+     610.861,
+     617.795,
+     "The normal distribution is set entirely by two numbers: the mean, mu, where the peak sits, and sigma, how wide the bell is."
+    ],
+    [
+     618.075,
+     619.931,
+     "Its formula looks scary."
+    ],
+    [
+     620.211,
+     622.792,
+     "You only need to know what its two pieces do."
+    ]
+   ],
+   "end": 622.792
+  },
+  {
+   "start": 623.542,
+   "sents": [
+    [
+     623.542,
+     625.953,
+     "This exponential piece makes the bell."
+    ],
+    [
+     626.233,
+     630.414,
+     "At the mean, x minus mu is zero, so the whole exponent is zero."
+    ],
+    [
+     630.694,
+     633.617,
+     "And e to the power zero is 1: that's the peak."
+    ]
+   ],
+   "end": 633.617
+  },
+  {
+   "start": 634.367,
+   "sents": [
+    [
+     634.367,
+     639.465,
+     "Move away from the mean either way and the squared distance grows, so the bell is symmetric."
+    ],
+    [
+     639.745,
+     643.905,
+     "The exponent goes more negative, and the curve drops towards zero fast."
+    ],
+    [
+     644.185,
+     646.681,
+     "That's why the tails thin out so quickly."
+    ]
+   ],
+   "end": 646.681
+  },
+  {
+   "start": 647.431,
+   "sents": [
+    [
+     647.431,
+     650.439,
+     "The fraction in front doesn't change the shape at all."
+    ],
+    [
+     650.719,
+     655.583,
+     "It's a scaling number, chosen so the total area under the curve is exactly 1."
+    ],
+    [
+     655.863,
+     659.383,
+     "The chance of landing somewhere has to be 100 percent."
+    ]
+   ],
+   "end": 659.383
+  },
+  {
+   "start": 660.133,
+   "sents": [
+    [
+     660.133,
+     661.413,
+     "One more thing."
+    ],
+    [
+     661.693,
+     664.595,
+     "The curve's height is not itself a probability."
+    ],
+    [
+     664.875,
+     667.243,
+     "Probabilities are areas under it."
+    ]
+   ],
+   "end": 667.243
+  },
+  {
+   "start": 668.543,
+   "sents": [
+    [
+     668.543,
+     670.911,
+     "Is a 1.4 percent move big?"
+    ],
+    [
+     671.191,
+     672.983,
+     "On its own, you can't tell."
+    ],
+    [
+     673.263,
+     676.249,
+     "It depends on how much that market normally moves."
+    ]
+   ],
+   "end": 676.249
+  },
+  {
+   "start": 676.999,
+   "sents": [
+    [
+     676.999,
+     682.653,
+     "The z-score answers the right question: how many standard deviations from the mean is this value?"
+    ],
+    [
+     682.933,
+     685.578,
+     "Take the distance from the mean, in percent."
+    ],
+    [
+     685.858,
+     688.631,
+     "Then divide by sigma, also in percent."
+    ]
+   ],
+   "end": 688.631
+  },
+  {
+   "start": 689.381,
+   "sents": [
+    [
+     689.381,
+     693.435,
+     "The units cancel, so z is a pure number: how many sigmas away."
+    ],
+    [
+     693.715,
+     695.976,
+     "Zero means exactly average."
+    ],
+    [
+     696.256,
+     698.603,
+     "Plus 1 means one sigma above."
+    ],
+    [
+     698.883,
+     701.315,
+     "Minus 2 means two sigmas below."
+    ]
+   ],
+   "end": 701.315
+  },
+  {
+   "start": 702.065,
+   "sents": [
+    [
+     702.065,
+     703.622,
+     "Back to the two weeks."
+    ],
+    [
+     703.902,
+     709.086,
+     "In the calm week, a 1.4 percent day is about 16 sigmas out: extraordinary."
+    ],
+    [
+     709.366,
+     713.697,
+     "In the wild week, the same day is about a third of a sigma: nothing at all."
+    ]
+   ],
+   "end": 713.697
+  },
+  {
+   "start": 714.447,
+   "sents": [
+    [
+     714.447,
+     721.103,
+     "So a z-score counts your usual wobbles away from normal, and puts any market, or any timeframe, on the same ruler."
+    ]
+   ],
+   "end": 721.103
+  },
+  {
+   "start": 722.403,
+   "sents": [
+    [
+     722.403,
+     727.437,
+     "For a bell-shaped curve there's a fixed pattern, the single most useful fact on this page."
+    ],
+    [
+     727.717,
+     731.899,
+     "About 68 percent of values land within one sigma of the mean."
+    ]
+   ],
+   "end": 731.899
+  },
+  {
+   "start": 732.649,
+   "sents": [
+    [
+     732.649,
+     735.678,
+     "About 95 percent land within two sigma."
+    ],
+    [
+     735.958,
+     740.673,
+     "So a day beyond two sigma is roughly a one-in-20 day, worth a second look."
+    ]
+   ],
+   "end": 740.673
+  },
+  {
+   "start": 741.423,
+   "sents": [
+    [
+     741.423,
+     744.516,
+     "And 99.7 percent land within three."
+    ],
+    [
+     744.796,
+     750.279,
+     "Beyond three sigma should be about one day in 370: a genuine tail event."
+    ]
+   ],
+   "end": 750.279
+  },
+  {
+   "start": 751.029,
+   "sents": [
+    [
+     751.029,
+     752.202,
+     "Self-test."
+    ],
+    [
+     752.482,
+     755.725,
+     "An observation has a z-score of 2.5."
+    ],
+    [
+     756.005,
+     757.946,
+     "What does that tell you about it?"
+    ],
+    [
+     758.226,
+     759.847,
+     "Pause and decide."
+    ]
+   ],
+   "end": 759.847,
+   "ask": {
+    "q": "What does a z-score of 2.5 tell you about an observation?",
+    "at": 759.847,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 766.597,
+   "sents": [
+    [
+     766.597,
+     773.36,
+     "It sits two and a half sigmas above its mean: beyond the 95 percent band, inside the 99.7."
+    ],
+    [
+     773.64,
+     777.672,
+     "Unusual, roughly the outer 0.6 percent on that side."
+    ],
+    [
+     777.952,
+     782.837,
+     "But real returns have fatter tails, so it can happen more often than the bell suggests."
+    ]
+   ],
+   "end": 782.837
+  },
+  {
+   "start": 784.137,
+   "sents": [
+    [
+     784.137,
+     786.527,
+     "Real samples never look this smooth."
+    ],
+    [
+     786.807,
+     792.268,
+     "Here are 300 days drawn from a perfectly normal source, with the matching bell on top."
+    ],
+    [
+     792.548,
+     795.897,
+     "The bars are lumpy: some a little too tall, some too short."
+    ]
+   ],
+   "end": 795.897
+  },
+  {
+   "start": 796.647,
+   "sents": [
+    [
+     796.647,
+     800.359,
+     "That's ordinary sampling noise, not proof the data isn't normal."
+    ],
+    [
+     800.639,
+     806.015,
+     "With 20,000 days from the same source, the bars settle onto the curve."
+    ]
+   ],
+   "end": 806.015
+  },
+  {
+   "start": 806.765,
+   "sents": [
+    [
+     806.765,
+     810.605,
+     "So you can't judge normality by eye from one modest histogram."
+    ],
+    [
+     810.885,
+     815.557,
+     "You need a much bigger sample, or a formal test, such as the Jarque-Bera test."
+    ]
+   ],
+   "end": 815.557
+  },
+  {
+   "start": 816.857,
+   "sents": [
+    [
+     816.857,
+     819.439,
+     "Let's run the whole chain on our six days."
+    ],
+    [
+     819.719,
+     821.575,
+     "The mean is 1 percent."
+    ],
+    [
+     821.855,
+     824.713,
+     "The deviations add to zero, as they must."
+    ],
+    [
+     824.993,
+     827.468,
+     "The squared deviations add to 10."
+    ]
+   ],
+   "end": 827.468
+  },
+  {
+   "start": 828.218,
+   "sents": [
+    [
+     828.218,
+     830.97,
+     "The variance is 10 over 5, which is 2."
+    ],
+    [
+     831.25,
+     837.159,
+     "Dividing by 6 would give about 1.667, the understatement Bessel's correction fixes."
+    ],
+    [
+     837.439,
+     840.511,
+     "Sigma is about 1.414 percent."
+    ]
+   ],
+   "end": 840.511
+  },
+  {
+   "start": 841.261,
+   "sents": [
+    [
+     841.261,
+     843.587,
+     "Now the best day, plus 3 percent."
+    ],
+    [
+     843.867,
+     848.347,
+     "Its z-score is 3 minus 1, divided by 1.414."
+    ],
+    [
+     848.627,
+     850.803,
+     "That's about 1.41."
+    ]
+   ],
+   "end": 850.803
+  },
+  {
+   "start": 851.553,
+   "sents": [
+    [
+     851.553,
+     856.907,
+     "Two numbers, a mean of 1 and a sigma of 1.41, are enough to draw the whole bell."
+    ],
+    [
+     857.187,
+     862.222,
+     "The best day sits between the one and two sigma marks: above average, not a tail event."
+    ]
+   ],
+   "end": 862.222
+  },
+  {
+   "start": 862.972,
+   "sents": [
+    [
+     862.972,
+     867.687,
+     "With only six days, this is a toy example, not a real volatility estimate."
+    ],
+    [
+     867.967,
+     870.548,
+     "A real gate uses a much longer window."
+    ]
+   ],
+   "end": 870.548
+  },
+  {
+   "start": 871.848,
+   "sents": [
+    [
+     871.848,
+     873.917,
+     "Now a prediction from the lesson."
+    ],
+    [
+     874.197,
+     877.547,
+     "The best day, plus 3, scored about 1.41."
+    ],
+    [
+     877.827,
+     881.88,
+     "Suppose that day had been plus 6 instead, twice as big a move."
+    ],
+    [
+     882.16,
+     884.08,
+     "What z-score would it get?"
+    ],
+    [
+     884.36,
+     886.28,
+     "Pause and lock in a guess."
+    ]
+   ],
+   "end": 886.28,
+   "ask": {
+    "q": "The +3% day scores z ≈ 1.41. If it had been +6%, what z-score would it get?",
+    "at": 886.28,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 893.03,
+   "sents": [
+    [
+     893.03,
+     897.425,
+     "About 1.85, not the 3.5 or so most people guess."
+    ],
+    [
+     897.705,
+     900.841,
+     "The big day is part of the sample it's measured against."
+    ],
+    [
+     901.121,
+     907.286,
+     "The mean rises to 1.5 percent, and sigma jumps from 1.41 to 2.43."
+    ]
+   ],
+   "end": 907.286
+  },
+  {
+   "start": 908.036,
+   "sents": [
+    [
+     908.036,
+     911.727,
+     "Make it plus 10, and z barely moves, only to about 2."
+    ],
+    [
+     912.007,
+     915.783,
+     "With only six days, one big move stretches its own yardstick."
+    ],
+    [
+     916.063,
+     919.497,
+     "That's why real z-score gates use a much longer window."
+    ]
+   ],
+   "end": 919.497
+  },
+  {
+   "start": 920.797,
+   "sents": [
+    [
+     920.797,
+     927.197,
+     "On desks, the z-score answers one question: is this value unusual compared with its own recent history?"
+    ],
+    [
+     927.477,
+     930.059,
+     "That's a rolling z-score, in four steps."
+    ]
+   ],
+   "end": 930.059
+  },
+  {
+   "start": 930.809,
+   "sents": [
+    [
+     930.809,
+     934.521,
+     "Pick a window, say the last 20 or 100 observations."
+    ],
+    [
+     934.801,
+     939.558,
+     "Work out the mean and sigma over it, sliding forward one observation at a time."
+    ],
+    [
+     939.838,
+     942.163,
+     "Then score the newest value against them."
+    ]
+   ],
+   "end": 942.163
+  },
+  {
+   "start": 942.913,
+   "sents": [
+    [
+     942.913,
+     949.164,
+     "Then use one consistent threshold, such as only paying attention when z is beyond plus or minus 2."
+    ],
+    [
+     949.444,
+     953.625,
+     "Unlike a fixed price cutoff, that adapts as volatility changes."
+    ]
+   ],
+   "end": 953.625
+  },
+  {
+   "start": 954.375,
+   "sents": [
+    [
+     954.375,
+     960.754,
+     "Draw that gate on a price chart and you get Bollinger Bands: lines two sigmas above and below a moving average."
+    ]
+   ],
+   "end": 960.754
+  },
+  {
+   "start": 961.504,
+   "sents": [
+    [
+     961.504,
+     966.027,
+     "The same idea sits under simple mean-reversion filters and value-at-risk."
+    ],
+    [
+     966.307,
+     971.789,
+     "A two-sigma daily loss is shorthand for roughly a one-in-40 day, if returns were normal."
+    ],
+    [
+     972.069,
+     973.52,
+     "That if matters."
+    ]
+   ],
+   "end": 973.52
+  },
+  {
+   "start": 974.82,
+   "sents": [
+    [
+     974.82,
+     976.527,
+     "Four common pitfalls."
+    ],
+    [
+     976.807,
+     979.9,
+     "First, standard deviation is not standard error."
+    ],
+    [
+     980.18,
+     983.188,
+     "Standard deviation is the spread in the data."
+    ],
+    [
+     983.468,
+     989.185,
+     "Standard error is the uncertainty in an estimate like the mean, and it shrinks as the sample grows."
+    ],
+    [
+     989.465,
+     992.111,
+     "More data doesn't make the data calmer."
+    ]
+   ],
+   "end": 992.111
+  },
+  {
+   "start": 992.861,
+   "sents": [
+    [
+     992.861,
+     995.613,
+     "Second, assuming real returns are normal."
+    ],
+    [
+     995.893,
+     1004.298,
+     "Real FX and stock returns have fat tails, so a three-sigma move that should come 0.3 percent of the time comes noticeably more often."
+    ]
+   ],
+   "end": 1004.298
+  },
+  {
+   "start": 1005.048,
+   "sents": [
+    [
+     1005.048,
+     1012.365,
+     "Third, forgetting Bessel's correction on small samples, where the gap between dividing by n and by n minus 1 is biggest."
+    ]
+   ],
+   "end": 1012.365
+  },
+  {
+   "start": 1013.115,
+   "sents": [
+    [
+     1013.115,
+     1015.91,
+     "Fourth, treating a z threshold as a promise."
+    ],
+    [
+     1016.19,
+     1022.526,
+     "Beyond two sigma about 5 percent of the time describes an imaginary normal curve, not the real future."
+    ],
+    [
+     1022.806,
+     1025.366,
+     "Use it as a filter, not a forecast."
+    ]
+   ],
+   "end": 1025.366
+  },
+  {
+   "start": 1026.666,
+   "sents": [
+    [
+     1026.666,
+     1029.077,
+     "Here's a day the bell says can't happen."
+    ],
+    [
+     1029.357,
+     1037.357,
+     "On Monday, 19 October 1987, the Dow Jones index fell 22.6 percent in a single day."
+    ]
+   ],
+   "end": 1037.357
+  },
+  {
+   "start": 1038.107,
+   "sents": [
+    [
+     1038.107,
+     1044.997,
+     "Suppose your model put the daily sigma at about 1 percent, an assumption for the drill, and treated returns as normal."
+    ],
+    [
+     1045.277,
+     1051.997,
+     "Then today is more than 20 sigma, when even 3 sigma should come only once in 370 days."
+    ]
+   ],
+   "end": 1051.997
+  },
+  {
+   "start": 1052.747,
+   "sents": [
+    [
+     1052.747,
+     1054.475,
+     "So what do you conclude?"
+    ],
+    [
+     1054.755,
+     1056.675,
+     "Is the price data wrong?"
+    ],
+    [
+     1056.955,
+     1060.07,
+     "Was it a once-in-forever event that won't happen again?"
+    ],
+    [
+     1060.35,
+     1062.419,
+     "Or is something else going on?"
+    ],
+    [
+     1062.699,
+     1064.321,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1064.321,
+   "ask": {
+    "q": "A move of more than 20σ on a normal curve. What do you conclude?",
+    "at": 1064.321,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 1071.071,
+   "sents": [
+    [
+     1071.071,
+     1072.777,
+     "The data was right."
+    ],
+    [
+     1073.057,
+     1076.791,
+     "The curve was the problem: the normal curve understates the tails."
+    ],
+    [
+     1077.071,
+     1081.977,
+     "Keep z-scores as a ruler, but size and stress-test for moves far beyond 3 sigma."
+    ]
+   ],
+   "end": 1081.977
+  },
+  {
+   "start": 1082.727,
+   "sents": [
+    [
+     1082.727,
+     1086.461,
+     "Recomputing sigma with the crash included isn't enough either."
+    ],
+    [
+     1086.741,
+     1091.989,
+     "A bigger sigma in a normal curve still has thin tails: it fixes the scale, not the shape."
+    ],
+    [
+     1092.269,
+     1100.29,
+     "Mandelbrot had shown fat tails in 1963, and after 1987 that was impossible to ignore."
+    ]
+   ],
+   "end": 1100.29
+  },
+  {
+   "start": 1101.59,
+   "sents": [
+    [
+     1101.59,
+     1106.454,
+     "This lesson isn't a strategy and claims no edge, so there's no desk test to report."
+    ],
+    [
+     1106.734,
+     1109.614,
+     "It's the vocabulary underneath everything else."
+    ]
+   ],
+   "end": 1109.614
+  },
+  {
+   "start": 1110.364,
+   "sents": [
+    [
+     1110.364,
+     1117.809,
+     "Every volatility figure, every z-score gate and every value-at-risk number you'll meet is built from this lesson's mean and sigma."
+    ]
+   ],
+   "end": 1117.809
+  },
+  {
+   "start": 1118.559,
+   "sents": [
+    [
+     1118.559,
+     1120.565,
+     "Later lessons build on it."
+    ],
+    [
+     1120.845,
+     1126.413,
+     "GARCH forecasts sigma one day at a time, and extreme value theory handles the fat tails."
+    ]
+   ],
+   "end": 1126.413
+  },
+  {
+   "start": 1127.163,
+   "sents": [
+    [
+     1127.163,
+     1131.792,
+     "Knowing what these numbers do promise, and what they don't, is the first risk skill."
+    ]
+   ],
+   "end": 1131.792
+  },
+  {
+   "start": 1133.092,
+   "sents": [
+    [
+     1133.092,
+     1134.308,
+     "Let's recap."
+    ],
+    [
+     1134.588,
+     1141.735,
+     "Spread is measured by squaring the distances from the mean, dividing by n minus 1 for a sample, and taking the square root."
+    ],
+    [
+     1142.015,
+     1143.252,
+     "That's sigma."
+    ]
+   ],
+   "end": 1143.252
+  },
+  {
+   "start": 1144.002,
+   "sents": [
+    [
+     1144.002,
+     1148.482,
+     "A z-score measures any move in sigmas, so every market shares one ruler."
+    ]
+   ],
+   "end": 1148.482
+  },
+  {
+   "start": 1149.232,
+   "sents": [
+    [
+     1149.232,
+     1155.483,
+     "On a bell, 68, 95 and 99.7 percent land within one, two and three sigma."
+    ],
+    [
+     1155.763,
+     1158.963,
+     "But real markets have fatter tails than the bell admits."
+    ]
+   ],
+   "end": 1158.963
+  },
+  {
+   "start": 1159.713,
+   "sents": [
+    [
+     1159.713,
+     1163.809,
+     "The full lesson has a live calculator and practice rounds to try."
+    ],
+    [
+     1164.089,
+     1165.518,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1165.518
+  }
+ ]
+}
