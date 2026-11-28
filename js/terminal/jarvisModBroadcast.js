@@ -15,7 +15,8 @@ import { boardSummary, topMovers } from './jarvisCandles.js';
 import { enterScene, sceneMotion, makeRecorder, voiceButton, voiceWord } from './jarvisModShow.js';
 import { buildHeadline } from './broadcastHeadline.js';
 import { PANEL_CSS } from './broadcastPanels.js';
-import { WEEK_CSS, marketsClosed } from './weekProgrammeCore.js';
+import { WEEK_CSS, marketsClosed, chainFilm } from './weekProgrammeCore.js';
+import { buildGraph } from './jarvisCore.js';
 import { dayDelta, londonToday } from './helixDeltas.js';
 import { chartCommand } from './jarvisViewSession.js';
 import { dayRecordBody, postDayRecord } from './helixRecord.js';
@@ -246,6 +247,27 @@ registerJarvisModule({
   render(pane, api) {
     const { st } = api, prefs = lsGet();
     let token = 0, cache = null, ov = null, stopMotion = () => {};
+    let filmLinks = {};                             // THE WEEK'S CHAIN FILM: each session's 1-day links (and 'week5'), replaced on every gather (at most seven entries)
+    // the week's chain, one frame per session (the HUD's own daily scrub, win.deskChainData(1, date): nothing after the date is used), the session before Monday as the baseline,
+    // and the five-session window at the week's end; null when the chain history is not loaded (the scene then falls back to the stored day records)
+    async function weekFilm(week) {
+      const w = api.win; if (!week?.ok || !Array.isArray(week.dates) || typeof w.deskChainData !== 'function' || typeof w.deskChainDates !== 'function') return null;
+      const all = (await w.deskChainDates()) ?? [], days = week.dates.filter(d => all.includes(d)); if (days.length < 2) return null;
+      const base = all.filter(d => d < week.dates[0]).at(-1), frames = [], links = {};
+      for (const d of [base, ...days].filter(Boolean)) { try { const r = await w.deskChainData(1, d); if (r?.links?.length) { frames.push({ date: d, links: r.links }); links[d] = r.links; } } catch (e) { /* that session is skipped */ } }
+      let w5 = null; try { const r = await w.deskChainData(5, days[days.length - 1]); if (r?.links?.length) { w5 = r.links; links.week5 = w5; } } catch (e) { w5 = null; }
+      const film = chainFilm(frames, { from: week.dates[0], week5: w5 });
+      return film ? { film, links } : null;
+    }
+    // each fly-by stop shows the chain as it stood that session (its scene's chainDate); the first scene after the fly-by puts the HUD's own chain back
+    function withFilm(P) {
+      if (P?.programme !== 'weekly' || !P.items?.some(x => x.scene?.chainDate)) return P;
+      const orig = { g: api.st.graph, s: api.st.sum }, show = (key, prevEnter) => a => { const L = filmLinks[key]; if (L) { try { a.setGraph?.(buildGraph(L), a.win.deskChainSummary?.(L, key === 'week5' ? 5 : 1) ?? null); } catch (e) { /* the HUD keeps its picture */ } } prevEnter?.(a); };
+      let last = -1; P.items.forEach((x, i) => { if (x.kind === 'scene' && x.scene?.chainDate) { x.scene = { ...x.scene, enter: show(x.scene.chainDate, x.scene.enter) }; last = i; } });
+      const back = P.items.findIndex((x, i) => i > last && x.kind === 'scene');
+      if (back > 0 && orig.g) { const pe = P.items[back].scene.enter; P.items[back].scene = { ...P.items[back].scene, enter: a => { try { a.setGraph?.(orig.g, orig.s); } catch (e) { /* nothing */ } pe?.(a); } }; }
+      return P;
+    }
     const ctl = { paused: false, rate: 1, jump: null };
     const part = partOfDay(dateWords(new Date()).hour).toUpperCase();
     pane.innerHTML = `<h3>THE ${part} BRIEFING</h3>
@@ -293,6 +315,7 @@ registerJarvisModule({
       // THE WEEK PROGRAMMES (owner-only server blocks, js/helixRoutes.js): the week in review and the week ahead read only these, never the live intraday feeds
       let week = null, weekAhead = null;
       if (prog.programme === 'weekly') { try { week = await api.jf('/api/helix/week', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { week = null; } }
+      if (prog.programme === 'weekly' && week?.ok) { filmLinks = {}; try { const f = await weekFilm(week); if (f) { week = { ...week, film: f.film }; filmLinks = f.links; } } catch (e) { /* the fly-by falls back to the day records */ } }
       if (prog.programme === 'weekahead') { try { weekAhead = await api.jf('/api/helix/week-ahead', { timeoutMs: 90_000, ...(force ? { cache: 'no-store' } : {}) }); } catch (e) { weekAhead = null; } }
       cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod } };
       // HELIX MEMORY (day on day): the last stored day before today, with its scored close; at most one line from it is said (helixDeltas.js). Optional: no record, no line.
@@ -303,7 +326,7 @@ registerJarvisModule({
     }
     let shortSec;                                   // the short cut's budget (seconds at normal speed); the recorder may ask for more (undefined = the planner's default)
     let prog = { programme: 'briefing', pod: null, release: null };      // the laptop's extra programmes (weekly recap, release special); the panel always plays the briefing
-    const plan = (inp, mode) => planBroadcast({ ...inp, now: new Date(), mode }, { hooks: SHOW_HOOKS, have: new Set([...CORE_VIEWS, ...viewsOf().map(v => v.id)]), mode, rate: +q('rate').value || 1, budgetSec: shortSec, ...prog });
+    const plan = (inp, mode) => withFilm(planBroadcast({ ...inp, now: new Date(), mode }, { hooks: SHOW_HOOKS, have: new Set([...CORE_VIEWS, ...viewsOf().map(v => v.id)]), mode, rate: +q('rate').value || 1, budgetSec: shortSec, ...prog }));
     async function rundown() {
       const box = q('rundown'); if (!box) return;
       try {
