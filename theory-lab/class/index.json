@@ -64,6 +64,13 @@
    "lesson": "lessons/ito-lemma.html"
   },
   {
+   "slug": "merton-jump-diffusion",
+   "title": "Merton jump-diffusion, from scratch",
+   "minutes": 18,
+   "blurb": "Why prices sometimes tear instead of wiggle, Merton's jump term built piece by piece, fat tails, the smile, and the Swiss franc floor of 2015.",
+   "lesson": "lessons/merton-jump-diffusion.html"
+  },
+  {
    "slug": "multiple-testing",
    "title": "Multiple testing, from scratch",
    "minutes": 16,
