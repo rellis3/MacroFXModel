@@ -158,6 +158,9 @@ export const TASK_CLASS = {
   // written description that the researchers (DeepSeek, which cannot see images) and the Head then read as text.
   // `vision: true`: routing it to a provider that cannot read images falls back to anthropic (resolveTask).
   'research-vision': { ledger: null, label: 'Research pod: read an attached picture', defaultProvider: 'anthropic', models: { anthropic: 'claude-sonnet-5' }, effort: { anthropic: 'low' }, vision: true },
+  // the H.E.L.I.X. podcast (js/jarvis/helixPodcast.js, owner-approved 2026-11-28): ONE call per episode rewrites a fact pack into a two-voice dialogue, about 4-7k tokens in
+  // and 2-6k out; a pure-code fact gate checks every number, one retry with the violations, then a template. At most 6 calls a London day.
+  'helix-podcast': { ledger: null,  label: 'Helix podcast: the two-voice script', cheapSafe: true, defaultProvider: 'deepseek' },
   // summarising supplied text — the cheap jobs
   'headlines':    { ledger: null,    label: 'Headline summary',  cheapSafe: true, defaultProvider: 'deepseek' },
   'doc-summary':  { ledger: null,    label: 'Document summary',  cheapSafe: true, defaultProvider: 'deepseek' },

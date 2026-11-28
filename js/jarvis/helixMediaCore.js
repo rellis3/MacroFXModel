@@ -4,12 +4,12 @@
 // video, so the videos are also kept in an archive in R2 (helix/media/videos.json, at most ARCHIVE_MAX rows, newest first): each read of /api/helix/media folds
 // the published list into it, and the laptop can backfill the uploads from before the list existed (POST /api/helix/broadcasts/backfill, never a Telegram note).
 // This file checks a backfill, merges lists, and works out an HTTP Range request. Description only: a row is a title, a part, a length and a date.
-import { PARTS } from './helixBroadcastCore.js';
+import { PARTS, isAudioPart } from './helixBroadcastCore.js';
 
 export const ARCHIVE_KEY = 'helix/media/videos.json';
 export const ARCHIVE_MAX = 2000;            // ~250 bytes a row: about 500 KB at the cap, years of broadcasts
 export const BACKFILL_MAX = 300;            // rows in one backfill request
-export const VIDEO_PARTS = Object.keys(PARTS).filter(p => p !== 'podcast');
+export const VIDEO_PARTS = Object.keys(PARTS).filter(p => !isAudioPart(p));
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const EARLIEST = Date.parse('2026-01-01T00:00:00Z');
 

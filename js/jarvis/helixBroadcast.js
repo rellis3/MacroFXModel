@@ -25,7 +25,7 @@ const londonDay = (deps, ms = Date.now()) => (deps.londonDate ? deps.londonDate(
 
 /** An MP3 body: an ID3 tag or an MPEG audio frame sync at the start. */
 export const isMp3 = b => !!b && b.length > 4 && ((b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0));
-export const OPEN_PODCAST_DAY = 6;
+export const OPEN_PODCAST_DAY = 10;      // the video soundtracks (morning, evening, a special or two) plus the audio-first daily and flashes
 
 /** The push secret check: true when the header matches KV_WRITE_SECRET, or when no secret is configured and `open` is allowed. */
 export function pushOk(header, secret, open) {
@@ -137,7 +137,7 @@ export async function mount(app, deps) {
         const idx = (await deps.r2.getJSON(`${R2_PREFIX}index.json`).catch(() => null)) ?? { episodes: [] };
         idx.episodes = [ep, ...(idx.episodes ?? []).filter(e => e.id !== ep.id)].slice(0, 120);
         await deps.r2.putJSON(`${R2_PREFIX}index.json`, idx);
-        const item = { id: `pod-${ep.id}`, kind: 'podcast', part: 'podcast', title: ep.title, url: `${base}/${ep.id}.mp3`, seconds: ep.seconds, at: ep.at };
+        const item = { id: `pod-${ep.id}`, kind: 'podcast', part: /^podcast-/.test(ep.part) ? ep.part : 'podcast', title: ep.title, url: `${base}/${ep.id}.mp3`, seconds: ep.seconds, at: ep.at };
         return { ...addItem(s, item, londonDay(deps)), item };
       });
       if (r.duplicate) return res.json({ ok: true, duplicate: true });

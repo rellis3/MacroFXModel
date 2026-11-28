@@ -1,0 +1,218 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  buildFactPack, templateDialogue, factGate, numbersIn, matchNumber, allowedFrom, lint, chaptersOf, parseDialogue, scriptFor, dialoguePrompt, sayMove, earNum,
+  conceptFor, CONCEPTS, GLOSSARY, PLAN, CHAPTERS, SIGNOFF, PART_OF, wordCount,
+} from './helixPodcastCore.js';
+import { podcastVoices, podAuthOk, releaseFromQuery } from './helixPodcast.js';
+import { DESK_EVIDENCE } from '../deskEvidence.js';
+import { PARTS, validateEpisode, publishedText, podcastRss, validatePublished } from './helixBroadcastCore.js';
+import { VIDEO_PARTS, podcastRows } from './helixMediaCore.js';
+
+const NOW = Date.parse('2026-11-27T07:45:00Z');
+const RAW = {
+  news: { ok: true, items: [
+    { title: 'Fed speaker says policy is well placed', ms: NOW - 3600e3, source: 'Fed', tier: 1, topic: 'central bank', touches: ['USD'] },
+    { title: 'Traders buy the dip as stocks rally', ms: NOW - 3600e3, source: 'X', tier: 1, topic: 'other', touches: [] },          // banned word: never used
+    { title: 'Ceasefire talks resume in the Gulf', ms: NOW - 7200e3, source: 'Reuters', tier: 3, topic: 'geopolitics', touches: ['EQUITIES'] },
+  ] },
+  gpr: { ok: true, level: 143.6, z: -0.38, trend: 'falling', asOfDate: '2026-11-23' },
+  events: [
+    { country: 'US', event: 'Nonfarm Payrolls', impact: 'high', ms: NOW + 20 * 3600e3, estimate: '150K', prev: '120K' },
+    { country: 'US', event: 'Unemployment Rate', impact: 'high', ms: NOW + 20 * 3600e3, estimate: '4.2%', prev: '4.1%' },
+    { country: 'JP', event: 'Bank Holiday', impact: 'holiday', ms: NOW + 3600e3 },
+  ],
+  rr: { ok: true, summaryText: 'ALL: 167 releases (6 live). 30 min: moved as expected 66% of 29, priced in 17% of 24 clear surprises; 4 h: as expected 65%.', live: [], recent: [
+    { family: 'NFP', country: 'US', ccy: 'USD', event: 'Non-farm payrolls', ms: NOW - 20 * 3600e3, at: new Date(NOW - 20 * 3600e3).toISOString(), surprise: { direction: 'above', size: 'large', actual: '250K', estimate: '150K' },
+      markets: [{ id: 'eurusd', label: 'EUR/USD', unit: '%', m30: -0.31, usual30: 0.18 }, { id: 'zt', label: 'US 2y note', unit: '%', m30: -0.09, usual30: 0.05 }] },
+    ...[1, 2, 3].map(i => ({ family: 'NFP', country: 'US', ccy: 'USD', event: 'Non-farm payrolls', ms: NOW - i * 30 * 864e5, surprise: {}, markets: [{ id: 'eurusd', label: 'EUR/USD', unit: '%', m30: 0.2 + i / 100 }] })),
+  ] },
+  cb: { ok: true, asOf: '2026-11-27', banks: {
+    USD: { source: '30-day fed funds', policy: 3.875, m12: { bp: 70 } },
+    EUR: { source: '3M ESTR', policy: 2.5, m12: { bp: 52 }, path: { meetings: [{ date: '2026-12-17', stepBp: 21.9, probMove: 0.88, direction: 'hike' }] } },
+  } },
+  fed: { ok: true, asOf: '2026-11-25', currentRange: '375bps - 400bps', windows: [{ ref: '2026-12-16', hike: 96.9, cut: 1.39 }] },
+  cot: { ok: true, reportDate: '2026-11-17', instruments: { EURUSD: { crowd: -1, pct: 1 }, GOLD: { crowd: 0 } } },
+  g10: { ok: true, rows: [{ ccy: 'USD', src: 'FRED', short: { value: 4.61, chg20bp: -9, date: '2026-11-25' }, long: { value: 4.85, chg20bp: -14 } }] },
+  real: { ok: true, rows: [{ id: 'US_REAL_10Y', value: 2.73, chg5dBp: -15, source: 'FRED DFII10', date: '2026-11-25' }] },
+  fred: { vix: [{ date: '2026-11-26', value: 26.36 }] },
+  extra: { series: { move: [{ date: '2026-11-26', value: 104.2 }] } },
+};
+const TR = {
+  win: 1,
+  idea: { steps: [{ key: 'oil', label: 'Oil (WTI)', text: '-1.9%' }, { key: 'bei', label: 'Inflation expectations', text: '+3bp' }], broken: true, weakest: 'broken', storyId: 'oil-bei',
+    q: [{ n: 3, body: '5 of 8 testable links across the whole chain are holding over 1 day.' }, { n: 8, body: 'If Oil (WTI) drifts back inside its noise band (±0.67%) the story is over.' }] },
+  stories: { byWin: { 5: { steps: [{ key: 'us10y', text: '-22bp' }, { key: 'real', text: '-15bp' }], storyId: 'x' } } },
+  ft: { verdict: 'partial', lead: { key: 'nq', label: 'Growth stocks (Nasdaq)', text: '+2.1%' }, moved: 1, of: 4 },
+  clocks: { rows: [{ key: 'gold', label: 'Gold', state: 'opposed', short: '+2.4%', long: '-5.8%' }] },
+};
+const SCORE = { nDays: 3, to: '2026-11-26', all: { hits: 7, n: 10, rate: 0.7, lo: 0.4, hi: 0.89 }, kinds: { a: { label: 'A big move so far', n: 5, hits: 4, rate: 0.8 }, b: { label: 'A quiet start', n: 5, hits: 3, rate: 0.6 } } };
+const pack = (kind = 'daily', extra = {}) => buildFactPack({ kind, nowMs: NOW, raw: RAW, tr: TR, scorecard: SCORE, evidence: DESK_EVIDENCE, ...extra });
+const FLASH = { key: '2026-11-26|USD|13:30', ccy: 'USD', ms: NOW - 20 * 3600e3, name: 'Non-farm payrolls' };
+
+test('the fact pack: every fact is a spoken sentence with a source, and the date leads', () => {
+  const p = pack();
+  assert.equal(p.kind, 'daily'); assert.deepEqual(p.plan, PLAN.daily);
+  assert.equal(p.facts[0].id, 'date'); assert.match(p.facts[0].say, /Friday 27 November/);
+  for (const f of p.facts) { assert.ok(f.say.length > 5, f.id); assert.ok(f.src, `${f.id} has a source`); assert.ok(f.seg in CHAPTERS, f.id); }
+  const ids = p.facts.map(f => f.id);
+  for (const id of ['chain', 'link', 'agree', 'follow', 'gpr', 'rx-0', 'rx-0-m', 'path-EUR', 'm12-USD', 'fed-window', 'vix', 'us2y', 'real10', 'crowd', 'up-0', 'why-NFP', 'usual-NFP', 'score-all', 'invalid', 'scenarios', 'signoff']) assert.ok(ids.includes(id), `missing ${id}`);
+  assert.ok(!p.facts.some(f => /buy the dip/i.test(f.say)), 'a headline with a banned word is never in the pack');
+  assert.match(p.facts.find(f => f.id === 'path-EUR').say, /about 22 basis points of hiking.*roughly 88 percent/);
+  assert.match(p.facts.find(f => f.id === 'usual-NFP').say, /EUR\/USD about 0\.\d+ percent, either way.*base rate, not a prediction/);
+  assert.ok(p.facts.some(f => /^base-/.test(f.id) && /Evidence Book grade: (VALIDATED|NULL|UNDERPOWERED|CONTEXT)/.test(f.say)), 'base rates carry their grade');
+  assert.ok(p.glossary.some(g => g.term === 'basis point'));
+  assert.ok(p.concept && CONCEPTS.some(c => c.id === p.concept.id));
+});
+
+test('the weekly reads the week story; the flash reads the release and what is priced for its currency', () => {
+  const w = pack('weekly');
+  assert.match(w.facts.find(f => f.id === 'chain').say, /over the week: the US ten-year yield down 22 basis points/);
+  assert.ok(w.facts.some(f => f.id === 'move'), 'the weekly carries bond vol');
+  const f = pack('flash', { release: FLASH });
+  assert.deepEqual(f.plan, PLAN.flash);
+  assert.match(f.facts.find(x => x.id === 'release-name').say, /release flash on US Non-farm payrolls/);
+  assert.match(f.facts.find(x => x.id === 'rx-0').say, /came in at 250K against a consensus of 150K, above forecasts, a large surprise/);
+  assert.ok(!f.facts.some(x => x.seg === 'concept' || x.seg === 'scorecard'), 'no idea or scorecard in a flash');
+  assert.ok(f.facts.some(x => x.id === 'base-surprise-size'));
+});
+
+test('a missing feed leaves the pack whole, with the gap listed', () => {
+  const p = buildFactPack({ kind: 'daily', nowMs: NOW, raw: {}, tr: null, scorecard: null, evidence: DESK_EVIDENCE });
+  assert.ok(p.missing.some(m => /story/.test(m))); assert.ok(p.missing.some(m => /scorecard/.test(m)));
+  assert.ok(p.facts.some(f => f.id === 'none'), 'says there is nothing on the calendar');
+  assert.ok(factGate(templateDialogue(p), p).ok);
+});
+
+test('numbers as heard: digits, decimals, thousands, ordinals, clock times and number words; names and tenors are not claims', () => {
+  const v = numbersIn('EUR/USD fell 0.31% at 13:30, the 2-year and the S&P 500 too, on the 28th; about forty-three basis points, one hundred and five, two point five, and three things');
+  const by = k => v.filter(x => x.kind === k).map(x => x.value);
+  assert.deepEqual(by('digit'), [0.31, 28]);
+  assert.deepEqual(by('time'), ['13:30']);
+  assert.deepEqual(by('word'), [43, 105, 2.5]);
+  assert.deepEqual(numbersIn('1,250 jobs').map(x => x.value), [1250]);
+});
+
+test('matching: spoken rounding, nearest 5 or 10 for big numbers, fraction to percent; a stray number fails', () => {
+  const a = { values: [21.9, 0.88, 143.6, 4.61, 0.31], times: new Set(['13:30']) };
+  const ok = (raw, value, decimals = 0, kind = 'digit') => matchNumber({ raw, value, decimals, kind }, a);
+  assert.ok(ok('22', 22)); assert.ok(ok('21.9', 21.9, 1)); assert.ok(ok('20', 20), 'about 20 for 21.9');
+  assert.ok(ok('88', 88), '0.88 said as 88 percent'); assert.ok(ok('144', 144)); assert.ok(ok('140', 140)); assert.ok(ok('4.6', 4.6, 1)); assert.ok(ok('-0.3', -0.3, 1));
+  assert.ok(!ok('23', 23)); assert.ok(!ok('4.7', 4.7, 1)); assert.ok(!ok('150', 150)); assert.ok(!ok('1.20', 1.2, 2));
+  assert.ok(matchNumber({ kind: 'time', value: '13:30' }, a)); assert.ok(!matchNumber({ kind: 'time', value: '14:00' }, a));
+});
+
+test('the lint: trade words and forecasts are caught, curve words and the inflation target are not', () => {
+  for (const bad of ['You could go long the euro', 'Traders should sell gold', 'a price target of 1.20', 'We expect the dollar to firm', 'The yen will rise', 'set a stop-loss', 'buying dollars', 'speculators are short']) assert.ok(lint(bad).length, bad);
+  for (const fine of ['the long end of the curve sold off', 'short-dated bonds', 'the inflation target of two percent', "the Fed's target range", 'for a long time', 'in short, nothing moved', 'a sell-off in bonds', 'short-rate futures']) assert.deepEqual(lint(fine), [], fine);
+});
+
+test('the gate: the template passes for every kind; an invented number and a banned phrase fail with their lines', () => {
+  for (const [k, ex] of [['daily', {}], ['weekly', {}], ['flash', { release: FLASH }]]) {
+    const p = pack(k, ex), t = templateDialogue(p), g = factGate(t, p);
+    assert.ok(g.ok, `${k}: ${JSON.stringify(g.violations)}`);
+    assert.ok(t.some(s => s.speaker === 'HOST') && t.some(s => s.speaker === 'ANALYST'));
+    assert.ok(t.at(-2).text.includes(SIGNOFF), `${k} ends with the description-only line`);
+  }
+  const p = pack();
+  const g = factGate([{ speaker: 'HOST', text: 'Euro-dollar fell 0.31 percent.' }, { speaker: 'ANALYST', text: 'It is now at 1.0832 and traders should sell.' }], p);
+  assert.equal(g.ok, false);
+  assert.deepEqual(g.violations.map(v => [v.line, v.type, v.token]), [[1, 'number', '1.0832'], [1, 'phrase', 'sell'], [1, 'phrase', 'should']]);
+  assert.equal(factGate([{ speaker: 'HOST', text: 'Hello.' }], p).violations[0].token, 'both voices must speak');
+});
+
+test('the template explains jargon once, voices the eight-question spine, and keeps the chapters in plan order', () => {
+  const p = pack(), t = templateDialogue(p), ch = chaptersOf(t);
+  assert.deepEqual(ch.map(c => c.title), ['Welcome', 'The story', 'News and how markets reacted', 'What is priced', 'What is coming up', 'The idea', 'How did Helix do', 'What would change the picture', 'Sign-off']);
+  assert.equal(ch[0].index, 0); assert.ok(ch.every((c, i) => i === 0 || c.index > ch[i - 1].index));
+  const bp = t.filter(s => s.text.includes(GLOSSARY['basis point'].plain));
+  assert.equal(bp.length, 1, 'basis point explained once');
+  assert.ok(t.some(s => /not a tested signal/.test(s.text)), 'a way of thinking is labelled as untested');
+  assert.ok(wordCount(t) > 600);
+});
+
+test('concepts rotate by date, and the weekly takes a different one', () => {
+  assert.notEqual(conceptFor('2026-11-27').id, conceptFor('2026-11-28').id);
+  assert.notEqual(conceptFor('2026-11-29', 'weekly').id, conceptFor('2026-11-29').id);
+  for (const c of CONCEPTS) for (const t of c.terms) assert.ok(GLOSSARY[t], `${c.id}: ${t} in the glossary`);
+  for (const c of CONCEPTS) if (c.evidence) assert.ok(DESK_EVIDENCE.some(e => e.id === c.evidence), `${c.id}: evidence ${c.evidence} exists`);
+});
+
+test('dialogue parsing: the JSON contract, "HOST:" lines, unknown speakers dropped, chapters carried', () => {
+  const j = parseDialogue(JSON.stringify({ segments: [{ chapter: 'The story', speaker: 'host', text: 'Hi.' }, { speaker: 'BOB', text: 'x' }, { speaker: 'ANALYST', text: 'Yes.' }] }));
+  assert.deepEqual(j, [{ speaker: 'HOST', text: 'Hi.', chapter: 'The story' }, { speaker: 'ANALYST', text: 'Yes.', chapter: 'The story' }]);
+  const l = parseDialogue('HOST: One.\n**ANALYST**: Two.\nnoise');
+  assert.deepEqual(l.map(s => s.speaker), ['HOST', 'ANALYST']);
+  assert.deepEqual(parseDialogue('not json'), []);
+});
+
+test('the prompt carries the rules, the exemplars, the glossary and the fact pack; the retry lists the violations', () => {
+  const p = pack(), a = dialoguePrompt(p), b = dialoguePrompt(p, [{ line: 3, type: 'number', token: '1.0832' }]);
+  assert.match(a.system, /Use ONLY numbers that appear in the fact pack/); assert.match(a.system, /British English/);
+  assert.match(a.prompt, /Style exemplars/); assert.match(a.prompt, /FACT PACK/); assert.match(a.prompt, /basis point/);
+  assert.ok(!/failed the fact gate/.test(a.prompt)); assert.match(b.prompt, /failed the fact gate.*1\.0832/);
+});
+
+const good = p => JSON.stringify({ segments: [{ chapter: 'The story', speaker: 'HOST', text: 'Oil fell 1.9 percent.' }, { chapter: 'The story', speaker: 'ANALYST', text: 'And inflation expectations rose 3 basis points.' }] });
+test('scriptFor: a clean model script is used in one call, with the sign-off added', async () => {
+  const p = pack(); let n = 0;
+  const out = await scriptFor(p, { callModel: async a => { n++; assert.equal(a.task, 'helix-podcast'); return { text: good(p), provider: 'deepseek', model: 'deepseek-chat', usage: { in: 1, out: 1 } }; } });
+  assert.equal(n, 1); assert.equal(out.model.used, true); assert.equal(out.gate.ok, true);
+  assert.equal(out.segments.at(-2).chapter, 'Sign-off'); assert.equal(out.chapters[0].title, 'The story');
+});
+test('scriptFor: a gate failure is retried ONCE with the violations, then the template', async () => {
+  const p = pack(); const prompts = [];
+  const bad = JSON.stringify({ segments: [{ speaker: 'HOST', text: 'Gold will rise to 2,900.' }, { speaker: 'ANALYST', text: 'Yes.' }] });
+  const out = await scriptFor(p, { callModel: async a => { prompts.push(a.prompt); return { text: bad }; } });
+  assert.equal(prompts.length, 2); assert.match(prompts[1], /failed the fact gate/);
+  assert.equal(out.model.used, false); assert.equal(out.model.fallback, 'template'); assert.ok(out.gate.ok);
+  const fixed = await scriptFor(p, { callModel: async a => (/failed the fact gate/.test(a.prompt) ? { text: good(p) } : { text: bad }) });
+  assert.equal(fixed.model.used, true); assert.equal(fixed.model.tries, 2);
+});
+test('scriptFor: a model FAILURE stops at once and uses the template (no retry: the paid-API rule)', async () => {
+  const p = pack(); let n = 0;
+  const out = await scriptFor(p, { callModel: async () => { n++; throw Object.assign(new Error('DeepSeek 502'), { provider: 'deepseek' }); } });
+  assert.equal(n, 1); assert.equal(out.model.fallback, 'template'); assert.match(out.model.reason, /model failed: DeepSeek 502/); assert.ok(out.gate.ok);
+  const none = await scriptFor(p, { useModel: false, callModel: async () => { throw new Error('never'); } });
+  assert.equal(none.model.tries, 0);
+});
+test('scriptFor: a cut-off reply counts as a gate failure', async () => {
+  const p = pack(); let n = 0;
+  const out = await scriptFor(p, { callModel: async () => { n++; return { text: good(p), stop_reason: 'max_tokens' }; } });
+  assert.equal(n, 2); assert.equal(out.model.fallback, 'template');
+});
+
+test('speech helpers', () => {
+  assert.equal(sayMove('-1.9%'), 'down 1.9 percent'); assert.equal(sayMove('+3bp'), 'up 3 basis points'); assert.equal(sayMove('+1bp'), 'up 1 basis point'); assert.equal(sayMove('0%'), 'flat');
+  assert.equal(earNum(21.94), '22'); assert.equal(earNum(0.314), '0.31'); assert.equal(earNum(-2.46), '2.5');
+});
+
+test('podcast parts: three new audio-only parts, kept out of the video lists, with their own feed titles and note text', () => {
+  for (const p of Object.values(PART_OF)) assert.ok(PARTS[p], p);
+  assert.ok(!VIDEO_PARTS.some(p => p.startsWith('podcast')));
+  assert.equal(validatePublished({ videoId: 'abcdefghijk', title: 't', part: 'podcast-daily' }).ok, false, 'a podcast part is never a YouTube video');
+  const v = validateEpisode({ id: '2026-11-27-podcast-daily', title: 'H.E.L.I.X. Daily · Fri 27 Nov', part: 'podcast-daily', seconds: 540 }, 5000);
+  assert.ok(v.ok); assert.equal(v.ep.part, 'podcast-daily');
+  const rss = podcastRss([{ ...v.ep, at: '2026-11-27T08:00:00Z' }], 'https://x/api/helix/podcast/k');
+  assert.match(rss, /<title>Daily podcast · H\.E\.L\.I\.X\. Daily · Fri 27 Nov<\/title>/);
+  assert.match(publishedText({ kind: 'podcast', part: 'podcast-weekly', title: 'W', url: 'https://x/feed.xml', seconds: 1300 }), /Weekly podcast is up[\s\S]*built for the ear/);
+  assert.equal(podcastRows([{ id: 'abcdef1', part: 'podcast-flash', title: 'F', at: '2026-11-27T08:00:00Z' }], '/f')[0].part, 'podcast-flash');
+});
+
+test('voices: Edge by default (two distinct British voices), ElevenLabs only with a key and both ids', () => {
+  const e = podcastVoices({});
+  assert.equal(e.provider, 'edge'); assert.notEqual(e.HOST.edge, e.ANALYST.edge); assert.match(e.HOST.edge, /^en-GB-/);
+  assert.equal(podcastVoices({ ELEVENLABS_API_KEY: 'k', HELIX_POD_ELEVEN_HOST: 'abcdefgh12' }).provider, 'edge');
+  assert.equal(podcastVoices({ ELEVENLABS_API_KEY: 'k', HELIX_POD_ELEVEN_HOST: 'abcdefgh12', HELIX_POD_ELEVEN_ANALYST: 'zyxwvuts98' }).provider, 'eleven');
+});
+test('auth: a matching push token only; nothing configured means owner session only', () => {
+  assert.equal(podAuthOk('secret-value-1234', {}), false);
+  assert.equal(podAuthOk('', { HELIX_PODCAST_SECRET: 'secret-value-1234' }), false);
+  assert.equal(podAuthOk('secret-value-1234', { HELIX_PODCAST_SECRET: 'secret-value-1234' }), true);
+  assert.equal(podAuthOk('secret-value-1234', { KV_WRITE_SECRET: 'secret-value-1234' }), true);
+  assert.equal(podAuthOk('wrong-value-12345', { HELIX_PODCAST_SECRET: 'secret-value-1234' }), false);
+});
+test('the flash release from the query', () => {
+  assert.equal(releaseFromQuery({}), null);
+  assert.deepEqual(releaseFromQuery({ releaseMs: '1795613400000', releaseKey: 'k', releaseCcy: 'USD', releaseName: 'CPI <b>' }), { key: 'k', ccy: 'USD', ms: 1795613400000, name: 'CPI  b ' });
+});

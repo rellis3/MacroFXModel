@@ -230,6 +230,10 @@ export const FULL_EXCLUDED = [
   { path: 'helix/score', why: 'owner-only POST that runs the evening scorer now; it writes helix/scores/<date>.json, nothing to snapshot' },
   { path: 'helix/media', why: 'owner-only list of the H.E.L.I.X. videos and podcast episodes (the Media tab); the archive itself is the record, in R2 helix/media/videos.json and helix/podcast/index.json' },
   { path: 'helix/broadcasts', why: 'owner-only: the last published broadcasts, already kept in KV helix_published_v1; the Media tab reads the fuller R2 archive' },
+  // the H.E.L.I.X. podcast (js/jarvis/helixPodcast.js, 2026-11-28): push-auth or owner routes the laptop's podcast builder calls; the episodes themselves are the record (R2 helix/podcast/)
+  { path: 'helix/podcast/script', why: 'owner / push-auth POST: a two-voice script rewritten from a fact pack of other routes (one model call, fact gate); the published MP3 in R2 helix/podcast/ is the record' },
+  { path: 'helix/podcast/voice', why: 'owner / push-auth POST: speaks one script line with the free Edge voice (or ElevenLabs); audio for the laptop, nothing to snapshot' },
+  { path: 'helix/podcast/voice/info', why: 'owner / push-auth: which two voices the podcast uses and the ElevenLabs budget left; configuration, not data' },
 ];
 /** Feeds that carry trade levels or the owner's own record: stored in FULL for the owner, removed from a desk viewer's copy. */
 export const OWNER_ONLY_FEEDS = ['trade-watch', 'pair-select', 'desk-alerts', 'desk-score/record', 'desk-quality'];

@@ -5,7 +5,8 @@
 import { createHash } from 'node:crypto';
 import { pickProvider, cleanForSpeech, edgeRate, elevenBody, elevenSpeed, elevenDict, cacheKey, capCheck, AudioCache, EDGE_DEFAULT_VOICE } from './voiceCore.js';
 
-async function edgeSpeak(text, voice, rate) {
+// exported for the podcast's two voices (js/jarvis/helixPodcast.js): the same code path, a different voice per speaker
+export async function edgeSpeak(text, voice, rate) {
   const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
   const tts = new MsEdgeTTS({ connectionTimeoutMs: 15_000, synthesisTimeoutMs: 40_000 });
   try {
@@ -18,7 +19,7 @@ async function edgeSpeak(text, voice, rate) {
   } finally { try { tts.close(); } catch { /* closed */ } }
 }
 
-async function elevenSpeak(text, p, key, opts = {}) {
+export async function elevenSpeak(text, p, key, opts = {}) {
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(p.voice)}?output_format=mp3_44100_128`, {
     method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' }, body: JSON.stringify(elevenBody(text, p.model, { ...opts, dict: elevenDict(process.env) })), signal: AbortSignal.timeout(45_000),
   });

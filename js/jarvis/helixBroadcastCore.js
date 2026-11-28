@@ -8,7 +8,11 @@ export const KV_KEY = 'helix_published_v1';
 export const MAX_ITEMS = 60;                 // the list Helix shows (and the dedupe window)
 export const DAY_CAP = 16;                   // at most this many published notes a London day (morning, evening, short, podcast, a special or two, the weekly)
 export const FAIL_CAP = 6;                   // at most this many failure notes a London day
-export const PARTS = { morning: 'Morning briefing', evening: 'Evening briefing', afternoon: 'Afternoon briefing', weekly: 'Week in review', weekahead: 'Week ahead', special: 'Release special', short: 'Short', podcast: 'Podcast episode', guide: 'Visual guide' };
+export const PARTS = { morning: 'Morning briefing', evening: 'Evening briefing', afternoon: 'Afternoon briefing', weekly: 'Week in review', weekahead: 'Week ahead', special: 'Release special', short: 'Short', podcast: 'Podcast episode', guide: 'Visual guide',
+  // the audio-first programmes (js/jarvis/helixPodcast.js, jarvis_broadcast/podcast_build.py, 2026-11-28): audio only, never a YouTube video
+  'podcast-daily': 'Daily podcast', 'podcast-weekly': 'Weekly podcast', 'podcast-flash': 'Release flash' };
+/** An audio-only part (the video soundtrack 'podcast' and the three audio-first programmes). */
+export const isAudioPart = p => /^podcast(-|$)/.test(String(p ?? ''));
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const EP_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/;
 
@@ -33,7 +37,7 @@ export function validatePublished(body, nowMs = Date.now()) {
   const id = String(b.videoId ?? '').trim();
   if (!YT_ID.test(id)) return { ok: false, error: 'videoId must be an 11-character YouTube id' };
   const part = String(b.part ?? '').trim().toLowerCase();
-  if (!PARTS[part] || part === 'podcast') return { ok: false, error: `part must be one of ${Object.keys(PARTS).filter(p => p !== 'podcast').join(', ')}` };
+  if (!PARTS[part] || isAudioPart(part)) return { ok: false, error: `part must be one of ${Object.keys(PARTS).filter(p => !isAudioPart(p)).join(', ')}` };
   const title = plain(b.title, 100); if (!title) return { ok: false, error: 'title required' };
   const format = b.format === 'short' || part === 'short' ? 'short' : 'wide';
   const secs = Number(b.seconds), seconds = Number.isFinite(secs) && secs > 0 && secs < 4 * 3600 ? Math.round(secs * 10) / 10 : null;
@@ -53,7 +57,7 @@ export function validateFailed(body) {
 /** The Telegram note (HTML parse mode) for a published item. */
 export function publishedText(item) {
   const what = PARTS[item.part] ?? 'Broadcast';
-  const meta = [durWords(item.seconds), item.kind === 'podcast' ? 'audio, private feed' : 'unlisted'].filter(Boolean).join(' · ');
+  const meta = [durWords(item.seconds), /^podcast-/.test(item.part) ? 'audio, built for the ear, private feed' : item.kind === 'podcast' ? 'audio, private feed' : 'unlisted'].filter(Boolean).join(' · ');
   return [`<b>H.E.L.I.X. · ${esc(what)} is up</b>`, esc(item.title), esc(item.url), meta].filter(Boolean).join('\n');
 }
 
@@ -135,9 +139,11 @@ const rfc822 = iso => new Date(iso).toUTCString();
 const hms = s => { const t = Math.max(0, Math.round(+s || 0)); return `${String(Math.floor(t / 3600)).padStart(2, '0')}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
 /** RSS 2.0 with the iTunes tags podcast apps read. base = 'https://host/api/helix/podcast/<key>'. Not listed in any directory (itunes:block). */
 export function podcastRss(episodes, base) {
-  const items = (episodes ?? []).map(e => `<item><title>${esc(e.title)}</title><guid isPermaLink="false">helix-${esc(e.id)}</guid><pubDate>${rfc822(e.at)}</pubDate>`
+  // the audio-first programmes are titled with their programme, so a podcast app's list tells the daily, the weekly and a flash apart from the video soundtracks
+  const title = e => (/^podcast-/.test(e.part) && PARTS[e.part] && !String(e.title).includes(PARTS[e.part]) ? `${PARTS[e.part]} · ${e.title}` : e.title);
+  const items = (episodes ?? []).map(e => `<item><title>${esc(title(e))}</title><guid isPermaLink="false">helix-${esc(e.id)}</guid><pubDate>${rfc822(e.at)}</pubDate>`
     + `<enclosure url="${esc(`${base}/${e.id}.mp3`)}" length="${+e.bytes || 0}" type="audio/mpeg"/>${e.seconds ? `<itunes:duration>${hms(e.seconds)}</itunes:duration>` : ''}`
-    + `<description>${esc(`${PARTS[e.part] ?? 'Briefing'} from the desk, narrated by H.E.L.I.X. Description only. Not a forecast, not advice, not a trade.`)}</description></item>`).join('');
+    + `<description>${esc(/^podcast-/.test(e.part) ? `${PARTS[e.part]} from the desk: two voices, written for the ear, on what happened in markets and why. Description and education only. Not a forecast, not advice, not a trade.` : `${PARTS[e.part] ?? 'Briefing'} from the desk, narrated by H.E.L.I.X. Description only. Not a forecast, not advice, not a trade.`)}</description></item>`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>H.E.L.I.X. Briefings</title><link>${esc(base)}/feed.xml</link>`
     + '<language>en-gb</language><description>The desk briefings as audio. Description only. Not a forecast, not advice, not a trade.</description><itunes:block>Yes</itunes:block><itunes:explicit>false</itunes:explicit>'
     + `${items}</channel></rss>\n`;

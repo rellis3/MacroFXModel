@@ -43,6 +43,9 @@ const CSS = `
 .mx-badge.morning{color:var(--gold,#e8b85a);border-color:color-mix(in srgb,var(--gold,#e8b85a) 50%,transparent)}
 .mx-badge.evening{color:var(--pur2,#b4a9ff);border-color:color-mix(in srgb,var(--pur2,#b4a9ff) 50%,transparent)}
 .mx-badge.short{color:var(--teal,#5fd0c9);border-color:color-mix(in srgb,var(--teal,#5fd0c9) 50%,transparent)}
+.mx-badge.podcast-daily{color:var(--gold,#e8b85a);border-color:color-mix(in srgb,var(--gold,#e8b85a) 50%,transparent);background:color-mix(in srgb,var(--gold,#e8b85a) 10%,transparent)}
+.mx-badge.podcast-weekly{color:var(--pur2,#b4a9ff);border-color:color-mix(in srgb,var(--pur2,#b4a9ff) 50%,transparent);background:color-mix(in srgb,var(--pur2,#b4a9ff) 10%,transparent)}
+.mx-badge.podcast-flash{color:var(--teal,#5fd0c9);border-color:color-mix(in srgb,var(--teal,#5fd0c9) 50%,transparent);background:color-mix(in srgb,var(--teal,#5fd0c9) 10%,transparent)}
 .mx-badge.weekly,.mx-badge.special{color:var(--up,#2fd39a);border-color:color-mix(in srgb,var(--up,#2fd39a) 50%,transparent)}
 .mx-body{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
 .mx-t{font-weight:500;color:var(--tx,#eef0fb);overflow-wrap:anywhere}
