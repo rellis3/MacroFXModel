@@ -169,6 +169,13 @@
    "lesson": "lessons/theta-decay.html"
   },
   {
+   "slug": "variance-risk-premium",
+   "title": "The variance risk premium, from scratch",
+   "minutes": 20,
+   "blurb": "Why options have usually been priced for more movement than arrived, what that pays the seller, and why the average hides a tail. No maths background needed.",
+   "lesson": "lessons/variance-risk-premium.html"
+  },
+  {
    "slug": "vega-volatility-surface",
    "title": "Vega and the volatility surface, explained",
    "minutes": 5,

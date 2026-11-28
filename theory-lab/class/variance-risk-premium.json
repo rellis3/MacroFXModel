@@ -1,0 +1,10011 @@
+{
+ "slug": "variance-risk-premium",
+ "title": "The variance risk premium, from scratch",
+ "lesson": "lessons/variance-risk-premium.html",
+ "minutes": 20,
+ "blurb": "Why options have usually been priced for more movement than arrived, what that pays the seller, and why the average hides a tail. No maths background needed.",
+ "sources": [
+  "lessons/variance-risk-premium.html"
+ ],
+ "scenes": [
+  {
+   "title": "Selling insurance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with something you already know: home insurance. Every year you pay the insurer a premium. If your house is badly damaged, the insurer pays out.",
+     "do": [
+      {
+       "icon": "you",
+       "name": "house",
+       "x": 70,
+       "y": 60,
+       "s": 1.1,
+       "label": "you",
+       "tone": "blue"
+      },
+      {
+       "icon": "ins",
+       "name": "shield",
+       "x": 620,
+       "y": 60,
+       "s": 1.1,
+       "label": "the insurer",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "you",
+        "ins"
+       ],
+       "label": "premium every year",
+       "bend": -30,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "ins",
+        "you"
+       ],
+       "label": "pays out after a bad year",
+       "bend": -30,
+       "tone": "amber",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "The insurer charges a bit more each year than it expects to pay in claims, on average. That gap is how it stays in business. You're paying for the right to be made whole after a bad year.",
+     "do": [
+      {
+       "box": "gap",
+       "x": 170,
+       "y": 228,
+       "w": 460,
+       "h": 80,
+       "text": "premium > average claims",
+       "sub": "the gap pays the insurer",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now picture an insurer with thirty good years in a row, and wonderful accounts. Then a hurricane takes back a decade of profit in a week.",
+     "do": [
+      {
+       "icon": "storm",
+       "name": "bolt",
+       "x": 110,
+       "y": 325,
+       "s": 0.75,
+       "label": "",
+       "tone": "red"
+      },
+      {
+       "note": "sn",
+       "x": 470,
+       "y": 368,
+       "text": "30 good years … then one bad week",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Nothing about the good years was fake. The average was real, and it was the price of the storm. Selling options on a stock index is the same business. And the gap has a name: the variance risk premium.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 30,
+       "text": "an option seller is an insurer",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two speeds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An option's price can be turned into a speed. Implied volatility is the speed of movement an option is priced for.",
+     "do": [
+      {
+       "box": "iv",
+       "x": 40,
+       "y": 50,
+       "w": 340,
+       "h": 100,
+       "text": "implied volatility",
+       "sub": "the speed you're charged for",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Realised volatility is the speed the market then actually moved, measured from the daily moves that really happened over the same period.",
+     "do": [
+      {
+       "box": "rv",
+       "x": 420,
+       "y": 50,
+       "w": 340,
+       "h": 100,
+       "text": "realised volatility",
+       "sub": "the speed that arrived",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "You met the VIX in its own class. It's the thirty-day implied volatility of S&P 500 options.",
+     "speak": "You met the VIX in its own class. It's the thirty-day implied volatility of S and P 500 options.",
+     "do": [
+      {
+       "note": "vx",
+       "x": 400,
+       "y": 180,
+       "text": "the VIX: 30-day implied volatility of S&P 500 options",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "For S&P 500 options, the first has on average been higher than the second. In one-month windows from 1990 to late 2025, the VIX averaged 19.3. The index then realised 15.4. That's a gap of about 3.9 points.",
+     "speak": "For S and P 500 options, the first has on average been higher than the second. In one-month windows from 1990 to late 2025, the VIX averaged 19 point three. The index then realised 15 point four. That's a gap of about 3 point nine points.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 110,
+       "y": 205,
+       "w": 420,
+       "h": 225,
+       "title": "average, 431 one-month windows",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        24
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "VIX at start"
+        ],
+        [
+         2,
+         "realised after"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         19.3,
+         "19.3",
+         "blue"
+        ],
+        [
+         2,
+         15.4,
+         "15.4",
+         "green"
+        ]
+       ],
+       "bw": 90
+      },
+      {
+       "note": "gp",
+       "x": 655,
+       "y": 300,
+       "text": "gap ≈ 3.9 points",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "gp2",
+       "x": 655,
+       "y": 335,
+       "text": "in the seller's favour",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole idea in one picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole idea in one picture. Each bar counts months. Across the bottom is implied minus realised volatility, in points. To the right of zero, the seller of the insurance was paid.",
+     "do": [
+      {
+       "chart": "h",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 360,
+       "title": "months, by implied minus realised volatility (points)",
+       "xd": [
+        -40,
+        25
+       ],
+       "yd": [
+        0,
+        150
+       ],
+       "pl": 48,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         -40,
+         "−40"
+        ],
+        [
+         -20,
+         "−20"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "+20"
+        ]
+       ]
+      },
+      {
+       "line": "z",
+       "points": [
+        [
+         494.1538461538462,
+         94
+        ],
+        [
+         494.1538461538462,
+         394
+        ]
+       ],
+       "tone": "chalk",
+       "width": 2
+      },
+      {
+       "bars": "g",
+       "chart": "h",
+       "data": [
+        [
+         1.25,
+         55,
+         "",
+         "green"
+        ],
+        [
+         3.74,
+         113,
+         "",
+         "green"
+        ],
+        [
+         6.25,
+         98,
+         "",
+         "green"
+        ],
+        [
+         8.75,
+         57,
+         "",
+         "green"
+        ],
+        [
+         11.25,
+         28,
+         "",
+         "green"
+        ],
+        [
+         13.75,
+         9,
+         "",
+         "green"
+        ],
+        [
+         16.26,
+         2,
+         "",
+         "green"
+        ],
+        [
+         18.75,
+         1,
+         "",
+         "green"
+        ],
+        [
+         23.75,
+         1,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 21
+      }
+     ]
+    },
+    {
+     "say": "Most of the weight sits on the green side. In 364 of 431 months, the seller came out ahead. That's 84.5%.",
+     "speak": "Most of the weight sits on the green side. In 364 of 431 months, the seller came out ahead. That's 84 point five percent.",
+     "do": [
+      {
+       "note": "gn",
+       "chart": "h",
+       "at": [
+        24,
+        138
+       ],
+       "text": "364 of 431 months: seller paid",
+       "size": 22,
+       "tone": "green",
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Now look left. There are 67 months where the seller lost. The bars are thin, but the tail is long. Six months lost by more than twenty points.",
+     "do": [
+      {
+       "bars": "r",
+       "chart": "h",
+       "data": [
+        [
+         -36.27,
+         3,
+         "",
+         "red"
+        ],
+        [
+         -31.26,
+         1,
+         "",
+         "red"
+        ],
+        [
+         -26.27,
+         1,
+         "",
+         "red"
+        ],
+        [
+         -21.26,
+         1,
+         "",
+         "red"
+        ],
+        [
+         -16.26,
+         1,
+         "",
+         "red"
+        ],
+        [
+         -13.77,
+         2,
+         "",
+         "red"
+        ],
+        [
+         -11.26,
+         3,
+         "",
+         "red"
+        ],
+        [
+         -8.76,
+         6,
+         "",
+         "red"
+        ],
+        [
+         -6.26,
+         6,
+         "",
+         "red"
+        ],
+        [
+         -3.75,
+         13,
+         "",
+         "red"
+        ],
+        [
+         -1.25,
+         30,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 21
+      },
+      {
+       "note": "rn",
+       "chart": "h",
+       "at": [
+        -39,
+        88
+       ],
+       "text": "67 months: seller lost",
+       "size": 22,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "note": "rn2",
+       "chart": "h",
+       "at": [
+        -39,
+        74
+       ],
+       "text": "6 by more than 20 points",
+       "size": 20,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "line": "ra",
+       "points": [
+        [
+         126.1,
+         266.0
+        ],
+        [
+         126.1,
+         380.0
+        ]
+       ],
+       "tone": "red",
+       "width": 2
+      }
+     ]
+    },
+    {
+     "say": "A few months cost far more than a typical month earns. That's the whole story of this class.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 30,
+       "text": "usually paid … occasionally hit hard",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the profit comes from",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, where does the seller's profit come from? Take a straddle: a call plus a put at the same strike, the fixed price in the contract. Whichever way the price moves, it pays out the distance moved.",
+     "do": [
+      {
+       "box": "sd",
+       "x": 150,
+       "y": 50,
+       "w": 500,
+       "h": 80,
+       "text": "straddle = call + put, same strike",
+       "sub": "pays the distance moved, either way",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What the seller collects, the premium, is roughly a number, times the implied volatility, times the square root of the time to expiry, times the price.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 175,
+       "size": 30,
+       "parts": [
+        [
+         "premium ≈ ",
+         "l"
+        ],
+        [
+         "0.8",
+         "k",
+         "amber",
+         true
+        ],
+        [
+         " × implied vol",
+         "iv"
+        ],
+        [
+         " × √T",
+         "t"
+        ],
+        [
+         " × S",
+         "s"
+        ]
+       ]
+      },
+      {
+       "hl": "e1",
+       "part": [
+        "iv",
+        "t"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That number is about 0.8: really the square root of two over pi, about 0.798. It's the average size of a normal random move, so it turns a volatility into an average move.",
+     "speak": "That number is about nought point eight: really the square root of two over pi, about nought point seven nine eight. It's the average size of a normal random move, so it turns a volatility into an average move.",
+     "do": [
+      {
+       "reveal": "e1",
+       "part": "k"
+      },
+      {
+       "hl": "e1",
+       "part": "k",
+       "tone": "amber"
+      },
+      {
+       "note": "kn",
+       "x": 400,
+       "y": 212,
+       "text": "0.8 = √(2/π) ≈ 0.798: turns a volatility into an average move",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At expiry the seller pays out the distance moved. If the market then moves at its realised volatility, the average payout has the same form, with realised in place of implied.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 262,
+       "size": 30,
+       "parts": [
+        [
+         "average payout ≈ 0.8",
+         "l"
+        ],
+        [
+         " × realised vol",
+         "rv",
+         "green"
+        ],
+        [
+         " × √T × S",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Subtract one from the other. The seller's average profit is 0.8, times the square root of time, times the price, times the gap between implied and realised.",
+     "speak": "Subtract one from the other. The seller's average profit is nought point eight, times the square root of time, times the price, times the gap between implied and realised.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 340,
+       "size": 30,
+       "parts": [
+        [
+         "average P&L ≈ 0.8 × √T × S × ",
+         "l"
+        ],
+        [
+         "(implied − realised)",
+         "g",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On average that gap is positive. In any one month, it can be large and negative.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 405,
+       "text": "positive on average … large and negative in some months",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A worked example",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now real numbers. Spot, today's price, is 100, with thirty days to expiry, so T is 30 over 365. The straddle is priced at 20% implied volatility.",
+     "speak": "Now real numbers. Spot, today's price, is 100, with thirty days to expiry, so T is 30 over 365. The straddle is priced at 20 percent implied volatility.",
+     "do": [
+      {
+       "note": "set",
+       "x": 400,
+       "y": 34,
+       "text": "spot 100 · 30 days · implied 20% · then realised 15%",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Using the exact Black-Scholes price, the seller collects 4.57% of spot.",
+     "speak": "Using the exact Black Scholes price, the seller collects 4 point five seven percent of spot.",
+     "do": [
+      {
+       "box": "col",
+       "x": 40,
+       "y": 70,
+       "w": 220,
+       "h": 100,
+       "text": "collected",
+       "sub": "4.57%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Say the market then moves at 15%. The average payout is the same formula at 15: 3.43%.",
+     "speak": "Say the market then moves at 15 percent. The average payout is the same formula at 15: 3 point four three percent.",
+     "do": [
+      {
+       "box": "pay",
+       "x": 290,
+       "y": 70,
+       "w": 220,
+       "h": 100,
+       "text": "average payout",
+       "sub": "3.43%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the seller's average profit is 4.57 minus 3.43, which is 1.14% of spot. The quick formula agrees: 0.798, times 0.2867, times 0.05.",
+     "speak": "So the seller's average profit is 4 point five seven minus 3 point four three, which is 1 point one four percent of spot. The quick formula agrees: nought point seven nine eight, times nought point two eight six seven, times nought point nought five.",
+     "do": [
+      {
+       "box": "pl",
+       "x": 540,
+       "y": 70,
+       "w": 220,
+       "h": 100,
+       "text": "average profit",
+       "sub": "+1.14%",
+       "tone": "green"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 215,
+       "size": 28,
+       "parts": [
+        [
+         "0.798 × 0.2867 × (0.20 − 0.15) = ",
+         "a"
+        ],
+        [
+         "1.14%",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The break-even range at expiry is 4.57% either side of spot: from 95.43 to 104.57. Finish inside it, and the seller keeps money.",
+     "speak": "The break-even range at expiry is 4 point five seven percent either side of spot: from 95 point four three to 104 point five seven. Finish inside it, and the seller keeps money.",
+     "do": [
+      {
+       "chart": "be",
+       "x": 60,
+       "y": 255,
+       "w": 680,
+       "h": 170,
+       "title": "where the price ends at expiry",
+       "xd": [
+        88,
+        112
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "pl": 20,
+       "pr": 20,
+       "xt": [
+        [
+         95.43,
+         "95.43"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         104.57,
+         "104.57"
+        ]
+       ]
+      },
+      {
+       "gap": "bz",
+       "chart": "be",
+       "top": [
+        [
+         95.43,
+         0.9
+        ],
+        [
+         104.57,
+         0.9
+        ]
+       ],
+       "bot": [
+        [
+         95.43,
+         0
+        ],
+        [
+         104.57,
+         0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.3
+      },
+      {
+       "note": "bzn",
+       "chart": "be",
+       "at": [
+        100,
+        0.45
+       ],
+       "text": "seller keeps money",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "bzl",
+       "chart": "be",
+       "at": [
+        91.5,
+        0.45
+       ],
+       "text": "seller loses",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "bzr",
+       "chart": "be",
+       "at": [
+        108.5,
+        0.45
+       ],
+       "text": "seller loses",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Implied is 24, realised is 20, and there are thirty days, so the square root of T is still 0.2867. Roughly what is the seller's average profit, as a share of spot? Pause and work it out.",
+     "speak": "Your turn. Implied is 24, realised is 20, and there are thirty days, so the square root of T is still nought point two eight six seven. Roughly what is the seller's average profit, as a share of spot? Pause and work it out.",
+     "ask": {
+      "q": "Implied 24, realised 20, 30 days (√T = 0.2867). What is the seller's average profit, as a % of spot?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "eq": "y",
+       "x": 400,
+       "y": 90,
+       "size": 32,
+       "parts": [
+        [
+         "0.798 × 0.2867 × (0.24 − 0.20) = ",
+         "a"
+        ],
+        [
+         "?",
+         "q",
+         "amber"
+        ],
+        [
+         "0.92%",
+         "ans",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 0.92%. That's 0.798, times 0.2867, times 0.04. In variance terms the gap is 24 squared minus 20 squared, which is 176 points.",
+     "speak": "About nought point nine two percent. That's nought point seven nine eight, times nought point two eight six seven, times nought point nought four. In variance terms the gap is 24 squared minus 20 squared, which is 176 points.",
+     "do": [
+      {
+       "hide": "y"
+      },
+      {
+       "eq": "y2",
+       "x": 400,
+       "y": 90,
+       "size": 32,
+       "parts": [
+        [
+         "0.798 × 0.2867 × 0.04 ≈ ",
+         "a"
+        ],
+        [
+         "0.92% of spot",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "box": "v",
+       "x": 200,
+       "y": 150,
+       "w": 400,
+       "h": 80,
+       "text": "24² − 20² = 176",
+       "sub": "variance points",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And time works as a square root. A six-point gap over only fifteen days pays just under 1%, less than a five-point gap over thirty days.",
+     "speak": "And time works as a square root. A six-point gap over only fifteen days pays just under 1 percent, less than a five-point gap over thirty days.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 270,
+       "w": 320,
+       "h": 100,
+       "text": "gap 6 points, 15 days",
+       "sub": "≈ 0.97%",
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 270,
+       "w": 320,
+       "h": 100,
+       "text": "gap 5 points, 30 days",
+       "sub": "≈ 1.14%",
+       "tone": "green"
+      },
+      {
+       "note": "tn",
+       "x": 400,
+       "y": 405,
+       "text": "profit scales with √time, not time",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Trading variance directly",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a cleaner way to see the gap. Variance is volatility squared. A variance swap is a contract where, at the end, one side pays the other the difference between realised variance and a fixed price agreed at the start.",
+     "do": [
+      {
+       "eq": "vs",
+       "x": 400,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "payoff to the variance buyer = ",
+         "l"
+        ],
+        [
+         "N",
+         "n",
+         null,
+         true
+        ],
+        [
+         " × (",
+         "o",
+         null,
+         true
+        ],
+        [
+         "σ²real",
+         "s",
+         null,
+         true
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "K",
+         "k",
+         null,
+         true
+        ],
+        [
+         ")",
+         "c",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "N is the variance notional: the money paid per point of variance. Sigma squared is the realised variance over the life of the contract. And K is the variance strike, the fixed price.",
+     "do": [
+      {
+       "reveal": "vs",
+       "part": [
+        "n",
+        "o",
+        "s",
+        "m",
+        "k",
+        "c"
+       ]
+      },
+      {
+       "box": "bn",
+       "x": 40,
+       "y": 100,
+       "w": 230,
+       "h": 80,
+       "text": "N, the notional",
+       "sub": "money per point",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "bs",
+       "x": 285,
+       "y": 100,
+       "w": 230,
+       "h": 80,
+       "text": "σ² realised",
+       "sub": "variance that came",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "bk",
+       "x": 530,
+       "y": 100,
+       "w": 230,
+       "h": 80,
+       "text": "K, the strike",
+       "sub": "the agreed price",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The swap costs nothing to enter, so its strike is the market's price for future variance. Carr and Wu showed it can be built from options across many strikes. The VIX uses the same idea: it's the thirty-day variance strike, quoted as a volatility.",
+     "do": [
+      {
+       "note": "kv",
+       "x": 400,
+       "y": 215,
+       "text": "K = the market's price of variance (what the VIX squares to)",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the variance risk premium has a precise definition. It's the market's price of variance, minus the variance that then arrives, on average. Roughly, implied variance minus realised variance.",
+     "do": [
+      {
+       "eq": "vrp",
+       "x": 400,
+       "y": 290,
+       "size": 34,
+       "parts": [
+        [
+         "VRP = ",
+         "l"
+        ],
+        [
+         "K",
+         "k",
+         "amber"
+        ],
+        [
+         " − E[σ²real]",
+         "e",
+         "green"
+        ],
+        [
+         "  ≈  σ²imp − σ²real",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A note on signs. Carr and Wu quote realised minus the swap rate, which is negative when sellers are paid. We use implied minus realised, so a positive number means the seller was paid.",
+     "do": [
+      {
+       "note": "sg",
+       "x": 400,
+       "y": 380,
+       "text": "this class: implied − realised, so positive = the seller was paid",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Volatility points, variance points",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Volatility is quoted in points: 20% implied volatility is 20 points. Variance is the square, so the same gap looks bigger.",
+     "speak": "Volatility is quoted in points: 20 percent implied volatility is 20 points. Variance is the square, so the same gap looks bigger.",
+     "do": [
+      {
+       "chart": "vp",
+       "x": 420,
+       "y": 60,
+       "w": 350,
+       "h": 360,
+       "title": "the gap, in variance points",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        -640,
+        260
+       ],
+       "zero": true,
+       "pl": 52,
+       "yt": [
+        [
+         -500,
+         "−500"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         200,
+         "+200"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "20 vs 15"
+        ],
+        [
+         2,
+         "20 vs 30"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Twenty implied against fifteen realised is 5 volatility points. In variance, it's 400 minus 225: 175 points.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 110,
+       "text": "implied 20, realised 15",
+       "sub": "5 vol pts = 175 variance pts",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "bars": "vb1",
+       "chart": "vp",
+       "data": [
+        [
+         1,
+         175,
+         "+175",
+         "green"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Now the bad way round. A realised 30 against 20 implied is only 10 points the wrong way. In variance, it's 900 minus 400: 500 points.",
+     "do": [
+      {
+       "box": "g2",
+       "x": 30,
+       "y": 210,
+       "w": 360,
+       "h": 110,
+       "text": "implied 20, realised 30",
+       "sub": "−10 vol pts = −500 variance pts",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "bars": "vb2",
+       "chart": "vp",
+       "data": [
+        [
+         2,
+         -500,
+         "−500",
+         "red"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Variance punishes large moves quadratically. It's how a variance swap pays, and it's how the losses scale.",
+     "do": [
+      {
+       "note": "q",
+       "x": 210,
+       "y": 370,
+       "text": "big moves count squared",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A capped gain, a long tail",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the straddle seller. In one month, the profit is the premium minus the distance moved. The distance is never negative, so the profit can never be more than the premium.",
+     "do": [
+      {
+       "chart": "p",
+       "x": 40,
+       "y": 60,
+       "w": 470,
+       "h": 365,
+       "title": "seller's result vs the month's move",
+       "xd": [
+        -16,
+        16
+       ],
+       "yd": [
+        -12.5,
+        7
+       ],
+       "zero": true,
+       "pl": 50,
+       "yt": [
+        [
+         -10,
+         "−10%"
+        ],
+        [
+         -5,
+         "−5%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         4.57,
+         "+4.57"
+        ]
+       ],
+       "xt": [
+        [
+         -15,
+         "−15%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         15,
+         "+15%"
+        ]
+       ]
+      },
+      {
+       "series": "ce",
+       "chart": "p",
+       "pts": [
+        [
+         -16,
+         4.57
+        ],
+        [
+         16,
+         4.57
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "ceiling = premium",
+       "lat": [
+        0,
+        4.57
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "pp",
+       "chart": "p",
+       "pts": [
+        [
+         -16,
+         -11.43
+        ],
+        [
+         -15,
+         -10.43
+        ],
+        [
+         -14,
+         -9.43
+        ],
+        [
+         -13,
+         -8.43
+        ],
+        [
+         -12,
+         -7.43
+        ],
+        [
+         -11,
+         -6.43
+        ],
+        [
+         -10,
+         -5.43
+        ],
+        [
+         -9,
+         -4.43
+        ],
+        [
+         -8,
+         -3.43
+        ],
+        [
+         -7,
+         -2.43
+        ],
+        [
+         -6,
+         -1.43
+        ],
+        [
+         -5,
+         -0.43
+        ],
+        [
+         -4,
+         0.57
+        ],
+        [
+         -3,
+         1.57
+        ],
+        [
+         -2,
+         2.57
+        ],
+        [
+         -1,
+         3.57
+        ],
+        [
+         0,
+         4.57
+        ],
+        [
+         1,
+         3.57
+        ],
+        [
+         2,
+         2.57
+        ],
+        [
+         3,
+         1.57
+        ],
+        [
+         4,
+         0.57
+        ],
+        [
+         5,
+         -0.43
+        ],
+        [
+         6,
+         -1.43
+        ],
+        [
+         7,
+         -2.43
+        ],
+        [
+         8,
+         -3.43
+        ],
+        [
+         9,
+         -4.43
+        ],
+        [
+         10,
+         -5.43
+        ],
+        [
+         11,
+         -6.43
+        ],
+        [
+         12,
+         -7.43
+        ],
+        [
+         13,
+         -8.43
+        ],
+        [
+         14,
+         -9.43
+        ],
+        [
+         15,
+         -10.43
+        ],
+        [
+         16,
+         -11.43
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1600,
+       "width": 3.2
+      },
+      {
+       "eq": "f",
+       "x": 655,
+       "y": 90,
+       "size": 30,
+       "parts": [
+        [
+         "profit = P − |R|",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But the distance has no ceiling. If the index falls 10%, the seller pays 10: 4.57 minus 10 is minus 5.43%. A 15% fall gives minus 10.43%.",
+     "speak": "But the distance has no ceiling. If the index falls 10 percent, the seller pays 10: 4 point five seven minus 10 is minus 5 point four three percent. A 15 percent fall gives minus 10 point four three percent.",
+     "do": [
+      {
+       "dot": "d10",
+       "chart": "p",
+       "at": [
+        -10,
+        -5.43
+       ],
+       "text": "−5.43%",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "dot": "d15",
+       "chart": "p",
+       "at": [
+        -15,
+        -10.43
+       ],
+       "text": "−10.43%",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "box": "t1",
+       "x": 535,
+       "y": 140,
+       "w": 240,
+       "h": 80,
+       "text": "fall 10%",
+       "sub": "→ −5.43%",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "t2",
+       "x": 535,
+       "y": 235,
+       "w": 240,
+       "h": 80,
+       "text": "fall 15%",
+       "sub": "→ −10.43%",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One such month undoes about nine average months of 1.14%.",
+     "speak": "One such month undoes about nine average months of 1 point one four percent.",
+     "do": [
+      {
+       "note": "nine",
+       "x": 655,
+       "y": 350,
+       "text": "one bad month ≈",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "nine2",
+       "x": 655,
+       "y": 378,
+       "text": "9 average months",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. A strategy wins in 85% of months, and its average is positive. Why can it still ruin an account? Pause and decide.",
+     "speak": "Here's a question. A strategy wins in 85 percent of months, and its average is positive. Why can it still ruin an account? Pause and decide.",
+     "ask": {
+      "q": "A strategy wins in 85% of months and has a positive average. Why can it still ruin an account?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "qq",
+       "x": 400,
+       "y": 30,
+       "text": "wins 85% of months, positive average … can it still ruin you?",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because gains are capped and losses aren't. A few losing months can be many times the typical gain, and margin calls can end the trade before the average arrives. The hit rate says how often you win, not how much you lose when you don't.",
+     "do": [
+      {
+       "hide": "qq"
+      },
+      {
+       "note": "qa",
+       "x": 400,
+       "y": 30,
+       "text": "the size of the left tail, not the hit rate, decides survival",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ten years in a toy world",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson runs a toy simulation: a model, not data. Each month, you sell a one-month straddle at 19% implied. Ordinary movement is 14%, with a 2% chance each month of a crash where the index falls 15%.",
+     "speak": "The lesson runs a toy simulation: a model, not data. Each month, you sell a one-month straddle at 19 percent implied. Ordinary movement is 14 percent, with a 2 percent chance each month of a crash where the index falls 15 percent.",
+     "do": [
+      {
+       "chart": "s1",
+       "x": 40,
+       "y": 60,
+       "w": 520,
+       "h": 365,
+       "title": "capital, start = 1 (log scale), size 1×",
+       "xd": [
+        0,
+        120
+       ],
+       "yd": [
+        -0.3467874862246563,
+        0.9542425094393249
+       ],
+       "pl": 46,
+       "pr": 30,
+       "yt": [
+        [
+         -0.3010299956639812,
+         "0.5"
+        ],
+        [
+         0.0,
+         "1"
+        ],
+        [
+         0.3010299956639812,
+         "2"
+        ],
+        [
+         0.6020599913279624,
+         "4"
+        ],
+        [
+         0.9030899869919435,
+         "8"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         60,
+         "5 yrs"
+        ],
+        [
+         120,
+         "10 yrs"
+        ]
+       ]
+      },
+      {
+       "box": "set",
+       "x": 580,
+       "y": 70,
+       "w": 190,
+       "h": 120,
+       "text": "sell at 19%\nmoves at 14%\n2% crash chance",
+       "tone": "blue",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "The thin lines are single simulated lives. The green line is the median. The median looks like a business: on average, plus 0.89% a month, and 70.6% of months make money.",
+     "speak": "The thin lines are single simulated lives. The green line is the median. The median looks like a business: on average, plus nought point eight nine percent a month, and 70 point six percent of months make money.",
+     "do": [
+      {
+       "series": "p0",
+       "chart": "s1",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         -0.008
+        ],
+        [
+         2,
+         -0.007
+        ],
+        [
+         3,
+         -0.015
+        ],
+        [
+         4,
+         -0.003
+        ],
+        [
+         5,
+         -0.014
+        ],
+        [
+         6,
+         -0.007
+        ],
+        [
+         7,
+         0.01
+        ],
+        [
+         8,
+         0.022
+        ],
+        [
+         9,
+         0.037
+        ],
+        [
+         10,
+         0.038
+        ],
+        [
+         11,
+         0.042
+        ],
+        [
+         12,
+         0.045
+        ],
+        [
+         13,
+         0.056
+        ],
+        [
+         14,
+         0.072
+        ],
+        [
+         15,
+         0.076
+        ],
+        [
+         16,
+         0.077
+        ],
+        [
+         17,
+         0.067
+        ],
+        [
+         18,
+         0.078
+        ],
+        [
+         19,
+         0.091
+        ],
+        [
+         20,
+         0.1
+        ],
+        [
+         21,
+         0.098
+        ],
+        [
+         22,
+         0.113
+        ],
+        [
+         23,
+         0.129
+        ],
+        [
+         24,
+         0.122
+        ],
+        [
+         25,
+         0.123
+        ],
+        [
+         26,
+         0.141
+        ],
+        [
+         27,
+         0.098
+        ],
+        [
+         28,
+         0.109
+        ],
+        [
+         29,
+         0.097
+        ],
+        [
+         30,
+         0.107
+        ],
+        [
+         31,
+         0.105
+        ],
+        [
+         32,
+         0.119
+        ],
+        [
+         33,
+         0.136
+        ],
+        [
+         34,
+         0.152
+        ],
+        [
+         35,
+         0.154
+        ],
+        [
+         36,
+         0.145
+        ],
+        [
+         37,
+         0.113
+        ],
+        [
+         38,
+         0.11
+        ],
+        [
+         39,
+         0.105
+        ],
+        [
+         40,
+         0.12
+        ],
+        [
+         41,
+         0.135
+        ],
+        [
+         42,
+         0.15
+        ],
+        [
+         43,
+         0.147
+        ],
+        [
+         44,
+         0.152
+        ],
+        [
+         45,
+         0.161
+        ],
+        [
+         46,
+         0.152
+        ],
+        [
+         47,
+         0.155
+        ],
+        [
+         48,
+         0.167
+        ],
+        [
+         49,
+         0.17
+        ],
+        [
+         50,
+         0.181
+        ],
+        [
+         51,
+         0.182
+        ],
+        [
+         52,
+         0.19
+        ],
+        [
+         53,
+         0.197
+        ],
+        [
+         54,
+         0.143
+        ],
+        [
+         55,
+         0.149
+        ],
+        [
+         56,
+         0.167
+        ],
+        [
+         57,
+         0.102
+        ],
+        [
+         58,
+         0.115
+        ],
+        [
+         59,
+         0.126
+        ],
+        [
+         60,
+         0.134
+        ],
+        [
+         61,
+         0.135
+        ],
+        [
+         62,
+         0.134
+        ],
+        [
+         63,
+         0.135
+        ],
+        [
+         64,
+         0.15
+        ],
+        [
+         65,
+         0.149
+        ],
+        [
+         66,
+         0.158
+        ],
+        [
+         67,
+         0.166
+        ],
+        [
+         68,
+         0.181
+        ],
+        [
+         69,
+         0.181
+        ],
+        [
+         70,
+         0.194
+        ],
+        [
+         71,
+         0.206
+        ],
+        [
+         72,
+         0.22
+        ],
+        [
+         73,
+         0.224
+        ],
+        [
+         74,
+         0.231
+        ],
+        [
+         75,
+         0.246
+        ],
+        [
+         76,
+         0.244
+        ],
+        [
+         77,
+         0.254
+        ],
+        [
+         78,
+         0.258
+        ],
+        [
+         79,
+         0.27
+        ],
+        [
+         80,
+         0.249
+        ],
+        [
+         81,
+         0.241
+        ],
+        [
+         82,
+         0.247
+        ],
+        [
+         83,
+         0.24
+        ],
+        [
+         84,
+         0.231
+        ],
+        [
+         85,
+         0.224
+        ],
+        [
+         86,
+         0.211
+        ],
+        [
+         87,
+         0.219
+        ],
+        [
+         88,
+         0.207
+        ],
+        [
+         89,
+         0.212
+        ],
+        [
+         90,
+         0.227
+        ],
+        [
+         91,
+         0.243
+        ],
+        [
+         92,
+         0.179
+        ],
+        [
+         93,
+         0.198
+        ],
+        [
+         94,
+         0.215
+        ],
+        [
+         95,
+         0.231
+        ],
+        [
+         96,
+         0.215
+        ],
+        [
+         97,
+         0.213
+        ],
+        [
+         98,
+         0.138
+        ],
+        [
+         99,
+         0.14
+        ],
+        [
+         100,
+         0.156
+        ],
+        [
+         101,
+         0.151
+        ],
+        [
+         102,
+         0.161
+        ],
+        [
+         103,
+         0.17
+        ],
+        [
+         104,
+         0.17
+        ],
+        [
+         105,
+         0.183
+        ],
+        [
+         106,
+         0.202
+        ],
+        [
+         107,
+         0.215
+        ],
+        [
+         108,
+         0.233
+        ],
+        [
+         109,
+         0.246
+        ],
+        [
+         110,
+         0.252
+        ],
+        [
+         111,
+         0.256
+        ],
+        [
+         112,
+         0.271
+        ],
+        [
+         113,
+         0.271
+        ],
+        [
+         114,
+         0.284
+        ],
+        [
+         115,
+         0.282
+        ],
+        [
+         116,
+         0.301
+        ],
+        [
+         117,
+         0.3
+        ],
+        [
+         118,
+         0.271
+        ],
+        [
+         119,
+         0.248
+        ],
+        [
+         120,
+         0.259
+        ]
+       ],
+       "tone": "blue",
+       "ms": 700,
+       "width": 1.6
+      },
+      {
+       "series": "p1",
+       "chart": "s1",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         -0.0
+        ],
+        [
+         2,
+         0.018
+        ],
+        [
+         3,
+         0.032
+        ],
+        [
+         4,
+         0.034
+        ],
+        [
+         5,
+         0.024
+        ],
+        [
+         6,
+         0.026
+        ],
+        [
+         7,
+         0.024
+        ],
+        [
+         8,
+         0.04
+        ],
+        [
+         9,
+         0.056
+        ],
+        [
+         10,
+         0.066
+        ],
+        [
+         11,
+         0.082
+        ],
+        [
+         12,
+         0.079
+        ],
+        [
+         13,
+         0.082
+        ],
+        [
+         14,
+         0.088
+        ],
+        [
+         15,
+         0.091
+        ],
+        [
+         16,
+         0.093
+        ],
+        [
+         17,
+         0.102
+        ],
+        [
+         18,
+         0.088
+        ],
+        [
+         19,
+         0.101
+        ],
+        [
+         20,
+         0.109
+        ],
+        [
+         21,
+         0.107
+        ],
+        [
+         22,
+         0.121
+        ],
+        [
+         23,
+         0.039
+        ],
+        [
+         24,
+         -0.005
+        ],
+        [
+         25,
+         0.013
+        ],
+        [
+         26,
+         0.0
+        ],
+        [
+         27,
+         0.013
+        ],
+        [
+         28,
+         0.028
+        ],
+        [
+         29,
+         0.042
+        ],
+        [
+         30,
+         0.047
+        ],
+        [
+         31,
+         0.065
+        ],
+        [
+         32,
+         0.072
+        ],
+        [
+         33,
+         0.076
+        ],
+        [
+         34,
+         0.067
+        ],
+        [
+         35,
+         0.074
+        ],
+        [
+         36,
+         0.082
+        ],
+        [
+         37,
+         0.079
+        ],
+        [
+         38,
+         0.09
+        ],
+        [
+         39,
+         0.097
+        ],
+        [
+         40,
+         0.087
+        ],
+        [
+         41,
+         0.099
+        ],
+        [
+         42,
+         0.09
+        ],
+        [
+         43,
+         0.107
+        ],
+        [
+         44,
+         0.092
+        ],
+        [
+         45,
+         0.07
+        ],
+        [
+         46,
+         0.088
+        ],
+        [
+         47,
+         0.092
+        ],
+        [
+         48,
+         0.109
+        ],
+        [
+         49,
+         0.116
+        ],
+        [
+         50,
+         0.118
+        ],
+        [
+         51,
+         0.126
+        ],
+        [
+         52,
+         0.14
+        ],
+        [
+         53,
+         0.156
+        ],
+        [
+         54,
+         0.153
+        ],
+        [
+         55,
+         0.151
+        ],
+        [
+         56,
+         0.156
+        ],
+        [
+         57,
+         0.171
+        ],
+        [
+         58,
+         0.185
+        ],
+        [
+         59,
+         0.2
+        ],
+        [
+         60,
+         0.208
+        ],
+        [
+         61,
+         0.215
+        ],
+        [
+         62,
+         0.212
+        ],
+        [
+         63,
+         0.221
+        ],
+        [
+         64,
+         0.228
+        ],
+        [
+         65,
+         0.237
+        ],
+        [
+         66,
+         0.238
+        ],
+        [
+         67,
+         0.256
+        ],
+        [
+         68,
+         0.27
+        ],
+        [
+         69,
+         0.248
+        ],
+        [
+         70,
+         0.243
+        ],
+        [
+         71,
+         0.23
+        ],
+        [
+         72,
+         0.162
+        ],
+        [
+         73,
+         0.155
+        ],
+        [
+         74,
+         0.165
+        ],
+        [
+         75,
+         0.162
+        ],
+        [
+         76,
+         0.174
+        ],
+        [
+         77,
+         0.179
+        ],
+        [
+         78,
+         0.194
+        ],
+        [
+         79,
+         0.195
+        ],
+        [
+         80,
+         0.198
+        ],
+        [
+         81,
+         0.204
+        ],
+        [
+         82,
+         0.204
+        ],
+        [
+         83,
+         0.222
+        ],
+        [
+         84,
+         0.213
+        ],
+        [
+         85,
+         0.213
+        ],
+        [
+         86,
+         0.206
+        ],
+        [
+         87,
+         0.207
+        ],
+        [
+         88,
+         0.222
+        ],
+        [
+         89,
+         0.209
+        ],
+        [
+         90,
+         0.216
+        ],
+        [
+         91,
+         0.232
+        ],
+        [
+         92,
+         0.229
+        ],
+        [
+         93,
+         0.246
+        ],
+        [
+         94,
+         0.25
+        ],
+        [
+         95,
+         0.264
+        ],
+        [
+         96,
+         0.28
+        ],
+        [
+         97,
+         0.286
+        ],
+        [
+         98,
+         0.295
+        ],
+        [
+         99,
+         0.313
+        ],
+        [
+         100,
+         0.302
+        ],
+        [
+         101,
+         0.299
+        ],
+        [
+         102,
+         0.314
+        ],
+        [
+         103,
+         0.323
+        ],
+        [
+         104,
+         0.333
+        ],
+        [
+         105,
+         0.345
+        ],
+        [
+         106,
+         0.324
+        ],
+        [
+         107,
+         0.325
+        ],
+        [
+         108,
+         0.331
+        ],
+        [
+         109,
+         0.348
+        ],
+        [
+         110,
+         0.347
+        ],
+        [
+         111,
+         0.361
+        ],
+        [
+         112,
+         0.368
+        ],
+        [
+         113,
+         0.386
+        ],
+        [
+         114,
+         0.387
+        ],
+        [
+         115,
+         0.391
+        ],
+        [
+         116,
+         0.39
+        ],
+        [
+         117,
+         0.4
+        ],
+        [
+         118,
+         0.412
+        ],
+        [
+         119,
+         0.423
+        ],
+        [
+         120,
+         0.432
+        ]
+       ],
+       "tone": "purple",
+       "ms": 700,
+       "width": 1.6
+      },
+      {
+       "series": "p2",
+       "chart": "s1",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.018
+        ],
+        [
+         2,
+         0.016
+        ],
+        [
+         3,
+         0.03
+        ],
+        [
+         4,
+         0.048
+        ],
+        [
+         5,
+         0.047
+        ],
+        [
+         6,
+         0.03
+        ],
+        [
+         7,
+         0.025
+        ],
+        [
+         8,
+         0.033
+        ],
+        [
+         9,
+         0.048
+        ],
+        [
+         10,
+         0.062
+        ],
+        [
+         11,
+         0.073
+        ],
+        [
+         12,
+         0.066
+        ],
+        [
+         13,
+         0.045
+        ],
+        [
+         14,
+         0.052
+        ],
+        [
+         15,
+         0.035
+        ],
+        [
+         16,
+         0.025
+        ],
+        [
+         17,
+         0.021
+        ],
+        [
+         18,
+         0.032
+        ],
+        [
+         19,
+         0.032
+        ],
+        [
+         20,
+         0.024
+        ],
+        [
+         21,
+         0.022
+        ],
+        [
+         22,
+         0.02
+        ],
+        [
+         23,
+         0.025
+        ],
+        [
+         24,
+         0.034
+        ],
+        [
+         25,
+         0.053
+        ],
+        [
+         26,
+         0.063
+        ],
+        [
+         27,
+         0.073
+        ],
+        [
+         28,
+         0.084
+        ],
+        [
+         29,
+         0.071
+        ],
+        [
+         30,
+         0.086
+        ],
+        [
+         31,
+         0.104
+        ],
+        [
+         32,
+         0.12
+        ],
+        [
+         33,
+         0.1
+        ],
+        [
+         34,
+         0.111
+        ],
+        [
+         35,
+         0.111
+        ],
+        [
+         36,
+         0.103
+        ],
+        [
+         37,
+         0.109
+        ],
+        [
+         38,
+         0.122
+        ],
+        [
+         39,
+         0.139
+        ],
+        [
+         40,
+         0.144
+        ],
+        [
+         41,
+         0.144
+        ],
+        [
+         42,
+         0.161
+        ],
+        [
+         43,
+         0.17
+        ],
+        [
+         44,
+         0.172
+        ],
+        [
+         45,
+         0.183
+        ],
+        [
+         46,
+         0.189
+        ],
+        [
+         47,
+         0.203
+        ],
+        [
+         48,
+         0.218
+        ],
+        [
+         49,
+         0.214
+        ],
+        [
+         50,
+         0.225
+        ],
+        [
+         51,
+         0.219
+        ],
+        [
+         52,
+         0.226
+        ],
+        [
+         53,
+         0.239
+        ],
+        [
+         54,
+         0.244
+        ],
+        [
+         55,
+         0.259
+        ],
+        [
+         56,
+         0.264
+        ],
+        [
+         57,
+         0.226
+        ],
+        [
+         58,
+         0.229
+        ],
+        [
+         59,
+         0.247
+        ],
+        [
+         60,
+         0.248
+        ],
+        [
+         61,
+         0.247
+        ],
+        [
+         62,
+         0.255
+        ],
+        [
+         63,
+         0.248
+        ],
+        [
+         64,
+         0.246
+        ],
+        [
+         65,
+         0.259
+        ],
+        [
+         66,
+         0.278
+        ],
+        [
+         67,
+         0.291
+        ],
+        [
+         68,
+         0.303
+        ],
+        [
+         69,
+         0.311
+        ],
+        [
+         70,
+         0.321
+        ],
+        [
+         71,
+         0.323
+        ],
+        [
+         72,
+         0.326
+        ],
+        [
+         73,
+         0.344
+        ],
+        [
+         74,
+         0.354
+        ],
+        [
+         75,
+         0.371
+        ],
+        [
+         76,
+         0.364
+        ],
+        [
+         77,
+         0.374
+        ],
+        [
+         78,
+         0.38
+        ],
+        [
+         79,
+         0.389
+        ],
+        [
+         80,
+         0.403
+        ],
+        [
+         81,
+         0.418
+        ],
+        [
+         82,
+         0.435
+        ],
+        [
+         83,
+         0.441
+        ],
+        [
+         84,
+         0.449
+        ],
+        [
+         85,
+         0.466
+        ],
+        [
+         86,
+         0.429
+        ],
+        [
+         87,
+         0.441
+        ],
+        [
+         88,
+         0.459
+        ],
+        [
+         89,
+         0.476
+        ],
+        [
+         90,
+         0.478
+        ],
+        [
+         91,
+         0.483
+        ],
+        [
+         92,
+         0.499
+        ],
+        [
+         93,
+         0.515
+        ],
+        [
+         94,
+         0.532
+        ],
+        [
+         95,
+         0.541
+        ],
+        [
+         96,
+         0.543
+        ],
+        [
+         97,
+         0.552
+        ],
+        [
+         98,
+         0.57
+        ],
+        [
+         99,
+         0.583
+        ],
+        [
+         100,
+         0.546
+        ],
+        [
+         101,
+         0.564
+        ],
+        [
+         102,
+         0.557
+        ],
+        [
+         103,
+         0.57
+        ],
+        [
+         104,
+         0.575
+        ],
+        [
+         105,
+         0.586
+        ],
+        [
+         106,
+         0.598
+        ],
+        [
+         107,
+         0.602
+        ],
+        [
+         108,
+         0.605
+        ],
+        [
+         109,
+         0.61
+        ],
+        [
+         110,
+         0.584
+        ],
+        [
+         111,
+         0.589
+        ],
+        [
+         112,
+         0.589
+        ],
+        [
+         113,
+         0.572
+        ],
+        [
+         114,
+         0.561
+        ],
+        [
+         115,
+         0.575
+        ],
+        [
+         116,
+         0.568
+        ],
+        [
+         117,
+         0.582
+        ],
+        [
+         118,
+         0.578
+        ],
+        [
+         119,
+         0.591
+        ],
+        [
+         120,
+         0.605
+        ]
+       ],
+       "tone": "chalk",
+       "ms": 700,
+       "width": 1.6
+      },
+      {
+       "series": "p3",
+       "chart": "s1",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         -0.007
+        ],
+        [
+         2,
+         -0.006
+        ],
+        [
+         3,
+         -0.01
+        ],
+        [
+         4,
+         -0.0
+        ],
+        [
+         5,
+         0.013
+        ],
+        [
+         6,
+         0.031
+        ],
+        [
+         7,
+         0.042
+        ],
+        [
+         8,
+         0.042
+        ],
+        [
+         9,
+         0.047
+        ],
+        [
+         10,
+         0.056
+        ],
+        [
+         11,
+         0.071
+        ],
+        [
+         12,
+         0.073
+        ],
+        [
+         13,
+         0.052
+        ],
+        [
+         14,
+         0.051
+        ],
+        [
+         15,
+         0.069
+        ],
+        [
+         16,
+         0.086
+        ],
+        [
+         17,
+         0.082
+        ],
+        [
+         18,
+         0.091
+        ],
+        [
+         19,
+         0.093
+        ],
+        [
+         20,
+         0.093
+        ],
+        [
+         21,
+         0.094
+        ],
+        [
+         22,
+         0.112
+        ],
+        [
+         23,
+         0.121
+        ],
+        [
+         24,
+         0.13
+        ],
+        [
+         25,
+         0.147
+        ],
+        [
+         26,
+         0.165
+        ],
+        [
+         27,
+         0.149
+        ],
+        [
+         28,
+         0.162
+        ],
+        [
+         29,
+         0.18
+        ],
+        [
+         30,
+         0.197
+        ],
+        [
+         31,
+         0.198
+        ],
+        [
+         32,
+         0.2
+        ],
+        [
+         33,
+         0.214
+        ],
+        [
+         34,
+         0.222
+        ],
+        [
+         35,
+         0.237
+        ],
+        [
+         36,
+         0.239
+        ],
+        [
+         37,
+         0.247
+        ],
+        [
+         38,
+         0.213
+        ],
+        [
+         39,
+         0.222
+        ],
+        [
+         40,
+         0.235
+        ],
+        [
+         41,
+         0.24
+        ],
+        [
+         42,
+         0.244
+        ],
+        [
+         43,
+         0.232
+        ],
+        [
+         44,
+         0.242
+        ],
+        [
+         45,
+         0.256
+        ],
+        [
+         46,
+         0.242
+        ],
+        [
+         47,
+         0.253
+        ],
+        [
+         48,
+         0.254
+        ],
+        [
+         49,
+         0.242
+        ],
+        [
+         50,
+         0.254
+        ],
+        [
+         51,
+         0.267
+        ],
+        [
+         52,
+         0.267
+        ],
+        [
+         53,
+         0.271
+        ],
+        [
+         54,
+         0.277
+        ],
+        [
+         55,
+         0.281
+        ],
+        [
+         56,
+         0.291
+        ],
+        [
+         57,
+         0.308
+        ],
+        [
+         58,
+         0.302
+        ],
+        [
+         59,
+         0.299
+        ],
+        [
+         60,
+         0.313
+        ],
+        [
+         61,
+         0.305
+        ],
+        [
+         62,
+         0.31
+        ],
+        [
+         63,
+         0.294
+        ],
+        [
+         64,
+         0.303
+        ],
+        [
+         65,
+         0.307
+        ],
+        [
+         66,
+         0.239
+        ],
+        [
+         67,
+         0.249
+        ],
+        [
+         68,
+         0.251
+        ],
+        [
+         69,
+         0.251
+        ],
+        [
+         70,
+         0.259
+        ],
+        [
+         71,
+         0.271
+        ],
+        [
+         72,
+         0.278
+        ],
+        [
+         73,
+         0.296
+        ],
+        [
+         74,
+         0.313
+        ],
+        [
+         75,
+         0.311
+        ],
+        [
+         76,
+         0.308
+        ],
+        [
+         77,
+         0.322
+        ],
+        [
+         78,
+         0.307
+        ],
+        [
+         79,
+         0.307
+        ],
+        [
+         80,
+         0.317
+        ],
+        [
+         81,
+         0.329
+        ],
+        [
+         82,
+         0.331
+        ],
+        [
+         83,
+         0.3
+        ],
+        [
+         84,
+         0.315
+        ],
+        [
+         85,
+         0.332
+        ],
+        [
+         86,
+         0.319
+        ],
+        [
+         87,
+         0.335
+        ],
+        [
+         88,
+         0.353
+        ],
+        [
+         89,
+         0.362
+        ],
+        [
+         90,
+         0.371
+        ],
+        [
+         91,
+         0.374
+        ],
+        [
+         92,
+         0.384
+        ],
+        [
+         93,
+         0.389
+        ],
+        [
+         94,
+         0.378
+        ],
+        [
+         95,
+         0.379
+        ],
+        [
+         96,
+         0.362
+        ],
+        [
+         97,
+         0.348
+        ],
+        [
+         98,
+         0.356
+        ],
+        [
+         99,
+         0.358
+        ],
+        [
+         100,
+         0.362
+        ],
+        [
+         101,
+         0.37
+        ],
+        [
+         102,
+         0.385
+        ],
+        [
+         103,
+         0.388
+        ],
+        [
+         104,
+         0.405
+        ],
+        [
+         105,
+         0.411
+        ],
+        [
+         106,
+         0.425
+        ],
+        [
+         107,
+         0.434
+        ],
+        [
+         108,
+         0.442
+        ],
+        [
+         109,
+         0.429
+        ],
+        [
+         110,
+         0.438
+        ],
+        [
+         111,
+         0.448
+        ],
+        [
+         112,
+         0.45
+        ],
+        [
+         113,
+         0.462
+        ],
+        [
+         114,
+         0.479
+        ],
+        [
+         115,
+         0.485
+        ],
+        [
+         116,
+         0.49
+        ],
+        [
+         117,
+         0.468
+        ],
+        [
+         118,
+         0.455
+        ],
+        [
+         119,
+         0.451
+        ],
+        [
+         120,
+         0.469
+        ]
+       ],
+       "tone": "blue",
+       "ms": 700,
+       "width": 1.6
+      },
+      {
+       "series": "p4",
+       "chart": "s1",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.016
+        ],
+        [
+         2,
+         0.021
+        ],
+        [
+         3,
+         0.022
+        ],
+        [
+         4,
+         0.015
+        ],
+        [
+         5,
+         0.009
+        ],
+        [
+         6,
+         0.009
+        ],
+        [
+         7,
+         0.027
+        ],
+        [
+         8,
+         0.011
+        ],
+        [
+         9,
+         -0.094
+        ],
+        [
+         10,
+         -0.078
+        ],
+        [
+         11,
+         -0.082
+        ],
+        [
+         12,
+         -0.071
+        ],
+        [
+         13,
+         -0.083
+        ],
+        [
+         14,
+         -0.095
+        ],
+        [
+         15,
+         -0.108
+        ],
+        [
+         16,
+         -0.107
+        ],
+        [
+         17,
+         -0.106
+        ],
+        [
+         18,
+         -0.098
+        ],
+        [
+         19,
+         -0.098
+        ],
+        [
+         20,
+         -0.112
+        ],
+        [
+         21,
+         -0.099
+        ],
+        [
+         22,
+         -0.089
+        ],
+        [
+         23,
+         -0.073
+        ],
+        [
+         24,
+         -0.056
+        ],
+        [
+         25,
+         -0.063
+        ],
+        [
+         26,
+         -0.069
+        ],
+        [
+         27,
+         -0.081
+        ],
+        [
+         28,
+         -0.078
+        ],
+        [
+         29,
+         -0.105
+        ],
+        [
+         30,
+         -0.095
+        ],
+        [
+         31,
+         -0.083
+        ],
+        [
+         32,
+         -0.071
+        ],
+        [
+         33,
+         -0.064
+        ],
+        [
+         34,
+         -0.049
+        ],
+        [
+         35,
+         -0.072
+        ],
+        [
+         36,
+         -0.092
+        ],
+        [
+         37,
+         -0.075
+        ],
+        [
+         38,
+         -0.074
+        ],
+        [
+         39,
+         -0.089
+        ],
+        [
+         40,
+         -0.074
+        ],
+        [
+         41,
+         -0.064
+        ],
+        [
+         42,
+         -0.065
+        ],
+        [
+         43,
+         -0.051
+        ],
+        [
+         44,
+         -0.051
+        ],
+        [
+         45,
+         -0.041
+        ],
+        [
+         46,
+         -0.04
+        ],
+        [
+         47,
+         -0.024
+        ],
+        [
+         48,
+         -0.02
+        ],
+        [
+         49,
+         -0.012
+        ],
+        [
+         50,
+         -0.005
+        ],
+        [
+         51,
+         -0.003
+        ],
+        [
+         52,
+         0.007
+        ],
+        [
+         53,
+         0.003
+        ],
+        [
+         54,
+         0.01
+        ],
+        [
+         55,
+         0.005
+        ],
+        [
+         56,
+         0.004
+        ],
+        [
+         57,
+         -0.005
+        ],
+        [
+         58,
+         0.011
+        ],
+        [
+         59,
+         0.018
+        ],
+        [
+         60,
+         0.014
+        ],
+        [
+         61,
+         0.015
+        ],
+        [
+         62,
+         0.021
+        ],
+        [
+         63,
+         0.032
+        ],
+        [
+         64,
+         0.047
+        ],
+        [
+         65,
+         0.065
+        ],
+        [
+         66,
+         0.067
+        ],
+        [
+         67,
+         0.073
+        ],
+        [
+         68,
+         0.077
+        ],
+        [
+         69,
+         0.087
+        ],
+        [
+         70,
+         0.095
+        ],
+        [
+         71,
+         0.107
+        ],
+        [
+         72,
+         0.119
+        ],
+        [
+         73,
+         0.125
+        ],
+        [
+         74,
+         0.121
+        ],
+        [
+         75,
+         0.124
+        ],
+        [
+         76,
+         0.128
+        ],
+        [
+         77,
+         0.144
+        ],
+        [
+         78,
+         0.136
+        ],
+        [
+         79,
+         0.152
+        ],
+        [
+         80,
+         0.168
+        ],
+        [
+         81,
+         0.177
+        ],
+        [
+         82,
+         0.181
+        ],
+        [
+         83,
+         0.191
+        ],
+        [
+         84,
+         0.182
+        ],
+        [
+         85,
+         0.199
+        ],
+        [
+         86,
+         0.204
+        ],
+        [
+         87,
+         0.212
+        ],
+        [
+         88,
+         0.22
+        ],
+        [
+         89,
+         0.23
+        ],
+        [
+         90,
+         0.245
+        ],
+        [
+         91,
+         0.26
+        ],
+        [
+         92,
+         0.275
+        ],
+        [
+         93,
+         0.283
+        ],
+        [
+         94,
+         0.271
+        ],
+        [
+         95,
+         0.261
+        ],
+        [
+         96,
+         0.261
+        ],
+        [
+         97,
+         0.263
+        ],
+        [
+         98,
+         0.26
+        ],
+        [
+         99,
+         0.236
+        ],
+        [
+         100,
+         0.239
+        ],
+        [
+         101,
+         0.241
+        ],
+        [
+         102,
+         0.256
+        ],
+        [
+         103,
+         0.264
+        ],
+        [
+         104,
+         0.278
+        ],
+        [
+         105,
+         0.296
+        ],
+        [
+         106,
+         0.267
+        ],
+        [
+         107,
+         0.286
+        ],
+        [
+         108,
+         0.294
+        ],
+        [
+         109,
+         0.308
+        ],
+        [
+         110,
+         0.316
+        ],
+        [
+         111,
+         0.329
+        ],
+        [
+         112,
+         0.346
+        ],
+        [
+         113,
+         0.349
+        ],
+        [
+         114,
+         0.362
+        ],
+        [
+         115,
+         0.379
+        ],
+        [
+         116,
+         0.394
+        ],
+        [
+         117,
+         0.389
+        ],
+        [
+         118,
+         0.376
+        ],
+        [
+         119,
+         0.383
+        ],
+        [
+         120,
+         0.396
+        ]
+       ],
+       "tone": "purple",
+       "ms": 700,
+       "width": 1.6
+      },
+      {
+       "series": "p5",
+       "chart": "s1",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.017
+        ],
+        [
+         2,
+         0.03
+        ],
+        [
+         3,
+         0.04
+        ],
+        [
+         4,
+         0.001
+        ],
+        [
+         5,
+         -0.02
+        ],
+        [
+         6,
+         -0.022
+        ],
+        [
+         7,
+         -0.005
+        ],
+        [
+         8,
+         0.007
+        ],
+        [
+         9,
+         0.013
+        ],
+        [
+         10,
+         -0.001
+        ],
+        [
+         11,
+         -0.012
+        ],
+        [
+         12,
+         -0.004
+        ],
+        [
+         13,
+         -0.017
+        ],
+        [
+         14,
+         -0.004
+        ],
+        [
+         15,
+         -0.004
+        ],
+        [
+         16,
+         0.013
+        ],
+        [
+         17,
+         0.015
+        ],
+        [
+         18,
+         0.028
+        ],
+        [
+         19,
+         0.043
+        ],
+        [
+         20,
+         0.056
+        ],
+        [
+         21,
+         0.061
+        ],
+        [
+         22,
+         0.074
+        ],
+        [
+         23,
+         0.087
+        ],
+        [
+         24,
+         0.08
+        ],
+        [
+         25,
+         0.092
+        ],
+        [
+         26,
+         0.092
+        ],
+        [
+         27,
+         0.093
+        ],
+        [
+         28,
+         0.04
+        ],
+        [
+         29,
+         0.056
+        ],
+        [
+         30,
+         0.06
+        ],
+        [
+         31,
+         0.073
+        ],
+        [
+         32,
+         0.082
+        ],
+        [
+         33,
+         0.1
+        ],
+        [
+         34,
+         0.099
+        ],
+        [
+         35,
+         0.11
+        ],
+        [
+         36,
+         0.114
+        ],
+        [
+         37,
+         0.105
+        ],
+        [
+         38,
+         0.109
+        ],
+        [
+         39,
+         0.114
+        ],
+        [
+         40,
+         0.122
+        ],
+        [
+         41,
+         0.123
+        ],
+        [
+         42,
+         0.133
+        ],
+        [
+         43,
+         0.141
+        ],
+        [
+         44,
+         0.119
+        ],
+        [
+         45,
+         0.124
+        ],
+        [
+         46,
+         0.125
+        ],
+        [
+         47,
+         0.142
+        ],
+        [
+         48,
+         0.141
+        ],
+        [
+         49,
+         0.148
+        ],
+        [
+         50,
+         0.153
+        ],
+        [
+         51,
+         0.169
+        ],
+        [
+         52,
+         0.162
+        ],
+        [
+         53,
+         0.151
+        ],
+        [
+         54,
+         0.169
+        ],
+        [
+         55,
+         0.167
+        ],
+        [
+         56,
+         0.18
+        ],
+        [
+         57,
+         0.191
+        ],
+        [
+         58,
+         0.161
+        ],
+        [
+         59,
+         0.179
+        ],
+        [
+         60,
+         0.182
+        ],
+        [
+         61,
+         0.17
+        ],
+        [
+         62,
+         0.156
+        ],
+        [
+         63,
+         0.169
+        ],
+        [
+         64,
+         0.17
+        ],
+        [
+         65,
+         0.182
+        ],
+        [
+         66,
+         0.167
+        ],
+        [
+         67,
+         0.16
+        ],
+        [
+         68,
+         0.178
+        ],
+        [
+         69,
+         0.182
+        ],
+        [
+         70,
+         0.189
+        ],
+        [
+         71,
+         0.183
+        ],
+        [
+         72,
+         0.198
+        ],
+        [
+         73,
+         0.196
+        ],
+        [
+         74,
+         0.206
+        ],
+        [
+         75,
+         0.221
+        ],
+        [
+         76,
+         0.232
+        ],
+        [
+         77,
+         0.249
+        ],
+        [
+         78,
+         0.247
+        ],
+        [
+         79,
+         0.265
+        ],
+        [
+         80,
+         0.275
+        ],
+        [
+         81,
+         0.282
+        ],
+        [
+         82,
+         0.282
+        ],
+        [
+         83,
+         0.292
+        ],
+        [
+         84,
+         0.294
+        ],
+        [
+         85,
+         0.31
+        ],
+        [
+         86,
+         0.318
+        ],
+        [
+         87,
+         0.313
+        ],
+        [
+         88,
+         0.319
+        ],
+        [
+         89,
+         0.319
+        ],
+        [
+         90,
+         0.326
+        ],
+        [
+         91,
+         0.34
+        ],
+        [
+         92,
+         0.357
+        ],
+        [
+         93,
+         0.354
+        ],
+        [
+         94,
+         0.362
+        ],
+        [
+         95,
+         0.371
+        ],
+        [
+         96,
+         0.388
+        ],
+        [
+         97,
+         0.393
+        ],
+        [
+         98,
+         0.374
+        ],
+        [
+         99,
+         0.378
+        ],
+        [
+         100,
+         0.383
+        ],
+        [
+         101,
+         0.4
+        ],
+        [
+         102,
+         0.403
+        ],
+        [
+         103,
+         0.414
+        ],
+        [
+         104,
+         0.394
+        ],
+        [
+         105,
+         0.41
+        ],
+        [
+         106,
+         0.387
+        ],
+        [
+         107,
+         0.394
+        ],
+        [
+         108,
+         0.407
+        ],
+        [
+         109,
+         0.423
+        ],
+        [
+         110,
+         0.426
+        ],
+        [
+         111,
+         0.44
+        ],
+        [
+         112,
+         0.446
+        ],
+        [
+         113,
+         0.387
+        ],
+        [
+         114,
+         0.396
+        ],
+        [
+         115,
+         0.402
+        ],
+        [
+         116,
+         0.413
+        ],
+        [
+         117,
+         0.419
+        ],
+        [
+         118,
+         0.436
+        ],
+        [
+         119,
+         0.45
+        ],
+        [
+         120,
+         0.465
+        ]
+       ],
+       "tone": "chalk",
+       "ms": 700,
+       "width": 1.6
+      },
+      {
+       "series": "md",
+       "chart": "s1",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.007
+        ],
+        [
+         2,
+         0.011
+        ],
+        [
+         3,
+         0.015
+        ],
+        [
+         4,
+         0.019
+        ],
+        [
+         5,
+         0.023
+        ],
+        [
+         6,
+         0.027
+        ],
+        [
+         7,
+         0.031
+        ],
+        [
+         8,
+         0.035
+        ],
+        [
+         9,
+         0.039
+        ],
+        [
+         10,
+         0.043
+        ],
+        [
+         11,
+         0.047
+        ],
+        [
+         12,
+         0.05
+        ],
+        [
+         13,
+         0.054
+        ],
+        [
+         14,
+         0.057
+        ],
+        [
+         15,
+         0.062
+        ],
+        [
+         16,
+         0.066
+        ],
+        [
+         17,
+         0.069
+        ],
+        [
+         18,
+         0.073
+        ],
+        [
+         19,
+         0.076
+        ],
+        [
+         20,
+         0.08
+        ],
+        [
+         21,
+         0.084
+        ],
+        [
+         22,
+         0.086
+        ],
+        [
+         23,
+         0.092
+        ],
+        [
+         24,
+         0.095
+        ],
+        [
+         25,
+         0.098
+        ],
+        [
+         26,
+         0.102
+        ],
+        [
+         27,
+         0.105
+        ],
+        [
+         28,
+         0.109
+        ],
+        [
+         29,
+         0.114
+        ],
+        [
+         30,
+         0.117
+        ],
+        [
+         31,
+         0.122
+        ],
+        [
+         32,
+         0.125
+        ],
+        [
+         33,
+         0.128
+        ],
+        [
+         34,
+         0.133
+        ],
+        [
+         35,
+         0.137
+        ],
+        [
+         36,
+         0.14
+        ],
+        [
+         37,
+         0.143
+        ],
+        [
+         38,
+         0.147
+        ],
+        [
+         39,
+         0.151
+        ],
+        [
+         40,
+         0.154
+        ],
+        [
+         41,
+         0.158
+        ],
+        [
+         42,
+         0.162
+        ],
+        [
+         43,
+         0.166
+        ],
+        [
+         44,
+         0.17
+        ],
+        [
+         45,
+         0.174
+        ],
+        [
+         46,
+         0.177
+        ],
+        [
+         47,
+         0.181
+        ],
+        [
+         48,
+         0.184
+        ],
+        [
+         49,
+         0.189
+        ],
+        [
+         50,
+         0.193
+        ],
+        [
+         51,
+         0.196
+        ],
+        [
+         52,
+         0.199
+        ],
+        [
+         53,
+         0.203
+        ],
+        [
+         54,
+         0.207
+        ],
+        [
+         55,
+         0.211
+        ],
+        [
+         56,
+         0.215
+        ],
+        [
+         57,
+         0.219
+        ],
+        [
+         58,
+         0.222
+        ],
+        [
+         59,
+         0.225
+        ],
+        [
+         60,
+         0.229
+        ],
+        [
+         61,
+         0.233
+        ],
+        [
+         62,
+         0.237
+        ],
+        [
+         63,
+         0.241
+        ],
+        [
+         64,
+         0.244
+        ],
+        [
+         65,
+         0.249
+        ],
+        [
+         66,
+         0.252
+        ],
+        [
+         67,
+         0.256
+        ],
+        [
+         68,
+         0.259
+        ],
+        [
+         69,
+         0.261
+        ],
+        [
+         70,
+         0.265
+        ],
+        [
+         71,
+         0.268
+        ],
+        [
+         72,
+         0.273
+        ],
+        [
+         73,
+         0.276
+        ],
+        [
+         74,
+         0.28
+        ],
+        [
+         75,
+         0.284
+        ],
+        [
+         76,
+         0.289
+        ],
+        [
+         77,
+         0.293
+        ],
+        [
+         78,
+         0.297
+        ],
+        [
+         79,
+         0.3
+        ],
+        [
+         80,
+         0.304
+        ],
+        [
+         81,
+         0.308
+        ],
+        [
+         82,
+         0.311
+        ],
+        [
+         83,
+         0.314
+        ],
+        [
+         84,
+         0.318
+        ],
+        [
+         85,
+         0.322
+        ],
+        [
+         86,
+         0.327
+        ],
+        [
+         87,
+         0.331
+        ],
+        [
+         88,
+         0.334
+        ],
+        [
+         89,
+         0.338
+        ],
+        [
+         90,
+         0.342
+        ],
+        [
+         91,
+         0.344
+        ],
+        [
+         92,
+         0.348
+        ],
+        [
+         93,
+         0.351
+        ],
+        [
+         94,
+         0.355
+        ],
+        [
+         95,
+         0.359
+        ],
+        [
+         96,
+         0.363
+        ],
+        [
+         97,
+         0.367
+        ],
+        [
+         98,
+         0.372
+        ],
+        [
+         99,
+         0.375
+        ],
+        [
+         100,
+         0.378
+        ],
+        [
+         101,
+         0.383
+        ],
+        [
+         102,
+         0.386
+        ],
+        [
+         103,
+         0.389
+        ],
+        [
+         104,
+         0.392
+        ],
+        [
+         105,
+         0.397
+        ],
+        [
+         106,
+         0.401
+        ],
+        [
+         107,
+         0.403
+        ],
+        [
+         108,
+         0.407
+        ],
+        [
+         109,
+         0.412
+        ],
+        [
+         110,
+         0.415
+        ],
+        [
+         111,
+         0.419
+        ],
+        [
+         112,
+         0.423
+        ],
+        [
+         113,
+         0.427
+        ],
+        [
+         114,
+         0.431
+        ],
+        [
+         115,
+         0.433
+        ],
+        [
+         116,
+         0.437
+        ],
+        [
+         117,
+         0.439
+        ],
+        [
+         118,
+         0.442
+        ],
+        [
+         119,
+         0.448
+        ],
+        [
+         120,
+         0.45
+        ]
+       ],
+       "tone": "green",
+       "ms": 1200,
+       "width": 3.6
+      },
+      {
+       "box": "r1",
+       "x": 580,
+       "y": 210,
+       "w": 190,
+       "h": 80,
+       "text": "+0.89% a month",
+       "sub": "70.6% of months win",
+       "tone": "green",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "But the thin lines show what living one of them is like: long climbs, then sudden steps down. A drawdown is the fall from a previous high. The median worst drawdown over ten years is 16.9%, and one path in ten does worse than 26.7%.",
+     "speak": "But the thin lines show what living one of them is like: long climbs, then sudden steps down. A drawdown is the fall from a previous high. The median worst drawdown over ten years is 16 point nine percent, and one path in ten does worse than 26 point seven percent.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 580,
+       "y": 310,
+       "w": 190,
+       "h": 100,
+       "text": "worst drawdown",
+       "sub": "median 16.9%",
+       "tone": "red",
+       "size": 19
+      },
+      {
+       "note": "r2b",
+       "x": 675,
+       "y": 425,
+       "text": "1 in 10: worse than 26.7%",
+       "size": 16,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same edge, triple size",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now keep exactly the same edge and the same months, and triple the size.",
+     "do": [
+      {
+       "chart": "s3",
+       "x": 40,
+       "y": 60,
+       "w": 520,
+       "h": 365,
+       "title": "same months, size 3× (log scale)",
+       "xd": [
+        0,
+        120
+       ],
+       "yd": [
+        -1.15,
+        2.35
+       ],
+       "pl": 46,
+       "pr": 30,
+       "yt": [
+        [
+         -1.0,
+         "0.1"
+        ],
+        [
+         0.0,
+         "1"
+        ],
+        [
+         1.0,
+         "10"
+        ],
+        [
+         2.0,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         60,
+         "5 yrs"
+        ],
+        [
+         120,
+         "10 yrs"
+        ]
+       ]
+      },
+      {
+       "series": "q0",
+       "chart": "s3",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         -0.025
+        ],
+        [
+         2,
+         -0.022
+        ],
+        [
+         3,
+         -0.045
+        ],
+        [
+         4,
+         -0.01
+        ],
+        [
+         5,
+         -0.044
+        ],
+        [
+         6,
+         -0.025
+        ],
+        [
+         7,
+         0.024
+        ],
+        [
+         8,
+         0.061
+        ],
+        [
+         9,
+         0.103
+        ],
+        [
+         10,
+         0.108
+        ],
+        [
+         11,
+         0.119
+        ],
+        [
+         12,
+         0.127
+        ],
+        [
+         13,
+         0.159
+        ],
+        [
+         14,
+         0.207
+        ],
+        [
+         15,
+         0.219
+        ],
+        [
+         16,
+         0.22
+        ],
+        [
+         17,
+         0.189
+        ],
+        [
+         18,
+         0.221
+        ],
+        [
+         19,
+         0.259
+        ],
+        [
+         20,
+         0.286
+        ],
+        [
+         21,
+         0.282
+        ],
+        [
+         22,
+         0.323
+        ],
+        [
+         23,
+         0.37
+        ],
+        [
+         24,
+         0.348
+        ],
+        [
+         25,
+         0.351
+        ],
+        [
+         26,
+         0.404
+        ],
+        [
+         27,
+         0.26
+        ],
+        [
+         28,
+         0.293
+        ],
+        [
+         29,
+         0.255
+        ],
+        [
+         30,
+         0.285
+        ],
+        [
+         31,
+         0.278
+        ],
+        [
+         32,
+         0.319
+        ],
+        [
+         33,
+         0.367
+        ],
+        [
+         34,
+         0.414
+        ],
+        [
+         35,
+         0.42
+        ],
+        [
+         36,
+         0.394
+        ],
+        [
+         37,
+         0.289
+        ],
+        [
+         38,
+         0.279
+        ],
+        [
+         39,
+         0.264
+        ],
+        [
+         40,
+         0.307
+        ],
+        [
+         41,
+         0.35
+        ],
+        [
+         42,
+         0.396
+        ],
+        [
+         43,
+         0.385
+        ],
+        [
+         44,
+         0.401
+        ],
+        [
+         45,
+         0.426
+        ],
+        [
+         46,
+         0.401
+        ],
+        [
+         47,
+         0.408
+        ],
+        [
+         48,
+         0.445
+        ],
+        [
+         49,
+         0.451
+        ],
+        [
+         50,
+         0.486
+        ],
+        [
+         51,
+         0.488
+        ],
+        [
+         52,
+         0.51
+        ],
+        [
+         53,
+         0.531
+        ],
+        [
+         54,
+         0.343
+        ],
+        [
+         55,
+         0.362
+        ],
+        [
+         56,
+         0.414
+        ],
+        [
+         57,
+         0.182
+        ],
+        [
+         58,
+         0.218
+        ],
+        [
+         59,
+         0.251
+        ],
+        [
+         60,
+         0.274
+        ],
+        [
+         61,
+         0.278
+        ],
+        [
+         62,
+         0.275
+        ],
+        [
+         63,
+         0.278
+        ],
+        [
+         64,
+         0.322
+        ],
+        [
+         65,
+         0.316
+        ],
+        [
+         66,
+         0.343
+        ],
+        [
+         67,
+         0.368
+        ],
+        [
+         68,
+         0.411
+        ],
+        [
+         69,
+         0.411
+        ],
+        [
+         70,
+         0.449
+        ],
+        [
+         71,
+         0.484
+        ],
+        [
+         72,
+         0.525
+        ],
+        [
+         73,
+         0.537
+        ],
+        [
+         74,
+         0.557
+        ],
+        [
+         75,
+         0.6
+        ],
+        [
+         76,
+         0.596
+        ],
+        [
+         77,
+         0.623
+        ],
+        [
+         78,
+         0.635
+        ],
+        [
+         79,
+         0.67
+        ],
+        [
+         80,
+         0.604
+        ],
+        [
+         81,
+         0.581
+        ],
+        [
+         82,
+         0.598
+        ],
+        [
+         83,
+         0.577
+        ],
+        [
+         84,
+         0.549
+        ],
+        [
+         85,
+         0.528
+        ],
+        [
+         86,
+         0.488
+        ],
+        [
+         87,
+         0.512
+        ],
+        [
+         88,
+         0.473
+        ],
+        [
+         89,
+         0.488
+        ],
+        [
+         90,
+         0.532
+        ],
+        [
+         91,
+         0.579
+        ],
+        [
+         92,
+         0.35
+        ],
+        [
+         93,
+         0.403
+        ],
+        [
+         94,
+         0.452
+        ],
+        [
+         95,
+         0.498
+        ],
+        [
+         96,
+         0.448
+        ],
+        [
+         97,
+         0.444
+        ],
+        [
+         98,
+         0.163
+        ],
+        [
+         99,
+         0.169
+        ],
+        [
+         100,
+         0.215
+        ],
+        [
+         101,
+         0.201
+        ],
+        [
+         102,
+         0.229
+        ],
+        [
+         103,
+         0.256
+        ],
+        [
+         104,
+         0.255
+        ],
+        [
+         105,
+         0.294
+        ],
+        [
+         106,
+         0.347
+        ],
+        [
+         107,
+         0.386
+        ],
+        [
+         108,
+         0.437
+        ],
+        [
+         109,
+         0.476
+        ],
+        [
+         110,
+         0.495
+        ],
+        [
+         111,
+         0.507
+        ],
+        [
+         112,
+         0.548
+        ],
+        [
+         113,
+         0.55
+        ],
+        [
+         114,
+         0.586
+        ],
+        [
+         115,
+         0.582
+        ],
+        [
+         116,
+         0.635
+        ],
+        [
+         117,
+         0.634
+        ],
+        [
+         118,
+         0.538
+        ],
+        [
+         119,
+         0.465
+        ],
+        [
+         120,
+         0.498
+        ]
+       ],
+       "tone": "blue",
+       "ms": 700,
+       "width": 1.6
+      },
+      {
+       "series": "q1",
+       "chart": "s3",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         -0.0
+        ],
+        [
+         2,
+         0.051
+        ],
+        [
+         3,
+         0.093
+        ],
+        [
+         4,
+         0.1
+        ],
+        [
+         5,
+         0.069
+        ],
+        [
+         6,
+         0.074
+        ],
+        [
+         7,
+         0.068
+        ],
+        [
+         8,
+         0.115
+        ],
+        [
+         9,
+         0.16
+        ],
+        [
+         10,
+         0.191
+        ],
+        [
+         11,
+         0.236
+        ],
+        [
+         12,
+         0.226
+        ],
+        [
+         13,
+         0.235
+        ],
+        [
+         14,
+         0.253
+        ],
+        [
+         15,
+         0.262
+        ],
+        [
+         16,
+         0.269
+        ],
+        [
+         17,
+         0.296
+        ],
+        [
+         18,
+         0.252
+        ],
+        [
+         19,
+         0.29
+        ],
+        [
+         20,
+         0.312
+        ],
+        [
+         21,
+         0.307
+        ],
+        [
+         22,
+         0.347
+        ],
+        [
+         23,
+         0.035
+        ],
+        [
+         24,
+         -0.113
+        ],
+        [
+         25,
+         -0.061
+        ],
+        [
+         26,
+         -0.101
+        ],
+        [
+         27,
+         -0.064
+        ],
+        [
+         28,
+         -0.021
+        ],
+        [
+         29,
+         0.019
+        ],
+        [
+         30,
+         0.036
+        ],
+        [
+         31,
+         0.086
+        ],
+        [
+         32,
+         0.108
+        ],
+        [
+         33,
+         0.119
+        ],
+        [
+         34,
+         0.091
+        ],
+        [
+         35,
+         0.114
+        ],
+        [
+         36,
+         0.136
+        ],
+        [
+         37,
+         0.128
+        ],
+        [
+         38,
+         0.158
+        ],
+        [
+         39,
+         0.18
+        ],
+        [
+         40,
+         0.148
+        ],
+        [
+         41,
+         0.185
+        ],
+        [
+         42,
+         0.155
+        ],
+        [
+         43,
+         0.206
+        ],
+        [
+         44,
+         0.157
+        ],
+        [
+         45,
+         0.09
+        ],
+        [
+         46,
+         0.142
+        ],
+        [
+         47,
+         0.154
+        ],
+        [
+         48,
+         0.203
+        ],
+        [
+         49,
+         0.223
+        ],
+        [
+         50,
+         0.227
+        ],
+        [
+         51,
+         0.252
+        ],
+        [
+         52,
+         0.292
+        ],
+        [
+         53,
+         0.34
+        ],
+        [
+         54,
+         0.329
+        ],
+        [
+         55,
+         0.324
+        ],
+        [
+         56,
+         0.34
+        ],
+        [
+         57,
+         0.382
+        ],
+        [
+         58,
+         0.422
+        ],
+        [
+         59,
+         0.468
+        ],
+        [
+         60,
+         0.491
+        ],
+        [
+         61,
+         0.51
+        ],
+        [
+         62,
+         0.503
+        ],
+        [
+         63,
+         0.529
+        ],
+        [
+         64,
+         0.549
+        ],
+        [
+         65,
+         0.575
+        ],
+        [
+         66,
+         0.579
+        ],
+        [
+         67,
+         0.63
+        ],
+        [
+         68,
+         0.672
+        ],
+        [
+         69,
+         0.601
+        ],
+        [
+         70,
+         0.586
+        ],
+        [
+         71,
+         0.547
+        ],
+        [
+         72,
+         0.297
+        ],
+        [
+         73,
+         0.277
+        ],
+        [
+         74,
+         0.305
+        ],
+        [
+         75,
+         0.298
+        ],
+        [
+         76,
+         0.333
+        ],
+        [
+         77,
+         0.347
+        ],
+        [
+         78,
+         0.389
+        ],
+        [
+         79,
+         0.392
+        ],
+        [
+         80,
+         0.401
+        ],
+        [
+         81,
+         0.421
+        ],
+        [
+         82,
+         0.421
+        ],
+        [
+         83,
+         0.472
+        ],
+        [
+         84,
+         0.444
+        ],
+        [
+         85,
+         0.444
+        ],
+        [
+         86,
+         0.422
+        ],
+        [
+         87,
+         0.426
+        ],
+        [
+         88,
+         0.47
+        ],
+        [
+         89,
+         0.429
+        ],
+        [
+         90,
+         0.451
+        ],
+        [
+         91,
+         0.495
+        ],
+        [
+         92,
+         0.487
+        ],
+        [
+         93,
+         0.537
+        ],
+        [
+         94,
+         0.549
+        ],
+        [
+         95,
+         0.588
+        ],
+        [
+         96,
+         0.636
+        ],
+        [
+         97,
+         0.651
+        ],
+        [
+         98,
+         0.678
+        ],
+        [
+         99,
+         0.73
+        ],
+        [
+         100,
+         0.698
+        ],
+        [
+         101,
+         0.689
+        ],
+        [
+         102,
+         0.732
+        ],
+        [
+         103,
+         0.758
+        ],
+        [
+         104,
+         0.788
+        ],
+        [
+         105,
+         0.822
+        ],
+        [
+         106,
+         0.758
+        ],
+        [
+         107,
+         0.758
+        ],
+        [
+         108,
+         0.777
+        ],
+        [
+         109,
+         0.827
+        ],
+        [
+         110,
+         0.824
+        ],
+        [
+         111,
+         0.863
+        ],
+        [
+         112,
+         0.886
+        ],
+        [
+         113,
+         0.936
+        ],
+        [
+         114,
+         0.941
+        ],
+        [
+         115,
+         0.951
+        ],
+        [
+         116,
+         0.949
+        ],
+        [
+         117,
+         0.977
+        ],
+        [
+         118,
+         1.014
+        ],
+        [
+         119,
+         1.046
+        ],
+        [
+         120,
+         1.071
+        ]
+       ],
+       "tone": "purple",
+       "ms": 700,
+       "width": 1.6
+      },
+      {
+       "series": "q2",
+       "chart": "s3",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.052
+        ],
+        [
+         2,
+         0.046
+        ],
+        [
+         3,
+         0.088
+        ],
+        [
+         4,
+         0.139
+        ],
+        [
+         5,
+         0.135
+        ],
+        [
+         6,
+         0.082
+        ],
+        [
+         7,
+         0.069
+        ],
+        [
+         8,
+         0.089
+        ],
+        [
+         9,
+         0.135
+        ],
+        [
+         10,
+         0.175
+        ],
+        [
+         11,
+         0.208
+        ],
+        [
+         12,
+         0.185
+        ],
+        [
+         13,
+         0.119
+        ],
+        [
+         14,
+         0.141
+        ],
+        [
+         15,
+         0.088
+        ],
+        [
+         16,
+         0.055
+        ],
+        [
+         17,
+         0.044
+        ],
+        [
+         18,
+         0.075
+        ],
+        [
+         19,
+         0.076
+        ],
+        [
+         20,
+         0.051
+        ],
+        [
+         21,
+         0.047
+        ],
+        [
+         22,
+         0.04
+        ],
+        [
+         23,
+         0.055
+        ],
+        [
+         24,
+         0.082
+        ],
+        [
+         25,
+         0.135
+        ],
+        [
+         26,
+         0.166
+        ],
+        [
+         27,
+         0.195
+        ],
+        [
+         28,
+         0.228
+        ],
+        [
+         29,
+         0.185
+        ],
+        [
+         30,
+         0.23
+        ],
+        [
+         31,
+         0.283
+        ],
+        [
+         32,
+         0.328
+        ],
+        [
+         33,
+         0.263
+        ],
+        [
+         34,
+         0.297
+        ],
+        [
+         35,
+         0.296
+        ],
+        [
+         36,
+         0.274
+        ],
+        [
+         37,
+         0.291
+        ],
+        [
+         38,
+         0.329
+        ],
+        [
+         39,
+         0.378
+        ],
+        [
+         40,
+         0.391
+        ],
+        [
+         41,
+         0.392
+        ],
+        [
+         42,
+         0.442
+        ],
+        [
+         43,
+         0.468
+        ],
+        [
+         44,
+         0.473
+        ],
+        [
+         45,
+         0.505
+        ],
+        [
+         46,
+         0.525
+        ],
+        [
+         47,
+         0.565
+        ],
+        [
+         48,
+         0.607
+        ],
+        [
+         49,
+         0.597
+        ],
+        [
+         50,
+         0.628
+        ],
+        [
+         51,
+         0.609
+        ],
+        [
+         52,
+         0.632
+        ],
+        [
+         53,
+         0.669
+        ],
+        [
+         54,
+         0.684
+        ],
+        [
+         55,
+         0.727
+        ],
+        [
+         56,
+         0.742
+        ],
+        [
+         57,
+         0.615
+        ],
+        [
+         58,
+         0.624
+        ],
+        [
+         59,
+         0.676
+        ],
+        [
+         60,
+         0.68
+        ],
+        [
+         61,
+         0.677
+        ],
+        [
+         62,
+         0.701
+        ],
+        [
+         63,
+         0.678
+        ],
+        [
+         64,
+         0.671
+        ],
+        [
+         65,
+         0.711
+        ],
+        [
+         66,
+         0.764
+        ],
+        [
+         67,
+         0.803
+        ],
+        [
+         68,
+         0.837
+        ],
+        [
+         69,
+         0.862
+        ],
+        [
+         70,
+         0.891
+        ],
+        [
+         71,
+         0.896
+        ],
+        [
+         72,
+         0.907
+        ],
+        [
+         73,
+         0.958
+        ],
+        [
+         74,
+         0.988
+        ],
+        [
+         75,
+         1.038
+        ],
+        [
+         76,
+         1.014
+        ],
+        [
+         77,
+         1.043
+        ],
+        [
+         78,
+         1.061
+        ],
+        [
+         79,
+         1.089
+        ],
+        [
+         80,
+         1.129
+        ],
+        [
+         81,
+         1.172
+        ],
+        [
+         82,
+         1.221
+        ],
+        [
+         83,
+         1.241
+        ],
+        [
+         84,
+         1.263
+        ],
+        [
+         85,
+         1.311
+        ],
+        [
+         86,
+         1.19
+        ],
+        [
+         87,
+         1.225
+        ],
+        [
+         88,
+         1.278
+        ],
+        [
+         89,
+         1.325
+        ],
+        [
+         90,
+         1.331
+        ],
+        [
+         91,
+         1.346
+        ],
+        [
+         92,
+         1.394
+        ],
+        [
+         93,
+         1.439
+        ],
+        [
+         94,
+         1.49
+        ],
+        [
+         95,
+         1.515
+        ],
+        [
+         96,
+         1.522
+        ],
+        [
+         97,
+         1.549
+        ],
+        [
+         98,
+         1.6
+        ],
+        [
+         99,
+         1.638
+        ],
+        [
+         100,
+         1.515
+        ],
+        [
+         101,
+         1.568
+        ],
+        [
+         102,
+         1.545
+        ],
+        [
+         103,
+         1.584
+        ],
+        [
+         104,
+         1.6
+        ],
+        [
+         105,
+         1.632
+        ],
+        [
+         106,
+         1.667
+        ],
+        [
+         107,
+         1.679
+        ],
+        [
+         108,
+         1.687
+        ],
+        [
+         109,
+         1.702
+        ],
+        [
+         110,
+         1.619
+        ],
+        [
+         111,
+         1.633
+        ],
+        [
+         112,
+         1.631
+        ],
+        [
+         113,
+         1.581
+        ],
+        [
+         114,
+         1.545
+        ],
+        [
+         115,
+         1.586
+        ],
+        [
+         116,
+         1.564
+        ],
+        [
+         117,
+         1.607
+        ],
+        [
+         118,
+         1.592
+        ],
+        [
+         119,
+         1.63
+        ],
+        [
+         120,
+         1.672
+        ]
+       ],
+       "tone": "chalk",
+       "ms": 700,
+       "width": 1.6
+      },
+      {
+       "series": "q3",
+       "chart": "s3",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         -0.021
+        ],
+        [
+         2,
+         -0.019
+        ],
+        [
+         3,
+         -0.031
+        ],
+        [
+         4,
+         -0.002
+        ],
+        [
+         5,
+         0.038
+        ],
+        [
+         6,
+         0.088
+        ],
+        [
+         7,
+         0.12
+        ],
+        [
+         8,
+         0.121
+        ],
+        [
+         9,
+         0.136
+        ],
+        [
+         10,
+         0.162
+        ],
+        [
+         11,
+         0.205
+        ],
+        [
+         12,
+         0.213
+        ],
+        [
+         13,
+         0.144
+        ],
+        [
+         14,
+         0.141
+        ],
+        [
+         15,
+         0.194
+        ],
+        [
+         16,
+         0.243
+        ],
+        [
+         17,
+         0.232
+        ],
+        [
+         18,
+         0.259
+        ],
+        [
+         19,
+         0.263
+        ],
+        [
+         20,
+         0.264
+        ],
+        [
+         21,
+         0.267
+        ],
+        [
+         22,
+         0.319
+        ],
+        [
+         23,
+         0.345
+        ],
+        [
+         24,
+         0.37
+        ],
+        [
+         25,
+         0.42
+        ],
+        [
+         26,
+         0.472
+        ],
+        [
+         27,
+         0.421
+        ],
+        [
+         28,
+         0.459
+        ],
+        [
+         29,
+         0.511
+        ],
+        [
+         30,
+         0.561
+        ],
+        [
+         31,
+         0.563
+        ],
+        [
+         32,
+         0.569
+        ],
+        [
+         33,
+         0.612
+        ],
+        [
+         34,
+         0.636
+        ],
+        [
+         35,
+         0.677
+        ],
+        [
+         36,
+         0.685
+        ],
+        [
+         37,
+         0.707
+        ],
+        [
+         38,
+         0.598
+        ],
+        [
+         39,
+         0.623
+        ],
+        [
+         40,
+         0.661
+        ],
+        [
+         41,
+         0.677
+        ],
+        [
+         42,
+         0.688
+        ],
+        [
+         43,
+         0.65
+        ],
+        [
+         44,
+         0.681
+        ],
+        [
+         45,
+         0.721
+        ],
+        [
+         46,
+         0.677
+        ],
+        [
+         47,
+         0.708
+        ],
+        [
+         48,
+         0.714
+        ],
+        [
+         49,
+         0.676
+        ],
+        [
+         50,
+         0.709
+        ],
+        [
+         51,
+         0.747
+        ],
+        [
+         52,
+         0.747
+        ],
+        [
+         53,
+         0.762
+        ],
+        [
+         54,
+         0.777
+        ],
+        [
+         55,
+         0.789
+        ],
+        [
+         56,
+         0.82
+        ],
+        [
+         57,
+         0.869
+        ],
+        [
+         58,
+         0.85
+        ],
+        [
+         59,
+         0.841
+        ],
+        [
+         60,
+         0.883
+        ],
+        [
+         61,
+         0.857
+        ],
+        [
+         62,
+         0.871
+        ],
+        [
+         63,
+         0.823
+        ],
+        [
+         64,
+         0.848
+        ],
+        [
+         65,
+         0.86
+        ],
+        [
+         66,
+         0.612
+        ],
+        [
+         67,
+         0.642
+        ],
+        [
+         68,
+         0.649
+        ],
+        [
+         69,
+         0.648
+        ],
+        [
+         70,
+         0.671
+        ],
+        [
+         71,
+         0.706
+        ],
+        [
+         72,
+         0.728
+        ],
+        [
+         73,
+         0.779
+        ],
+        [
+         74,
+         0.829
+        ],
+        [
+         75,
+         0.822
+        ],
+        [
+         76,
+         0.813
+        ],
+        [
+         77,
+         0.855
+        ],
+        [
+         78,
+         0.807
+        ],
+        [
+         79,
+         0.807
+        ],
+        [
+         80,
+         0.837
+        ],
+        [
+         81,
+         0.872
+        ],
+        [
+         82,
+         0.877
+        ],
+        [
+         83,
+         0.777
+        ],
+        [
+         84,
+         0.82
+        ],
+        [
+         85,
+         0.869
+        ],
+        [
+         86,
+         0.829
+        ],
+        [
+         87,
+         0.877
+        ],
+        [
+         88,
+         0.929
+        ],
+        [
+         89,
+         0.953
+        ],
+        [
+         90,
+         0.981
+        ],
+        [
+         91,
+         0.991
+        ],
+        [
+         92,
+         1.019
+        ],
+        [
+         93,
+         1.035
+        ],
+        [
+         94,
+         1.0
+        ],
+        [
+         95,
+         1.003
+        ],
+        [
+         96,
+         0.949
+        ],
+        [
+         97,
+         0.904
+        ],
+        [
+         98,
+         0.929
+        ],
+        [
+         99,
+         0.935
+        ],
+        [
+         100,
+         0.946
+        ],
+        [
+         101,
+         0.972
+        ],
+        [
+         102,
+         1.014
+        ],
+        [
+         103,
+         1.024
+        ],
+        [
+         104,
+         1.072
+        ],
+        [
+         105,
+         1.091
+        ],
+        [
+         106,
+         1.131
+        ],
+        [
+         107,
+         1.158
+        ],
+        [
+         108,
+         1.181
+        ],
+        [
+         109,
+         1.141
+        ],
+        [
+         110,
+         1.167
+        ],
+        [
+         111,
+         1.196
+        ],
+        [
+         112,
+         1.204
+        ],
+        [
+         113,
+         1.237
+        ],
+        [
+         114,
+         1.288
+        ],
+        [
+         115,
+         1.305
+        ],
+        [
+         116,
+         1.319
+        ],
+        [
+         117,
+         1.248
+        ],
+        [
+         118,
+         1.21
+        ],
+        [
+         119,
+         1.199
+        ],
+        [
+         120,
+         1.249
+        ]
+       ],
+       "tone": "blue",
+       "ms": 700,
+       "width": 1.6
+      },
+      {
+       "series": "q4",
+       "chart": "s3",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.045
+        ],
+        [
+         2,
+         0.062
+        ],
+        [
+         3,
+         0.066
+        ],
+        [
+         4,
+         0.044
+        ],
+        [
+         5,
+         0.025
+        ],
+        [
+         6,
+         0.025
+        ],
+        [
+         7,
+         0.075
+        ],
+        [
+         8,
+         0.025
+        ],
+        [
+         9,
+         -0.419
+        ],
+        [
+         10,
+         -0.372
+        ],
+        [
+         11,
+         -0.386
+        ],
+        [
+         12,
+         -0.354
+        ],
+        [
+         13,
+         -0.389
+        ],
+        [
+         14,
+         -0.426
+        ],
+        [
+         15,
+         -0.468
+        ],
+        [
+         16,
+         -0.466
+        ],
+        [
+         17,
+         -0.46
+        ],
+        [
+         18,
+         -0.439
+        ],
+        [
+         19,
+         -0.438
+        ],
+        [
+         20,
+         -0.48
+        ],
+        [
+         21,
+         -0.442
+        ],
+        [
+         22,
+         -0.413
+        ],
+        [
+         23,
+         -0.367
+        ],
+        [
+         24,
+         -0.319
+        ],
+        [
+         25,
+         -0.338
+        ],
+        [
+         26,
+         -0.358
+        ],
+        [
+         27,
+         -0.394
+        ],
+        [
+         28,
+         -0.386
+        ],
+        [
+         29,
+         -0.471
+        ],
+        [
+         30,
+         -0.442
+        ],
+        [
+         31,
+         -0.409
+        ],
+        [
+         32,
+         -0.374
+        ],
+        [
+         33,
+         -0.353
+        ],
+        [
+         34,
+         -0.309
+        ],
+        [
+         35,
+         -0.381
+        ],
+        [
+         36,
+         -0.443
+        ],
+        [
+         37,
+         -0.396
+        ],
+        [
+         38,
+         -0.393
+        ],
+        [
+         39,
+         -0.439
+        ],
+        [
+         40,
+         -0.396
+        ],
+        [
+         41,
+         -0.367
+        ],
+        [
+         42,
+         -0.369
+        ],
+        [
+         43,
+         -0.329
+        ],
+        [
+         44,
+         -0.329
+        ],
+        [
+         45,
+         -0.3
+        ],
+        [
+         46,
+         -0.294
+        ],
+        [
+         47,
+         -0.249
+        ],
+        [
+         48,
+         -0.237
+        ],
+        [
+         49,
+         -0.213
+        ],
+        [
+         50,
+         -0.192
+        ],
+        [
+         51,
+         -0.188
+        ],
+        [
+         52,
+         -0.157
+        ],
+        [
+         53,
+         -0.169
+        ],
+        [
+         54,
+         -0.15
+        ],
+        [
+         55,
+         -0.163
+        ],
+        [
+         56,
+         -0.168
+        ],
+        [
+         57,
+         -0.196
+        ],
+        [
+         58,
+         -0.148
+        ],
+        [
+         59,
+         -0.129
+        ],
+        [
+         60,
+         -0.139
+        ],
+        [
+         61,
+         -0.137
+        ],
+        [
+         62,
+         -0.12
+        ],
+        [
+         63,
+         -0.086
+        ],
+        [
+         64,
+         -0.043
+        ],
+        [
+         65,
+         0.009
+        ],
+        [
+         66,
+         0.013
+        ],
+        [
+         67,
+         0.032
+        ],
+        [
+         68,
+         0.045
+        ],
+        [
+         69,
+         0.074
+        ],
+        [
+         70,
+         0.096
+        ],
+        [
+         71,
+         0.131
+        ],
+        [
+         72,
+         0.166
+        ],
+        [
+         73,
+         0.183
+        ],
+        [
+         74,
+         0.171
+        ],
+        [
+         75,
+         0.181
+        ],
+        [
+         76,
+         0.193
+        ],
+        [
+         77,
+         0.238
+        ],
+        [
+         78,
+         0.214
+        ],
+        [
+         79,
+         0.261
+        ],
+        [
+         80,
+         0.309
+        ],
+        [
+         81,
+         0.333
+        ],
+        [
+         82,
+         0.346
+        ],
+        [
+         83,
+         0.375
+        ],
+        [
+         84,
+         0.349
+        ],
+        [
+         85,
+         0.398
+        ],
+        [
+         86,
+         0.412
+        ],
+        [
+         87,
+         0.435
+        ],
+        [
+         88,
+         0.458
+        ],
+        [
+         89,
+         0.489
+        ],
+        [
+         90,
+         0.532
+        ],
+        [
+         91,
+         0.574
+        ],
+        [
+         92,
+         0.619
+        ],
+        [
+         93,
+         0.643
+        ],
+        [
+         94,
+         0.606
+        ],
+        [
+         95,
+         0.575
+        ],
+        [
+         96,
+         0.575
+        ],
+        [
+         97,
+         0.58
+        ],
+        [
+         98,
+         0.573
+        ],
+        [
+         99,
+         0.496
+        ],
+        [
+         100,
+         0.506
+        ],
+        [
+         101,
+         0.51
+        ],
+        [
+         102,
+         0.554
+        ],
+        [
+         103,
+         0.578
+        ],
+        [
+         104,
+         0.618
+        ],
+        [
+         105,
+         0.669
+        ],
+        [
+         106,
+         0.578
+        ],
+        [
+         107,
+         0.631
+        ],
+        [
+         108,
+         0.657
+        ],
+        [
+         109,
+         0.697
+        ],
+        [
+         110,
+         0.719
+        ],
+        [
+         111,
+         0.757
+        ],
+        [
+         112,
+         0.806
+        ],
+        [
+         113,
+         0.817
+        ],
+        [
+         114,
+         0.853
+        ],
+        [
+         115,
+         0.902
+        ],
+        [
+         116,
+         0.947
+        ],
+        [
+         117,
+         0.93
+        ],
+        [
+         118,
+         0.889
+        ],
+        [
+         119,
+         0.911
+        ],
+        [
+         120,
+         0.949
+        ]
+       ],
+       "tone": "purple",
+       "ms": 700,
+       "width": 1.6
+      },
+      {
+       "series": "q5",
+       "chart": "s3",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.048
+        ],
+        [
+         2,
+         0.086
+        ],
+        [
+         3,
+         0.116
+        ],
+        [
+         4,
+         -0.015
+        ],
+        [
+         5,
+         -0.081
+        ],
+        [
+         6,
+         -0.086
+        ],
+        [
+         7,
+         -0.035
+        ],
+        [
+         8,
+         -0.002
+        ],
+        [
+         9,
+         0.017
+        ],
+        [
+         10,
+         -0.027
+        ],
+        [
+         11,
+         -0.061
+        ],
+        [
+         12,
+         -0.038
+        ],
+        [
+         13,
+         -0.077
+        ],
+        [
+         14,
+         -0.041
+        ],
+        [
+         15,
+         -0.038
+        ],
+        [
+         16,
+         0.011
+        ],
+        [
+         17,
+         0.015
+        ],
+        [
+         18,
+         0.052
+        ],
+        [
+         19,
+         0.096
+        ],
+        [
+         20,
+         0.136
+        ],
+        [
+         21,
+         0.15
+        ],
+        [
+         22,
+         0.187
+        ],
+        [
+         23,
+         0.225
+        ],
+        [
+         24,
+         0.206
+        ],
+        [
+         25,
+         0.24
+        ],
+        [
+         26,
+         0.241
+        ],
+        [
+         27,
+         0.243
+        ],
+        [
+         28,
+         0.06
+        ],
+        [
+         29,
+         0.106
+        ],
+        [
+         30,
+         0.117
+        ],
+        [
+         31,
+         0.156
+        ],
+        [
+         32,
+         0.181
+        ],
+        [
+         33,
+         0.232
+        ],
+        [
+         34,
+         0.231
+        ],
+        [
+         35,
+         0.263
+        ],
+        [
+         36,
+         0.275
+        ],
+        [
+         37,
+         0.246
+        ],
+        [
+         38,
+         0.26
+        ],
+        [
+         39,
+         0.272
+        ],
+        [
+         40,
+         0.297
+        ],
+        [
+         41,
+         0.301
+        ],
+        [
+         42,
+         0.33
+        ],
+        [
+         43,
+         0.353
+        ],
+        [
+         44,
+         0.283
+        ],
+        [
+         45,
+         0.299
+        ],
+        [
+         46,
+         0.303
+        ],
+        [
+         47,
+         0.352
+        ],
+        [
+         48,
+         0.347
+        ],
+        [
+         49,
+         0.368
+        ],
+        [
+         50,
+         0.384
+        ],
+        [
+         51,
+         0.43
+        ],
+        [
+         52,
+         0.408
+        ],
+        [
+         53,
+         0.375
+        ],
+        [
+         54,
+         0.426
+        ],
+        [
+         55,
+         0.419
+        ],
+        [
+         56,
+         0.458
+        ],
+        [
+         57,
+         0.49
+        ],
+        [
+         58,
+         0.394
+        ],
+        [
+         59,
+         0.444
+        ],
+        [
+         60,
+         0.456
+        ],
+        [
+         61,
+         0.416
+        ],
+        [
+         62,
+         0.373
+        ],
+        [
+         63,
+         0.411
+        ],
+        [
+         64,
+         0.415
+        ],
+        [
+         65,
+         0.448
+        ],
+        [
+         66,
+         0.402
+        ],
+        [
+         67,
+         0.381
+        ],
+        [
+         68,
+         0.434
+        ],
+        [
+         69,
+         0.446
+        ],
+        [
+         70,
+         0.465
+        ],
+        [
+         71,
+         0.446
+        ],
+        [
+         72,
+         0.492
+        ],
+        [
+         73,
+         0.486
+        ],
+        [
+         74,
+         0.514
+        ],
+        [
+         75,
+         0.558
+        ],
+        [
+         76,
+         0.59
+        ],
+        [
+         77,
+         0.638
+        ],
+        [
+         78,
+         0.632
+        ],
+        [
+         79,
+         0.685
+        ],
+        [
+         80,
+         0.715
+        ],
+        [
+         81,
+         0.735
+        ],
+        [
+         82,
+         0.735
+        ],
+        [
+         83,
+         0.764
+        ],
+        [
+         84,
+         0.77
+        ],
+        [
+         85,
+         0.816
+        ],
+        [
+         86,
+         0.841
+        ],
+        [
+         87,
+         0.825
+        ],
+        [
+         88,
+         0.842
+        ],
+        [
+         89,
+         0.842
+        ],
+        [
+         90,
+         0.864
+        ],
+        [
+         91,
+         0.905
+        ],
+        [
+         92,
+         0.952
+        ],
+        [
+         93,
+         0.945
+        ],
+        [
+         94,
+         0.969
+        ],
+        [
+         95,
+         0.995
+        ],
+        [
+         96,
+         1.043
+        ],
+        [
+         97,
+         1.059
+        ],
+        [
+         98,
+         0.997
+        ],
+        [
+         99,
+         1.01
+        ],
+        [
+         100,
+         1.026
+        ],
+        [
+         101,
+         1.074
+        ],
+        [
+         102,
+         1.083
+        ],
+        [
+         103,
+         1.116
+        ],
+        [
+         104,
+         1.052
+        ],
+        [
+         105,
+         1.1
+        ],
+        [
+         106,
+         1.026
+        ],
+        [
+         107,
+         1.047
+        ],
+        [
+         108,
+         1.085
+        ],
+        [
+         109,
+         1.131
+        ],
+        [
+         110,
+         1.14
+        ],
+        [
+         111,
+         1.179
+        ],
+        [
+         112,
+         1.197
+        ],
+        [
+         113,
+         0.988
+        ],
+        [
+         114,
+         1.015
+        ],
+        [
+         115,
+         1.033
+        ],
+        [
+         116,
+         1.067
+        ],
+        [
+         117,
+         1.082
+        ],
+        [
+         118,
+         1.132
+        ],
+        [
+         119,
+         1.175
+        ],
+        [
+         120,
+         1.217
+        ]
+       ],
+       "tone": "chalk",
+       "ms": 700,
+       "width": 1.6
+      }
+     ]
+    },
+    {
+     "say": "The median path looks even nicer. But more than four paths in ten fall by half at some point along the way.",
+     "do": [
+      {
+       "series": "md3",
+       "chart": "s3",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.02
+        ],
+        [
+         2,
+         0.032
+        ],
+        [
+         3,
+         0.043
+        ],
+        [
+         4,
+         0.056
+        ],
+        [
+         5,
+         0.065
+        ],
+        [
+         6,
+         0.076
+        ],
+        [
+         7,
+         0.088
+        ],
+        [
+         8,
+         0.098
+        ],
+        [
+         9,
+         0.11
+        ],
+        [
+         10,
+         0.121
+        ],
+        [
+         11,
+         0.13
+        ],
+        [
+         12,
+         0.138
+        ],
+        [
+         13,
+         0.148
+        ],
+        [
+         14,
+         0.158
+        ],
+        [
+         15,
+         0.169
+        ],
+        [
+         16,
+         0.18
+        ],
+        [
+         17,
+         0.188
+        ],
+        [
+         18,
+         0.199
+        ],
+        [
+         19,
+         0.208
+        ],
+        [
+         20,
+         0.217
+        ],
+        [
+         21,
+         0.227
+        ],
+        [
+         22,
+         0.234
+        ],
+        [
+         23,
+         0.248
+        ],
+        [
+         24,
+         0.256
+        ],
+        [
+         25,
+         0.264
+        ],
+        [
+         26,
+         0.276
+        ],
+        [
+         27,
+         0.284
+        ],
+        [
+         28,
+         0.296
+        ],
+        [
+         29,
+         0.306
+        ],
+        [
+         30,
+         0.314
+        ],
+        [
+         31,
+         0.326
+        ],
+        [
+         32,
+         0.336
+        ],
+        [
+         33,
+         0.344
+        ],
+        [
+         34,
+         0.355
+        ],
+        [
+         35,
+         0.366
+        ],
+        [
+         36,
+         0.374
+        ],
+        [
+         37,
+         0.385
+        ],
+        [
+         38,
+         0.395
+        ],
+        [
+         39,
+         0.404
+        ],
+        [
+         40,
+         0.413
+        ],
+        [
+         41,
+         0.421
+        ],
+        [
+         42,
+         0.432
+        ],
+        [
+         43,
+         0.444
+        ],
+        [
+         44,
+         0.454
+        ],
+        [
+         45,
+         0.462
+        ],
+        [
+         46,
+         0.474
+        ],
+        [
+         47,
+         0.481
+        ],
+        [
+         48,
+         0.49
+        ],
+        [
+         49,
+         0.506
+        ],
+        [
+         50,
+         0.513
+        ],
+        [
+         51,
+         0.521
+        ],
+        [
+         52,
+         0.528
+        ],
+        [
+         53,
+         0.539
+        ],
+        [
+         54,
+         0.552
+        ],
+        [
+         55,
+         0.561
+        ],
+        [
+         56,
+         0.573
+        ],
+        [
+         57,
+         0.583
+        ],
+        [
+         58,
+         0.588
+        ],
+        [
+         59,
+         0.595
+        ],
+        [
+         60,
+         0.607
+        ],
+        [
+         61,
+         0.618
+        ],
+        [
+         62,
+         0.629
+        ],
+        [
+         63,
+         0.639
+        ],
+        [
+         64,
+         0.646
+        ],
+        [
+         65,
+         0.656
+        ],
+        [
+         66,
+         0.666
+        ],
+        [
+         67,
+         0.675
+        ],
+        [
+         68,
+         0.684
+        ],
+        [
+         69,
+         0.692
+        ],
+        [
+         70,
+         0.701
+        ],
+        [
+         71,
+         0.712
+        ],
+        [
+         72,
+         0.719
+        ],
+        [
+         73,
+         0.729
+        ],
+        [
+         74,
+         0.738
+        ],
+        [
+         75,
+         0.752
+        ],
+        [
+         76,
+         0.762
+        ],
+        [
+         77,
+         0.769
+        ],
+        [
+         78,
+         0.785
+        ],
+        [
+         79,
+         0.792
+        ],
+        [
+         80,
+         0.803
+        ],
+        [
+         81,
+         0.812
+        ],
+        [
+         82,
+         0.82
+        ],
+        [
+         83,
+         0.831
+        ],
+        [
+         84,
+         0.842
+        ],
+        [
+         85,
+         0.85
+        ],
+        [
+         86,
+         0.865
+        ],
+        [
+         87,
+         0.874
+        ],
+        [
+         88,
+         0.884
+        ],
+        [
+         89,
+         0.889
+        ],
+        [
+         90,
+         0.899
+        ],
+        [
+         91,
+         0.906
+        ],
+        [
+         92,
+         0.914
+        ],
+        [
+         93,
+         0.924
+        ],
+        [
+         94,
+         0.938
+        ],
+        [
+         95,
+         0.949
+        ],
+        [
+         96,
+         0.959
+        ],
+        [
+         97,
+         0.97
+        ],
+        [
+         98,
+         0.98
+        ],
+        [
+         99,
+         0.989
+        ],
+        [
+         100,
+         0.998
+        ],
+        [
+         101,
+         1.008
+        ],
+        [
+         102,
+         1.015
+        ],
+        [
+         103,
+         1.023
+        ],
+        [
+         104,
+         1.033
+        ],
+        [
+         105,
+         1.044
+        ],
+        [
+         106,
+         1.054
+        ],
+        [
+         107,
+         1.059
+        ],
+        [
+         108,
+         1.073
+        ],
+        [
+         109,
+         1.084
+        ],
+        [
+         110,
+         1.091
+        ],
+        [
+         111,
+         1.101
+        ],
+        [
+         112,
+         1.109
+        ],
+        [
+         113,
+         1.118
+        ],
+        [
+         114,
+         1.136
+        ],
+        [
+         115,
+         1.139
+        ],
+        [
+         116,
+         1.151
+        ],
+        [
+         117,
+         1.155
+        ],
+        [
+         118,
+         1.165
+        ],
+        [
+         119,
+         1.179
+        ],
+        [
+         120,
+         1.177
+        ]
+       ],
+       "tone": "green",
+       "ms": 1200,
+       "width": 3.6
+      },
+      {
+       "box": "h1",
+       "x": 580,
+       "y": 80,
+       "w": 190,
+       "h": 110,
+       "text": "median: nicer",
+       "sub": "same edge",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "h2",
+       "x": 580,
+       "y": 210,
+       "w": 190,
+       "h": 110,
+       "text": "4+ in 10",
+       "sub": "halve on the way",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Set the crash chance to zero, and the drawdowns shrink. That's exactly the part of the world you can't observe in advance. Size comes from the worst case you can survive, not from the average.",
+     "do": [
+      {
+       "note": "z",
+       "x": 675,
+       "y": 360,
+       "text": "size for the",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "z2",
+       "x": 675,
+       "y": 388,
+       "text": "worst month",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the research says",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The research on this is old, and consistent in direction. Carr and Wu, in 2009, found the premium in the seller's favour for the S&P 500, the S&P 100 and the Dow, and smaller for the Nasdaq 100 and most single stocks.",
+     "speak": "The research on this is old, and consistent in direction. Carr and Wu, in 2009, found the premium in the seller's favour for the S and P 500, the S and P 100 and the Dow, and smaller for the Nasdaq 100 and most single stocks.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 30,
+       "text": "the research: old, and consistent in direction",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "cw",
+       "x": 40,
+       "y": 65,
+       "w": 350,
+       "h": 100,
+       "text": "Carr & Wu, 2009",
+       "sub": "index sellers paid",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Coval and Shumway, in 2001, found that buyers of at-the-money straddles on the S&P 500 lost about 3% a week on average. Bondarenko found S&P 500 puts look too expensive for standard pricing models.",
+     "speak": "Coval and Shumway, in 2001, found that buyers of at-the-money straddles on the S and P 500 lost about 3 percent a week on average. Bondarenko found S and P 500 puts look too expensive for standard pricing models.",
+     "do": [
+      {
+       "box": "cs",
+       "x": 410,
+       "y": 65,
+       "w": 350,
+       "h": 100,
+       "text": "Coval & Shumway, 2001",
+       "sub": "straddle buyers: ≈ −3% a week",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "bo",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 100,
+       "text": "Bondarenko, 2014",
+       "sub": "index puts look too expensive",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Bakshi and Kapadia found hedged index option buyers lose on average. Bollerslev, Tauchen and Zhou found the gap helps predict stock returns over a few months.",
+     "speak": "Bakshi and Kapadia found hedged index option buyers lose on average. Bollersleff, Tauchen and Zhou found the gap helps predict stock returns over a few months.",
+     "do": [
+      {
+       "box": "bk",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 100,
+       "text": "Bakshi & Kapadia, 2003",
+       "sub": "hedged buyers lose on average",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "bt",
+       "x": 40,
+       "y": 305,
+       "w": 350,
+       "h": 100,
+       "text": "Bollerslev, Tauchen, Zhou",
+       "sub": "gap helps predict returns",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And Christensen and Prabhala found implied volatility forecasts realised volatility better than past volatility does, though it's a biased forecast.",
+     "do": [
+      {
+       "box": "cp",
+       "x": 410,
+       "y": 305,
+       "w": 350,
+       "h": 100,
+       "text": "Christensen & Prabhala",
+       "sub": "good forecast, but biased",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Our own count",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's own count used daily closes of the VIX and the S&P 500, from 1990 to late 2025, cut into 431 separate windows of 21 trading days.",
+     "speak": "The lesson's own count used daily closes of the VIX and the S and P 500, from 1990 to late 2025, cut into 431 separate windows of 21 trading days.",
+     "do": [
+      {
+       "box": "w",
+       "x": 40,
+       "y": 55,
+       "w": 720,
+       "h": 70,
+       "text": "431 windows of 21 trading days · VIX at the start vs realised after",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Average VIX at the start: 19.3. Average realised over the next 21 days: 15.4. The average gap is plus 3.9 points, and the median is plus 4.6. Implied beat realised in 364 of the 431.",
+     "speak": "Average VIX at the start: 19 point three. Average realised over the next 21 days: 15 point four. The average gap is plus 3 point nine points, and the median is plus 4 point six. Implied beat realised in 364 of the 431.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 145,
+       "w": 350,
+       "h": 90,
+       "text": "VIX 19.3 → realised 15.4",
+       "sub": "gap +3.9 (median +4.6)",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 145,
+       "w": 350,
+       "h": 90,
+       "text": "364 of 431 paid",
+       "sub": "84.5%",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Realised beat implied by more than ten points in 12 windows, and by more than twenty in 6. The average gap in variance points is about plus 101.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 255,
+       "w": 350,
+       "h": 90,
+       "text": "12 windows lost > 10 pts",
+       "sub": "6 lost > 20 pts",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "d",
+       "x": 410,
+       "y": 255,
+       "w": 350,
+       "h": 90,
+       "text": "average ≈ +101",
+       "sub": "variance points",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And the five worst windows lost 17,316 variance points: 57% of all the losses, and 23% of all the gains. It's a rough check, not research grade, because the VIX isn't exactly an at-the-money volatility.",
+     "speak": "And the five worst windows lost 17,316 variance points: 57 percent of all the losses, and 23 percent of all the gains. It's a rough check, not research grade, because the VIX isn't exactly an at-the-money volatility.",
+     "do": [
+      {
+       "box": "e",
+       "x": 40,
+       "y": 362,
+       "w": 720,
+       "h": 70,
+       "text": "5 worst windows = 57% of all losses (23% of all gains)",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Each dot is a month",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Each window is a dot: the VIX at the start across, realised volatility afterwards up. Below the diagonal, the seller was paid.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 40,
+       "y": 55,
+       "w": 470,
+       "h": 375,
+       "title": "implied at start → realised after",
+       "xd": [
+        0,
+        92
+       ],
+       "yd": [
+        0,
+        95
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         80,
+         "80"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         60,
+         "60"
+        ],
+        [
+         80,
+         "80"
+        ]
+       ]
+      },
+      {
+       "series": "dg",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         92,
+         92
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "label": "realised = implied",
+       "lat": [
+        58,
+        64
+       ],
+       "ldy": -14,
+       "lanchor": "end"
+      },
+      {
+       "gap": "below",
+       "chart": "d",
+       "top": [
+        [
+         0,
+         0
+        ],
+        [
+         92,
+         92
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         0
+        ],
+        [
+         92,
+         0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.12
+      },
+      {
+       "note": "pd",
+       "chart": "d",
+       "at": [
+        62,
+        12
+       ],
+       "text": "seller paid",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In the lesson's chart, the cloud of dots sits under the line almost everywhere. The average window sits here: 19.3, then 15.4.",
+     "speak": "In the lesson's chart, the cloud of dots sits under the line almost everywhere. The average window sits here: 19 point three, then 15 point four.",
+     "do": [
+      {
+       "dot": "avg",
+       "chart": "d",
+       "at": [
+        19.3,
+        15.4
+       ],
+       "text": "average",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The red dots above the line are few, and some are a very long way above it. October 2008: 45, then 82. March 2020: 54, then 89. And February 2020 began with a VIX of only 15, then realised 51.",
+     "do": [
+      {
+       "dot": "o8",
+       "chart": "d",
+       "at": [
+        45,
+        82
+       ],
+       "text": "Oct 2008",
+       "dx": -10,
+       "dy": 0,
+       "anchor": "end",
+       "tone": "red"
+      },
+      {
+       "dot": "m20",
+       "chart": "d",
+       "at": [
+        54,
+        89
+       ],
+       "text": "Mar 2020",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "dot": "f20",
+       "chart": "d",
+       "at": [
+        15,
+        51
+       ],
+       "text": "Feb 2020",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So read this carefully. It's one market, one 35-year history, and the red dots are dominated by two crises. If a bigger one arrives, the average moves. If none had arrived, the premium would look larger and safer than it is.",
+     "do": [
+      {
+       "box": "cv",
+       "x": 535,
+       "y": 70,
+       "w": 235,
+       "h": 150,
+       "text": "one market\none history\ntwo crises",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "note": "cv2",
+       "x": 652,
+       "y": 270,
+       "text": "a bigger crisis",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "cv3",
+       "x": 652,
+       "y": 295,
+       "text": "would move the average",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the premium exists",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A premium that big needs an explanation, or someone would sell it until it vanished. So think of the insurance picture. Why would buyers happily pay more than the average payout? Try to give two reasons. Pause and decide.",
+     "ask": {
+      "q": "Why would option buyers pay more than the average payout? Give two reasons.",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 30,
+       "text": "why pay more than the average payout?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Reason one: demand for protection. Portfolio managers and pension funds buy index puts to cap their losses. They aren't fussy about the price, because the alternative is explaining a large loss.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 65,
+       "w": 350,
+       "h": 105,
+       "text": "1. demand for protection",
+       "sub": "funds buy puts, price-insensitive",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Reason two: dealer risk. The dealer who sells you the option hedges by trading the underlying, which only works perfectly if prices move smoothly. When prices jump, or gap overnight, the hedge slips, and the dealer charges for that.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 410,
+       "y": 65,
+       "w": 350,
+       "h": 105,
+       "text": "2. dealer risk",
+       "sub": "hedges slip when prices jump",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Reason three: it pays out in bad times. As the VIX class showed, volatility tends to rise when stocks fall. So a variance buyer gains exactly when the rest of their wealth is falling. That's what insurance is, and insurance costs more than its average payout.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 105,
+       "text": "3. pays in bad times",
+       "sub": "vol rises when stocks fall",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Reason four: jumps. Black-Scholes assumes smooth paths, real prices sometimes gap, and no hedge works against a gap. The premium includes a price for that risk.",
+     "speak": "Reason four: jumps. Black Scholes assumes smooth paths, real prices sometimes gap, and no hedge works against a gap. The premium includes a price for that risk.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 105,
+       "text": "4. jumps",
+       "sub": "no hedge works against a gap",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Each reason is pay for carrying a specific, unpleasant risk. So the premium is compensation for a tail. It isn't a mispricing you can lock in.",
+     "do": [
+      {
+       "box": "k",
+       "x": 110,
+       "y": 320,
+       "w": 580,
+       "h": 90,
+       "text": "compensation for a tail",
+       "sub": "not a free lunch you can lock in",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Not everywhere, not always",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The premium isn't a law of nature. Carr and Wu found it smaller for most of the single stocks in their sample than for the major indices.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 75,
+       "text": "single stocks: mostly smaller than the indices",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Driessen, Maenhout and Vilkov trace the index premium largely to the price of correlation risk, the risk that stocks move together, not to single-stock variance.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 40,
+       "y": 155,
+       "w": 720,
+       "h": 75,
+       "text": "the index premium: largely the price of correlation risk",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "FX variance premia are studied separately, and are generally smaller and less consistent than the equity-index one.",
+     "speak": "F X variance premia are studied separately, and are generally smaller and less consistent than the equity-index one.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 75,
+       "text": "FX: generally smaller, less consistent",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And it varies through time. The gap is bigger after volatility spikes, but so is the risk.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 40,
+       "y": 345,
+       "w": 720,
+       "h": 75,
+       "text": "bigger after spikes … and so is the risk",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 2020",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how it actually happened. On 19 February 2020, the S&P 500 closed at a record, 3,386.15. The VIX closed at 14.38.",
+     "speak": "Here's how it actually happened. On 19 February 2020, the S and P 500 closed at a record, 3,386 point one five. The VIX closed at 14 point three eight.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 30,
+       "text": "priced for about 15% … delivered more than 80%",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 55,
+       "w": 720,
+       "h": 64,
+       "text": "19 Feb: S&P 500 at a record, VIX 14.38",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "On 10 February, the VIX had stood at 15.04. A thirty-day straddle priced at that volatility cost about 3.4% of the index level.",
+     "speak": "On 10 February, the VIX had stood at 15 point nought four. A thirty-day straddle priced at that volatility cost about 3 point four percent of the index level.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 129,
+       "w": 720,
+       "h": 64,
+       "text": "10 Feb: VIX 15.04 → a straddle costs about 3.4%",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Then Covid-19 spread outside China. On 11 March, the World Health Organization called it a pandemic. The index fell 7.6% on 9 March, 9.5% on 12 March, and 12.0% on 16 March.",
+     "speak": "Then Covid nineteen spread outside China. On 11 March, the World Health Organization called it a pandemic. The index fell 7 point six percent on 9 March, 9 point five percent on 12 March, and 12 point nought percent on 16 March.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 203,
+       "w": 720,
+       "h": 64,
+       "text": "Mar: falls of 7.6%, 9.5% and 12.0% in a day",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The VIX closed at 82.69 on 16 March, the highest close in Cboe's daily history from 1990. By 23 March the index was 33.9% below its February peak, and realised volatility had run at about 84%.",
+     "speak": "The VIX closed at 82 point six nine on 16 March, the highest close in C B O E's daily history from 1990. By 23 March the index was 33 point nine percent below its February peak, and realised volatility had run at about 84 percent.",
+     "do": [
+      {
+       "box": "d",
+       "x": 40,
+       "y": 277,
+       "w": 720,
+       "h": 64,
+       "text": "16 Mar: VIX 82.69 · 23 Mar: index −33.9%",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A seller on 10 February collected about 3.4% and paid out about 18.2%: a loss of roughly 15% of the index, about 13 months of the 1.14% average gain. That treats the VIX as an at-the-money volatility, which it isn't exactly.",
+     "speak": "A seller on 10 February collected about 3 point four percent and paid out about 18 point two percent: a loss of roughly 15 percent of the index, about 13 months of the 1 point one four percent average gain. That treats the VIX as an at-the-money volatility, which it isn't exactly.",
+     "do": [
+      {
+       "box": "e",
+       "x": 40,
+       "y": 351,
+       "w": 720,
+       "h": 75,
+       "text": "collected 3.4% · paid 18.2% → about −15%",
+       "sub": "≈ 13 average months gone",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "High VIX: safe to sell?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a tempting rule. The VIX is high, so the premium is bigger, so selling is safer. Is that a good rule? Pause and decide.",
+     "ask": {
+      "q": "\"The VIX is high, so selling options is safer.\" Good rule or poor rule?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 30,
+       "text": "\"the VIX is high, so selling is safer\"?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's a poor rule, because the premium and the risk both rise after a spike. The largest positive gap in our count came after the 2008 spike. A window starting in December 2008 had a VIX of 60.7, then realised only 35.8.",
+     "speak": "It's a poor rule, because the premium and the risk both rise after a spike. The largest positive gap in our count came after the 2008 spike. A window starting in December 2008 had a VIX of 60 point seven, then realised only 35 point eight.",
+     "do": [
+      {
+       "chart": "h",
+       "x": 40,
+       "y": 60,
+       "w": 470,
+       "h": 365,
+       "title": "two windows that began with a high VIX",
+       "xd": [
+        0,
+        100
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ]
+      },
+      {
+       "series": "dg",
+       "chart": "h",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         100,
+         100
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "label": "realised = implied",
+       "lat": [
+        25,
+        25
+       ],
+       "ldy": 18,
+       "lanchor": "start"
+      },
+      {
+       "dot": "d8",
+       "chart": "h",
+       "at": [
+        60.7,
+        35.8
+       ],
+       "text": "Dec 2008: 60.7 → 35.8",
+       "dx": 0,
+       "dy": 22,
+       "tone": "green"
+      },
+      {
+       "box": "g",
+       "x": 535,
+       "y": 80,
+       "w": 235,
+       "h": 95,
+       "text": "Dec 2008",
+       "sub": "seller paid ≈ 25 pts",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But the window that started on 11 March 2020 began with the VIX already at 53.9, and went on to realise 89. High implied volatility has gone both ways.",
+     "speak": "But the window that started on 11 March 2020 began with the VIX already at 53 point nine, and went on to realise 89. High implied volatility has gone both ways.",
+     "do": [
+      {
+       "dot": "m0",
+       "chart": "h",
+       "at": [
+        53.9,
+        89
+       ],
+       "text": "Mar 2020: 53.9 → 89",
+       "dx": 0,
+       "dy": -18,
+       "tone": "red"
+      },
+      {
+       "box": "r",
+       "x": 535,
+       "y": 195,
+       "w": 235,
+       "h": 95,
+       "text": "Mar 2020",
+       "sub": "seller lost ≈ 35 pts",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And the average assumes you're still there to collect it. Margin requirements rise with volatility, asking for money at exactly the wrong time. Your account lives one path, not the average.",
+     "do": [
+      {
+       "note": "mg",
+       "x": 652,
+       "y": 330,
+       "text": "margin rises",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "mg2",
+       "x": 652,
+       "y": 358,
+       "text": "with volatility:",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "mg3",
+       "x": 652,
+       "y": 390,
+       "text": "you live one path",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The quietest market on record",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It's 3 November 2017. You've sold a one-month straddle every month for two years, and every month made money. Today the VIX closes at 9.14, the lowest close in Cboe's history.",
+     "speak": "It's 3 November 2017. You've sold a one-month straddle every month for two years, and every month made money. Today the VIX closes at 9 point one four, the lowest close in C B O E's history.",
+     "do": [
+      {
+       "chart": "v",
+       "x": 40,
+       "y": 60,
+       "w": 430,
+       "h": 365,
+       "title": "VIX at the close",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        42
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "3 Nov 17"
+        ],
+        [
+         2,
+         "2 Feb 18"
+        ],
+        [
+         3,
+         "5 Feb 18"
+        ]
+       ]
+      },
+      {
+       "bars": "b1",
+       "chart": "v",
+       "data": [
+        [
+         1,
+         9.14,
+         "9.14",
+         "green"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "A thirty-day straddle at that volatility pays only about 2.1% of the index: the thinnest pay on offer, against a tail as large as ever. The lesson's answer is to keep size set by the worst month you could survive, and consider capping the tail with bought options.",
+     "speak": "A thirty-day straddle at that volatility pays only about 2 point one percent of the index: the thinnest pay on offer, against a tail as large as ever. The lesson's answer is to keep size set by the worst month you could survive, and consider capping the tail with bought options.",
+     "do": [
+      {
+       "box": "a",
+       "x": 495,
+       "y": 70,
+       "w": 275,
+       "h": 150,
+       "text": "premium ≈ 2.1%\nthinnest pay,\nsame tail",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Here's what happened. On 2 February 2018, the VIX closed at 17.31. On Monday 5 February it closed at 37.32, up 115.6% in a day, and the S&P 500 fell 4.1%.",
+     "speak": "Here's what happened. On 2 February 2018, the VIX closed at 17 point three one. On Monday 5 February it closed at 37 point three two, up 115 point six percent in a day, and the S and P 500 fell 4 point one percent.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "v",
+       "data": [
+        [
+         2,
+         17.31,
+         "17.31",
+         "amber"
+        ],
+        [
+         3,
+         37.32,
+         "37.32",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Realised volatility over the next 21 trading days was about 25%, against about 7% across 2017. One episode can't prove a rule. It shows the shape: calm months paid small amounts, then a few days took back many months of them.",
+     "speak": "Realised volatility over the next 21 trading days was about 25 percent, against about 7 percent across 2017. One episode can't prove a rule. It shows the shape: calm months paid small amounts, then a few days took back many months of them.",
+     "do": [
+      {
+       "box": "b",
+       "x": 495,
+       "y": 245,
+       "w": 275,
+       "h": 170,
+       "text": "realised ≈ 25%\n(2017: about 7%)",
+       "sub": "a few days, many months",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Who deals with this premium? Dealers and market makers sit on the other side of end-user demand. They earn it as part of the spread, and manage the tail with hedges and limits, not hope.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 55,
+       "w": 350,
+       "h": 95,
+       "text": "dealers",
+       "sub": "earn it in the spread",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Systematic volatility funds sell index options on a schedule, size them against a loss budget, and often buy cheap far-out options as a floor.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 55,
+       "w": 350,
+       "h": 95,
+       "text": "vol funds",
+       "sub": "loss budget + a bought floor",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Index products like the Cboe S&P 500 PutWrite and BuyWrite indices sell options systematically, and are used as benchmarks for the idea.",
+     "speak": "Index products like the C B O E S and P 500 PutWrite and BuyWrite indices sell options systematically, and are used as benchmarks for the idea.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 95,
+       "text": "PutWrite, BuyWrite",
+       "sub": "benchmarks for selling",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Funds and companies that need protection pay it, as a cost of insurance. Retail traders most often meet it as covered calls and cash-secured puts.",
+     "do": [
+      {
+       "box": "d",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 95,
+       "text": "hedgers and retail",
+       "sub": "pay it, or sell covered calls",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "On our desk, the FX and Gold Vol-Carry Backtester computes the same gap for FX and gold. This lesson makes no claim about what it finds.",
+     "speak": "On our desk, the F X and Gold Vol-Carry Backtester computes the same gap for F X and gold. This lesson makes no claim about what it finds.",
+     "do": [
+      {
+       "box": "e",
+       "x": 40,
+       "y": 295,
+       "w": 720,
+       "h": 105,
+       "text": "on the desk: FX/Gold Vol-Carry Backtester",
+       "sub": "the same gap for FX and gold; no claim made here",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the common pitfalls. One: confusing the hit rate with the edge. Winning in 85% of months is compatible with a small, or even negative, total.",
+     "speak": "Now the common pitfalls. One: confusing the hit rate with the edge. Winning in 85 percent of months is compatible with a small, or even negative, total.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 55,
+       "w": 350,
+       "h": 85,
+       "text": "1. hit rate ≠ edge",
+       "sub": "look at the worst month",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: sizing by the average. Size comes from the worst case you can survive. Three: treating a high VIX as a safe moment to sell. Our own count has windows that started above 50 and still lost badly.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 55,
+       "w": 350,
+       "h": 85,
+       "text": "2. sizing by the average",
+       "sub": "size for the worst case",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 155,
+       "w": 350,
+       "h": 85,
+       "text": "3. high VIX = safe?",
+       "sub": "starts above 50 lost badly",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: counting the gap in points as the profit. The profit is the gap, times root time, times about 0.8, before spreads, commissions and margin. At edges of about 1% a month, those costs aren't small.",
+     "speak": "Four: counting the gap in points as the profit. The profit is the gap, times root time, times about nought point eight, before spreads, commissions and margin. At edges of about 1 percent a month, those costs aren't small.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 155,
+       "w": 350,
+       "h": 85,
+       "text": "4. points ≠ profit",
+       "sub": "× √T × 0.8, then costs",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Five: assuming it carries over. An equity-index premium doesn't tell you the size of an FX, rate or single-stock premium. Measure it for what you trade, net of costs.",
+     "speak": "Five: assuming it carries over. An equity-index premium doesn't tell you the size of an F X, rate or single-stock premium. Measure it for what you trade, net of costs.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 255,
+       "w": 350,
+       "h": 85,
+       "text": "5. it carries over?",
+       "sub": "measure your market, net",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And what this lesson does not say. It doesn't say selling options is a good idea for you, or that the premium is constant. And it doesn't say high implied volatility is a signal to sell, or low a signal to buy.",
+     "do": [
+      {
+       "box": "n",
+       "x": 410,
+       "y": 255,
+       "w": 350,
+       "h": 85,
+       "text": "not a signal",
+       "sub": "not advice, not constant",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "note": "nn",
+       "x": 400,
+       "y": 385,
+       "text": "description, not advice",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The variance risk premium is the gap between implied and realised volatility. For S&P 500 options it's been positive on average: the VIX averaged 19.3, then the index realised 15.4.",
+     "speak": "Let's recap. The variance risk premium is the gap between implied and realised volatility. For S and P 500 options it's been positive on average: the VIX averaged 19 point three, then the index realised 15 point four.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 34,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 85,
+       "text": "implied beat realised, on average",
+       "sub": "VIX 19.3, then 15.4: about 1.14% a month in the example",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "It's insurance pricing, not a loophole. Investors demand protection, dealers can't hedge jumps, and volatility rises when stocks fall.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 85,
+       "text": "insurance pricing, not a loophole",
+       "sub": "demand · jumps · pays in bad times",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And the average hides a left tail. Gains are capped at the premium, losses aren't, and five windows made up 57% of all the losses. Size for the worst month you can survive, not the average one.",
+     "speak": "And the average hides a left tail. Gains are capped at the premium, losses aren't, and five windows made up 57 percent of all the losses. Size for the worst month you can survive, not the average one.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 280,
+       "w": 660,
+       "h": 85,
+       "text": "capped gains, a long left tail",
+       "sub": "size for the worst month, not the average",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator and the simulation to play with. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the live calculator and the ten-year simulation",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
