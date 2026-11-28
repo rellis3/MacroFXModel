@@ -357,6 +357,11 @@ test('LOOK-BACK. the podcast look-back exchange passes every script lint, in eve
     bars: { eurusd: bars }, links: { 5: [{ id: 'us10y-real', verdict: 'holding' }] } };
   const results = checkItems(items, ctx);
   assert.deepEqual(new Set(results.map(x => x.outcome)), new Set([OUTCOME.held, OUTCOME.missed, OUTCOME.notYet]));
+  // nothing scorable yet: the one short exchange passes the same lints
+  { const early = checkItems(items, { ...ctx, nowMs: Date.parse('2026-11-29T18:00:00Z') }), lb = lookbackFacts({ prior: { episodeId: '2026-11-28-podcast-weekly', builtAt: '2026-11-28T16:00:00Z', items }, results: early, nowMs: Date.parse('2026-11-29T18:00:00Z') });
+    const pack = buildFactPack({ kind: 'weekly', nowMs: Date.parse('2026-11-29T18:00:00Z'), raw: {}, tr: null, evidence: [], lookback: lb }), segs = templateDialogue(pack), lines = segs.filter(s => s.chapter === POD_CHAPTERS.lookback).map(s => s.text);
+    assert.equal(lines.length, 2); assert.deepEqual(factGate(segs, pack).violations, []);
+    for (const t of lines) { for (const [re, what] of LINT.filter(l => l[1] !== '"1 times"')) assert.doesNotMatch(t, re, `short: ${what} in ${t}`); for (const re of NEVER_ON_A_WEEKEND) assert.doesNotMatch(t, re, t); assert.deepEqual(podLint(t), [], t); } }
   for (const pick of [6, 10]) {
     const lb = lookbackFacts({ prior: { episodeId: '2026-12-13-podcast-weekly', builtAt: '2026-12-13T18:00:00Z', items }, results, max: pick });
     const pack = buildFactPack({ kind: 'weekly', nowMs: now, raw: {}, tr: null, evidence: [], lookback: lb });
@@ -370,6 +375,6 @@ test('LOOK-BACK. the podcast look-back exchange passes every script lint, in eve
     }
     for (const [bad, what] of WEEK_LINT.slice(0, 3)) assert.ok(!bad(all), `${pick}: ${what}\n${all}`);
     assert.match(all, /did not hold/, 'a miss is said'); assert.match(all, /: the consensus held|the pricing held/, 'a hit is said');
-    if (pick === 10) { assert.match(all, /One anecdote, not a test/); assert.match(all, /has not printed yet|has not happened yet/); }
+    if (pick === 10) { assert.match(all, /One anecdote, not a test/); assert.match(all, /Still to come, and scored next week: /); assert.doesNotMatch(all, /has not printed yet|has not happened yet/, 'pending items share one sentence'); }
   }
 });

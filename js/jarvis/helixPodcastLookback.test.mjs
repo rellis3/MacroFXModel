@@ -165,15 +165,39 @@ const RESULTS = [
   { id: 'cw', kind: 'chain_watch', outcome: noData, say: 'We said the link was broken. The desk could not judge that link at the week end, so it is not scored.' },
 ];
 
-test('8. the segment: settled first (misses beside hits), big releases and meetings before the rest, two waiting meetings at most, six lines at most; the intro counts honestly', () => {
-  const prior = { episodeId: '2026-11-29-podcast-weekly', builtAt: '2026-11-29T18:00:00Z', items: [{ id: 'rp:nfp', event: 'Nonfarm Payrolls' }] };
+test('8. the segment: scored items in full (misses beside hits), pending ones in ONE sentence naming at most two; the intro counts honestly', () => {
+  const items = [{ id: 'rp:nfp', kind: 'release_priced', event: 'Nonfarm Payrolls', ms: NFP_MS }, { id: 'cb:EUR', kind: 'cb_meeting', ccy: 'EUR', date: '2026-12-17' },
+    { id: 'cb:GBP', kind: 'cb_meeting', ccy: 'GBP', date: '2026-12-17' }, { id: 'cb:JPY', kind: 'cb_meeting', ccy: 'JPY', date: '2026-12-18' }];
+  const prior = { episodeId: '2026-11-29-podcast-weekly', builtAt: '2026-11-29T18:00:00Z', items };
   const lb = L.lookbackFacts({ prior, results: RESULTS });
-  assert.deepEqual(lb.picks, ['rp:nfp', 'wr:gold', 'pw', 'cb:EUR', 'cb:GBP', 'cw']);
+  assert.deepEqual(lb.picks, ['rp:nfp', 'wr:gold', 'pw', 'cw'], 'scored first, then could-not-check; no pending item gets a line of its own');
   assert.match(lb.facts[0].say, /on Sunday 29 November, said about the week ahead, and say plainly whether it held, misses included\. Of the 7 things it flagged, 3 can be scored now: 2 held and 1 did not\.$/);
-  assert.equal(lb.facts.length, 7);
+  const still = lb.facts.filter(f => f.id === 'lb-still');
+  assert.equal(still.length, 1);
+  assert.equal(still[0].say, 'Still to come, and scored next week: the ECB and Bank of England meetings on Thursday 17 December, and the Bank of Japan meeting on Friday 18 December.');
+  assert.ok(!lb.facts.some(f => /has not happened yet/.test(f.say)), 'no line per pending item');
   for (const f of lb.facts) assert.deepEqual(lint(f.say), [], f.say);
   assert.equal(L.lookbackFacts({ prior: null, results: RESULTS }), null);
-  assert.match(L.lookbackFacts({ prior, results: RESULTS.filter(x => x.outcome === notYet) }).facts[0].say, /None of the 3 things it flagged can be scored yet: they have not happened\.$/);
+});
+
+test('8b. nothing scorable yet (Episode 1, out a day earlier): one short exchange, no item read out, at most two pending items named', () => {
+  const ep1 = { ...SEED_FORWARD[0] }, sun = Date.parse('2026-11-29T18:00:00Z');
+  const results = L.checkItems(ep1.items, { nowMs: sun });
+  assert.ok(results.every(x => x.outcome === notYet));
+  const lb = L.lookbackFacts({ prior: ep1, results, nowMs: sun });
+  assert.equal(lb.short, true); assert.deepEqual(lb.picks, []);
+  assert.deepEqual(lb.facts.map(f => [f.speaker, f.say]), [
+    ['HOST', "Normally we start by checking last week's episode against what happened."],
+    ['ANALYST', 'Episode one came out only yesterday, so its week has not happened yet: Nonfarm Payrolls on Friday 4 December, and the ECB and Bank of England meetings on Thursday 17 December. We will score them as they happen, starting next Sunday, misses included.'],
+  ]);
+  // spoken: exactly those two lines in the chapter, no question first and no closing line
+  const p = buildFactPack({ kind: 'weekly', nowMs: sun, raw: RAW, tr: TR, evidence: DESK_EVIDENCE, lookback: lb });
+  const segs = templateDialogue(p), lines = segs.filter(s => s.chapter === CHAPTERS.lookback);
+  assert.deepEqual(lines.map(s => s.speaker), ['HOST', 'ANALYST']);
+  assert.deepEqual(factGate(segs, p).violations, []);
+  // only unchecked items: said once, no guessing
+  const nd = L.lookbackFacts({ prior: ep1, results: results.map(x => ({ ...x, outcome: noData })) });
+  assert.equal(nd.facts.length, 2); assert.match(nd.facts[1].say, /no data to check, so none of them is scored: no guessing\.$/);
 });
 
 test('9. the weekly script: "Last week we said…" is the chapter after Welcome, in the template and the gate, and a model reply naming it with three dots still lands in it', () => {

@@ -299,22 +299,63 @@ export const KIND_SAY = { release_priced: 'the consensus figures we read out', r
  * The segment's facts: [{ id, say, src, asOf }] for buildFactPack's `lookback` input. prior = the stored forward file; results = checkItems(); record = tallyRecord() (or null).
  * Returns null when there is nothing from a previous episode.
  */
-export function lookbackFacts({ prior, results, record = null, max = MAX_SEGMENT }) {
+/**
+ * The pending items by name, most informative first (big releases and meetings), at most `n`, as one phrase:
+ * "Nonfarm Payrolls on Friday 4 December, and the ECB and Bank of England meetings on Thursday 17 December". Meetings on one date are joined.
+ */
+export function pendingNames(results, items = [], n = 2) {
+  const it = Object.fromEntries((items ?? []).map(x => [x.id, x]));
+  const nyet = results.filter(x => x.outcome === OUTCOME.notYet && x.kind !== 'pattern_watch'), first = pickForSegment(nyet, items, 99);
+  const pend = [...first, ...nyet.filter(x => !first.includes(x))];
+  const parts = [], meetings = new Map();
+  for (const x of pend) {
+    const i = it[x.id]; if (!i) continue;
+    if (x.kind === 'cb_meeting') { const k = i.date; if (!meetings.has(k)) { meetings.set(k, []); parts.push({ cb: k, ms: Date.parse(`${k}T12:00:00Z`) }); } meetings.get(k).push(String(BANK[i.ccy] ?? i.ccy).replace(/^the /, '')); }
+    else if (x.kind === 'release_priced') { if (!parts.some(p => p.name?.startsWith(i.event))) parts.push({ name: `${i.event} on ${dayWords(i.ms)}`, ms: i.ms }); }
+    else if (x.kind === 'release_reaction_base') { if (!parts.some(p => p.name === 'the reaction to that release')) parts.push({ name: 'the reaction to that release' }); }
+    else if (x.kind === 'weekly_range') { if (!parts.some(p => p.name === 'the weekly ranges')) parts.push({ name: 'the weekly ranges' }); }
+    else if (x.kind === 'chain_watch') parts.push({ name: `the link from ${SAY_LABEL[i.from] ?? i.from} to ${SAY_LABEL[i.to] ?? i.to}` });
+  }
+  const say = parts.slice(0, n).sort((a, b) => (a.ms ?? Infinity) - (b.ms ?? Infinity)).map(p => {
+    if (!p.cb) return p.name;
+    const b = meetings.get(p.cb), names = b.length > 1 ? `${b.slice(0, -1).join(', ')} and ${b.at(-1)}` : b[0];
+    return `the ${names} meeting${b.length > 1 ? 's' : ''} on ${isoWords(p.cb)}`;
+  });
+  return { text: say.length > 1 ? `${say.slice(0, -1).join(', ')}, and ${say.at(-1)}` : say[0] ?? '', more: Math.max(0, parts.length - n) };
+}
+const ago = (builtMs, nowMs) => { if (!fin(builtMs) || !fin(nowMs)) return null; const d = Math.round((Date.parse(`${londonIso(nowMs)}T12:00:00Z`) - Date.parse(`${londonIso(builtMs)}T12:00:00Z`)) / 864e5); return d === 1 ? 'only yesterday' : d > 1 && d < 7 ? `only ${['', '', 'two', 'three', 'four', 'five', 'six'][d]} days ago` : null; };
+
+/**
+ * The segment's facts: [{ id, say, src, asOf, speaker? }] for buildFactPack's `lookback` input. prior = the stored forward file; results = checkItems(); record = tallyRecord() (or null).
+ * Nothing scorable yet: ONE short exchange (no item read out), naming at most two pending items. Some scorable: the intro, each scored item in full, then one sentence for what is
+ * still to come (at most two by name). Returns null when there is nothing from a previous episode.
+ */
+export function lookbackFacts({ prior, results, record = null, max = MAX_SEGMENT, nowMs = null }) {
   if (!prior || !Array.isArray(results) || !results.length) return null;
   const builtMs = Date.parse(prior.builtAt ?? ''), when = fin(builtMs) ? dayWords(builtMs) : 'last time';
-  const picks = pickForSegment(results, prior.items, max);
   const settled = results.filter(x => x.outcome === OUTCOME.held || x.outcome === OUTCOME.missed), hits = settled.filter(x => x.outcome === OUTCOME.held).length;
-  const waiting = results.filter(x => x.outcome === OUTCOME.notYet).length;
+  const waiting = results.filter(x => x.outcome === OUTCOME.notYet), unchecked = results.filter(x => x.outcome === OUTCOME.noData);
+  const src = `R2 ${R2_FORWARD}${prior.episodeId}.json (checked against the desk's data)`, asOf = prior.builtAt ?? null;
+  const pn = pendingNames(results, prior.items, 2), more = '';
   const facts = [];
-  const src = `R2 ${R2_FORWARD}${prior.episodeId}.json (checked against the desk's data)`;
-  facts.push({ id: 'lb-intro', say: `Every week we look back at what the last episode, on ${when}, said about the week ahead, and say plainly whether it held, misses included.${settled.length ? ` Of the ${results.length} things it flagged, ${settled.length} can be scored now: ${hits} held and ${settled.length - hits} did not.` : ` None of the ${results.length} things it flagged can be scored yet${waiting ? ': they have not happened' : ''}.`}`, src, asOf: prior.builtAt ?? null });
-  picks.forEach((x, i) => facts.push({ id: `lb-${i}`, say: x.say, src, asOf: prior.builtAt ?? null }));
+  if (!settled.length) {
+    const when2 = ago(builtMs, nowMs), ep = /podcast-weekly$/.test(prior.episodeId ?? '') && prior.episodeId === '2026-11-28-podcast-weekly' ? 'Episode one' : 'The last episode';
+    facts.push({ id: 'lb-normally', speaker: 'HOST', say: "Normally we start by checking last week's episode against what happened.", src, asOf });
+    facts.push({ id: 'lb-pending', speaker: 'ANALYST', say: waiting.length
+      ? `${ep} came out ${when2 ?? `on ${when}`}, so its week has not happened yet${pn.text ? `: ${pn.text}${more}` : ''}. We will score them as they happen, starting next Sunday, misses included.${unchecked.length ? ' The desk could not check the rest, so they are not scored.' : ''}`
+      : `${ep}, on ${when}, flagged things the desk has no data to check, so none of them is scored: no guessing.`, src, asOf });
+    return { facts, picks: [], short: true };
+  }
+  facts.push({ id: 'lb-intro', say: `Every week we look back at what the last episode, on ${when}, said about the week ahead, and say plainly whether it held, misses included. Of the ${results.length} things it flagged, ${settled.length} can be scored now: ${hits} held and ${settled.length - hits} did not.`, src, asOf });
+  const picks = pickForSegment(results.filter(x => x.outcome !== OUTCOME.notYet), prior.items, max);
+  picks.forEach((x, i) => facts.push({ id: `lb-${i}`, say: x.say, src, asOf }));
+  if (waiting.length && pn.text) facts.push({ id: 'lb-still', say: `Still to come, and scored next week: ${pn.text}${more}.`, src, asOf });
   for (const k of KINDS) {
     const t = record?.kinds?.[k]; if (!t || !(t.n >= RECORD_MIN_N)) continue;
     const w = wilson(t.held, t.n);
     facts.push({ id: `lb-record-${k}`, say: `Across the episodes so far, on ${KIND_SAY[k]}, framing like this has held ${t.held} times in ${t.n}${w ? `, a plausible range of ${earNum(w.lo * 100)} to ${earNum(w.hi * 100)} percent` : ''}. That is calibration of descriptions, not a trading record.`, src: `R2 ${RECORD_KEY}`, asOf: record.updatedAt ?? null });
   }
-  return { facts, picks: picks.map(x => x.id) };
+  return { facts, picks: picks.map(x => x.id), short: false };
 }
 
 // ── 4. THE RUNNING RECORD ──
@@ -370,6 +411,6 @@ export function prepareWeekly({ raw = {}, tr = null, nowMs, prior = null, record
   const ranges = weeklyRanges(raw, nowMs);
   const results = prior?.items?.length ? checkItems(prior.items, checkContext(raw, tr, nowMs, history)) : [];
   const rec = tallyRecord(record, results, prior?.episodeId ?? null, new Date(nowMs).toISOString());
-  const lookback = prior ? lookbackFacts({ prior, results, record: rec }) : null;
+  const lookback = prior ? lookbackFacts({ prior, results, record: rec, nowMs }) : null;
   return { ranges, results, record: rec, lookback, episodeId };
 }

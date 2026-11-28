@@ -312,7 +312,7 @@ export function buildFactPack({ kind = 'daily', nowMs, raw = {}, tr = null, scor
   push('intro', 'date', `It is ${L.weekday} ${L.day} ${L.month}.`, 'clock', L.date);
 
   // LAST WEEK WE SAID (weekly): the previous episode's forward items checked against what happened (js/jarvis/helixPodcastLookback.js lookbackFacts; already spoken sentences)
-  if (weekly) for (const f of (Array.isArray(lookback?.facts) ? lookback.facts : []).slice(0, 12)) push('lookback', f.id, f.say, f.src, f.asOf ?? null);
+  if (weekly) for (const f of (Array.isArray(lookback?.facts) ? lookback.facts : []).slice(0, 12)) { push('lookback', f.id, f.say, f.src, f.asOf ?? null); if (f.speaker && facts.at(-1)?.id === f.id) facts.at(-1).speaker = f.speaker; }
 
   // THE STORY (questions 1-3, 5, 7): the Trader's Read on the chain
   const idea = weekly ? tr?.stories?.byWin?.[5] ?? tr?.idea : tr?.idea;
@@ -537,11 +537,11 @@ export function templateDialogue(pack) {
   for (const seg of pack.plan) {
     if (seg === 'intro' || seg === 'signoff') continue;
     const fs = by(seg); if (!fs.length) continue;
-    const asks = ASK[seg] ?? [];
-    if (asks[0]) say('HOST', asks[0], seg);
+    const asks = ASK[seg] ?? [], short = seg === 'lookback' && fs.some(f => f.id === 'lb-normally');      // nothing scorable yet: one short exchange
+    if (asks[0] && !short) say('HOST', asks[0], seg);
     fs.forEach((f, i) => {
       // the analyst carries the mechanism, the host carries the narrative and pushes back; alternate within a segment
-      const who = seg === 'concept' ? (i % 3 === 2 ? 'HOST' : 'ANALYST') : (i % 2 === 0 ? 'ANALYST' : 'HOST');
+      const who = f.speaker ?? (seg === 'concept' ? (i % 3 === 2 ? 'HOST' : 'ANALYST') : (i % 2 === 0 ? 'ANALYST' : 'HOST'));
       say(who, f.say, seg);
       if (seg === 'story' && f.id === 'link') { say('HOST', asks[1] ?? 'And why?', seg); say('ANALYST', EXEMPLAR_REPLY.link, seg); explain('noise band', seg); }
       if (seg === 'priced' && i === 0) { explain('basis point', seg); explain('rates path', seg); say('ANALYST', EXEMPLAR_REPLY.priced, seg); }
@@ -557,7 +557,7 @@ export function templateDialogue(pack) {
       if (seg === 'concept' && f.id === 'concept-grade') explain('Evidence Book', seg);
     });
     if (seg === 'change') say('HOST', 'So the line to watch is clear, and none of it says which way anything goes next.', seg);
-    if (seg === 'lookback') say('HOST', 'Misses count as much as hits. Saying them plainly is how you learn what a way of framing the week is actually worth.', seg);
+    if (seg === 'lookback' && !short) say('HOST', 'Misses count as much as hits. Saying them plainly is how you learn what a way of framing the week is actually worth.', seg);
   }
   say('HOST', `That is the H.E.L.I.X. podcast for ${pack.dayWords ?? 'today'}. ${SIGNOFF}`, 'signoff');
   say('ANALYST', 'Thanks for listening.', 'signoff');
