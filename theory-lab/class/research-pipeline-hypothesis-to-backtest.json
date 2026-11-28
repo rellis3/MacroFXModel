@@ -1,0 +1,2019 @@
+{
+ "slug": "research-pipeline-hypothesis-to-backtest",
+ "title": "The research pipeline, from scratch",
+ "lesson": "lessons/research-pipeline-hypothesis-to-backtest.html",
+ "minutes": 20,
+ "blurb": "Five stages, in order: a mechanism, the plainest test, counted tweaks, a bar written first, and an honest out-of-sample number.",
+ "sources": [
+  "lessons/research-pipeline-hypothesis-to-backtest.html",
+  "js/deskEvidence.js: funding-stress"
+ ],
+ "scenes": [
+  {
+   "title": "A bag of a thousand keys",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine someone hands you a lock and a bag of a thousand keys. Your job is to find the key that opens it.",
+     "do": [
+      {
+       "icon": "bag",
+       "name": "key",
+       "x": 70,
+       "y": 90,
+       "s": 1.3,
+       "label": "1,000 keys",
+       "tone": "blue"
+      },
+      {
+       "icon": "lock",
+       "name": "shield",
+       "x": 600,
+       "y": 90,
+       "s": 1.3,
+       "label": "one lock",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You try key after key. On attempt 640, one of them turns.",
+     "do": [
+      {
+       "arrow": [
+        "bag",
+        "lock"
+       ],
+       "label": "try, try, try...",
+       "bend": -30,
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "chip": "k640",
+       "x": 330,
+       "y": 250,
+       "text": "key 640 turns!",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So, was key 640 cut for this lock? Not really. With a big enough bag, something was always going to turn, just from trying enough of them. That's what a large search does, whether or not any key was made for that lock.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 330,
+       "text": "a big enough search always finds something",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A careful locksmith works the other way round. They study the lock first, reason about what key it needs, and try one motivated guess. If it fails, they say so, instead of quietly reaching for key 641.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 390,
+       "text": "careful: study the lock, make one reasoned guess, report it",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the damage happens",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every trading idea has to answer one question in the end. Does it work on data it hasn't seen, after real costs?",
+     "do": [
+      {
+       "box": "idea",
+       "x": 40,
+       "y": 110,
+       "w": 220,
+       "h": 90,
+       "text": "\"I have an idea\"",
+       "tone": "blue"
+      },
+      {
+       "box": "ev",
+       "x": 540,
+       "y": 110,
+       "w": 220,
+       "h": 90,
+       "text": "honest evidence",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "idea",
+        "ev"
+       ],
+       "label": "the gap",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The gap between an idea and honest evidence is where almost all the damage in research happens. And it happens quietly.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 70,
+       "text": "the damage happens here, quietly",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Nobody sets out to fool themselves. They try a rule, tune it a little, try a slightly different version, tune that too, and report the best one.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 70,
+       "y": 250,
+       "text": "try a rule"
+      },
+      {
+       "chip": "c2",
+       "x": 230,
+       "y": 250,
+       "text": "tune it"
+      },
+      {
+       "chip": "c3",
+       "x": 360,
+       "y": 250,
+       "text": "try a variant"
+      },
+      {
+       "chip": "c4",
+       "x": 540,
+       "y": 250,
+       "text": "report the best",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Each step sounds reasonable. Together, they can turn an idea with no edge into a backtest that looks fantastic, purely by accident.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "no edge + reasonable steps = a fantastic-looking backtest",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This class is about the order of steps that stops that: an order of operations for research itself.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 400,
+       "text": "an order of operations for research",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The five stages",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole pipeline. Five stages, in order.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 30,
+       "y": 70,
+       "w": 140,
+       "h": 100,
+       "text": "1\nmechanism",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "s2",
+       "x": 185,
+       "y": 70,
+       "w": 140,
+       "h": 100,
+       "text": "2\nminimal test",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "s3",
+       "x": 340,
+       "y": 70,
+       "w": 140,
+       "h": 100,
+       "text": "3\nadd, count",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "s4",
+       "x": 495,
+       "y": 70,
+       "w": 140,
+       "h": 100,
+       "text": "4\nout of\nsample",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "s5",
+       "x": 650,
+       "y": 70,
+       "w": 120,
+       "h": 100,
+       "text": "5\nverdict",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "One. State the mechanism, the reason the effect should exist, before you look at any data. Two. Test the plainest version, with nothing to tune.",
+     "do": [
+      {
+       "pulse": "s1"
+      },
+      {
+       "pulse": "s2"
+      }
+     ]
+    },
+    {
+     "say": "Three. Add complexity one piece at a time, and count every try. Four. Test on data the rule has never seen, with real costs.",
+     "do": [
+      {
+       "pulse": "s3"
+      },
+      {
+       "pulse": "s4"
+      }
+     ]
+    },
+    {
+     "say": "Five. The verdict, judged against a bar you wrote down before stage four ran. That bar is called a pre-registration.",
+     "do": [
+      {
+       "pulse": "s5"
+      },
+      {
+       "note": "pre",
+       "x": 400,
+       "y": 355,
+       "text": "the bar is written BEFORE stage 4 runs",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And here's the trap. A disappointing verdict, followed by quietly trying new variants on the same data. That loop turns a disciplined pipeline back into an undisclosed search.",
+     "do": [
+      {
+       "arrow": [
+        "s5",
+        "s1"
+       ],
+       "label": "the trap: new variants, same data",
+       "bend": -90,
+       "tone": "red",
+       "dash": true,
+       "id": "trap"
+      }
+     ]
+    },
+    {
+     "say": "Each stage closes one specific way the earlier stages, done alone, would mislead you. The order is the safeguard.",
+     "do": [
+      {
+       "note": "safe",
+       "x": 400,
+       "y": 410,
+       "text": "the order is the safeguard",
+       "size": 30,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 1: a mechanism, not a pattern",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think about a sports season. Before any games, you say team A will do well, because of their roster and their coaching. That's a mechanism: a reason, stated in advance.",
+     "do": [
+      {
+       "box": "m",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 110,
+       "text": "before the season:\n\"A wins: great roster\"",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now picture someone who watches the whole season, points at the winner, and says, I always thought they'd do well. That's not a prediction. It's a description of what already happened.",
+     "do": [
+      {
+       "box": "p",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 110,
+       "text": "after the season:\n\"I always knew!\"",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In trading, a mechanism sounds like this. Central banks defend an inflation target, so a widening gap between the policy rate and the target pushes on the currency.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 40,
+       "y": 220,
+       "w": 340,
+       "h": 110,
+       "text": "central banks defend\na target → pressure",
+       "sub": "a mechanism",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A pattern sounds like this. This 14-day moving-average crossover made money in the data I looked at. A moving average is just the average price over the last few days.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 220,
+       "w": 340,
+       "h": 110,
+       "text": "\"this 14-day crossover\nmade money\"",
+       "sub": "a pattern",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Why does it matter? A mechanism can fail in a way that teaches you something. A pattern read off the data is only a summary of that one sample, dressed up as a forecast.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 390,
+       "text": "write the \"why\" down before the data can answer",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 2: the plainest test",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture tasting a soup with just the one ingredient you think matters, before you throw in a dozen spices.",
+     "do": [
+      {
+       "icon": "pot",
+       "name": "fire",
+       "x": 60,
+       "y": 80,
+       "s": 1.1,
+       "label": "one ingredient",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If the plain version already tastes of something, that's an honest signal. Add the spices first, and you'll never know what made it good.",
+     "do": [
+      {
+       "note": "n",
+       "x": 470,
+       "y": 120,
+       "text": "plain first, spices later",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In research, the plain version is a rule with zero free parameters. A parameter is a number you get to choose, like a lookback window, a threshold, or a smoothing constant.",
+     "do": [
+      {
+       "box": "z",
+       "x": 230,
+       "y": 220,
+       "w": 500,
+       "h": 90,
+       "text": "zero free parameters",
+       "sub": "no lookback, no threshold, no smoothing",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. Why measure the zero-parameter version before adding anything you can tune? Pause and think.",
+     "ask": {
+      "q": "Why measure a zero-parameter version of a rule before adding tunable parameters?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Because overfitting means tuning a number until it flatters one stretch of history, and here there's nothing to tune. So its result is the cleanest read on whether the mechanism has any real content. It becomes the baseline, the number every later version has to beat.",
+     "do": [
+      {
+       "box": "b",
+       "x": 230,
+       "y": 330,
+       "w": 500,
+       "h": 80,
+       "text": "the baseline: every later version must beat it",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 3: add, and count",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Only once the baseline is measured and written down do you start adding things: a lookback length, an entry threshold, a filter, a sizing rule.",
+     "do": [
+      {
+       "box": "base",
+       "x": 40,
+       "y": 80,
+       "w": 200,
+       "h": 80,
+       "text": "baseline",
+       "sub": "recorded",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Each parameter is a purchase. It buys a chance of a better fit. And in the same deal, it buys a fresh chance that the better fit is just noise.",
+     "do": [
+      {
+       "box": "buy",
+       "x": 300,
+       "y": 70,
+       "w": 460,
+       "h": 100,
+       "text": "+1 parameter",
+       "sub": "better fit  AND  new risk of noise",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "base",
+        "buy"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Most usable strategies need a few parameters. So add them slowly, and record what each one changes.",
+     "do": [
+      {
+       "chip": "t1",
+       "x": 60,
+       "y": 230,
+       "text": "spice 1 ✓"
+      },
+      {
+       "chip": "t2",
+       "x": 210,
+       "y": 230,
+       "text": "spice 2 ✗ dumped"
+      },
+      {
+       "chip": "t3",
+       "x": 420,
+       "y": 230,
+       "text": "spice 3 ✓"
+      },
+      {
+       "chip": "t4",
+       "x": 570,
+       "y": 230,
+       "text": "spice 4 ✗ dumped"
+      }
+     ]
+    },
+    {
+     "say": "And keep count of every try, even the ones you threw away. We call that count N.",
+     "do": [
+      {
+       "eq": "n",
+       "x": 400,
+       "y": 330,
+       "size": 40,
+       "parts": [
+        [
+         "N",
+         "n",
+         "amber"
+        ],
+        [
+         " = every variation tried, kept or not",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "I tried twenty combinations and picked the best is a much weaker claim than the first one I tried worked. The multiple-testing class showed why: the best of many tries looks good by chance. N is what that correction needs.",
+     "do": [
+      {
+       "note": "mt",
+       "x": 400,
+       "y": 405,
+       "text": "N feeds the multiple-testing correction (see that class)",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 4: unseen data, real costs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now picture a chef finally serving the dish to someone who never watched it being cooked. No sneaking a taste, then re-seasoning based on what they say.",
+     "do": [
+      {
+       "icon": "chef",
+       "name": "person",
+       "x": 60,
+       "y": 70,
+       "s": 1.0,
+       "label": "fresh taster",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In research, you split the data by time. The earlier part is where the rule was built and tuned. The later part is never touched during development. We call it out of sample.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 200,
+       "y": 90,
+       "w": 340,
+       "h": 80,
+       "text": "build + tune",
+       "sub": "in sample",
+       "tone": "blue"
+      },
+      {
+       "box": "te",
+       "x": 560,
+       "y": 90,
+       "w": 200,
+       "h": 80,
+       "text": "never touched",
+       "sub": "out of sample",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "You measure only on that untouched part, and with realistic costs and slippage included. Slippage is the gap between the price you wanted and the price you actually got.",
+     "do": [
+      {
+       "chip": "cost",
+       "x": 590,
+       "y": 190,
+       "text": "+ costs + slippage",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two refinements you've met in other classes. First, a clean split date isn't enough. Features built from rolling windows can straddle the boundary and leak. The walk-forward class showed how purging fixes that.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 100,
+       "text": "clean date can still leak",
+       "sub": "→ purge and embargo",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, if the rule is the survivor of N tries, it has to clear a bar that rises with N, not just beat zero. That's the deflated Sharpe idea.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 100,
+       "text": "best of N must clear",
+       "sub": "a ceiling that rises with N",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 5: write the bar first",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last stage. Before the out-of-sample test runs, write down exactly what counts as worked, and what counts as didn't work.",
+     "do": [
+      {
+       "icon": "card",
+       "name": "scroll",
+       "x": 50,
+       "y": 70,
+       "s": 1.1,
+       "label": "sealed first",
+       "tone": "amber"
+      },
+      {
+       "box": "bar",
+       "x": 230,
+       "y": 80,
+       "w": 530,
+       "h": 100,
+       "text": "e.g. a minimum Sharpe, a minimum\ntrade count, a maximum drawdown",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A Sharpe ratio, by the way, is return divided by how much it wobbles. Bigger is better. A drawdown is the worst fall from a peak.",
+     "do": [
+      {
+       "note": "def",
+       "x": 495,
+       "y": 215,
+       "text": "Sharpe = return ÷ wobble",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Why first? Imagine seeing a Sharpe of 0.3 and only then deciding that 0.3 is actually pretty good for this market. You've just turned a null into a maybe.",
+     "speak": "Why first? Imagine seeing a Sharpe of nought point three and only then deciding that nought point three is actually pretty good for this market. You've just turned a null into a maybe.",
+     "do": [
+      {
+       "box": "bad",
+       "x": 40,
+       "y": 260,
+       "w": 720,
+       "h": 80,
+       "text": "sees 0.3, then: \"0.3 is pretty good here\" → null becomes maybe",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Worse, promising, needs more tuning quietly restarts stage three. Only now, the test data is being used as a second round of tuning. Writing the bar first is what keeps a null result a null result.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 395,
+       "text": "the bar written first keeps a null a null",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: stages 1 and 2",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run the whole pipeline on the lesson's example: a currency idea, stage by stage.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: a rate-gap currency idea",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Stage one, the mechanism. When one country's central bank rate sits well above another's, money tends to flow towards the higher-yielding currency, over medium horizons. That's the textbook carry argument, stated before any data is pulled.",
+     "do": [
+      {
+       "icon": "lo",
+       "name": "bank",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "low rate",
+       "tone": "blue"
+      },
+      {
+       "icon": "hi",
+       "name": "bank",
+       "x": 620,
+       "y": 80,
+       "s": 0.9,
+       "label": "high rate",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "lo",
+        "hi"
+       ],
+       "label": "money flows to the higher rate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Stage two, the plainest rule. Be long the higher-rate currency whenever the gap is positive, flat otherwise. No lookback, no threshold, a fixed position size.",
+     "do": [
+      {
+       "box": "rule",
+       "x": 140,
+       "y": 230,
+       "w": 520,
+       "h": 80,
+       "text": "long the higher rate when gap > 0",
+       "sub": "nothing to tune",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Measured over the full sample, with round-trip costs, suppose it gives a Sharpe of 0.35 over 40 holding periods. That's trial one, written down.",
+     "speak": "Measured over the full sample, with round trip costs, suppose it gives a Sharpe of nought point three five over 40 holding periods. That's trial one, written down.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 370,
+       "size": 36,
+       "parts": [
+        [
+         "baseline Sharpe = ",
+         "l"
+        ],
+        [
+         "0.35",
+         "v",
+         "amber"
+        ],
+        [
+         "   (trial 1)",
+         "t"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Modest, but honest, because there was nothing in it to fit to noise. A small edge in the bare form is a very different animal from one that only appears after a dozen tweaks.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: stage 3",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Stage three. Add one filter: only trade when the gap is bigger than 50 basis points. A basis point is a hundredth of a percent. That's trial two.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 460,
+       "h": 340,
+       "title": "in-sample Sharpe, trial by trial",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        0.7
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.6,
+         "0.6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "bare"
+        ],
+        [
+         2,
+         "+50bp"
+        ],
+        [
+         3,
+         "+vol"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         0.35,
+         "0.35",
+         "blue"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         2,
+         0.52,
+         "0.52",
+         "blue"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Sharpe rises to 0.52. Now a second filter: skip trades in the most volatile tenth of the time. Trial three. Sharpe rises again, to 0.61.",
+     "speak": "Sharpe rises to nought point five two. Now a second filter: skip trades in the most volatile tenth of the time. Trial three. Sharpe rises again, to nought point six one.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "c",
+       "data": [
+        [
+         3,
+         0.61,
+         "0.61",
+         "amber"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Every change is logged, including anything tried and thrown away. So N equals three here.",
+     "do": [
+      {
+       "box": "nb",
+       "x": 560,
+       "y": 110,
+       "w": 200,
+       "h": 90,
+       "text": "N = 3",
+       "sub": "all logged",
+       "tone": "amber",
+       "size": 30
+      }
+     ]
+    },
+    {
+     "say": "Notice the trap. Growing bars look like a better idea. Some of it may just be the rule fitting this particular history.",
+     "do": [
+      {
+       "box": "w",
+       "x": 560,
+       "y": 240,
+       "w": 200,
+       "h": 130,
+       "text": "taller bars\n≠ proof",
+       "sub": "fit may be noise",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: stages 4 and 5",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, before the out-of-sample test runs, stage five comes first. Write the bar down while the number doesn't exist yet.",
+     "do": [
+      {
+       "eq": "bar",
+       "x": 400,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "pass  if  ",
+         "p"
+        ],
+        [
+         "Sharpe > 0.30",
+         "s",
+         "amber"
+        ],
+        [
+         "  and  ",
+         "a"
+        ],
+        [
+         "trades ≥ 30",
+         "n",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then stage four. Run the final three-part rule only on a later stretch the tuning never saw, with real costs. The rate gap is built from a slow monthly series, so a purge is applied at the boundary too.",
+     "do": [
+      {
+       "box": "oos",
+       "x": 80,
+       "y": 130,
+       "w": 640,
+       "h": 80,
+       "text": "untouched data · real costs · purged split",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It comes back at a Sharpe of 0.40 on 34 trades. Lower than the 0.61 in sample, as is usual. But it clears a bar that was fixed in advance. Supported.",
+     "speak": "It comes back at a Sharpe of nought point four on 34 trades. Lower than the nought point six one in sample, as is usual. But it clears a bar that was fixed in advance. Supported.",
+     "do": [
+      {
+       "hl": "bar",
+       "part": [
+        "s",
+        "n"
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "res",
+       "x": 80,
+       "y": 230,
+       "w": 640,
+       "h": 80,
+       "text": "out of sample: 0.40 on 34 trades → supported",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now suppose it had come back at 0.27 on 34 trades instead. That's close to 0.30, and decent for currencies. What's the honest verdict? Pause and decide.",
+     "speak": "Now suppose it had come back at nought point two seven on 34 trades instead. That's close to nought point three, and decent for currencies. What's the honest verdict? Pause and decide.",
+     "ask": {
+      "q": "Bar: Sharpe above 0.30 on 30+ trades. Result: 0.27 on 34 trades. Supported, not supported, or 'promising'?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hl": "bar"
+      }
+     ]
+    },
+    {
+     "say": "Not supported, recorded as a null. 0.27 is below 0.30, and the bar was fixed before the number existed, so the verdict is fixed too. Calling it close, or tuning it on the same holdout, is exactly the re-narration stage five exists to stop.",
+     "speak": "Not supported, recorded as a null. Nought point two seven is below nought point three, and the bar was fixed before the number existed, so the verdict is fixed too. Calling it close, or tuning it on the same holdout, is exactly the re-narration stage five exists to stop.",
+     "do": [
+      {
+       "box": "res2",
+       "x": 80,
+       "y": 330,
+       "w": 640,
+       "h": 80,
+       "text": "0.27 on 34 trades → not supported (a null)",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: the haircut",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two quick sums for stages four and five. The haircut is how much of the in-sample Sharpe disappears out of sample: one, minus out of sample over in sample.",
+     "do": [
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 56,
+       "size": 34,
+       "parts": [
+        [
+         "haircut = 1 − ",
+         "a"
+        ],
+        [
+         "OOS",
+         "o",
+         "green"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "IS",
+         "i",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "margin = ",
+         "a"
+        ],
+        [
+         "OOS",
+         "o",
+         "green"
+        ],
+        [
+         " − 0.30 bar",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Round one. In sample 0.80, out of sample 0.52 on 36 trades. The haircut is one minus 0.52 over 0.80: 35 percent. The margin over the bar is 0.22. Supported.",
+     "speak": "Round one. In sample nought point eight, out of sample nought point five two on 36 trades. The haircut is one minus nought point five two over nought point eight: 35 percent. The margin over the bar is nought point two two. Supported.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 70,
+       "text": "IS 0.80 → OOS 0.52 (36): haircut 35%, margin +0.22 ✓",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Round two. In sample 0.70, out of sample 0.25 on 33 trades. Work out the haircut and the margin. Pause and try.",
+     "speak": "Round two. In sample nought point seven, out of sample nought point two five on 33 trades. Work out the haircut and the margin. Pause and try.",
+     "ask": {
+      "q": "IS 0.70, OOS 0.25 on 33 trades. Haircut = 1 − OOS/IS = ? Margin over 0.30 = ? Verdict?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "r2",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 70,
+       "text": "IS 0.70 → OOS 0.25 (33): haircut ?, margin ?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "0.25 over 0.70 is about 0.36, so the haircut is about 64 percent. The margin is minus 0.05. Below the bar, so not supported, whatever the in-sample number said.",
+     "speak": "Nought point two five over nought point seven is about nought point three six, so the haircut is about 64 percent. The margin is minus nought point nought five. Below the bar, so not supported, whatever the in-sample number said.",
+     "do": [
+      {
+       "hide": "r2"
+      },
+      {
+       "box": "r2b",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 70,
+       "text": "IS 0.70 → OOS 0.25 (33): haircut ≈64%, margin −0.05 ✗",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And a third: 0.55 in sample, 0.33 out of sample on 31 trades. Haircut 40 percent, margin 0.03. Supported, with very little room to spare.",
+     "speak": "And a third: nought point five five in sample, nought point three three out of sample on 31 trades. Haircut 40 percent, margin nought point nought three. Supported, with very little room to spare.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 340,
+       "w": 720,
+       "h": 70,
+       "text": "IS 0.55 → OOS 0.33 (31): haircut 40%, margin +0.03 ✓ (just)",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The eighth tweak",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a story from the lesson, of how it usually goes wrong. A researcher notices a moving-average crossover seemed to call a few recent turning points. No mechanism. It just looked right.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "\"a crossover with a Sharpe of 1.4\"",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The backtest is flat. They shorten the fast average: still flat. Add a volatility filter: modestly positive. A day-of-week filter: better. A stop based on the average daily range: better still.",
+     "do": [
+      {
+       "chip": "a1",
+       "x": 40,
+       "y": 90,
+       "text": "1 flat"
+      },
+      {
+       "chip": "a2",
+       "x": 160,
+       "y": 90,
+       "text": "2 flat"
+      },
+      {
+       "chip": "a3",
+       "x": 280,
+       "y": 90,
+       "text": "3 +vol filter"
+      },
+      {
+       "chip": "a4",
+       "x": 450,
+       "y": 90,
+       "text": "4 +day filter"
+      },
+      {
+       "chip": "a5",
+       "x": 620,
+       "y": 90,
+       "text": "5 +stop"
+      }
+     ]
+    },
+    {
+     "say": "By the eighth adjustment, the write-up says: a crossover strategy with a Sharpe of 1.4.",
+     "speak": "By the eighth adjustment, the write-up says: a crossover strategy with a Sharpe of one point four.",
+     "do": [
+      {
+       "chip": "a8",
+       "x": 300,
+       "y": 150,
+       "text": "... 8 → Sharpe 1.4",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Question from the lesson. Name two of the five stages that were skipped or broken, and say what each one costs. Pause and think.",
+     "ask": {
+      "q": "In the moving-average story, which two pipeline stages were skipped or broken, and what does each cost?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Stage one was skipped. There was never a mechanism, so the backtest just re-describes the sample the pattern was found in. Stage three was broken. Eight rounds of tweaking, none counted, so the 1.4 hides how much searching it took.",
+     "speak": "Stage one was skipped. There was never a mechanism, so the backtest just re-describes the sample the pattern was found in. Stage three was broken. Eight rounds of tweaking, none counted, so the one point four hides how much searching it took.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 220,
+       "w": 350,
+       "h": 90,
+       "text": "stage 1 skipped",
+       "sub": "a pattern, no mechanism",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "x3",
+       "x": 410,
+       "y": 220,
+       "w": 350,
+       "h": 90,
+       "text": "stage 3 broken",
+       "sub": "8 tries, N never counted",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Stage two went too: the two flat results were the honest baseline, and were treated as failures to fix. And there was no bar written first, so the process could never have said, this idea has nothing.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 40,
+       "y": 330,
+       "w": 350,
+       "h": 90,
+       "text": "stage 2 ignored",
+       "sub": "flat = the real baseline",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "x5",
+       "x": 410,
+       "y": 330,
+       "w": 350,
+       "h": 90,
+       "text": "stage 5 missing",
+       "sub": "no bar, no possible null",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: medicine",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Writing the bar down first can sound like paperwork. Medicine shows what it changes, at the scale of a whole field.",
+     "do": [
+      {
+       "icon": "doc",
+       "name": "scroll",
+       "x": 600,
+       "y": 70,
+       "s": 1.0,
+       "label": "outcome declared first",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Robert Kaplan and Veronica Irvin looked at large heart, lung and blood trials funded by the US government. From 2000, these trials had to register their main outcome in a public database before the results came in.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 480,
+       "h": 340,
+       "title": "large trials reporting a benefit",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        70
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         40,
+         "40%"
+        ],
+        [
+         60,
+         "60%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "before 2000"
+        ],
+        [
+         2,
+         "from 2000"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "Before 2000, 17 of 30 trials reported a significant benefit. That's 57 percent.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         57,
+         "17 of 30 · 57%",
+         "red"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "Once the outcome had to be declared in advance, it fell to 2 of 25. Just 8 percent. The authors pointed to registration as the likely reason: researchers could no longer pick which outcome counted after seeing the data.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         2,
+         8,
+         "2 of 25 · 8%",
+         "green"
+        ]
+       ],
+       "bw": 90
+      },
+      {
+       "note": "n",
+       "x": 670,
+       "y": 300,
+       "text": "57% → 8%",
+       "size": 34,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened here",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now one from this desk, in October 2026. The folk claim: when overnight funding trades above the Fed's floor, cash is scarce, and markets get wider and rougher.",
+     "do": [
+      {
+       "box": "f",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "folk claim: scarce cash → wider, rougher markets",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The desk wrote the pre-registration first, before a line of the test code existed. The test harness checks the version history, and refuses to bank a result whose pre-registration came after it.",
+     "do": [
+      {
+       "box": "pr",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 100,
+       "text": "prereg committed first",
+       "sub": "harness checks the history",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The written prior was specific. When the Standing Repo Facility, the Fed's emergency cash window, is actually drawn, ranges on the S and P 500 should be wider. Real, and the strongest cell.",
+     "speak": "The written prior was specific. When the Standing Repo Facility, the Fed's emergency cash window, is actually drawn, ranges on the S and P five hundred should be wider. Real, and the strongest cell.",
+     "do": [
+      {
+       "box": "pri",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 100,
+       "text": "prior: SRF drawn →\nwider S&P 500 range",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The result. 21 episodes. The S and P's next-five-session range came out 0.561 of an average daily range lower than a matched control, with an interval from minus 0.984 to minus 0.181. Negative in both halves of the sample. Calmer, not wider.",
+     "speak": "The result. 21 episodes. The S and P's next five session range came out nought point five six one of an average daily range lower than a matched control, with an interval from minus nought point nine eight four to minus nought point one eight one. Negative in both halves of the sample. Calmer, not wider.",
+     "do": [
+      {
+       "box": "res",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 90,
+       "text": "21 episodes: S&P 500 range −0.561 ATR [−0.984, −0.181]",
+       "sub": "calmer, not wider · both halves",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And the facility was drawn on 667 of 2,123 sessions, 31 percent of them. Routine plumbing, not an alarm. The prior lost, and it was banked as a null against the written expectation.",
+     "speak": "And the facility was drawn on 667 of 2,123 sessions, 31 percent of them. Routine plumbing, not an alarm. The prior lost, and it was banked as a null against the written expectation.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 412,
+       "text": "drawn on 31% of sessions · banked as a null",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A surprise is a new hypothesis",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's where the textbook version breaks. Stage five guards against a null being dressed up as promising. This time the danger ran the other way.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 45,
+       "text": "the textbook guards one door; this was the other",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The result was clean, clear of zero, but on the side nobody predicted. A drawn facility means a calmer week would make a neat new signal. That's the more tempting failure.",
+     "do": [
+      {
+       "box": "tempt",
+       "x": 40,
+       "y": 90,
+       "w": 720,
+       "h": 80,
+       "text": "tempting: \"a drawn SRF means a calmer week\"",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The desk's answer: a surprise is a new hypothesis, not a finding. The calm is reported as measured, and not as evidence the backstop works. Facility days are mostly ordinary days, and the sample has no crisis in it. Trading it would need its own pre-registration.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 90,
+       "text": "a surprise = a NEW hypothesis",
+       "sub": "needs its own prereg before anyone trades it",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The rest of the prior missed too. The other setup, headline funding above the floor away from month-end, gave just 15 episodes, against a pre-registered floor of 20. So it was untestable, and 12 of the 15 fell on the 14th to the 18th of a month.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 90,
+       "text": "other setup: 15 episodes < floor of 20 → untestable",
+       "sub": "12 of 15 on the 14th–18th of a month",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Serious research groups do this under other names. A research diary, or trial log, that records every variation tried, not just the winners.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 90,
+       "text": "research diary",
+       "sub": "every variation logged",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A hard wall between a development dataset and a validation dataset that development never touches. And a sign-off where the pre-registered criteria are checked before any money is committed.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 90,
+       "text": "dev vs validation",
+       "sub": "a hard wall",
+       "tone": "blue"
+      },
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 80,
+       "text": "sign-off: criteria checked before capital",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's the self-test question that goes deepest. Why isn't a correct out-of-sample test enough, if the hypothesis was found by searching the same data? Pause and think.",
+     "ask": {
+      "q": "Why isn't a correct out-of-sample test enough if the hypothesis was found by searching the same data?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because the out-of-sample test only guards against overfitting during validation. It says nothing about where the idea came from. If the rule was picked because it looked good on that data, the leak happened upstream, at stage one, and nothing at stage four can undo it.",
+     "do": [
+      {
+       "box": "up",
+       "x": 40,
+       "y": 285,
+       "w": 720,
+       "h": 110,
+       "text": "the leak happened upstream, at stage 1",
+       "sub": "a flawless stage 4 can't fix it",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson lists six places a pipeline quietly breaks. One: inventing a mechanism afterwards to fit a pattern you already found. That's the pattern search wearing a mechanism's clothes.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 100,
+       "text": "story invented after\nthe pattern",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Two: skipping the zero-parameter baseline, so you can't tell how much is mechanism and how much is tuning.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 100,
+       "text": "no baseline",
+       "sub": "mechanism or tuning?",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Three: undercounting trials. Nudging a threshold by feel and rerunning is still a trial. Four: setting the pass bar after seeing the result, which is just moving the goalposts.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 40,
+       "y": 180,
+       "w": 350,
+       "h": 100,
+       "text": "unlogged nudges",
+       "sub": "N too small",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "q4",
+       "x": 410,
+       "y": 180,
+       "w": 350,
+       "h": 100,
+       "text": "bar set afterwards",
+       "sub": "goalposts moved",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Five: a disappointing result sends you back to search for a better variant on the same data. That's the red loop. Six: reporting only the out-of-sample number, without the trial count, the baseline or the bar.",
+     "do": [
+      {
+       "box": "q5",
+       "x": 40,
+       "y": 300,
+       "w": 350,
+       "h": 100,
+       "text": "back to the same data",
+       "sub": "the red loop",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "q6",
+       "x": 410,
+       "y": 300,
+       "w": 350,
+       "h": 100,
+       "text": "only the OOS number",
+       "sub": "no N, no baseline, no bar",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: just under the bar",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One last scenario, an illustrative one. You followed every stage. The bar was a Sharpe above 0.30 on at least 30 trades. It comes back at 0.27 on 31 trades.",
+     "speak": "One last scenario, an illustrative one. You followed every stage. The bar was a Sharpe above nought point three on at least 30 trades. It comes back at nought point two seven on 31 trades.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 42,
+       "text": "bar 0.30 on 30+ · result 0.27 on 31",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A colleague says 0.27 is respectable, and suggests adding a volatility filter and rerunning on the same holdout. You have four choices.",
+     "speak": "A colleague says nought point two seven is respectable, and suggests adding a volatility filter and rerunning on the same holdout. You have four choices.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 80,
+       "text": "A: call it supported",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 80,
+       "text": "B: add filter, rerun same data",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 180,
+       "w": 350,
+       "h": 80,
+       "text": "C: bank null; filter = trial 4",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 180,
+       "w": 350,
+       "h": 80,
+       "text": "D: bank null, don't write up",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Which one keeps the pipeline honest? Pause and choose.",
+     "ask": {
+      "q": "A: call it supported. B: add the filter and rerun on the same holdout. C: bank it as a null, log the filter as trial 4 for fresh data. D: bank the null but don't write it up. Which?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "C. A moves the goalposts. B uses the holdout to choose the rule, so it's no longer out of sample. That's the red loop.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o2"
+      },
+      {
+       "pulse": "o3"
+      }
+     ]
+    },
+    {
+     "say": "D is honest but hidden. An unrecorded null is a hidden trial, so the next person to test a similar idea undercounts N. C keeps the null visible, and treats the filter as a new idea, counted, on data the holdout never touched.",
+     "do": [
+      {
+       "cross": "o4"
+      },
+      {
+       "box": "c",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 100,
+       "text": "C: the null stays visible",
+       "sub": "a new idea = a new, counted trial on fresh data",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What our tests found. This lesson is a method, not a signal, so there's no edge to report. The one desk test it cites is the funding-stress study, and the evidence book still banks it as nothing found.",
+     "do": [
+      {
+       "box": "v",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 90,
+       "text": "funding stress: nothing found (null)",
+       "sub": "the written prior lost",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the plain reading is this. Don't read funding above the Fed's floor as a stress signal. And don't claim a drawn facility warns of a wider market: the one clear interval points the other way.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 170,
+       "w": 720,
+       "h": 80,
+       "text": "funding above the floor ≠ a stress signal",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "u2",
+       "x": 40,
+       "y": 265,
+       "w": 720,
+       "h": 80,
+       "text": "a drawn SRF does not warn of a wider tape",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The calm isn't evidence the backstop works either. And the open question remains: whether funding stress matters when the facility isn't there to cap it. That hasn't been tested here.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "open: stress without the backstop, untested",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. First: write the mechanism and the plainest test down before the data can answer. The zero-parameter baseline is your honest reference point.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 85,
+       "text": "Mechanism first, then the plain baseline",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second: add parameters one at a time, and count every try, kept or discarded. That count, N, is what the multiple-testing correction needs.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 85,
+       "text": "Add slowly, count every trial (N)",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third: write the pass bar before the out-of-sample test, then test on untouched data with real costs. The order is the safeguard, and it's what lets a null stay a null.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 85,
+       "text": "Bar first, then the honest OOS test",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the pipeline diagram, the practice rounds and the funding-stress details. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: diagram, practice rounds, funding-stress details",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
