@@ -22,6 +22,13 @@
    "lesson": "lessons/bootstrapping-monte-carlo.html"
   },
   {
+   "slug": "central-bank-policy",
+   "title": "Central bank policy, from scratch",
+   "minutes": 20,
+   "blurb": "Hawks and doves, the dual mandate, the dot plot and stagflation, and why the surprise against what was priced, not the decision, moves a currency.",
+   "lesson": "lessons/central-bank-policy.html"
+  },
+  {
    "slug": "delta-hedging-gamma-scalping",
    "title": "Delta hedging and gamma scalping, from scratch",
    "minutes": 20,
