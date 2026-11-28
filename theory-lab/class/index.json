@@ -64,6 +64,13 @@
    "lesson": "lessons/garch-volatility.html"
   },
   {
+   "slug": "hurst-variance-ratio",
+   "title": "The Hurst exponent and the variance ratio, from scratch",
+   "minutes": 20,
+   "blurb": "Is a market trending, wandering at random, or snapping back? Two ways to measure it, and why the variance ratio is the one to trust more. No maths background needed.",
+   "lesson": "lessons/hurst-variance-ratio.html"
+  },
+  {
    "slug": "ito-lemma",
    "title": "Brownian motion and Itô's lemma, from scratch",
    "minutes": 7,
