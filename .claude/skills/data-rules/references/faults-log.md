@@ -54,6 +54,8 @@ contradictions found between docs and code. Add new entries at the bottom of the
 21. 2026-10-31: `cot_weekly.csv` is in pair terms for JPY/CAD/CHF; read `analysis/output/cot-crowding-programme/COT_WEEKLY_README.md` (#16). `FeatureStore.at()` now returns the newest period, not the newest publication (#17). GlobalLiquidity units and monthly lags fixed (#19). Weekend London keys are not sessions anywhere (#20).
 - 2026-11-01: **FRED's public CSV (fredgraph.csv) returns HTTP 503 to the default `node` user-agent.** Every keyless
   FRED read on the server failed silently. Fixed with a named user-agent (`_FRED_CSV_HEADERS` in server.js).
+  2026-11-28: the research scripts in `analysis/*.mjs` had their own header-less `fredCsv` copies; use
+  `analysis/lib/fredCsv.mjs` (named UA, throws on non-200 or empty) instead of copying one.
 - 2026-11-01: **FRED serves the ICE BofA HY OAS (BAMLH0A0HYM2) from 2023-10 only**, through both the API and the CSV
   (ICE licensing). For a long credit regime, use BAA10Y (committed in `analysis/output/cog_yield_dir/fred/`, feature
   `credit_baa10y`).
@@ -66,3 +68,7 @@ contradictions found between docs and code. Add new entries at the bottom of the
 - 2026-11-18: after the 2026-11-15 gapfill, the first 3-4 days of each old NT8 hole window are still empty on every root checked (NQ, ES, YM, RTY, GC, 6E; e.g. 2024-04-23..26): 37 NQ London sessions in 11 clusters. Gapfill does not recover them. `forge/data_screens.py <SYM>` lists them as `missing`. DATA_SPEC #24.
 22. 2026-10-26: `analysis/output/cot-crowding-programme/prices_daily.csv` has 34 duplicate (date, sym) rows on US 4 July holidays, and its Yahoo `=F` futures are not back-adjusted, so roll days jump (162 moves over 6σ, mostly commodities). Drop duplicates before pivoting; report results with roll-jump days removed. See DATA_SPEC §5 #25.
 23. 2026-10-26: `calendar_events.csv` summer 2014-2015 ECB/BoE times are one hour late (no DST); BoE rows include the unscheduled 2020-03-11 and 2020-03-19 decisions. See DATA_SPEC §5 #26.
+24. 2026-11-28: the §5 #9 weekend rows were in the index `px_d1_*` too (SPX500 45, NAS100 43), not only FX/gold. `build_oanda_d1` now drops weekend dates (`drop_weekend_rows`); the real `features/` store needs a rebuild.
+25. 2026-11-28: re-runs after #14/#15/#16/#18 done on branch wf2/rerun-b (`analysis/output/rerun-2026-11-28/RESULTS.md`). mv-dispersion-range is no longer validated; the ladder refit is side by side, not live.
+26. 2026-11-28: `forge/vol.py` gained the `har_rv_log` estimator after the live ladder fit (cdd63ddd, 2026-09-15). A bare refit picks it everywhere, so pin the estimator set when isolating a fix.
+27. 2026-11-28: ForexFactory archive 2023+ summer rows: `ff_calendar.apply_rule` dates placeholder rows a day early (stamp still +04:30 after Iran dropped DST); real-clock rows stamped +04:30 are 1 h early. Use the raw string's date; add 60 min to real clocks. `surprise_backfill.json` placeholder rows sit the evening before. See DATA_SPEC §5 #27.

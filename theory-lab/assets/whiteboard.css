@@ -63,3 +63,6 @@
 @keyframes wb-flash{0%{filter:none}30%{filter:drop-shadow(0 0 7px currentColor) brightness(1.4)}100%{filter:none}}
 @media (prefers-reduced-motion:reduce){.wb-flash{animation:none}.wb-dim{transition:none}}
 @media (max-width:520px){.wb-cap{font-size:14px}.wb-btn{min-width:42px}.wb-voice,.wb-speed{margin-left:0}}
+/* equations (op eq / hl / reveal) */
+.wb-eq{font-weight:700}.wb-eqp{transition:opacity .35s,fill .35s}.wb-eqdim{opacity:.3}.wb-eqhide{opacity:0}
+.wb-eqlit{text-decoration:underline;text-decoration-thickness:2px}.wb-hl-amber{fill:var(--amber)}.wb-hl-blue{fill:var(--blue)}.wb-hl-green{fill:var(--green)}.wb-hl-red{fill:var(--red)}.wb-hl-purple{fill:var(--purple)}

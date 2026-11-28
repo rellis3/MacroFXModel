@@ -1,0 +1,435 @@
+{
+ "slug": "vega-volatility-surface",
+ "hash": "bab35c2b",
+ "voice": "bm_george",
+ "speed": 0.96,
+ "duration": 307.466,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.227,
+     "When you buy an option, you're betting on two things at once."
+    ],
+    [
+     6.507,
+     11.285,
+     "Which way the market goes, and how much it's expected to move along the way."
+    ]
+   ],
+   "end": 11.285
+  },
+  {
+   "start": 12.035,
+   "sents": [
+    [
+     12.035,
+     18.798,
+     "That second part is implied volatility: the size of the moves the option price is assuming."
+    ],
+    [
+     19.078,
+     26.417,
+     "If the market starts expecting bigger moves, options get more expensive, even if the price hasn't moved at all."
+    ]
+   ],
+   "end": 26.417
+  },
+  {
+   "start": 27.167,
+   "sents": [
+    [
+     27.167,
+     28.959,
+     "Vega measures that."
+    ],
+    [
+     29.239,
+     35.511,
+     "It's how much an option's value changes when implied volatility rises by one point."
+    ]
+   ],
+   "end": 35.511
+  },
+  {
+   "start": 36.811,
+   "sents": [
+    [
+     36.811,
+     41.227,
+     "Take a stock at 100 with volatility at 20 percent."
+    ],
+    [
+     41.507,
+     53.368,
+     "A one-point rise in implied vol adds about 11 cents to a 30-day at-the-money option, 20 cents to a 90-day one, and 39 cents to a one-year option."
+    ]
+   ],
+   "end": 53.368
+  },
+  {
+   "start": 54.118,
+   "sents": [
+    [
+     54.118,
+     58.065,
+     "So vega keeps growing the longer an option has to run."
+    ],
+    [
+     58.345,
+     62.163,
+     "More time means more room for volatility to matter."
+    ]
+   ],
+   "end": 62.163
+  },
+  {
+   "start": 62.913,
+   "sents": [
+    [
+     62.913,
+     66.945,
+     "Now fix the expiry at 90 days and change the strike."
+    ],
+    [
+     67.225,
+     77.337,
+     "Vega is biggest at the money, about 20 cents, and smaller either side: about 10 cents at the 90 strike and 14 cents at 110."
+    ]
+   ],
+   "end": 77.337
+  },
+  {
+   "start": 78.087,
+   "sents": [
+    [
+     78.087,
+     84.253,
+     "That's because volatility matters most where the outcome is most uncertain, right at the money."
+    ]
+   ],
+   "end": 84.253
+  },
+  {
+   "start": 85.553,
+   "sents": [
+    [
+     85.553,
+     87.75,
+     "Here's what makes vega different."
+    ],
+    [
+     88.03,
+     91.038,
+     "The index itself has no vega at all."
+    ],
+    [
+     91.318,
+     95.243,
+     "Its price doesn't depend on implied volatility."
+    ]
+   ],
+   "end": 95.243
+  },
+  {
+   "start": 95.993,
+   "sents": [
+    [
+     95.993,
+     100.772,
+     "So a dealer can fix direction risk, delta, by trading the index."
+    ],
+    [
+     101.052,
+     104.849,
+     "But to fix vega risk, it has to trade other options."
+    ]
+   ],
+   "end": 104.849
+  },
+  {
+   "start": 105.599,
+   "sents": [
+    [
+     105.599,
+     110.207,
+     "That's why options desks talk about the shape of volatility so much."
+    ],
+    [
+     110.487,
+     115.458,
+     "It's a whole separate risk, and it can only be traded in the options market."
+    ]
+   ],
+   "end": 115.458
+  },
+  {
+   "start": 116.758,
+   "sents": [
+    [
+     116.758,
+     121.089,
+     "In the textbook, one volatility number prices every option."
+    ],
+    [
+     121.369,
+     123.886,
+     "Real markets don't work like that."
+    ],
+    [
+     124.166,
+     128.539,
+     "Every strike and every expiry gets its own implied vol."
+    ]
+   ],
+   "end": 128.539
+  },
+  {
+   "start": 129.289,
+   "sents": [
+    [
+     129.289,
+     134.708,
+     "Across strikes, index puts below the price carry higher vol than calls above it."
+    ],
+    [
+     134.988,
+     139.041,
+     "That tilt is called the skew: crash protection costs extra."
+    ]
+   ],
+   "end": 139.041
+  },
+  {
+   "start": 139.791,
+   "sents": [
+    [
+     139.791,
+     143.354,
+     "Across expiries, the shape is called the term structure."
+    ],
+    [
+     143.634,
+     146.791,
+     "Normally, longer-dated vol is a bit higher."
+    ],
+    [
+     147.071,
+     152.042,
+     "When fear arrives, near-dated vol jumps above it, and the curve inverts."
+    ]
+   ],
+   "end": 152.042
+  },
+  {
+   "start": 152.792,
+   "sents": [
+    [
+     152.792,
+     160.515,
+     "Put the two together and you get the volatility surface: one landscape of implied vol across strikes and expiries."
+    ]
+   ],
+   "end": 160.515
+  },
+  {
+   "start": 161.815,
+   "sents": [
+    [
+     161.815,
+     164.439,
+     "The skew was born in a single day."
+    ],
+    [
+     164.719,
+     170.308,
+     "In the mid-1980s, big investors bought portfolio insurance."
+    ],
+    [
+     170.588,
+     176.412,
+     "It wasn't really options; it was a plan to sell futures quickly whenever prices fell."
+    ]
+   ],
+   "end": 176.412
+  },
+  {
+   "start": 177.162,
+   "sents": [
+    [
+     177.162,
+     184.586,
+     "On the 19th of October 1987, the Dow fell 22.6 percent in one session."
+    ],
+    [
+     184.866,
+     190.797,
+     "Everyone ran the same plan at once, prices gapped, and the insurance couldn't be carried out."
+    ]
+   ],
+   "end": 190.797
+  },
+  {
+   "start": 191.547,
+   "sents": [
+    [
+     191.547,
+     197.115,
+     "Since then, out-of-the-money index puts have always carried extra implied vol."
+    ],
+    [
+     197.395,
+     203.133,
+     "The market learned that crashes are more likely than the textbook says, and it charges for that."
+    ]
+   ],
+   "end": 203.133
+  },
+  {
+   "start": 204.433,
+   "sents": [
+    [
+     204.433,
+     207.42,
+     "So what can a trader do with the surface?"
+    ],
+    [
+     207.7,
+     215.913,
+     "We tested the expiry axis on our own data, using the VIX against its three-month version, VIX3M."
+    ]
+   ],
+   "end": 215.913
+  },
+  {
+   "start": 216.663,
+   "sents": [
+    [
+     216.663,
+     233.154,
+     "On the first day the VIX rises above VIX3M, the next week has run wider than matched calm days: about three quarters of a normal day's range more on the S&P and Nasdaq, and less but still clear on gold and dollar-yen."
+    ]
+   ],
+   "end": 233.154
+  },
+  {
+   "start": 233.904,
+   "sents": [
+    [
+     233.904,
+     240.347,
+     "A separate test found the next month runs wider too, and that held in both halves of the history."
+    ]
+   ],
+   "end": 240.347
+  },
+  {
+   "start": 241.097,
+   "sents": [
+    [
+     241.097,
+     243.593,
+     "What it doesn't tell you is direction."
+    ],
+    [
+     243.873,
+     248.438,
+     "After an inversion, there was no reliable way the market went next."
+    ],
+    [
+     248.718,
+     252.942,
+     "And the skew itself hasn't been tested as a signal here yet."
+    ]
+   ],
+   "end": 252.942
+  },
+  {
+   "start": 253.692,
+   "sents": [
+    [
+     253.692,
+     260.796,
+     "So the practical read: if the VIX curve inverts, expect bigger ranges for a while, and size for it."
+    ],
+    [
+     261.076,
+     263.892,
+     "Don't read it as a call on which way."
+    ]
+   ],
+   "end": 263.892
+  },
+  {
+   "start": 265.192,
+   "sents": [
+    [
+     265.192,
+     266.387,
+     "Let's recap."
+    ],
+    [
+     266.667,
+     272.405,
+     "Every option is also a bet on volatility, and vega is the size of that bet."
+    ],
+    [
+     272.685,
+     275.608,
+     "It grows with time and peaks at the money."
+    ]
+   ],
+   "end": 275.608
+  },
+  {
+   "start": 276.358,
+   "sents": [
+    [
+     276.358,
+     283.291,
+     "Vega can only be hedged with other options, and each strike and expiry has its own implied vol."
+    ],
+    [
+     283.571,
+     289.843,
+     "Together they make the surface: the skew across strikes, and the term structure across expiries."
+    ]
+   ],
+   "end": 289.843
+  },
+  {
+   "start": 290.593,
+   "sents": [
+    [
+     290.593,
+     295.905,
+     "And on our data, an inverted VIX curve has meant bigger ranges ahead."
+    ],
+    [
+     296.185,
+     298.276,
+     "Range, never direction."
+    ]
+   ],
+   "end": 298.276
+  },
+  {
+   "start": 299.026,
+   "sents": [
+    [
+     299.026,
+     303.335,
+     "The full lesson has the maths, the worked numbers and a self-test."
+    ],
+    [
+     303.615,
+     305.066,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 305.066
+  }
+ ]
+}

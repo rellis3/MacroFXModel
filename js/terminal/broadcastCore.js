@@ -8,6 +8,8 @@
 import { spokenName, marketName } from './jarvisNames.js';
 import { readSeconds } from './showCore.js';
 import { holidayTag, londonParts } from './dayAheadCore.js';
+import { tuneHeadline } from './broadcastHeadline.js';
+import { planWeek, marketsClosed, lastPricedLabel, weekendWords } from './weekProgrammeCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const list = a => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
@@ -19,6 +21,8 @@ const ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'sevent
 const NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 /** A small whole number in words (up to twelve), else digits. */
 export const numWord = n => (Number.isInteger(n) && n >= 0 && n < NUMW.length ? NUMW[n] : String(n));
+/** A count that heads "of": "none" for zero ("none of the 51"), never "no of" (Helix evening 27 Nov 2026). */
+export const countWord = n => (n === 0 ? 'none' : numWord(n));
 const parts = d => { const o = {}; for (const p of new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d)) o[p.type] = p.value; return o; };
 /** The date three ways (London time): card "FRIDAY 20 NOVEMBER", spoken "Friday the twentieth of November", short "FRI 20 NOV", plus the London hour. */
 export function dateWords(now = new Date()) {
@@ -107,9 +111,12 @@ export function pickLead(inp = {}, n = 3) {
     const up = m.ratio > 0, tw = timesWords(m.ratio), k = nm++;
     // two phrasings, so two movers in one lead never share a sentence; beside the full-day ratio, the same move against the usual move by this hour (when the day is young)
     const rh = ratioByHour(m.ratio, inp.todShare), byHour = rh != null && Math.abs(rh) >= Math.abs(m.ratio) * 1.15 ? ` By this hour of the day, that is ${timesWords(rh) === 'about' ? 'about the usual' : `${timesWords(rh)} the usual`} so far.` : '';
-    const say = k === 0 ? `${spokenName(m.key)} is ${up ? 'up' : 'down'} ${pctWords(m.oc)}. That is ${tw === 'about' ? 'about its usual move' : `${tw} its usual move`}.${byHour}`
-      : `${spokenName(m.key)}, ${up ? 'up' : 'down'} ${pctWords(m.oc)}: ${tw === 'about' ? 'a normal-sized day' : `${tw} a normal day's travel`}.${byHour}`;
-    cand.push({ kind: 'mover', key: m.key, score: Math.min(a, 6), figure: timesFig(m.ratio), figLabel: 'its usual move', headline: `${marketName(m.key)} ${up ? 'up' : 'down'} ${pctFig(m.oc).replace(/^[+−]/, '')}`, sub: `${up ? '▲ Up' : '▼ Down'} ${pctFig(m.oc).replace(/^[+−]/, '')} so far today, against its own usual move`, tone: up ? 'up' : 'dn', say });
+    // HELIX MEMORY: at most one day-on-day line (helixDeltas.js, against the last stored day), said with the market it is about
+    const dd = inp.dayDelta && inp.dayDelta.key === m.key && inp.dayDelta.text ? ` ${inp.dayDelta.text}` : '';
+    const say = (k === 0 ? `${spokenName(m.key)} is ${up ? 'up' : 'down'} ${pctWords(m.oc)}. That is ${tw === 'about' ? 'about its usual move' : `${tw} its usual move`}.${byHour}`
+      : `${spokenName(m.key)}, ${up ? 'up' : 'down'} ${pctWords(m.oc)}: ${tw === 'about' ? 'a normal-sized day' : `${tw} a normal day's travel`}.${byHour}`) + dd;
+    // the claim the evening scorer checks (helixScoreCore.js mover_big): a description of the day so far, checked against the close; never a forecast
+    cand.push({ kind: 'mover', key: m.key, claim: { kind: 'mover_big', key: m.key, ratio: m.ratio, oc: m.oc, hl: m.hl, range: m.range }, delta: !!dd, score: Math.min(a, 6), figure: timesFig(m.ratio), figLabel: 'its usual move', headline: `${marketName(m.key)} ${up ? 'up' : 'down'} ${pctFig(m.oc).replace(/^[+−]/, '')}`, sub: `${up ? '▲ Up' : '▼ Down'} ${pctFig(m.oc).replace(/^[+−]/, '')} so far today, against its own usual move`, tone: up ? 'up' : 'dn', say });
   }
   // the textbook-links count no longer competes for the lead (owner, 24 Nov 2026: it led both programmes, and the desk's tests give those macro links little weight); it stays a
   // one-line segment. inp.chainLead = true brings it back.
@@ -130,9 +137,28 @@ export function pickLead(inp = {}, n = 3) {
   const bd = inp.board;
   // a holiday or half day is said with the quiet start, so a thin board is read as the calendar (Helix review wave 1.10)
   let hol = ''; try { const h = holidayTag(+(inp.now ?? Date.now())); const c = h?.today.find(x => x.market === 'US stock market'); if (c) hol = ` Today is ${c.name.replace(/^Day after/, 'the day after')}, ${/early/.test(c.kind) ? 'a US half day' : 'a US holiday'}, so a thin board is the calendar, not a calm market.`; } catch (e) { hol = ''; }
-  if (!out.length && bd && bd.n) out.push({ kind: 'quiet', score: 0, figure: `${bd.quiet} of ${bd.n}`, figLabel: 'markets barely moving', headline: 'A quiet start', sub: hol ? 'A US holiday session' : 'No market is far outside its usual move', tone: 'tx', say: `a quiet start. ${cap1(numWord(bd.quiet))} of the ${bd.n} markets are barely moving against their usual size.${fin(inp.todShare) && inp.todShare < 0.5 ? ` By this hour a usual day has done only about ${Math.round(inp.todShare * 100)} percent of its moving, so part of the quiet is the clock.` : ''}${hol}` });
+  if (!out.length && bd && bd.n && inp.pod === 'evening') out.push(eveningDay(inp, bd, hol));
+  if (!out.length && bd && bd.n) out.push({ kind: 'quiet', score: 0, figure: `${bd.quiet} of ${bd.n}`, figLabel: 'markets barely moving', headline: 'A quiet start', sub: hol ? 'A US holiday session' : 'No market is far outside its usual move', tone: 'tx', claim: { kind: 'quiet_start', quiet: bd.quiet, n: bd.n, todShare: inp.todShare }, say: `a quiet start. ${cap1(numWord(bd.quiet))} of the ${bd.n} markets are barely moving against their usual size.${fin(inp.todShare) && inp.todShare < 0.5 ? ` By this hour a usual day has done only about ${Math.round(inp.todShare * 100)} percent of its moving, so part of the quiet is the clock.` : ''}${hol}` });
   for (const x of out) x.text = cap1(x.say);
   return out;
+}
+/**
+ * The EVENING lead when no market the owner trades leads: the day described, never "a quiet start". Busy (three or more markets at 1.5 times their usual move, or half the
+ * board past its typical range) or quiet. "Little changed" (the close against the open) never contradicts "ran past its range" (high to low): both can be true of one market.
+ */
+function eveningDay(inp, bd, hol) {
+  const rows = (inp.rows ?? inp.movers ?? []).filter(r => r && fin(r.ratio)), n = bd.n;
+  const big = rows.filter(r => Math.abs(r.ratio) >= 1.5).length, sized = rows.filter(r => fin(r.range) && r.range > 0 && fin(r.hl)), over = sized.filter(r => r.hl > r.range).length;
+  const halfDay = /half day/.test(hol), holTxt = hol.replace(' Today is ', ' Today was ').replace(/, so a thin board is the calendar, not a calm market\.$/, '');
+  if (big >= 3 || (sized.length >= 4 && over / sized.length >= 0.5)) {
+    const t = ['a busy day beyond the headline.'];
+    if (big) t.push(`${cap1(numWord(big))} of the ${n} markets moved at least one and a half times their usual size${over ? `, and ${numWord(over)} of ${sized.length} travelled further than their typical range` : ''}.`);
+    else t.push(`${cap1(countWord(over))} of ${sized.length} markets travelled further than their typical range.`);
+    if (hol) t.push(`${holTxt.trim()}${halfDay ? ', and the board still moved' : ''}.`);
+    return { kind: 'quiet', score: 0, figure: big ? `${big} of ${n}` : `${over} of ${sized.length}`, figLabel: big ? 'markets past 1.5× usual' : 'markets past their typical range', headline: 'A busy day', sub: hol ? 'On a US holiday session' : 'Big moves beyond the headline', tone: 'tx', say: t.join(' ') };
+  }
+  return { kind: 'quiet', score: 0, figure: `${bd.quiet} of ${n}`, figLabel: 'markets little changed', headline: 'A quiet day', sub: hol ? 'A US holiday session' : 'No market far outside its usual move', tone: 'tx',
+    say: `a quiet day. ${cap1(countWord(bd.quiet))} of the ${n} markets finished little changed against their usual size.${hol ? hol.replace(' Today is ', ' Today was ').replace('so a thin board is the calendar', 'so the thin board was the calendar') : ''}` };
 }
 /** The lead's openers, rotated by the day of the year (form = doy % 3): the same date always gets the same words. */
 export const LEAD_OPENERS = [
@@ -161,12 +187,13 @@ export const BUILTIN = {
     if (pick.length < 2) return null;
     const t = [`The vol model's typical range for today, high to low: ${list(pick.map(r => `${spokenName(r.key)} about ${pctWords(r.range)}`))}.`];
     const used = pick.filter(r => fin(r.hl) && r.hl > 0).map(r => ({ r, u: r.hl / r.range })).sort((a, b) => b.u - a.u)[0];
+    const claims = used && used.u >= 0.25 ? [{ kind: 'range_used', key: used.r.key, used: used.u, hl: used.r.hl, range: used.r.range, cue: 'has already used' }] : [];
     if (used && used.u >= 0.25) t.push(`${cap1(spokenName(used.r.key))} has already used ${used.u >= 1 ? 'all' : `${Math.round(used.u * 100)} percent`} of its${used.u >= 1 ? ' typical range, and more' : ''}.`.replace(/of its\.$/, 'of it.'));
     // the typical range is the MEDIAN day, so half of all days run bigger (Helix review 0.3); "one day in four" belongs to the p75 figure, said with it
     const p75 = pick.find(r => fin(r.range75) && r.range75 > r.range);
     if (p75) t.push(`Half of all days run bigger than the typical range; one day in four runs past ${pctWords(p75.range75)} on ${spokenName(p75.key)}. Those are sizes, not direction.`);
     else t.push('Half of all days run bigger than the typical range. Those are sizes, not direction.');
-    return { title: "Today's ranges", view: 'vol', cam: null, text: t.join(' '), figure: { value: `${pick[0].range >= 1 ? pick[0].range.toFixed(1) : String(+pick[0].range.toFixed(2))}%`, label: `${marketName(pick[0].key, { short: true })} typical range` } };
+    return { title: "Today's ranges", view: 'vol', cam: null, text: t.join(' '), claims, figure: { value: `${pick[0].range >= 1 ? pick[0].range.toFixed(1) : String(+pick[0].range.toFixed(2))}%`, label: `${marketName(pick[0].key, { short: true })} typical range` } };
   },
   // EVENING: how much of its typical high-to-low range each headline market actually used today (the morning's ranges scene, told looking back). Sizes, never direction.
   rangeused(inp) {
@@ -177,6 +204,9 @@ export const BUILTIN = {
     const pc = v => pctWords(v);
     const t = [`This morning's typical ranges, against the day.`, ...top.map(x => `${cap1(spokenName(x.r.key))}: ${pc(x.r.range)} expected, ${pc(x.r.hl)} travelled.`)];
     t.push(over ? `${cap1(numWord(over))} of ${rows.length} markets ran past their typical range.` : `None of the ${rows.length} markets ran past its typical range.`);
+    // the base rate (Helix 27 Nov 2026): the typical range is the median day, so on an ordinary day about half the board runs past it
+    const share = over / rows.length;
+    t.push(`The typical range is the median day, so on an ordinary day about half of them would${share >= 0.65 ? '; today ran wide' : share <= 0.35 ? '; today ran narrow' : ''}.`);
     return { title: 'Morning range vs the day', view: 'vol', cam: null, text: t.join(' '), figure: { value: `${Math.round(top[0].u * 100)}%`, label: `${marketName(top[0].r.key, { short: true })} of the morning's range` } };
   },
   // the board's counts are in the Markets segue; the body names the movers, skipping any the lead has already covered (inp.leadKeys)
@@ -189,6 +219,7 @@ export const BUILTIN = {
       const two = fresh.filter(m => m !== top).slice(0, 2).map(mvWord); if (two.length) t.push(`Behind it, ${list(two)}.`);
     } else if (fresh.length) t.push(`Beyond the lead, ${list(fresh.slice(0, 3).map(mvWord))}.`);
     else t.push(`Every candle is scaled to its own market's usual day.`);
+    const dd = inp.dayDelta; if (dd?.text && !inp.guide && inp.leadKeys && !inp.leadKeys.includes(dd.key)) t.push(dd.text);      // HELIX MEMORY: the day-on-day line, once, when the lead did not say it
     return { title: 'Today as candles', view: 'candles', cam: { fly: true }, text: t.join(' '), figure: top ? { value: timesFig(top.ratio), label: `${marketName(top.key, { short: true })} vs usual` } : { value: `${bd.up} / ${bd.dn}`, label: 'up / down' } };
   },
   chain(inp) {
@@ -221,46 +252,53 @@ const isFx = k => /^[A-Z]{6}$/.test(k) && FX.has(k.slice(0, 3)) && FX.has(k.slic
  * Each has its own shape, so no two segues share a phrase; none of them counts ("First" belongs to the lead).
  */
 export const SEGMENTS = [
-  { id: 'markets', name: 'Markets', segue: 'Starting with the markets.', tiers: [['candles', 'wx']],
-    say: ({ inp }) => { const b = inp.board; return b?.n ? `Starting with the markets. Of ${b.n} on the board, ${b.up} ${isAre(b.up)} up, ${b.dn} down, ${b.quiet} barely moving.` : null; } },
+  // FIVE LENSES (owner, 28 Nov 2026: each programme its own analysis and pictures): am = the MORNING's tiers (what is set up for the day), ev = the EVENING's (what happened and why);
+  // null = the segment is not in that programme. The specials and the two week programmes have their own scene lists (SPECIAL_SEGMENTS below, weekProgrammeCore.js).
+  { id: 'markets', name: 'Markets', segue: 'Starting with the markets.', tiers: [['candles', 'wx']], am: [['candles']], ev: [['wx'], ['candles']],
+    say: ({ inp }) => { const b = inp.board; return b?.n ? `Starting with the markets. Of ${b.n} on the board, ${b.up} ${isAre(b.up)} up, ${b.dn} down, ${b.quiet} ${inp.pod === 'evening' ? 'little changed' : 'barely moving'}.` : null; } },
   { id: 'chain', name: 'The Chain', segue: 'The chain.', bodyless: true, tiers: [['reactor'], ['chainfly'], ['chain']],      // one line (owner, 24 Nov 2026): the counts, no body
     say: ({ inp, leadKinds }) => {
       const c = inp.chain; if (!c || !fin(c.holding) || !fin(c.broken)) return null;
       if (!c.broken) return `The chain is intact: all ${c.holding} judged links hold.`;
       return `The chain: ${c.holding} links holding, ${c.broken} broken.`;
     } },
-  { id: 'macro', name: 'The Macro', segue: 'The bigger picture.', tiers: [['moneyglobe', 'surprise', 'cycle']], say: ({ fig }) => (fig ? `The bigger picture: ${fig}.` : null) },
-  { id: 'rates', name: 'Rates', segue: 'Rates.', tiers: [['cbpaths', 'yields']], say: ({ fig }) => (fig ? `Rates. The headline number: ${fig}.` : null) },
-  { id: 'ccy', name: 'Currencies', segue: 'Currencies.', tiers: [['fxgrid'], ['ccy']],
+  { id: 'macro', name: 'The Macro', segue: 'The bigger picture.', tiers: [['moneyglobe', 'surprise', 'cycle']], am: [['moneyglobe', 'cycle']], ev: null },      // the figure stays on screen; a bare figure is not a sentence (Helix 27 Nov 2026)
+  { id: 'rates', name: 'Rates', segue: 'Rates.', tiers: [['cbpaths', 'yields']], ev: null },
+  { id: 'ccy', name: 'Currencies', segue: 'Currencies.', tiers: [['fxgrid'], ['ccy']], am: null,
     say: ({ inp }) => {       // a count, not a name: the scene names the pairs itself
       const fx = (inp.rows ?? []).filter(r => r && isFx(r.key) && fin(r.ratio)); if (!fx.length) return null;
       const moving = fx.filter(r => r.tone !== 'quiet').length;
       return !moving ? `Currencies. All ${fx.length} pairs are quiet.` : moving === fx.length ? `Currencies. All ${fx.length} pairs are on the move.` : `Currencies. ${cap1(numWord(moving))} of ${fx.length} pairs are on the move.`;
     } },
-  { id: 'vol', name: 'Volatility', segue: 'Volatility.', words: 70, tiers: [['vol'], ['ivsurf']],
+  { id: 'vol', name: 'Volatility', segue: 'Volatility.', words: 70, tiers: [['vol'], ['ivsurf']], ev: null,
     say: ({ inp, fig }) => {
       const rows = (inp.rows ?? []).filter(r => r && fin(r.ratio)), big = rows.filter(r => Math.abs(r.ratio) >= 2).length;
-      return big ? `Over to volatility. ${cap1(numWord(big))} of ${rows.length} markets are moving at least twice their usual size.` : fig ? `Over to volatility: ${fig}.` : null;
+      return big ? `Over to volatility. ${cap1(numWord(big))} of ${rows.length} markets are moving at least twice their usual size.` : null;
     } },
-  { id: 'pos', name: 'Positioning', segue: 'Positioning, and where the options sit.', words: 70, tiers: [['gpillar', 'gterrain', 'cot'], ['gamma']], say: ({ fig }) => (fig ? `Positioning, and where the options sit: ${fig}.` : null) },
+  { id: 'pos', name: 'Positioning', segue: 'Positioning, and where the options sit.', words: 70, tiers: [['gpillar', 'gterrain', 'cot'], ['gamma']], ev: null },
   // THE WIDE programme's market-wide sections (25 Nov 2026; not in the phone Short): the tone and the news first, the bias after the outlook (morning) or the releases (evening)
   { id: 'tone', name: 'Market Tone', wide: true, keep: 2, segue: '', tiers: [['tone', 'wire'], ['wire']] },
   { id: 'deskview', name: "The Desk's View", wide: true, morning: true, segue: '', tiers: [['deskview']] },
   { id: 'bias', name: 'The Bias', wide: true, morning: true, segue: '', tiers: [['biasboard']] },
-  { id: 'biasday', name: 'The Bias Against the Day', wide: true, evening: true, segue: '', tiers: [['biasday']] },
-  { id: 'curve', name: 'The Curve', wide: true, segue: '', tiers: [['curve']] },
-  { id: 'stress', name: 'Stress & Positioning', wide: true, keep: 2, segue: '', tiers: [['stress', 'skew'], ['skew']] },
-  { id: 'cross', name: 'Cross-Asset', wide: true, words: 75, segue: '', tiers: [['net']] },
+  { id: 'curve', name: 'The Curve', wide: true, segue: '', tiers: [['curve']], ev: null },
+  { id: 'stress', name: 'Stress & Positioning', wide: true, keep: 2, segue: '', tiers: [['stress', 'skew'], ['skew']], am: null },
+  { id: 'cross', name: 'Cross-Asset', wide: true, words: 75, segue: '', tiers: [['net']], am: null },
   // THE EVENING programme (after 18:00 London) opens on THE DAY and THE RELEASES and closes on TOMORROW, and drops THE OUTLOOK. evening: true = only in the evening.
   { id: 'day', name: 'The Day', evening: true, keep: 2, segue: 'The day, looking back.', tiers: [['daymove', 'rangeused'], ['rangeused']], say: () => 'The day, looking back.' },
-  { id: 'releases', name: 'The Releases', evening: true, keep: 2, words: 75, segue: '', tiers: [['shocktoday', 'dayreview'], ['dayreview']] },      // the scene opens with its own words
+  { id: 'releases', name: 'The Releases', evening: true, keep: 2, words: 75, segue: '', tiers: [['shocktoday', 'dayreview'], ['dayreview']], ev: [['dayreview']] },      // the scene opens with its own words
   { id: 'next', name: 'Tomorrow', evening: true, words: 45, segue: '', tiers: [['tomorrow']] },
   // THE OUTLOOK: what today holds: the calendar with its expectations and typical reaction, then today's typical ranges. keep: 2 = both scenes play even in the quick and short cuts. First in the morning.
-  { id: 'ahead', name: 'The Outlook', segue: 'The outlook for today.', keep: 2, tiers: [['dayahead', 'ranges', 'shockwave'], ['ahead', 'ranges'], ['ranges']],
+  { id: 'ahead', name: 'The Outlook', segue: 'The outlook for today.', keep: 2, tiers: [['dayahead', 'ranges', 'shockwave'], ['ahead', 'ranges'], ['ranges']], am: [['dayahead', 'ranges'], ['ahead', 'ranges'], ['ranges']],
     say: ({ inp }) => { const n = (inp.events ?? []).map(normEvent).filter(Boolean).length; return n ? `The outlook for today: ${numWord(n)} high-impact release${n === 1 ? '' : 's'} on the clock.` : null; } },
 ];
+/** THE RELEASE SPECIAL's own scenes (the release itself: the reaction this time against every past one, the release's history, the surprise map), never the evening's. */
+export const SPECIAL_SEGMENTS = [
+  { id: 'sprint', name: 'The Reaction', keep: 1, words: 75, segue: '', tiers: [['shocktoday'], ['dayreview']] },
+  { id: 'sphist', name: 'Against History', keep: 1, words: 70, segue: '', tiers: [['shockwave']] },
+  { id: 'spsurp', name: 'The Surprise Map', keep: 1, words: 60, segue: '', tiers: [['surprise']] },
+];
 /** Every hook scene id the programme may use (so the director only prepares those). */
-export const wantedSceneIds = () => [...new Set(SEGMENTS.flatMap(s => s.tiers.flat()))].filter(id => !BUILTIN[id]);
+export const wantedSceneIds = () => [...new Set([...SEGMENTS, ...SPECIAL_SEGMENTS].flatMap(s => s.tiers.flat()))].filter(id => !BUILTIN[id]);
 /** In the QUICK broadcast a scene's line is cut to whole sentences of about this many words (eight segments, a little over two minutes). */
 // ───────── THE VISUAL GUIDE (owner, 26 Nov 2026): one reference video that explains every picture, so the briefs can be all analysis ─────────
 /** What each picture shows and how to read it, spoken in the guide video (a scene's own guide text, when it has one, is used instead). */
@@ -268,8 +306,7 @@ export const GUIDE_TEXT = {
   tone: 'Market tone opens each brief: the tape of how far each market has moved against its usual day, the risk flags and the geopolitical risk index, and the currencies ranked strongest to weakest.',
   wire: 'The news wire: the top stories since the last brief, each with chips showing the markets it touched and which way, green for up and red for down.',
   deskview: "The desk's view: the headline from the morning desk run, where eleven analysts and a head of desk read the data, with its view on each currency from strongly against to strongly for, and the risks it is watching. It is untested and scored every night.",
-  biasboard: "The bias board: the morning's calls, market by market, long or short, grouped by asset class, with the reason behind each. The evening brief scores every one against what the market actually did.",
-  biasday: 'The bias, scored: each call from the morning against the day, on fifteen-minute candles from seven in the morning London time. A call is with the market, against it, or flat if the move was under a quarter of a usual day.',
+  biasboard: "The bias board: the morning's reading, market by market, positive or negative, grouped by asset class, with the main reason behind each. It is a reading of the data, untested.",
   candles: "The market board: every desk market's candle for the session so far, standing on a trading floor. Height is the move against that market's usual day, so a tall candle is a big day for that market, whatever its price.",
   wx: 'Market weather: one glass panel per asset class and per currency, each with a little weather scene driven by its move today. Calm skies are a quiet day; storms are big moves.',
   reactor: 'The chain reactor: the macro chain as a glowing ring, cut into themes like energy, rates and currencies. Each link is a relationship we expect to hold, say higher yields and a stronger dollar; it glows when it is holding today and breaks when it is not.',
@@ -315,7 +352,7 @@ export const SHORT_DROP_EVENING = ['chain', 'vol', 'pos', 'ccy', 'macro', 'rates
 /** The one spoken disclaimer of the programme. */
 export const SIGNOFF_TEXT = 'That is the briefing. Description, not advice. Until tomorrow.';
 /** The programmes beyond the daily briefing (the laptop records them as their own videos): the Friday weekly recap and the release-day special. */
-export const PROGRAMMES = { briefing: 'briefing', weekly: 'weekly recap', special: 'release special' };
+export const PROGRAMMES = { briefing: 'briefing', weekly: 'week in review', weekahead: 'week ahead', special: 'release special' };
 /** The hook ahead of the greeting when the headline carries a number, rotated by the day of the year (deterministic, so a recording is reproducible). */
 export const HOOKS = [
   (fig, when) => `${cap1(fig)}. That is the number ${when}.`,
@@ -323,11 +360,22 @@ export const HOOKS = [
   fig => `${cap1(fig)}. Hold that number.`,
 ];
 /**
+ * The headline's number as a spoken phrase for the opening hook: "gold, up 2.4 percent" when the headline names a market, else the number alone ("13 basis points").
+ * Never the figure's label glued on ("2.4 percent, the gold": Helix evening 27 Nov 2026).
+ */
+export function heroFig(head) {
+  const f = head?.figure; if (!f?.value) return null;
+  const v = speakFig({ value: f.value }); if (!v) return null;
+  if (!head.key) return v;
+  const dir = head.tone === 'up' ? 'up ' : head.tone === 'dn' ? 'down ' : '';
+  return `${spokenName(head.key)}, ${dir}${dir ? v.replace(/^minus /, '') : v}`;
+}
+/**
  * The opening line. Briefing: "Good morning. This is Helix, with the morning briefing for Friday the twentieth of November." The weekly recap and the release special say what they are.
  * With a headline figure, the line opens on it (HOOKS, by date). release = { name, ccy, hm } for the special.
  */
 export function openerLine({ date, part, programme = 'briefing', head = null, release = null, when = 'today' }) {
-  const g = greeting(date.hour), fig = head?.figure?.value ? speakFig(head.figure) : null;
+  const g = greeting(date.hour), fig = heroFig(head);
   const hook = fig && programme !== 'special' ? `${HOOKS[((date.doy ?? 0) % HOOKS.length + HOOKS.length) % HOOKS.length](fig, when)} ` : '';
   if (programme === 'weekly') return `${hook}${g}. This is Helix, with the weekly recap for the week to ${date.spoken}.`;
   if (programme === 'special') {
@@ -378,13 +426,21 @@ export function keyFigure(text) {
  */
 export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick', rate = 1, budgetSec = SHORT_BUDGET_SEC, programme = 'briefing', pod: podAs = null, release = null } = {}) {
   if (!PROGRAMMES[programme]) programme = 'briefing';
+  // THE WEEK PROGRAMMES: their own planner over the server's week blocks (never the day's live feeds)
+  if (programme === 'weekly' || programme === 'weekahead') {
+    const d = dateWords(inp.now ?? new Date());
+    return planWeek(programme, programme === 'weekly' ? inp.week : inp.weekAhead, { have: v => !have || have.has(v) || CORE_VIEWS.has(v), hour: d.hour, short: mode === 'short', date: d });
+  }
+  // WEEKEND MODE: a briefing played while the markets are shut reads every figure as last priced, at Friday's close
+  const closedAt = programme === 'briefing' && mode !== 'guide' && (inp.closed ?? marketsClosed(+(inp.now ?? Date.now())));
+  if (closedAt) { const P = planBroadcast({ ...inp, closed: false }, { hooks, have, mode, rate, budgetSec, programme, pod: podAs, release }); return weekendPlan(P, +(inp.now ?? Date.now())); }
   const guide = mode === 'guide'; if (guide) { inp = { ...inp, guide: true }; mode = 'full'; }
   const quick = mode !== 'full', short = mode === 'short', words = short ? SHORT_WORDS : QUICK_WORDS, date = dateWords(inp.now ?? new Date()), viewOk = v => !have || have.has(v) || CORE_VIEWS.has(v);
   const built = {}, sceneFor = id => {
     if (id in built) return built[id];
     let x = null; const h = hooks.find(k => k.id === id);
     try {
-      if (h) { const r = h.build(inp, inp.extra?.[id] ?? null); if (r && r.text) x = { id, title: r.title ?? id, view: r.view ?? 'globe', cam: r.cam ?? null, text: clean(guide ? (GUIDE_TEXT[id] ?? r.guide ?? r.text) : r.text), enter: r.enter, motion: r.motion, sync: !!r.sync, figure: r.figure ?? r.key ?? null, panel: r.panel ?? null }; }
+      if (h) { const r = h.build(inp, inp.extra?.[id] ?? null); if (r && r.text) x = { id, title: r.title ?? id, view: r.view ?? 'globe', cam: r.cam ?? null, text: clean(guide ? (GUIDE_TEXT[id] ?? r.guide ?? r.text) : r.text), enter: r.enter, motion: r.motion, sync: !!r.sync, figure: r.figure ?? r.key ?? null, panel: r.panel ?? null, claims: Array.isArray(r.claims) ? r.claims.map(c => (c?.cue ? { ...c, cue: clean(c.cue) } : c)) : null }; }
       else if (BUILTIN[id]) { const r = BUILTIN[id](inp); if (r) x = { id, ...r }; }
     } catch (e) { x = null; }
     if (x && !viewOk(x.view)) x = null;
@@ -395,7 +451,10 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
   day.splice(day.findIndex(s => s.id === 'rates') + 1, 0, ...[w('curve')].filter(Boolean));      // wide: the Treasury curve straight after rates
   day.splice(day.findIndex(s => s.id === 'vol'), 0, ...[w('cross'), w('stress')].filter(Boolean));      // wide: cross-asset before volatility
   // morning: the outlook first; afternoon: the outlook last; evening: the day and its releases first, tomorrow last, no outlook (the day is done)
-  const order = guide ? [seg('tone'), seg('deskview'), seg('bias'), seg('biasday'), seg('ahead'), ...day, seg('day'), seg('releases'), seg('next')].filter(Boolean) : (pod === 'morning' ? [w('tone'), seg('ahead'), w('deskview'), w('bias'), ...day] : pod === 'evening' ? [w('tone'), seg('day'), seg('releases'), w('biasday'), ...day, seg('next')] : [w('tone'), ...day, seg('ahead')]).filter(Boolean);
+  const lens = s => { const t = pod === 'morning' || pod === 'afternoon' ? s.am : pod === 'evening' ? s.ev : undefined; return t === undefined ? s : t === null ? null : { ...s, tiers: t }; };
+  const lensed = programme === 'special' ? SPECIAL_SEGMENTS : null;
+  const order0 = guide ? [seg('tone'), seg('deskview'), seg('bias'), seg('ahead'), ...day, seg('day'), seg('releases'), seg('next')].filter(Boolean) : (pod === 'morning' ? [w('tone'), seg('ahead'), w('deskview'), w('bias'), ...day] : pod === 'evening' ? [w('tone'), seg('day'), seg('releases'), ...day, seg('next')] : [w('tone'), ...day, seg('ahead')]).filter(Boolean);
+  const order = lensed ?? (guide ? order0 : order0.map(lens).filter(Boolean));
   for (const s of order) {
     let scenes = [];
     for (const tier of s.tiers) { scenes = tier.map(sceneFor).filter(Boolean); if (scenes.length) break; }
@@ -404,10 +463,10 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
     segs.push({ id: s.id, name: s.name, segue: s.segue, scenes });
   }
   const part = partOfDay(date.hour), when = part === 'morning' ? 'this morning' : part === 'afternoon' ? 'this afternoon' : 'tonight';
-  const head = !guide && inp.headline?.headline ? inp.headline : null;
-  let lead = guide ? [] : pickLead({ ...inp, headKeys: head?.keys ?? (head?.key ? [head.key] : []) }, short ? 2 : 3); if (lead.length === 3 && lead[2].score < 1.5) lead = lead.slice(0, 2);       // a weak third item is left out: two strong stories beat three
+  const head = !guide && inp.headline?.headline ? tuneHeadline(inp.headline, { rows: inp.rows ?? inp.movers ?? [] }) : null;
+  let lead = guide ? [] : pickLead({ ...inp, pod, headKeys: head?.keys ?? (head?.key ? [head.key] : []) }, short ? 2 : 3); if (lead.length === 3 && lead[2].score < 1.5) lead = lead.slice(0, 2);       // a weak third item is left out: two strong stories beat three
   const lines = leadLines(lead, when, date.doy % 3), leadKeys = lead.map(x => x.key).filter(Boolean);
-  const ctxInp = { ...inp, leadKeys };
+  const ctxInp = { ...inp, leadKeys, pod };
   const build = list => {
     const total = list.length + 1, items = [], said = new Set();          // + the sign-off
     for (const l of lines) for (const x of sentences(l)) said.add(norm(x));
@@ -419,7 +478,7 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
     if (head) items.push({ kind: 'headline', head, title: 'The Headline', view: head.key ? 'session' : 'globe', cam: head.key ? { chart: head.key, tf: '1h', back: head.day && pod !== 'evening' ? 1 : 0 } : { region: 'world' }, hold: 0.9, text: headText });
     lead.forEach((x, i) => items.push({ kind: 'lead', idx: i, n: lead.length, lead: x, title: 'The Lead', view: 'globe', cam: x.key ? { focus: x.key } : { region: 'world' }, hold: 0.6, text: lines[i] }));
     for (const s of list) {
-      const seg = { id: s.id, name: s.name, num: s.num, total }, def = SEGMENTS.find(x => x.id === s.id);
+      const seg = { id: s.id, name: s.name, num: s.num, total }, def = SEGMENTS.find(x => x.id === s.id) ?? SPECIAL_SEGMENTS.find(x => x.id === s.id);
       items.push({ kind: 'bumper', seg, title: s.name, view: s.scenes[0].view, cam: null, hold: short ? 1.2 : 1.9, text: '' });
       s.scenes.forEach((sc, j) => {
         const src = sc.id === 'candles' ? (BUILTIN.candles(ctxInp)?.text ?? sc.text) : sc.text;          // the board's body knows what the lead already said
@@ -443,6 +502,15 @@ export function planBroadcast(inp = {}, { hooks = [], have = null, mode = 'quick
   if (short) for (const id of (pod === 'evening' ? SHORT_DROP_EVENING : SHORT_DROP)) { if (P.totalSec <= budget) break; if (segsUsed.some(x => x.id === id)) { segsUsed = segsUsed.filter(x => x.id !== id); P = build(segsUsed.map(x => ({ ...x }))); } }
   const { items, total, totalSec } = P;
   return { guide, programme, date, lead, segments: segsUsed.map((s, i) => ({ id: s.id, name: s.name, num: i + 1, total, scenes: s.scenes.map(x => x.id) })), items, ticker: tickerItems(inp.rows ?? inp.movers ?? []), totalSec };
+}
+
+/** A briefing on a shut market: every line said as last priced (Friday's close), the lead's cards too, and the header label "WEEK TO FRI 27 NOV · LAST PRICED" (never STALE). */
+export function weekendPlan(P, nowMs) {
+  const fix = t => (t == null ? t : weekendWords(t));
+  const items = P.items.map(x => ({ ...x, title: fix(x.title), scene: x.scene ? { ...x.scene, title: fix(x.scene.title), panel: x.scene.panel ? { ...x.scene.panel, kicker: fix(x.scene.panel.kicker), title: fix(x.scene.panel.title) } : x.scene.panel } : x.scene, text: x.kind === 'open' ? `${x.text} The markets are closed, so every figure is last priced, at Friday's close.` : fix(x.text),
+    lead: x.lead ? { ...x.lead, headline: fix(x.lead.headline), sub: fix(x.lead.sub) } : x.lead, head: x.head ? { ...x.head, kicker: fix(x.head.kicker), headline: fix(x.head.headline), means: fix(x.head.means), say: fix(x.head.say) } : x.head }));
+  return { ...P, items, lead: P.lead.map(l => ({ ...l, say: fix(l.say), text: fix(l.text), sub: fix(l.sub), headline: fix(l.headline) })), closed: true, weekLabel: lastPricedLabel(nowMs),
+    totalSec: Math.round(items.reduce((a, x) => a + (x.text ? readSeconds(x.text) : 0) + (x.hold ?? 0), 0)) };
 }
 
 /** How long an item holds on screen with the voice off, at a speed: reading time plus its card hold. */

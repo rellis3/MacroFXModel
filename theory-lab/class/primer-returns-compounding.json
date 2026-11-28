@@ -1,0 +1,95 @@
+{
+  "slug": "primer-returns-compounding",
+  "title": "Returns and compounding, explained",
+  "lesson": "lessons/primer-returns-compounding.html",
+  "minutes": 6,
+  "blurb": "Why up 50% then down 50% loses you a quarter, and how volatility quietly eats compounded returns.",
+  "sources": ["lessons/primer-returns-compounding.html"],
+  "scenes": [
+    { "title": "A puzzle", "w": 800, "h": 450, "steps": [
+      { "say": "Here's a puzzle. You put 100 dollars in. In the first year it goes up 50 percent. In the second year it goes down 50 percent.",
+        "do": [ {"box":"a","x":60,"y":170,"w":160,"h":90,"text":"$100","sub":"start","tone":"blue"},
+                {"box":"b","x":320,"y":60,"w":160,"h":90,"text":"$150","sub":"year 1","tone":"green"},
+                {"arrow":["a","b"],"label":"+50%","tone":"green","bend":-10} ] },
+      { "say": "The average of plus 50 and minus 50 is zero. So you'd expect to be back at 100 dollars.",
+        "do": [ {"note":"avg","x":400,"y":410,"text":"average return: 0%","size":26} ] },
+      { "say": "But you're not. You've got 75 dollars. You've lost a quarter of your money on an average return of zero.",
+        "do": [ {"box":"c","x":580,"y":250,"w":160,"h":90,"text":"$75","sub":"year 2","tone":"red"},
+                {"arrow":["b","c"],"label":"−50%","tone":"red","bend":-10},
+                {"note":"loss","x":660,"y":378,"text":"−25%","size":30,"tone":"red"} ] }
+    ]},
+    { "title": "A bigger base", "w": 800, "h": 450, "steps": [
+      { "say": "The reason is the base each percentage is taken from. The 50 percent gain was added to 100 dollars, so it was worth 50 dollars.",
+        "do": [ {"chart":"w","x":80,"y":40,"w":640,"h":330,"title":"your money","xd":[-0.3,2.3],"yd":[0,170],"yt":[[50,"$50"],[100,"$100"],[150,"$150"]],"xt":[[0,"start"],[1,"year 1"],[2,"year 2"]]},
+                {"bars":"w1","chart":"w","data":[[0,100,"$100","blue"]],"bw":90},
+                {"bars":"w2","chart":"w","data":[[1,150,"$150","green"]],"bw":90} ] },
+      { "say": "The 50 percent loss was taken off 150 dollars, so it cost 75 dollars. Same percentage, bigger base, bigger loss.",
+        "do": [ {"bars":"w3","chart":"w","data":[[2,75,"$75","red"]],"bw":90},
+                {"note":"gain","chart":"w","at":[0.5,158],"text":"+$50","tone":"green","size":22},
+                {"note":"cost","chart":"w","at":[1.5,158],"text":"−$75","tone":"red","size":22} ] },
+      { "say": "That's the whole idea in one picture. Percentage moves multiply. They don't add.",
+        "do": [ {"note":"mult","x":400,"y":414,"text":"percentages multiply: 100 × 1.5 × 0.5 = 75","size":24,"tone":"amber"} ] }
+    ]},
+    { "title": "Log returns add up", "w": 800, "h": 450, "steps": [
+      { "say": "That's awkward when you want to add up returns over many days. So quants use log returns instead: the natural log of today's price over yesterday's.",
+        "do": [ {"note":"lr","x":400,"y":50,"text":"log return = ln(today ÷ yesterday)","size":28,"tone":"amber"} ] },
+      { "say": "The log of plus 50 percent is about plus 0.41. The log of minus 50 percent is about minus 0.69.",
+        "speak": "The log of plus 50 percent is about plus nought point four one. The log of minus 50 percent is about minus nought point six nine.",
+        "do": [ {"box":"l1","x":90,"y":140,"w":260,"h":90,"text":"+50%","sub":"log +0.41","tone":"green"},
+                {"box":"l2","x":450,"y":140,"w":260,"h":90,"text":"−50%","sub":"log −0.69","tone":"red"} ] },
+      { "say": "Add them and you get minus 0.29, which is exactly the log of 0.75. The 25 percent loss, with no correction needed. Log returns simply add up over time.",
+        "speak": "Add them and you get minus nought point two nine, which is exactly the log of nought point seven five. The 25 percent loss, with no correction needed. Log returns simply add up over time.",
+        "do": [ {"box":"sum","x":250,"y":290,"w":300,"h":90,"text":"sum: −0.29","sub":"= ln(0.75), the real −25%","tone":"amber"},
+                {"arrow":["l1","sum"],"bend":10}, {"arrow":["l2","sum"],"bend":-10} ] }
+    ]},
+    { "title": "Volatility drag", "w": 800, "h": 450, "steps": [
+      { "say": "The puzzle has a general rule behind it. What your money actually grows at is roughly the average return minus half the variance. That gap is called volatility drag.",
+        "do": [ {"note":"rule","x":400,"y":44,"text":"compounded growth ≈ average − σ²/2","size":28,"tone":"amber"} ] },
+      { "say": "At 10 percent volatility, the drag is about half a percent a year. At 20 percent, it's 2 percent. At 50 percent volatility, it's 12 and a half percent a year.",
+        "do": [ {"chart":"d","x":110,"y":84,"w":580,"h":300,"title":"drag a year (σ²/2)","xd":[0.4,3.6],"yd":[0,15],"yt":[[0,"0"],[5,"5%"],[10,"10%"]],"xt":[[1,"σ 10%"],[2,"σ 20%"],[3,"σ 50%"]]},
+                {"bars":"d1","chart":"d","data":[[1,0.5,"0.5%","blue"]],"bw":80},
+                {"bars":"d2","chart":"d","data":[[2,2,"2%","amber"]],"bw":80},
+                {"bars":"d3","chart":"d","data":[[3,12.5,"12.5%","red"]],"bw":80} ] },
+      { "say": "Notice it grows with the square of volatility. Double the volatility and the drag quadruples. So a strategy averaging 8 percent a year at 20 percent volatility really compounds at about 6.",
+        "do": [ {"note":"sq","x":400,"y":420,"text":"double the volatility → four times the drag","size":23,"tone":"red"} ] }
+    ]},
+    { "title": "Time and the square root", "w": 800, "h": 450, "steps": [
+      { "say": "One more rule from the same maths. Volatility grows with the square root of time, not with time itself.",
+        "do": [ {"note":"sqrt","x":400,"y":44,"text":"volatility over T days = daily vol × √T","size":28,"tone":"amber"} ] },
+      { "say": "So a week of five trading days moves about 2.2 times a typical day, not five times. Twenty days moves about 4.5 times a day, not twenty.",
+        "speak": "So a week of five trading days moves about two point two times a typical day, not five times. Twenty days moves about four and a half times a day, not twenty.",
+        "do": [ {"chart":"s","x":110,"y":84,"w":580,"h":300,"title":"typical move, in daily moves","xd":[0.4,3.6],"yd":[0,5.2],"yt":[[0,"0"],[2,"2×"],[4,"4×"]],"xt":[[1,"1 day"],[2,"5 days"],[3,"20 days"]]},
+                {"bars":"s1","chart":"s","data":[[1,1,"1×","blue"],[2,2.236,"2.2×","blue"],[3,4.472,"4.5×","amber"]],"bw":80} ] },
+      { "say": "That's because the variances of separate days add up, and volatility is the square root of variance. Our own range forecasts scale daily volatility exactly this way.",
+        "do": [ {"note":"var","x":400,"y":420,"text":"variances add; volatility is their square root","size":22} ] }
+    ]},
+    { "title": "It happened: leveraged funds", "w": 800, "h": 450, "steps": [
+      { "say": "Volatility drag is very real in leveraged funds that reset every day. In a 2009 example from US regulators, an index rose 2 percent over a choppy stretch, while a fund promising twice the index fell 6 percent.",
+        "speak": "Volatility drag is very real in leveraged funds that reset every day. In a 2009 example from U S regulators, an index rose 2 percent over a choppy stretch, while a fund promising twice the index fell 6 percent.",
+        "do": [ {"box":"ix","x":90,"y":90,"w":270,"h":100,"text":"the index","sub":"+2%","tone":"green"},
+                {"box":"x2","x":440,"y":90,"w":270,"h":100,"text":"the 2× fund","sub":"−6%","tone":"red"} ] },
+      { "say": "Doubling the daily moves quadruples the drag. In a choppy market, that's enough to turn a gain into a loss.",
+        "do": [ {"icon":"down","name":"down","x":520,"y":230,"s":1.1,"tone":"red","label":"choppy market, 2× daily"},
+                {"note":"dq","x":230,"y":300,"text":"2× the moves = 4× the drag","size":24,"tone":"amber"} ] }
+    ]},
+    { "title": "What it means for you", "w": 800, "h": 450, "steps": [
+      { "say": "So what do you take from this into trading? First, judge results by what compounds, not by the average trade.",
+        "do": [ {"box":"u1","x":60,"y":60,"w":680,"h":82,"text":"Judge by what compounds, not the average","sub":"the average hides the drag","tone":"blue"} ] },
+      { "say": "Second, the size of your swings matters as much as your average. Risking a big slice of your account per trade raises the volatility of your account, and the drag grows with its square.",
+        "do": [ {"box":"u2","x":60,"y":166,"w":680,"h":82,"text":"Big size per trade → much bigger drag","sub":"drag grows with the square of the swings","tone":"amber"} ] },
+      { "say": "And third, when you scale a daily range up to a week or a month, use the square root of time. That's what our range numbers do.",
+        "do": [ {"box":"u3","x":60,"y":272,"w":680,"h":82,"text":"Scale ranges with √time","sub":"a week is about 2.2 days, not 5","tone":"green"} ] }
+    ]},
+    { "title": "Recap", "w": 800, "h": 450, "steps": [
+      { "say": "Let's recap. Percentage moves multiply, so up 50 then down 50 loses a quarter.",
+        "do": [ {"note":"t8","x":400,"y":40,"text":"recap","size":30},
+                {"box":"r1","x":70,"y":78,"w":660,"h":80,"text":"Percentages multiply: +50% then −50% = −25%","size":21,"tone":"blue"} ] },
+      { "say": "Log returns add up exactly over time. And volatility drag, about half the variance, is the gap between the average and what actually compounds.",
+        "do": [ {"box":"r2","x":70,"y":178,"w":660,"h":80,"text":"Compounded ≈ average − σ²/2","size":21,"tone":"amber"} ] },
+      { "say": "And volatility grows with the square root of time.",
+        "do": [ {"box":"r3","x":70,"y":278,"w":660,"h":80,"text":"Volatility grows with √time","size":21,"tone":"green"} ] },
+      { "say": "The full lesson has the derivations and an interactive drag chart. Thanks for watching.",
+        "do": [ {"note":"end","x":400,"y":406,"text":"full lesson: the derivations and a drag chart","size":19} ] }
+    ]}
+  ]
+}

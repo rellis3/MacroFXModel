@@ -1,0 +1,727 @@
+{
+ "slug": "ito-lemma",
+ "hash": "ce587647",
+ "voice": "bm_george",
+ "speed": 0.96,
+ "duration": 416.083,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.285,
+     "Let's start with a game."
+    ],
+    [
+     4.565,
+     5.845,
+     "Flip a coin."
+    ],
+    [
+     6.125,
+     8.195,
+     "Heads, you take one step up."
+    ],
+    [
+     8.475,
+     10.395,
+     "Tails, one step down."
+    ],
+    [
+     10.675,
+     12.808,
+     "Then flip again, and again."
+    ]
+   ],
+   "end": 12.808
+  },
+  {
+   "start": 13.558,
+   "sents": [
+    [
+     13.558,
+     16.054,
+     "Here's what a hundred flips can look like."
+    ],
+    [
+     16.334,
+     19.555,
+     "It wanders up and down, with no plan at all."
+    ]
+   ],
+   "end": 19.555
+  },
+  {
+   "start": 20.305,
+   "sents": [
+    [
+     20.305,
+     22.417,
+     "So here's a question for you."
+    ],
+    [
+     22.697,
+     27.092,
+     "After a hundred flips, how far from the start would you typically end up?"
+    ],
+    [
+     27.372,
+     28.247,
+     "Zero?"
+    ],
+    [
+     28.527,
+     29.401,
+     "Fifty?"
+    ],
+    [
+     29.681,
+     30.684,
+     "A hundred?"
+    ],
+    [
+     30.964,
+     32.628,
+     "Pause and decide."
+    ]
+   ],
+   "end": 32.628,
+   "ask": {
+    "q": "After 100 coin flips, how far from the start do you typically end up?",
+    "at": 32.628,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 39.378,
+   "sents": [
+    [
+     39.378,
+     41.703,
+     "The answer is about ten steps."
+    ],
+    [
+     41.983,
+     46.207,
+     "Not zero, because the ups and downs never cancel perfectly."
+    ],
+    [
+     46.487,
+     48.621,
+     "And nowhere near a hundred."
+    ],
+    [
+     48.901,
+     51.738,
+     "Ten is the square root of a hundred."
+    ]
+   ],
+   "end": 51.738
+  },
+  {
+   "start": 53.038,
+   "sents": [
+    [
+     53.038,
+     56.409,
+     "That's the most important fact in this whole lesson."
+    ],
+    [
+     56.689,
+     62.022,
+     "The typical distance grows with the square root of time, not with time itself."
+    ]
+   ],
+   "end": 62.022
+  },
+  {
+   "start": 62.772,
+   "sents": [
+    [
+     62.772,
+     67.188,
+     "Four times as many flips only doubles the typical distance."
+    ],
+    [
+     67.468,
+     71.735,
+     "A hundred times as many takes you only ten times as far."
+    ]
+   ],
+   "end": 71.735
+  },
+  {
+   "start": 72.485,
+   "sents": [
+    [
+     72.485,
+     76.474,
+     "Now make the steps tiny and the flips incredibly fast."
+    ],
+    [
+     76.754,
+     80.103,
+     "In the limit, you get a path called Brownian motion."
+    ],
+    [
+     80.383,
+     82.943,
+     "Mathematicians call it W."
+    ]
+   ],
+   "end": 82.943
+  },
+  {
+   "start": 83.693,
+   "sents": [
+    [
+     83.693,
+     86.147,
+     "And the square-root rule still holds."
+    ],
+    [
+     86.427,
+     94.597,
+     "Over a tiny time step, called d t, the random move d W is typically the size of the square root of d t."
+    ]
+   ],
+   "end": 94.597
+  },
+  {
+   "start": 95.897,
+   "sents": [
+    [
+     95.897,
+     98.735,
+     "Here's what makes Brownian motion strange."
+    ],
+    [
+     99.015,
+     101.617,
+     "Take any smooth curve and zoom in."
+    ],
+    [
+     101.897,
+     105.417,
+     "The more you zoom, the more it looks like a straight line."
+    ]
+   ],
+   "end": 105.417
+  },
+  {
+   "start": 106.167,
+   "sents": [
+    [
+     106.167,
+     108.77,
+     "Now zoom into a Brownian path."
+    ],
+    [
+     109.05,
+     112.613,
+     "It stays just as jagged, at every zoom, forever."
+    ],
+    [
+     112.893,
+     117.309,
+     "It's like a coastline: the closer you look, the more wiggles you find."
+    ]
+   ],
+   "end": 117.309
+  },
+  {
+   "start": 118.059,
+   "sents": [
+    [
+     118.059,
+     124.907,
+     "That one difference is why ordinary calculus isn't enough, and why we need a slightly different kind."
+    ]
+   ],
+   "end": 124.907
+  },
+  {
+   "start": 126.207,
+   "sents": [
+    [
+     126.207,
+     128.767,
+     "Now let's use it to model a price."
+    ],
+    [
+     129.047,
+     134.38,
+     "We'll call the price S, and write its change over one tiny moment as d S."
+    ]
+   ],
+   "end": 134.38
+  },
+  {
+   "start": 135.13,
+   "sents": [
+    [
+     135.13,
+     137.306,
+     "The first piece is the drift."
+    ],
+    [
+     137.586,
+     139.826,
+     "Mu is the average growth rate."
+    ],
+    [
+     140.106,
+     143.007,
+     "Times the price, times the time step."
+    ],
+    [
+     143.287,
+     145.314,
+     "It's the slow, steady part."
+    ]
+   ],
+   "end": 145.314
+  },
+  {
+   "start": 146.064,
+   "sents": [
+    [
+     146.064,
+     148.752,
+     "The second piece is the random kick."
+    ],
+    [
+     149.032,
+     151.165,
+     "Sigma is the volatility."
+    ],
+    [
+     151.445,
+     155.435,
+     "Times the price, times d W, our Brownian wiggle."
+    ],
+    [
+     155.715,
+     156.995,
+     "It's the noise."
+    ]
+   ],
+   "end": 156.995
+  },
+  {
+   "start": 157.745,
+   "sents": [
+    [
+     157.745,
+     161.777,
+     "Put together, the price wobbles around a steady upward path."
+    ],
+    [
+     162.057,
+     167.113,
+     "Both pieces grow with the price itself, so moves are in percentages."
+    ],
+    [
+     167.393,
+     172.705,
+     "This is geometric Brownian motion, the price model inside Black-Scholes."
+    ]
+   ],
+   "end": 172.705
+  },
+  {
+   "start": 174.005,
+   "sents": [
+    [
+     174.005,
+     176.437,
+     "Now the hard part, made gentle."
+    ],
+    [
+     176.717,
+     182.839,
+     "Suppose you care about something that depends on the price: its log, or an option's value."
+    ],
+    [
+     183.119,
+     184.293,
+     "Call it f."
+    ]
+   ],
+   "end": 184.293
+  },
+  {
+   "start": 185.043,
+   "sents": [
+    [
+     185.043,
+     191.016,
+     "The ordinary chain rule says the change in f is its slope times the change in X."
+    ]
+   ],
+   "end": 191.016
+  },
+  {
+   "start": 191.766,
+   "sents": [
+    [
+     191.766,
+     196.481,
+     "Strictly, there's a second term: half the curvature times the change squared."
+    ],
+    [
+     196.761,
+     199.491,
+     "Ordinary calculus throws it away."
+    ]
+   ],
+   "end": 199.491
+  },
+  {
+   "start": 200.241,
+   "sents": [
+    [
+     200.241,
+     202.716,
+     "It's allowed to, for smooth paths."
+    ],
+    [
+     202.996,
+     207.924,
+     "A step of 0.01, squared, is 0.0001."
+    ],
+    [
+     208.204,
+     211.105,
+     "A hundred times smaller, so it vanishes."
+    ]
+   ],
+   "end": 211.105
+  },
+  {
+   "start": 211.855,
+   "sents": [
+    [
+     211.855,
+     212.922,
+     "Your turn."
+    ],
+    [
+     213.202,
+     217.618,
+     "For Brownian motion, a step is about the square root of d t."
+    ],
+    [
+     217.898,
+     222.058,
+     "If d t is 0.01, how big is that step, squared?"
+    ],
+    [
+     222.338,
+     224.13,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 224.13,
+   "ask": {
+    "q": "dt = 0.01, and a Brownian step is about √dt. How big is the step squared?",
+    "at": 224.13,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 232.88,
+   "sents": [
+    [
+     232.88,
+     240.133,
+     "The square root of 0.01 is 0.1, and 0.1 squared is 0.01."
+    ],
+    [
+     240.413,
+     244.509,
+     "That's as big as d t itself, the same size as the drift."
+    ],
+    [
+     244.789,
+     246.539,
+     "So it can't be thrown away."
+    ]
+   ],
+   "end": 246.539
+  },
+  {
+   "start": 247.289,
+   "sents": [
+    [
+     247.289,
+     252.195,
+     "Mathematicians write this as d W squared equals d t."
+    ],
+    [
+     252.475,
+     256.657,
+     "It's the one strange fact that all of this calculus rests on."
+    ]
+   ],
+   "end": 256.657
+  },
+  {
+   "start": 257.957,
+   "sents": [
+    [
+     257.957,
+     261.135,
+     "So redo the chain rule and keep that term."
+    ],
+    [
+     261.415,
+     267.922,
+     "For a quantity that moves with drift mu and volatility sigma, the change in f becomes this."
+    ]
+   ],
+   "end": 267.922
+  },
+  {
+   "start": 268.672,
+   "sents": [
+    [
+     268.672,
+     276.096,
+     "Most of it is the chain rule you already know: the slope times the drift, and the slope times the random kick."
+    ]
+   ],
+   "end": 276.096
+  },
+  {
+   "start": 276.846,
+   "sents": [
+    [
+     276.846,
+     281.369,
+     "The new piece is this one: half the curvature times sigma squared."
+    ],
+    [
+     281.649,
+     283.377,
+     "That's Itô's lemma."
+    ],
+    [
+     283.657,
+     289.331,
+     "One extra term, published by Kiyosi Itô in 1944."
+    ]
+   ],
+   "end": 289.331
+  },
+  {
+   "start": 290.081,
+   "sents": [
+    [
+     290.081,
+     296.545,
+     "In words: when something moves randomly and its curve bends, the noise doesn't just average out."
+    ],
+    [
+     296.825,
+     299.449,
+     "It adds a steady drift of its own."
+    ]
+   ],
+   "end": 299.449
+  },
+  {
+   "start": 300.749,
+   "sents": [
+    [
+     300.749,
+     301.965,
+     "Let's use it."
+    ],
+    [
+     302.245,
+     304.891,
+     "Take f as the log of the price."
+    ],
+    [
+     305.171,
+     311.336,
+     "The log curve bends downward, so its curvature is negative, and the extra term subtracts."
+    ]
+   ],
+   "end": 311.336
+  },
+  {
+   "start": 312.086,
+   "sents": [
+    [
+     312.086,
+     313.409,
+     "Put in numbers."
+    ],
+    [
+     313.689,
+     318.126,
+     "A drift of 2 percent a year, and volatility of 20 percent."
+    ],
+    [
+     318.406,
+     323.526,
+     "Sigma squared over two is 0.2 squared, over two: 2 percent."
+    ]
+   ],
+   "end": 323.526
+  },
+  {
+   "start": 324.276,
+   "sents": [
+    [
+     324.276,
+     328.479,
+     "So the typical growth of the log price is exactly zero."
+    ],
+    [
+     328.759,
+     331.639,
+     "The randomness has eaten the whole drift."
+    ]
+   ],
+   "end": 331.639
+  },
+  {
+   "start": 332.389,
+   "sents": [
+    [
+     332.389,
+     334.778,
+     "If that sounds familiar, it should."
+    ],
+    [
+     335.058,
+     339.474,
+     "It's the volatility drag from the returns and compounding class."
+    ],
+    [
+     339.754,
+     342.015,
+     "Now you've seen where it comes from."
+    ]
+   ],
+   "end": 342.015
+  },
+  {
+   "start": 343.315,
+   "sents": [
+    [
+     343.315,
+     346.878,
+     "This is the step that made option pricing possible."
+    ],
+    [
+     347.158,
+     357.227,
+     "In 1973, Black, Scholes and Merton used it to show that the right hedge cancels the random part completely, which leaves a price."
+    ]
+   ],
+   "end": 357.227
+  },
+  {
+   "start": 357.977,
+   "sents": [
+    [
+     357.977,
+     363.503,
+     "The sigma squared over two inside the Black-Scholes formula comes straight from here."
+    ]
+   ],
+   "end": 363.503
+  },
+  {
+   "start": 364.253,
+   "sents": [
+    [
+     364.253,
+     373.469,
+     "And on an options desk, the daily trade-off between earning time decay and paying for gamma is this same half sigma squared, counted in money."
+    ]
+   ],
+   "end": 373.469
+  },
+  {
+   "start": 374.219,
+   "sents": [
+    [
+     374.219,
+     376.565,
+     "It's maths, not a trading signal."
+    ],
+    [
+     376.845,
+     381.027,
+     "But every option price and every Greek you'll see is built on it."
+    ]
+   ],
+   "end": 381.027
+  },
+  {
+   "start": 382.327,
+   "sents": [
+    [
+     382.327,
+     383.521,
+     "Let's recap."
+    ],
+    [
+     383.801,
+     387.471,
+     "A random walk spreads out with the square root of time."
+    ]
+   ],
+   "end": 387.471
+  },
+  {
+   "start": 388.221,
+   "sents": [
+    [
+     388.221,
+     393.874,
+     "Because of that, its squared wiggle doesn't vanish: d W squared equals d t."
+    ]
+   ],
+   "end": 393.874
+  },
+  {
+   "start": 394.624,
+   "sents": [
+    [
+     394.624,
+     399.957,
+     "So the chain rule gains one term, half the curvature times sigma squared."
+    ],
+    [
+     400.237,
+     406.211,
+     "That's Itô's lemma, and it's why the log price drifts at mu minus sigma squared over two."
+    ]
+   ],
+   "end": 406.211
+  },
+  {
+   "start": 406.961,
+   "sents": [
+    [
+     406.961,
+     411.953,
+     "The full lesson has the careful derivation and a zoom chart to play with."
+    ],
+    [
+     412.233,
+     413.683,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 413.683
+  }
+ ]
+}

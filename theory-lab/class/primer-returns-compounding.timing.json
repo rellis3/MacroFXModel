@@ -1,0 +1,428 @@
+{
+ "slug": "primer-returns-compounding",
+ "hash": "d9cf2e68",
+ "voice": "bm_george",
+ "speed": 0.96,
+ "duration": 266.929,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     3.923,
+     "Here's a puzzle."
+    ],
+    [
+     4.203,
+     6.315,
+     "You put 100 dollars in."
+    ],
+    [
+     6.595,
+     9.56,
+     "In the first year it goes up 50 percent."
+    ],
+    [
+     9.84,
+     13.104,
+     "In the second year it goes down 50 percent."
+    ]
+   ],
+   "end": 13.104
+  },
+  {
+   "start": 13.854,
+   "sents": [
+    [
+     13.854,
+     17.779,
+     "The average of plus 50 and minus 50 is zero."
+    ],
+    [
+     18.059,
+     21.195,
+     "So you'd expect to be back at 100 dollars."
+    ]
+   ],
+   "end": 21.195
+  },
+  {
+   "start": 21.945,
+   "sents": [
+    [
+     21.945,
+     23.097,
+     "But you're not."
+    ],
+    [
+     23.377,
+     25.361,
+     "You've got 75 dollars."
+    ],
+    [
+     25.641,
+     30.079,
+     "You've lost a quarter of your money on an average return of zero."
+    ]
+   ],
+   "end": 30.079
+  },
+  {
+   "start": 31.379,
+   "sents": [
+    [
+     31.379,
+     35.261,
+     "The reason is the base each percentage is taken from."
+    ],
+    [
+     35.541,
+     41.344,
+     "The 50 percent gain was added to 100 dollars, so it was worth 50 dollars."
+    ]
+   ],
+   "end": 41.344
+  },
+  {
+   "start": 42.094,
+   "sents": [
+    [
+     42.094,
+     48.899,
+     "The 50 percent loss was taken off 150 dollars, so it cost 75 dollars."
+    ],
+    [
+     49.179,
+     52.358,
+     "Same percentage, bigger base, bigger loss."
+    ]
+   ],
+   "end": 52.358
+  },
+  {
+   "start": 53.108,
+   "sents": [
+    [
+     53.108,
+     55.839,
+     "That's the whole idea in one picture."
+    ],
+    [
+     56.119,
+     58.615,
+     "Percentage moves multiply."
+    ],
+    [
+     58.895,
+     60.153,
+     "They don't add."
+    ]
+   ],
+   "end": 60.153
+  },
+  {
+   "start": 61.453,
+   "sents": [
+    [
+     61.453,
+     65.507,
+     "That's awkward when you want to add up returns over many days."
+    ],
+    [
+     65.787,
+     72.315,
+     "So quants use log returns instead: the natural log of today's price over yesterday's."
+    ]
+   ],
+   "end": 72.315
+  },
+  {
+   "start": 73.065,
+   "sents": [
+    [
+     73.065,
+     77.566,
+     "The log of plus 50 percent is about plus 0.41."
+    ],
+    [
+     77.846,
+     82.945,
+     "The log of minus 50 percent is about minus 0.69."
+    ]
+   ],
+   "end": 82.945
+  },
+  {
+   "start": 83.695,
+   "sents": [
+    [
+     83.695,
+     90.628,
+     "Add them and you get minus 0.29, which is exactly the log of 0.75."
+    ],
+    [
+     90.908,
+     94.62,
+     "The 25 percent loss, with no correction needed."
+    ],
+    [
+     94.9,
+     98.079,
+     "Log returns simply add up over time."
+    ]
+   ],
+   "end": 98.079
+  },
+  {
+   "start": 99.379,
+   "sents": [
+    [
+     99.379,
+     102.536,
+     "The puzzle has a general rule behind it."
+    ],
+    [
+     102.816,
+     108.811,
+     "What your money actually grows at is roughly the average return minus half the variance."
+    ],
+    [
+     109.091,
+     111.992,
+     "That gap is called volatility drag."
+    ]
+   ],
+   "end": 111.992
+  },
+  {
+   "start": 112.742,
+   "sents": [
+    [
+     112.742,
+     117.457,
+     "At 10 percent volatility, the drag is about half a percent a year."
+    ],
+    [
+     117.737,
+     120.211,
+     "At 20 percent, it's 2 percent."
+    ],
+    [
+     120.491,
+     125.035,
+     "At 50 percent volatility, it's 12 and a half percent a year."
+    ]
+   ],
+   "end": 125.035
+  },
+  {
+   "start": 125.785,
+   "sents": [
+    [
+     125.785,
+     129.241,
+     "Notice it grows with the square of volatility."
+    ],
+    [
+     129.521,
+     132.764,
+     "Double the volatility and the drag quadruples."
+    ],
+    [
+     133.044,
+     140.532,
+     "So a strategy averaging 8 percent a year at 20 percent volatility really compounds at about 6."
+    ]
+   ],
+   "end": 140.532
+  },
+  {
+   "start": 141.832,
+   "sents": [
+    [
+     141.832,
+     144.477,
+     "One more rule from the same maths."
+    ],
+    [
+     144.757,
+     149.557,
+     "Volatility grows with the square root of time, not with time itself."
+    ]
+   ],
+   "end": 149.557
+  },
+  {
+   "start": 150.307,
+   "sents": [
+    [
+     150.307,
+     156.899,
+     "So a week of five trading days moves about 2.2 times a typical day, not five times."
+    ],
+    [
+     157.179,
+     161.617,
+     "Twenty days moves about 4.5 times a day, not twenty."
+    ]
+   ],
+   "end": 161.617
+  },
+  {
+   "start": 162.367,
+   "sents": [
+    [
+     162.367,
+     169.215,
+     "That's because the variances of separate days add up, and volatility is the square root of variance."
+    ],
+    [
+     169.495,
+     174.529,
+     "Our own range forecasts scale daily volatility exactly this way."
+    ]
+   ],
+   "end": 174.529
+  },
+  {
+   "start": 175.829,
+   "sents": [
+    [
+     175.829,
+     181.376,
+     "Volatility drag is very real in leveraged funds that reset every day."
+    ],
+    [
+     181.656,
+     193.176,
+     "In a 2009 example from US regulators, an index rose 2 percent over a choppy stretch, while a fund promising twice the index fell 6 percent."
+    ]
+   ],
+   "end": 193.176
+  },
+  {
+   "start": 193.926,
+   "sents": [
+    [
+     193.926,
+     197.105,
+     "Doubling the daily moves quadruples the drag."
+    ],
+    [
+     197.385,
+     201.395,
+     "In a choppy market, that's enough to turn a gain into a loss."
+    ]
+   ],
+   "end": 201.395
+  },
+  {
+   "start": 202.695,
+   "sents": [
+    [
+     202.695,
+     205.49,
+     "So what do you take from this into trading?"
+    ],
+    [
+     205.77,
+     210.207,
+     "First, judge results by what compounds, not by the average trade."
+    ]
+   ],
+   "end": 210.207
+  },
+  {
+   "start": 210.957,
+   "sents": [
+    [
+     210.957,
+     215.587,
+     "Second, the size of your swings matters as much as your average."
+    ],
+    [
+     215.867,
+     223.888,
+     "Risking a big slice of your account per trade raises the volatility of your account, and the drag grows with its square."
+    ]
+   ],
+   "end": 223.888
+  },
+  {
+   "start": 224.638,
+   "sents": [
+    [
+     224.638,
+     230.675,
+     "And third, when you scale a daily range up to a week or a month, use the square root of time."
+    ],
+    [
+     230.955,
+     233.409,
+     "That's what our range numbers do."
+    ]
+   ],
+   "end": 233.409
+  },
+  {
+   "start": 234.709,
+   "sents": [
+    [
+     234.709,
+     235.903,
+     "Let's recap."
+    ],
+    [
+     236.183,
+     241.858,
+     "Percentage moves multiply, so up 50 then down 50 loses a quarter."
+    ]
+   ],
+   "end": 241.858
+  },
+  {
+   "start": 242.608,
+   "sents": [
+    [
+     242.608,
+     245.872,
+     "Log returns add up exactly over time."
+    ],
+    [
+     246.152,
+     253.043,
+     "And volatility drag, about half the variance, is the gap between the average and what actually compounds."
+    ]
+   ],
+   "end": 253.043
+  },
+  {
+   "start": 253.793,
+   "sents": [
+    [
+     253.793,
+     257.377,
+     "And volatility grows with the square root of time."
+    ]
+   ],
+   "end": 257.377
+  },
+  {
+   "start": 258.127,
+   "sents": [
+    [
+     258.127,
+     262.799,
+     "The full lesson has the derivations and an interactive drag chart."
+    ],
+    [
+     263.079,
+     264.529,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 264.529
+  }
+ ]
+}
