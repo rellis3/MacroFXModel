@@ -211,6 +211,13 @@
    "lesson": "lessons/options-four-positions.html"
   },
   {
+   "slug": "options-spreads-and-structures",
+   "title": "Option spreads and structures, from scratch",
+   "minutes": 20,
+   "blurb": "Verticals, straddles, butterflies, condors, calendars, collars and risk reversals built from the same four bricks, with every cost, worst case and break-even worked out.",
+   "lesson": "lessons/options-spreads-and-structures.html"
+  },
+  {
    "slug": "options-trade-selection",
    "title": "From view to trade: choosing the expiry and strike",
    "minutes": 20,
