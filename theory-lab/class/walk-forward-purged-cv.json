@@ -1,0 +1,4796 @@
+{
+ "slug": "walk-forward-purged-cv",
+ "title": "Walk-forward and purged cross-validation, from scratch",
+ "lesson": "lessons/walk-forward-purged-cv.html",
+ "minutes": 17,
+ "blurb": "Why shuffled tests cheat on price data, how walk-forward fixes it, and why the windows near a split still leak until you purge and embargo them. No statistics background needed.",
+ "sources": [
+  "lessons/walk-forward-purged-cv.html",
+  "js/deskEvidence.js: backtest-artifacts",
+  ".claude/skills/data-rules/references/lookahead-and-oos.md (the lockbox: sessions after 2026-08-21 held out, one sanctioned evaluation)"
+ ],
+ "scenes": [
+  {
+   "title": "Grading a forecaster",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a weather forecaster. So you hand them a stack of 365 blank forecast sheets, one for every day of last year, in random order.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "grading a weather forecaster",
+       "size": 26
+      },
+      {
+       "icon": "person",
+       "name": "person",
+       "x": 40,
+       "y": 90,
+       "s": 1.1,
+       "label": "the forecaster",
+       "tone": "blue"
+      },
+      {
+       "box": "sheets",
+       "x": 220,
+       "y": 90,
+       "w": 250,
+       "h": 90,
+       "text": "365 forecast sheets",
+       "sub": "shuffled",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But all 365 days of actual weather are sitting on the desk too, in a separate pile they can browse.",
+     "do": [
+      {
+       "box": "answers",
+       "x": 510,
+       "y": 90,
+       "w": 250,
+       "h": 90,
+       "text": "365 days of answers",
+       "sub": "on the desk",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now they fill in this Tuesday. They never peek at this Tuesday's answer. But they can see that next Tuesday was sunny. And nearby days are usually part of the same warm spell.",
+     "do": [
+      {
+       "arrow": [
+        "answers",
+        "sheets"
+       ],
+       "label": "next Tuesday leaks in",
+       "tone": "red",
+       "bend": -40
+      }
+     ]
+    },
+    {
+     "say": "So the forecasts look better than they really are. The forecaster wasn't dishonest. The setup handed them the answer key.",
+     "do": [
+      {
+       "box": "key",
+       "x": 140,
+       "y": 270,
+       "w": 520,
+       "h": 80,
+       "text": "the setup handed them the answer key",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The honest test is how a real forecaster works: one day at a time, knowing only what has already happened. That idea is this whole class.",
+     "do": [
+      {
+       "note": "fix",
+       "x": 400,
+       "y": 400,
+       "text": "honest: learn only from the past, then call the next day",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Testing on unseen data",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the problem every trading idea runs into. You've built a rule. How do you honestly find out whether it works on data it hasn't seen?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the question: does the rule work on data it hasn't seen?",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The usual answer is to split the history. The part the rule learns from is called the training set, or in-sample. The part you hold back to grade it is the test set, or out-of-sample.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 60.0,
+       "y": 120,
+       "w": 340.0,
+       "h": 70,
+       "text": "train (in-sample)",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "te",
+       "x": 400.0,
+       "y": 120,
+       "w": 68.0,
+       "h": 70,
+       "text": "test",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "nu",
+       "x": 468.0,
+       "y": 120,
+       "w": 272.0,
+       "h": 70,
+       "text": "not yet used",
+       "size": 20
+      },
+      {
+       "note": "k0",
+       "x": 60.0,
+       "y": 215,
+       "text": "day 1",
+       "size": 16
+      },
+      {
+       "note": "k5",
+       "x": 400.0,
+       "y": 215,
+       "text": "500",
+       "size": 16
+      },
+      {
+       "note": "k6",
+       "x": 468.0,
+       "y": 215,
+       "text": "600",
+       "size": 16
+      },
+      {
+       "note": "k10",
+       "x": 720.0,
+       "y": 215,
+       "text": "1,000",
+       "size": 16
+      }
+     ]
+    },
+    {
+     "say": "For example, a thousand days of prices. Train on days 1 to 499, then test on days 500 to 599.",
+     "do": [
+      {
+       "pulse": "te"
+      }
+     ]
+    },
+    {
+     "say": "Simple. But there are two ways this goes wrong, and the second is sneaky.",
+     "do": [
+      {
+       "box": "two",
+       "x": 80,
+       "y": 270,
+       "w": 640,
+       "h": 90,
+       "text": "two ways it goes wrong",
+       "sub": "1. shuffling the days · 2. windows that cross the split",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ordinary cross-validation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, the textbook tool. It's called k-fold cross-validation.",
+     "speak": "First, the textbook tool. It's called k fold cross-validation.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "k-fold cross-validation: the textbook tool",
+       "size": 26
+      },
+      {
+       "note": "dl",
+       "x": 455,
+       "y": 82,
+       "text": "20 rows of data, in time order: day 1 → day 20",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "You chop the data into, say, five groups called folds, assigned at random. Train on four folds, test on the fifth. Then rotate until every fold has been the test once, and average the scores.",
+     "do": [
+      {
+       "box": "c0_0",
+       "x": 140,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_1",
+       "x": 172,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c0_2",
+       "x": 204,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_3",
+       "x": 236,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_4",
+       "x": 268,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_5",
+       "x": 300,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_6",
+       "x": 332,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_7",
+       "x": 364,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c0_8",
+       "x": 396,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_9",
+       "x": 428,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_10",
+       "x": 460,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_11",
+       "x": 492,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_12",
+       "x": 524,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_13",
+       "x": 556,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_14",
+       "x": 588,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_15",
+       "x": 620,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_16",
+       "x": 652,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c0_17",
+       "x": 684,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c0_18",
+       "x": 716,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c0_19",
+       "x": 748,
+       "y": 100,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_0",
+       "x": 140,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_1",
+       "x": 172,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_2",
+       "x": 204,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c1_3",
+       "x": 236,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_4",
+       "x": 268,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c1_5",
+       "x": 300,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_6",
+       "x": 332,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_7",
+       "x": 364,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_8",
+       "x": 396,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_9",
+       "x": 428,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_10",
+       "x": 460,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_11",
+       "x": 492,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_12",
+       "x": 524,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_13",
+       "x": 556,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c1_14",
+       "x": 588,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c1_15",
+       "x": 620,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_16",
+       "x": 652,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_17",
+       "x": 684,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_18",
+       "x": 716,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c1_19",
+       "x": 748,
+       "y": 144,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_0",
+       "x": 140,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c2_1",
+       "x": 172,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_2",
+       "x": 204,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_3",
+       "x": 236,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_4",
+       "x": 268,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_5",
+       "x": 300,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c2_6",
+       "x": 332,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_7",
+       "x": 364,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_8",
+       "x": 396,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_9",
+       "x": 428,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_10",
+       "x": 460,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_11",
+       "x": 492,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c2_12",
+       "x": 524,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c2_13",
+       "x": 556,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_14",
+       "x": 588,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_15",
+       "x": 620,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_16",
+       "x": 652,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_17",
+       "x": 684,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_18",
+       "x": 716,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c2_19",
+       "x": 748,
+       "y": 188,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_0",
+       "x": 140,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_1",
+       "x": 172,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_2",
+       "x": 204,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_3",
+       "x": 236,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_4",
+       "x": 268,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_5",
+       "x": 300,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_6",
+       "x": 332,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c3_7",
+       "x": 364,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_8",
+       "x": 396,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c3_9",
+       "x": 428,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_10",
+       "x": 460,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_11",
+       "x": 492,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_12",
+       "x": 524,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_13",
+       "x": 556,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_14",
+       "x": 588,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_15",
+       "x": 620,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c3_16",
+       "x": 652,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_17",
+       "x": 684,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_18",
+       "x": 716,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c3_19",
+       "x": 748,
+       "y": 232,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c4_0",
+       "x": 140,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_1",
+       "x": 172,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_2",
+       "x": 204,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_3",
+       "x": 236,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c4_4",
+       "x": 268,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_5",
+       "x": 300,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_6",
+       "x": 332,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_7",
+       "x": 364,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_8",
+       "x": 396,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_9",
+       "x": 428,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c4_10",
+       "x": 460,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c4_11",
+       "x": 492,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_12",
+       "x": 524,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_13",
+       "x": 556,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_14",
+       "x": 588,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_15",
+       "x": 620,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_16",
+       "x": 652,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_17",
+       "x": 684,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "amber"
+      },
+      {
+       "box": "c4_18",
+       "x": 716,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "box": "c4_19",
+       "x": 748,
+       "y": 276,
+       "w": 27,
+       "h": 32,
+       "text": "",
+       "size": 8,
+       "tone": "blue"
+      },
+      {
+       "note": "rl0",
+       "x": 85,
+       "y": 122,
+       "text": "round 1",
+       "size": 17
+      },
+      {
+       "note": "rl1",
+       "x": 85,
+       "y": 166,
+       "text": "round 2",
+       "size": 17
+      },
+      {
+       "note": "rl2",
+       "x": 85,
+       "y": 210,
+       "text": "round 3",
+       "size": 17
+      },
+      {
+       "note": "rl3",
+       "x": 85,
+       "y": 254,
+       "text": "round 4",
+       "size": 17
+      },
+      {
+       "note": "rl4",
+       "x": 85,
+       "y": 298,
+       "text": "round 5",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "Each round, the amber squares are the test, and the blue ones are the training data. Notice the test days are scattered all through time.",
+     "do": [
+      {
+       "note": "lg",
+       "x": 400,
+       "y": 340,
+       "text": "amber = test · blue = train",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This works when the rows are like shuffled index cards: each one unrelated to its neighbours. Statisticians call that independent, or exchangeable. Shuffling then tells you something real about unseen data.",
+     "do": [
+      {
+       "box": "iid",
+       "x": 140,
+       "y": 368,
+       "w": 520,
+       "h": 62,
+       "text": "fine when rows are unrelated, like index cards",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Shuffling a flip-book",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "But price data isn't a deck of index cards. It's more like a flip-book, where each page is almost a copy of the page before.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "price data is a flip-book, not a deck of cards",
+       "size": 26
+      },
+      {
+       "box": "d0",
+       "x": 75,
+       "y": 85,
+       "w": 110,
+       "h": 60,
+       "text": "Mon",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "d1",
+       "x": 210,
+       "y": 85,
+       "w": 110,
+       "h": 60,
+       "text": "Tue",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "d2",
+       "x": 345,
+       "y": 85,
+       "w": 110,
+       "h": 60,
+       "text": "Wed",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "d3",
+       "x": 480,
+       "y": 85,
+       "w": 110,
+       "h": 60,
+       "text": "Thu",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "d4",
+       "x": 615,
+       "y": 85,
+       "w": 110,
+       "h": 60,
+       "text": "Fri",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Shuffle it, and here's the first problem. Tuesday lands in the test pile, while Wednesday lands in training. The model is graded on Tuesday after learning from Wednesday. That is literal lookahead: using a day that hadn't happened yet.",
+     "do": [
+      {
+       "arrow": [
+        "d2",
+        "d1"
+       ],
+       "label": "trained on Wed, graded on Tue",
+       "tone": "red",
+       "bend": -50
+      },
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 250,
+       "w": 680,
+       "h": 62,
+       "text": "problem 1: later days in training = lookahead",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now a question. Suppose no future day was ever used directly. Could shuffling still flatter the model? Pause and decide.",
+     "ask": {
+      "q": "Even if no future row is used directly, could shuffling still make a model look better than it is?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Yes. Nearby days are alike: today's volatility, trend and mood look a lot like yesterday's. That's called serial correlation. A training day right next to a test day sits in almost the same state, so the model can score well by resemblance, not by learning anything that lasts.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 60,
+       "y": 325,
+       "w": 680,
+       "h": 62,
+       "text": "problem 2: neighbours look alike (serial correlation)",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Random folds break the time order on every fold. Shuffling destroys the one property that made the data safe to test on.",
+     "do": [
+      {
+       "note": "p3",
+       "x": 400,
+       "y": 418,
+       "text": "shuffling breaks the time order: broken by construction",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Walk-forward: train on the past",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The fix is called walk-forward validation. Pick a boundary day, called T. Train only on the days before it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "walk-forward validation",
+       "size": 26
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "Train",
+         "tr",
+         "blue"
+        ],
+        [
+         " = { i : ",
+         "a"
+        ],
+        [
+         "i < T",
+         "lt",
+         "amber"
+        ],
+        [
+         " }",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here i is just the day number. So the training set is every day i that is strictly before T.",
+     "do": [
+      {
+       "hl": "e1",
+       "part": "lt",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then test only on the strict future: from day T, up to T plus h, where h is the length of the test window.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 165,
+       "size": 34,
+       "parts": [
+        [
+         "Test",
+         "te",
+         "amber"
+        ],
+        [
+         " = { i : ",
+         "a"
+        ],
+        [
+         "T ≤ i < T + h",
+         "rng",
+         "amber"
+        ],
+        [
+         " }",
+         "b"
+        ]
+       ]
+      },
+      {
+       "box": "tr",
+       "x": 60.0,
+       "y": 230,
+       "w": 340.0,
+       "h": 60,
+       "text": "train: i < T",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "te",
+       "x": 400.0,
+       "y": 230,
+       "w": 68.0,
+       "h": 60,
+       "text": "test",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "kT",
+       "x": 400.0,
+       "y": 315,
+       "text": "T",
+       "size": 16
+      },
+      {
+       "note": "kTh",
+       "x": 468.0,
+       "y": 315,
+       "text": "T + h",
+       "size": 16
+      }
+     ]
+    },
+    {
+     "say": "No shuffling, ever. It's exactly how the honest forecaster works: learn from everything up to today, make a call about tomorrow.",
+     "do": [
+      {
+       "box": "wf",
+       "x": 130,
+       "y": 345,
+       "w": 540,
+       "h": 70,
+       "text": "past → train;  strict future → test",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rolling the boundary forward",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One split is one test. Walk-forward rolls the boundary forward and does it again, and again.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "roll the boundary forward, fold after fold",
+       "size": 26
+      },
+      {
+       "note": "fl0",
+       "x": 80,
+       "y": 112,
+       "text": "fold 1",
+       "size": 18
+      },
+      {
+       "box": "ftr0",
+       "x": 130.0,
+       "y": 85,
+       "w": 252.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "fte0",
+       "x": 382.0,
+       "y": 85,
+       "w": 63.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "fnu0",
+       "x": 445.0,
+       "y": 85,
+       "w": 315.0,
+       "h": 44,
+       "text": "",
+       "size": 16
+      }
+     ]
+    },
+    {
+     "say": "Fold one trains, then tests on the next block. Once that test is used, it joins the past. Fold two trains on all of that, and tests on the block after. And so on.",
+     "do": [
+      {
+       "note": "fl1",
+       "x": 80,
+       "y": 174,
+       "text": "fold 2",
+       "size": 18
+      },
+      {
+       "box": "ftr1",
+       "x": 130.0,
+       "y": 147,
+       "w": 315.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "fte1",
+       "x": 445.0,
+       "y": 147,
+       "w": 63.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "fnu1",
+       "x": 508.0,
+       "y": 147,
+       "w": 252.0,
+       "h": 44,
+       "text": "",
+       "size": 16
+      },
+      {
+       "note": "fl2",
+       "x": 80,
+       "y": 236,
+       "text": "fold 3",
+       "size": 18
+      },
+      {
+       "box": "ftr2",
+       "x": 130.0,
+       "y": 209,
+       "w": 378.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "fte2",
+       "x": 508.0,
+       "y": 209,
+       "w": 63.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "fnu2",
+       "x": 571.0,
+       "y": 209,
+       "w": 189.0,
+       "h": 44,
+       "text": "",
+       "size": 16
+      },
+      {
+       "note": "fl3",
+       "x": 80,
+       "y": 298,
+       "text": "fold 4",
+       "size": 18
+      },
+      {
+       "box": "ftr3",
+       "x": 130.0,
+       "y": 271,
+       "w": 441.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "fte3",
+       "x": 571.0,
+       "y": 271,
+       "w": 63.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "fnu3",
+       "x": 634.0,
+       "y": 271,
+       "w": 126.0,
+       "h": 44,
+       "text": "",
+       "size": 16
+      }
+     ]
+    },
+    {
+     "say": "Here the training set grows each time. That's an expanding window, and it's the more common choice. A rolling window instead keeps the training length fixed and slides it along.",
+     "do": [
+      {
+       "note": "ex",
+       "x": 445,
+       "y": 345,
+       "text": "blue grows each fold: an expanding window",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "This desk already has a house rule that says the same thing. Every volatility, regime read or score for a window uses only data from before that window. Walk-forward is that rule applied to the whole train and test cycle.",
+     "do": [
+      {
+       "box": "rule",
+       "x": 90,
+       "y": 368,
+       "w": 620,
+       "h": 60,
+       "text": "house rule: window i uses only data before i",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How far each row reaches",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the sneaky part. Almost no feature is just one day's price. It's built from a rolling window of recent days.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "every row reaches back, and forward",
+       "size": 26
+      },
+      {
+       "box": "g468",
+       "x": 60.0,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g469",
+       "x": 81.2,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g470",
+       "x": 102.5,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g471",
+       "x": 123.8,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g472",
+       "x": 145.0,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g473",
+       "x": 166.2,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g474",
+       "x": 187.5,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g475",
+       "x": 208.8,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g476",
+       "x": 230.0,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g477",
+       "x": 251.2,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g478",
+       "x": 272.5,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g479",
+       "x": 293.8,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g480",
+       "x": 315.0,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g481",
+       "x": 336.2,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g482",
+       "x": 357.5,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g483",
+       "x": 378.8,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g484",
+       "x": 400.0,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g485",
+       "x": 421.2,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g486",
+       "x": 442.5,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g487",
+       "x": 463.8,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g488",
+       "x": 485.0,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g489",
+       "x": 506.2,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g490",
+       "x": 527.5,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g491",
+       "x": 548.8,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g492",
+       "x": 570.0,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g493",
+       "x": 591.2,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g494",
+       "x": 612.5,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g495",
+       "x": 633.8,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g496",
+       "x": 655.0,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g497",
+       "x": 676.2,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g498",
+       "x": 697.5,
+       "y": 200,
+       "w": 21.3,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "box": "g499",
+       "x": 718.8,
+       "y": 200,
+       "w": 21.2,
+       "h": 40,
+       "text": "",
+       "size": 16
+      },
+      {
+       "note": "di",
+       "x": 538.1,
+       "y": 268,
+       "text": "day i",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Take HV20: the volatility of the last 20 days. Today's value uses today and the 19 days before. Call the window length w. So the feature reaches back from i minus w plus 1, to i.",
+     "speak": "Take H V twenty: the volatility of the last 20 days. Today's value uses today and the 19 days before. Call the window length w. So the feature reaches back from i minus w plus 1, to i.",
+     "do": [
+      {
+       "line": "back",
+       "points": [
+        [
+         123.8,
+         180
+        ],
+        [
+         548.8,
+         180
+        ]
+       ],
+       "tone": "blue",
+       "width": 6
+      },
+      {
+       "note": "bl",
+       "x": 325.6,
+       "y": 160,
+       "text": "feature: last w = 20 days",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The label is what the model is trained to predict. Say: did a trade opened on day i win over the next 5 days? Call that horizon H. So the label reaches forward to i plus H.",
+     "do": [
+      {
+       "line": "fwd",
+       "points": [
+        [
+         527.5,
+         292
+        ],
+        [
+         655.0,
+         292
+        ]
+       ],
+       "tone": "purple",
+       "width": 6
+      },
+      {
+       "note": "fl",
+       "x": 591.2,
+       "y": 322,
+       "text": "label: next H = 5 days",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Put them together and one row's reach runs from i minus w plus 1, all the way to i plus H. Remember this: the leak lives in that reach, not in the row's date.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 385,
+       "size": 34,
+       "parts": [
+        [
+         "reach(i) = [ ",
+         "a"
+        ],
+        [
+         "i − w + 1",
+         "lo",
+         "blue"
+        ],
+        [
+         " ,  ",
+         "c"
+        ],
+        [
+         "i + H",
+         "hi",
+         "purple"
+        ],
+        [
+         " ]",
+         "b"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The leak in a clean split",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our split at day 500. Training is days before 500, and the test starts at 500. By date, it's perfectly clean.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the label leak: training rows just before the split",
+       "size": 26
+      },
+      {
+       "box": "g480",
+       "x": 60.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g481",
+       "x": 77.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g482",
+       "x": 94.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g483",
+       "x": 111.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g484",
+       "x": 128.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g485",
+       "x": 145.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g486",
+       "x": 162.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g487",
+       "x": 179.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g488",
+       "x": 196.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g489",
+       "x": 213.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g490",
+       "x": 230.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g491",
+       "x": 247.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g492",
+       "x": 264.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g493",
+       "x": 281.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g494",
+       "x": 298.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g495",
+       "x": 315.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g496",
+       "x": 332.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g497",
+       "x": 349.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g498",
+       "x": 366.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g499",
+       "x": 383.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g500",
+       "x": 400.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g501",
+       "x": 417.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g502",
+       "x": 434.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g503",
+       "x": 451.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g504",
+       "x": 468.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g505",
+       "x": 485.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g506",
+       "x": 502.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g507",
+       "x": 519.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g508",
+       "x": 536.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g509",
+       "x": 553.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g510",
+       "x": 570.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g511",
+       "x": 587.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g512",
+       "x": 604.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g513",
+       "x": 621.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g514",
+       "x": 638.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g515",
+       "x": 655.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g516",
+       "x": 672.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g517",
+       "x": 689.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g518",
+       "x": 706.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g519",
+       "x": 723.0,
+       "y": 190,
+       "w": 17.0,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "note": "k500",
+       "x": 400.0,
+       "y": 260,
+       "text": "500",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "note": "k490",
+       "x": 230.0,
+       "y": 260,
+       "text": "490",
+       "size": 16
+      },
+      {
+       "note": "k510",
+       "x": 570.0,
+       "y": 260,
+       "text": "510",
+       "size": 16
+      },
+      {
+       "note": "trn",
+       "x": 230.0,
+       "y": 170,
+       "text": "train",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "tst",
+       "x": 570.0,
+       "y": 170,
+       "text": "test",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Take day 497. It's in training. Its label looks five days ahead. Which days does that label see? Pause and work it out.",
+     "ask": {
+      "q": "Day 497 is in training, and its label looks 5 days ahead. Which days does that label use?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "pulse": "g497"
+      }
+     ]
+    },
+    {
+     "say": "It uses prices up to day 502. Days 500, 501 and 502 are in the test window. So the answer key the model trained on already knew part of the test.",
+     "do": [
+      {
+       "line": "lab",
+       "points": [
+        [
+         349.0,
+         300
+        ],
+        [
+         451.0,
+         300
+        ]
+       ],
+       "tone": "red",
+       "width": 6
+      },
+      {
+       "note": "ln",
+       "x": 400.0,
+       "y": 330,
+       "text": "day 497's label reaches day 502",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The same is true for days 495 to 499: five rows whose labels reach into the test. Day 494's label stops at 499, so it's safe.",
+     "do": [
+      {
+       "line": "pz",
+       "points": [
+        [
+         315.0,
+         140
+        ],
+        [
+         400.0,
+         140
+        ]
+       ],
+       "tone": "red",
+       "width": 8
+      },
+      {
+       "note": "pzl",
+       "x": 357.5,
+       "y": 118,
+       "text": "495–499: 5 rows leak",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So here's the trap. A clean split date is necessary, but not sufficient. It's like a no-peeking rule that only bans tomorrow's newspaper, while your study notes, built from a several-day average, already summarise it.",
+     "do": [
+      {
+       "box": "trap",
+       "x": 100,
+       "y": 360,
+       "w": 600,
+       "h": 66,
+       "text": "clean split date: necessary, not sufficient",
+       "tone": "amber",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The mirror image",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a mirror image of the leak on the other side of the test. Once the test ends at day 599, the next fold wants to train again from day 600.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the feature leak: training rows just after the test",
+       "size": 26
+      },
+      {
+       "box": "g578",
+       "x": 40.0,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g579",
+       "x": 57.1,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g580",
+       "x": 74.3,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g581",
+       "x": 91.4,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g582",
+       "x": 108.6,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g583",
+       "x": 125.7,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g584",
+       "x": 142.9,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g585",
+       "x": 160.0,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g586",
+       "x": 177.1,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g587",
+       "x": 194.3,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g588",
+       "x": 211.4,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g589",
+       "x": 228.6,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g590",
+       "x": 245.7,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g591",
+       "x": 262.9,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g592",
+       "x": 280.0,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g593",
+       "x": 297.1,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g594",
+       "x": 314.3,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g595",
+       "x": 331.4,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g596",
+       "x": 348.6,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g597",
+       "x": 365.7,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g598",
+       "x": 382.9,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g599",
+       "x": 400.0,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "amber"
+      },
+      {
+       "box": "g600",
+       "x": 417.1,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g601",
+       "x": 434.3,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g602",
+       "x": 451.4,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g603",
+       "x": 468.6,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g604",
+       "x": 485.7,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g605",
+       "x": 502.9,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g606",
+       "x": 520.0,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g607",
+       "x": 537.1,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g608",
+       "x": 554.3,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g609",
+       "x": 571.4,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g610",
+       "x": 588.6,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g611",
+       "x": 605.7,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g612",
+       "x": 622.9,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g613",
+       "x": 640.0,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g614",
+       "x": 657.1,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g615",
+       "x": 674.3,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g616",
+       "x": 691.4,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g617",
+       "x": 708.6,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g618",
+       "x": 725.7,
+       "y": 190,
+       "w": 17.2,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "g619",
+       "x": 742.9,
+       "y": 190,
+       "w": 17.1,
+       "h": 44,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "note": "k600",
+       "x": 417.1,
+       "y": 260,
+       "text": "600",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "note": "k590",
+       "x": 245.7,
+       "y": 260,
+       "text": "590",
+       "size": 16
+      },
+      {
+       "note": "k610",
+       "x": 588.6,
+       "y": 260,
+       "text": "610",
+       "size": 16
+      },
+      {
+       "note": "tst",
+       "x": 228.6,
+       "y": 170,
+       "text": "test",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "trn",
+       "x": 588.6,
+       "y": 170,
+       "text": "train again?",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But day 600's HV20 feature uses days 581 to 600. Nineteen of those twenty days are inside the test that was just graded.",
+     "speak": "But day 600's H V twenty feature uses days 581 to 600. Nineteen of those twenty days are inside the test that was just graded.",
+     "do": [
+      {
+       "pulse": "g600"
+      },
+      {
+       "line": "f",
+       "points": [
+        [
+         91.4,
+         300
+        ],
+        [
+         434.3,
+         300
+        ]
+       ],
+       "tone": "red",
+       "width": 6
+      },
+      {
+       "note": "fn",
+       "x": 262.9,
+       "y": 330,
+       "text": "day 600's feature: days 581–600",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The feature stops touching the test only when i minus 19 is past 599. That means day 619. So days 600 to 618 must go too: 19 more rows.",
+     "do": [
+      {
+       "line": "pz",
+       "points": [
+        [
+         417.1,
+         140
+        ],
+        [
+         742.9,
+         140
+        ]
+       ],
+       "tone": "red",
+       "width": 8
+      },
+      {
+       "note": "pzl",
+       "x": 580.0,
+       "y": 118,
+       "text": "600–618: 19 rows leak",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 395,
+       "size": 30,
+       "parts": [
+        [
+         "i − 19 > 599",
+         "a",
+         "amber"
+        ],
+        [
+         "   →   ",
+         "m"
+        ],
+        [
+         "i ≥ 619",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Purging",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The fix for both leaks is called purging. The name and the formal treatment are Marcos López de Prado's.",
+     "speak": "The fix for both leaks is called purging. The name and the formal treatment are Marcos Lopez de Prado's.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "purging: drop every row whose reach touches the test",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "For each training row, take its whole reach: back w minus 1 days for the feature, forward H days for the label.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 110,
+       "size": 26,
+       "parts": [
+        [
+         "Purge = { i in Train : ",
+         "a"
+        ],
+        [
+         "[ i−w+1, i+H ]",
+         "reach",
+         "blue"
+        ],
+        [
+         " ∩ ",
+         "cap",
+         null,
+         true
+        ],
+        [
+         "[ T, T+h )",
+         "test",
+         "amber",
+         true
+        ],
+        [
+         " ≠ ∅ }",
+         "ne",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "box": "b1",
+       "x": 30,
+       "y": 190,
+       "w": 220,
+       "h": 110,
+       "text": "the window\nat risk",
+       "sub": "feature + label reach",
+       "tone": "blue",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Then check whether that reach overlaps the test window at all. The upside-down U means overlap, and the crossed circle means empty. So, not equal to empty means they touch.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": [
+        "cap",
+        "test",
+        "ne"
+       ]
+      },
+      {
+       "hl": "p",
+       "part": [
+        "cap",
+        "test",
+        "ne"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "b2",
+       "x": 290,
+       "y": 190,
+       "w": 220,
+       "h": 110,
+       "text": "the overlap\ntest",
+       "sub": "touches the test?",
+       "tone": "amber",
+       "size": 19
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Every row that touches is dropped from training. Not eyeballed: computed exactly, from w, H and the boundary.",
+     "do": [
+      {
+       "hl": "p"
+      },
+      {
+       "box": "b3",
+       "x": 550,
+       "y": 190,
+       "w": 220,
+       "h": 110,
+       "text": "purge it",
+       "sub": "exact, not eyeballed",
+       "tone": "red",
+       "size": 19
+      },
+      {
+       "arrow": [
+        "b2",
+        "b3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Think of throwing out any study flashcard whose notes reach into the material you're about to be quizzed on, even if the card's own date says it belongs in the study pile.",
+     "do": [
+      {
+       "note": "fc",
+       "x": 400,
+       "y": 360,
+       "text": "a flashcard whose notes reach into the quiz: out",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Embargo: a safety margin",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Purging removes every row with an exact, computable overlap. But markets stay correlated for longer than any one window.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "embargo: a buffer for what no window captures",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Volatility clusters. Regimes persist. Order flow moves slowly. A hard cutoff at w or H days doesn't fully capture any of that.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 70,
+       "text": "volatility clusters",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "c2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 70,
+       "text": "regimes persist",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "c3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 70,
+       "text": "slow order flow",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So an embargo adds a deliberate buffer of e more days, after the test window and its forward purge. No row in it may come back into training.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 205,
+       "size": 30,
+       "parts": [
+        [
+         "Embargo = [ ",
+         "a"
+        ],
+        [
+         "T + h + w − 1",
+         "st",
+         "blue"
+        ],
+        [
+         " ,  ",
+         "c"
+        ],
+        [
+         "… + e",
+         "en",
+         "amber"
+        ],
+        [
+         " )",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It's like leaving a cake in the oven a little longer than the timer says. The timer is probably right, but ovens aren't perfect, and the margin costs almost nothing.",
+     "do": [
+      {
+       "icon": "clock",
+       "name": "clock",
+       "x": 60,
+       "y": 260,
+       "s": 0.9,
+       "label": "a little extra time",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "How big? López de Prado suggests something like 1 percent of the sample. The exact size is a judgment call. The principle isn't: the purge formula is a lower bound on what must go, not a complete answer.",
+     "speak": "How big? Lopez de Prado suggests something like 1 percent of the sample. The exact size is a judgment call. The principle isn't: the purge formula is a lower bound on what must go, not a complete answer.",
+     "do": [
+      {
+       "box": "lb",
+       "x": 210,
+       "y": 270,
+       "w": 550,
+       "h": 96,
+       "text": "purge = the leak you can compute",
+       "sub": "embargo = the leak you can't, from correlation",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The worked example, counted",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's count it all on the lesson's example. A thousand daily bars. HV20, so w is 20. A five-day label, so H is 5. The split at day 500, with a 100-day test, so the test is days 500 to 599. And an embargo of 10 days.",
+     "speak": "Let's count it all on the lesson's example. A thousand daily bars. H V twenty, so w is 20. A five-day label, so H is 5. The split at day 500, with a 100-day test, so the test is days 500 to 599. And an embargo of 10 days.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the worked example",
+       "size": 26
+      },
+      {
+       "box": "par",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 62,
+       "text": "n = 1,000 · w = 20 · H = 5 · T = 500 · h = 100 · e = 10",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "w1",
+       "x": 50,
+       "y": 185,
+       "w": 135,
+       "h": 56,
+       "text": "",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "box": "w3",
+       "x": 230,
+       "y": 185,
+       "w": 200,
+       "h": 56,
+       "text": "test 500–599",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "note": "l1",
+       "x": 117.5,
+       "y": 165,
+       "text": "train",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "note": "nts",
+       "x": 330,
+       "y": 268,
+       "text": "(not to scale)",
+       "size": 15
+      }
+     ]
+    },
+    {
+     "say": "Backward purge: days 495 to 499, five rows, for the label leak.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 185,
+       "y": 185,
+       "w": 45,
+       "h": 56,
+       "text": "",
+       "size": 16,
+       "tone": "red"
+      },
+      {
+       "note": "l2",
+       "x": 207.5,
+       "y": 165,
+       "text": "purge",
+       "size": 17,
+       "tone": "red"
+      },
+      {
+       "note": "l2b",
+       "x": 207.5,
+       "y": 268,
+       "text": "495–499",
+       "size": 16,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Forward purge: days 600 to 618, nineteen rows, for the feature leak.",
+     "do": [
+      {
+       "box": "w4",
+       "x": 430,
+       "y": 185,
+       "w": 152,
+       "h": 56,
+       "text": "",
+       "size": 16,
+       "tone": "red"
+      },
+      {
+       "note": "l4",
+       "x": 506.0,
+       "y": 165,
+       "text": "purge",
+       "size": 17,
+       "tone": "red"
+      },
+      {
+       "note": "l4b",
+       "x": 506.0,
+       "y": 268,
+       "text": "600–618",
+       "size": 16,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then the embargo: days 619 to 628. Training only resumes on day 629.",
+     "do": [
+      {
+       "box": "w5",
+       "x": 582,
+       "y": 185,
+       "w": 80,
+       "h": 56,
+       "text": "",
+       "size": 16,
+       "tone": "purple"
+      },
+      {
+       "box": "w6",
+       "x": 662,
+       "y": 185,
+       "w": 88,
+       "h": 56,
+       "text": "",
+       "size": 16,
+       "tone": "green"
+      },
+      {
+       "note": "l5",
+       "x": 622,
+       "y": 165,
+       "text": "embargo",
+       "size": 17,
+       "tone": "purple"
+      },
+      {
+       "note": "l5b",
+       "x": 622,
+       "y": 268,
+       "text": "619–628",
+       "size": 16,
+       "tone": "purple"
+      },
+      {
+       "note": "l6",
+       "x": 706.0,
+       "y": 165,
+       "text": "train",
+       "size": 17,
+       "tone": "green"
+      },
+      {
+       "note": "l6b",
+       "x": 706.0,
+       "y": 268,
+       "text": "629 →",
+       "size": 16,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "As one line: 500, plus 100 for the test, plus 19 for the feature window, plus 10 for the embargo, gives 629. Not 600, as the split date alone suggests, and not 619.",
+     "do": [
+      {
+       "eq": "rs",
+       "x": 400,
+       "y": 315,
+       "size": 30,
+       "parts": [
+        [
+         "resume = ",
+         "a",
+         "green"
+        ],
+        [
+         "T",
+         "T"
+        ],
+        [
+         " + ",
+         "p1"
+        ],
+        [
+         "h",
+         "h"
+        ],
+        [
+         " + ",
+         "p2"
+        ],
+        [
+         "(w − 1)",
+         "w"
+        ],
+        [
+         " + ",
+         "p3"
+        ],
+        [
+         "e",
+         "e"
+        ]
+       ]
+      },
+      {
+       "eq": "rs2",
+       "x": 400,
+       "y": 358,
+       "size": 30,
+       "parts": [
+        [
+         "= 500 + 100 + 19 + 10 = ",
+         "a"
+        ],
+        [
+         "629",
+         "n",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Around this one test window, 34 training rows are held out: 24 by an exact rule, and 10 as a safety margin. None of that is visible if you only look at the split date.",
+     "do": [
+      {
+       "note": "c34",
+       "x": 400,
+       "y": 410,
+       "text": "34 rows held out: 5 + 19 by rule, 10 as margin",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Change the window",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now you try. Keep everything the same, but swap the 20-day feature for a 60-day one. So w is 60. On what day does training resume? Pause and work it out.",
+     "ask": {
+      "q": "Same example, but a 60-day feature window (w = 60). On what day does training resume?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: a 60-day feature",
+       "size": 26
+      },
+      {
+       "box": "par",
+       "x": 100,
+       "y": 70,
+       "w": 600,
+       "h": 62,
+       "text": "w = 60 · H = 5 · T = 500 · h = 100 · e = 10",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Day 669. The forward purge now runs from day 600 to day 658, which is w minus 1, or 59 rows. Then the 10-day embargo. So 500 plus 100 plus 59 plus 10 is 669.",
+     "do": [
+      {
+       "eq": "rs",
+       "x": 400,
+       "y": 190,
+       "size": 32,
+       "parts": [
+        [
+         "500 + 100 + ",
+         "a"
+        ],
+        [
+         "59",
+         "w",
+         "amber"
+        ],
+        [
+         " + 10 = ",
+         "b"
+        ],
+        [
+         "669",
+         "n",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And the backward purge? Still days 495 to 499. It depends on the label horizon H, not on w. Each window leaks on its own side.",
+     "do": [
+      {
+       "box": "bk",
+       "x": 60,
+       "y": 250,
+       "w": 330,
+       "h": 90,
+       "text": "label horizon H",
+       "sub": "sets the purge before the test",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "fw",
+       "x": 410,
+       "y": 250,
+       "w": 330,
+       "h": 90,
+       "text": "feature window w",
+       "sub": "sets the purge after the test",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One more, quickly. A 10-day feature, a 3-day label, a boundary at day 1000, a 50-day test and a 5-day embargo. That's 1000 plus 50 plus 9 plus 5: training resumes on day 1064.",
+     "do": [
+      {
+       "note": "r1",
+       "x": 400,
+       "y": 395,
+       "text": "w 10, H 3, T 1000, h 50, e 5:  1000 + 50 + 9 + 5 = 1064",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A backtest that looked out-of-sample",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how this looks in a real review. A researcher builds a strategy on HV20, splits by date at day 500, and never shuffles. The out-of-sample Sharpe ratio, its return per unit of risk, looks solid.",
+     "speak": "Here's how this looks in a real review. A researcher builds a strategy on H V twenty, splits by date at day 500, and never shuffles. The out-of-sample Sharpe ratio, its return per unit of risk, looks solid.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the backtest that looked out-of-sample but wasn't",
+       "size": 24
+      },
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 70,
+       "text": "HV20 feature, split at day 500, no shuffling",
+       "sub": "strong out-of-sample Sharpe",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Day 500's own test feature uses days 481 to 500. That's fine. A live model is allowed everything up to the day it forecasts.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 60,
+       "y": 160,
+       "w": 330,
+       "h": 80,
+       "text": "test feature: 481–500",
+       "sub": "fine",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The leak is on the training side. Days 495 to 499 have labels built from price moves on day 500 and just after. The model got a preview of the test period before it was asked to forecast it.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 410,
+       "y": 160,
+       "w": 330,
+       "h": 80,
+       "text": "train labels 495–499",
+       "sub": "built from test prices",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So the reported Sharpe is quietly inflated. The calendar split was honest. The windows straddling it were not.",
+     "do": [
+      {
+       "note": "s4",
+       "x": 400,
+       "y": 270,
+       "text": "the date was honest; the windows weren't",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "What do you do first? Purge days 495 to 499 and 600 to 618, add an embargo, and rerun across many rolled folds. If the Sharpe holds, it's an honest number. If it shrinks, part of the first result was the leak.",
+     "do": [
+      {
+       "box": "s5",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 80,
+       "text": "purge both sides + embargo + many folds, then compare",
+       "sub": "holds → honest;  shrinks → part was the leak",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Purging only five rows would fix the label leak but not the feature leak. And switching to random folds would make it worse.",
+     "do": [
+      {
+       "note": "s6",
+       "x": 400,
+       "y": 415,
+       "text": "one side only: half fixed.  random folds: worse.",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened here",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That scenario was made up. This desk has real ones, logged in its evidence ledger under one heading: a backtest that looks too good has a bug, and the bug is usually in what it was allowed to see.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four of this desk's own backtests",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "A volatility tool scored 95 percent of its wins before entry. The window that labelled a trade a win had opened before the trade did. That's the label leak in its most extreme form.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "a volatility tool",
+       "sub": "95% of wins scored before entry",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A voting system had a survivorship fix applied, and underneath it sat a deeper look-ahead. With both removed, the honest edge was 0.23 times the cost of trading it.",
+     "speak": "A voting system had a survivorship fix applied, and underneath it sat a deeper look-ahead. With both removed, the honest edge was nought point two three times the cost of trading it.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "a voting system",
+       "sub": "honest edge 0.23 × cost",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A mean-reversion system's entire edge came from stops that weren't live for the first hour after entry. The simulator let trades survive moves a live stop would have closed.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "a mean-reversion system",
+       "sub": "stops off for the first hour",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And the Fibonacci-level system won 85.7 percent of trades in the backtest, against 39.6 percent live. Nothing leaked there. The gap was fills and costs, which no validation scheme can see.",
+     "speak": "And the Fibonacci-level system won eighty five point seven percent of trades in the backtest, against thirty nine point six percent live. Nothing leaked there. The gap was fills and costs, which no validation scheme can see.",
+     "do": [
+      {
+       "box": "a4",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "a Fibonacci-level system",
+       "sub": "85.7% backtest vs 39.6% live",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "note": "lg",
+       "x": 400,
+       "y": 350,
+       "text": "red: something leaked · purple: fills and costs, no leak",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The ledger's advice: before believing a curve, check what the engine could see at the moment of decision.",
+     "do": [
+      {
+       "note": "use",
+       "x": 400,
+       "y": 405,
+       "text": "check what the engine could see at decision time",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Draw the line where it was knowable",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Purging assumes a row is knowable on its own date. On a live desk, it often isn't. Take a swing low, a pivot.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "draw the line where information was knowable",
+       "size": 24
+      },
+      {
+       "line": "pv",
+       "points": [
+        [
+         177.8,
+         150
+        ],
+        [
+         233.3,
+         174.0
+        ],
+        [
+         288.9,
+         198.0
+        ],
+        [
+         344.4,
+         240
+        ],
+        [
+         400.0,
+         216.0
+        ],
+        [
+         455.6,
+         192.0
+        ],
+        [
+         511.1,
+         168.0
+        ],
+        [
+         566.7,
+         180
+        ],
+        [
+         622.2,
+         156.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "note": "pi",
+       "x": 344.4,
+       "y": 268,
+       "text": "pivot at bar i",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A pivot at bar i is defined by the bars on both sides of it. With three bars either side, its window is i minus 3 to i plus 3. So it can't be known until bar i plus 3.",
+     "do": [
+      {
+       "line": "pw",
+       "points": [
+        [
+         177.8,
+         300
+        ],
+        [
+         511.1,
+         300
+        ]
+       ],
+       "tone": "red",
+       "width": 6
+      },
+      {
+       "note": "pwl",
+       "x": 344.4,
+       "y": 330,
+       "text": "window: i − 3 to i + 3",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "kn",
+       "x": 511.1,
+       "y": 120,
+       "text": "knowable here: i + 3",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "line": "kl",
+       "points": [
+        [
+         511.1,
+         135
+        ],
+        [
+         511.1,
+         290
+        ]
+       ],
+       "tone": "green",
+       "width": 2
+      }
+     ]
+    },
+    {
+     "say": "Measure results from the pivot bar, and every result inherits three bars of the future. The desk was bitten by this twice.",
+     "do": [
+      {
+       "note": "tw",
+       "x": 400,
+       "y": 370,
+       "text": "measured from bar i: three bars of the future, every time",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So every pre-registration here now states, for each input, the bar on which it is first knowable, and starts the outcome window there. The confirmation bar for a pivot. The next morning for a rate the New York Fed publishes a day late.",
+     "do": [
+      {
+       "note": "pr",
+       "x": 400,
+       "y": 410,
+       "text": "start the clock when it's knowable: pivot +3 bars, a rate the next morning",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two traditions, one discipline",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two traditions reach the same discipline from different directions. From algorithmic trading, Robert Pardo popularised walk-forward optimisation. Roll the split forward many times, and compare in-sample with out-of-sample performance on each roll.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two traditions, one discipline",
+       "size": 26
+      },
+      {
+       "box": "pa",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 96,
+       "text": "Pardo: walk-forward",
+       "sub": "roll the split many times",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "His diagnostic is walk-forward efficiency: roughly, out-of-sample performance divided by in-sample performance. Pardo treats about 50 percent or more as acceptable. A low ratio flags settings that were fitted to their training window.",
+     "do": [
+      {
+       "eq": "wfe",
+       "x": 400,
+       "y": 250,
+       "size": 28,
+       "parts": [
+        [
+         "efficiency ≈ ",
+         "a"
+        ],
+        [
+         "out-of-sample",
+         "o",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "in-sample",
+         "i",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "wf2",
+       "x": 215,
+       "y": 300,
+       "text": "≈ 50% or more: acceptable",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "From machine learning in finance, López de Prado formalised purged k-fold cross-validation. Purge the overlap and embargo a buffer, and you keep the benefits of using many folds without bringing the lookahead back.",
+     "speak": "From machine learning in finance, Lopez de Prado formalised purged k fold cross-validation. Purge the overlap and embargo a buffer, and you keep the benefits of using many folds without bringing the lookahead back.",
+     "do": [
+      {
+       "box": "lp",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 96,
+       "text": "López de Prado",
+       "sub": "purged k-fold + embargo",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "note": "lp2",
+       "x": 585,
+       "y": 300,
+       "text": "many folds, no lookahead",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Both agree on one thing above all. One good fold out of several is a weak claim. A rule that holds fold after fold is a strong one, for the same reason the multiple-testing class distrusts a single winning slice.",
+     "do": [
+      {
+       "box": "both",
+       "x": 100,
+       "y": 330,
+       "w": 600,
+       "h": 70,
+       "text": "judge across many folds, not one lucky split",
+       "tone": "amber",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The checklist",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So here's the checklist both traditions share. One: never shuffle time-ordered data.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the checklist",
+       "size": 26
+      },
+      {
+       "box": "k0",
+       "x": 100,
+       "y": 70,
+       "w": 600,
+       "h": 62,
+       "text": "never shuffle",
+       "sub": "time-ordered data keeps its order",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: know the window length of every feature and label your model touches. Three: compute exactly which rows near a boundary must be purged.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 100,
+       "y": 140,
+       "w": 600,
+       "h": 62,
+       "text": "know the windows",
+       "sub": "every feature and label's reach",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "k2",
+       "x": 100,
+       "y": 210,
+       "w": 600,
+       "h": 62,
+       "text": "compute, don't eyeball",
+       "sub": "which rows near a boundary go",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: add an embargo rather than trusting the purge formula to catch everything. Five: judge a rule by how it behaves across many rolled folds.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 100,
+       "y": 280,
+       "w": 600,
+       "h": 62,
+       "text": "embargo on top",
+       "sub": "don't trust the purge to be complete",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "k4",
+       "x": 100,
+       "y": 350,
+       "w": 600,
+       "h": 62,
+       "text": "judge across many folds",
+       "sub": "not one favourable split",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the common mistakes. First, using the standard KFold tool from scikit-learn on time series. By default it doesn't shuffle, but it still trains on folds that come after the test, with no purge. Turning shuffling on makes it worse.",
+     "speak": "Now the common mistakes. First, using the standard K fold tool from sci kit learn on time series. By default it doesn't shuffle, but it still trains on folds that come after the test, with no purge. Turning shuffling on makes it worse.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 26
+      },
+      {
+       "box": "p0",
+       "x": 60,
+       "y": 66,
+       "w": 680,
+       "h": 60,
+       "text": "default KFold on time series",
+       "sub": "trains on later folds, no purge; shuffle makes it worse",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Second, trusting a single split because the date is respected. Third, sizing the purge from the feature window alone and forgetting the label horizon.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 134,
+       "w": 680,
+       "h": 60,
+       "text": "trusting one clean split",
+       "sub": "the date is respected, the windows aren't",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "p2",
+       "x": 60,
+       "y": 202,
+       "w": 680,
+       "h": 60,
+       "text": "purging one direction only",
+       "sub": "H leaks before the test, w after it",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Fourth, treating the embargo as optional extra caution. Purging handles the leak you can compute. The embargo handles the one you can't. Fifth, reporting results from only one or two folds.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 60,
+       "text": "embargo as optional",
+       "sub": "it fixes a different leak from purging",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "p4",
+       "x": 60,
+       "y": 338,
+       "w": 680,
+       "h": 60,
+       "text": "one or two folds",
+       "sub": "one good boundary is a best-of-many look",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "And the last one is a question for you. Suppose a strategy passes a correctly purged and embargoed walk-forward test. Does that prove it has a real edge? Pause and decide.",
+     "ask": {
+      "q": "A strategy passes a correctly purged and embargoed walk-forward test. Does that prove it has real edge?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. Purging only makes the out-of-sample number honest. It says nothing about costs, about whether there's a real reason for the effect, or whether it beats the chance of finding something among many tries. And a strategy that fails a purged test failed for a real reason, not because the test was too strict.",
+     "do": [
+      {
+       "note": "p5",
+       "x": 400,
+       "y": 420,
+       "text": "a purged test makes the number honest; it doesn't make an edge",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what does this desk's own record say? The four backtests you just saw are banked in the evidence book as context: a base rate to check against, not a signal.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "v1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 86,
+       "text": "Desk ledger: context, a base rate",
+       "sub": "a backtest that looks too good usually saw too much",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The lesson is also honest about a gap. The desk's own split and metrics reporting does one clean chronological split, with no purge or embargo yet. That's a gap, not a bug, and worth fixing for strategies whose rolling windows sit near the split date.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 86,
+       "text": "our split reporting: no purge or embargo yet",
+       "sub": "an honest gap, not a bug: a checkable refinement",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And the desk's Honest Forecast Harness runs a true in-sample and out-of-sample split with costs. It tells you to ignore out-of-sample results on fewer than 30 trades. It's the single-split version of this lesson.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 86,
+       "text": "Honest Forecast Harness: one true split, with costs",
+       "sub": "ignore out-of-sample results on fewer than 30 trades",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "It's a discipline for reading results, not a trading signal.",
+     "do": [
+      {
+       "note": "v4",
+       "x": 400,
+       "y": 400,
+       "text": "a way to read evidence, not a signal",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading the desk's research",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "When a desk result says out-of-sample, ask three questions. Was it split by date? Were the windows near the split purged? Does it hold across more than one block?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "reading the desk's own reports",
+       "size": 26
+      },
+      {
+       "box": "q1",
+       "x": 30,
+       "y": 70,
+       "w": 240,
+       "h": 80,
+       "text": "split by date?",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "q2",
+       "x": 280,
+       "y": 70,
+       "w": 240,
+       "h": 80,
+       "text": "windows purged?",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "q3",
+       "x": 530,
+       "y": 70,
+       "w": 240,
+       "h": 80,
+       "text": "more than one block?",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Some reports split the history into two halves, early and late, and run the same test on each. That's two folds. A real effect should show in both, and one good half is a weak claim.",
+     "do": [
+      {
+       "box": "hv",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 80,
+       "text": "two halves = two folds",
+       "sub": "a real effect should show in both",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And the desk keeps a lockbox: every London session after the 21st of August 2026 is held out. No script may score the main tests on it. It gets one sanctioned evaluation, once enough sessions have built up.",
+     "do": [
+      {
+       "box": "lk",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 80,
+       "text": "the lockbox: sessions after 21 Aug 2026",
+       "sub": "untouched, scored once: the strictest strict future",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Never shuffle time series. Shuffling puts later days in training and lets look-alike neighbours cheat. Walk forward instead: train on the past, test on the strict future, and roll it many times.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 84,
+       "text": "Walk forward, never shuffle",
+       "sub": "train on the past, test the strict future, many folds",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The leak lives in the windows, not the dates. Purge every training row whose feature or label reaches into the test: in the example, days 495 to 499 and 600 to 618.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 177,
+       "w": 680,
+       "h": 84,
+       "text": "Purge: the leak lives in the windows",
+       "sub": "drop rows whose reach touches the test",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Then embargo a buffer for correlation no window captures. Training resumes at T plus h plus w minus 1 plus e: day 629, not day 600.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 279,
+       "w": 680,
+       "h": 84,
+       "text": "Embargo on top: resume on day 629",
+       "sub": "T + h + (w − 1) + e = 500 + 100 + 19 + 10",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator for the purge windows, three practice rounds and the further reading. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: live purge calculator, practice rounds, further reading",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

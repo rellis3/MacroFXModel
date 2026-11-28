@@ -1,0 +1,2833 @@
+{
+ "slug": "point-in-time-data-survivorship-bias",
+ "title": "What did we know at the time? Point-in-time data and survivorship bias",
+ "lesson": "lessons/point-in-time-data-survivorship-bias.html",
+ "minutes": 19,
+ "blurb": "Why a backtest must only use what was published by each day, how revised numbers leak the future, and how a database of survivors can invent an edge.",
+ "sources": [
+  "lessons/point-in-time-data-survivorship-bias.html",
+  "js/deskEvidence.js: level-touch"
+ ],
+ "scenes": [
+  {
+   "title": "A newspaper that rewrites itself",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a newspaper archive. Every front page is stored, so a historian can look back and see what people read on any date.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "two newspaper archives",
+       "size": 26
+      },
+      {
+       "icon": "page",
+       "name": "scroll",
+       "x": 355,
+       "y": 62,
+       "s": 0.85,
+       "tone": "blue",
+       "label": "a front page"
+      }
+     ]
+    },
+    {
+     "say": "Now a correction runs. In the first archive, the digital copy of the original article is quietly overwritten with the corrected version. There's no note that anything changed.",
+     "do": [
+      {
+       "box": "A",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 74,
+       "text": "Archive A",
+       "sub": "overwrites the original",
+       "tone": "red"
+      },
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 282,
+       "w": 340,
+       "h": 50,
+       "text": "corrected page only",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "In the second archive, the original page is kept exactly as printed. Each correction is added as a separate, dated note on top.",
+     "do": [
+      {
+       "box": "B",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 74,
+       "text": "Archive B",
+       "sub": "keeps every version",
+       "tone": "green"
+      },
+      {
+       "box": "b1",
+       "x": 420,
+       "y": 282,
+       "w": 340,
+       "h": 40,
+       "text": "the page as printed",
+       "size": 18
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 327,
+       "w": 340,
+       "h": 40,
+       "text": "correction 1, dated",
+       "size": 18
+      },
+      {
+       "box": "b3",
+       "x": 420,
+       "y": 372,
+       "w": 340,
+       "h": 40,
+       "text": "correction 2, dated",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "A historian asks: what did the public believe on the day this was printed? Archive A quietly reads tomorrow's corrections into yesterday, every single time. Archive B can give a true answer.",
+     "do": [
+      {
+       "cross": "a1"
+      },
+      {
+       "pulse": "b1"
+      },
+      {
+       "note": "qa",
+       "x": 210,
+       "y": 372,
+       "text": "answers with tomorrow's news",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Point-in-time data is the second archive, applied to prices, economic releases and company accounts. Keep every version, and never let a later correction overwrite what was known at the time.",
+     "do": [
+      {
+       "hide": "ttl"
+      },
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "point-in-time data = archive B",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What did we know at the time?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's why this matters for trading. A backtest replays the past: it pretends to trade on each old day, and adds up the results.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what did we know at the time?",
+       "size": 26
+      },
+      {
+       "line": "tl",
+       "points": [
+        [
+         50,
+         220
+        ],
+        [
+         750,
+         220
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "tlr",
+       "x": 752,
+       "y": 248,
+       "text": "time →",
+       "size": 16,
+       "anchor": "end"
+      },
+      {
+       "line": "mk",
+       "points": [
+        [
+         400,
+         150
+        ],
+        [
+         400,
+         300
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "note": "mkl",
+       "x": 400,
+       "y": 140,
+       "text": "the day you pretend to trade",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On that day, you may only use what was actually known. Anything already published, to the left of the marker, is fair game.",
+     "do": [
+      {
+       "note": "lft",
+       "x": 220,
+       "y": 195,
+       "text": "published by then: allowed",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Anything published later, to the right, is a peek at the future. That's called a lookahead bug. It makes a backtest look better than real trading ever could.",
+     "do": [
+      {
+       "note": "rgt",
+       "x": 585,
+       "y": 195,
+       "text": "published later: lookahead",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The tricky part is that a lookahead bug rarely looks like cheating. It looks like an ordinary number in an ordinary table. This class is about two ways that happens.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 320,
+       "w": 320,
+       "h": 80,
+       "text": "trap 1: when was it known?",
+       "sub": "revisions and delays",
+       "tone": "blue"
+      },
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 320,
+       "w": 320,
+       "h": 80,
+       "text": "trap 2: who is missing?",
+       "sub": "survivorship",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "This lesson goes one level below the calculations. What must the data store itself do, so that a question asked as of a past date gets an honest answer?",
+     "do": [
+      {
+       "note": "asof",
+       "x": 400,
+       "y": 88,
+       "text": "\"as of\" a date = using only what was known by then",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rule one: never overwrite",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The first rule is about how the data is stored. Picture a table with one row per month, holding the current value. Here, March GDP, the growth of the whole economy, starts at 1.9%.",
+     "speak": "The first rule is about how the data is stored. Picture a table with one row per month, holding the current value. Here, March G D P, the growth of the whole economy, starts at one point nine percent.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "rule 1: dated snapshots, never overwrite",
+       "size": 26
+      },
+      {
+       "box": "ha",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 54,
+       "text": "table A: one current value",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "ra",
+       "x": 40,
+       "y": 140,
+       "w": 340,
+       "h": 70,
+       "text": "March GDP",
+       "sub": "1.9%",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Then a revision arrives, and the 1.9 is typed over with 1.6. Later the 1.6 is typed over with 1.4. Each time, the previous number is simply gone.",
+     "speak": "Then a revision arrives, and the one point nine is typed over with one point six. Later the one point six is typed over with one point four. Each time, the previous number is simply gone.",
+     "do": [
+      {
+       "sub": "ra",
+       "text": "1.4%"
+      },
+      {
+       "note": "gone",
+       "x": 210,
+       "y": 240,
+       "text": "the 1.9 and the 1.6 are gone",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Table B never types over anything. Each revision is added as a new row, stamped with the date it was published. What the number said then, and what it says now, both stay available forever.",
+     "do": [
+      {
+       "box": "hb",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 54,
+       "text": "table B: every version",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "r1",
+       "x": 420,
+       "y": 140,
+       "w": 340,
+       "h": 44,
+       "text": "March GDP · 1.9% · pub. Apr 28",
+       "size": 18
+      },
+      {
+       "box": "r2",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 44,
+       "text": "March GDP · 1.6% · pub. May 26",
+       "size": 18
+      },
+      {
+       "box": "r3",
+       "x": 420,
+       "y": 240,
+       "w": 340,
+       "h": 44,
+       "text": "March GDP · 1.4% · pub. Jun 25",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "It's like a school report card system that keeps every grade the teacher ever gave you, each with a date stamp, instead of rubbing out the old one. Ask what your grade was on report-card day, and it can still tell you.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 330,
+       "text": "like a report card that keeps every grade, dated",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. Why can a table like A never answer a question about the past correctly? Pause and decide.",
+     "ask": {
+      "q": "Why is a table that keeps only the current value incompatible with 'what did we know back then'?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Because the moment a value is revised in place, the original is destroyed. Ask table A for March GDP as of early May, and it silently hands back 1.4, a number nobody had until late June. The query looks fine. The answer is a leak from the future.",
+     "speak": "Because the moment a value is revised in place, the original is destroyed. Ask table A for March G D P as of early May, and it silently hands back one point four, a number nobody had until late June. The query looks fine. The answer is a leak from the future.",
+     "do": [
+      {
+       "pulse": "ra"
+      },
+      {
+       "note": "leak",
+       "x": 400,
+       "y": 385,
+       "text": "table A answers with the future: a silent leak",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rule two: numbers get revised",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's slow that down on a timeline. The month of March ends on the 31st. March is the reference period, the period the number describes.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "rule 2: track every revision",
+       "size": 26
+      },
+      {
+       "line": "tl",
+       "points": [
+        [
+         50,
+         235
+        ],
+        [
+         750,
+         235
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "tlr",
+       "x": 752,
+       "y": 225,
+       "text": "time →",
+       "size": 16,
+       "anchor": "end"
+      },
+      {
+       "line": "tkmar31",
+       "points": [
+        [
+         110,
+         223
+        ],
+        [
+         110,
+         247
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "dmar31",
+       "x": 110,
+       "y": 271,
+       "text": "Mar 31",
+       "size": 20
+      },
+      {
+       "note": "smar31",
+       "x": 110,
+       "y": 295,
+       "text": "March ends",
+       "size": 16,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On the 28th of April, the first estimate of March GDP comes out: 1.9%. That's called the first print.",
+     "speak": "On the 28th of April, the first estimate of March G D P comes out: one point nine percent. That's called the first print.",
+     "do": [
+      {
+       "line": "tkapr28",
+       "points": [
+        [
+         300,
+         223
+        ],
+        [
+         300,
+         247
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "dapr28",
+       "x": 300,
+       "y": 271,
+       "text": "Apr 28",
+       "size": 20
+      },
+      {
+       "note": "sapr28",
+       "x": 300,
+       "y": 295,
+       "text": "first print",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "chip": "capr28",
+       "x": 300,
+       "y": 193,
+       "text": "1.9%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A month later, more complete source data has come in, and it's revised to 1.6%. A month after that, it's revised again, to 1.4%.",
+     "speak": "A month later, more complete source data has come in, and it's revised to one point six percent. A month after that, it's revised again, to one point four percent.",
+     "do": [
+      {
+       "line": "tkmay26",
+       "points": [
+        [
+         490,
+         223
+        ],
+        [
+         490,
+         247
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "dmay26",
+       "x": 490,
+       "y": 271,
+       "text": "May 26",
+       "size": 20
+      },
+      {
+       "note": "smay26",
+       "x": 490,
+       "y": 295,
+       "text": "1st revision",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "chip": "cmay26",
+       "x": 490,
+       "y": 193,
+       "text": "1.6%",
+       "tone": "blue"
+      },
+      {
+       "line": "tkjun25",
+       "points": [
+        [
+         680,
+         223
+        ],
+        [
+         680,
+         247
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "djun25",
+       "x": 680,
+       "y": 271,
+       "text": "Jun 25",
+       "size": 20
+      },
+      {
+       "note": "sjun25",
+       "x": 680,
+       "y": 295,
+       "text": "2nd revision",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "chip": "cjun25",
+       "x": 680,
+       "y": 193,
+       "text": "1.4%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three different numbers, all called March GDP. For many economic series this isn't a rare footnote. Revision is the normal pattern, release after release. A company's past accounts can be restated too.",
+     "speak": "Three different numbers, all called March G D P. For many economic series this isn't a rare footnote. Revision is the normal pattern, release after release. A company's past accounts can be restated too.",
+     "do": [
+      {
+       "note": "three",
+       "x": 400,
+       "y": 120,
+       "text": "three numbers, one name: March GDP",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's why it's such an easy bug to miss. Today's database shows March GDP as 1.4. It looks like an ordinary piece of history. Nothing on it says, I wasn't known until June.",
+     "speak": "Here's why it's such an easy bug to miss. Today's database shows March G D P as one point four. It looks like an ordinary piece of history. Nothing on it says, I wasn't known until June.",
+     "do": [
+      {
+       "pulse": "cjun25"
+      },
+      {
+       "note": "miss",
+       "x": 400,
+       "y": 375,
+       "text": "today's 1.4 looks like ordinary history",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Asking the archive a question",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So let's question the honest archive. We'll pretend we're trading on a particular day, and ask: what was March GDP?",
+     "speak": "So let's question the honest archive. We'll pretend we're trading on a particular day, and ask: what was March G D P?",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "ask: what was March GDP, as of …?",
+       "size": 26
+      },
+      {
+       "line": "tl",
+       "points": [
+        [
+         50,
+         235
+        ],
+        [
+         750,
+         235
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "tlr",
+       "x": 752,
+       "y": 225,
+       "text": "time →",
+       "size": 16,
+       "anchor": "end"
+      },
+      {
+       "line": "tkmar31",
+       "points": [
+        [
+         110,
+         223
+        ],
+        [
+         110,
+         247
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "dmar31",
+       "x": 110,
+       "y": 271,
+       "text": "Mar 31",
+       "size": 20
+      },
+      {
+       "line": "tkapr28",
+       "points": [
+        [
+         300,
+         223
+        ],
+        [
+         300,
+         247
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "dapr28",
+       "x": 300,
+       "y": 271,
+       "text": "Apr 28",
+       "size": 20
+      },
+      {
+       "chip": "capr28",
+       "x": 300,
+       "y": 193,
+       "text": "1.9%",
+       "tone": "blue"
+      },
+      {
+       "line": "tkmay26",
+       "points": [
+        [
+         490,
+         223
+        ],
+        [
+         490,
+         247
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "dmay26",
+       "x": 490,
+       "y": 271,
+       "text": "May 26",
+       "size": 20
+      },
+      {
+       "chip": "cmay26",
+       "x": 490,
+       "y": 193,
+       "text": "1.6%",
+       "tone": "blue"
+      },
+      {
+       "line": "tkjun25",
+       "points": [
+        [
+         680,
+         223
+        ],
+        [
+         680,
+         247
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "djun25",
+       "x": 680,
+       "y": 271,
+       "text": "Jun 25",
+       "size": 20
+      },
+      {
+       "chip": "cjun25",
+       "x": 680,
+       "y": 193,
+       "text": "1.4%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "First, as of the 30th of May. By then the first print and the first revision are both out. The second revision isn't.",
+     "do": [
+      {
+       "move": "cmay26",
+       "x": 460,
+       "y": 193
+      },
+      {
+       "line": "q1",
+       "points": [
+        [
+         515,
+         100
+        ],
+        [
+         515,
+         235
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "note": "q1l",
+       "x": 525,
+       "y": 108,
+       "text": "as of May 30",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So the honest answer is 1.6%. Never the 1.4, because nobody had that until the 25th of June.",
+     "speak": "So the honest answer is one point six percent. Never the one point four, because nobody had that until the 25th of June.",
+     "do": [
+      {
+       "pulse": "cmay26"
+      },
+      {
+       "dim": "cjun25"
+      },
+      {
+       "note": "a1",
+       "x": 560,
+       "y": 350,
+       "text": "answer: 1.6%, never 1.4%",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now as of the 15th of April. March is over, so it feels as if the number should exist. But it hasn't been published yet. The honest answer is nothing at all.",
+     "do": [
+      {
+       "line": "q2",
+       "points": [
+        [
+         212,
+         100
+        ],
+        [
+         212,
+         235
+        ]
+       ],
+       "tone": "purple",
+       "width": 4
+      },
+      {
+       "note": "q2l",
+       "x": 202,
+       "y": 108,
+       "text": "as of Apr 15",
+       "size": 20,
+       "tone": "purple",
+       "anchor": "end"
+      },
+      {
+       "note": "a2",
+       "x": 200,
+       "y": 350,
+       "text": "answer: nothing yet",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Notice the pattern. The right answer depends on the date you ask, and only the version published by then counts. That version is called a vintage.",
+     "do": [
+      {
+       "note": "vin",
+       "x": 400,
+       "y": 418,
+       "text": "vintage = the version of a number as it stood on a given date",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rule three: two dates per record",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Even a number that's never revised has a delay. A month's inflation reading describes that month, but it isn't published until well into the next one. A company's quarterly earnings come out weeks after the quarter ended.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "rule 3: two dates on every record",
+       "size": 26
+      },
+      {
+       "box": "ref",
+       "x": 50,
+       "y": 80,
+       "w": 280,
+       "h": 74,
+       "text": "the month: March",
+       "sub": "what it describes",
+       "tone": "blue"
+      },
+      {
+       "box": "pub",
+       "x": 470,
+       "y": 80,
+       "w": 280,
+       "h": 74,
+       "text": "published: Apr 28",
+       "sub": "when it became known",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "ref",
+        "pub"
+       ],
+       "label": "the lag",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So every record needs two dates. The reference period, which says what it describes. And the publication date, which says when it became knowable. The gap between them is called the publication lag, or the embargo.",
+     "do": [
+      {
+       "box": "card",
+       "x": 200,
+       "y": 200,
+       "w": 400,
+       "h": 100,
+       "text": "value: 1.9%\ndescribes: March\nknown from: Apr 28",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson's second self-test. Your backtest must decide whether this number was available on a given day. Should it look at the month the number describes, or the day it was published? Pause and decide.",
+     "ask": {
+      "q": "Reference period or publication date: which one decides whether a backtest could have known a number?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "The publication date, always. A live system only ever has what has been published by then. It can't know a figure that hasn't come out, however long ago the month it describes.",
+     "do": [
+      {
+       "pulse": "pub"
+      },
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 340,
+       "text": "an \"as of\" query keys off the publication date",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The classic mistake is to file the March figure under the 31st of March. Then the backtest thinks it was available at month end, when it really arrived weeks into April. Joining on the wrong date hands the backtest the future.",
+     "do": [
+      {
+       "note": "mist",
+       "x": 400,
+       "y": 390,
+       "text": "filed under Mar 31 = weeks of lookahead",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The payroll drill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real scenario from the lesson. You're testing a strategy that trades the US dollar on the monthly payrolls report, the official count of new jobs. Your backtest reads payroll figures from a table that keeps one current value per month.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "scenario drill · 21 August 2024",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "On the 21st of August 2024, the Bureau of Labor Statistics publishes a preliminary benchmark revision. Job growth in the twelve months to March 2024 was likely overstated by about 818,000. Your data vendor will fold that into the history. What do you do with the backtest?",
+     "do": [
+      {
+       "note": "rev",
+       "x": 400,
+       "y": 82,
+       "text": "jobs to March 2024 overstated by about 818,000",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 110,
+       "w": 350,
+       "h": 70,
+       "text": "re-run on the updated table",
+       "sub": "\"better data\"",
+       "size": 20
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 110,
+       "w": 350,
+       "h": 70,
+       "text": "drop the 12 revised months",
+       "sub": "keep the rest",
+       "size": 20
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 195,
+       "w": 350,
+       "h": 70,
+       "text": "rebuild from first prints",
+       "sub": "each tagged with its date",
+       "size": 20
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 195,
+       "w": 350,
+       "h": 70,
+       "text": "freeze the table today",
+       "sub": "so nothing changes",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Re-running on the updated table sounds sensible. But it's better data about the economy, and worse data about what traders saw. The strategy traded the first-print number on release day, and the revised figure didn't exist then.",
+     "do": [
+      {
+       "cross": "o1"
+      }
+     ]
+    },
+    {
+     "say": "Dropping the twelve months removes one leak, but payroll figures are revised routinely, month after month. Freezing the table keeps every revision already folded in, so you still can't tell which numbers were first prints.",
+     "do": [
+      {
+       "cross": "o2"
+      },
+      {
+       "cross": "o4"
+      }
+     ]
+    },
+    {
+     "say": "The answer is to rebuild the history from first-release vintages, each tagged with the date it was published. Public archives that keep every vintage, such as the St Louis Fed's ALFRED, exist for exactly this reason.",
+     "speak": "The answer is to rebuild the history from first-release vintages, each tagged with the date it was published. Public archives that keep every vintage, such as the Saint Louis Fed's Alfred, exist for exactly this reason.",
+     "do": [
+      {
+       "pulse": "o3"
+      },
+      {
+       "box": "ans",
+       "x": 40,
+       "y": 285,
+       "w": 720,
+       "h": 60,
+       "text": "store revisions as new dated records, never as overwrites",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And what happened next is a reminder. The final benchmark, published in February 2025, came in smaller, at about minus 589,000 for March 2024. Even the revision got revised. The history keeps moving.",
+     "do": [
+      {
+       "note": "fin",
+       "x": 400,
+       "y": 385,
+       "text": "final benchmark, Feb 2025: about −589,000",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "fin2",
+       "x": 400,
+       "y": 415,
+       "text": "the history keeps moving",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who is still in the room?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second trap. It isn't about when a number was known. It's about which rows exist at all.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "trap 2: who is still in the room?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Imagine judging a school by interviewing only the students who are still enrolled. You never speak to the ones who dropped out.",
+     "do": [
+      {
+       "icon": "in",
+       "name": "crowd",
+       "x": 110,
+       "y": 90,
+       "s": 1.4,
+       "tone": "green",
+       "label": "still enrolled: interviewed"
+      },
+      {
+       "icon": "o1",
+       "name": "person",
+       "x": 500,
+       "y": 110,
+       "s": 0.8,
+       "tone": "red"
+      },
+      {
+       "icon": "o2",
+       "name": "person",
+       "x": 580,
+       "y": 110,
+       "s": 0.8,
+       "tone": "red"
+      },
+      {
+       "icon": "o3",
+       "name": "person",
+       "x": 660,
+       "y": 110,
+       "s": 0.8,
+       "tone": "red"
+      },
+      {
+       "note": "ol",
+       "x": 620,
+       "y": 225,
+       "text": "dropped out: never asked",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The students you can find will look successful, because the struggling ones were the most likely to leave. You'd think the school is amazing. You just never met the people it failed.",
+     "do": [
+      {
+       "dim": "o1"
+      },
+      {
+       "dim": "o2"
+      },
+      {
+       "dim": "o3"
+      },
+      {
+       "note": "look",
+       "x": 400,
+       "y": 330,
+       "text": "\"what a great school!\" (you never met the failures)",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A database that only keeps what still exists today makes exactly the same mistake, with funds, companies or currencies that quietly disappeared along the way.",
+     "do": [
+      {
+       "note": "db",
+       "x": 400,
+       "y": 385,
+       "text": "a database of \"what's still around\" does the same",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Survivorship bias, precisely",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the precise definition. Survivorship bias happens when a dataset used to judge past performance only includes things still active, listed or reporting today.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "survivorship bias, defined",
+       "size": 26
+      },
+      {
+       "box": "def",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 80,
+       "text": "the dataset only holds what still exists today",
+       "sub": "everything that stopped existing is silently dropped",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Everything that stopped existing along the way is silently dropped. Funds that failed. Companies that were delisted, defaulted, or merged away.",
+     "do": [
+      {
+       "chip": "k1",
+       "x": 130,
+       "y": 195,
+       "text": "failed",
+       "tone": "red"
+      },
+      {
+       "chip": "k2",
+       "x": 270,
+       "y": 195,
+       "text": "delisted",
+       "tone": "red"
+      },
+      {
+       "chip": "k3",
+       "x": 420,
+       "y": 195,
+       "text": "defaulted",
+       "tone": "red"
+      },
+      {
+       "chip": "k4",
+       "x": 580,
+       "y": 195,
+       "text": "merged away",
+       "tone": "red"
+      },
+      {
+       "chip": "k5",
+       "x": 400,
+       "y": 240,
+       "text": "discontinued",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's the key question, from the lesson's self-test. When those rows go missing, is the error random, sometimes too high and sometimes too low? Or does it always push one way? Pause and decide.",
+     "ask": {
+      "q": "Survivorship bias: a random error, or one that always pushes the same way?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "It pushes one way: optimistic. Failure isn't random. The entities that disappear are mostly the weak performers. Remove them, and what's left always looks better than the whole group really did.",
+     "do": [
+      {
+       "box": "opt",
+       "x": 160,
+       "y": 285,
+       "w": 480,
+       "h": 64,
+       "text": "always optimistic, never random",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So a survivors-only study isn't the average of everything that was ever tried. It's the average of whatever happened to still be around when someone later built the database.",
+     "do": [
+      {
+       "note": "avg",
+       "x": 400,
+       "y": 395,
+       "text": "not \"everything tried\" but \"whatever was left\"",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A hundred funds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put numbers on it, with the lesson's example. A hundred made-up funds start out ten years ago. Each square here stands for ten funds.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "100 funds, ten years ago",
+       "size": 26
+      },
+      {
+       "box": "q0",
+       "x": 72,
+       "y": 100,
+       "w": 56,
+       "h": 56,
+       "text": "",
+       "size": 8,
+       "tone": "green"
+      },
+      {
+       "box": "q1",
+       "x": 140,
+       "y": 100,
+       "w": 56,
+       "h": 56,
+       "text": "",
+       "size": 8,
+       "tone": "green"
+      },
+      {
+       "box": "q2",
+       "x": 208,
+       "y": 100,
+       "w": 56,
+       "h": 56,
+       "text": "",
+       "size": 8,
+       "tone": "green"
+      },
+      {
+       "box": "q3",
+       "x": 276,
+       "y": 100,
+       "w": 56,
+       "h": 56,
+       "text": "",
+       "size": 8,
+       "tone": "green"
+      },
+      {
+       "box": "q4",
+       "x": 344,
+       "y": 100,
+       "w": 56,
+       "h": 56,
+       "text": "",
+       "size": 8,
+       "tone": "green"
+      },
+      {
+       "box": "q5",
+       "x": 412,
+       "y": 100,
+       "w": 56,
+       "h": 56,
+       "text": "",
+       "size": 8,
+       "tone": "green"
+      },
+      {
+       "box": "q6",
+       "x": 480,
+       "y": 100,
+       "w": 56,
+       "h": 56,
+       "text": "",
+       "size": 8,
+       "tone": "green"
+      },
+      {
+       "box": "q7",
+       "x": 548,
+       "y": 100,
+       "w": 56,
+       "h": 56,
+       "text": "",
+       "size": 8,
+       "tone": "green"
+      },
+      {
+       "box": "q8",
+       "x": 616,
+       "y": 100,
+       "w": 56,
+       "h": 56,
+       "text": "",
+       "size": 8,
+       "tone": "red"
+      },
+      {
+       "box": "q9",
+       "x": 684,
+       "y": 100,
+       "w": 56,
+       "h": 56,
+       "text": "",
+       "size": 8,
+       "tone": "red"
+      },
+      {
+       "note": "each",
+       "x": 400,
+       "y": 185,
+       "text": "each square = 10 funds",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Over the decade, twenty of them do so badly that they're shut down or merged away. Before folding, they averaged minus 15% a year.",
+     "speak": "Over the decade, twenty of them do so badly that they're shut down or merged away. Before folding, they averaged minus 15 percent a year.",
+     "do": [
+      {
+       "pulse": "q8"
+      },
+      {
+       "pulse": "q9"
+      },
+      {
+       "note": "dead",
+       "x": 650,
+       "y": 230,
+       "text": "20 closed: −15% a year",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The other eighty survive, and they average 9% a year.",
+     "speak": "The other eighty survive, and they average 9 percent a year.",
+     "do": [
+      {
+       "note": "alive",
+       "x": 300,
+       "y": 230,
+       "text": "80 survived: 9% a year",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Today someone builds a database by asking for every fund that's still open. The twenty closed funds can't appear in it. So the database reports an average return of 9%.",
+     "speak": "Today someone builds a database by asking for every fund that's still open. The twenty closed funds can't appear in it. So the database reports an average return of 9 percent.",
+     "do": [
+      {
+       "cross": "q8"
+      },
+      {
+       "cross": "q9"
+      },
+      {
+       "dim": "dead"
+      },
+      {
+       "box": "dbx",
+       "x": 200,
+       "y": 270,
+       "w": 400,
+       "h": 76,
+       "text": "database of open funds",
+       "sub": "average: 9%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Predict before we work it out. What's the true average return across all one hundred funds that started? Pause and decide.",
+     "ask": {
+      "q": "80 funds averaged 9% and 20 closed funds averaged −15%. What is the true average of all 100?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "pq",
+       "x": 400,
+       "y": 395,
+       "text": "true average of all 100 = ?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the true average",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The answer is 4.2%. Let's build it. Start with what the database can see: eighty funds at 9%. Eighty times 9 percent, divided by eighty, is 9 percent. Nothing in that number is wrong.",
+     "speak": "The answer is four point two percent. Let's build it. Start with what the database can see: eighty funds at 9 percent. Eighty times 9 percent, divided by eighty, is 9 percent. Nothing in that number is wrong.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "from 9% to the truth",
+       "size": 26
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 105,
+       "size": 30,
+       "parts": [
+        [
+         "survivors only = ",
+         "lab"
+        ],
+        [
+         "(80 × 9%) / 80",
+         "s",
+         "green"
+        ],
+        [
+         " = 9%",
+         "r"
+        ]
+       ]
+      },
+      {
+       "hl": "e1",
+       "part": "s",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now put back the twenty funds that closed. On top, add twenty times minus 15%.",
+     "speak": "Now put back the twenty funds that closed. On top, add twenty times minus 15 percent.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 180,
+       "size": 30,
+       "parts": [
+        [
+         "true = (80 × 9%",
+         "s"
+        ],
+        [
+         " + 20 × (−15%)",
+         "d",
+         "red",
+         true
+        ],
+        [
+         ") / ",
+         "sl"
+        ],
+        [
+         "(80 + 20)",
+         "n",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e2",
+       "part": "d"
+      },
+      {
+       "hl": "e2",
+       "part": "d",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And underneath, the honest count is every fund that started: eighty plus twenty, which is a hundred.",
+     "do": [
+      {
+       "reveal": "e2",
+       "part": "n"
+      },
+      {
+       "hl": "e2",
+       "part": "n",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Do the sums. Eighty times 9 percent gives 7.2. Twenty times minus 15 percent gives minus 3.0. That leaves 4.2, spread over a hundred funds: 4.2%.",
+     "speak": "Do the sums. Eighty times 9 percent gives seven point two. Twenty times minus 15 percent gives minus three point nought. That leaves four point two, spread over a hundred funds: four point two percent.",
+     "do": [
+      {
+       "hl": "e2"
+      },
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 255,
+       "size": 30,
+       "parts": [
+        [
+         "= (7.2 ",
+         "a"
+        ],
+        [
+         "− 3.0",
+         "b",
+         "red"
+        ],
+        [
+         ") / 100 = ",
+         "c"
+        ],
+        [
+         "4.2%",
+         "res",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e3",
+       "part": "res"
+      },
+      {
+       "hl": "e3",
+       "part": "res",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the database says 9, and the truth is 4.2. That's 4.8 points of bias. The survivors-only figure is more than double the truth, and not a single number in it was wrong. The worst fifth of the rows simply went missing.",
+     "speak": "So the database says 9, and the truth is four point two. That's four point eight points of bias. The survivors-only figure is more than double the truth, and not a single number in it was wrong. The worst fifth of the rows simply went missing.",
+     "do": [
+      {
+       "hl": "e3"
+      },
+      {
+       "eq": "e4",
+       "x": 400,
+       "y": 335,
+       "size": 30,
+       "parts": [
+        [
+         "9% − 4.2% = ",
+         "x"
+        ],
+        [
+         "4.8 points of bias",
+         "bias",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "e4",
+       "part": "bias",
+       "tone": "green"
+      },
+      {
+       "note": "nw",
+       "x": 400,
+       "y": 400,
+       "text": "no wrong numbers, just missing rows",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The more that die, the bigger the lie",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now change just one thing: how many funds closed. Keep the returns the same, 9% for survivors and minus 15% for the dead. The survivors-only figure stays at 9, whatever happens.",
+     "speak": "Now change just one thing: how many funds closed. Keep the returns the same, 9 percent for survivors and minus 15 percent for the dead. The survivors-only figure stays at 9, whatever happens.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "more closures, bigger bias",
+       "size": 24
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 350,
+       "title": "average return, %",
+       "xd": [
+        0,
+        40
+       ],
+       "yd": [
+        -2,
+        11
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         9,
+         "9"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20 closed"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "zero": true,
+       "pl": 46
+      },
+      {
+       "series": "sv",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         9
+        ],
+        [
+         5,
+         9
+        ],
+        [
+         10,
+         9
+        ],
+        [
+         15,
+         9
+        ],
+        [
+         20,
+         9
+        ],
+        [
+         25,
+         9
+        ],
+        [
+         30,
+         9
+        ],
+        [
+         35,
+         9
+        ],
+        [
+         40,
+         9
+        ]
+       ],
+       "tone": "green",
+       "label": "survivors only",
+       "lat": [
+        22,
+        9
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "But the true average falls as more funds die. With twenty closures, it's 4.2%.",
+     "speak": "But the true average falls as more funds die. With twenty closures, it's four point two percent.",
+     "do": [
+      {
+       "series": "tr",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         9.0
+        ],
+        [
+         5,
+         7.8
+        ],
+        [
+         10,
+         6.6
+        ],
+        [
+         15,
+         5.4
+        ],
+        [
+         20,
+         4.2
+        ],
+        [
+         25,
+         3.0
+        ],
+        [
+         30,
+         1.8
+        ],
+        [
+         35,
+         0.6
+        ],
+        [
+         40,
+         -0.6
+        ]
+       ],
+       "tone": "red",
+       "label": "true average",
+       "lat": [
+        8,
+        7.1
+       ],
+       "ldx": -6,
+       "ldy": 26
+      },
+      {
+       "dot": "d20",
+       "chart": "c",
+       "at": [
+        20,
+        4.2
+       ],
+       "text": "4.2",
+       "dx": 10,
+       "dy": 18,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "With thirty closures, it's seventy times 9, minus thirty times 15, over a hundred: 1.8%. The database still says 9. The more funds that die, the bigger the lie.",
+     "speak": "With thirty closures, it's seventy times 9, minus thirty times 15, over a hundred: one point eight percent. The database still says 9. The more funds that die, the bigger the lie.",
+     "do": [
+      {
+       "dot": "d30",
+       "chart": "c",
+       "at": [
+        30,
+        1.8
+       ],
+       "text": "1.8",
+       "dx": 10,
+       "dy": 18,
+       "anchor": "start"
+      },
+      {
+       "gap": "g",
+       "chart": "c",
+       "top": [
+        [
+         0,
+         9
+        ],
+        [
+         5,
+         9
+        ],
+        [
+         10,
+         9
+        ],
+        [
+         15,
+         9
+        ],
+        [
+         20,
+         9
+        ],
+        [
+         25,
+         9
+        ],
+        [
+         30,
+         9
+        ],
+        [
+         35,
+         9
+        ],
+        [
+         40,
+         9
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         9.0
+        ],
+        [
+         5,
+         7.8
+        ],
+        [
+         10,
+         6.6
+        ],
+        [
+         15,
+         5.4
+        ],
+        [
+         20,
+         4.2
+        ],
+        [
+         25,
+         3.0
+        ],
+        [
+         30,
+         1.8
+        ],
+        [
+         35,
+         0.6
+        ],
+        [
+         40,
+         -0.6
+        ]
+       ],
+       "tone": "red",
+       "op": 0.15
+      }
+     ]
+    },
+    {
+     "say": "Try one from the lesson yourself. Two hundred funds: a hundred and fifty survive at 8%, and fifty close having averaged minus 12%. That's 1,200 minus 600, over 200.",
+     "speak": "Try one from the lesson yourself. Two hundred funds: a hundred and fifty survive at 8 percent, and fifty close having averaged minus 12 percent. That's 1,200 minus 600, over 200.",
+     "do": [
+      {
+       "box": "yt",
+       "x": 530,
+       "y": 80,
+       "w": 240,
+       "h": 130,
+       "text": "200 funds\n150 survive at 8%\n50 close at −12%",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Which gives 3%, against a survivors-only figure of 8. The same lie, a new universe.",
+     "speak": "Which gives 3 percent, against a survivors-only figure of 8. The same lie, a new universe.",
+     "do": [
+      {
+       "box": "ya",
+       "x": 530,
+       "y": 230,
+       "w": 240,
+       "h": 90,
+       "text": "true: 3%",
+       "sub": "survivors say 8%",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Measured, not argued: 1996",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This isn't just a clever argument. In 1996, Edwin Elton, Martin Gruber and Christopher Blake measured it, in a study that became the standard reference on the topic.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "Elton, Gruber & Blake, 1996",
+       "size": 26
+      },
+      {
+       "icon": "sc",
+       "name": "scroll",
+       "x": 360,
+       "y": 62,
+       "s": 0.75,
+       "tone": "blue",
+       "label": "Review of Financial Studies"
+      }
+     ]
+    },
+    {
+     "say": "They compared two mutual fund databases. One held only the funds that survived to the end of the sample. The other also held the funds that had since disappeared.",
+     "do": [
+      {
+       "box": "sdb",
+       "x": 50,
+       "y": 190,
+       "w": 320,
+       "h": 76,
+       "text": "survivors only",
+       "sub": "funds alive at the end",
+       "tone": "red"
+      },
+      {
+       "box": "fdb",
+       "x": 430,
+       "y": 190,
+       "w": 320,
+       "h": 76,
+       "text": "more complete",
+       "sub": "plus funds that vanished",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The survivors-only database meaningfully overstated average fund performance. Which funds were missing wasn't a neutral, random omission. It was a systematic bias with a real size.",
+     "do": [
+      {
+       "note": "ovs",
+       "x": 210,
+       "y": 294,
+       "text": "overstated the average",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Why does measuring it matter? It turns a plausible worry into a documented distortion. Nobody can wave it away as hypothetical.",
+     "do": [
+      {
+       "note": "meas",
+       "x": 400,
+       "y": 340,
+       "text": "measured, so it can't be dismissed",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's how it bites. An investor compares active funds with a passive index, using funds available today, and the active funds look competitive. But every fund bad enough to be closed, or merged into a better sibling, can't appear in that query.",
+     "do": [
+      {
+       "note": "inv",
+       "x": 400,
+       "y": 390,
+       "text": "\"funds available today\" already hid the losers",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A coin-flip contest",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Survivorship can do something worse than lift an average. It can invent a pattern. Picture a coin-flipping contest, where anyone who loses three times in a row is sent home.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a coin-flip contest",
+       "size": 26
+      },
+      {
+       "icon": "coin",
+       "name": "coin",
+       "x": 60,
+       "y": 90,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "everyone flips",
+       "sym": "?"
+      },
+      {
+       "box": "rule",
+       "x": 220,
+       "y": 105,
+       "w": 520,
+       "h": 64,
+       "text": "lose three in a row: sent home",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "After a while, everyone still in the room has a great record. Ask them to flip again, and they look like they're on a lucky streak.",
+     "do": [
+      {
+       "icon": "room",
+       "name": "crowd",
+       "x": 120,
+       "y": 230,
+       "s": 1.1,
+       "tone": "green",
+       "label": "still here: great records"
+      },
+      {
+       "icon": "door",
+       "name": "person",
+       "x": 560,
+       "y": 240,
+       "s": 0.8,
+       "tone": "red",
+       "label": "sent home"
+      },
+      {
+       "dim": "door"
+      }
+     ]
+    },
+    {
+     "say": "They aren't special. The rule just sent everyone else home. That's how a list of funds still open can make luck look like talent.",
+     "do": [
+      {
+       "note": "luck",
+       "x": 400,
+       "y": 418,
+       "text": "the rule made the streak, not the players",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "1992: hot hands with no skill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "By the early 1990s, a question with real money attached was being argued. Do funds that beat their peers in one period beat them again in the next? Several studies said yes, at least over short horizons.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: 1992",
+       "size": 26
+      },
+      {
+       "box": "q",
+       "x": 100,
+       "y": 75,
+       "w": 600,
+       "h": 64,
+       "text": "do last period's winners win again?",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 1992, Stephen Brown, William Goetzmann, Roger Ibbotson and Stephen Ross asked how much of that a survivors-only database could produce all on its own.",
+     "do": [
+      {
+       "note": "who",
+       "x": 400,
+       "y": 172,
+       "text": "Brown, Goetzmann, Ibbotson & Ross",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "They simulated managers with no skill at all, only different levels of risk. And they added one realistic rule: a fund whose total performance falls far enough is closed, and drops out of the database.",
+     "do": [
+      {
+       "box": "sim",
+       "x": 60,
+       "y": 200,
+       "w": 330,
+       "h": 80,
+       "text": "managers: no skill",
+       "sub": "only different risk",
+       "tone": "blue"
+      },
+      {
+       "box": "cut",
+       "x": 410,
+       "y": 200,
+       "w": 330,
+       "h": 80,
+       "text": "rule: bad total = closed",
+       "sub": "drops out of the data",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then they ran the standard persistence test on whoever was left. It found persistence. Winners seemed to keep winning.",
+     "do": [
+      {
+       "box": "res",
+       "x": 160,
+       "y": 300,
+       "w": 480,
+       "h": 60,
+       "text": "the test found \"hot hands\"",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why? A high-risk manager produces extreme results both ways. The ones with bad results were removed, so the high-risk managers left are mostly the lucky ones, and they keep showing up near the top. Skill didn't carry over. The membership rule did.",
+     "do": [
+      {
+       "note": "why",
+       "x": 400,
+       "y": 400,
+       "text": "the filter carried over, not the skill",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The chain that makes a pattern",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole chain. Managers take very different amounts of risk, and none of them has an edge. Fund sponsors close or merge funds after poor results, so the bad draws leave.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how a database invents skill",
+       "size": 24
+      },
+      {
+       "box": "m",
+       "x": 60,
+       "y": 72,
+       "w": 680,
+       "h": 50,
+       "text": "Managers: very different risk, none has an edge",
+       "size": 19
+      },
+      {
+       "box": "f",
+       "x": 60,
+       "y": 142,
+       "w": 680,
+       "h": 50,
+       "text": "Fund sponsors: close funds after poor cumulative returns",
+       "size": 19
+      },
+      {
+       "arrow": [
+        "m",
+        "f"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The database keeps only the live funds. That's this lesson's link: membership is filtered on the very outcome being studied.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 212,
+       "w": 680,
+       "h": 50,
+       "text": "★ The database keeps only live funds",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "f",
+        "d"
+       ]
+      },
+      {
+       "pulse": "d"
+      }
+     ]
+    },
+    {
+     "say": "Researchers rank the survivors on past returns, and test whether the ranking repeats. Out comes an apparent hot-hand pattern, produced by the filter rather than by skill.",
+     "do": [
+      {
+       "box": "r",
+       "x": 60,
+       "y": 282,
+       "w": 680,
+       "h": 50,
+       "text": "Researchers rank survivors on past returns, test for repeats",
+       "size": 19
+      },
+      {
+       "arrow": [
+        "d",
+        "r"
+       ]
+      },
+      {
+       "box": "o",
+       "x": 60,
+       "y": 352,
+       "w": 680,
+       "h": 50,
+       "text": "Outcome: apparent hot hands, made by the filter",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "r",
+        "o"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Notice that no single number in the database was wrong. And no revision or publication delay was involved. The bias lives entirely in which rows exist.",
+     "do": [
+      {
+       "pulse": "d"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook version breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Later work on databases that kept the dead funds, most prominently Carhart in 1997, found that much of the winners' persistence was explained by common factors and costs. The clearest persistence was at the bottom: the worst funds kept doing badly.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "where the textbook version breaks",
+       "size": 24
+      },
+      {
+       "box": "car",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 80,
+       "text": "Carhart, 1997: dead funds kept in",
+       "sub": "winners: mostly factors and costs · the worst kept losing",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So what did the filter cost? Not one firm's loss. A decade of confident conclusions about skill, drawn from a dataset that had already decided who would look skilled.",
+     "do": [
+      {
+       "note": "cost",
+       "x": 400,
+       "y": 195,
+       "text": "a decade of confident conclusions",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The usual telling, including our worked example, treats survivorship as an average that's too high, fixed by adding the failures back. That quietly assumes the missing rows are the only damage.",
+     "do": [
+      {
+       "box": "usual",
+       "x": 60,
+       "y": 225,
+       "w": 320,
+       "h": 80,
+       "text": "textbook: a level",
+       "sub": "the average is too high",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But the filter also manufactures structure. Survival depends on cumulative results, and risk differs from one entity to the next. So the survivors carry a fake link between past and future performance.",
+     "do": [
+      {
+       "box": "real",
+       "x": 420,
+       "y": 225,
+       "w": 320,
+       "h": 80,
+       "text": "also: a pattern",
+       "sub": "a fake past-future link",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Any test of persistence, momentum, or levels that hold, run on a filtered sample, inherits that link, even when the average looks reasonable.",
+     "do": [
+      {
+       "note": "inh",
+       "x": 400,
+       "y": 360,
+       "text": "persistence · momentum · \"levels that hold\"",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "inh2",
+       "x": 400,
+       "y": 395,
+       "text": "all inherit the filter's fake link",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Our own desk had a survivorship episode of its own. The claim was that price reacts at pre-drawn levels, lines on the chart, so touches bounce or break in a usable way.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found: level-touch",
+       "size": 24
+      },
+      {
+       "box": "cl",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 64,
+       "text": "claim: price reacts at pre-drawn levels",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The first result looked spectacular: a Sharpe ratio, a score of return per unit of risk, of 5.36.",
+     "speak": "The first result looked spectacular: a Sharpe ratio, a score of return per unit of risk, of five point three six.",
+     "do": [
+      {
+       "box": "sh",
+       "x": 60,
+       "y": 160,
+       "w": 320,
+       "h": 80,
+       "text": "first result",
+       "sub": "Sharpe 5.36",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But it came from a survivorship filter. Only the touches that later held were counted. The sample was chosen by the very outcome it was meant to predict, the same mechanism as 1992.",
+     "do": [
+      {
+       "box": "flt",
+       "x": 420,
+       "y": 160,
+       "w": 320,
+       "h": 80,
+       "text": "the filter",
+       "sub": "only touches that held",
+       "tone": "red"
+      },
+      {
+       "cross": "sh"
+      }
+     ]
+    },
+    {
+     "say": "The honest re-test, checked in a 2026 audit, compared the real lines with the same lines shifted to the wrong price on the same day. The level added about zero. Desk verdict: nothing found.",
+     "do": [
+      {
+       "box": "rt",
+       "x": 60,
+       "y": 262,
+       "w": 680,
+       "h": 76,
+       "text": "real lines vs the same lines at a wrong price",
+       "sub": "difference: about zero · nothing found",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So on this desk, a level is a place, not a signal. The lines are drawn for orientation, and nothing here trades a touch on its own. That's a description of what we found, not advice.",
+     "do": [
+      {
+       "note": "use",
+       "x": 400,
+       "y": 385,
+       "text": "a level is a place, not a signal",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do serious researchers protect themselves? Point-in-time datasets are an established practice in academic and institutional finance, precisely because these mistakes are so easy to make by accident.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One: snapshot, never overwrite. Every revision is a new dated record. Two: two dates per record, the reference period and the true publication date, and every as-of question keys off the second.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "1 · snapshot,\nnever overwrite",
+       "sub": "every revision = new dated row",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "2 · two dates\nper record",
+       "sub": "ask by publication date",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three: include the delisted. A universe built from what's active today has already removed the failures a strategy most needs to be tested against. Four: researchers commonly rely on point-in-time vendor databases, built to keep every vintage and publication date.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 210,
+       "w": 350,
+       "h": 110,
+       "text": "3 · include\nthe delisted",
+       "sub": "keep the failures in",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 210,
+       "w": 350,
+       "h": 110,
+       "text": "4 · point-in-time\nvendor databases",
+       "sub": "standard research tooling",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The common thread: what did we know, and when, is a question the data store is built to answer correctly by default. Not something checked by hand, study by study, after the fact.",
+     "do": [
+      {
+       "note": "def",
+       "x": 400,
+       "y": 370,
+       "text": "honest \"as of\" answers, by default",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Finally, the five places this discipline quietly breaks down. First, storing only the current value of a series. Once a revision overwrites the original, the past is gone for good.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "five common pitfalls",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "f1",
+       "x": 50,
+       "y": 72,
+       "w": 700,
+       "h": 52,
+       "text": "storing only the current value: the past is gone for good",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, dating a release to its reference period instead of its publication date. A March figure filed under March 31st looks available too early.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 50,
+       "y": 140,
+       "w": 700,
+       "h": 52,
+       "text": "dating a release to its month, not its publication day",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, asking for what's active today when you build a historical universe. Every failure has already been removed.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 50,
+       "y": 208,
+       "w": 700,
+       "h": 52,
+       "text": "building a past universe from what's active today",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, assuming a revision is a rare, minor correction. For many economic series, revision happens on essentially every release.",
+     "do": [
+      {
+       "box": "f4",
+       "x": 50,
+       "y": 276,
+       "w": 700,
+       "h": 52,
+       "text": "assuming revisions are rare: for many series they're normal",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And fifth, thinking survivorship only matters for stocks or mutual funds. Any universe of currencies, bonds, indices or counterparties built from what still exists today is just as exposed.",
+     "do": [
+      {
+       "box": "f5",
+       "x": 50,
+       "y": 344,
+       "w": 700,
+       "h": 52,
+       "text": "thinking it's only about funds: currencies, bonds, indices too",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Point-in-time data never overwrites the past. Every revision is a new dated record, so you can always ask what a number said on a given day.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "Never overwrite: keep every dated vintage",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every record carries two dates, and an as-of question uses the day it was published, never the period it describes.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "Ask by publication date, not reference period",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And a database of survivors is always optimistic. It can lift an average from 4.2% to 9%, and it can even invent a pattern, like hot hands, or levels that hold.",
+     "speak": "And a database of survivors is always optimistic. It can lift an average from four point two percent to 9 percent, and it can even invent a pattern, like hot hands, or levels that hold.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "Keep the dead: survivors lie upward",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Before you trust any backtest, ask what was known on the day, and who was still in the room. The full lesson has the worked rounds to try and the scenario drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: practice rounds and the payroll drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

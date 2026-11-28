@@ -64,6 +64,13 @@
    "lesson": "lessons/options-four-positions.html"
   },
   {
+   "slug": "point-in-time-data-survivorship-bias",
+   "title": "What did we know at the time? Point-in-time data and survivorship bias",
+   "minutes": 19,
+   "blurb": "Why a backtest must only use what was published by each day, how revised numbers leak the future, and how a database of survivors can invent an edge.",
+   "lesson": "lessons/point-in-time-data-survivorship-bias.html"
+  },
+  {
    "slug": "primer-correlation-regression",
    "title": "Correlation and regression, from scratch",
    "minutes": 22,
@@ -111,6 +118,13 @@
    "minutes": 20,
    "blurb": "What the VIX is built from, how to turn it into an expected move, and why it prices the size of moves but never their direction.",
    "lesson": "lessons/vix-uncertainty-not-fear.html"
+  },
+  {
+   "slug": "walk-forward-purged-cv",
+   "title": "Walk-forward and purged cross-validation, from scratch",
+   "minutes": 17,
+   "blurb": "Why shuffled tests cheat on price data, how walk-forward fixes it, and why the windows near a split still leak until you purge and embargo them. No statistics background needed.",
+   "lesson": "lessons/walk-forward-purged-cv.html"
   }
  ]
 }
