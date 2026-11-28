@@ -29,6 +29,13 @@
    "lesson": "lessons/delta-hedging-gamma-scalping.html"
   },
   {
+   "slug": "domino-chain-cross-asset",
+   "title": "The domino effect across markets, from scratch",
+   "minutes": 20,
+   "blurb": "How one hot inflation print reprices bonds, the dollar, gold, stocks and credit at once, how to read which link moved or broke, and why the chain is a diagnostic, not a queue.",
+   "lesson": "lessons/domino-chain-cross-asset.html"
+  },
+  {
    "slug": "drawdowns-risk-of-ruin",
    "title": "Drawdowns and risk of ruin, from scratch",
    "minutes": 18,
