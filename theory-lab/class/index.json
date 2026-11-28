@@ -45,7 +45,7 @@
   {
    "slug": "drawdowns-risk-of-ruin",
    "title": "Drawdowns and risk of ruin, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "Why the climb back is steeper than the fall, how long a normal losing streak gets, and why bet size, not win rate, decides ruin.",
    "lesson": "lessons/drawdowns-risk-of-ruin.html"
   },
@@ -157,7 +157,7 @@
   {
    "slug": "market-microstructure",
    "title": "Market microstructure, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "Why there is a bid-ask spread at all and why bigger orders move the price: Glosten-Milgrom and Kyle's lambda by hand, the 2010 Flash Crash, and what our tests found.",
    "lesson": "lessons/market-microstructure.html"
   },

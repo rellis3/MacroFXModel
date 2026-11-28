@@ -1,0 +1,1861 @@
+{
+ "slug": "kelly-criterion",
+ "hash": "84052b0a",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1164.31,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.272,
+     "Imagine someone offers you a coin that lands heads 55 percent of the time."
+    ],
+    [
+     7.552,
+     9.301,
+     "It pays even money."
+    ],
+    [
+     9.581,
+     12.845,
+     "Bet one dollar: heads wins you a dollar, tails loses it."
+    ]
+   ],
+   "end": 12.845
+  },
+  {
+   "start": 13.595,
+   "sents": [
+    [
+     13.595,
+     15.366,
+     "That's a genuine edge."
+    ],
+    [
+     15.646,
+     22.601,
+     "Out of a hundred flips you expect 55 wins and 45 losses, so on average you make money every time you play."
+    ]
+   ],
+   "end": 22.601
+  },
+  {
+   "start": 23.351,
+   "sents": [
+    [
+     23.351,
+     25.271,
+     "So here's the one question."
+    ],
+    [
+     25.551,
+     28.196,
+     "How much of your money should you bet on each flip?"
+    ],
+    [
+     28.476,
+     32.871,
+     "Every strategy has a direction, which way to bet, and a size, how much."
+    ],
+    [
+     33.151,
+     35.327,
+     "This class is about the size."
+    ]
+   ],
+   "end": 35.327
+  },
+  {
+   "start": 36.077,
+   "sents": [
+    [
+     36.077,
+     38.679,
+     "The answer is called the Kelly criterion."
+    ],
+    [
+     38.959,
+     41.882,
+     "It only makes sense once a real edge exists."
+    ],
+    [
+     42.162,
+     43.677,
+     "It can't create one."
+    ]
+   ],
+   "end": 43.677
+  },
+  {
+   "start": 44.977,
+   "sents": [
+    [
+     44.977,
+     47.281,
+     "Start with the tempting wrong answer."
+    ],
+    [
+     47.561,
+     51.166,
+     "If every bet has an edge, why not bet everything, every time?"
+    ]
+   ],
+   "end": 51.166
+  },
+  {
+   "start": 51.916,
+   "sents": [
+    [
+     51.916,
+     56.929,
+     "Because the first tails wipes you out, and tails comes up 45 percent of the time."
+    ],
+    [
+     57.209,
+     58.916,
+     "You'd have zero dollars."
+    ],
+    [
+     59.196,
+     62.524,
+     "Zero stays zero forever, however good the coin is."
+    ]
+   ],
+   "end": 62.524
+  },
+  {
+   "start": 63.274,
+   "sents": [
+    [
+     63.274,
+     65.109,
+     "Here's the strange part."
+    ],
+    [
+     65.389,
+     68.461,
+     "Betting everything gives the highest average wealth."
+    ],
+    [
+     68.741,
+     73.541,
+     "After ten flips, the average all-in bettor has about 2.6 times their money."
+    ],
+    [
+     73.821,
+     77.447,
+     "But only about one bettor in 400 is still alive."
+    ],
+    [
+     77.727,
+     81.695,
+     "The average is carried by the one lucky path that never sees tails."
+    ]
+   ],
+   "end": 81.695
+  },
+  {
+   "start": 82.445,
+   "sents": [
+    [
+     82.445,
+     87.459,
+     "Bet too little, say 1 percent a flip, and you'll never go broke, but you barely use your edge."
+    ]
+   ],
+   "end": 87.459
+  },
+  {
+   "start": 88.209,
+   "sents": [
+    [
+     88.209,
+     95.441,
+     "Somewhere in between is the size that grows your money fastest over many flips, not the size that makes most on one flip."
+    ],
+    [
+     95.721,
+     97.705,
+     "That gap is the whole lesson."
+    ]
+   ],
+   "end": 97.705
+  },
+  {
+   "start": 99.005,
+   "sents": [
+    [
+     99.005,
+     103.037,
+     "If you watched the returns and compounding class, this will feel familiar."
+    ],
+    [
+     103.317,
+     106.005,
+     "Each flip doesn't add a fixed amount to your money."
+    ],
+    [
+     106.285,
+     107.842,
+     "It multiplies it."
+    ]
+   ],
+   "end": 107.842
+  },
+  {
+   "start": 108.592,
+   "sents": [
+    [
+     108.592,
+     110.128,
+     "Bet 10 percent."
+    ],
+    [
+     110.408,
+     113.779,
+     "Win, and 100 dollars becomes 110."
+    ],
+    [
+     114.059,
+     117.899,
+     "Lose 10 percent of that, and you're at 99, not 100."
+    ],
+    [
+     118.179,
+     120.632,
+     "Losses bite harder than gains help."
+    ]
+   ],
+   "end": 120.632
+  },
+  {
+   "start": 121.382,
+   "sents": [
+    [
+     121.382,
+     126.95,
+     "In symbols, your bankroll after n flips is your starting bankroll times one factor per flip."
+    ],
+    [
+     127.23,
+     130.302,
+     "f is the fraction of your current bankroll you bet."
+    ],
+    [
+     130.582,
+     133.867,
+     "X is plus one on a win and minus one on a loss."
+    ]
+   ],
+   "end": 133.867
+  },
+  {
+   "start": 134.617,
+   "sents": [
+    [
+     134.617,
+     136.495,
+     "It's a product, not a sum."
+    ],
+    [
+     136.775,
+     142.385,
+     "Average wealth grows fastest when you bet everything, yet almost every real path ends at zero."
+    ],
+    [
+     142.665,
+     145.46,
+     "The average can't see that a wipeout is permanent."
+    ]
+   ],
+   "end": 145.46
+  },
+  {
+   "start": 146.76,
+   "sents": [
+    [
+     146.76,
+     149.725,
+     "Kelly's fix was to change what you maximise."
+    ],
+    [
+     150.005,
+     153.653,
+     "A logarithm is a tool that turns multiplying into adding."
+    ],
+    [
+     153.933,
+     157.411,
+     "Take the log of both sides, and the product becomes a sum."
+    ]
+   ],
+   "end": 157.411
+  },
+  {
+   "start": 158.161,
+   "sents": [
+    [
+     158.161,
+     162.214,
+     "Divide by the number of flips to get the average log growth per flip."
+    ],
+    [
+     162.494,
+     166.547,
+     "Over many flips, that average settles down to its expected value."
+    ]
+   ],
+   "end": 166.547
+  },
+  {
+   "start": 167.297,
+   "sents": [
+    [
+     167.297,
+     170.497,
+     "We call that g of f, the expected log-growth rate."
+    ],
+    [
+     170.777,
+     175.556,
+     "It's how fast your bankroll actually compounds, per flip, when you bet the fraction f."
+    ]
+   ],
+   "end": 175.556
+  },
+  {
+   "start": 176.306,
+   "sents": [
+    [
+     176.306,
+     181.81,
+     "John Kelly proved in 1956 that this is the right thing to maximise."
+    ],
+    [
+     182.09,
+     188.405,
+     "It's not a taste for logs: its maximum gives the fastest actual long-run growth, with probability one."
+    ]
+   ],
+   "end": 188.405
+  },
+  {
+   "start": 189.705,
+   "sents": [
+    [
+     189.705,
+     191.945,
+     "Now build g of f for our coin."
+    ],
+    [
+     192.225,
+     194.017,
+     "Start with the winning flips."
+    ],
+    [
+     194.297,
+     198.542,
+     "With probability p, your bankroll is multiplied by one plus f."
+    ]
+   ],
+   "end": 198.542
+  },
+  {
+   "start": 199.292,
+   "sents": [
+    [
+     199.292,
+     201.255,
+     "Now add the losing flips."
+    ],
+    [
+     201.535,
+     206.569,
+     "With probability q, which is one minus p, it's multiplied by one minus f."
+    ],
+    [
+     206.849,
+     211.329,
+     "This term is negative, and it grows faster than the first one as f rises."
+    ],
+    [
+     211.609,
+     212.911,
+     "That's the drag."
+    ]
+   ],
+   "end": 212.911
+  },
+  {
+   "start": 213.661,
+   "sents": [
+    [
+     213.661,
+     217.714,
+     "Here's that curve for our 55 percent coin, computed exactly."
+    ],
+    [
+     217.994,
+     222.474,
+     "It climbs to a peak, then falls, crossing zero near a bet of 20 percent."
+    ]
+   ],
+   "end": 222.474
+  },
+  {
+   "start": 223.224,
+   "sents": [
+    [
+     223.224,
+     224.568,
+     "So it's a hill."
+    ],
+    [
+     224.848,
+     226.363,
+     "Let's find the top."
+    ]
+   ],
+   "end": 226.363
+  },
+  {
+   "start": 227.663,
+   "sents": [
+    [
+     227.663,
+     231.247,
+     "At the top of a hill, the ground is flat: the slope is zero."
+    ],
+    [
+     231.527,
+     234.3,
+     "In calculus, the slope is the derivative."
+    ],
+    [
+     234.58,
+     237.929,
+     "So take the derivative of g and set it to zero."
+    ]
+   ],
+   "end": 237.929
+  },
+  {
+   "start": 238.679,
+   "sents": [
+    [
+     238.679,
+     241.09,
+     "Cross-multiply to clear the fractions."
+    ],
+    [
+     241.37,
+     245.146,
+     "p times one minus f equals q times one plus f."
+    ]
+   ],
+   "end": 245.146
+  },
+  {
+   "start": 245.896,
+   "sents": [
+    [
+     245.896,
+     249.203,
+     "Multiply out and gather the f terms on one side."
+    ],
+    [
+     249.483,
+     252.469,
+     "p minus q equals f times p plus q."
+    ],
+    [
+     252.749,
+     256.781,
+     "And p plus q is one, because win and lose are the only two outcomes."
+    ]
+   ],
+   "end": 256.781
+  },
+  {
+   "start": 257.531,
+   "sents": [
+    [
+     257.531,
+     262.502,
+     "So the best bet is f star equals p minus q, which is two p minus one."
+    ],
+    [
+     262.782,
+     264.894,
+     "The star means the best value."
+    ],
+    [
+     265.174,
+     268.438,
+     "That's the classic Kelly formula for an even-money bet."
+    ]
+   ],
+   "end": 268.438
+  },
+  {
+   "start": 269.738,
+   "sents": [
+    [
+     269.738,
+     271.274,
+     "Plug in our coin."
+    ],
+    [
+     271.554,
+     275.671,
+     "Two times 0.55, minus one, is 0.10."
+    ],
+    [
+     275.951,
+     277.487,
+     "Bet 10 percent."
+    ]
+   ],
+   "end": 277.487
+  },
+  {
+   "start": 278.237,
+   "sents": [
+    [
+     278.237,
+     282.141,
+     "That's ten percent of what you have now, resized after every flip."
+    ],
+    [
+     282.421,
+     286.667,
+     "You never bet more than what's there, so in theory Kelly never reaches zero."
+    ]
+   ],
+   "end": 286.667
+  },
+  {
+   "start": 287.417,
+   "sents": [
+    [
+     287.417,
+     289.849,
+     "The formula is just: bet your edge."
+    ],
+    [
+     290.129,
+     293.094,
+     "With no edge, p of a half, it says bet nothing."
+    ],
+    [
+     293.374,
+     298.003,
+     "A sure win says bet everything, because there's no downside to protect against."
+    ]
+   ],
+   "end": 298.003
+  },
+  {
+   "start": 298.753,
+   "sents": [
+    [
+     298.753,
+     300.033,
+     "Now predict."
+    ],
+    [
+     300.313,
+     306.18,
+     "If the coin landed heads 60 percent of the time instead, still at even money, what would full Kelly be?"
+    ],
+    [
+     306.46,
+     308.081,
+     "Pause and decide."
+    ]
+   ],
+   "end": 308.081,
+   "ask": {
+    "q": "A 60% coin at even money: what's full Kelly?",
+    "at": 308.081,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 315.831,
+   "sents": [
+    [
+     315.831,
+     317.239,
+     "20 percent."
+    ],
+    [
+     317.519,
+     320.933,
+     "Two times 0.6 minus one is 0.2."
+    ],
+    [
+     321.213,
+     326.61,
+     "The edge over 50/50 doubled, from 5 points to 10, so the bet doubled with it."
+    ],
+    [
+     326.89,
+     331.157,
+     "A small error in your win rate becomes the same-sized error in your bet."
+    ]
+   ],
+   "end": 331.157
+  },
+  {
+   "start": 332.457,
+   "sents": [
+    [
+     332.457,
+     334.846,
+     "Real bets rarely pay even money."
+    ],
+    [
+     335.126,
+     339.457,
+     "Say a win pays b units per unit staked, and a loss costs the stake."
+    ],
+    [
+     339.737,
+     341.635,
+     "The same trick gives this."
+    ]
+   ],
+   "end": 341.635
+  },
+  {
+   "start": 342.385,
+   "sents": [
+    [
+     342.385,
+     344.305,
+     "Read the top as the edge."
+    ],
+    [
+     344.585,
+     351.967,
+     "b p minus q is what you expect to win per unit staked: win b with probability p, lose one with probability q."
+    ]
+   ],
+   "end": 351.967
+  },
+  {
+   "start": 352.717,
+   "sents": [
+    [
+     352.717,
+     358.669,
+     "Dividing by b rescales it by the payoff size: a bigger payoff needs a smaller slice of bankroll."
+    ]
+   ],
+   "end": 358.669
+  },
+  {
+   "start": 359.419,
+   "sents": [
+    [
+     359.419,
+     360.549,
+     "Two checks."
+    ],
+    [
+     360.829,
+     363.88,
+     "Set b to one, and you get back two p minus one."
+    ],
+    [
+     364.16,
+     369.365,
+     "And if the top is negative, there's no edge: f star is negative, so don't take the bet."
+    ]
+   ],
+   "end": 369.365
+  },
+  {
+   "start": 370.665,
+   "sents": [
+    [
+     370.665,
+     379.369,
+     "Markets offer a stream of returns instead: an average excess return per period, the drift, mu, and a variance, sigma squared, how widely returns spread."
+    ]
+   ],
+   "end": 379.369
+  },
+  {
+   "start": 380.119,
+   "sents": [
+    [
+     380.119,
+     386.583,
+     "Apply the same log-growth logic, with an approximation that holds when each period's return isn't too large."
+    ],
+    [
+     386.863,
+     390.703,
+     "The best fraction of capital is the edge divided by the variance."
+    ]
+   ],
+   "end": 390.703
+  },
+  {
+   "start": 391.453,
+   "sents": [
+    [
+     391.453,
+     393.992,
+     "Notice: variance, not volatility."
+    ],
+    [
+     394.272,
+     397.536,
+     "Volatility, sigma, is the square root of variance."
+    ],
+    [
+     397.816,
+     403.235,
+     "So if you double volatility and keep the edge fixed, the right size falls by four, not two."
+    ]
+   ],
+   "end": 403.235
+  },
+  {
+   "start": 403.985,
+   "sents": [
+    [
+     403.985,
+     409.297,
+     "It links to the Sharpe ratio, S, which is mu over sigma: return per unit of volatility."
+    ],
+    [
+     409.577,
+     412.691,
+     "Swap that in, and f star becomes S over sigma."
+    ],
+    [
+     412.971,
+     416.961,
+     "At the same Sharpe ratio, a wilder instrument gets less leverage."
+    ]
+   ],
+   "end": 416.961
+  },
+  {
+   "start": 417.711,
+   "sents": [
+    [
+     417.711,
+     424.324,
+     "So volatility targeting, cutting size as recent volatility rises, is in substance a rolling Kelly."
+    ]
+   ],
+   "end": 424.324
+  },
+  {
+   "start": 425.624,
+   "sents": [
+    [
+     425.624,
+     431.533,
+     "You met this in the returns class: lose 50 percent, then gain 50 percent, and you're not back to even."
+    ]
+   ],
+   "end": 431.533
+  },
+  {
+   "start": 432.283,
+   "sents": [
+    [
+     432.283,
+     438.257,
+     "You're down 25 percent, because 0.5 times 1.5 is 0.75."
+    ],
+    [
+     438.537,
+     441.566,
+     "The gain was taken on a smaller pile than the loss."
+    ]
+   ],
+   "end": 441.566
+  },
+  {
+   "start": 442.316,
+   "sents": [
+    [
+     442.316,
+     450.401,
+     "The general rule: what your money actually grows at, the geometric growth rate g, is roughly the average return, mu, minus half the variance."
+    ]
+   ],
+   "end": 450.401
+  },
+  {
+   "start": 451.151,
+   "sents": [
+    [
+     451.151,
+     453.498,
+     "That gap is volatility drag."
+    ],
+    [
+     453.778,
+     457.917,
+     "It's a real, mechanical cost of bumpiness, not a pessimistic fudge."
+    ],
+    [
+     458.197,
+     462.186,
+     "A bumpy stream compounds slower than a steady one with the same average."
+    ]
+   ],
+   "end": 462.186
+  },
+  {
+   "start": 463.486,
+   "sents": [
+    [
+     463.486,
+     465.769,
+     "Now put a bet size into that rule."
+    ],
+    [
+     466.049,
+     468.993,
+     "Bet twice as big, and your drift roughly doubles."
+    ],
+    [
+     469.273,
+     474.158,
+     "But your variance quadruples, because variance grows with the square of position size."
+    ]
+   ],
+   "end": 474.158
+  },
+  {
+   "start": 474.908,
+   "sents": [
+    [
+     474.908,
+     477.788,
+     "So the growth curve is an upside-down parabola."
+    ],
+    [
+     478.068,
+     484.276,
+     "It rises from zero and peaks exactly at f star, mu over sigma squared, the same answer as before."
+    ]
+   ],
+   "end": 484.276
+  },
+  {
+   "start": 485.026,
+   "sents": [
+    [
+     485.026,
+     487.437,
+     "Here's the lesson's self-test question."
+    ],
+    [
+     487.717,
+     494.693,
+     "What happens to the long-run growth rate if you bet exactly twice the full Kelly fraction, on a bet with a genuine edge?"
+    ],
+    [
+     494.973,
+     496.594,
+     "Pause and decide."
+    ]
+   ],
+   "end": 496.594,
+   "ask": {
+    "q": "What is the growth rate at exactly 2× full Kelly, on a real edge?",
+    "at": 496.594,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 505.344,
+   "sents": [
+    [
+     505.344,
+     507.072,
+     "It falls to zero."
+    ],
+    [
+     507.352,
+     510.552,
+     "At twice Kelly, the drag exactly cancels the drift."
+    ],
+    [
+     510.832,
+     513.2,
+     "You churn up and down and go nowhere."
+    ]
+   ],
+   "end": 513.2
+  },
+  {
+   "start": 513.95,
+   "sents": [
+    [
+     513.95,
+     516.489,
+     "Bet any bigger and growth goes negative."
+    ],
+    [
+     516.769,
+     523.19,
+     "Your account shrinks toward zero over time, even though every single bet still has a positive expected value."
+    ],
+    [
+     523.47,
+     525.39,
+     "The edge never changed."
+    ],
+    [
+     525.67,
+     527.441,
+     "Only the size did."
+    ]
+   ],
+   "end": 527.441
+  },
+  {
+   "start": 528.741,
+   "sents": [
+    [
+     528.741,
+     535.269,
+     "I simulated four bettors on the same 55 percent coin, seeing exactly the same 500 flips."
+    ],
+    [
+     535.549,
+     540.349,
+     "This run had 275 heads, exactly 55 percent."
+    ],
+    [
+     540.629,
+     542.591,
+     "Only the bet size differs."
+    ]
+   ],
+   "end": 542.591
+  },
+  {
+   "start": 543.341,
+   "sents": [
+    [
+     543.341,
+     546.968,
+     "Ten percent, full Kelly, ends at about 12 times its money."
+    ],
+    [
+     547.248,
+     551.216,
+     "Five percent, half-Kelly, ends at about 6.5 times."
+    ],
+    [
+     551.496,
+     553.523,
+     "Slower, but a smoother ride."
+    ]
+   ],
+   "end": 553.523
+  },
+  {
+   "start": 554.273,
+   "sents": [
+    [
+     554.273,
+     560.673,
+     "Twenty percent, double Kelly, swings far harder and ends at about where it started: 0.93 times."
+    ],
+    [
+     560.953,
+     565.006,
+     "Thirty percent ends with a few hundredths of one percent of its money."
+    ]
+   ],
+   "end": 565.006
+  },
+  {
+   "start": 565.756,
+   "sents": [
+    [
+     565.756,
+     568.636,
+     "One run could be luck, so I ran 10,000."
+    ],
+    [
+     568.916,
+     574.121,
+     "At 20 percent, the middle bettor ended slightly below the start, and about half lost money."
+    ],
+    [
+     574.401,
+     577.409,
+     "At 30 percent, 88 percent lost money."
+    ]
+   ],
+   "end": 577.409
+  },
+  {
+   "start": 578.709,
+   "sents": [
+    [
+     578.709,
+     580.608,
+     "Another self-test question."
+    ],
+    [
+     580.888,
+     585.027,
+     "What does half-Kelly actually trade away, and what does it buy in return?"
+    ],
+    [
+     585.307,
+     586.928,
+     "Pause and decide."
+    ]
+   ],
+   "end": 586.928,
+   "ask": {
+    "q": "What does half-Kelly trade away, and what does it buy?",
+    "at": 586.928,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 595.678,
+   "sents": [
+    [
+     595.678,
+     600.03,
+     "The top of a smooth hill is flat, so stepping back costs very little height."
+    ],
+    [
+     600.31,
+     605.579,
+     "Bet a fraction c of full Kelly, and you keep two c minus c squared of the best growth rate."
+    ]
+   ],
+   "end": 605.579
+  },
+  {
+   "start": 606.329,
+   "sents": [
+    [
+     606.329,
+     610.639,
+     "At a half, that's one minus a quarter: 75 percent of the growth."
+    ],
+    [
+     610.919,
+     612.796,
+     "Our simulation agrees."
+    ],
+    [
+     613.076,
+     618.623,
+     "Half-Kelly's middle bettor grew at about 75 percent of full Kelly's compounding rate."
+    ]
+   ],
+   "end": 618.623
+  },
+  {
+   "start": 619.373,
+   "sents": [
+    [
+     619.373,
+     623.597,
+     "In return, the bet is halved, so each bet's variance falls to a quarter."
+    ],
+    [
+     623.877,
+     626.906,
+     "And the drawdowns, the falls from a peak, shrink a lot."
+    ]
+   ],
+   "end": 626.906
+  },
+  {
+   "start": 627.656,
+   "sents": [
+    [
+     627.656,
+     635.933,
+     "In my 10,000 simulated runs of 100 flips, full Kelly fell 50 percent or more from a peak in 72 percent of runs."
+    ],
+    [
+     636.213,
+     638.923,
+     "Half-Kelly did that in only 11 percent."
+    ],
+    [
+     639.203,
+     644.173,
+     "Its typical deepest fall was 34 percent, against 59 for full Kelly."
+    ]
+   ],
+   "end": 644.173
+  },
+  {
+   "start": 645.473,
+   "sents": [
+    [
+     645.473,
+     647.692,
+     "There's a second reason to bet less."
+    ],
+    [
+     647.972,
+     650.617,
+     "That 55 percent is an estimate."
+    ],
+    [
+     650.897,
+     655.377,
+     "Suppose the coin really lands heads 52.5 percent of the time."
+    ]
+   ],
+   "end": 655.377
+  },
+  {
+   "start": 656.127,
+   "sents": [
+    [
+     656.127,
+     660.885,
+     "Then true Kelly is 5 percent, and your 10 percent is secretly double Kelly."
+    ],
+    [
+     661.165,
+     662.445,
+     "Zero growth."
+    ],
+    [
+     662.725,
+     667.397,
+     "Kelly amplifies whatever edge you feed it, including one you only imagined."
+    ]
+   ],
+   "end": 667.397
+  },
+  {
+   "start": 668.147,
+   "sents": [
+    [
+     668.147,
+     669.725,
+     "Self-test question."
+    ],
+    [
+     670.005,
+     674.848,
+     "Why is a backtested win rate a risky number to plug straight into the Kelly formula?"
+    ],
+    [
+     675.128,
+     676.749,
+     "Pause and decide."
+    ]
+   ],
+   "end": 676.749,
+   "ask": {
+    "q": "Why is a backtested win rate risky to plug into Kelly?",
+    "at": 676.749,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 685.499,
+   "sents": [
+    [
+     685.499,
+     690.961,
+     "It's an estimate, with its own error, and a backtest on the data it was tuned on is optimistic."
+    ],
+    [
+     691.241,
+     699.134,
+     "An inflated edge gives an oversized bet: the overbetting zone, where growth can turn negative even though the true, smaller edge is real."
+    ]
+   ],
+   "end": 699.134
+  },
+  {
+   "start": 699.884,
+   "sents": [
+    [
+     699.884,
+     709.633,
+     "The desk's carry-basket test found that 5.7 years of out-of-sample data on 7 currency pairs gives a Sharpe ratio standard error of 0.41."
+    ],
+    [
+     709.913,
+     712.132,
+     "That test was too small to tell."
+    ],
+    [
+     712.412,
+     718.385,
+     "An edge known only to within a few tenths of a Sharpe point is exactly what makes full Kelly dangerous."
+    ]
+   ],
+   "end": 718.385
+  },
+  {
+   "start": 719.685,
+   "sents": [
+    [
+     719.685,
+     721.2,
+     "It actually happened."
+    ],
+    [
+     721.48,
+     728.264,
+     "Long-Term Capital Management, LTCM, was founded in 1994 by John Meriwether."
+    ],
+    [
+     728.544,
+     736.117,
+     "Its partners included Myron Scholes and Robert Merton, who shared the 1997 Nobel prize in economics."
+    ]
+   ],
+   "end": 736.117
+  },
+  {
+   "start": 736.867,
+   "sents": [
+    [
+     736.867,
+     739.278,
+     "Its core trades were convergence bets."
+    ],
+    [
+     739.558,
+     746.065,
+     "Buy a slightly cheap bond, sell a near-identical slightly rich one, and wait for the small gap between them to close."
+    ]
+   ],
+   "end": 746.065
+  },
+  {
+   "start": 746.815,
+   "sents": [
+    [
+     746.815,
+     750.74,
+     "Each gap was tiny, and in the calm years the spreads barely moved."
+    ],
+    [
+     751.02,
+     755.671,
+     "A tiny edge over a tiny measured variance recommends enormous leverage."
+    ],
+    [
+     755.951,
+     763.396,
+     "The fund made roughly 40 percent a year after fees in 1995 and 1996."
+    ]
+   ],
+   "end": 763.396
+  },
+  {
+   "start": 764.146,
+   "sents": [
+    [
+     764.146,
+     773.127,
+     "In early 1998 it held well over 100 billion dollars of assets on under 5 billion of capital, roughly 25 to 1."
+    ],
+    [
+     773.407,
+     781.301,
+     "It had handed capital back to outside investors at the end of 1997, which put more leverage on the same positions."
+    ]
+   ],
+   "end": 781.301
+  },
+  {
+   "start": 782.601,
+   "sents": [
+    [
+     782.601,
+     789.406,
+     "On 17 August 1998, Russia devalued the rouble and defaulted on its domestic debt."
+    ],
+    [
+     789.686,
+     793.505,
+     "Investors everywhere ran to the safest, most liquid assets."
+    ]
+   ],
+   "end": 793.505
+  },
+  {
+   "start": 794.255,
+   "sents": [
+    [
+     794.255,
+     798.308,
+     "The spreads LTCM was betting would narrow widened instead."
+    ],
+    [
+     798.588,
+     803.111,
+     "Across markets and countries that had looked unrelated, all at the same time."
+    ]
+   ],
+   "end": 803.111
+  },
+  {
+   "start": 803.861,
+   "sents": [
+    [
+     803.861,
+     806.143,
+     "Lenders demanded more collateral."
+    ],
+    [
+     806.423,
+     811.735,
+     "Much of the market knew roughly what LTCM held, so selling into it was expensive."
+    ]
+   ],
+   "end": 811.735
+  },
+  {
+   "start": 812.485,
+   "sents": [
+    [
+     812.485,
+     815.749,
+     "It lost 1.8 billion dollars in August alone."
+    ],
+    [
+     816.029,
+     821.469,
+     "Its capital fell to 2.3 billion, against 4.8 billion at the start of the year."
+    ],
+    [
+     821.749,
+     826.507,
+     "By late September it had lost about 4.6 billion, most of its capital."
+    ]
+   ],
+   "end": 826.507
+  },
+  {
+   "start": 827.257,
+   "sents": [
+    [
+     827.257,
+     836.771,
+     "On 23 September, the New York Fed gathered fourteen banks and brokers, who put in about 3.6 billion dollars to take over the portfolio and wind it down."
+    ],
+    [
+     837.051,
+     841.467,
+     "Many trades did converge later, after the fund could no longer hold them."
+    ]
+   ],
+   "end": 841.467
+  },
+  {
+   "start": 842.767,
+   "sents": [
+    [
+     842.767,
+     846.693,
+     "Now the lesson's illustrative numbers, not LTCM's books."
+    ],
+    [
+     846.973,
+     849.917,
+     "A convergence trade drifts 1 percent a year."
+    ],
+    [
+     850.197,
+     854.271,
+     "Measured over calm years, its volatility is also 1 percent."
+    ],
+    [
+     854.551,
+     860.29,
+     "So f star is 0.01 over 0.0001: 100 times leverage."
+    ]
+   ],
+   "end": 860.29
+  },
+  {
+   "start": 861.04,
+   "sents": [
+    [
+     861.04,
+     866.032,
+     "On that estimate, 25 times leverage looks conservative, about quarter-Kelly."
+    ],
+    [
+     866.312,
+     870.237,
+     "Its expected growth is about 21.9 percent a year."
+    ]
+   ],
+   "end": 870.237
+  },
+  {
+   "start": 870.987,
+   "sents": [
+    [
+     870.987,
+     877.217,
+     "Now suppose the true volatility, including the crisis states the calm sample left out, is 3 percent."
+    ],
+    [
+     877.497,
+     882.681,
+     "Then f star is only about 11 times, and double Kelly is about 22 times."
+    ]
+   ],
+   "end": 882.681
+  },
+  {
+   "start": 883.431,
+   "sents": [
+    [
+     883.431,
+     887.335,
+     "The same 25 times is now past the zero-growth point."
+    ],
+    [
+     887.615,
+     890.857,
+     "Growth is about minus 3.1 percent a year."
+    ],
+    [
+     891.137,
+     892.951,
+     "The edge didn't change."
+    ],
+    [
+     893.231,
+     895.513,
+     "Only the variance estimate did."
+    ],
+    [
+     895.793,
+     898.353,
+     "Tripling sigma cut f star ninefold."
+    ]
+   ],
+   "end": 898.353
+  },
+  {
+   "start": 899.653,
+   "sents": [
+    [
+     899.653,
+     902.363,
+     "Kelly's derivation assumes three things."
+    ],
+    [
+     902.643,
+     904.925,
+     "You know your edge and variance."
+    ],
+    [
+     905.205,
+     907.509,
+     "The bets are independent repeats."
+    ],
+    [
+     907.789,
+     910.115,
+     "And you can keep betting after a loss."
+    ]
+   ],
+   "end": 910.115
+  },
+  {
+   "start": 910.865,
+   "sents": [
+    [
+     910.865,
+     919.846,
+     "LTCM broke all three: a calm-sample variance, positions that became one correlated bet, and margin calls before the long run arrived."
+    ]
+   ],
+   "end": 919.846
+  },
+  {
+   "start": 920.596,
+   "sents": [
+    [
+     920.596,
+     924.735,
+     "Kelly never bets the whole bankroll, so in theory it never hits zero."
+    ],
+    [
+     925.015,
+     928.897,
+     "In practice, ruin is a level above zero, set by your lenders."
+    ]
+   ],
+   "end": 928.897
+  },
+  {
+   "start": 929.647,
+   "sents": [
+    [
+     929.647,
+     936.837,
+     "The lesson's drill: it's 21 August 1998, your book is near full Kelly, and volatility has tripled."
+    ],
+    [
+     937.117,
+     941.255,
+     "Because Kelly is one over the variance, the right size is now a ninth."
+    ],
+    [
+     941.535,
+     943.946,
+     "You're holding about nine times Kelly."
+    ]
+   ],
+   "end": 943.946
+  },
+  {
+   "start": 944.696,
+   "sents": [
+    [
+     944.696,
+     951.629,
+     "Halving the book feels decisive, but half of nine times Kelly is still about four and a half times: growth still negative."
+    ],
+    [
+     951.909,
+     958.629,
+     "The formula says re-estimate the volatility and cut toward the new Kelly size, taking the loss now, to stay alive."
+    ],
+    [
+     958.909,
+     961.277,
+     "LTCM held its positions."
+    ]
+   ],
+   "end": 961.277
+  },
+  {
+   "start": 962.577,
+   "sents": [
+    [
+     962.577,
+     972.753,
+     "Kelly's 1956 paper, written at Bell Labs, was information theory, not investing: how fast a gambler with a noisy private edge could grow a bankroll."
+    ]
+   ],
+   "end": 972.753
+  },
+  {
+   "start": 973.503,
+   "sents": [
+    [
+     973.503,
+     979.135,
+     "Ed Thorp carried it into blackjack, where card counting gave a computable edge, in Beat the Dealer."
+    ],
+    [
+     979.415,
+     983.746,
+     "Then into investing, where he argued for fractional Kelly as a risk control."
+    ]
+   ],
+   "end": 983.746
+  },
+  {
+   "start": 984.496,
+   "sents": [
+    [
+     984.496,
+     988.037,
+     "Today, full Kelly is treated as a ceiling, not a target."
+    ],
+    [
+     988.317,
+     995.933,
+     "Desks size well below it: the inputs are estimates, and Kelly ignores drawdown limits, redemptions, margin calls and correlation."
+    ]
+   ],
+   "end": 995.933
+  },
+  {
+   "start": 996.683,
+   "sents": [
+    [
+     996.683,
+     1006.241,
+     "Most systematic desks run volatility targeting, Kelly's robust cousin: scale down as recent volatility rises, so dollar risk stays roughly constant."
+    ],
+    [
+     1006.521,
+     1015.843,
+     "Our own position sizer risks a fixed percent of equity off the volatility forecast, and that percent is the c times f star that should sit well under full Kelly."
+    ]
+   ],
+   "end": 1015.843
+  },
+  {
+   "start": 1017.143,
+   "sents": [
+    [
+     1017.143,
+     1018.85,
+     "Four common pitfalls."
+    ],
+    [
+     1019.13,
+     1023.717,
+     "One: plugging in a backtested win rate or Sharpe ratio as if it were the true edge."
+    ],
+    [
+     1023.997,
+     1027.751,
+     "It's optimistic, and Kelly turns it into an oversized bet."
+    ]
+   ],
+   "end": 1027.751
+  },
+  {
+   "start": 1028.501,
+   "sents": [
+    [
+     1028.501,
+     1033.045,
+     "Two: sizing every position to its own Kelly fraction, then holding them all."
+    ],
+    [
+     1033.325,
+     1037.229,
+     "Correlated positions move together, so the whole book is overbet."
+    ]
+   ],
+   "end": 1037.229
+  },
+  {
+   "start": 1037.979,
+   "sents": [
+    [
+     1037.979,
+     1041.201,
+     "Three: growth-optimal says nothing about a smooth ride."
+    ],
+    [
+     1041.481,
+     1047.347,
+     "Full Kelly's path routinely includes falls of 50 percent or worse, which few people will sit through."
+    ]
+   ],
+   "end": 1047.347
+  },
+  {
+   "start": 1048.097,
+   "sents": [
+    [
+     1048.097,
+     1050.849,
+     "Four: a volatility that misses fat tails."
+    ],
+    [
+     1051.129,
+     1058.319,
+     "Real returns have bigger shocks than a plain historical sigma shows, which the next lesson, extreme value theory, measures."
+    ]
+   ],
+   "end": 1058.319
+  },
+  {
+   "start": 1059.619,
+   "sents": [
+    [
+     1059.619,
+     1061.816,
+     "So what has this desk tested?"
+    ],
+    [
+     1062.096,
+     1065.083,
+     "Kelly sizing itself has not been tested here."
+    ],
+    [
+     1065.363,
+     1070.717,
+     "No strategy here has an out-of-sample edge measured precisely enough to feed the formula."
+    ]
+   ],
+   "end": 1070.717
+  },
+  {
+   "start": 1071.467,
+   "sents": [
+    [
+     1071.467,
+     1073.473,
+     "The lesson sets out a test."
+    ],
+    [
+     1073.753,
+     1081.817,
+     "Take the carry basket, daily from 2005, and estimate drift and variance walk-forward, using only earlier data each month."
+    ]
+   ],
+   "end": 1081.817
+  },
+  {
+   "start": 1082.567,
+   "sents": [
+    [
+     1082.567,
+     1085.297,
+     "Size it at a quarter, a half and full Kelly."
+    ],
+    [
+     1085.577,
+     1089.78,
+     "Record growth and the worst drawdown after spread and financing costs."
+    ]
+   ],
+   "end": 1089.78
+  },
+  {
+   "start": 1090.53,
+   "sents": [
+    [
+     1090.53,
+     1092.642,
+     "The gate is fixed in advance."
+    ],
+    [
+     1092.922,
+     1100.218,
+     "Half-Kelly passes only if it beats volatility-targeted sizing on growth per unit of drawdown, at the same average risk."
+    ],
+    [
+     1100.498,
+     1102.823,
+     "Full Kelly is expected to fail."
+    ]
+   ],
+   "end": 1102.823
+  },
+  {
+   "start": 1103.573,
+   "sents": [
+    [
+     1103.573,
+     1109.781,
+     "The carry-basket test we do have was too small to tell, and its out-of-sample Sharpe shouldn't be quoted as an edge."
+    ],
+    [
+     1110.061,
+     1113.005,
+     "So read all this as description, not advice."
+    ]
+   ],
+   "end": 1113.005
+  },
+  {
+   "start": 1114.305,
+   "sents": [
+    [
+     1114.305,
+     1115.521,
+     "Let's recap."
+    ],
+    [
+     1115.801,
+     1120.153,
+     "Wealth multiplies, so maximise the long-run growth rate, not the average."
+    ],
+    [
+     1120.433,
+     1125.468,
+     "For an even-money bet that gives f star equals two p minus one: bet your edge."
+    ],
+    [
+     1125.748,
+     1128.031,
+     "For markets, edge over variance."
+    ]
+   ],
+   "end": 1128.031
+  },
+  {
+   "start": 1128.781,
+   "sents": [
+    [
+     1128.781,
+     1130.317,
+     "Growth is a hill."
+    ],
+    [
+     1130.597,
+     1136.421,
+     "It peaks at full Kelly, falls to zero at twice Kelly, and goes negative beyond, even with a real edge."
+    ],
+    [
+     1136.701,
+     1140.669,
+     "Half-Kelly keeps about three quarters of the growth for far less pain."
+    ]
+   ],
+   "end": 1140.669
+  },
+  {
+   "start": 1141.419,
+   "sents": [
+    [
+     1141.419,
+     1144.192,
+     "And your edge and your variance are guesses."
+    ],
+    [
+     1144.472,
+     1149.592,
+     "A calm-years variance is how LTCM's leverage went from aggressive to fatal."
+    ],
+    [
+     1149.872,
+     1153.776,
+     "Size well below full Kelly, on an edge tested out of sample."
+    ]
+   ],
+   "end": 1153.776
+  },
+  {
+   "start": 1154.526,
+   "sents": [
+    [
+     1154.526,
+     1160.201,
+     "The full lesson has a live Kelly calculator, a growth-curve slider and practice rounds to try."
+    ],
+    [
+     1160.481,
+     1161.91,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1161.91
+  }
+ ]
+}

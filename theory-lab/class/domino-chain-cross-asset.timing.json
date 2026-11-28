@@ -1,0 +1,2081 @@
+{
+ "slug": "domino-chain-cross-asset",
+ "hash": "d39a47e9",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1200.954,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.392,
+     "Inflation prints hot."
+    ],
+    [
+     4.672,
+     9.493,
+     "Within minutes the 2-year yield is up, the dollar is up, gold is down and stocks are lower."
+    ],
+    [
+     9.773,
+     12.077,
+     "People call that the domino effect."
+    ]
+   ],
+   "end": 12.077
+  },
+  {
+   "start": 12.827,
+   "sents": [
+    [
+     12.827,
+     16.966,
+     "Most market commentary is a domino story told after the fact."
+    ],
+    [
+     17.246,
+     23.689,
+     "Oil rose, so inflation expectations rose, so yields rose, so the dollar firmed and gold and stocks fell."
+    ]
+   ],
+   "end": 23.689
+  },
+  {
+   "start": 24.439,
+   "sents": [
+    [
+     24.439,
+     27.191,
+     "That sentence is a genuinely useful map."
+    ],
+    [
+     27.471,
+     30.692,
+     "Every arrow in it is a real pricing relationship."
+    ]
+   ],
+   "end": 30.692
+  },
+  {
+   "start": 31.442,
+   "sents": [
+    [
+     31.442,
+     34.066,
+     "But it quietly smuggles in two weaker claims."
+    ],
+    [
+     34.346,
+     38.186,
+     "That the dominoes fall in sequence, so you can trade the later ones."
+    ],
+    [
+     38.466,
+     42.349,
+     "And that the first push's size tells you how hard the later ones fall."
+    ]
+   ],
+   "end": 42.349
+  },
+  {
+   "start": 43.099,
+   "sents": [
+    [
+     43.099,
+     45.168,
+     "This class separates the two."
+    ],
+    [
+     45.448,
+     47.923,
+     "First the mechanism, link by link."
+    ],
+    [
+     48.203,
+     51.467,
+     "Then what happened when this desk tested the timing claims."
+    ]
+   ],
+   "end": 51.467
+  },
+  {
+   "start": 52.767,
+   "sents": [
+    [
+     52.767,
+     55.007,
+     "Here's the picture to hold on to."
+    ],
+    [
+     55.287,
+     59.895,
+     "Imagine every asset's price is a sum, worked out with the same few numbers."
+    ]
+   ],
+   "end": 59.895
+  },
+  {
+   "start": 60.645,
+   "sents": [
+    [
+     60.645,
+     62.607,
+     "What will interest rates be?"
+    ],
+    [
+     62.887,
+     64.957,
+     "How much will prices rise?"
+    ],
+    [
+     65.237,
+     68.053,
+     "What does money really cost after inflation?"
+    ],
+    [
+     68.333,
+     70.551,
+     "And how much is a dollar worth?"
+    ]
+   ],
+   "end": 70.551
+  },
+  {
+   "start": 71.301,
+   "sents": [
+    [
+     71.301,
+     73.605,
+     "A bond is that sum done one way."
+    ],
+    [
+     73.885,
+     75.933,
+     "A share is done another way."
+    ],
+    [
+     76.213,
+     78.347,
+     "A bar of gold, a third way."
+    ]
+   ],
+   "end": 78.347
+  },
+  {
+   "start": 79.097,
+   "sents": [
+    [
+     79.097,
+     84.75,
+     "When news changes one of those shared numbers, every sum that uses it has to be redone at once."
+    ],
+    [
+     85.03,
+     87.355,
+     "Not because traders copy each other."
+    ],
+    [
+     87.635,
+     90.75,
+     "Because the arithmetic changed underneath all of them."
+    ]
+   ],
+   "end": 90.75
+  },
+  {
+   "start": 91.5,
+   "sents": [
+    [
+     91.5,
+     93.889,
+     "So the dominoes are a diagnostic."
+    ],
+    [
+     94.169,
+     100.335,
+     "If the 2-year jumped, the dollar firmed and gold slipped in the same minute, the expected policy rate moved."
+    ],
+    [
+     100.615,
+     103.559,
+     "A forecast comes, if at all, a distant second."
+    ]
+   ],
+   "end": 103.559
+  },
+  {
+   "start": 104.859,
+   "sents": [
+    [
+     104.859,
+     106.48,
+     "Take the classic shock."
+    ],
+    [
+     106.76,
+     110.941,
+     "A consumer-price print, called CPI, comes in hotter than expected."
+    ],
+    [
+     111.221,
+     115.125,
+     "Here is who is forced to do what, in the order the textbook tells it."
+    ]
+   ],
+   "end": 115.125
+  },
+  {
+   "start": 115.875,
+   "sents": [
+    [
+     115.875,
+     119.075,
+     "Rates traders price fewer cuts from the central bank."
+    ],
+    [
+     119.355,
+     121.233,
+     "The 2-year yield jumps."
+    ]
+   ],
+   "end": 121.233
+  },
+  {
+   "start": 121.983,
+   "sents": [
+    [
+     121.983,
+     126.036,
+     "FX desks, the currency traders, see dollar deposits paying more."
+    ],
+    [
+     126.316,
+     128.791,
+     "The dollar firms, and USD/JPY rises."
+    ]
+   ],
+   "end": 128.791
+  },
+  {
+   "start": 129.541,
+   "sents": [
+    [
+     129.541,
+     132.89,
+     "Gold and equity holders see the real yield rise."
+    ],
+    [
+     133.17,
+     137.863,
+     "That raises the cost of holding gold, and the discount rate on future profits."
+    ]
+   ],
+   "end": 137.863
+  },
+  {
+   "start": 138.613,
+   "sents": [
+    [
+     138.613,
+     142.197,
+     "And at the end, credit spreads widen and volatility rises."
+    ]
+   ],
+   "end": 142.197
+  },
+  {
+   "start": 142.947,
+   "sents": [
+    [
+     142.947,
+     146.275,
+     "Each link is a mechanism someone is forced to act on."
+    ],
+    [
+     146.555,
+     147.771,
+     "Not a mood."
+    ],
+    [
+     148.051,
+     150.291,
+     "Now let's take them one at a time."
+    ]
+   ],
+   "end": 150.291
+  },
+  {
+   "start": 151.591,
+   "sents": [
+    [
+     151.591,
+     152.935,
+     "First domino."
+    ],
+    [
+     153.215,
+     161.813,
+     "A 2-year government bond's yield is, to a good approximation, the market's average forecast of the central bank's policy rate over the next two years."
+    ],
+    [
+     162.093,
+     163.714,
+     "Plus a small premium."
+    ]
+   ],
+   "end": 163.714
+  },
+  {
+   "start": 164.464,
+   "sents": [
+    [
+     164.464,
+     170.48,
+     "Hot inflation makes cuts less likely, so that forecast, and the 2-year yield, reprices within seconds."
+    ]
+   ],
+   "end": 170.48
+  },
+  {
+   "start": 171.23,
+   "sents": [
+    [
+     171.23,
+     173.321,
+     "The 10-year also rises."
+    ],
+    [
+     173.601,
+     178.102,
+     "But it averages over a much longer horizon, where today's print matters less."
+    ],
+    [
+     178.382,
+     180.643,
+     "So it usually rises by less."
+    ]
+   ],
+   "end": 180.643
+  },
+  {
+   "start": 181.393,
+   "sents": [
+    [
+     181.393,
+     183.249,
+     "Here's the simple version."
+    ],
+    [
+     183.529,
+     186.836,
+     "The 2-year is a bet on what the central bank does next."
+    ],
+    [
+     187.116,
+     189.868,
+     "The 10-year is a bet on the next ten years."
+    ]
+   ],
+   "end": 189.868
+  },
+  {
+   "start": 190.618,
+   "sents": [
+    [
+     190.618,
+     196.271,
+     "A surprise about this month's prices changes the near bet a lot, and the far bet only a little."
+    ],
+    [
+     196.551,
+     202.247,
+     "In the lesson's example, the 2-year rises 15bp and the 10-year 8bp."
+    ],
+    [
+     202.527,
+     205.45,
+     "A basis point is one hundredth of a percent."
+    ]
+   ],
+   "end": 205.45
+  },
+  {
+   "start": 206.75,
+   "sents": [
+    [
+     206.75,
+     208.414,
+     "That gap is the tell."
+    ],
+    [
+     208.694,
+     212.342,
+     "The 2-year rising more than the 10-year is called a bear flattening."
+    ],
+    [
+     212.622,
+     216.014,
+     "Flattening, because the gap between short and long yields shrinks."
+    ]
+   ],
+   "end": 216.014
+  },
+  {
+   "start": 216.764,
+   "sents": [
+    [
+     216.764,
+     220.604,
+     "The other way round, the 10-year rising more, is a bear steepening."
+    ],
+    [
+     220.884,
+     223.039,
+     "That points at something longer-run."
+    ],
+    [
+     223.319,
+     229.313,
+     "Term premium, government borrowing, or doubts about whether the central bank will keep inflation down at all."
+    ]
+   ],
+   "end": 229.313
+  },
+  {
+   "start": 230.063,
+   "sents": [
+    [
+     230.063,
+     233.135,
+     "Here's the first question from the lesson's self-test."
+    ],
+    [
+     233.415,
+     235.271,
+     "CPI prints hot."
+    ],
+    [
+     235.551,
+     240.458,
+     "The 2-year rises 20bp and the 10-year rises 6bp."
+    ],
+    [
+     240.738,
+     243.255,
+     "What kind of shock does the curve say this is?"
+    ],
+    [
+     243.535,
+     245.157,
+     "Pause and decide."
+    ]
+   ],
+   "end": 245.157,
+   "ask": {
+    "q": "2-year +20bp, 10-year +6bp. What kind of shock is it?",
+    "at": 245.157,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 252.907,
+   "sents": [
+    [
+     252.907,
+     255.595,
+     "A short-run inflation and policy shock."
+    ],
+    [
+     255.875,
+     259.587,
+     "The front end moved much more than the long end, a bear flattening."
+    ],
+    [
+     259.867,
+     264.197,
+     "The market repriced the central bank's next moves, not the long-run outlook."
+    ]
+   ],
+   "end": 264.197
+  },
+  {
+   "start": 265.497,
+   "sents": [
+    [
+     265.497,
+     269.572,
+     "A move in yield becomes a move in a bond's price through its duration."
+    ],
+    [
+     269.852,
+     272.284,
+     "Here's the rule, one piece at a time."
+    ]
+   ],
+   "end": 272.284
+  },
+  {
+   "start": 273.034,
+   "sents": [
+    [
+     273.034,
+     276.661,
+     "ΔP/P is the bond's percentage price change."
+    ],
+    [
+     276.941,
+     280.546,
+     "The minus sign says price and yield move opposite ways."
+    ]
+   ],
+   "end": 280.546
+  },
+  {
+   "start": 281.296,
+   "sents": [
+    [
+     281.296,
+     283.6,
+     "D is the modified duration."
+    ],
+    [
+     283.88,
+     286.845,
+     "Roughly, how many years of cash flows are exposed."
+    ]
+   ],
+   "end": 286.845
+  },
+  {
+   "start": 287.595,
+   "sents": [
+    [
+     287.595,
+     291.243,
+     "And Δy is the yield change, written as a decimal."
+    ],
+    [
+     291.523,
+     295.086,
+     "15bp is 0.0015."
+    ]
+   ],
+   "end": 295.086
+  },
+  {
+   "start": 295.836,
+   "sents": [
+    [
+     295.836,
+     302.001,
+     "So the 2-year, with a duration of about 1.9, loses about 0.29% in price."
+    ],
+    [
+     302.281,
+     311.369,
+     "The 10-year, duration about 8, rising 8bp: −8 × 0.0008, which is −0.64%."
+    ]
+   ],
+   "end": 311.369
+  },
+  {
+   "start": 312.119,
+   "sents": [
+    [
+     312.119,
+     314.21,
+     "The 2-year moved more in yield."
+    ],
+    [
+     314.49,
+     316.645,
+     "The 10-year moved more in price."
+    ],
+    [
+     316.925,
+     318.61,
+     "Duration does that."
+    ]
+   ],
+   "end": 318.61
+  },
+  {
+   "start": 319.91,
+   "sents": [
+    [
+     319.91,
+     321.297,
+     "Second domino."
+    ],
+    [
+     321.577,
+     326.377,
+     "Any ordinary bond yield is the sum of two legs, and both trade in their own right."
+    ]
+   ],
+   "end": 326.377
+  },
+  {
+   "start": 327.127,
+   "sents": [
+    [
+     327.127,
+     331.756,
+     "The real yield is the yield paid directly by an inflation-protected bond."
+    ],
+    [
+     332.036,
+     334.873,
+     "It's the true cost of money after inflation."
+    ]
+   ],
+   "end": 334.873
+  },
+  {
+   "start": 335.623,
+   "sents": [
+    [
+     335.623,
+     340.338,
+     "The breakeven, pi e, is the inflation rate the market expects on average."
+    ],
+    [
+     340.618,
+     343.989,
+     "It's the gap between the ordinary yield and the real yield."
+    ]
+   ],
+   "end": 343.989
+  },
+  {
+   "start": 344.739,
+   "sents": [
+    [
+     344.739,
+     346.083,
+     "Back to our print."
+    ],
+    [
+     346.363,
+     351.013,
+     "The 10-year rose 8bp and the breakeven rose 3bp."
+    ],
+    [
+     351.293,
+     354.173,
+     "So the real yield rose 5bp."
+    ]
+   ],
+   "end": 354.173
+  },
+  {
+   "start": 354.923,
+   "sents": [
+    [
+     354.923,
+     359.041,
+     "That real leg is the one where money genuinely got more expensive."
+    ],
+    [
+     359.321,
+     362.478,
+     "It's the leg gold and long-dated stocks answer to."
+    ],
+    [
+     362.758,
+     365.318,
+     "Breakevens rising is gold's friend."
+    ],
+    [
+     365.598,
+     368.051,
+     "Real yields rising is its enemy."
+    ]
+   ],
+   "end": 368.051
+  },
+  {
+   "start": 368.801,
+   "sents": [
+    [
+     368.801,
+     370.487,
+     "A self-test question."
+    ],
+    [
+     370.767,
+     376.228,
+     "The 10-year rises 10bp, and the breakeven also rises 10bp."
+    ],
+    [
+     376.508,
+     379.985,
+     "What happened to the real yield, and what does that mean for gold?"
+    ],
+    [
+     380.265,
+     381.887,
+     "Pause and decide."
+    ]
+   ],
+   "end": 381.887,
+   "ask": {
+    "q": "10-year +10bp, breakeven +10bp. What happened to the real yield, and to gold's domino?",
+    "at": 381.887,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 389.637,
+   "sents": [
+    [
+     389.637,
+     391.813,
+     "The real yield is unchanged."
+    ],
+    [
+     392.093,
+     394.183,
+     "Ten minus ten is zero."
+    ],
+    [
+     394.463,
+     400.906,
+     "The whole move was inflation expectations, gold's friend, so the yields-up, gold-down domino shouldn't fire."
+    ],
+    [
+     401.186,
+     404.023,
+     "The 10-year rose is only half a sentence."
+    ]
+   ],
+   "end": 404.023
+  },
+  {
+   "start": 405.323,
+   "sents": [
+    [
+     405.323,
+     407.158,
+     "Third domino, the dollar."
+    ],
+    [
+     407.438,
+     414.051,
+     "If US short rates rise relative to everyone else's, holding dollars pays more than holding yen or euros."
+    ]
+   ],
+   "end": 414.051
+  },
+  {
+   "start": 414.801,
+   "sents": [
+    [
+     414.801,
+     418.279,
+     "Money flows toward the higher rate, and the dollar strengthens."
+    ]
+   ],
+   "end": 418.279
+  },
+  {
+   "start": 419.029,
+   "sents": [
+    [
+     419.029,
+     426.751,
+     "USD/JPY tends to be the most rate-sensitive major pair, because the gap between US and Japanese rates has been among the widest."
+    ],
+    [
+     427.031,
+     429.911,
+     "The Interest Rate Parity lesson explains why."
+    ]
+   ],
+   "end": 429.911
+  },
+  {
+   "start": 430.661,
+   "sents": [
+    [
+     430.661,
+     434.032,
+     "And oil, gold and most commodities are quoted in dollars."
+    ],
+    [
+     434.312,
+     439.752,
+     "So a firmer dollar makes them a little cheaper in dollar terms, with nothing having happened to them at all."
+    ]
+   ],
+   "end": 439.752
+  },
+  {
+   "start": 441.052,
+   "sents": [
+    [
+     441.052,
+     442.844,
+     "Fourth domino, gold."
+    ],
+    [
+     443.124,
+     445.577,
+     "Keeping gold in a drawer earns nothing."
+    ],
+    [
+     445.857,
+     448.695,
+     "Keeping money in a safe bond earns interest."
+    ]
+   ],
+   "end": 448.695
+  },
+  {
+   "start": 449.445,
+   "sents": [
+    [
+     449.445,
+     453.626,
+     "When the bond starts paying more, the gold in the drawer looks like a worse deal."
+    ],
+    [
+     453.906,
+     456.786,
+     "So some people swap it, and gold's price slips."
+    ]
+   ],
+   "end": 456.786
+  },
+  {
+   "start": 457.536,
+   "sents": [
+    [
+     457.536,
+     462.229,
+     "In grown-up terms, holding gold costs you the real yield you could have earned instead."
+    ],
+    [
+     462.509,
+     465.155,
+     "A higher real yield raises that cost."
+    ],
+    [
+     465.435,
+     469.253,
+     "A firmer dollar adds a second, independent push the same way."
+    ]
+   ],
+   "end": 469.253
+  },
+  {
+   "start": 470.003,
+   "sents": [
+    [
+     470.003,
+     476.361,
+     "And when gold moves and neither real yields nor the dollar explains it, the buyer is someone who cares about neither."
+    ],
+    [
+     476.641,
+     479.393,
+     "A central bank adding reserves, for instance."
+    ],
+    [
+     479.673,
+     482.019,
+     "You find them only by elimination."
+    ]
+   ],
+   "end": 482.019
+  },
+  {
+   "start": 483.319,
+   "sents": [
+    [
+     483.319,
+     485.325,
+     "Fifth domino, equities."
+    ],
+    [
+     485.605,
+     488.89,
+     "A share is a claim on profits stretching into the future."
+    ],
+    [
+     489.17,
+     495.57,
+     "The simplest way to see why higher yields hurt is the constant-growth valuation, called the Gordon growth model."
+    ]
+   ],
+   "end": 495.57
+  },
+  {
+   "start": 496.32,
+   "sents": [
+    [
+     496.32,
+     500.48,
+     "P is the share price, and E is next year's earnings, the profit per share."
+    ],
+    [
+     500.76,
+     505.091,
+     "So P/E, the multiple, is how many years of profit you pay for."
+    ]
+   ],
+   "end": 505.091
+  },
+  {
+   "start": 505.841,
+   "sents": [
+    [
+     505.841,
+     509.019,
+     "k is the discount rate, what investors demand."
+    ],
+    [
+     509.299,
+     512.265,
+     "And g is the long-run rate profits grow at."
+    ]
+   ],
+   "end": 512.265
+  },
+  {
+   "start": 513.015,
+   "sents": [
+    [
+     513.015,
+     518.156,
+     "And k itself is built from the real yield, plus the equity risk premium, ERP."
+    ],
+    [
+     518.436,
+     523.172,
+     "That's the extra return investors want for holding shares rather than safe bonds."
+    ]
+   ],
+   "end": 523.172
+  },
+  {
+   "start": 523.922,
+   "sents": [
+    [
+     523.922,
+     529.533,
+     "So raise k through the real yield, hold earnings and growth fixed, and the multiple must fall."
+    ],
+    [
+     529.813,
+     531.733,
+     "That's the equity domino."
+    ],
+    [
+     532.013,
+     535.17,
+     "It's driven by the real yield, not the headline yield."
+    ]
+   ],
+   "end": 535.17
+  },
+  {
+   "start": 536.47,
+   "sents": [
+    [
+     536.47,
+     538.177,
+     "Let's put numbers in."
+    ],
+    [
+     538.457,
+     541.593,
+     "Start with k at 8% and g at 3%."
+    ],
+    [
+     541.873,
+     545.649,
+     "The multiple is 1 over 0.05, which is 20."
+    ]
+   ],
+   "end": 545.649
+  },
+  {
+   "start": 546.399,
+   "sents": [
+    [
+     546.399,
+     549.748,
+     "Our print raised the real yield by 5bp."
+    ],
+    [
+     550.028,
+     556.172,
+     "Hold the risk premium fixed, and k rises one for one, from 8% to 8.05%."
+    ]
+   ],
+   "end": 556.172
+  },
+  {
+   "start": 556.922,
+   "sents": [
+    [
+     556.922,
+     562.618,
+     "Now the multiple is 1 over 0.0505, which is 19.80."
+    ],
+    [
+     562.898,
+     566.077,
+     "It falls about 1%, with earnings unchanged."
+    ]
+   ],
+   "end": 566.077
+  },
+  {
+   "start": 566.827,
+   "sents": [
+    [
+     566.827,
+     568.128,
+     "Now a twist."
+    ],
+    [
+     568.408,
+     575.107,
+     "Suppose the same print also nudged growth expectations up, to 3.05%, a strong economy."
+    ],
+    [
+     575.387,
+     579.909,
+     "Then k minus g is still 5%, and the multiple is unchanged."
+    ]
+   ],
+   "end": 579.909
+  },
+  {
+   "start": 580.659,
+   "sents": [
+    [
+     580.659,
+     583.283,
+     "Same yield move, different equity outcome."
+    ],
+    [
+     583.563,
+     588.107,
+     "The equity domino depends on what the yield move means, not just its size."
+    ]
+   ],
+   "end": 588.107
+  },
+  {
+   "start": 589.407,
+   "sents": [
+    [
+     589.407,
+     592.65,
+     "Here's why that small k minus g matters so much."
+    ],
+    [
+     592.93,
+     597.581,
+     "This curve is the multiple, one over k minus g, as the gap changes."
+    ]
+   ],
+   "end": 597.581
+  },
+  {
+   "start": 598.331,
+   "sents": [
+    [
+     598.331,
+     601.467,
+     "At a gap of 5%, the multiple is 20."
+    ],
+    [
+     601.747,
+     603.475,
+     "That's our worked example."
+    ],
+    [
+     603.755,
+     606.763,
+     "Out here, a small change in the gap barely moves it."
+    ]
+   ],
+   "end": 606.763
+  },
+  {
+   "start": 607.513,
+   "sents": [
+    [
+     607.513,
+     613.678,
+     "With k at 7% and g at 3%, the gap is 4%, so the multiple is 25."
+    ],
+    [
+     613.958,
+     619.462,
+     "Let the real yield rise 25bp, and it drops to about 23.5."
+    ],
+    [
+     619.742,
+     622.729,
+     "About a 6% fall, earnings unchanged."
+    ]
+   ],
+   "end": 622.729
+  },
+  {
+   "start": 623.479,
+   "sents": [
+    [
+     623.479,
+     625.953,
+     "The smaller the gap, the steeper the curve."
+    ],
+    [
+     626.233,
+     630.201,
+     "Companies whose profits sit furthest in the future have a small gap."
+    ],
+    [
+     630.481,
+     635.025,
+     "That's why growth and tech stocks are the most rate-sensitive part of the index."
+    ]
+   ],
+   "end": 635.025
+  },
+  {
+   "start": 636.325,
+   "sents": [
+    [
+     636.325,
+     637.84,
+     "The last dominoes."
+    ],
+    [
+     638.12,
+     644.221,
+     "Tighter money raises borrowing costs, and the odds that weaker companies struggle to refinance their debts."
+    ]
+   ],
+   "end": 644.221
+  },
+  {
+   "start": 644.971,
+   "sents": [
+    [
+     644.971,
+     649.579,
+     "So lenders demand more extra yield over government bonds for the same risk."
+    ],
+    [
+     649.859,
+     653.23,
+     "That extra yield is the credit spread, and it widens."
+    ]
+   ],
+   "end": 653.23
+  },
+  {
+   "start": 653.98,
+   "sents": [
+    [
+     653.98,
+     656.924,
+     "Normally bonds rally when stocks fall, a cushion."
+    ],
+    [
+     657.204,
+     661.94,
+     "When both fall together, the cushion disappears and portfolios lose on both legs."
+    ]
+   ],
+   "end": 661.94
+  },
+  {
+   "start": 662.69,
+   "sents": [
+    [
+     662.69,
+     666.167,
+     "So the price of protection, implied volatility, rises."
+    ]
+   ],
+   "end": 666.167
+  },
+  {
+   "start": 667.467,
+   "sents": [
+    [
+     667.467,
+     668.939,
+     "Now real life."
+    ],
+    [
+     669.219,
+     680.163,
+     "On 23 September 2022 the UK government announced a mini-budget of large, unfunded tax cuts, without the usual independent fiscal forecast alongside it."
+    ]
+   ],
+   "end": 680.163
+  },
+  {
+   "start": 680.913,
+   "sents": [
+    [
+     680.913,
+     688.743,
+     "Investors demanded far more to hold long-dated UK government bonds, called gilts, and their yields rose at a speed rarely seen."
+    ]
+   ],
+   "end": 688.743
+  },
+  {
+   "start": 689.493,
+   "sents": [
+    [
+     689.493,
+     692.927,
+     "The textbook says higher yields attract money to a currency."
+    ],
+    [
+     693.207,
+     695.298,
+     "So which way did sterling go?"
+    ],
+    [
+     695.578,
+     697.199,
+     "Pause and decide."
+    ]
+   ],
+   "end": 697.199,
+   "ask": {
+    "q": "UK yields soar. The textbook says the currency should rise. Which way did sterling go?",
+    "at": 697.199,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 704.949,
+   "sents": [
+    [
+     704.949,
+     705.888,
+     "Down."
+    ],
+    [
+     706.168,
+     711.907,
+     "Sterling touched an all-time low against the dollar in early trading on Monday 26 September."
+    ],
+    [
+     712.187,
+     714.512,
+     "The textbook link had run backwards."
+    ]
+   ],
+   "end": 714.512
+  },
+  {
+   "start": 715.262,
+   "sents": [
+    [
+     715.262,
+     716.115,
+     "Why?"
+    ],
+    [
+     716.395,
+     723.243,
+     "When yields rise because investors doubt the government's finances, the higher yield is a risk premium, not an attraction."
+    ],
+    [
+     723.523,
+     725.635,
+     "Money leaves the currency too."
+    ]
+   ],
+   "end": 725.635
+  },
+  {
+   "start": 726.385,
+   "sents": [
+    [
+     726.385,
+     729.223,
+     "That's the most informative thing on any screen."
+    ],
+    [
+     729.503,
+     732.02,
+     "An asset moving against its domino."
+    ],
+    [
+     732.3,
+     737.868,
+     "In 2022 it said credibility shock, and that reading was there on day one."
+    ]
+   ],
+   "end": 737.868
+  },
+  {
+   "start": 739.168,
+   "sents": [
+    [
+     739.168,
+     741.259,
+     "Then the forced sellers arrived."
+    ],
+    [
+     741.539,
+     746.893,
+     "Many UK pension schemes used funds called LDI, liability-driven investment."
+    ],
+    [
+     747.173,
+     752.869,
+     "They hedged their long-dated promises with leveraged positions in gilts and interest-rate swaps."
+    ]
+   ],
+   "end": 752.869
+  },
+  {
+   "start": 753.619,
+   "sents": [
+    [
+     753.619,
+     756.414,
+     "As yields jumped, those hedges lost value."
+    ],
+    [
+     756.694,
+     759.894,
+     "Their counterparties demanded more collateral, fast."
+    ]
+   ],
+   "end": 759.894
+  },
+  {
+   "start": 760.644,
+   "sents": [
+    [
+     760.644,
+     764.335,
+     "To raise cash, LDI funds sold what they could sell quickly."
+    ],
+    [
+     764.615,
+     765.489,
+     "Gilts."
+    ],
+    [
+     765.769,
+     769.46,
+     "Which pushed yields up further, which triggered more collateral calls."
+    ]
+   ],
+   "end": 769.46
+  },
+  {
+   "start": 770.21,
+   "sents": [
+    [
+     770.21,
+     776.226,
+     "A later domino had fed back into an earlier one, and only a buyer with no balance-sheet limit could break it."
+    ],
+    [
+     776.506,
+     782.01,
+     "On 28 September the Bank of England announced temporary purchases of long-dated gilts."
+    ]
+   ],
+   "end": 782.01
+  },
+  {
+   "start": 782.76,
+   "sents": [
+    [
+     782.76,
+     787.475,
+     "It was on financial-stability grounds, to stop the spiral, not to ease policy."
+    ],
+    [
+     787.755,
+     790.549,
+     "The purchases ended on 14 October."
+    ],
+    [
+     790.829,
+     795.864,
+     "The Chancellor was replaced that day, and the Prime Minister resigned on 20 October."
+    ]
+   ],
+   "end": 795.864
+  },
+  {
+   "start": 797.164,
+   "sents": [
+    [
+     797.164,
+     798.636,
+     "A second chain."
+    ],
+    [
+     798.916,
+     804.548,
+     "For years, borrowing in yen at near-zero rates and investing in higher-yielding assets had paid."
+    ],
+    [
+     804.828,
+     806.812,
+     "That's the yen carry trade."
+    ]
+   ],
+   "end": 806.812
+  },
+  {
+   "start": 807.562,
+   "sents": [
+    [
+     807.562,
+     812.319,
+     "At the end of July 2024 the BoJ raised rates."
+    ],
+    [
+     812.599,
+     818.125,
+     "Days later, on 2 August, a weak US jobs report made US rate cuts look closer."
+    ]
+   ],
+   "end": 818.125
+  },
+  {
+   "start": 818.875,
+   "sents": [
+    [
+     818.875,
+     824.912,
+     "The rate gap behind the trade was now expected to narrow from both ends, and the yen strengthened sharply."
+    ],
+    [
+     825.192,
+     830.717,
+     "Positions funded in yen lost money on the currency alone, so holders cut risk across the board."
+    ]
+   ],
+   "end": 830.717
+  },
+  {
+   "start": 831.467,
+   "sents": [
+    [
+     831.467,
+     840.875,
+     "On Monday 5 August the Nikkei 225 fell more than 12% in a single session, its worst day since 1987."
+    ],
+    [
+     841.155,
+     843.929,
+     "The VIX briefly traded above 60."
+    ],
+    [
+     844.209,
+     846.705,
+     "Much of the move reversed within days."
+    ]
+   ],
+   "end": 846.705
+  },
+  {
+   "start": 847.455,
+   "sents": [
+    [
+     847.455,
+     849.204,
+     "Notice the direction."
+    ],
+    [
+     849.484,
+     854.049,
+     "US yields fell, and equities fell with them, while the dollar weakened against the yen."
+    ],
+    [
+     854.329,
+     857.103,
+     "The mirror image of the hot-CPI chain."
+    ],
+    [
+     857.383,
+     860.156,
+     "The same links, run backwards, under leverage."
+    ]
+   ],
+   "end": 860.156
+  },
+  {
+   "start": 861.456,
+   "sents": [
+    [
+     861.456,
+     863.205,
+     "Now a trading morning."
+    ],
+    [
+     863.485,
+     866.771,
+     "CPI prints hot at 8:30 New York time."
+    ],
+    [
+     867.051,
+     872.555,
+     "In the same five minutes, the 2-year jumps, USD/JPY pops, gold dips and Nasdaq futures drop."
+    ]
+   ],
+   "end": 872.555
+  },
+  {
+   "start": 873.305,
+   "sents": [
+    [
+     873.305,
+     876.547,
+     "A trader who knows the chain can say at once what happened."
+    ],
+    [
+     876.827,
+     880.518,
+     "A front-end repricing, splitting mostly into real yields."
+    ]
+   ],
+   "end": 880.518
+  },
+  {
+   "start": 881.268,
+   "sents": [
+    [
+     881.268,
+     882.548,
+     "That's useful."
+    ],
+    [
+     882.828,
+     887.393,
+     "It says the next things to watch are central-bank speakers and the following data."
+    ],
+    [
+     887.673,
+     889.039,
+     "Not, say, oil."
+    ]
+   ],
+   "end": 889.039
+  },
+  {
+   "start": 889.789,
+   "sents": [
+    [
+     889.789,
+     894.738,
+     "What they should not do is treat the 2-year's jump as a head start on the other markets."
+    ],
+    [
+     895.018,
+     897.407,
+     "The chain explains the five minutes."
+    ],
+    [
+     897.687,
+     899.97,
+     "It doesn't hand you the next five days."
+    ]
+   ],
+   "end": 899.97
+  },
+  {
+   "start": 901.27,
+   "sents": [
+    [
+     901.27,
+     902.955,
+     "Now the desk's tests."
+    ],
+    [
+     903.235,
+     904.921,
+     "A self-test question."
+    ],
+    [
+     905.201,
+     910.129,
+     "A colleague says, the 2-year just broke higher, get short the Nasdaq before it catches up."
+    ],
+    [
+     910.409,
+     912.307,
+     "What do you think the desk found?"
+    ],
+    [
+     912.587,
+     914.209,
+     "Pause and decide."
+    ]
+   ],
+   "end": 914.209,
+   "ask": {
+    "q": "The 2-year just broke higher. Does the Nasdaq follow later?",
+    "at": 914.209,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 921.959,
+   "sents": [
+    [
+     921.959,
+     923.324,
+     "Nothing found."
+    ],
+    [
+     923.604,
+     929.855,
+     "2,430 confirmed 2-year turning points, 2,010 after removing overlaps."
+    ],
+    [
+     930.135,
+     940.631,
+     "The Nasdaq's signed return an hour later was −0.005%, against a control interval of −0.021 to +0.012."
+    ],
+    [
+     940.911,
+     943.044,
+     "Null at 1, 2 and 4 hours."
+    ]
+   ],
+   "end": 943.044
+  },
+  {
+   "start": 943.794,
+   "sents": [
+    [
+     943.794,
+     945.202,
+     "The telling number."
+    ],
+    [
+     945.482,
+     950.581,
+     "A confirmed rates low was followed by an up-move 54.1% of the time."
+    ],
+    [
+     950.861,
+     955.81,
+     "And the base rate, how often any hour goes up, is also 54.1%."
+    ]
+   ],
+   "end": 955.81
+  },
+  {
+   "start": 956.56,
+   "sents": [
+    [
+     956.56,
+     960.293,
+     "54% looked like an edge and was exactly nothing."
+    ],
+    [
+     960.573,
+     963.24,
+     "Never quote a hit rate without its base rate."
+    ]
+   ],
+   "end": 963.24
+  },
+  {
+   "start": 963.99,
+   "sents": [
+    [
+     963.99,
+     969.899,
+     "Rates and equities move in the same bar, with a correlation of +0.23 at 15 minutes."
+    ],
+    [
+     970.179,
+     971.63,
+     "Not in sequence."
+    ],
+    [
+     971.91,
+     974.278,
+     "The desk has now shown that three ways."
+    ]
+   ],
+   "end": 974.278
+  },
+  {
+   "start": 975.578,
+   "sents": [
+    [
+     975.578,
+     976.773,
+     "Next claim."
+    ],
+    [
+     977.053,
+     980.466,
+     "A 2-year shock means a volatile week in currencies."
+    ],
+    [
+     980.746,
+     986.549,
+     "The desk tested about 211 shocks each on EUR/USD, USD/JPY and GBP/USD."
+    ]
+   ],
+   "end": 986.549
+  },
+  {
+   "start": 987.299,
+   "sents": [
+    [
+     987.299,
+     995.811,
+     "After a 2-year up shock, EUR/USD and GBP/USD ran calmer, by 0.34 and 0.28 ATR, the average daily range."
+    ],
+    [
+     996.091,
+     998.48,
+     "Both intervals were clear of zero."
+    ],
+    [
+     998.76,
+     1003.795,
+     "After a down shock, USD/JPY was only marginally wider, +0.33."
+    ]
+   ],
+   "end": 1003.795
+  },
+  {
+   "start": 1004.545,
+   "sents": [
+    [
+     1004.545,
+     1006.614,
+     "Nothing found, and backwards."
+    ],
+    [
+     1006.894,
+     1010.883,
+     "The hawkish domino was followed by a quieter week in the dollar pairs."
+    ]
+   ],
+   "end": 1010.883
+  },
+  {
+   "start": 1011.633,
+   "sents": [
+    [
+     1011.633,
+     1018.439,
+     "Then fear buys gold, re-run on the 28th of November after a data fix, so newer than the lesson's verdict."
+    ],
+    [
+     1018.719,
+     1031.113,
+     "After 63 VIX spikes since 2010, gold's excess return five sessions on was +0.19%, with an interval from −0.46 to +0.87."
+    ]
+   ],
+   "end": 1031.113
+  },
+  {
+   "start": 1031.863,
+   "sents": [
+    [
+     1031.863,
+     1034.53,
+     "No fear bid is shown, and none ruled out."
+    ],
+    [
+     1034.81,
+     1039.013,
+     "The earlier claim that gold lagged a month later did not survive the fix."
+    ],
+    [
+     1039.293,
+     1042.919,
+     "If gold is up in a fear week, look for the rates or dollar leg."
+    ]
+   ],
+   "end": 1042.919
+  },
+  {
+   "start": 1044.219,
+   "sents": [
+    [
+     1044.219,
+     1047.419,
+     "Oil takes time to reach inflation expectations?"
+    ],
+    [
+     1047.699,
+     1048.809,
+     "No lag."
+    ],
+    [
+     1049.089,
+     1056.342,
+     "A 10% oil move over 20 days was followed by no extra breakeven change at 5, 10 or 20 sessions."
+    ]
+   ],
+   "end": 1056.342
+  },
+  {
+   "start": 1057.092,
+   "sents": [
+    [
+     1057.092,
+     1059.759,
+     "They move in the same window or not at all."
+    ],
+    [
+     1060.039,
+     1063.793,
+     "That sharpens the oil-to-breakeven domino rather than killing it."
+    ],
+    [
+     1064.073,
+     1066.228,
+     "There's just no delay to trade."
+    ]
+   ],
+   "end": 1066.228
+  },
+  {
+   "start": 1066.978,
+   "sents": [
+    [
+     1066.978,
+     1071.095,
+     "Stocks and bonds falling together, said to mark an inflation regime?"
+    ],
+    [
+     1071.375,
+     1073.743,
+     "Here the desk has only a base rate."
+    ],
+    [
+     1074.023,
+     1080.658,
+     "71 episodes since 2008, a median of 5 sessions long, about 17% of days."
+    ]
+   ],
+   "end": 1080.658
+  },
+  {
+   "start": 1081.408,
+   "sents": [
+    [
+     1081.408,
+     1084.949,
+     "Only 36 clean flips, too few to test what follows."
+    ],
+    [
+     1085.229,
+     1087.811,
+     "So say how long such episodes last."
+    ],
+    [
+     1088.091,
+     1089.925,
+     "Don't claim what comes next."
+    ]
+   ],
+   "end": 1089.925
+  },
+  {
+   "start": 1090.675,
+   "sents": [
+    [
+     1090.675,
+     1093.833,
+     "Put together, the dominoes don't fall one after another."
+    ],
+    [
+     1094.113,
+     1099.894,
+     "They fall together, inside the same bar, because every market reprices off the same input at once."
+    ],
+    [
+     1100.174,
+     1101.859,
+     "The chain is real."
+    ],
+    [
+     1102.139,
+     1103.654,
+     "It is not a queue."
+    ]
+   ],
+   "end": 1103.654
+  },
+  {
+   "start": 1104.954,
+   "sents": [
+    [
+     1104.954,
+     1107.45,
+     "So how do practitioners use the chain?"
+    ],
+    [
+     1107.73,
+     1114.023,
+     "Attribution, not prediction: after a big move, the input that explains the most assets at once is the story."
+    ]
+   ],
+   "end": 1114.023
+  },
+  {
+   "start": 1114.773,
+   "sents": [
+    [
+     1114.773,
+     1116.715,
+     "Check which leg moved more."
+    ],
+    [
+     1116.995,
+     1120.856,
+     "Spot the broken link, like sterling in 2022."
+    ],
+    [
+     1121.136,
+     1125.936,
+     "And look for loops, where a later domino feeds an earlier one, the next lesson's subject."
+    ]
+   ],
+   "end": 1125.936
+  },
+  {
+   "start": 1126.686,
+   "sents": [
+    [
+     1126.686,
+     1128.073,
+     "And the pitfalls."
+    ],
+    [
+     1128.353,
+     1134.049,
+     "Treating the chain as a queue: waiting for the later dominoes usually means arriving after they fell."
+    ],
+    [
+     1134.329,
+     1136.761,
+     "Reading a yield move without splitting it."
+    ]
+   ],
+   "end": 1136.761
+  },
+  {
+   "start": 1137.511,
+   "sents": [
+    [
+     1137.511,
+     1143.356,
+     "Assuming fixed directions, when 2022 and 2024 both broke them."
+    ],
+    [
+     1143.636,
+     1146.623,
+     "And telling it backwards and calling it a forecast."
+    ],
+    [
+     1146.903,
+     1150.743,
+     "Two cases picked after the outcome are an anecdote, not evidence."
+    ]
+   ],
+   "end": 1150.743
+  },
+  {
+   "start": 1152.043,
+   "sents": [
+    [
+     1152.043,
+     1153.259,
+     "Let's recap."
+    ],
+    [
+     1153.539,
+     1162.179,
+     "Bonds, currencies, gold and stocks are all priced off the same few inputs: the policy-rate path, inflation expectations, the real yield and the dollar."
+    ],
+    [
+     1162.459,
+     1164.997,
+     "Move one, and they all reprice at once."
+    ]
+   ],
+   "end": 1164.997
+  },
+  {
+   "start": 1165.747,
+   "sents": [
+    [
+     1165.747,
+     1167.433,
+     "Split before you read."
+    ],
+    [
+     1167.713,
+     1174.753,
+     "Nominal equals real plus breakeven, and 2-year versus 10-year tells you a short-run policy story from a long-run one."
+    ],
+    [
+     1175.033,
+     1179.299,
+     "And a broken link, like sterling in 2022, is the signal."
+    ]
+   ],
+   "end": 1179.299
+  },
+  {
+   "start": 1180.049,
+   "sents": [
+    [
+     1180.049,
+     1183.953,
+     "The mechanism is real, but the timing claims came back null here."
+    ],
+    [
+     1184.233,
+     1191.188,
+     "Rates don't lead equities, a 2-year shock didn't bring a wild FX week, and fear buying gold was too small to tell."
+    ]
+   ],
+   "end": 1191.188
+  },
+  {
+   "start": 1191.938,
+   "sents": [
+    [
+     1191.938,
+     1196.845,
+     "The full lesson has the domino stepper, the gilt-crisis drill and the full self-test."
+    ],
+    [
+     1197.125,
+     1198.554,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1198.554
+  }
+ ]
+}
