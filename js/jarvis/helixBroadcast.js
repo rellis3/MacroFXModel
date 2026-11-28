@@ -17,6 +17,7 @@
 // Description only: the notes say a video is up or a run failed, nothing else.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { KV_KEY, readStore, addItem, addFailure, validatePublished, validateFailed, publishedText, failedText, specialsDue, validateEpisode, podcastRss } from './helixBroadcastCore.js';
+import { DEFAULT_PUBLIC_BASE } from './helixPodcastPublic.js';
 import { weekDates, buildDigest, digestText, digestHtml } from './helixDigestCore.js';
 import { byteRange } from './helixMediaCore.js';
 
@@ -142,7 +143,9 @@ export async function mount(app, deps) {
         return { ...addItem(s, item, londonDay(deps)), item };
       });
       if (r.duplicate) return res.json({ ok: true, duplicate: true });
-      const sent = r.capped ? false : await send(publishedText({ ...r.item, url: `${base}/feed.xml` }));
+      // the note links to the friends' PLAYER page at this episode (a podcast-* show episode); the raw RSS feed is for podcast apps, not people (2026-11-28)
+      const player = /^podcast-/.test(ep.part) ? `${String(process.env.HELIX_PODCAST_PUBLIC_BASE || DEFAULT_PUBLIC_BASE).replace(/\/+$/, '')}/podcast?ep=${encodeURIComponent(ep.id)}` : `${base}/feed.xml`;
+      const sent = r.capped ? false : await send(publishedText({ ...r.item, url: player }));
       res.status(201).json({ ok: true, sent, feed: `${base}/feed.xml` });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
