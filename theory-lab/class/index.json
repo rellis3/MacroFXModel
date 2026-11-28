@@ -29,6 +29,13 @@
    "lesson": "lessons/central-bank-policy.html"
   },
   {
+   "slug": "covered-call-equals-short-put",
+   "title": "The covered call is a short put, from scratch",
+   "minutes": 20,
+   "blurb": "Two doors into one room: why a covered call and a cash-secured short put are the same position, priced with real numbers, and why call-heavy open interest isn't a crowd of bulls.",
+   "lesson": "lessons/covered-call-equals-short-put.html"
+  },
+  {
    "slug": "delta-hedging-gamma-scalping",
    "title": "Delta hedging and gamma scalping, from scratch",
    "minutes": 20,
