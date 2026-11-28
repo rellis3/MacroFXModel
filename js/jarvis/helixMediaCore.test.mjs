@@ -115,3 +115,10 @@ test('routes: with KV_WRITE_SECRET set the laptop pushes with X-Auth-Token; a wr
     const j = await (await post('s3cret-value')).json(); assert.equal(j.added, 1);
   } finally { S.srv.close(); delete process.env.KV_WRITE_SECRET; }
 });
+
+test('the hidden list: valid ids only, either shape', async () => {
+  const { readHidden } = await import('./helixMediaCore.js');
+  assert.deepEqual(readHidden({ ids: ['PAfz9WXa3GM', 'bad', 12] }), ['PAfz9WXa3GM']);
+  assert.deepEqual(readHidden(['SdeVk8D2qE8']), ['SdeVk8D2qE8']);
+  assert.deepEqual(readHidden(null), []);
+});
