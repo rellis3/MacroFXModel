@@ -99,6 +99,13 @@
    "lesson": "lessons/primer-stats-normal.html"
   },
   {
+   "slug": "sharpe-family-deflated",
+   "title": "Sharpe, Sortino, Calmar and the Deflated Sharpe, from scratch",
+   "minutes": 17,
+   "blurb": "Three ways to divide return by risk, then how much of a best-of-50 Sharpe ratio is just luck. No statistics background needed.",
+   "lesson": "lessons/sharpe-family-deflated.html"
+  },
+  {
    "slug": "theta-decay",
    "title": "Theta decay, from scratch",
    "minutes": 16,
