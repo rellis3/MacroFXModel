@@ -107,7 +107,9 @@ def index():
         if p.endswith('.timing.json') or p.endswith('index.json'):
             continue
         c = json.load(open(p, encoding='utf-8'))
-        rows.append({'slug': c['slug'], 'title': c['title'], 'minutes': c.get('minutes'), 'blurb': c.get('blurb', ''), 'lesson': c['lesson']})
+        tp = p[:-5] + '.timing.json'          # the real length once narrated; the script's own estimate before that
+        mins = round(json.load(open(tp, encoding='utf-8'))['duration'] / 60) if os.path.exists(tp) else c.get('minutes')
+        rows.append({'slug': c['slug'], 'title': c['title'], 'minutes': max(1, mins) if mins else mins, 'blurb': c.get('blurb', ''), 'lesson': c['lesson']})
     json.dump({'classes': rows}, open(os.path.join(CDIR, 'index.json'), 'w', encoding='utf-8', newline='\n'), indent=1, ensure_ascii=False)
     sync_links(rows)
 
