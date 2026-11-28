@@ -1,0 +1,2860 @@
+{
+ "slug": "fed-corridor-iorb-srf-discount-window",
+ "title": "The Fed's corridor, from scratch",
+ "lesson": "lessons/fed-corridor-iorb-srf-discount-window.html",
+ "minutes": 18,
+ "blurb": "How the Fed keeps overnight cash in a lane with a floor and a ceiling, why mid-month jumps are the calendar, and the two times the walls were tested.",
+ "sources": [
+  "lessons/fed-corridor-iorb-srf-discount-window.html",
+  "js/deskEvidence.js: funding-stress, repo-stress-range"
+ ],
+ "scenes": [
+  {
+   "title": "Overnight cash needs a price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every night, trillions of dollars of cash are lent until tomorrow. Somebody has to decide what that overnight cash costs.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the price of overnight cash",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "c",
+       "name": "cash",
+       "x": 70,
+       "y": 90,
+       "s": 1.1,
+       "label": "cash, lent until tomorrow",
+       "tone": "green",
+       "sym": "$"
+      },
+      {
+       "icon": "k",
+       "name": "clock",
+       "x": 600,
+       "y": 90,
+       "s": 1.1,
+       "label": "one night",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The central bank policy class covered the Fed's target range for its interest rate. This class is about how the Fed makes the market actually trade inside it.",
+     "do": [
+      {
+       "box": "rg",
+       "x": 200,
+       "y": 110,
+       "w": 400,
+       "h": 90,
+       "text": "the Fed's target range",
+       "size": 22,
+       "sub": "why it moves: the policy class",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The surprise is that the Fed doesn't trade all day to do it. It builds a floor under the price and a ceiling over it, then lets the market find its own level in between.",
+     "do": [
+      {
+       "box": "fl",
+       "x": 120,
+       "y": 250,
+       "w": 560,
+       "h": 60,
+       "text": "ceiling: the Fed always lends here",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "fl2",
+       "x": 120,
+       "y": 340,
+       "w": 560,
+       "h": 60,
+       "text": "floor: the Fed always pays here",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "mid",
+       "x": 400,
+       "y": 326,
+       "text": "the market trades in between",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's the corridor. Which wall a rate leans on tells you if the plumbing is working, or breaking.",
+     "do": [
+      {
+       "pulse": "mid"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The lemonade stand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a street of kids selling lemonade. A grown-up makes two promises. I'll always buy lemonade for 40 cents. And I'll always sell it for 50 cents.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two standing promises",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "person",
+       "x": 345,
+       "y": 70,
+       "s": 1.1,
+       "label": "the grown-up",
+       "tone": "amber"
+      },
+      {
+       "box": "buy",
+       "x": 60,
+       "y": 110,
+       "w": 230,
+       "h": 80,
+       "text": "\"I'll buy at 40¢\"",
+       "size": 22,
+       "sub": "always",
+       "tone": "green"
+      },
+      {
+       "box": "sel",
+       "x": 510,
+       "y": 110,
+       "w": 230,
+       "h": 80,
+       "text": "\"I'll sell at 50¢\"",
+       "size": 22,
+       "sub": "always",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now, would any kid sell to a friend for 30 cents? No. The grown-up pays more. Would any kid pay 70 cents? No. The grown-up sells for less.",
+     "do": [
+      {
+       "note": "x30",
+       "x": 175,
+       "y": 240,
+       "text": "sell for 30¢? no",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "x70",
+       "x": 625,
+       "y": 240,
+       "text": "pay 70¢? no",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the street price stays between 40 and 50 cents. The promises do the steering.",
+     "do": [
+      {
+       "box": "band",
+       "x": 200,
+       "y": 290,
+       "w": 400,
+       "h": 80,
+       "text": "street price: 40¢ to 50¢",
+       "size": 24,
+       "sub": "set by the kids, kept in a lane",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The Fed is that grown-up, and the lemonade is overnight cash. Plentiful cash sits near the floor; scarce cash climbs to the ceiling, where borrowers go to the Fed instead.",
+     "do": [
+      {
+       "note": "fed",
+       "x": 400,
+       "y": 410,
+       "text": "the Fed = the grown-up;  lemonade = overnight cash",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Repo and SOFR",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, how overnight cash is lent. Overnight funding means borrowing cash today and paying it back tomorrow.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "repo: a one-night swap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "person",
+       "x": 60,
+       "y": 80,
+       "s": 1.0,
+       "label": "borrower",
+       "tone": "blue"
+      },
+      {
+       "icon": "l",
+       "name": "piggy",
+       "x": 630,
+       "y": 80,
+       "s": 1.0,
+       "label": "lender",
+       "tone": "green",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "Most of it is done as repo. The borrower hands over Treasuries, which are US government bonds, as collateral. It gets cash, and buys the Treasuries back the next day for slightly more.",
+     "do": [
+      {
+       "chip": "tr",
+       "x": 180,
+       "y": 110,
+       "text": "Treasuries",
+       "tone": "blue"
+      },
+      {
+       "chip": "ca",
+       "x": 520,
+       "y": 150,
+       "text": "cash",
+       "tone": "green"
+      },
+      {
+       "move": "tr",
+       "x": 500,
+       "y": 110
+      },
+      {
+       "move": "ca",
+       "x": 200,
+       "y": 150
+      },
+      {
+       "note": "bb",
+       "x": 400,
+       "y": 230,
+       "text": "tomorrow: buy the bonds back for slightly more",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "That price is SOFR, the Secured Overnight Financing Rate. The New York Fed publishes it every morning, computed from the previous day's actual repo trades. So it's a measured price, not a survey.",
+     "speak": "That price is Sofer, the Secured Overnight Financing Rate. The New York Fed publishes it every morning, computed from the previous day's actual repo trades. So it's a measured price, not a survey.",
+     "do": [
+      {
+       "box": "so",
+       "x": 80,
+       "y": 280,
+       "w": 640,
+       "h": 100,
+       "text": "SOFR",
+       "size": 30,
+       "sub": "measured from yesterday's real repo trades",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "When people say funding got tight, they usually mean SOFR rose relative to the Fed's own rates.",
+     "speak": "When people say funding got tight, they usually mean Sofer rose relative to the Fed's own rates.",
+     "do": [
+      {
+       "pulse": "so"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who is in the room",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four players matter. Think of a big overnight swap meet.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the overnight swap meet",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Banks hold reserves, which is cash in an account at the Fed, and earn interest on it. Only banks can use the Fed's emergency lending door, the discount window.",
+     "do": [
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 40,
+       "y": 75,
+       "s": 0.85,
+       "label": "banks",
+       "tone": "blue",
+       "sym": "$"
+      },
+      {
+       "note": "bk2",
+       "x": 92,
+       "y": 220,
+       "text": "hold reserves",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Primary dealers are securities firms that trade directly with the New York Fed. They hold big piles of bonds and borrow cash overnight to fund them.",
+     "do": [
+      {
+       "icon": "dl",
+       "name": "scroll",
+       "x": 235,
+       "y": 75,
+       "s": 0.85,
+       "label": "primary dealers",
+       "tone": "purple"
+      },
+      {
+       "note": "dl2",
+       "x": 287,
+       "y": 220,
+       "text": "borrow cash vs bonds",
+       "size": 18,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Money market funds are the big lenders. They hold investors' cash and must keep it safe, so they lend it overnight in repo. They can't hold reserves.",
+     "do": [
+      {
+       "icon": "mm",
+       "name": "piggy",
+       "x": 430,
+       "y": 75,
+       "s": 0.85,
+       "label": "money funds",
+       "tone": "green",
+       "sym": "$"
+      },
+      {
+       "note": "mm2",
+       "x": 482,
+       "y": 220,
+       "text": "lend cash",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the government keeps its cash in the Treasury's account at the Fed, the TGA. When taxes are paid, cash moves into it, and the market has less.",
+     "speak": "And the government keeps its cash in the Treasury's account at the Fed, the T G A. When taxes are paid, cash moves into it, and the market has less.",
+     "do": [
+      {
+       "icon": "tg",
+       "name": "govt",
+       "x": 625,
+       "y": 75,
+       "s": 0.85,
+       "label": "Treasury's account",
+       "tone": "amber"
+      },
+      {
+       "note": "tg2",
+       "x": 677,
+       "y": 220,
+       "text": "swallows cash on tax day",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "sw",
+       "x": 120,
+       "y": 290,
+       "w": 560,
+       "h": 100,
+       "text": "funds bring cash, dealers bring bonds",
+       "size": 22,
+       "sub": "they swap for one night; banks join when it pays"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The floor for banks: IORB",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the walls, starting with the floor. Since 2008, banks have held far more reserves at the Fed than they need for payments.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "floor 1: IORB",
+       "size": 28,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The Fed pays interest on those reserves. It's called IORB, interest on reserve balances. It's risk-free: the bank does nothing and earns it.",
+     "speak": "The Fed pays interest on those reserves. It's called I O R B, interest on reserve balances. It's risk-free: the bank does nothing and earns it.",
+     "do": [
+      {
+       "box": "io",
+       "x": 190,
+       "y": 80,
+       "w": 420,
+       "h": 80,
+       "text": "IORB",
+       "size": 26,
+       "sub": "paid to banks on cash at the Fed",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So a bank compares two uses for a dollar. It lends in repo only if SOFR, minus its balance-sheet cost, beats IORB.",
+     "speak": "So a bank compares two uses for a dollar. It lends in repo only if Sofer, minus its balance-sheet cost, beats I O R B.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 220,
+       "size": 34,
+       "parts": [
+        [
+         "lend in repo  if  ",
+         "a"
+        ],
+        [
+         "SOFR",
+         "s",
+         "amber"
+        ],
+        [
+         " − c",
+         "c",
+         "red",
+         true
+        ],
+        [
+         "  >  ",
+         "g",
+         null,
+         true
+        ],
+        [
+         "IORB",
+         "i",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The balance-sheet cost is the price of growing its books. Capital and leverage rules make every dollar of assets cost something.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "c"
+      },
+      {
+       "hl": "e",
+       "part": "c",
+       "tone": "red"
+      },
+      {
+       "note": "cn",
+       "x": 400,
+       "y": 280,
+       "text": "c = balance-sheet cost (capital and leverage rules)",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So a bank has little reason to lend overnight for less than IORB. Raise IORB, and every overnight rate moves up with it, by the next day.",
+     "speak": "So a bank has little reason to lend overnight for less than I O R B. Raise I O R B, and every overnight rate moves up with it, by the next day.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "g",
+        "i"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "i",
+       "tone": "green"
+      },
+      {
+       "box": "up",
+       "x": 200,
+       "y": 320,
+       "w": 400,
+       "h": 80,
+       "text": "raise IORB → overnight rates rise",
+       "size": 22,
+       "sub": "by the next day",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The floor for everyone else: ON RRP",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "But many big cash lenders aren't banks. Money market funds have no reserve account, so they can't earn IORB.",
+     "speak": "But many big cash lenders aren't banks. Money market funds have no reserve account, so they can't earn I O R B.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "floor 2: ON RRP",
+       "size": 28,
+       "tone": "green"
+      },
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 80,
+       "y": 75,
+       "s": 0.85,
+       "label": "banks: IORB",
+       "tone": "blue",
+       "sym": "$"
+      },
+      {
+       "icon": "mm",
+       "name": "piggy",
+       "x": 620,
+       "y": 75,
+       "s": 0.85,
+       "label": "money funds: ?",
+       "tone": "green",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question from the lesson. Why do money market funds need a second floor, when banks already have IORB? Pause and decide.",
+     "speak": "Here's a self-test question from the lesson. Why do money market funds need a second floor, when banks already have I O R B? Pause and decide.",
+     "ask": {
+      "q": "Why do money market funds need the ON RRP when banks already have IORB?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Without one, a fund might lend below IORB, and the floor would leak. So the Fed runs the overnight reverse repo facility, the ON RRP. A fund can lend cash to the Fed overnight at a fixed rate.",
+     "speak": "Without one, a fund might lend below I O R B, and the floor would leak. So the Fed runs the overnight reverse repo facility, the on R R P. A fund can lend cash to the Fed overnight at a fixed rate.",
+     "do": [
+      {
+       "box": "rr",
+       "x": 160,
+       "y": 220,
+       "w": 480,
+       "h": 90,
+       "text": "ON RRP",
+       "size": 26,
+       "sub": "funds lend to the Fed at a fixed rate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That rate sits at or near the bottom of the target range, exactly at the bottom since late 2024. Now no fund needs to lend to anyone else for less. It's the grown-up's 40 cents.",
+     "do": [
+      {
+       "note": "b",
+       "x": 400,
+       "y": 345,
+       "text": "at the bottom of the range since late 2024",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Its balance is a useful gauge. When cash is plentiful, funds park lots there. When cash gets scarcer, the money moves out and the balance shrinks.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 400,
+       "text": "ON RRP balance falling = cash getting less plentiful",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The ceiling: the Standing Repo Facility",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A floor alone doesn't stop rates going up. On a day when lenders are short of cash and borrowers badly need it, the overnight rate can climb well above the target range.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the ceiling: the SRF",
+       "size": 28,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For a decade after 2008, the Fed had no standing tool to cap that, only one-off repo operations nobody could count on.",
+     "do": [
+      {
+       "box": "ah",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "before: one-off operations",
+       "size": 21,
+       "sub": "not promised in advance"
+      }
+     ]
+    },
+    {
+     "say": "In July 2021, the Fed made the Standing Repo Facility, the SRF, permanent. Every day it stands ready to lend cash overnight against Treasuries, at a minimum rate set at the top of the target range.",
+     "speak": "In July 2021, the Fed made the Standing Repo Facility, the S R F, permanent. Every day it stands ready to lend cash overnight against Treasuries, at a minimum rate set at the top of the target range.",
+     "do": [
+      {
+       "box": "sf",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "since July 2021: the SRF",
+       "size": 21,
+       "sub": "lends at the top of the range",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Primary dealers have access, and eligible banks can sign up. So a dealer makes the mirror image of the bank's comparison. If private repo costs more than the SRF rate, borrow from the Fed.",
+     "speak": "Primary dealers have access, and eligible banks can sign up. So a dealer makes the mirror image of the bank's comparison. If private repo costs more than the S R F rate, borrow from the Fed.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 250,
+       "size": 28,
+       "parts": [
+        [
+         "borrow at the SRF if ",
+         "a"
+        ],
+        [
+         "market repo",
+         "m",
+         "amber"
+        ],
+        [
+         " > ",
+         "g"
+        ],
+        [
+         "SRF rate",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's the grown-up's 50 cents. The market rate gets capped near that level.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "r",
+       "tone": "red"
+      },
+      {
+       "note": "cp",
+       "x": 400,
+       "y": 330,
+       "text": "the market rate is capped NEAR the SRF rate",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two doors",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's an older way to borrow from the Fed: the discount window. It lends only to banks, against a wide range of collateral, including loans a dealer couldn't easily repo.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two doors to borrow from the Fed",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "sr",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "SRF",
+       "size": 26,
+       "sub": "repo against Treasuries",
+       "tone": "blue"
+      },
+      {
+       "box": "dw",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "discount window",
+       "size": 26,
+       "sub": "bank loan, broad collateral",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Its main programme has recently been priced at the top of the target range, the same rate as the SRF.",
+     "speak": "Its main programme has recently been priced at the top of the target range, the same rate as the S R F.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 220,
+       "text": "same top-of-range rate",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Another self-test question. If both doors charge the same rate, why does it matter which one a borrower uses? Pause and think about how it looks.",
+     "ask": {
+      "q": "The SRF and the discount window charge the same rate. Why does it matter which one a borrower uses?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Stigma. Banks fear markets will read discount-window use as: this bank can't raise cash anywhere else. A ceiling people are afraid to touch caps nothing, because borrowers pay over its rate to avoid being seen there.",
+     "do": [
+      {
+       "box": "st",
+       "x": 420,
+       "y": 250,
+       "w": 320,
+       "h": 90,
+       "text": "emergency door",
+       "size": 22,
+       "sub": "carries a stigma",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the SRF was built as the ordinary, unembarrassing front door. Using it says only: this was the cheapest cash tonight. The lesson's phrase is arbitrage, not collapse.",
+     "speak": "So the S R F was built as the ordinary, unembarrassing front door. Using it says only: this was the cheapest cash tonight. The lesson's phrase is arbitrage, not collapse.",
+     "do": [
+      {
+       "box": "fd",
+       "x": 60,
+       "y": 250,
+       "w": 320,
+       "h": 90,
+       "text": "front door",
+       "size": 22,
+       "sub": "\"cheapest cash tonight\"",
+       "tone": "green"
+      },
+      {
+       "note": "ar",
+       "x": 400,
+       "y": 395,
+       "text": "SRF use = arbitrage, not collapse",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The corridor in one line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now put the walls in order. Start with the market price, SOFR. On its own, nothing stops it going anywhere.",
+     "speak": "Now put the walls in order. Start with the market price, Sofer. On its own, nothing stops it going anywhere.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the corridor in one line",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 140,
+       "size": 40,
+       "parts": [
+        [
+         "ON RRP",
+         "f",
+         "green",
+         true
+        ],
+        [
+         "  ≤  ",
+         "le",
+         null,
+         true
+        ],
+        [
+         "SOFR",
+         "s",
+         "amber"
+        ],
+        [
+         "  ≲  ",
+         "ap",
+         null,
+         true
+        ],
+        [
+         "SRF",
+         "c",
+         "red",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add the floor for money funds. They can always lend to the Fed at the ON RRP rate, so SOFR sits at or above it.",
+     "speak": "Add the floor for money funds. They can always lend to the Fed at the on R R P rate, so Sofer sits at or above it.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "f",
+        "le"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "f",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Add the ceiling. The SRF lends at the top of the range, so SOFR sits at or just under it.",
+     "speak": "Add the ceiling. The S R F lends at the top of the range, so Sofer sits at or just under it.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "ap",
+        "c"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "c",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The wavy sign means approximately. The ceiling is soft: not every borrower can use the SRF, and some would rather pay a few basis points more than be seen there. A basis point is a hundredth of a percentage point.",
+     "speak": "The wavy sign means approximately. The ceiling is soft: not every borrower can use the S R F, and some would rather pay a few basis points more than be seen there. A basis point is a hundredth of a percentage point.",
+     "do": [
+      {
+       "hl": "c",
+       "part": "ap",
+       "tone": "amber"
+      },
+      {
+       "note": "so",
+       "x": 400,
+       "y": 210,
+       "text": "≲ : a soft ceiling, SOFR can print a little above it",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "IORB, the banks' floor, sits inside the band, a little below the top. On the lesson's illustrative settings: ON RRP 4.25%, IORB 4.40%, SRF 4.50%. So SOFR lives between 4.25% and about 4.50%.",
+     "speak": "I O R B, the banks' floor, sits inside the band, a little below the top. On the lesson's illustrative settings: on R R P 4 point two five percent, I O R B 4 point four nought percent, S R F 4 point five nought percent. So Sofer lives between 4 point two five percent and about 4 point five nought percent.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 260,
+       "w": 210,
+       "h": 90,
+       "text": "ON RRP",
+       "size": 24,
+       "sub": "4.25%",
+       "tone": "green"
+      },
+      {
+       "box": "w2",
+       "x": 295,
+       "y": 260,
+       "w": 210,
+       "h": 90,
+       "text": "IORB",
+       "size": 24,
+       "sub": "4.40%",
+       "tone": "blue"
+      },
+      {
+       "box": "w3",
+       "x": 530,
+       "y": 260,
+       "w": 210,
+       "h": 90,
+       "text": "SRF",
+       "size": 24,
+       "sub": "4.50%",
+       "tone": "red"
+      },
+      {
+       "note": "il",
+       "x": 400,
+       "y": 395,
+       "text": "illustrative settings: the shape is the point",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Turn the scarcity dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's chart. Along the bottom, cash scarcity: plenty of cash on the left, very little on the right. Up the side, the overnight rate.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 30,
+       "w": 560,
+       "h": 395,
+       "title": "SOFR as cash gets scarcer (stylised)",
+       "xd": [
+        0,
+        100
+       ],
+       "yd": [
+        4.15,
+        5.05
+       ],
+       "yt": [
+        [
+         4.25,
+         "4.25"
+        ],
+        [
+         4.4,
+         "4.40"
+        ],
+        [
+         4.5,
+         "4.50"
+        ],
+        [
+         4.75,
+         "4.75"
+        ],
+        [
+         5.0,
+         "5.00"
+        ]
+       ],
+       "xt": [
+        [
+         8,
+         "abundant"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         93,
+         "scarce"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "rr",
+       "chart": "k",
+       "pts": [
+        [
+         0,
+         4.25
+        ],
+        [
+         100,
+         4.25
+        ]
+       ],
+       "tone": "green",
+       "dash": true
+      },
+      {
+       "series": "io",
+       "chart": "k",
+       "pts": [
+        [
+         0,
+         4.4
+        ],
+        [
+         100,
+         4.4
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "series": "sr",
+       "chart": "k",
+       "pts": [
+        [
+         0,
+         4.5
+        ],
+        [
+         100,
+         4.5
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "l1",
+       "x": 612,
+       "y": 345,
+       "text": "ON RRP 4.25%",
+       "size": 18,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "note": "l2",
+       "x": 612,
+       "y": 290,
+       "text": "IORB 4.40%",
+       "size": 18,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "note": "l3",
+       "x": 612,
+       "y": 245,
+       "text": "SRF 4.50%",
+       "size": 18,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "With the SRF in place, SOFR is almost flat while cash is plentiful. At a scarcity of 20 it's about 4.30%, near the floor. Then it gets steeper as the last spare cash is used up.",
+     "speak": "With the S R F in place, Sofer is almost flat while cash is plentiful. At a scarcity of 20 it's about 4 point three nought percent, near the floor. Then it gets steeper as the last spare cash is used up.",
+     "do": [
+      {
+       "series": "cap",
+       "chart": "k",
+       "pts": [
+        [
+         0,
+         4.27
+        ],
+        [
+         2,
+         4.2732
+        ],
+        [
+         4,
+         4.2764
+        ],
+        [
+         6,
+         4.2796
+        ],
+        [
+         8,
+         4.2828
+        ],
+        [
+         10,
+         4.286
+        ],
+        [
+         12,
+         4.2892
+        ],
+        [
+         14,
+         4.2924
+        ],
+        [
+         16,
+         4.2956
+        ],
+        [
+         18,
+         4.2989
+        ],
+        [
+         20,
+         4.3021
+        ],
+        [
+         22,
+         4.3053
+        ],
+        [
+         24,
+         4.3085
+        ],
+        [
+         26,
+         4.3118
+        ],
+        [
+         28,
+         4.315
+        ],
+        [
+         30,
+         4.3183
+        ],
+        [
+         32,
+         4.3216
+        ],
+        [
+         34,
+         4.3249
+        ],
+        [
+         36,
+         4.3282
+        ],
+        [
+         38,
+         4.3316
+        ],
+        [
+         40,
+         4.335
+        ],
+        [
+         42,
+         4.3385
+        ],
+        [
+         44,
+         4.342
+        ],
+        [
+         46,
+         4.3457
+        ],
+        [
+         48,
+         4.3495
+        ],
+        [
+         50,
+         4.3534
+        ],
+        [
+         52,
+         4.3576
+        ],
+        [
+         54,
+         4.3621
+        ],
+        [
+         56,
+         4.3669
+        ],
+        [
+         58,
+         4.3721
+        ],
+        [
+         60,
+         4.378
+        ],
+        [
+         62,
+         4.3846
+        ],
+        [
+         64,
+         4.3922
+        ],
+        [
+         66,
+         4.401
+        ],
+        [
+         68,
+         4.4114
+        ],
+        [
+         70,
+         4.4239
+        ],
+        [
+         72,
+         4.439
+        ],
+        [
+         74,
+         4.4575
+        ],
+        [
+         76,
+         4.4803
+        ],
+        [
+         78,
+         4.5041
+        ],
+        [
+         80,
+         4.5179
+        ],
+        [
+         82,
+         4.5294
+        ],
+        [
+         84,
+         4.5383
+        ],
+        [
+         86,
+         4.5443
+        ],
+        [
+         88,
+         4.5477
+        ],
+        [
+         90,
+         4.5493
+        ],
+        [
+         92,
+         4.5498
+        ],
+        [
+         94,
+         4.55
+        ],
+        [
+         96,
+         4.55
+        ],
+        [
+         98,
+         4.55
+        ],
+        [
+         100,
+         4.55
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 2200
+      },
+      {
+       "dot": "d20",
+       "chart": "k",
+       "at": [
+        20,
+        4.302
+       ],
+       "text": "4.30%",
+       "dx": 0,
+       "dy": -18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Push scarcity all the way to 100. It flattens at about 4.55%, a few basis points above the ceiling, because the ceiling is soft.",
+     "speak": "Push scarcity all the way to 100. It flattens at about 4 point five five percent, a few basis points above the ceiling, because the ceiling is soft.",
+     "do": [
+      {
+       "dot": "d100",
+       "chart": "k",
+       "at": [
+        100,
+        4.55
+       ],
+       "text": "4.55%",
+       "dx": -10,
+       "dy": -18,
+       "anchor": "end",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now take the standing ceiling away. The same scarcity sends SOFR off the chart, to about 6.21% in this stylised model. That gap is what the facility is for.",
+     "speak": "Now take the standing ceiling away. The same scarcity sends Sofer off the chart, to about 6 point two one percent in this stylised model. That gap is what the facility is for.",
+     "do": [
+      {
+       "series": "off",
+       "chart": "k",
+       "pts": [
+        [
+         77,
+         4.4937
+        ],
+        [
+         78,
+         4.5087
+        ],
+        [
+         79,
+         4.5254
+        ],
+        [
+         80,
+         4.5442
+        ],
+        [
+         81,
+         4.5653
+        ],
+        [
+         82,
+         4.5889
+        ],
+        [
+         83,
+         4.6155
+        ],
+        [
+         84,
+         4.6454
+        ],
+        [
+         85,
+         4.6791
+        ],
+        [
+         86,
+         4.7171
+        ],
+        [
+         87,
+         4.7599
+        ],
+        [
+         88,
+         4.8082
+        ],
+        [
+         89,
+         4.8627
+        ],
+        [
+         90,
+         4.9243
+        ],
+        [
+         91,
+         4.9938
+        ],
+        [
+         91.8,
+         5.05
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.4,
+       "ms": 1600
+      },
+      {
+       "note": "of",
+       "x": 612,
+       "y": 75,
+       "text": "no ceiling:",
+       "size": 18,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "note": "of2",
+       "x": 612,
+       "y": 100,
+       "text": "off the top ↑",
+       "size": 18,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "note": "of3",
+       "x": 612,
+       "y": 125,
+       "text": "≈ 6.21%",
+       "size": 18,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the dealer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put dollars on it. US repo counts interest on an actual over 360 basis: one night is one three-hundred-and-sixtieth of a year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the dealer at the ceiling",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "amount",
+         "a",
+         "blue"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "rate gap",
+         "g",
+         "amber"
+        ],
+        [
+         " × ",
+         "x2"
+        ],
+        [
+         "nights /360",
+         "n",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On a tight night, private repo is quoted at 4.62%. A dealer needs $1 billion overnight. The SRF lends at 4.50%. The gap is 12 basis points.",
+     "speak": "On a tight night, private repo is quoted at 4 point six two percent. A dealer needs 1 billion dollars overnight. The S R F lends at 4 point five nought percent. The gap is 12 basis points.",
+     "do": [
+      {
+       "box": "p",
+       "x": 60,
+       "y": 160,
+       "w": 220,
+       "h": 80,
+       "text": "private repo",
+       "size": 22,
+       "sub": "4.62%",
+       "tone": "red"
+      },
+      {
+       "box": "s",
+       "x": 520,
+       "y": 160,
+       "w": 220,
+       "h": 80,
+       "text": "SRF",
+       "size": 22,
+       "sub": "4.50%",
+       "tone": "green"
+      },
+      {
+       "note": "gp",
+       "x": 400,
+       "y": 210,
+       "text": "gap: 12bp",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So $1 billion times 0.0012, divided by 360. That's $3,333.33 saved, for one night.",
+     "speak": "So 1 billion dollars times nought point nought nought one two, divided by 360. That's 3,333 dollars 33 saved, for one night.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 300,
+       "size": 30,
+       "parts": [
+        [
+         "1,000,000,000",
+         "a",
+         "blue"
+        ],
+        [
+         " × 0.0012",
+         "g",
+         "amber"
+        ],
+        [
+         " × 1/360",
+         "n",
+         "purple"
+        ],
+        [
+         " = $3,333.33",
+         "r",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "w",
+       "part": "r"
+      }
+     ]
+    },
+    {
+     "say": "That's the whole motive. Nothing about the dealer's health changed. The Fed was simply the cheaper lender that night.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 390,
+       "text": "a price gap, not a health problem",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked examples: the bank and the fund",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Inside the corridor, a bank. SOFR is 4.45%, which is 5 basis points over IORB. The bank has $500 million of spare reserves.",
+     "speak": "Inside the corridor, a bank. Sofer is 4 point four five percent, which is 5 basis points over I O R B. The bank has 500 million dollars of spare reserves.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the bank, and the money fund",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "bk",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "the bank",
+       "size": 24,
+       "sub": "SOFR 4.45% vs IORB 4.40%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Lending them in repo earns $500 million times 0.0005, over 360. That's $694.44 extra per night, before the balance-sheet cost.",
+     "speak": "Lending them in repo earns 500 million dollars times nought point nought nought nought five, over 360. That's 694 dollars 44 extra per night, before the balance-sheet cost.",
+     "do": [
+      {
+       "note": "bk2",
+       "x": 210,
+       "y": 225,
+       "text": "= $694.44 a night",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If that cost is worth more than 5 basis points to the bank, it stays put. That's why SOFR can sit a little above IORB without banks closing the gap.",
+     "speak": "If that cost is worth more than 5 basis points to the bank, it stays put. That's why Sofer can sit a little above I O R B without banks closing the gap.",
+     "do": [
+      {
+       "note": "bk3",
+       "x": 210,
+       "y": 275,
+       "text": "cost > 5bp?  stay at the Fed",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "At the floor, a money fund. On a night with plenty of cash, a dealer offers it 4.22%. The ON RRP pays 4.25%. So the fund lends to the Fed instead, and the dealer must offer at least 4.25% to get the cash. That's the floor at work.",
+     "speak": "At the floor, a money fund. On a night with plenty of cash, a dealer offers it 4 point two two percent. The on R R P pays 4 point two five percent. So the fund lends to the Fed instead, and the dealer must offer at least 4 point two five percent to get the cash. That's the floor at work.",
+     "do": [
+      {
+       "box": "mf",
+       "x": 400,
+       "y": 80,
+       "w": 380,
+       "h": 100,
+       "text": "the money fund",
+       "size": 24,
+       "sub": "dealer 4.22% vs ON RRP 4.25%",
+       "tone": "green"
+      },
+      {
+       "note": "mf2",
+       "x": 590,
+       "y": 225,
+       "text": "→ lends to the Fed",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "mf3",
+       "x": 590,
+       "y": 275,
+       "text": "the floor at work",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try one in your head. A dealer needs $2 billion. Private repo is 4.58%, the SRF is 4.50%, a gap of 8 basis points.",
+     "speak": "Try one in your head. A dealer needs 2 billion dollars. Private repo is 4 point five eight percent, the S R F is 4 point five nought percent, a gap of 8 basis points.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: same formula, new nights",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 90,
+       "text": "$2 billion × 0.0008 × 1/360",
+       "size": 24,
+       "sub": "round 1",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two billion times 0.0008 is 1.6 million. Divide by 360, and the saving is $4,444.44 for the night.",
+     "speak": "Two billion times nought point nought nought nought eight is 1 point six million. Divide by 360, and the saving is 4,444 dollars 44 for the night.",
+     "do": [
+      {
+       "sub": "r1",
+       "text": "= $4,444.44 for the night"
+      }
+     ]
+    },
+    {
+     "say": "Now a holiday weekend: three nights. Private repo is 4.65%, the SRF is 4.50%, and the dealer needs $1.5 billion. The gap is 15 basis points, so that's $6,250 a night, and $18,750 over the weekend.",
+     "speak": "Now a holiday weekend: three nights. Private repo is 4 point six five percent, the S R F is 4 point five nought percent, and the dealer needs 1 point five billion dollars. The gap is 15 basis points, so that's 6,250 dollars a night, and 18,750 dollars over the weekend.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 90,
+       "text": "$1.5 billion × 0.0015 × 3/360",
+       "size": 24,
+       "sub": "= $6,250 a night, $18,750 for three nights",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The mid-month chain",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a pattern you'll see every month. Around the 15th, corporate and personal tax payments fall due, and Treasury bond settlements often land nearby.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the mid-month chain",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "c0",
+       "x": 40,
+       "y": 100,
+       "w": 210,
+       "h": 120,
+       "text": "tax date\ntaxes fall due",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Self-test question three. Walk the chain from a tax date to a higher SOFR, naming what each player is forced to do. Use the four players from earlier. Pause and try it.",
+     "speak": "Self-test question three. Walk the chain from a tax date to a higher Sofer, naming what each player is forced to do. Use the four players from earlier. Pause and try it.",
+     "ask": {
+      "q": "Walk the mid-month chain from a tax date to a higher SOFR. What is each actor forced to do?",
+      "wait": 10
+     },
+     "do": []
+    },
+    {
+     "say": "Investors pull cash out of money funds to pay the bill. The funds must pay them, so they lend less in repo that night.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 290,
+       "y": 100,
+       "w": 210,
+       "h": 120,
+       "text": "investors\npull cash from\nmoney funds",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "c0",
+        "c1"
+       ]
+      },
+      {
+       "box": "c2",
+       "x": 540,
+       "y": 100,
+       "w": 210,
+       "h": 120,
+       "text": "money funds\nlend less\nin repo",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The payments land in the Treasury's account, draining market cash. But dealers still have the same bonds to fund, so they bid up for scarcer cash.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 540,
+       "y": 270,
+       "w": 210,
+       "h": 120,
+       "text": "Treasury's\naccount\npayments land,\ncash drained",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ]
+      },
+      {
+       "box": "c4",
+       "x": 290,
+       "y": 270,
+       "w": 210,
+       "h": 120,
+       "text": "dealers\nbid up for\nscarcer cash",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So SOFR lifts toward the ceiling for a day or two, then settles. Nobody failed. Every link is a known bill on a known date. Calendar, not crisis.",
+     "speak": "So Sofer lifts toward the ceiling for a day or two, then settles. Nobody failed. Every link is a known bill on a known date. Calendar, not crisis.",
+     "do": [
+      {
+       "box": "c5",
+       "x": 40,
+       "y": 270,
+       "w": 210,
+       "h": 120,
+       "text": "SOFR\nlifts for a day\nor two, settles",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c4",
+        "c5"
+       ]
+      },
+      {
+       "note": "cc",
+       "x": 400,
+       "y": 425,
+       "text": "calendar, not crisis",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Month-end has a different cause, banks shrinking balance sheets for reporting dates, but the same character: predictable and temporary.",
+     "do": [
+      {
+       "pulse": "c5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A print on the 16th",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A trader sees SOFR print 8 basis points above IORB, and some SRF take-up. The headline writes itself: funding stress.",
+     "speak": "A trader sees Sofer print 8 basis points above I O R B, and some S R F take-up. The headline writes itself: funding stress.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "SOFR 8bp over IORB, on the 16th",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "mg",
+       "name": "megaphone",
+       "x": 60,
+       "y": 80,
+       "s": 1.0,
+       "label": "\"funding stress!\"",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "First, the calendar. It's the 16th, a tax date, with a Treasury settlement the day before. That's the mid-month chain.",
+     "do": [
+      {
+       "icon": "cl",
+       "name": "clock",
+       "x": 340,
+       "y": 80,
+       "s": 1.0,
+       "label": "check the date",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The trader also notes the facility did its job. The rate was capped near the SRF rate instead of running away. The honest read is: calendar tightness, ceiling working.",
+     "speak": "The trader also notes the facility did its job. The rate was capped near the S R F rate instead of running away. The honest read is: calendar tightness, ceiling working.",
+     "do": [
+      {
+       "box": "rd",
+       "x": 520,
+       "y": 90,
+       "w": 240,
+       "h": 90,
+       "text": "calendar tightness,\nceiling working",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "What would change the read? The rate staying high for days after the tax date. SOFR blowing well past the SRF rate. Or large and rising discount-window borrowing away from a quarter-end.",
+     "speak": "What would change the read? The rate staying high for days after the tax date. Sofer blowing well past the S R F rate. Or large and rising discount-window borrowing away from a quarter-end.",
+     "do": [
+      {
+       "box": "ch",
+       "x": 60,
+       "y": 250,
+       "w": 680,
+       "h": 130,
+       "text": "would change the read:\nhigh for days  ·  well past the SRF  ·  rising discount window",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: September 2019",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The walls have been tested twice for real. First, September 2019, before the standing ceiling existed.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "September 2019: no ceiling",
+       "size": 28,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On September 16th, two drains landed together. Quarterly corporate taxes fell due, and a large settlement of new Treasury securities went through the same day. Both moved cash into the Treasury's account. And reserves had already been shrinking for some time.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "corporate taxes",
+       "size": 20,
+       "sub": "16 Sep",
+       "tone": "red"
+      },
+      {
+       "box": "d2",
+       "x": 40,
+       "y": 180,
+       "w": 220,
+       "h": 80,
+       "text": "big Treasury\nsettlement",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "d3",
+       "x": 40,
+       "y": 280,
+       "w": 220,
+       "h": 80,
+       "text": "reserves already\nshrinking",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Lenders pulled back. On September 17th, SOFR printed 5.25%, against a target range of 2.00 to 2.25%. That's about three percentage points above the top. Nothing capped it.",
+     "speak": "Lenders pulled back. On September 17th, Sofer printed 5 point two five percent, against a target range of 2 point nought nought to 2 point two five percent. That's about three percentage points above the top. Nothing capped it.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 300,
+       "y": 70,
+       "w": 460,
+       "h": 295,
+       "title": "17 September 2019, %",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "top of range"
+        ],
+        [
+         2,
+         "SOFR"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "gap": "rg",
+       "chart": "b",
+       "top": [
+        [
+         0.4,
+         2.25
+        ],
+        [
+         2.6,
+         2.25
+        ]
+       ],
+       "bot": [
+        [
+         0.4,
+         2.0
+        ],
+        [
+         2.6,
+         2.0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.3
+      },
+      {
+       "bars": "bb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         2.25,
+         "2.25%",
+         "green"
+        ],
+        [
+         2,
+         5.25,
+         "5.25%",
+         "red"
+        ]
+       ],
+       "bw": 90
+      },
+      {
+       "note": "gap",
+       "x": 530,
+       "y": 130,
+       "text": "≈ +300bp",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The New York Fed restarted overnight repo operations that same day, the first in about a decade. In October it also began buying Treasury bills to rebuild reserves.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 40,
+       "y": 382,
+       "w": 720,
+       "h": 48,
+       "text": "Fed response: repo operations on the 17th, bill purchases from October",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson the Fed drew: a ceiling you improvise after the spike is worse than one that's always there. The SRF, permanent since July 2021, is that standing ceiling.",
+     "speak": "The lesson the Fed drew: a ceiling you improvise after the spike is worse than one that's always there. The S R F, permanent since July 2021, is that standing ceiling.",
+     "do": [
+      {
+       "pulse": "fx"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: the morning of 17 September",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put yourself in that morning. The screens say funding crisis. Four possible readings.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how do you read the spike?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "A: cut all risk now",
+       "size": 20,
+       "sub": "something is breaking"
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "B: ignore it",
+       "size": 20,
+       "sub": "just the tax date"
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "C: calendar drain,\nthin system, no ceiling",
+       "size": 19
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "D: the Fed is about\nto tighten",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Cutting everything treats a known drain as a hidden failure. Ignoring it misses that nothing caps the rate this time. And the Fed didn't change its target range, so it isn't a policy signal.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o2"
+      },
+      {
+       "cross": "o4"
+      }
+     ]
+    },
+    {
+     "say": "C is the good read. Name the cause and the missing ceiling, then watch two things: whether the Fed steps in, and whether rates stay high after the tax date.",
+     "do": [
+      {
+       "pulse": "o3"
+      },
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 90,
+       "text": "watch: does the Fed step in?  does it outlast the tax date?",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: March 2023",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second test was a real accident, not a traffic jam. Silicon Valley Bank failed on March 10th, 2023, after a run by uninsured depositors.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "March 2023: the emergency door",
+       "size": 28,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It held lots of Treasuries bought when rates were low. When rates rose, they fell well below face value, so selling them would lock in a loss.",
+     "do": [
+      {
+       "box": "sv",
+       "x": 40,
+       "y": 80,
+       "w": 320,
+       "h": 110,
+       "text": "SVB's bonds",
+       "size": 22,
+       "sub": "worth well below face value",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On March 12th, the Fed announced the Bank Term Funding Program, the BTFP. It lent to banks for up to a year against bonds valued at face value, so they didn't have to sell. It stopped new loans in March 2024.",
+     "speak": "On March 12th, the Fed announced the Bank Term Funding Program, the B T F P. It lent to banks for up to a year against bonds valued at face value, so they didn't have to sell. It stopped new loans in March 2024.",
+     "do": [
+      {
+       "box": "bt",
+       "x": 40,
+       "y": 220,
+       "w": 320,
+       "h": 110,
+       "text": "BTFP, 12 March",
+       "size": 22,
+       "sub": "loans vs bonds at face value",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And banks went through the discount window in size. Weekly borrowing reached about $152.9 billion in the week of March 15th, a record, above the old peak of about $110.7 billion in October 2008.",
+     "speak": "And banks went through the discount window in size. Weekly borrowing reached about 152 point nine billion dollars in the week of March 15th, a record, above the old peak of about 110 point seven billion dollars in October 2008.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 400,
+       "y": 70,
+       "w": 370,
+       "h": 300,
+       "title": "discount window, $bn",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        180
+       ],
+       "yt": [
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         150,
+         "150"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "Oct 2008"
+        ],
+        [
+         2,
+         "Mar 2023"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "db",
+       "chart": "d",
+       "data": [
+        [
+         1,
+         110.7,
+         "110.7",
+         "purple"
+        ],
+        [
+         2,
+         152.9,
+         "152.9",
+         "red"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "This was the emergency door used for its real purpose: one bank's run, not a calendar date. That contrast, with an ordinary SRF day, is the whole point of this lesson.",
+     "speak": "This was the emergency door used for its real purpose: one bank's run, not a calendar date. That contrast, with an ordinary S R F day, is the whole point of this lesson.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 405,
+       "text": "2019: a traffic jam.  2023: a real accident.",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners read all this? Four habits.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four habits",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One: read SOFR against the walls. Its level means little alone. Its gap to IORB, to the ON RRP and to the SRF says which wall is binding.",
+     "speak": "One: read Sofer against the walls. Its level means little alone. Its gap to I O R B, to the on R R P and to the S R F says which wall is binding.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "1. read SOFR\nagainst the walls",
+       "size": 22,
+       "sub": "which wall is binding?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: check the calendar first. Month-ends, tax dates and settlement days explain most jumps. A spike on one is the starting assumption, not a finding.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "2. check the\ncalendar first",
+       "size": 22,
+       "sub": "tax, settlement, month-end",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three: watch the ON RRP balance drain. Once it's near empty, further drains come straight out of bank reserves.",
+     "speak": "Three: watch the on R R P balance drain. Once it's near empty, further drains come straight out of bank reserves.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "3. watch the ON RRP\nbalance drain",
+       "size": 22,
+       "sub": "near empty → reserves next",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Four: treat the two doors differently. SRF use on a tight day is a price cap working. Large, rising discount-window borrowing away from a quarter-end deserves a second look, and even then as a level, not a was-it-used flag.",
+     "speak": "Four: treat the two doors differently. S R F use on a tight day is a price cap working. Large, rising discount-window borrowing away from a quarter-end deserves a second look, and even then as a level, not a was-it-used flag.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "4. two doors,\ntwo meanings",
+       "size": 22,
+       "sub": "SRF = cap; window = look twice",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways the corridor gets misread.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Reading SRF use as an alarm. It's drawn on about a third of sessions, mostly because it's the cheapest cash. And forgetting the calendar: a jump on the 15th or at a quarter-end is almost always tax, settlement or balance-sheet dressing.",
+     "speak": "Reading S R F use as an alarm. It's drawn on about a third of sessions, mostly because it's the cheapest cash. And forgetting the calendar: a jump on the 15th or at a quarter-end is almost always tax, settlement or balance-sheet dressing.",
+     "do": [
+      {
+       "box": "p0",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 62,
+       "text": "reading SRF use as an alarm",
+       "size": 21,
+       "sub": "drawn on about a third of sessions",
+       "tone": "red"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 142,
+       "w": 720,
+       "h": 62,
+       "text": "forgetting the calendar",
+       "size": 21,
+       "sub": "the 15th, quarter-end: tax and dressing",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Treating the ceiling as hard. SOFR can print a few basis points above the SRF rate. And lumping the two doors together: they may charge the same rate, but they serve different users and send very different signals.",
+     "speak": "Treating the ceiling as hard. Sofer can print a few basis points above the S R F rate. And lumping the two doors together: they may charge the same rate, but they serve different users and send very different signals.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 214,
+       "w": 720,
+       "h": 62,
+       "text": "treating the ceiling as hard",
+       "size": 21,
+       "sub": "\"capped near\", not \"capped at\"",
+       "tone": "red"
+      },
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 286,
+       "w": 720,
+       "h": 62,
+       "text": "lumping the two doors together",
+       "size": 21,
+       "sub": "same rate, different users and meaning",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And over-reading the null. Calmer markets after SRF use don't prove the backstop works in a crisis. There's no 2008-style crisis in the sample.",
+     "speak": "And over-reading the null. Calmer markets after S R F use don't prove the backstop works in a crisis. There's no 2008-style crisis in the sample.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 358,
+       "w": 720,
+       "h": 62,
+       "text": "over-reading the null",
+       "size": 21,
+       "sub": "calm after SRF use ≠ proof it works in a crisis",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What our tests found. You met this study in the research pipeline class. The folk claim: SOFR above the floor, or a drawn SRF, warns of wider, rougher markets.",
+     "speak": "What our tests found. You met this study in the research pipeline class. The folk claim: Sofer above the floor, or a drawn S R F, warns of wider, rougher markets.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found: funding-stress",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The desk tested it on 2,123 SOFR sessions, 2018 to 2026, comparing the next five sessions' range with matched ordinary days. The ledger banks it as nothing found.",
+     "speak": "The desk tested it on two thousand one hundred and twenty three Sofer sessions, 2018 to 2026, comparing the next five sessions' range with matched ordinary days. The ledger banks it as nothing found.",
+     "do": [
+      {
+       "box": "v",
+       "x": 230,
+       "y": 70,
+       "w": 340,
+       "h": 70,
+       "text": "funding-stress: nothing found",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "SOFR above the floor, with month-end removed, left just 15 episodes, too few to test. And 12 of those 15 fell on the 14th–18th of a month. Removing month-end didn't remove the calendar. It revealed the mid-month chain.",
+     "speak": "Sofer above the floor, with month-end removed, left just 15 episodes, too few to test. And 12 of those 15 fell on the 14th to the 18th of a month. Removing month-end didn't remove the calendar. It revealed the mid-month chain.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 165,
+       "w": 340,
+       "h": 110,
+       "text": "SOFR over the floor",
+       "size": 20,
+       "sub": "15 episodes: too few; 12 mid-month"
+      }
+     ]
+    },
+    {
+     "say": "A drawn SRF gave 21 episodes, and the result went against the desk's own prior. The S&P 500's range was narrower afterwards, by 0.561 of an average daily range, with a plausible span of 0.181 to 0.984. Calmer, not wider. The euro and yen were both null.",
+     "speak": "A drawn S R F gave 21 episodes, and the result went against the desk's own prior. The S and P 500's range was narrower afterwards, by nought point five six one of an average daily range, with a plausible span of nought point one eight one to nought point nine eight four. Calmer, not wider. The euro and yen were both null.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 420,
+       "y": 165,
+       "w": 340,
+       "h": 110,
+       "text": "SRF drawn: 21 episodes",
+       "size": 20,
+       "sub": "SPX500 −0.561 ATR: calmer",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the SRF is drawn on 667 of 2,123 sessions, 31%: routine plumbing, not a stress marker. A related study found the biggest SOFR spikes are mostly month-end plumbing too.",
+     "speak": "And the S R F is drawn on 667 of two thousand one hundred and twenty three sessions, 31 percent: routine plumbing, not a stress marker. A related study found the biggest Sofer spikes are mostly month-end plumbing too.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 100,
+       "text": "SRF drawn on 667 of 2,123 sessions (31%)",
+       "size": 21,
+       "sub": "routine plumbing; big SOFR spikes = month-end (repo-stress-range)",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the result doesn't say",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last self-test question. Markets were calmer after SRF draws. Why can't you conclude that the backstop works? Pause and decide.",
+     "speak": "Last self-test question. Markets were calmer after S R F draws. Why can't you conclude that the backstop works? Pause and decide.",
+     "ask": {
+      "q": "Ranges were narrower after SRF draws. Why can't you conclude \"the backstop works\"?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what the result doesn't say",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because the SRF is drawn on nearly a third of sessions, SRF days are mostly ordinary days. And the sample has no 2008-style crisis in it. Nothing shows what would have happened without the facility.",
+     "speak": "Because the S R F is drawn on nearly a third of sessions, S R F days are mostly ordinary days. And the sample has no 2008-style crisis in it. Nothing shows what would have happened without the facility.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 90,
+       "w": 340,
+       "h": 120,
+       "text": "SRF days are\nmostly ordinary",
+       "size": 22,
+       "sub": "31% of sessions"
+      },
+      {
+       "box": "a2",
+       "x": 420,
+       "y": 90,
+       "w": 340,
+       "h": 120,
+       "text": "no 2008-style\ncrisis in the sample",
+       "size": 22,
+       "sub": "no counterfactual"
+      }
+     ]
+    },
+    {
+     "say": "What it does do is knock out the instinct that SRF use warns of rougher markets. It fits the arbitrage, not collapse reading. And these are range results. They say nothing about which way markets move.",
+     "speak": "What it does do is knock out the instinct that S R F use warns of rougher markets. It fits the arbitrage, not collapse reading. And these are range results. They say nothing about which way markets move.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 70,
+       "text": "range only, no direction; the prior lost",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The open question is whether funding stress matters when no facility is there to cap it. That's September 2019's world, and it hasn't been tested here. Description, not advice.",
+     "do": [
+      {
+       "note": "op",
+       "x": 400,
+       "y": 370,
+       "text": "untested: stress with no ceiling to cap it",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The Fed steers overnight rates with standing offers: a floor, IORB for banks and the ON RRP for funds, and a ceiling, the SRF.",
+     "speak": "Let's recap. The Fed steers overnight rates with standing offers: a floor, I O R B for banks and the on R R P for funds, and a ceiling, the S R F.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 90,
+       "text": "Standing offers: a floor and a ceiling",
+       "size": 22,
+       "sub": "IORB and ON RRP below, the SRF above",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each wall is an arbitrage. Nobody lends below what the Fed pays them, and nobody with access borrows above what the Fed charges. Mid-month jumps are the calendar, not a crisis.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 185,
+       "w": 680,
+       "h": 90,
+       "text": "Each wall is an arbitrage",
+       "size": 22,
+       "sub": "and mid-month jumps are calendar, not crisis",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two doors, two meanings. The SRF is the routine price cap; the discount window is the emergency door, used in size in March 2023. On our data, SRF use came with calmer markets, not rougher.",
+     "speak": "Two doors, two meanings. The S R F is the routine price cap; the discount window is the emergency door, used in size in March 2023. On our data, S R F use came with calmer markets, not rougher.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 295,
+       "w": 680,
+       "h": 90,
+       "text": "Two doors, two meanings",
+       "size": 22,
+       "sub": "SRF = routine cap; discount window = emergency",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the scarcity slider, the practice rounds and the full test numbers. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 418,
+       "text": "full lesson: the scarcity slider, practice rounds, test numbers",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
