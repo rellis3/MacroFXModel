@@ -52,7 +52,7 @@ test('the BRIEF read: our markets running hot or quiet over five sessions, descr
   const T = { markets, nm, ns, Z };
   assert.deepEqual(recentRange(T).map(x => x.key), ['GOLD', 'NQ', 'USDJPY']);
   const t = volBrief(T, { ratio: 1.05, inverted: true });
-  assert.match(t, /gold at 2\.0 times has run above its normal range/); assert.match(t, /Quiet: Dollar Yen at 0\.6 times/); assert.match(t, /VIX curve is inverted/);
+  assert.match(t, /gold has been the busiest of the markets we trade, at 2\.0 times its normal range/); assert.match(t, /At the quiet end, Dollar Yen at 0\.6 has kept to tight ranges/); assert.match(t, /VIX curve is inverted/);
   assert.doesNotMatch(t, /stops?\b|size\b|breakout|on edge|allow for/i, 'Helix review 0.2: description, never advice');
   assert.equal(volBrief(null), null);
 });

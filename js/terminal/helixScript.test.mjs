@@ -131,8 +131,8 @@ test('7. the curve says why the close is old', () => {
 
 test('8. range used carries its base rate', () => {
   const t = BUILTIN.rangeused({ rows: BUSY }).text;
-  assert.match(t, /\w+ of 18 markets ran past their typical range\. The typical range is the median day, so on an ordinary day about half of them would[.;]/);
-  assert.match(BUILTIN.rangeused({ rows: QUIET }).text, /None of the 18 markets ran past its typical range\. The typical range is the median day, so on an ordinary day about half of them would; today ran narrow\./);
+  assert.match(t, /\w+ of 18 markets (?:went further than their typical range|stretched beyond their normal range|covered more ground than a typical day)\. The typical range is the median day, so on an ordinary day about half of them would[.;]/);
+  assert.match(BUILTIN.rangeused({ rows: QUIET }).text, /None of the 18 markets went past its typical range\. The typical range is the median day, so on an ordinary day about half of them would; today was a narrow one\./);
 });
 
 test('9. the currency matrix reads the day at night, not a thin last hour', () => {
@@ -180,7 +180,7 @@ test('WEEK IN REVIEW (Saturday): every figure for the week to Friday, its own sc
   assert.equal(P.weekLabel, 'WEEK TO FRI 27 NOV');
   assert.equal(P.items[0].text, 'Good morning. This is Helix, with the week in review: the week to Friday the twenty-seventh of November.');
   assert.deepEqual(P.segments.map(s => s.id), ['wkchain', 'wkcandles', 'wkheat', 'wkreleases', 'wkcb', 'wkrates', 'wkcot', 'wkscore', 'wknext']);
-  assert.match(all, /over the week/i); assert.match(all, /its usual weekly move/); assert.match(all, /Day by day\. Monday: /); assert.match(all, /In the half hour after/);
+  assert.match(all, /over the week/i); assert.match(all, /its usual weekly move/); assert.match(all, /Day by day\. Monday belonged to /); assert.match(all, /In the half hour after/);
   assert.match(all, /The VIX went from [\d.]+ to [\d.]+/); assert.match(all, /CFTC/); assert.match(all, /9 of 12 checked descriptions held/);
   for (const x of P.items.filter(y => y.scene?.panel)) assert.equal(x.scene.panel.kicker, 'WEEK TO FRI 27 NOV', 'every panel is labelled with the week');
   assert.equal(P.items.at(-1).text, 'That is the week in review. Description, not advice. The week ahead follows on Sunday evening.');
@@ -252,7 +252,7 @@ test('WEEK 1-2. the chain fly-by: one stop per session Monday to Friday, then th
   assert.deepEqual(stops.map(x => x.text.match(/^(?:The week, looking back\. The chain[^.]*\. )?(\w+day)/)?.[1] ?? 'wide'), ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'wide']);
   assert.ok(stops.slice(0, 5).every(x => x.view === 'chainfly'), 'the stops fly the chain'); assert.equal(stops[5].view, 'reactor', 'the closing wide shot');
   const sec = segSec(P, 'wkchain'); assert.ok(sec >= 45 && sec <= 80, `wkchain about a minute, was ${sec.toFixed(1)} s`);
-  assert.match(stops[1].text, /^Tuesday: the bund gap to euro link broke; 7 held, 1 broken\. Biggest move: chip stocks, down 7\.3 percent, 6\.5 times its noise\.$/);
+  assert.match(stops[1].text, /^Tuesday: the bund gap to euro link broke; 7 held, 1 broken\. The day's big mover was chip stocks, down 7\.3 percent: 6\.5 times its noise floor\.$/, 'each stop its own shape');
   assert.match(stops[5].text, /^The week as a whole, Monday to Friday: oil to inflation pricing and oil to energy stocks broke; real yields to gold and real yields to broad stocks held again\. Over the five sessions as one window, 13 links held and 6 were broken\.$/);
   assert.doesNotMatch(all, /→/, 'arrows are said as "to"');
   // the records-only week (Friday's record alone): says "over the week" with what there is, never a wrong start day
@@ -327,4 +327,56 @@ test('WEEK 6-7. the weekly script lint over every variant: one sign-off, no same
   const old = 'The macro chain across the week: on Friday, 13 links held and 4 were broken; by Friday, 13 held and 4 were broken. On Wednesday, Australia CPI month on month came out, with 0.4 percent expected. Positioning from the CFTC: the latest report on file is for Tuesday the seventeenth of November. The largest changes on the week, as speculators\' net share. The full week ahead follows on Sunday evening. That is the week in review. Description, not advice. The week ahead follows on Sunday evening.';
   const caught = WEEK_LINT.filter(([bad]) => bad(old)).map(x => x[1]);
   assert.equal(caught.length, WEEK_LINT.length, `every rule fires on the 28 Nov script: ${caught.join(' | ')}`);
+});
+
+// ───────── THE VOICE LINT (owner, 28 Nov 2026: "You use the same words all the time: x ran, y ran, z ran. Can we not use other terms of English, like talking human to human, not machine
+// to machine?"). The five programme fixtures (helixVoice.fixtures.mjs: morning, evening, special, week in review, week ahead, over the real view scripts) are read as words. ─────────
+import { programmes, linesOf } from './helixVoice.fixtures.mjs';
+import { BEFORE } from './helixVoice.before.mjs';
+import { VERB_WORDS } from './speech/phrasing.js';
+const sentencesOf = t => String(t).trim().split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).filter(Boolean);
+/** Phrases a programme may say often: names, the structure of a list of prints, the sign-off. */
+const TRIGRAM_OK = [/^(the s and|s and p)$/, /^(description not advice|that is the)$/, /^(percent expected and|a net long|net long of|to a net)$/];
+/** The rules, over a programme's lines ([{ kind, scene, text }]): the failures as strings. */
+export function voiceLint(lines) {
+  const bad = [], by = new Map();
+  for (const x of lines) { const g = x.kind === 'lead' ? 'lead' : x.scene; by.set(g, `${by.get(g) ?? ''} ${x.text}`); }
+  for (const [g, t] of by) {
+    for (const w of VERB_WORDS) { const n = (t.match(new RegExp(`\\b${w}\\b`, 'gi')) ?? []).length; if (n > 2) bad.push(`${g}: the verb "${w}" ${n} times`); }
+    const ti = (t.match(/times its usual/gi) ?? []).length; if (ti > 1) bad.push(`${g}: "times its usual" ${ti} times`);
+    // an opener is the first two words, or a label word ending in a colon; a weekday read as one word ("Monday: the ...", "Tuesday: the ..." is one shape said three times)
+    const ops = sentencesOf(t).map(s => s.toLowerCase().replace(/\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/g, 'day').split(/\s+/)).map(w => (/:$/.test(w[0]) ? w[0] : w.slice(0, 2).join(' ').replace(/[,:;]+$/, '')));      // a label ("Monday:") is the opener itself
+    for (let i = 2; i < ops.length; i++) if (ops[i] === ops[i - 1] && ops[i] === ops[i - 2]) bad.push(`${g}: three sentences in a row open "${ops[i]}"`);
+  }
+  const words = lines.map(x => x.text).join(' ').toLowerCase().replace(/[^a-z0-9.' -]/g, ' ').replace(/\.(?!\d)/g, ' ').split(/\s+/).filter(Boolean), c = new Map();
+  for (let i = 0; i + 2 < words.length; i++) { const k = words.slice(i, i + 3).join(' '); c.set(k, (c.get(k) ?? 0) + 1); }
+  for (const [k, n] of c) if (n > 4 && !TRIGRAM_OK.some(re => re.test(k))) bad.push(`programme: "${k}" ${n} times`);
+  return bad;
+}
+const PROGS = programmes();
+
+test('VOICE 1. the lint: no scene repeats a move verb, a "times its usual" or an opener; no programme leans on one three-word phrase', () => {
+  assert.deepEqual(Object.keys(PROGS), ['morning', 'evening', 'special', 'weekly', 'weekahead']);
+  for (const [k, P] of Object.entries(PROGS)) { const L = linesOf(P); assert.ok(L.length >= 4, k); assert.deepEqual(voiceLint(L), [], `${k}:\n${L.map(x => x.text).join('\n')}`); }
+  // the lint catches the scripts the owner heard (Week in Review and the evening, 28 and 27 Nov 2026)
+  const old = [{ kind: 'scene', scene: 'wkcandles', text: 'The biggest movers against their own usual week: the Dow up 4.6 percent, 5.5 times its usual weekly move, the Russell up 5.1 percent, 4.2 times its usual weekly move and the S and P up 4.1 percent, 3.9 times its usual weekly move.' },
+    { kind: 'scene', scene: 'wkheat', text: 'Day by day. Monday: the S and P up 2.5 percent, 4.7 times its usual day. Tuesday: copper down 3.6 percent, 4.1 times its usual day. Wednesday: Brent up 2.3 percent, 2.8 times its usual day.' },
+    { kind: 'scene', scene: 'rangeused', text: '21 of 51 markets ran past their typical range. Gold ran a wider range. Silver ran past it. Copper ran past it too.' }];
+  const caught = voiceLint(old).join(' | ');
+  for (const want of ['wkcandles: "times its usual"', 'wkheat: "times its usual"', 'rangeused: the verb "ran"', 'wkheat: three sentences in a row open']) assert.ok(caught.includes(want), `${want} in ${caught}`);
+});
+
+test('VOICE 2. the words changed, the numbers did not: every number said now was said before, and the only ones dropped are repeated multiples', () => {
+  // each number with the word after it ("4.6 percent", "5.5 times"); before = the five scripts as the old templates said them (helixVoice.before.mjs)
+  const tagged = t => [...String(t).matchAll(/(\d[\d,]*(?:\.\d+)?)(?:\s+(percent|times|basis|points|links|of|held|broken|sigma))?/g)].map(m => `${m[1]}${m[2] === 'times' ? '×' : ''}`);
+  for (const [k, P] of Object.entries(PROGS)) {
+    const before = tagged(BEFORE[k].join(' ')), now = tagged(linesOf(P).map(x => x.text).join(' ')), left = [...before];
+    const added = now.filter(x => { const i = left.indexOf(x) >= 0 ? left.indexOf(x) : left.indexOf(`${x}×`) >= 0 ? left.indexOf(`${x}×`) : left.indexOf(x.replace(/×$/, '')); if (i < 0) return true; left.splice(i, 1); return false; });
+    assert.deepEqual(added, [], `${k}: numbers said now that were never said`);
+    assert.deepEqual(left.filter(x => !x.endsWith('×')), [], `${k}: only a multiple ("N times") may be said once instead of repeatedly`);
+    for (const x of PROGS[k].items) assert.doesNotMatch(x.text ?? '', /\bundefined\b|\bNaN\b|\bnull\b/, `${k}: ${x.text}`);
+  }
+  // description only, the gamma wording kept
+  const all = Object.values(PROGS).flatMap(P => linesOf(P).map(x => x.text)).join(' ');
+  assert.match(all, /moves have tended to be amplified/); assert.doesNotMatch(all, /\b(buy|sell|bullish|bearish|will rise|will fall)\b/i);
 });

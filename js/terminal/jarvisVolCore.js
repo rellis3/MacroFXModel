@@ -116,10 +116,11 @@ export function recentRange(T, n = 5) {
 export function volBrief(T, V) {
   const r = recentRange(T); if (!r.length) return null;
   const hot = r.filter(x => x.v >= 1.3), quiet = r.filter(x => x.v <= 0.8).reverse(), t = [];
-  const one = x => `${say(x.key)} at ${x.v.toFixed(1)} times`;
-  if (hot.length) t.push(`Over the last five sessions, ${listW(hot.slice(0, 3).map(one))} ${hot.length === 1 ? 'has' : 'have'} run above ${hot.length === 1 ? 'its' : 'their'} normal range.`);
-  else t.push(`Over the last five sessions none of the markets we trade has run hot; the busiest is ${one(r[0])} its normal range.`);
-  if (quiet.length) t.push(`Quiet: ${listW(quiet.slice(0, 2).map(one))}, where ranges have run tight.`);
+  // owner, 28 Nov 2026: said as a person would, "times" once, the other figures beside their names
+  const one = x => `${say(x.key)} at ${x.v.toFixed(1)}`;
+  if (hot.length) t.push(`Over the last five sessions, ${say(hot[0].key)} has been the busiest of the markets we trade, at ${hot[0].v.toFixed(1)} times its normal range${hot.length > 1 ? `, with ${listW(hot.slice(1, 3).map(one))} close behind` : ''}.`);
+  else t.push(`Over the last five sessions none of the markets we trade has run hot; the busiest is ${say(r[0].key)}, at ${r[0].v.toFixed(1)} times its normal range.`);
+  if (quiet.length) t.push(`At the quiet end, ${listW(quiet.slice(0, 2).map(one))}${quiet.length === 1 ? ' has' : ' have'} kept to tight ranges.`);
   const vl = vixLine(V); if (vl) t.push(vl);
   const hn = holidayNote(T); if (hn) t.push(hn);
   return t.join(' ') + ' A description of ranges, not a forecast.';

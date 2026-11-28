@@ -18,6 +18,7 @@
 // DESCRIPTION ONLY: history of past reactions. The direction of a release reaction is not predictable from the release alone (Evidence Book news-asymmetry NULL); nothing here says where the next one goes.
 import { londonParts } from './dayAheadCore.js';
 import { wilson } from '../jarvis/precedentCore.js';
+import { voice } from './speech/phrasing.js';
 
 export const OFFS = [-30, 240];
 export const SPAN = OFFS[1] - OFFS[0];
@@ -219,7 +220,7 @@ export function shockTodayScript({ rel, mkt, typ, hm }) {
   const pr = fin(rel.actual) && fin(rel.consensus) ? ` It printed ${fmtNum(rel.actual)} against ${fmtNum(rel.consensus)} expected.` : '';
   const size = r < 0.6 ? 'smaller than the typical' : r < 1.4 ? 'about the typical' : r < 1.75 ? 'about one and a half times the typical' : r < 2.5 ? 'about twice the typical' : `about ${Math.round(r)} times the typical`;
   const sz = v => (typ.unit === '%' && Math.abs(v) < 1 ? `${Math.abs(v).toFixed(2)} percent` : spokenNative(v, typ.unit));      // two decimals under one percent, so 0.31 is not read as 0.3 next to 0.15 read as 0.1
-  return `Today's big one: the ${fam}${hm ? ` at ${hm}` : ''}.${pr} In the first thirty minutes, ${mk} ${m > 0 ? 'rose' : 'fell'} ${sz(m)}, ${size} ${sz(typ.med)} over the last ${typ.n} of them.`;
+  return `Today's big one: the ${fam}${hm ? ` at ${hm}` : ''}.${pr} In the first thirty minutes, ${mk} ${voice(rel.t ?? hm, rel.family, 'shocktoday').move(m > 0 ? 'up' : 'down', r, sz(m))}, ${size} ${sz(typ.med)} over the last ${typ.n} of them.`;
 }
 const fmtNum = v => { const a = Math.abs(v); return a >= 1000 ? `${Math.round(v / 1000)} thousand` : String(+(+v).toFixed(2)).replace(/^-/, 'minus '); };
 /** The VIX band of a level (the release-reaction study's: calm < 16 <= normal < 24 <= stressed). */

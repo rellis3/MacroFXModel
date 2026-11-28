@@ -10,6 +10,7 @@ import { readSeconds } from './showCore.js';
 import { holidayTag, londonParts } from './dayAheadCore.js';
 import { tuneHeadline } from './broadcastHeadline.js';
 import { planWeek, marketsClosed, lastPricedLabel, weekendWords } from './weekProgrammeCore.js';
+import { voice, moversSay } from './speech/phrasing.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const list = a => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
@@ -103,7 +104,7 @@ export const LEAD_CORE = new Set(['NQ', 'GOLD', 'EURUSD', 'GBPUSD', 'USDJPY', 'A
 export function pickLead(inp = {}, n = 3) {
   const cand = [], mv = (inp.movers ?? []).filter(m => m && fin(m.ratio) && fin(m.oc) && m.tone !== 'quiet'), ch = inp.chain, ev = (inp.events ?? []).map(normEvent).filter(Boolean);
   let nm = 0;
-  const told = new Set(inp.headKeys ?? []);          // markets THE HEADLINE already named: the lead does not repeat them
+  const told = new Set(inp.headKeys ?? []), v = voice(dayKey(inp), 'lead'), tense = inp.pod === 'evening' ? 'past' : 'perfect';          // markets THE HEADLINE already named: the lead does not repeat them
   for (const m of mv) {
     const a = Math.abs(m.ratio); if (a < 1.2 || told.has(m.key)) continue;
     // an obscure cross or a soft commodity leads only on an extraordinary day
@@ -113,8 +114,9 @@ export function pickLead(inp = {}, n = 3) {
     const rh = ratioByHour(m.ratio, inp.todShare), byHour = rh != null && Math.abs(rh) >= Math.abs(m.ratio) * 1.15 ? ` By this hour of the day, that is ${timesWords(rh) === 'about' ? 'about the usual' : `${timesWords(rh)} the usual`} so far.` : '';
     // HELIX MEMORY: at most one day-on-day line (helixDeltas.js, against the last stored day), said with the market it is about
     const dd = inp.dayDelta && inp.dayDelta.key === m.key && inp.dayDelta.text ? ` ${inp.dayDelta.text}` : '';
-    const say = (k === 0 ? `${spokenName(m.key)} is ${up ? 'up' : 'down'} ${pctWords(m.oc)}. That is ${tw === 'about' ? 'about its usual move' : `${tw} its usual move`}.${byHour}`
-      : `${spokenName(m.key)}, ${up ? 'up' : 'down'} ${pctWords(m.oc)}: ${tw === 'about' ? 'a normal-sized day' : `${tw} a normal day's travel`}.${byHour}`) + dd;
+    // owner, 28 Nov 2026: a person's words, not a table's: the verb follows the size, the exact multiple is said once in the lead, the next mover's size in words
+    const say = (k === 0 ? `${spokenName(m.key)} ${v.move(up ? 'up' : 'down', m.ratio, pctWords(m.oc), { tense })}, ${v.size(m.ratio, 'day', tw === 'about' ? 'about its usual move' : `${tw} its usual move`)}.${byHour}`
+      : `${spokenName(m.key)} ${v.move(up ? 'up' : 'down', m.ratio, pctWords(m.oc), { tense })}: ${v.size(m.ratio, 'day', tw === 'about' ? 'a normal-sized day' : `${tw} a normal day's travel`)}.${byHour}`) + dd;
     // the claim the evening scorer checks (helixScoreCore.js mover_big): a description of the day so far, checked against the close; never a forecast
     cand.push({ kind: 'mover', key: m.key, claim: { kind: 'mover_big', key: m.key, ratio: m.ratio, oc: m.oc, hl: m.hl, range: m.range }, delta: !!dd, score: Math.min(a, 6), figure: timesFig(m.ratio), figLabel: 'its usual move', headline: `${marketName(m.key)} ${up ? 'up' : 'down'} ${pctFig(m.oc).replace(/^[+−]/, '')}`, sub: `${up ? '▲ Up' : '▼ Down'} ${pctFig(m.oc).replace(/^[+−]/, '')} so far today, against its own usual move`, tone: up ? 'up' : 'dn', say });
   }
@@ -203,21 +205,23 @@ export const BUILTIN = {
     // the morning's number checked against the day (owner, 24 Nov 2026): what the vol model's typical range said this morning, and what the market travelled
     const pc = v => pctWords(v);
     const t = [`This morning's typical ranges, against the day.`, ...top.map(x => `${cap1(spokenName(x.r.key))}: ${pc(x.r.range)} expected, ${pc(x.r.hl)} travelled.`)];
-    t.push(over ? `${cap1(numWord(over))} of ${rows.length} markets ran past their typical range.` : `None of the ${rows.length} markets ran past its typical range.`);
+    const v = voice(dayKey(inp), 'rangeused');
+    t.push(over ? `${cap1(numWord(over))} of ${rows.length} markets ${v.range(true, over !== 1)}.` : `None of the ${rows.length} markets went past its typical range.`);
     // the base rate (Helix 27 Nov 2026): the typical range is the median day, so on an ordinary day about half the board runs past it
     const share = over / rows.length;
-    t.push(`The typical range is the median day, so on an ordinary day about half of them would${share >= 0.65 ? '; today ran wide' : share <= 0.35 ? '; today ran narrow' : ''}.`);
+    t.push(`The typical range is the median day, so on an ordinary day about half of them would${share >= 0.65 ? '; today was a wide one' : share <= 0.35 ? '; today was a narrow one' : ''}.`);
     return { title: 'Morning range vs the day', view: 'vol', cam: null, text: t.join(' '), figure: { value: `${Math.round(top[0].u * 100)}%`, label: `${marketName(top[0].r.key, { short: true })} of the morning's range` } };
   },
   // the board's counts are in the Markets segue; the body names the movers, skipping any the lead has already covered (inp.leadKeys)
   candles(inp) {
     const bd = inp.board, mv = (inp.movers ?? []).filter(m => m && fin(m.ratio) && fin(m.oc)); if (!bd || !bd.n) return null;
-    const said = new Set(inp.leadKeys ?? []), fresh = mv.filter(m => !said.has(m.key)), mvWord = m => `${spokenName(m.key)} ${m.ratio > 0 ? 'up' : 'down'} ${pctWords(m.oc)}`;
+    // owner, 28 Nov 2026 ("x ran, y ran, z ran"): the movers said as speech, a family moving together in one sentence, the exact multiple once
+    const said = new Set(inp.leadKeys ?? []), fresh = mv.filter(m => !said.has(m.key)), v = voice(dayKey(inp), 'candles'), tense = inp.pod === 'evening' ? 'past' : 'perfect';
+    const item = (m, exact = null) => ({ key: m.key, name: spokenName(m.key), dir: m.ratio, p: pctWords(m.oc), x: m.ratio, exact });
     const top = mv[0], t = [];
     if (top && !said.has(top.key)) {
-      t.push(`The widest move is ${spokenName(top.key)}, ${top.ratio > 0 ? 'up' : 'down'} ${pctWords(top.oc)}, ${timesWords(top.ratio) === 'about' ? 'about its usual size' : `${timesWords(top.ratio)} its usual size`}.`);
-      const two = fresh.filter(m => m !== top).slice(0, 2).map(mvWord); if (two.length) t.push(`Behind it, ${list(two)}.`);
-    } else if (fresh.length) t.push(`Beyond the lead, ${list(fresh.slice(0, 3).map(mvWord))}.`);
+      t.push(...moversSay([item(top, timesWords(top.ratio) === 'about' ? 'about its usual size' : `${timesWords(top.ratio)} its usual size`), ...fresh.filter(m => m !== top).slice(0, 2).map(m => item(m))], v, { tense, first: 'The biggest move on the board: ', sizes: false }));
+    } else if (fresh.length) t.push(`Beyond the lead, ${v.join(fresh.slice(0, 3).map(m => `${spokenName(m.key)} ${v.move(m.ratio > 0 ? 'up' : 'down', m.ratio, pctWords(m.oc), { tense })}`))}.`);
     else t.push(`Every candle is scaled to its own market's usual day.`);
     const dd = inp.dayDelta; if (dd?.text && !inp.guide && inp.leadKeys && !inp.leadKeys.includes(dd.key)) t.push(dd.text);      // HELIX MEMORY: the day-on-day line, once, when the lead did not say it
     return { title: 'Today as candles', view: 'candles', cam: { fly: true }, text: t.join(' '), figure: top ? { value: timesFig(top.ratio), label: `${marketName(top.key, { short: true })} vs usual` } : { value: `${bd.up} / ${bd.dn}`, label: 'up / down' } };
@@ -234,6 +238,8 @@ export const BUILTIN = {
   },
 };
 const isAre = n => (n === 1 ? 'is' : 'are');
+/** The day a voice is seeded by (UTC date of the programme's clock), so a day's script is the same every time it is built. */
+const dayKey = inp => { const t = +(inp?.now ?? 0); return Number.isFinite(t) && t > 0 ? new Date(t).toISOString().slice(0, 10) : 'day'; };
 const CORE_VIEWS = new Set(['globe', 'candles', 'skyline', 'bubbles', 'orbit']);
 
 /** A key number in words for the voice: "65 bp" -> "65 basis points", "2.4×" -> "2.4 times usual", "15%" -> "15 percent"; a label is added after a comma when it says what the number is. */

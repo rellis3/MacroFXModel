@@ -9,6 +9,7 @@
 // DESCRIPTION ONLY: sizes, prints, pricing and validated base rates. Never a direction, a forecast or a trade.
 import { spokenName, marketName } from './jarvisNames.js';
 import { readSeconds } from './showCore.js';
+import { voice, moversSay, perfectToPast } from './speech/phrasing.js';
 
 const fin = v => v != null && v !== '' && Number.isFinite(+v);
 const cap1 = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -68,7 +69,8 @@ export function weekendWords(t, day = 'Friday') {
   return String(t ?? '').replace(/\b(this morning|this afternoon|this evening|tonight|today)'s\b/gi, m => up1(m, `${day}'s`))
     .replace(/\btoday (is|was)\b/gi, m => up1(m, `${day} was`)).replace(/\b(for|of) today\b/gi, (m, w) => `${w} ${day}`).replace(/^Today as\b/, `${day} as`).replace(/\bso far today\b/gi, m => up1(m, `at ${day}'s close`)).replace(/\b(this morning|this afternoon|this evening|tonight)\b/gi, m => up1(m, `at ${day}'s close`))
     .replace(/\bby this hour of the day\b/gi, m => up1(m, 'by the close')).replace(/\bso far\b/gi, m => up1(m, 'by the close')).replace(/\btoday\b/gi, m => up1(m, `on ${day}`))
-    .replace(/\bthe last hour\b/gi, m => up1(m, `the last hour of ${day}`)).replace(/\bis (up|down)\b/g, 'closed $1').replace(/\bare barely moving\b/g, 'closed little changed').replace(/\bbarely moving\b/g, 'little changed');
+    .replace(/\bthe last hour\b/gi, m => up1(m, `the last hour of ${day}`)).replace(/\bis (up|down)\b/g, 'closed $1').replace(/\bare barely moving\b/g, 'closed little changed').replace(/\bbarely moving\b/g, 'little changed')
+    .replace(/[^.]+/g, x => perfectToPast(x));      // "Gold has jumped 2.4 percent" is a finished move at Friday's close
 }
 
 // ── panel HTML (classes from broadcastPanels.js PANEL_CSS plus WEEK_CSS below) ──
@@ -153,11 +155,17 @@ export function chainFilm(frames, { from = null, week5 = null } = {}) {
 }
 const linkList = (xs, verb) => { const n = xs.length; if (!n) return ''; const said = xs.slice(0, 2).map(x => `the ${linkSay(x)} link`); return `${list(n > 2 ? [...said, `${numWord(n - 2)} more`] : said)} ${verb}`; };
 /** One stop's line: what broke or healed against the session before, the counts, and the day's biggest move against its noise floor. */
-export function chainStopText(d, { first = false } = {}) {
+export function chainStopText(d, { first = false, i = 0 } = {}) {
   const t = [], ch = [d.broke?.length ? linkList(d.broke, 'broke') : '', d.healed?.length ? linkList(d.healed, 'held again') : ''].filter(Boolean);
   const lead = `${wday(d.date)}${first ? ', the first session' : ''}: `, counts = `${d.holding} held, ${d.broken} broken.`;
   t.push(ch.length ? `${lead}${list(ch)}; ${counts}` : d.broke ? `${lead}no link broke or held again; ${counts}` : `${lead}${counts}`);
-  if (d.top) t.push(`Biggest move: ${nodeSay(d.top.key, d.top.label)}, ${deltaSay(d.top)}, ${d.top.ratio >= 10 ? Math.round(d.top.ratio) : d.top.ratio.toFixed(1)} times its noise.`);
+  if (d.top) {
+    const who = nodeSay(d.top.key, d.top.label), mv = deltaSay(d.top), x = d.top.ratio >= 10 ? Math.round(d.top.ratio) : d.top.ratio.toFixed(1);
+    // one shape per stop of the film, so five sessions are not five copies of one sentence (owner, 28 Nov 2026: "x ran, y ran, z ran")
+    const say = [`Biggest move: ${who}, ${mv}, ${x} times its noise.`, `The day's big mover was ${who}, ${mv}: ${x} times its noise floor.`, `${cap1(who)} led the moves, ${mv}, about ${x} times what counts as noise for it.`,
+      `Nothing moved further past its noise than ${who}, ${mv}, at ${x} times.`, `The standout was ${who}, ${mv}, ${x} times its own noise.`];
+    t.push(say[((i % say.length) + say.length) % say.length]);
+  }
   return t.join(' ');
 }
 
@@ -192,7 +200,7 @@ export const WEEK_SCENES = {
     const f = w.film;
     if (f?.days?.length >= 2) {
       const stops = f.days.map((d, i) => ({ id: 'wkchain', title: `The chain · ${wday(d.date)}`, view: fly, cam: { drift: true }, chainDate: d.date, panel: null,
-        text: `${i === 0 ? `The chain, one stop per session, each judged on that day's own moves. ` : ''}${chainStopText(d, { first: i === 0 && wday(d.date) !== 'Monday' })}`,
+        text: `${i === 0 ? `The chain, one stop per session, each judged on that day's own moves. ` : ''}${chainStopText(d, { first: i === 0 && wday(d.date) !== 'Monday', i })}`,
         figure: { value: `${d.holding} / ${d.broken}`, label: `${wday(d.date).slice(0, 3).toUpperCase()} · held / broken` } }));
       const a = f.days[0], z = f.days[f.days.length - 1], n = f.net ?? { broke: [], healed: [] }, t = [];
       const bare = (xs, verb) => { const said = xs.slice(0, 2).map(linkSay); return `${list(xs.length > 2 ? [...said, `${numWord(xs.length - 2)} more`] : said)} ${verb}`; };
@@ -210,15 +218,21 @@ export const WEEK_SCENES = {
   },
   wkcandles(w) {
     const m = w.moves ?? [], b = w.breadth; if (m.length < 3 || !b) return null;
-    const t = [`Over the week, ${b.up} of ${b.n} markets rose and ${b.dn} fell; ${countWord(b.wide)} ran a wider range than their usual week.`];
-    const top = m.slice(0, 3).map(x => `${name(x.key)} ${x.oc > 0 ? 'up' : 'down'} ${pctWords(x.oc)}, ${timesWords(x.moveX) === 'about' ? 'about its usual weekly move' : `${timesWords(x.moveX)} its usual weekly move`}`);
-    t.push(`The biggest movers against their own usual week: ${list(top)}.`);
-    const wide = [...m].sort((p, q) => q.rangeX - p.rangeX)[0]; if (wide && wide.rangeX >= 1.3) t.push(`The widest range was ${name(wide.key)}, ${timesWords(wide.rangeX) === 'about' ? 'about' : timesWords(wide.rangeX)} its usual weekly range.`);
+    // owner, 28 Nov 2026: "x ran, y ran, z ran": the movers are said as speech (a family moving together is one sentence), the exact multiple once, the rest in words
+    const v = voice(w.to, 'wkcandles');
+    const t = [`Over the week, ${b.up} of ${b.n} markets rose and ${b.dn} fell, and ${countWord(b.wide)} covered more ground than in a usual week.`];
+    const top = m.slice(0, 3).map(x => ({ key: x.key, name: name(x.key), dir: x.oc, p: pctWords(x.oc), x: x.moveX, exact: timesWords(x.moveX) === 'about' ? 'about its usual weekly move' : `${timesWords(x.moveX)} its usual weekly move` }));
+    t.push(...moversSay(top, v, { unit: 'week' }));
+    const wide = [...m].sort((p, q) => q.rangeX - p.rangeX)[0]; if (wide && wide.rangeX >= 1.3) t.push(`The widest range belonged to ${name(wide.key)}: ${v.size(wide.rangeX, 'week')} from high to low.`);
     return SC('wkcandles', 'The week as candles', t.join(' '), panel('wkcandles', w.label, 'The week as candles', candlesHtml(m)), { value: timesFig(m[0].moveX), label: `${label(m[0].key)} vs usual week` }, 'globe', { region: 'world' });
   },
   wkheat(w) {
     const d = w.days ?? []; if (!d.length) return null;
-    const t = ['Day by day.', ...d.map(x => `${wday(x.date)}: ${name(x.key)} ${x.oc > 0 ? 'up' : 'down'} ${pctWords(x.oc)}, ${timesWords(x.x) === 'about' ? 'about its usual day' : `${timesWords(x.x)} its usual day`}.`)];
+    // one shape per day, the exact multiple said once (the heat-strip carries every number on screen)
+    const v = voice(w.to, 'wkheat'), shapes = [(D, n, mv, sz) => `${D} belonged to ${n}, which ${mv}, ${sz}.`, (D, n, mv, sz) => `On ${D}, ${n} ${mv}, ${sz}.`, (D, n, mv, sz) => `${D}'s big mover was ${n}: it ${mv}, ${sz}.`,
+      (D, n, mv, sz) => `Then ${D}: ${n} ${mv}, ${sz}.`, (D, n, mv, sz) => `And on ${D}, ${n} ${mv}, ${sz}.`];
+    const t = ['Day by day.', ...d.map((x, i) => { const sh = i === 0 ? shapes[0] : i === d.length - 1 && d.length > 2 ? shapes[4] : v.pick(shapes.slice(1, 4));
+      return sh(wday(x.date), name(x.key), v.move(x.oc > 0 ? 'up' : 'down', x.x, pctWords(x.oc)), v.size(x.x, 'day', timesWords(x.x) === 'about' ? 'about its usual day' : `${timesWords(x.x)} its usual day`)).replace(/^([a-z])/, c => c.toUpperCase()); })];
     return SC('wkheat', 'Day by day', t.join(' '), panel('wkheat', w.label, 'Day by day: the week heat-strip', heatHtml(w)));
   },
   // every high-impact print of the week (owner, 28 Nov 2026: "five high-impact prints" and two described, each "came out, with 0.4 percent expected" and no actual). Prints at the same
@@ -230,6 +244,7 @@ export const WEEK_SCENES = {
     const score = g => Math.max(...g.rows.map(r => (r.tier1 ? 10 : 0) + (fin(r.z) ? Math.abs(r.z) : 0))) + (g.rows[0].react?.[0]?.x30 ?? 0);
     const told = [...groups].sort((a, b) => score(b) - score(a)).slice(0, 4), rest = groups.filter(g => !told.includes(g));
     const t = [`The week's releases: ${numWord(rs.length)} high-impact print${rs.length === 1 ? '' : 's'}${groups.length < rs.length ? `, in ${numWord(groups.length)} release${groups.length === 1 ? '' : 's'}` : ''}.`];
+    const v = voice(w.to, 'wkreleases'); let k30 = 0;
     for (const g of told.sort((a, b) => a.ms - b.ms)) {
       const where = WHERE[g.ccy], strip = n => (where && new RegExp(`^${where}\\s+`, 'i').test(n) ? n.replace(new RegExp(`^${where}\\s+`, 'i'), '') : n);
       const one = (r, k) => { const n = k === 0 ? evSay(r) : strip(clean(r.event)), fc = fin(parseFloat(r.forecast)) ? clean(r.forecast) : null;
@@ -239,7 +254,10 @@ export const WEEK_SCENES = {
       const none = g.rows.filter(r => r.actual == null || r.actual === ''), parts = g.rows.map(one), h = g.rows[0].react?.[0], first = g.rows[0];
       const noAct = !none.length ? '' : none.length === g.rows.length ? (g.rows.length === 1 ? '; the actual isn\'t in our feed' : '; the actuals aren\'t in our feed') : `; the actual for ${list(none.map(r => strip(clean(r.event))))} isn't in our feed`;
       const join = a => (a.some(x => x.includes(',')) && a.length > 1 ? `${a.slice(0, -1).join('; ')}; and ${a[a.length - 1]}` : list(a));
-      t.push(`On ${wday(g.date)}${none.length === g.rows.length ? `, ${join(parts)} ${g.rows.length === 1 ? 'was' : 'were'} released${noAct}` : `, ${join(parts)}${noAct}`}.${h ? ` In the half hour after, ${name(h.key)} moved ${pctWords(h.m30)}${fin(h.x30) ? `, ${timesWords(h.x30) === 'about' ? 'about an ordinary half hour' : `${timesWords(h.x30)} an ordinary half hour`}` : ''}${fin(h.mClose) ? `; by ${first.closeLabel} it was ${h.mClose >= 0 ? 'up' : 'down'} ${pctWords(h.mClose)} from the print` : ''}.` : ''}`);
+      const after = !h ? '' : (k30++ === 0 ? ` In the half hour after, ${name(h.key)} moved ${pctWords(h.m30)}` : ` Over the next thirty minutes, ${name(h.key)} travelled ${pctWords(h.m30)}`)
+        + (fin(h.x30) ? `, ${v.size(h.x30, 'half hour', timesWords(h.x30) === 'about' ? 'about an ordinary half hour' : `${timesWords(h.x30)} an ordinary half hour`)}` : '')
+        + (fin(h.mClose) ? `; by ${first.closeLabel} it stood ${h.mClose >= 0 ? 'up' : 'down'} ${pctWords(h.mClose)} from the print` : '') + '.';
+      t.push(`On ${wday(g.date)}${none.length === g.rows.length ? `, ${join(parts)} ${g.rows.length === 1 ? 'was' : 'were'} released${noAct}` : `, ${join(parts)}${noAct}`}.${after}`);
     }
     if (rest.length) t.push(`Also out: ${list(rest.map(g => `${evSay(g.rows[0])}${g.rows.length > 1 ? ` and ${numWord(g.rows.length - 1)} more` : ''} on ${wday(g.date)}`))}.`);
     const rows = rs.slice(0, 12).map(r => [`${shortDay(r.date)} ${r.time} ${r.ccy} ${String(r.event).slice(0, 30)}`, `${r.actual ?? '–'}${r.forecast != null && r.forecast !== '' ? ` vs ${r.forecast}` : ''}${r.react?.[0] ? ` · ${label(r.react[0].key)} ${pctFig(r.react[0].m30)} 30m` : ''}`]);
@@ -262,7 +280,7 @@ export const WEEK_SCENES = {
       t.push(`The next decision${soon.length > 1 ? 's' : ''}: ${list(soon.map(x => x.bank))} on ${spokenDate(d0)}${soon.length === 1 && pricedSay(soon[0]) ? `; ${pricedSay(soon[0])}` : soon.length > 1 && soon.some(pricedSay) ? `. ${cap1(list(soon.filter(pricedSay).slice(0, 2).map(x => `for ${x.bank}, ${pricedSay(x)}`)))}` : ''}${after.length ? `. Then ${list(after.map(x => x.bank))} on ${wday(d1)}` : ''}.`);
     }
     const mv = [...pr].sort((a, b) => Math.abs(b.m6.weekBp) - Math.abs(a.m6.weekBp)).slice(0, 2).filter(p => p.m6.weekBp !== 0);
-    if (mv.length) t.push(`Over the week, the biggest change in pricing six months out: ${list(mv.map(p => `${p.bank}, ${p.m6.weekBp > 0 ? 'up' : 'down'} ${bpWords(p.m6.weekBp)}, now ${bpWords(p.m6.bp)} ${p.m6.bp >= 0 ? 'above' : 'below'} the policy rate`))}.`);
+    if (mv.length) t.push(`Across the week, the biggest change in pricing six months out: ${list(mv.map(p => `${p.bank}, ${p.m6.weekBp > 0 ? 'up' : 'down'} ${bpWords(p.m6.weekBp)}, now ${bpWords(p.m6.bp)} ${p.m6.bp >= 0 ? 'above' : 'below'} the policy rate`))}.`);
     else if (pr.length) t.push('Pricing six months out was little changed over the week.');
     const left = dec.length ? `<h3>DECISIONS THIS WEEK</h3>${rowsHtml(dec.map(d => [`${shortDay(d.date)} ${d.ccy}`, `${d.actual ?? '–'}${d.forecast ? ` (exp ${d.forecast})` : ''}`]))}`
       : `<h3>NO G10 DECISION · CB EVENTS THIS WEEK</h3>${evs.length || spk.length ? rowsHtml([...evs, ...spk].slice(0, 9).sort((a, b) => a.ms - b.ms).map(e => [`${shortDay(e.date)} ${e.time} ${e.ccy}`, String(e.event).slice(0, 40)])) : '<div class="bp-row"><span>None on the calendar</span></div>'}`;
@@ -274,7 +292,7 @@ export const WEEK_SCENES = {
   wkrates(w) {
     const r = w.rates; if (!r || (!r.us2y && !r.g10?.length)) return null;
     const t = [], chg = (x, u = 'bp') => (fin(x) ? `${x > 0 ? 'up' : x < 0 ? 'down' : 'unchanged'}${x ? ` ${u === 'bp' ? bpWords(x) : `${Math.abs(x).toFixed(1)} points`}` : ''}` : '');
-    if (r.us2y && r.us10y) t.push(`Over the week, the US two-year yield ended at ${r.us2y.value.toFixed(2)} percent, ${chg(r.us2y.chgBp)}, and the ten-year at ${r.us10y.value.toFixed(2)}, ${chg(r.us10y.chgBp)}.`);
+    if (r.us2y && r.us10y) t.push(`By ${w.to ? wday(w.to) : 'Friday'}'s close, the US two-year yield stood at ${r.us2y.value.toFixed(2)} percent, ${chg(r.us2y.chgBp)}, and the ten-year at ${r.us10y.value.toFixed(2)}, ${chg(r.us10y.chgBp)}.`);
     if (r.s2s10 && fin(r.s2s10.chgBp)) t.push(`The two-to-ten curve finished at ${r.s2s10.bp} basis points, ${r.s2s10.chgBp === 0 ? 'unchanged' : `${Math.abs(r.s2s10.chgBp)} ${r.s2s10.chgBp > 0 ? 'steeper' : 'flatter'}`}.`);
     if (r.hy && fin(r.hy.chgBp)) t.push(`High-yield credit spreads ended at ${r.hy.bp} basis points, ${chg(r.hy.chgBp)}.`);
     if (r.vix && fin(r.vix.start)) t.push(`The VIX went from ${r.vix.start} to ${r.vix.value}${r.curve ? `, and finished ${r.curve.inverted ? 'above its three-month, an inverted curve' : 'below its three-month, the usual upward curve'}` : ''}.`);
@@ -299,7 +317,7 @@ export const WEEK_SCENES = {
   // ── the week ahead ──
   walast(a) {
     const l = a.last; if (!l?.top?.length) return null;
-    const t = [`Last week, ${l.breadth ? `${l.breadth.up} of ${l.breadth.n} markets rose` : 'the board was mixed'}; the biggest mover against its usual week was ${name(l.top[0].key)}, ${l.top[0].oc > 0 ? 'up' : 'down'} ${pctWords(l.top[0].oc)}.`];
+    const t = [`Last week, ${l.breadth ? `${l.breadth.up} of ${l.breadth.n} markets rose` : 'the board was mixed'}; the standout against its usual week was ${name(l.top[0].key)}, which ${voice(a.from, 'walast').move(l.top[0].oc > 0 ? 'up' : 'down', l.top[0].moveX, pctWords(l.top[0].oc))}.`];
     if (l.releases) t.push(`${cap1(numWord(l.releases))} high-impact releases printed.`);
     return SC('walast', 'Last week', t.join(' '), panel('walast', a.label, 'Last week, in brief', `<p class="wk-line">${esc(t.join(' '))}</p>`));
   },
@@ -367,15 +385,15 @@ export function weekLead(prog, blk) {
   if (prog === 'weekahead') {
     return (blk.top ?? []).map(e => ({ kind: 'event', figure: e.time, figLabel: `UK time · ${wday(e.date).toUpperCase()}`, headline: `${e.ccy} ${e.event}`.slice(0, 60), sub: e.cb ? 'A central-bank decision' : e.tier1 ? 'A tier-one US release' : 'A high-impact release', tone: 'tx', say: `${evSay(e)}, ${wday(e.date)} at ${e.time} UK time.` }));
   }
-  const out = [];
+  const out = [], v = voice(blk.to, 'lead');
   for (const m of (blk.moves ?? []).filter(x => LEAD_CORE.has(x.key) && x.moveX >= 1.2).slice(0, 2))
     out.push({ kind: 'mover', key: m.key, figure: timesFig(m.moveX), figLabel: 'its usual week', headline: `${label(m.key)} ${m.oc > 0 ? 'up' : 'down'} ${pctFig(m.oc).replace(/^[+−]/, '')} on the week`, sub: `${blk.label.toLowerCase().replace(/^week/, 'Week')}, against its own usual week`, tone: m.oc > 0 ? 'up' : 'dn',
-      say: `${name(m.key)} ${m.oc > 0 ? 'rose' : 'fell'} ${pctWords(m.oc)} over the week, ${timesWords(m.moveX) === 'about' ? 'about its usual weekly move' : `${timesWords(m.moveX)} its usual weekly move`}.` });
+      say: `${name(m.key)} ${v.move(m.oc > 0 ? 'up' : 'down', m.moveX, pctWords(m.oc))} ${out.length ? 'on the week' : 'over the week'}, ${v.size(m.moveX, 'week', timesWords(m.moveX) === 'about' ? 'about its usual weekly move' : `${timesWords(m.moveX)} its usual weekly move`)}.` });
   const rel = (blk.releases ?? []).filter(r => r.react?.[0] && fin(r.react[0].x30)).sort((a, b) => b.react[0].x30 - a.react[0].x30)[0];
   if (rel && rel.react[0].x30 >= 1.5) out.push({ kind: 'event', figure: timesFig(rel.react[0].x30), figLabel: 'an ordinary half hour', headline: `${rel.ccy} ${rel.event}`.slice(0, 60), sub: `${wday(rel.date)} ${rel.time} UK: the half hour after the print`, tone: 'gold',
     say: `${evSay(rel)} on ${wday(rel.date)}: in the half hour after it, ${name(rel.react[0].key)} moved ${timesWords(rel.react[0].x30)} an ordinary half hour.` });
   if (!out.length && blk.breadth?.n) out.push({ kind: 'quiet', figure: `${blk.breadth.wide} of ${blk.breadth.n}`, figLabel: 'wider than a usual week', headline: blk.breadth.wide >= blk.breadth.n / 2 ? 'A wide week' : 'A contained week', sub: blk.label, tone: 'tx',
-    say: `${countWord(blk.breadth.wide)} of the ${blk.breadth.n} markets ran a wider range than their usual week.` });
+    say: `${countWord(blk.breadth.wide)} of the ${blk.breadth.n} markets covered more ground than in a usual week.` });
   return out.slice(0, 3);
 }
 

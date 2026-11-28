@@ -2,6 +2,7 @@
 // DESCRIPTION ONLY: every element is something that has happened (the bars, the session's open, the previous session, the market's own usual high/low reach from the vol-forecast feed). Nothing here is a forecast.
 import { MARKET_KEYS } from './jarvisMarkets.js';
 import { spoken } from './showCore.js';
+import { voice } from './speech/phrasing.js';
 
 export const MAX_BARS = 120;
 const num = v => { const n = Number(v); return Number.isFinite(n) ? n : null; };
@@ -83,7 +84,7 @@ export function dayMoveScript(key, st) {
   if (!st) return null;
   const nm = spoken(key), dir = st.movePct >= 0 ? 'up' : 'down';
   return `The move of the day: ${nm}. It opened at ${said(st.open)}, traded between ${said(st.lo)} and ${said(st.hi)}, and stands at ${said(st.last)} this evening. `
-    + `That is ${dir} ${pctWord(st.movePct)} on the day${st.times != null ? `, ${timesWord(st.times)} its usual move` : ''}.`;
+    + `All told, it ${voice(key, st.open, st.last, 'daymove').move(dir, st.times, pctWord(st.movePct))} on the day${st.times != null ? `, ${timesWord(st.times)} its usual move` : ''}.`;
 }
 
 /** How far the draw-in has got: the number of bars printed (fractional, so the leading one is still rising) and the phase. One loop = draw + hold. */

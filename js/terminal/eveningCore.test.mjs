@@ -66,7 +66,7 @@ test('reviewScript: each number against its forecast (above / below / in line), 
   const t = reviewScript(day, react, NOW);
   assert.match(t, /^Today's releases, and what followed\. At 09:30, UK (services|manufacturing) PMI came in at/);
   assert.match(t, /UK services PMI came in at 52, below the 53\.0 expected/);
-  assert.match(t, /In the half hour after, the pound fell 0\.1 percent, about 3 times the usual for that time of day\./);
+  assert.match(t, /In the half hour after, the pound plunged 0\.1 percent, about 3 times the usual for that time of day\./, 'the verb follows the size: 3.4 times the usual is a plunge, not a slip');
   assert.match(t, /At 14:45, US services PMI came in at 55\.6, in line with the 55\.6 expected\. The dollar barely moved in the half hour after\./);
   assert.match(t, /not proof one caused the other\.$/);
   assert.doesNotMatch(t, /\bbecause\b|\bbeat\b|\bmissed\b/);
@@ -94,7 +94,7 @@ test('isEvening: from 18:00 London', () => {
 test('shockTodayScript: today\'s big release, what printed, and the main market\'s real first half hour against its typical size', () => {
   const rel = { family: 'NFP', actual: 29000, consensus: 65000, M: { eurusd: { m30: -0.31 } } };
   assert.equal(shockTodayScript({ rel, mkt: 'eurusd', typ: { med: 0.15, n: 24, unit: '%' }, hm: '13:30' }),
-    "Today's big one: the US payrolls at 13:30. It printed 29 thousand against 65 thousand expected. In the first thirty minutes, Euro Dollar fell 0.31 percent, about twice the typical 0.15 percent over the last 24 of them.");
+    "Today's big one: the US payrolls at 13:30. It printed 29 thousand against 65 thousand expected. In the first thirty minutes, Euro Dollar tumbled 0.31 percent, about twice the typical 0.15 percent over the last 24 of them.");
   assert.equal(shockTodayScript({ rel: { family: 'NFP', M: {} }, mkt: 'eurusd', typ: { med: 0.15, n: 24, unit: '%' } }), null);
 });
 
@@ -102,7 +102,7 @@ test('the move of the day: chosen from the Nasdaq, gold and the dollar majors on
   const inst = { BTCUSD: { oc: 9, forecast: { oc_median: 1 } }, GOLD: { oc: 1.8, forecast: { oc_median: 0.6 } }, NQ: { oc: -0.5, forecast: { oc_median: 1 } } };
   assert.equal(pickMarket(null, inst, DAY_MOVE_KEYS), 'GOLD');
   const t = dayMoveScript('GOLD', { open: 2650, lo: 2641, hi: 2702, last: 2698, movePct: 1.8, times: 3 });
-  assert.match(t, /^The move of the day: gold\. It opened at 2650, traded between 2641 and 2702, and stands at 2698 this evening\. That is up 1\.8 percent on the day, about 3 times its usual move\.$/);
+  assert.match(t, /^The move of the day: gold\. It opened at 2650, traded between 2641 and 2702, and stands at 2698 this evening\. All told, it jumped 1\.8 percent on the day, about 3 times its usual move\.$/);
 });
 
 test('num: K/M/B/% units kept, so 1.2M is above 950K (Helix review 0.5)', async () => {

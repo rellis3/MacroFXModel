@@ -55,7 +55,7 @@ test('the lead: top three, best first, never three versions of one story, each w
   assert.deepEqual(lead.map(x => x.kind), ['chain', 'mover', 'mover'], 'two broken links outrank a 2.4x mover; at most two movers');
   assert.equal(lead[0].figure, '2 of 7'); assert.equal(lead[0].tone, 'gold');
   assert.equal(lead[1].key, 'GOLD'); assert.equal(lead[1].figure, '2.4×'); assert.equal(lead[1].tone, 'up'); assert.match(lead[1].headline, /Gold up 2\.1%/);
-  assert.match(lead[1].text, /^Gold is up 2\.1 percent\. That is 2\.4 times its usual move\.$/);
+  assert.match(lead[1].text, /^Gold has rallied 2\.1 percent, 2\.4 times its usual move\.$/, 'the verb follows the size (speech/phrasing.js)');
   for (const x of lead) { assert.ok(x.figure && x.headline && x.text); assert.doesNotMatch(x.text, FORECASTY); }
   // no chain trouble: the CPI release takes a lead slot
   const noChain = pickLead({ ...inp, chainLead: true, chain: { ...sum, broken: 0 } });
@@ -75,7 +75,7 @@ test('the lead on a thin morning: fewer items, a quiet card, or nothing at all, 
 test('lead lines read like an anchor: a rotating opener, then "First, ..." "Second, ..." "And third, ...", and two movers never share a phrasing', () => {
   const inpC = { ...inp, chainLead: true }, l = leadLines(pickLead(inpC));
   assert.equal(l[0], 'Three stories lead this morning. First, in the chain, two of seven textbook links are broken, led by real yields to dollar.', 'no "That is where the story is." cliché');
-  assert.match(l[1], /^Second, gold is up 2\.1 percent\. That is 2\.4 times its usual move\.$/); assert.equal(l[2], "And third, Dollar Yen, up 0.92 percent: twice a normal day's travel.");
+  assert.match(l[1], /^Second, gold has rallied 2\.1 percent, 2\.4 times its usual move\.$/); assert.equal(l[2], 'And third, Dollar Yen has climbed 0.92 percent: about twice a normal day.', 'the exact multiple once in the lead, the next size in words');
   const two = leadLines(pickLead(inpC).slice(0, 2), 'today'); assert.match(two[0], /^Two stories lead today\. First,/); assert.match(two[1], /^And second, /);
   assert.match(leadLines([{ say: 'gold is up.' }])[0], /^One story leads this morning\. Gold is up\.$/);
   assert.match(leadLines(pickLead(inpC), 'this morning', 1)[0], /^Here is what matters this morning\. First,/); assert.match(leadLines(pickLead(inpC), 'this morning', 2)[0], /^Three things to know this morning\. First,/);
@@ -108,8 +108,8 @@ test('trimWords: whole sentences; QUICK drops a picture-naming opener and always
 });
 
 test('the built-in scenes: candles, chain and the calendar, each failing soft without data', () => {
-  const c = BUILTIN.candles(inp); assert.equal(c.view, 'candles'); assert.match(c.text, /^The widest move is gold, up 2\.1 percent, 2\.4 times its usual size\. Behind it, Dollar Yen up 0\.92 percent and /); assert.equal(c.figure.value, '2.4×');
-  assert.match(BUILTIN.candles({ ...inp, leadKeys: ['GOLD', 'USDJPY'] }).text, /^Beyond the lead, W.*down 2\.6 percent and Euro Dollar down 0\.42 percent\.$/, 'the lead movers are not said twice');
+  const c = BUILTIN.candles(inp); assert.equal(c.view, 'candles'); assert.equal(c.text, 'The biggest move on the board: gold has climbed 2.1 percent, 2.4 times its usual size. Behind that, Dollar Yen has rallied 0.92 percent. By contrast, W T I crude has slid 2.6 percent.'); assert.equal(c.figure.value, '2.4×');
+  assert.match(BUILTIN.candles({ ...inp, leadKeys: ['GOLD', 'USDJPY'] }).text, /^Beyond the lead, W.* has slid 2\.6 percent, and Euro Dollar has dropped 0\.42 percent\.$/, 'the lead movers are not said twice');
   assert.equal(BUILTIN.candles({}), null); assert.equal(BUILTIN.chain({}), null); assert.equal(BUILTIN.ahead({ events: [] }), null);
   const one = candleRows({ GOLD: vol.GOLD }, {}); assert.match(SEGMENTS[0].say({ inp: { board: boardSummary(one) } }), /^Starting with the markets\. Of 1 on the board, 1 is up, 0 down, 0 barely moving\.$/);
   assert.match(BUILTIN.chain(inp).text, /real yields to dollar/); assert.equal(BUILTIN.chain(inp).view, 'skyline');
@@ -329,7 +329,7 @@ test('the move against the usual move BY THIS HOUR, beside the full-day ratio (H
   const s7 = todShare(busy, Date.parse('2026-11-27T07:00:00Z')); assert.ok(s7 > 0 && s7 < 0.1, String(s7));
   assert.equal(todShare(null, 1), null); assert.equal(ratioByHour(1.5, 0.9), null, 'late in the day the full-day yardstick stands'); assert.ok(Math.abs(ratioByHour(1, 0.25) - 2) < 1e-12);
   const lead = pickLead({ now: new Date('2026-11-18T07:00:00Z'), todShare: 0.25, movers: [{ key: 'GOLD', ratio: 1.5, oc: 0.6, tone: 'up' }] });
-  assert.match(lead[0].text, /That is 1\.5 times its usual move\. By this hour of the day, that is three times the usual so far\./);
+  assert.match(lead[0].text, /1\.5 times its usual move\. By this hour of the day, that is three times the usual so far\./);
   assert.doesNotMatch(pickLead({ now: new Date('2026-11-18T07:00:00Z'), movers: [{ key: 'GOLD', ratio: 1.5, oc: 0.6, tone: 'up' }] })[0].text, /this hour/, 'no profile: the full-day line only');
   assert.match(pickLead({ now: new Date('2026-11-18T07:00:00Z'), todShare: 0.2, board: { n: 30, quiet: 25, up: 3, dn: 2 } })[0].text, /a usual day has done only about 20 percent of its moving, so part of the quiet is the clock/);
 });
