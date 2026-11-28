@@ -57,6 +57,13 @@
    "lesson": "lessons/emh.html"
   },
   {
+   "slug": "event-trading-playbook",
+   "title": "The event-trading playbook, from scratch",
+   "minutes": 19,
+   "blurb": "Payrolls, CPI and central banks: how the options market prices the size of a release before it lands, why price moves on the surprise and not the number, and how to size for the gap, not the stop.",
+   "lesson": "lessons/event-trading-playbook.html"
+  },
+  {
    "slug": "extreme-value-theory",
    "title": "Extreme value theory and tail risk, from scratch",
    "minutes": 20,

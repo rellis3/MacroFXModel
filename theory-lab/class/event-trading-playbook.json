@@ -1,0 +1,4125 @@
+{
+ "slug": "event-trading-playbook",
+ "title": "The event-trading playbook, from scratch",
+ "lesson": "lessons/event-trading-playbook.html",
+ "minutes": 19,
+ "blurb": "Payrolls, CPI and central banks: how the options market prices the size of a release before it lands, why price moves on the surprise and not the number, and how to size for the gap, not the stop.",
+ "sources": [
+  "lessons/event-trading-playbook.html",
+  "js/deskEvidence.js: event-impact-map, surprise-size, surprise-size-pooled-fx, surprise-size-pooled-us-risk, surprise-size-pooled-us-indices"
+ ],
+ "scenes": [
+  {
+   "title": "A sealed envelope",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Most market days are a slow drift of news. On a handful, a big piece of information lands at a time everyone knows in advance.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "scheduled releases: you know WHEN, not WHAT",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At 8:30 in the morning, New York time, on the first Friday of most months, the US publishes its jobs report. That's payrolls. About a week later comes inflation, the consumer price index, also at 8:30.",
+     "speak": "At eight thirty in the morning, New York time, on the first Friday of most months, the US publishes its jobs report. That's payrolls. About a week later comes inflation, the consumer price index, also at eight thirty.",
+     "do": [
+      {
+       "icon": "ck",
+       "name": "clock",
+       "x": 60,
+       "y": 90,
+       "s": 0.85,
+       "label": "8:30 New York",
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 200,
+       "y": 95,
+       "w": 260,
+       "h": 70,
+       "text": "payrolls (jobs)",
+       "sub": "first Friday, 8:30",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 200,
+       "y": 180,
+       "w": 260,
+       "h": 70,
+       "text": "CPI (inflation)",
+       "sub": "a week or so later",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Eight times a year the Fed announces its interest-rate decision at 2:00 in the afternoon, and its Chair takes questions at 2:30. Other central banks run their own calendars.",
+     "speak": "Eight times a year the Fed announces its interest rate decision at two in the afternoon, and its Chair takes questions at two thirty. Other central banks run their own calendars.",
+     "do": [
+      {
+       "icon": "fed",
+       "name": "bank",
+       "x": 60,
+       "y": 270,
+       "s": 0.85,
+       "label": "central bank",
+       "tone": "purple"
+      },
+      {
+       "box": "b3",
+       "x": 200,
+       "y": 280,
+       "w": 260,
+       "h": 70,
+       "text": "Fed decision",
+       "sub": "2:00, questions 2:30",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Think of each release as a sealed envelope, opened at a fixed time. Nobody knows what's inside. But everyone has a guess, called the consensus.",
+     "do": [
+      {
+       "icon": "env",
+       "name": "scroll",
+       "x": 560,
+       "y": 110,
+       "s": 1.3,
+       "label": "the sealed envelope",
+       "tone": "amber"
+      },
+      {
+       "note": "g",
+       "x": 625,
+       "y": 300,
+       "text": "everyone has a guess:",
+       "size": 20
+      },
+      {
+       "note": "g2",
+       "x": 625,
+       "y": 330,
+       "text": "the consensus",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Size first, direction later",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a picture from the lesson. If everyone knows it will rain tomorrow, umbrella shops don't get a rush when it rains. The rush comes if it snows instead.",
+     "do": [
+      {
+       "icon": "um",
+       "name": "umbrella",
+       "x": 70,
+       "y": 70,
+       "s": 1.1,
+       "label": "forecast: rain",
+       "tone": "blue"
+      },
+      {
+       "icon": "ic",
+       "name": "ice",
+       "x": 260,
+       "y": 70,
+       "s": 1.1,
+       "label": "surprise: snow",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Markets work the same way. The consensus is already in the price, so the direction is mostly priced already. Only the part nobody expected, the surprise, is left to move it.",
+     "do": [
+      {
+       "box": "d",
+       "x": 440,
+       "y": 70,
+       "w": 320,
+       "h": 100,
+       "text": "DIRECTION",
+       "sub": "comes from the surprise",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The size is priced too, in options. Options expiring just after the release cost more than ones expiring just before it. That extra cost is a quote for how big the move should be.",
+     "do": [
+      {
+       "box": "s",
+       "x": 440,
+       "y": 190,
+       "w": 320,
+       "h": 100,
+       "text": "SIZE",
+       "sub": "priced in options, before",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "So the playbook is three questions. Before: what size is priced, and am I sized for it? At the release: was it a surprise, and which way? After: did the details change the story?",
+     "do": [
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 320,
+       "w": 230,
+       "h": 96,
+       "text": "BEFORE",
+       "sub": "what size is priced?",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 285,
+       "y": 320,
+       "w": 230,
+       "h": 96,
+       "text": "AT",
+       "sub": "surprise? which way?",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "q3",
+       "x": 530,
+       "y": 320,
+       "w": 230,
+       "h": 96,
+       "text": "AFTER",
+       "sub": "did details change it?",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The straddle",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with size. The tool is a straddle: a call option and a put option at the same strike, the fixed price in the contract, set at today's price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a straddle = a call + a put, same strike",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "c",
+       "x": 80,
+       "y": 80,
+       "w": 290,
+       "h": 90,
+       "text": "call",
+       "sub": "pays if price goes UP",
+       "tone": "green"
+      },
+      {
+       "box": "p",
+       "x": 430,
+       "y": 80,
+       "w": 290,
+       "h": 90,
+       "text": "put",
+       "sub": "pays if price goes DOWN",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It pays off if price moves far enough either way. So its cost is the market's price for the size of a move, with no view on the direction.",
+     "do": [
+      {
+       "box": "x",
+       "x": 160,
+       "y": 200,
+       "w": 480,
+       "h": 80,
+       "text": "cost = the price of SIZE, any direction",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For a short-dated option at today's price, there's a simple rule of thumb from Brenner and Subrahmanyam in 1988. The straddle costs about 0.8, times sigma, times the square root of T, times S.",
+     "speak": "For a short dated option at today's price, there's a simple rule of thumb from Brenner and Subrahmanyam in 1988. The straddle costs about nought point eight, times sigma, times the square root of T, times S.",
+     "do": [
+      {
+       "eq": "st",
+       "x": 400,
+       "y": 350,
+       "size": 40,
+       "parts": [
+        [
+         "Straddle ≈ ",
+         "l"
+        ],
+        [
+         "0.8",
+         "k"
+        ],
+        [
+         " σ",
+         "sg"
+        ],
+        [
+         " √T",
+         "t"
+        ],
+        [
+         " S",
+         "s"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Sigma is the implied volatility, a yearly measure of how jumpy the market expects price to be. T is the time to expiry, in years. And S is today's price.",
+     "speak": "Sigma is the implied volatility, a yearly measure of how jumpy the market expects price to be. T is the time to expiry, in years. And S is today's price.",
+     "do": [
+      {
+       "hl": "st",
+       "part": [
+        "sg",
+        "t",
+        "s"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 405,
+       "text": "σ: implied vol, yearly  ·  T: years to expiry  ·  S: price",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why 0.8?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where does the 0.8 come from? Picture all the moves the market thinks are possible, as a bell curve. One standard deviation is the typical spread of that curve.",
+     "speak": "Where does the nought point eight come from? Picture all the moves the market thinks are possible, as a bell curve. One standard deviation is the typical spread of that curve.",
+     "do": [
+      {
+       "chart": "n",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 300,
+       "title": "possible moves, in standard deviations",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "nc",
+       "chart": "n",
+       "pts": [
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.8,
+         0.0079
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.6,
+         0.0136
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.3,
+         0.0283
+        ],
+        [
+         -2.2,
+         0.0355
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1500
+      }
+     ]
+    },
+    {
+     "say": "If you ignore the sign and just ask how big the average move is, the answer is about 0.8 of a standard deviation. Precisely, the square root of two over pi, which is 0.798.",
+     "speak": "If you ignore the sign and just ask how big the average move is, the answer is about nought point eight of a standard deviation. Precisely, the square root of two over pi, which is nought point seven nine eight.",
+     "do": [
+      {
+       "series": "m1",
+       "chart": "n",
+       "pts": [
+        [
+         0.8,
+         0
+        ],
+        [
+         0.8,
+         0.42
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "series": "m2",
+       "chart": "n",
+       "pts": [
+        [
+         -0.8,
+         0
+        ],
+        [
+         -0.8,
+         0.42
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "note": "a",
+       "x": 400,
+       "y": 400,
+       "text": "average size of a move = √(2/π) ≈ 0.798 sd",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the straddle's cost is the expected size of the move. It breaks even when price ends exactly that far away. But it's an average, not a cap. About four moves in ten end up bigger.",
+     "do": [
+      {
+       "gap": "tr",
+       "chart": "n",
+       "top": [
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ]
+       ],
+       "bot": [
+        [
+         0.8,
+         0
+        ],
+        [
+         0.9,
+         0
+        ],
+        [
+         1.0,
+         0
+        ],
+        [
+         1.1,
+         0
+        ],
+        [
+         1.2,
+         0
+        ],
+        [
+         1.3,
+         0
+        ],
+        [
+         1.4,
+         0
+        ],
+        [
+         1.5,
+         0
+        ],
+        [
+         1.6,
+         0
+        ],
+        [
+         1.7,
+         0
+        ],
+        [
+         1.8,
+         0
+        ],
+        [
+         1.9,
+         0
+        ],
+        [
+         2.0,
+         0
+        ],
+        [
+         2.1,
+         0
+        ],
+        [
+         2.2,
+         0
+        ],
+        [
+         2.3,
+         0
+        ],
+        [
+         2.4,
+         0
+        ],
+        [
+         2.5,
+         0
+        ],
+        [
+         2.6,
+         0
+        ],
+        [
+         2.7,
+         0
+        ],
+        [
+         2.8,
+         0
+        ],
+        [
+         2.9,
+         0
+        ],
+        [
+         3.0,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.3
+      },
+      {
+       "gap": "tl",
+       "chart": "n",
+       "top": [
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.8,
+         0.0079
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.6,
+         0.0136
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.3,
+         0.0283
+        ],
+        [
+         -2.2,
+         0.0355
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.8,
+         0.2897
+        ]
+       ],
+       "bot": [
+        [
+         -3.0,
+         0
+        ],
+        [
+         -2.9,
+         0
+        ],
+        [
+         -2.8,
+         0
+        ],
+        [
+         -2.7,
+         0
+        ],
+        [
+         -2.6,
+         0
+        ],
+        [
+         -2.5,
+         0
+        ],
+        [
+         -2.4,
+         0
+        ],
+        [
+         -2.3,
+         0
+        ],
+        [
+         -2.2,
+         0
+        ],
+        [
+         -2.1,
+         0
+        ],
+        [
+         -2.0,
+         0
+        ],
+        [
+         -1.9,
+         0
+        ],
+        [
+         -1.8,
+         0
+        ],
+        [
+         -1.7,
+         0
+        ],
+        [
+         -1.6,
+         0
+        ],
+        [
+         -1.5,
+         0
+        ],
+        [
+         -1.4,
+         0
+        ],
+        [
+         -1.3,
+         0
+        ],
+        [
+         -1.2,
+         0
+        ],
+        [
+         -1.1,
+         0
+        ],
+        [
+         -1.0,
+         0
+        ],
+        [
+         -0.9,
+         0
+        ],
+        [
+         -0.8,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.3
+      },
+      {
+       "note": "f",
+       "chart": "n",
+       "at": [
+        2.1,
+        0.3
+       ],
+       "text": "≈ 4 in 10 bigger",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Variance adds up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a problem. A one-week option covering payrolls prices the whole week, quiet days and event together. Its volatility is an average, so the event gets diluted.",
+     "do": [
+      {
+       "chart": "v",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 300,
+       "title": "variance carried by each day of a 5-day option",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        5
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "Mon"
+        ],
+        [
+         2,
+         "Tue"
+        ],
+        [
+         3,
+         "Wed"
+        ],
+        [
+         4,
+         "Thu"
+        ],
+        [
+         5,
+         "Fri"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "q",
+       "chart": "v",
+       "data": [
+        [
+         1,
+         1,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         1,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         1,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         1,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Think of tickets. A five-day ticket costs more than a four-day one. If each normal day costs the same, the extra cost of day five is what that one day is worth.",
+     "do": [
+      {
+       "note": "o",
+       "chart": "v",
+       "at": [
+        2.5,
+        1.7
+       ],
+       "text": "ordinary day = 1",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The catch is what adds up. Volatility doesn't add across days. Variance does. Variance is just volatility squared.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 410,
+       "text": "volatility does NOT add · variance (vol²) DOES",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And when the fifth day is payrolls day, it turns out to cost about four ordinary days. That's the price of the event on its own.",
+     "do": [
+      {
+       "bars": "e",
+       "chart": "v",
+       "data": [
+        [
+         5,
+         4.3,
+         "payrolls ≈ 4.3",
+         "amber"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The event formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build the formula piece by piece. We want sigma e, the volatility of the event day alone. Start with the longer expiry's variance, sigma two squared, times its days, T two.",
+     "speak": "Let's build the formula piece by piece. We want sigma e, the volatility of the event day alone. Start with the longer expiry's variance, sigma two squared, times its days, T two.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "σe² = ",
+         "l"
+        ],
+        [
+         "σ₂²T₂",
+         "a",
+         "amber"
+        ],
+        [
+         " − σ₁²T₁",
+         "b",
+         null,
+         true
+        ],
+        [
+         " − σb²(T₂−T₁−1)",
+         "c",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "box": "ba",
+       "x": 40,
+       "y": 140,
+       "w": 230,
+       "h": 110,
+       "text": "the whole bill",
+       "sub": "quiet days + event",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This expiry spans the event, so the event is hidden somewhere inside that total.",
+     "do": [
+      {
+       "pulse": "ba"
+      }
+     ]
+    },
+    {
+     "say": "Next, take away the shorter expiry. It ends before the event, so its variance is all ordinary days. What's left is the variance between the two expiries.",
+     "speak": "Next, take away the shorter expiry. It ends before the event, so its variance is all ordinary days. What's left is the variance between the two expiries.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "b"
+      },
+      {
+       "hl": "f",
+       "part": "b",
+       "tone": "blue"
+      },
+      {
+       "box": "bb",
+       "x": 285,
+       "y": 140,
+       "w": 230,
+       "h": 110,
+       "text": "minus the days",
+       "sub": "both expiries share",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If the gap between the expiries also holds some ordinary days, strip those out too, at the base volatility, sigma b. When the expiries are one day apart, this last piece is zero.",
+     "speak": "If the gap between the expiries also holds some ordinary days, strip those out too, at the base volatility, sigma b. When the expiries are one day apart, this last piece is zero.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "c"
+      },
+      {
+       "hl": "f",
+       "part": "c",
+       "tone": "purple"
+      },
+      {
+       "box": "bc",
+       "x": 530,
+       "y": 140,
+       "w": 230,
+       "h": 110,
+       "text": "minus any other",
+       "sub": "quiet days in the gap",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Take the square root of what's left, and you have the event day's own volatility, in yearly terms. That's the central formula of the lesson.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "box": "r",
+       "x": 150,
+       "y": 290,
+       "w": 500,
+       "h": 100,
+       "text": "σe = √( what's left )",
+       "sub": "the price of the event day alone",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: two quotes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now real numbers. It's Monday. Euro dollar is at 1.0800 and payrolls are on Friday. An option expiring Thursday ends before the release. One expiring Friday spans it.",
+     "speak": "Now real numbers. It's Monday. Euro dollar is at one point oh eight oh oh and payrolls are on Friday. An option expiring Thursday ends before the release. One expiring Friday spans it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "EUR/USD at 1.0800 · payrolls on Friday",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Thursday's option is quoted at 7 percent, over 4 trading days. 7 percent squared is 0.0049. Times 4 is 0.0196.",
+     "speak": "Thursday's option is quoted at seven percent, over four trading days. Seven percent squared is nought point nought nought four nine. Times four is nought point nought one nine six.",
+     "do": [
+      {
+       "box": "th",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "Thursday: 7%, 4 days",
+       "sub": "0.0049 × 4 = 0.0196",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Friday's option is quoted at 9 percent, over 5 days. 9 percent squared is 0.0081. Times 5 is 0.0405.",
+     "speak": "Friday's option is quoted at nine percent, over five days. Nine percent squared is nought point nought nought eight one. Times five is nought point nought four nought five.",
+     "do": [
+      {
+       "box": "fr",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "Friday: 9%, 5 days",
+       "sub": "0.0081 × 5 = 0.0405",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "They're one day apart, so there are no other quiet days to strip out. Subtract: 0.0405 minus 0.0196 is 0.0209. The square root is 14.5 percent.",
+     "speak": "They're one day apart, so there are no other quiet days to strip out. Subtract: nought point nought four nought five minus nought point nought one nine six is nought point nought two nought nine. The square root is fourteen point five percent.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 250,
+       "size": 34,
+       "parts": [
+        [
+         "√(0.0405 − 0.0196) = √0.0209 = ",
+         "a"
+        ],
+        [
+         "14.5%",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Nine percent didn't sound much bigger than seven. But the one event day is priced at fourteen and a half. It carries 52 percent of the whole week's priced variance.",
+     "speak": "Nine percent didn't sound much bigger than seven. But the one event day is priced at fourteen and a half. It carries fifty two percent of the whole week's priced variance.",
+     "do": [
+      {
+       "box": "p",
+       "x": 160,
+       "y": 310,
+       "w": 480,
+       "h": 90,
+       "text": "one day = 52% of the week's variance",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From volatility to pips",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Fourteen and a half percent is yearly. For one day, divide by the square root of 252 trading days: about 15.87, the divide-by-sixteen rule.",
+     "speak": "Fourteen and a half percent is yearly. For one day, divide by the square root of two hundred and fifty two trading days: about fifteen point eight seven, the divide by sixteen rule.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 60,
+       "size": 34,
+       "parts": [
+        [
+         "move = ",
+         "l"
+        ],
+        [
+         "σe",
+         "s",
+         "amber"
+        ],
+        [
+         " ÷ √252",
+         "d",
+         "blue"
+        ],
+        [
+         " × S ÷ pip",
+         "p",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "14.46 percent divided by 15.87 is 0.911 percent for one day.",
+     "speak": "Fourteen point four six percent divided by fifteen point eight seven is nought point nine one one percent for one day.",
+     "do": [
+      {
+       "hl": "m",
+       "part": [
+        "s",
+        "d"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 110,
+       "w": 320,
+       "h": 80,
+       "text": "14.46% ÷ 15.87 = 0.911%",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Times the price, 1.0800, that's 0.00984. A pip on euro dollar is 0.0001, so that's about 98 pips, for one standard deviation.",
+     "speak": "Times the price, one point oh eight, that's nought point nought nought nine eight four. A pip on euro dollar is nought point nought nought nought one, so that's about ninety eight pips, for one standard deviation.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "p"
+      },
+      {
+       "hl": "m",
+       "part": "p",
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 110,
+       "w": 320,
+       "h": 80,
+       "text": "event day: ± 98 pips",
+       "sub": "one standard deviation",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the straddle's breakeven is about 0.8 of that, roughly 78 pips. Traders say: the straddle is pricing a 78-pip move.",
+     "speak": "And the straddle's breakeven is about nought point eight of that, roughly seventy eight pips. Traders say: the straddle is pricing a seventy eight pip move.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "box": "c",
+       "x": 420,
+       "y": 210,
+       "w": 320,
+       "h": 80,
+       "text": "straddle breakeven ≈ 78",
+       "sub": "0.8 × 98",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Compare an ordinary day at 7 percent: about 48 pips. The event day's move is 2.07 times bigger, and its variance 4.3 times bigger. Payrolls are priced like 4.3 ordinary days squeezed into one.",
+     "speak": "Compare an ordinary day at seven percent: about forty eight pips. The event day's move is two point oh seven times bigger, and its variance four point three times bigger. Payrolls are priced like four point three ordinary days squeezed into one.",
+     "do": [
+      {
+       "box": "o",
+       "x": 60,
+       "y": 210,
+       "w": 320,
+       "h": 80,
+       "text": "ordinary day: ± 48 pips",
+       "sub": "7% ÷ 15.87 = 0.441%",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "r",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 90,
+       "text": "2.07× the move · 4.3× the variance",
+       "sub": "the event weight: how many ordinary days it's worth",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: a CPI week",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. A 3-day expiry is quoted at 6 percent. A 4-day expiry, which also spans a CPI release, is at 8 percent. What's the event vol, and the one-day move on an asset at 100? Pause and work it out.",
+     "speak": "Your turn. A three day expiry is quoted at six percent. A four day expiry, which also spans a CPI release, is at eight percent. What's the event vol, and the one day move on an asset at one hundred? Pause and work it out.",
+     "ask": {
+      "q": "3-day at 6%, 4-day (spanning CPI) at 8%. Event-day vol? One-day move on an asset at 100?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 110,
+       "y": 60,
+       "w": 580,
+       "h": 90,
+       "text": "3 days at 6%  ·  4 days at 8% (spans CPI)",
+       "sub": "event vol? move at 100?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Square and multiply. 0.08 squared times 4 is 0.0256. 0.06 squared times 3 is 0.0108. The difference is 0.0148, and its square root is 12.2 percent.",
+     "speak": "Square and multiply. Nought point nought eight squared times four is nought point nought two five six. Nought point nought six squared times three is nought point nought one nought eight. The difference is nought point nought one four eight, and its square root is twelve point two percent.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 200,
+       "size": 30,
+       "parts": [
+        [
+         "0.0256 − 0.0108 = 0.0148  →  ",
+         "a"
+        ],
+        [
+         "12.2%",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Divide by 15.87 and you get 0.77 percent for the day. On an asset at 100, about plus or minus 0.77, with a straddle breakeven near 0.61.",
+     "speak": "Divide by fifteen point eight seven and you get nought point seven seven percent for the day. On an asset at one hundred, about plus or minus nought point seven seven, with a straddle breakeven near nought point six one.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 260,
+       "w": 330,
+       "h": 90,
+       "text": "± 0.77 on 100",
+       "sub": "breakeven ≈ 0.61",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the event is worth 0.0148 over 0.0036, about 4.1 ordinary days of variance.",
+     "speak": "And the event is worth nought point nought one four eight over nought point nought nought three six, about four point one ordinary days of variance.",
+     "do": [
+      {
+       "box": "c",
+       "x": 410,
+       "y": 260,
+       "w": 330,
+       "h": 90,
+       "text": "≈ 4.1 ordinary days",
+       "sub": "0.0148 ÷ 0.0036",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The trap: a small difference",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the trap. The event variance is a small number left over after subtracting one big number from another. So a tiny error in either quote moves the answer a lot.",
+     "do": [
+      {
+       "chart": "t",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 290,
+       "title": "event-day vol, if the 5-day is quoted at…",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        16
+       ],
+       "yt": [
+        [
+         5,
+         "5%"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         15,
+         "15%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "9%"
+        ],
+        [
+         2,
+         "8%"
+        ],
+        [
+         3,
+         "7%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b9",
+       "chart": "t",
+       "data": [
+        [
+         1,
+         14.5,
+         "14.5%",
+         "amber"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "Mark the 5-day at 8 percent instead of 9, everything else the same, and the event vol drops from 14.5 to 11.1 percent. The event move falls from 98 pips to 76.",
+     "speak": "Mark the five day at eight percent instead of nine, everything else the same, and the event vol drops from fourteen point five to eleven point one percent. The event move falls from ninety eight pips to seventy six.",
+     "do": [
+      {
+       "bars": "b8",
+       "chart": "t",
+       "data": [
+        [
+         2,
+         11.1,
+         "11.1%",
+         "blue"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "At 7 percent, the event is worth exactly one ordinary day. And below about 6.3 percent, the quotes imply no event at all.",
+     "speak": "At seven percent, the event is worth exactly one ordinary day. And below about six point three percent, the quotes imply no event at all.",
+     "do": [
+      {
+       "bars": "b7",
+       "chart": "t",
+       "data": [
+        [
+         3,
+         7.0,
+         "7.0%",
+         "red"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "So use mid-market quotes taken at the same moment, count days the same way for both expiries, and treat the answer as a range, not a point.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "same moment · same day-count · read it as a range",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Surprise, not level",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Options give you the size. The direction comes from comparing the release with what was expected. That difference is the surprise.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 70,
+       "size": 40,
+       "parts": [
+        [
+         "s = ",
+         "l"
+        ],
+        [
+         "A",
+         "a",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "E",
+         "e",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A is the actual number released. E is the consensus, the median of economists' forecasts. If the consensus is 7.9 and the print is 7.7, the only new information is the 0.2 difference.",
+     "speak": "A is the actual number released. E is the consensus, the median of economists' forecasts. If the consensus is seven point nine and the print is seven point seven, the only new information is the nought point two difference.",
+     "do": [
+      {
+       "box": "ba",
+       "x": 70,
+       "y": 120,
+       "w": 300,
+       "h": 80,
+       "text": "A = actual",
+       "sub": "e.g. 7.7%",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "be",
+       "x": 430,
+       "y": 120,
+       "w": 300,
+       "h": 80,
+       "text": "E = consensus",
+       "sub": "e.g. 7.9%",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "But how do you compare a 0.1-point miss on inflation with a 50,000 miss on jobs? Divide each surprise by the usual size of that release's past surprises.",
+     "speak": "But how do you compare a nought point one point miss on inflation with a fifty thousand miss on jobs? Divide each surprise by the usual size of that release's past surprises.",
+     "do": [
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 260,
+       "size": 36,
+       "parts": [
+        [
+         "z = ",
+         "l"
+        ],
+        [
+         "(A − E)",
+         "n",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "usual surprise size",
+         "u",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's the standardised surprise. Andersen, Bollerslev, Diebold and Vega used it in 2003 on five-minute exchange rates. They found the surprise explains the jump, the adjustment is very fast, and bad news moved rates more than good news of the same size.",
+     "do": [
+      {
+       "box": "r",
+       "x": 110,
+       "y": 310,
+       "w": 580,
+       "h": 100,
+       "text": "Andersen et al. (2003)",
+       "sub": "the jump follows z · very fast · bad news moves more",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The level isn't in it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The working model is simple. The price change after the release equals beta, times the surprise z, plus everything else.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 44,
+       "size": 34,
+       "parts": [
+        [
+         "Δp = ",
+         "l"
+        ],
+        [
+         "β",
+         "b",
+         "amber"
+        ],
+        [
+         " z",
+         "z",
+         "blue"
+        ],
+        [
+         " + ε",
+         "e",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "chart": "sc",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 300,
+       "title": "move vs SURPRISE",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        -100,
+        100
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -80,
+         "−80"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         80,
+         "+80"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "z = 0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "chart": "lc",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 300,
+       "title": "move vs LEVEL",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        -100,
+        100
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -80,
+         "−80"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         80,
+         "+80"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "low"
+        ],
+        [
+         2,
+         "high"
+        ]
+       ],
+       "pl": 48
+      }
+     ]
+    },
+    {
+     "say": "Here are forty made-up releases, built just like the lesson's chart: each move is minus 30 pips per unit of surprise, plus noise. Against the surprise, they line up.",
+     "speak": "Here are forty made-up releases, built just like the lesson's chart: each move is minus thirty pips per unit of surprise, plus noise. Against the surprise, they line up.",
+     "do": [
+      {
+       "dot": "s0",
+       "chart": "sc",
+       "at": [
+        0.64,
+        -14.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s1",
+       "chart": "sc",
+       "at": [
+        -0.54,
+        0.6
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s2",
+       "chart": "sc",
+       "at": [
+        -0.54,
+        -2.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s3",
+       "chart": "sc",
+       "at": [
+        0.31,
+        -23.6
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s4",
+       "chart": "sc",
+       "at": [
+        -0.27,
+        42.9
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s5",
+       "chart": "sc",
+       "at": [
+        0.32,
+        -2.0
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s6",
+       "chart": "sc",
+       "at": [
+        1.32,
+        -58.4
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s7",
+       "chart": "sc",
+       "at": [
+        -0.12,
+        10.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s8",
+       "chart": "sc",
+       "at": [
+        -1.01,
+        17.1
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s9",
+       "chart": "sc",
+       "at": [
+        2.4,
+        -72.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s10",
+       "chart": "sc",
+       "at": [
+        0.15,
+        15.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s11",
+       "chart": "sc",
+       "at": [
+        1.68,
+        -35.4
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s12",
+       "chart": "sc",
+       "at": [
+        -1.42,
+        38.0
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s13",
+       "chart": "sc",
+       "at": [
+        0.88,
+        -22.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s14",
+       "chart": "sc",
+       "at": [
+        -0.59,
+        8.2
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s15",
+       "chart": "sc",
+       "at": [
+        -0.46,
+        33.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s16",
+       "chart": "sc",
+       "at": [
+        0.44,
+        -33.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s17",
+       "chart": "sc",
+       "at": [
+        -0.37,
+        -39.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s18",
+       "chart": "sc",
+       "at": [
+        -0.69,
+        13.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s19",
+       "chart": "sc",
+       "at": [
+        0.28,
+        0.3
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s20",
+       "chart": "sc",
+       "at": [
+        -0.74,
+        4.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s21",
+       "chart": "sc",
+       "at": [
+        0.97,
+        8.3
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s22",
+       "chart": "sc",
+       "at": [
+        -0.86,
+        35.8
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s23",
+       "chart": "sc",
+       "at": [
+        1.34,
+        -54.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s24",
+       "chart": "sc",
+       "at": [
+        -1.28,
+        28.9
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s25",
+       "chart": "sc",
+       "at": [
+        1.68,
+        -36.6
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s26",
+       "chart": "sc",
+       "at": [
+        0.02,
+        14.9
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s27",
+       "chart": "sc",
+       "at": [
+        -0.13,
+        -7.2
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s28",
+       "chart": "sc",
+       "at": [
+        0.51,
+        -10.1
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s29",
+       "chart": "sc",
+       "at": [
+        0.42,
+        -1.8
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s30",
+       "chart": "sc",
+       "at": [
+        -0.96,
+        31.0
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s31",
+       "chart": "sc",
+       "at": [
+        1.0,
+        -9.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s32",
+       "chart": "sc",
+       "at": [
+        2.06,
+        -84.8
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s33",
+       "chart": "sc",
+       "at": [
+        0.74,
+        -41.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s34",
+       "chart": "sc",
+       "at": [
+        1.12,
+        -13.6
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s35",
+       "chart": "sc",
+       "at": [
+        -1.59,
+        26.2
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s36",
+       "chart": "sc",
+       "at": [
+        -1.73,
+        59.6
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s37",
+       "chart": "sc",
+       "at": [
+        -0.31,
+        29.2
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s38",
+       "chart": "sc",
+       "at": [
+        -1.29,
+        59.8
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "dot": "s39",
+       "chart": "sc",
+       "at": [
+        -0.83,
+        35.3
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "blue"
+      },
+      {
+       "series": "fit",
+       "chart": "sc",
+       "pts": [
+        [
+         -2.8,
+         79.4
+        ],
+        [
+         2.8,
+         -79.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.6
+      }
+     ]
+    },
+    {
+     "say": "Against the level of the number, the same moves are a shapeless cloud. The level doesn't appear in the model at all, because the consensus already put it in the price.",
+     "do": [
+      {
+       "dot": "l0",
+       "chart": "lc",
+       "at": [
+        1.08,
+        -14.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l1",
+       "chart": "lc",
+       "at": [
+        2.53,
+        0.6
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l2",
+       "chart": "lc",
+       "at": [
+        1.46,
+        -2.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l3",
+       "chart": "lc",
+       "at": [
+        -2.53,
+        -23.6
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l4",
+       "chart": "lc",
+       "at": [
+        -1.98,
+        42.9
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l5",
+       "chart": "lc",
+       "at": [
+        -0.16,
+        -2.0
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l6",
+       "chart": "lc",
+       "at": [
+        -1.98,
+        -58.4
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l7",
+       "chart": "lc",
+       "at": [
+        1.09,
+        10.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l8",
+       "chart": "lc",
+       "at": [
+        -0.01,
+        17.1
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l9",
+       "chart": "lc",
+       "at": [
+        -1.84,
+        -72.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l10",
+       "chart": "lc",
+       "at": [
+        1.52,
+        15.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l11",
+       "chart": "lc",
+       "at": [
+        1.73,
+        -35.4
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l12",
+       "chart": "lc",
+       "at": [
+        -0.63,
+        38.0
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l13",
+       "chart": "lc",
+       "at": [
+        -0.33,
+        -22.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l14",
+       "chart": "lc",
+       "at": [
+        -1.42,
+        8.2
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l15",
+       "chart": "lc",
+       "at": [
+        0.34,
+        33.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l16",
+       "chart": "lc",
+       "at": [
+        -1.67,
+        -33.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l17",
+       "chart": "lc",
+       "at": [
+        -0.66,
+        -39.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l18",
+       "chart": "lc",
+       "at": [
+        -2.37,
+        13.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l19",
+       "chart": "lc",
+       "at": [
+        -0.2,
+        0.3
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l20",
+       "chart": "lc",
+       "at": [
+        -1.53,
+        4.7
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l21",
+       "chart": "lc",
+       "at": [
+        0.68,
+        8.3
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l22",
+       "chart": "lc",
+       "at": [
+        -2.42,
+        35.8
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l23",
+       "chart": "lc",
+       "at": [
+        -1.3,
+        -54.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l24",
+       "chart": "lc",
+       "at": [
+        2.26,
+        28.9
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l25",
+       "chart": "lc",
+       "at": [
+        0.29,
+        -36.6
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l26",
+       "chart": "lc",
+       "at": [
+        1.98,
+        14.9
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l27",
+       "chart": "lc",
+       "at": [
+        -1.87,
+        -7.2
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l28",
+       "chart": "lc",
+       "at": [
+        2.26,
+        -10.1
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l29",
+       "chart": "lc",
+       "at": [
+        -2.02,
+        -1.8
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l30",
+       "chart": "lc",
+       "at": [
+        0.29,
+        31.0
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l31",
+       "chart": "lc",
+       "at": [
+        2.21,
+        -9.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l32",
+       "chart": "lc",
+       "at": [
+        -0.9,
+        -84.8
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l33",
+       "chart": "lc",
+       "at": [
+        -0.6,
+        -41.5
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l34",
+       "chart": "lc",
+       "at": [
+        -0.1,
+        -13.6
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l35",
+       "chart": "lc",
+       "at": [
+        2.25,
+        26.2
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l36",
+       "chart": "lc",
+       "at": [
+        -1.88,
+        59.6
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l37",
+       "chart": "lc",
+       "at": [
+        -0.99,
+        29.2
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l38",
+       "chart": "lc",
+       "at": [
+        1.96,
+        59.8
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "dot": "l39",
+       "chart": "lc",
+       "at": [
+        0.25,
+        35.3
+       ],
+       "text": "",
+       "r": 4.5,
+       "tone": "purple"
+      },
+      {
+       "note": "nl",
+       "x": 400,
+       "y": 410,
+       "text": "illustrative data · the level explains nothing",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Kuttner found the same for the Fed in 2001: yields barely moved on the expected part of a rate change, and strongly on the unexpected part. And beta is bigger when the central bank cares more about that release.",
+     "do": [
+      {
+       "hide": "nl"
+      },
+      {
+       "note": "k",
+       "x": 400,
+       "y": 410,
+       "text": "Kuttner (2001): yields move on the unexpected part",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Around the release",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What happens in the minutes around a release? Fleming and Remolona documented four phases in Treasuries in 1999, seen in currencies and futures since.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four phases (Fleming & Remolona, 1999)",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One, before. Market makers widen or pull their quotes, because nobody wants to be hit by someone who read the number faster. Spreads widen and the order book thins.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "1 · BEFORE\nliquidity withdrawn",
+       "sub": "spreads wide, book thin",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two, the first move. Price jumps on the headline surprise within a minute or two, on thin volume. It's the move a headline-reading machine makes, and often a poor fill for anyone else.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "2 · FIRST MOVE\nfast jump on headline",
+       "sub": "thin volume, poor fills",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "p1",
+        "p2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Three, the second move. Volume surges and volatility stays high as traders digest everything that isn't the headline. The first move gets confirmed, extended, or reversed.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 420,
+       "y": 270,
+       "w": 340,
+       "h": 150,
+       "text": "3 · SECOND MOVE\nthe details arrive",
+       "sub": "confirm, extend or reverse",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "p2",
+        "p3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Four, after. The event's variance is spent, so short-dated implied vol drops back to normal. That's the vol crush: an event straddle loses that premium, big move or not.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 270,
+       "w": 340,
+       "h": 150,
+       "text": "4 · AFTER\nimplied vol is crushed",
+       "sub": "event premium vanishes",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "p3",
+        "p4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What drives the second move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of a test handed back. Everyone reads the score first: the first move. Then the comments, which can change the story: the second move.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the score first, then the comments",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four things write those comments. Revisions: the jobs report rewrites the previous two months every month. And the other half of the report: the unemployment rate, pay, or core versus headline CPI.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 90,
+       "text": "revisions",
+       "sub": "the last two months, rewritten",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 90,
+       "text": "the other half",
+       "sub": "jobless rate, pay, core CPI",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The reaction function: a number matters only through expected interest rates, so in 2022 CPI moved everything. And the press conference: the first move trades the statement, the second the answers.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "reaction function",
+       "sub": "what the bank is watching",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "r4",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "press conference",
+       "sub": "statement 2:00, answers 2:30",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So try this. Payrolls come in 50,000 above consensus, but the previous two months are revised down by a combined 80,000. Euro dollar first drops, then rallies. Why? Pause and decide.",
+     "speak": "So try this. Payrolls come in fifty thousand above consensus, but the previous two months are revised down by a combined eighty thousand. Euro dollar first drops, then rallies. Why? Pause and decide.",
+     "ask": {
+      "q": "Payrolls +50,000 vs consensus, but earlier months revised down 80,000. EUR/USD drops, then rallies. Why?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 100,
+       "y": 295,
+       "w": 600,
+       "h": 80,
+       "text": "headline +50k · revisions −80k",
+       "sub": "drops, then rallies: why?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The first move trades the headline: a beat means a stronger dollar, so euro dollar drops. The second trades the whole report. With the revisions, employment is 30,000 lower than the market thought, so the dollar gives the gain back and more.",
+     "speak": "The first move trades the headline: a beat means a stronger dollar, so euro dollar drops. The second trades the whole report. With the revisions, employment is thirty thousand lower than the market thought, so the dollar gives the gain back and more.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "+50k − 80k = −30k: net weak"
+      },
+      {
+       "note": "a",
+       "x": 400,
+       "y": 410,
+       "text": "revisions are part of the surprise too",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Central banks: against the priced path",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For a rate decision, the consensus is what futures and swaps already price. A fully priced hike moves little. A hold, when a cut was priced, is a hawkish surprise, even though nothing changed.",
+     "do": [
+      {
+       "icon": "cb",
+       "name": "bank",
+       "x": 50,
+       "y": 60,
+       "s": 0.9,
+       "label": "decision",
+       "tone": "purple"
+      },
+      {
+       "box": "a",
+       "x": 200,
+       "y": 60,
+       "w": 560,
+       "h": 80,
+       "text": "surprise = decision − what futures priced",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Gürkaynak, Sack and Swanson found in 2005 that Fed announcements carry two surprises: today's rate decision, and the signal about the future path, carried by the wording. The second moved longer-dated yields more.",
+     "speak": "Gurkaynak, Sack and Swanson found in 2005 that Fed announcements carry two surprises: today's rate decision, and the signal about the future path, carried by the wording. The second moved longer dated yields more.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 200,
+       "y": 160,
+       "w": 270,
+       "h": 90,
+       "text": "today's rate",
+       "sub": "surprise 1",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 490,
+       "y": 160,
+       "w": 270,
+       "h": 90,
+       "text": "the future path",
+       "sub": "surprise 2: bigger",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A widely cited example. On 3 December 2015 the ECB cut its deposit rate by 10 basis points, to minus 0.30 percent, and extended its bond buying without making it bigger. Markets had priced more easing.",
+     "speak": "A widely cited example. On the third of December 2015 the E C B cut its deposit rate by ten basis points, to minus nought point three percent, and extended its bond buying without making it bigger. Markets had priced more easing.",
+     "do": [
+      {
+       "box": "e",
+       "x": 40,
+       "y": 280,
+       "w": 400,
+       "h": 120,
+       "text": "ECB, 3 Dec 2015: a CUT",
+       "sub": "−0.30%, but less than priced",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The euro rose about 3 percent against the dollar that day, its biggest one-day rally since 2009 on Bloomberg's figures. Less easing than expected sent the currency up.",
+     "speak": "The euro rose about three percent against the dollar that day, its biggest one day rally since 2009 on Bloomberg's figures. Less easing than expected sent the currency up.",
+     "do": [
+      {
+       "icon": "up",
+       "name": "up",
+       "x": 480,
+       "y": 270,
+       "s": 0.9,
+       "tone": "green"
+      },
+      {
+       "note": "eu",
+       "x": 660,
+       "y": 330,
+       "text": "euro +3%",
+       "size": 30,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: CPI, 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the cleanest example. In 2022 US inflation had peaked at 9.1 percent, and by November the Fed had hiked 75 basis points four meetings in a row. Every CPI release decided how much further it would go.",
+     "speak": "Now the cleanest example. In 2022 US inflation had peaked at nine point one percent, and by November the Fed had hiked seventy five basis points four meetings in a row. Every CPI release decided how much further it would go.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "US CPI, Thursday 10 November 2022, 8:30",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Economists expected 7.9 percent over the year. It came in at 7.7, still nearly four times the Fed's 2 percent target. Yet US stocks had their best day in two and a half years. Why? Pause and decide.",
+     "speak": "Economists expected seven point nine percent over the year. It came in at seven point seven, still nearly four times the Fed's two percent target. Yet US stocks had their best day in two and a half years. Why? Pause and decide.",
+     "ask": {
+      "q": "Inflation at 7.7%, nearly four times target, and stocks have their best day in 2½ years. Why?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 80,
+       "w": 215,
+       "h": 100,
+       "text": "priced in",
+       "sub": "≈ 7.9%, +0.6% m/m",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 292,
+       "y": 80,
+       "w": 215,
+       "h": 100,
+       "text": "the release",
+       "sub": "7.7%, +0.4% m/m",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Because prices react to the surprise: about 0.2 points below forecast, on both headline and core. Core came in at 6.3 against about 6.5. A soft surprise, at a still-high level.",
+     "speak": "Because prices react to the surprise: about nought point two points below forecast, on both headline and core. Core came in at six point three against about six point five. A soft surprise, at a still high level.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 545,
+       "y": 80,
+       "w": 215,
+       "h": 100,
+       "text": "★ s = A − E",
+       "sub": "≈ −0.2 points",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Fewer hikes were now expected. The 2-year Treasury yield fell from 4.62 to 4.32 percent. The S&P 500 rose 5.5 percent, the Nasdaq 7.4, and the dollar fell broadly.",
+     "speak": "Fewer hikes were now expected. The two year Treasury yield fell from four point six two to four point three two percent. The S and P five hundred rose five point five percent, the Nasdaq seven point four, and the dollar fell broadly.",
+     "do": [
+      {
+       "box": "c4",
+       "x": 420,
+       "y": 225,
+       "w": 340,
+       "h": 100,
+       "text": "fewer hikes priced",
+       "sub": "2-year yield 4.62% → 4.32%",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "box": "c5",
+       "x": 40,
+       "y": 225,
+       "w": 340,
+       "h": 100,
+       "text": "S&P +5.5%, Nasdaq +7.4%",
+       "sub": "dollar sharply lower",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ]
+      },
+      {
+       "arrow": [
+        "c4",
+        "c5"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The next day the move extended, and in December the Fed slowed to a 50 basis-point hike. The second move confirmed the first, because core and headline agreed. Only the starred link carried information.",
+     "speak": "The next day the move extended, and in December the Fed slowed to a fifty basis point hike. The second move confirmed the first, because core and headline agreed. Only the starred link carried information.",
+     "do": [
+      {
+       "pulse": "c3"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "good news that was really just less-bad news",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A stop is not a guarantee",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where the textbook breaks. Real event moves have fatter tails than a bell curve. The whisper the market positions for can differ from the consensus. And revisions can swamp the headline.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 60,
+       "w": 230,
+       "h": 100,
+       "text": "fat tails",
+       "sub": "a few huge moves",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "f2",
+       "x": 285,
+       "y": 60,
+       "w": 230,
+       "h": 100,
+       "text": "the whisper",
+       "sub": "≠ the consensus",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "f3",
+       "x": 530,
+       "y": 60,
+       "w": 230,
+       "h": 100,
+       "text": "noisy details",
+       "sub": "revisions swamp it",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Above all, gaps. On 15 January 2015, the Swiss National Bank, without warning, removed the 1.20 floor it had held under euro Swiss franc since 2011. The euro fell far below 1.00 franc within minutes.",
+     "speak": "Above all, gaps. On the fifteenth of January 2015, the Swiss National Bank, without warning, removed the one point two oh floor it had held under euro Swiss franc since 2011. The euro fell far below one franc within minutes.",
+     "do": [
+      {
+       "chart": "g",
+       "x": 40,
+       "y": 190,
+       "w": 420,
+       "h": 230,
+       "title": "EUR/CHF, a sketch (not real data)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0.8,
+        1.3
+       ],
+       "yt": [
+        [
+         1.0,
+         "1.00"
+        ],
+        [
+         1.2,
+         "1.20"
+        ]
+       ],
+       "xt": [],
+       "pl": 50
+      },
+      {
+       "series": "fl",
+       "chart": "g",
+       "pts": [
+        [
+         0,
+         1.2
+        ],
+        [
+         10,
+         1.2
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "the floor",
+       "lat": [
+        2,
+        1.2
+       ],
+       "ldy": -12
+      },
+      {
+       "series": "px",
+       "chart": "g",
+       "pts": [
+        [
+         0,
+         1.21
+        ],
+        [
+         2,
+         1.205
+        ],
+        [
+         4,
+         1.21
+        ],
+        [
+         5,
+         1.203
+        ],
+        [
+         5.1,
+         0.86
+        ],
+        [
+         6,
+         0.9
+        ],
+        [
+         10,
+         0.92
+        ]
+       ],
+       "tone": "red",
+       "ms": 1600
+      },
+      {
+       "dot": "sp",
+       "chart": "g",
+       "at": [
+        5,
+        1.19
+       ],
+       "text": "stops here",
+       "dx": 10,
+       "dy": -14,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Stops just under 1.20 filled hundreds of pips away, with nobody to trade with in between. The broker FXCM was left owed about 225 million dollars by clients, and needed a 300 million dollar rescue loan.",
+     "speak": "Stops just under one point two oh filled hundreds of pips away, with nobody to trade with in between. The broker F X C M was left owed about two hundred and twenty five million dollars by clients, and needed a three hundred million dollar rescue loan.",
+     "do": [
+      {
+       "box": "x",
+       "x": 490,
+       "y": 200,
+       "w": 270,
+       "h": 100,
+       "text": "filled far below",
+       "sub": "FXCM: $225m owed",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A stop is an order to trade at the next available price. Around a shock, that price can be a long way off.",
+     "do": [
+      {
+       "box": "y",
+       "x": 490,
+       "y": 320,
+       "w": 270,
+       "h": 100,
+       "text": "a stop is an ORDER",
+       "sub": "not a guarantee",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Size for the gap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So: size for the gap, not the stop. Same 98-pip event, and you expect a strong jobs number. Your risk budget is 500 dollars, and a pip on 100,000 euro dollar is worth 10 dollars.",
+     "speak": "So: size for the gap, not the stop. Same ninety eight pip event, and you expect a strong jobs number. Your risk budget is five hundred dollars, and a pip on one hundred thousand euro dollar is worth ten dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "risk budget $500 · $10 a pip per lot",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Plan for three event standard deviations against you: about 295 pips. 500 divided by 295 times 10 is about 0.17 lots.",
+     "speak": "Plan for three event standard deviations against you: about two hundred and ninety five pips. Five hundred divided by two hundred and ninety five times ten is about nought point one seven lots.",
+     "do": [
+      {
+       "box": "g",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "size for the GAP",
+       "sub": "$500 ÷ (295 × $10) ≈ 0.17 lots",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Size off an ordinary 30-pip stop instead, and you'd hold 1.7 lots, ten times as much. Then a 150-pip jump through the stop costs about 2,500 dollars.",
+     "speak": "Size off an ordinary thirty pip stop instead, and you'd hold one point seven lots, ten times as much. Then a one hundred and fifty pip jump through the stop costs about two thousand five hundred dollars.",
+     "do": [
+      {
+       "box": "s",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "size for the STOP",
+       "sub": "1.7 lots: 150-pip gap ≈ $2,500",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Or buy the straddle: no direction needed, but you pay about 78 pips and the crush drains it. Or stay flat, read the surprise and the revisions, and trade the second move once spreads are normal.",
+     "speak": "Or buy the straddle: no direction needed, but you pay about seventy eight pips and the crush drains it. Or stay flat, read the surprise and the revisions, and trade the second move once spreads are normal.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 210,
+       "w": 350,
+       "h": 90,
+       "text": "buy the straddle",
+       "sub": "pay ≈ 78 pips, then the crush",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 210,
+       "w": 350,
+       "h": 90,
+       "text": "wait, trade move two",
+       "sub": "miss the jump, skip the spread",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "None of these is right every time. What's wrong every time is an ordinary-sized position with an ordinary stop, held through a release priced at twice the ordinary move.",
+     "do": [
+      {
+       "box": "w",
+       "x": 110,
+       "y": 320,
+       "w": 580,
+       "h": 90,
+       "text": "ordinary size + ordinary stop through a release",
+       "sub": "wrong every time",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "cross": "w"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: the straddle",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. You buy the event straddle the day before payrolls. Euro dollar moves 60 pips on the release. Why might you still lose money? Pause and decide.",
+     "speak": "Your turn. You buy the event straddle the day before payrolls. Euro dollar moves sixty pips on the release. Why might you still lose money? Pause and decide.",
+     "ask": {
+      "q": "You buy the payrolls straddle; EUR/USD moves 60 pips. Why might you still lose?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "chart": "k",
+       "x": 100,
+       "y": 60,
+       "w": 600,
+       "h": 220,
+       "title": "pips",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        120
+       ],
+       "yt": [
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "the move"
+        ],
+        [
+         2,
+         "what you paid for"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "m",
+       "chart": "k",
+       "data": [
+        [
+         1,
+         60,
+         "60",
+         "blue"
+        ]
+       ],
+       "bw": 110
+      }
+     ]
+    },
+    {
+     "say": "Because the straddle was priced for the event. Its breakeven was about 78 pips. A 60-pip move is real, but smaller than what you paid for.",
+     "speak": "Because the straddle was priced for the event. Its breakeven was about seventy eight pips. A sixty pip move is real, but smaller than what you paid for.",
+     "do": [
+      {
+       "bars": "b",
+       "chart": "k",
+       "data": [
+        [
+         2,
+         78,
+         "78",
+         "amber"
+        ]
+       ],
+       "bw": 110
+      }
+     ]
+    },
+    {
+     "say": "And once the number is out, implied vol drops back to ordinary and takes the rest of the premium with it. A straddle is a bet that the move beats the price, not that a move happens.",
+     "do": [
+      {
+       "box": "a",
+       "x": 100,
+       "y": 310,
+       "w": 600,
+       "h": 90,
+       "text": "a bet the move BEATS the price",
+       "sub": "not that something happens",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Blackouts and the checklist",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last, discipline. Fed officials keep a blackout, no public policy talk from the second Saturday before each meeting until the day after it. Traders set their own: say, nothing new from 15 minutes before a release until spreads are normal.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 100,
+       "text": "central-bank blackout",
+       "sub": "officials go quiet",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "box": "b2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 100,
+       "text": "your own blackout",
+       "sub": "decided in advance",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then a checklist before every big release. What's released, and when? What's the consensus, and how big is a normal surprise? What move are options pricing? Which figure is the central bank watching?",
+     "do": [
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 160,
+       "text": "1 what, and when?\n2 consensus, usual surprise?\n3 move options price?\n4 what's the bank watching?",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "What does a three standard deviation move cost me? What's my plan if it's hot, in line, or soft? And when does my blackout end?",
+     "do": [
+      {
+       "box": "k2",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 160,
+       "text": "5 what does 3 sd cost me?\n6 plan: hot, in line, soft\n7 when does blackout end?",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "written before 8:30, including 'do nothing'",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways it quietly goes wrong. Trading the level, not the surprise. Taking one expiry's vol as the event vol, which underestimates the event move by half. And buying the straddle because something will happen: event straddles are often priced richly enough that the average buyer loses.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where it quietly goes wrong",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 56,
+       "text": "1 trading the level, not the surprise",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "x2",
+       "x": 40,
+       "y": 140,
+       "w": 720,
+       "h": 56,
+       "text": "2 one expiry's vol taken as the event vol",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "x3",
+       "x": 40,
+       "y": 210,
+       "w": 720,
+       "h": 56,
+       "text": "3 buying the straddle because 'something will happen'",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Trusting the stop. And reacting to the first print alone, when the revisions, the other survey or the press conference can reverse it.",
+     "do": [
+      {
+       "box": "x4",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 56,
+       "text": "4 trusting the stop to fill where you put it",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "x5",
+       "x": 40,
+       "y": 350,
+       "w": 720,
+       "h": 56,
+       "text": "5 reacting to the first print alone",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has our own desk tested? The lesson's big open question, whether event straddles over- or under-price the real move, has not been tested here.",
+     "do": [
+      {
+       "box": "u",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 70,
+       "text": "do event straddles over- or under-price? not tested here",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The size of releases did hold up. As a multiple of an ordinary half hour, payrolls run about 2.9 times, core CPI 2.8, central-bank decisions 5 to 9 times. Only 13 of 76 release families clear twice.",
+     "speak": "The size of releases did hold up. As a multiple of an ordinary half hour, payrolls run about two point nine times, core CPI two point eight, central bank decisions five to nine times. Only thirteen of seventy six release families clear twice.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 145,
+       "w": 350,
+       "h": 110,
+       "text": "release size: held up",
+       "sub": "payrolls 2.9×, core CPI 2.8×",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "An older test said bigger surprises meant wider days. A re-run on 28 November 2026 downgraded it: within release days, bigger surprises weren't reliably wider, so it's now too small to tell. The lesson's text predates that.",
+     "speak": "An older test said bigger surprises meant wider days. A re-run on the twenty eighth of November 2026 downgraded it: within release days, bigger surprises weren't reliably wider, so it's now too small to tell. The lesson's text predates that.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 145,
+       "w": 350,
+       "h": 110,
+       "text": "surprise size → wider day",
+       "sub": "downgraded: too small to tell",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A newer pooled test held up, but only for the first 30 minutes: in currencies a 2-sigma surprise ran about 10 percent wider than a half-sigma one, gold about 9. By the close, nothing; for the Nasdaq and S&P, not shown.",
+     "speak": "A newer pooled test held up, but only for the first thirty minutes: in currencies a two sigma surprise ran about ten percent wider than a half sigma one, gold about nine. By the close, nothing; for the Nasdaq and S and P, not shown.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 40,
+       "y": 270,
+       "w": 720,
+       "h": 70,
+       "text": "first 30 min: FX ≈ 10% wider, gold ≈ 9% · indices: not shown",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "All of this is size, never direction. Direction after the news was a coin flip.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 385,
+       "text": "size only · direction after news: a coin flip",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The size of the move is priced before the number. Variance adds, so two expiries give you the event on its own: in our example, 98 pips against 48 on an ordinary day.",
+     "speak": "Let's recap. The size of the move is priced before the number. Variance adds, so two expiries give you the event on its own: in our example, ninety eight pips against forty eight on an ordinary day.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 90,
+       "text": "SIZE is priced first",
+       "sub": "σe² = σ₂²T₂ − σ₁²T₁ − …  →  ± 98 pips",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Direction comes from the surprise, actual minus consensus, not from the level. And there are two moves: the fast headline jump, then the details.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 90,
+       "text": "DIRECTION comes from the surprise",
+       "sub": "A − E, then the second move",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A stop is an order, not a guarantee. Size for the gap, set a blackout, and run the checklist.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 280,
+       "w": 660,
+       "h": 90,
+       "text": "SIZE FOR THE GAP, not the stop",
+       "sub": "blackout + checklist",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator to back out event vol from any two quotes, the surprise chart to play with, and a scenario drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: event-vol calculator, surprise chart, scenario drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
