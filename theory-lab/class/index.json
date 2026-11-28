@@ -365,6 +365,13 @@
    "lesson": "lessons/theta-decay.html"
   },
   {
+   "slug": "time-value-of-money",
+   "title": "Time value of money, from scratch",
+   "minutes": 18,
+   "blurb": "Why a dollar today beats a dollar next year: compounding, discount factors, e, real rates, and why a currency forward below spot is not a forecast.",
+   "lesson": "lessons/time-value-of-money.html"
+  },
+  {
    "slug": "trade-management-exits",
    "title": "Managing the trade, from scratch",
    "minutes": 20,
