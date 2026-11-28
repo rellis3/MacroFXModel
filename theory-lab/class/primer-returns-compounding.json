@@ -2,7 +2,7 @@
   "slug": "primer-returns-compounding",
   "title": "Returns and compounding, explained",
   "lesson": "lessons/primer-returns-compounding.html",
-  "minutes": 6,
+  "minutes": 4,
   "blurb": "Why up 50% then down 50% loses you a quarter, and how volatility quietly eats compounded returns.",
   "sources": ["lessons/primer-returns-compounding.html"],
   "scenes": [

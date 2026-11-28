@@ -2,7 +2,7 @@
   "slug": "vega-volatility-surface",
   "title": "Vega and the volatility surface, explained",
   "lesson": "lessons/vega-volatility-surface.html",
-  "minutes": 6,
+  "minutes": 5,
   "blurb": "Why every option is also a bet on how much the market will move, and what an inverted VIX curve has told us.",
   "sources": ["lessons/vega-volatility-surface.html", "js/deskEvidence.js: vix-inversion, mv-vixterm-range"],
   "scenes": [

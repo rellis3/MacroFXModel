@@ -109,14 +109,54 @@ def index():
         c = json.load(open(p, encoding='utf-8'))
         rows.append({'slug': c['slug'], 'title': c['title'], 'minutes': c.get('minutes'), 'blurb': c.get('blurb', ''), 'lesson': c['lesson']})
     json.dump({'classes': rows}, open(os.path.join(CDIR, 'index.json'), 'w', encoding='utf-8', newline='\n'), indent=1, ensure_ascii=False)
+    sync_links(rows)
+
+
+# Each lesson with a class carries a "Watch the class" callout right after its Visual Guide callout, between
+# CLASS markers so server.js (HIDE_CLASS_EDUCATION) can strip it for readers who can't see classes. A lesson whose
+# class was deleted loses the callout. Classes with no audio rendered yet still get it (the page falls back to the
+# browser's voice).
+CLASS_BLOCK = re.compile(r'[ \t]*<!-- CLASS:START -->.*?<!-- CLASS:END -->\r?\n?', re.S)
+MICRO_CALLOUT = re.compile(r'<div class="tl-callout">\s*<strong>Prefer pictures to prose\?</strong>.*?</div>\r?\n?', re.S)
+
+
+def callout(c, nl):
+    mins = f', about {c["minutes"]} minutes' if c.get('minutes') else ''
+    return (f'  <!-- CLASS:START -->{nl}  <div class="tl-callout tl-class-callout">{nl}'
+            f'    <strong>Rather be talked through it?</strong> Watch the <a href="../class.html?l={c["slug"]}">Class</a>: '
+            f'a teacher explains this lesson while the whiteboard draws it{mins}.{nl}  </div>{nl}  <!-- CLASS:END -->{nl}')
+
+
+def sync_links(rows):
+    have = {r['slug']: r for r in rows}
+    for p in glob.glob(os.path.join(ROOT, 'theory-lab', 'lessons', '*.html')):
+        slug = os.path.basename(p)[:-5]
+        if slug.endswith('-micro'):
+            continue
+        raw = open(p, encoding='utf-8', newline='').read()
+        nl = '\r\n' if '\r\n' in raw else '\n'
+        s = CLASS_BLOCK.sub('', raw)
+        if slug in have:
+            m = MICRO_CALLOUT.search(s)
+            if not m:
+                print(f'{slug}: no Visual Guide callout to sit beside; class link not added'); continue
+            s = s[:m.end()] + callout(have[slug], nl) + s[m.end():]
+        if s != raw:
+            open(p, 'w', encoding='utf-8', newline='').write(s)
+            print(f'{slug}: class link {"added/updated" if slug in have else "removed"}')
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--models', required=True, help='folder holding kokoro-v1.0.int8.onnx and voices-v1.0.bin')
+    ap.add_argument('--models', help='folder holding kokoro-v1.0.int8.onnx and voices-v1.0.bin')
     ap.add_argument('--force', action='store_true')
+    ap.add_argument('--links-only', action='store_true', help='only rebuild class/index.json and the lessons\' class links')
     ap.add_argument('slugs', nargs='*')
     a = ap.parse_args()
+    if a.links_only:
+        index(); return
+    if not a.models:
+        ap.error('--models is required to render narration')
     from kokoro_onnx import Kokoro
     k = Kokoro(os.path.join(a.models, 'kokoro-v1.0.int8.onnx'), os.path.join(a.models, 'voices-v1.0.bin'))
     slugs = a.slugs or [os.path.basename(p)[:-5] for p in glob.glob(os.path.join(CDIR, '*.json'))
