@@ -1,0 +1,3782 @@
+{
+ "slug": "loss-aversion-prospect-theory",
+ "title": "Why a loss hurts twice as much, from scratch",
+ "lesson": "lessons/loss-aversion-prospect-theory.html",
+ "minutes": 20,
+ "blurb": "Prospect theory for beginners: the reference point, the S-shaped value curve, bent probabilities, the moved stop, and Barings. No maths background needed.",
+ "sources": [
+  "lessons/loss-aversion-prospect-theory.html",
+  "js/deskEvidence.js: none (lesson verdict is untested; no ledger entry on loss aversion)"
+ ],
+ "scenes": [
+  {
+   "title": "Finding and losing $100",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with two days. On Monday, you find $100 in an old coat pocket. That feels good.",
+     "speak": "Let's start with two days. On Monday, you find 100 dollars in an old coat pocket. That feels good.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the same $100, two days",
+       "size": 26
+      },
+      {
+       "icon": "c1",
+       "name": "cash",
+       "x": 110,
+       "y": 90,
+       "s": 1.2,
+       "tone": "green",
+       "sym": "$",
+       "label": "Monday: find $100"
+      }
+     ]
+    },
+    {
+     "say": "On Tuesday, $100 falls out of your wallet and is gone. Same amount. But for most people, losing it feels worse than finding it felt good.",
+     "speak": "On Tuesday, 100 dollars falls out of your wallet and is gone. Same amount. But for most people, losing it feels worse than finding it felt good.",
+     "do": [
+      {
+       "icon": "c2",
+       "name": "cash",
+       "x": 570,
+       "y": 90,
+       "s": 1.2,
+       "tone": "red",
+       "sym": "$",
+       "label": "Tuesday: lose $100"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 150,
+       "text": "≠",
+       "size": 60,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Children know this. Get a sticker and you're a bit happy. Lose a sticker and you're much sadder than the sticker ever made you happy.",
+     "do": [
+      {
+       "box": "eli",
+       "x": 130,
+       "y": 268,
+       "w": 540,
+       "h": 64,
+       "text": "gain a sticker: a bit happy · lose one: very sad",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That gap has a name: loss aversion. This class is about where it comes from, the shape it has, and what it does to a trader at the screen. It's the first of six lessons on the person behind the trade.",
+     "do": [
+      {
+       "box": "la",
+       "x": 230,
+       "y": 350,
+       "w": 340,
+       "h": 64,
+       "text": "loss aversion",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The coin-flip test",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a simple bet. Flip a coin. Tails, you lose $100. Heads, you win some amount.",
+     "speak": "Here's a simple bet. Flip a coin. Tails, you lose 100 dollars. Heads, you win some amount.",
+     "do": [
+      {
+       "icon": "coin",
+       "name": "coin",
+       "x": 60,
+       "y": 90,
+       "s": 1.1,
+       "tone": "amber",
+       "sym": "?",
+       "label": "one flip"
+      },
+      {
+       "box": "tl",
+       "x": 260,
+       "y": 90,
+       "w": 220,
+       "h": 90,
+       "text": "tails",
+       "sub": "lose $100",
+       "tone": "red"
+      },
+      {
+       "box": "hd",
+       "x": 520,
+       "y": 90,
+       "w": 220,
+       "h": 90,
+       "text": "heads",
+       "sub": "win $ ?",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A machine that only cares about averages would play for any win above $100. How big would the win need to be before you'd happily play? Pause and decide.",
+     "speak": "A machine that only cares about averages would play for any win above 100 dollars. How big would the win need to be before you'd happily play? Pause and decide.",
+     "ask": {
+      "q": "Tails you lose $100. What is the smallest win on heads that would make you happy to play?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "pulse": "hd"
+      }
+     ]
+    },
+    {
+     "say": "Most people want about $200 on heads before they'll play. They demand roughly twice the loss. That's where the slogan comes from: losses hurt about twice as much as gains.",
+     "speak": "Most people want about 200 dollars on heads before they'll play. They demand roughly twice the loss. That's where the slogan comes from: losses hurt about twice as much as gains.",
+     "do": [
+      {
+       "sub": "hd",
+       "text": "most want ≈ $200"
+      },
+      {
+       "box": "x2",
+       "x": 260,
+       "y": 230,
+       "w": 480,
+       "h": 70,
+       "text": "the win must be about 2× the loss",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Notice what that costs. Asking for $200 means turning down every flip with a win between $100 and $200. Every one of those pays money on average.",
+     "speak": "Notice what that costs. Asking for 200 dollars means turning down every flip with a win between 100 dollars and 200 dollars. Every one of those pays money on average.",
+     "do": [
+      {
+       "box": "cost",
+       "x": 260,
+       "y": 330,
+       "w": 480,
+       "h": 80,
+       "text": "turned down: wins of $101 to $199",
+       "sub": "all of them pay on average",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Gains and losses, not wealth",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The older theory of choice, called expected utility, said you care about how much money you end up with. An account worth $100,000 is worth the same to you whether it was $90,000 or $110,000 yesterday.",
+     "speak": "The older theory of choice, called expected utility, said you care about how much money you end up with. An account worth 100,000 dollars is worth the same to you whether it was 90,000 dollars or 110,000 dollars yesterday.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what do you actually feel?",
+       "size": 26
+      },
+      {
+       "box": "old",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 80,
+       "text": "old view: only final wealth matters",
+       "sub": "$100,000 is $100,000, however you got there",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 1979, Daniel Kahneman and Amos Tversky showed that people don't behave that way. Their paper was called prospect theory.",
+     "do": [
+      {
+       "cross": "old"
+      }
+     ]
+    },
+    {
+     "say": "Instead, you feel each outcome as a change from a reference point. Call the money you end up with W, and the reference point r.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 222,
+       "size": 44,
+       "parts": [
+        [
+         "x",
+         "x",
+         null,
+         true
+        ],
+        [
+         " = ",
+         "eqs",
+         null,
+         true
+        ],
+        [
+         "W",
+         "W",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "r",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "nw",
+       "x": 290,
+       "y": 270,
+       "text": "W: what you end up with",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "nr",
+       "x": 560,
+       "y": 270,
+       "text": "r: the reference point",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So x, the thing you actually feel, is W minus r. It's a gain when x is above zero, and a loss when it's below.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "x",
+        "eqs"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "x",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For a trader, the reference point is almost always the entry price. Your P&L column shows x directly, in red or green. That's convenient, and it's also how the bias gets in.",
+     "speak": "For a trader, the reference point is almost always the entry price. Your P and L column shows x directly, in red or green. That's convenient, and it's also how the bias gets in.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "pl",
+       "x": 160,
+       "y": 310,
+       "w": 480,
+       "h": 96,
+       "text": "r = your entry price",
+       "sub": "the P&L column is x, in red or green",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Gains: each dollar feels smaller",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Kahneman and Tversky drew how a gain or a loss feels as a curve, called the value function. Across is the gain in dollars. Up is how good it feels, in units of feeling, not dollars.",
+     "do": [
+      {
+       "chart": "g",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 360,
+       "title": "how a gain feels",
+       "xd": [
+        0,
+        1000
+       ],
+       "yd": [
+        0,
+        1000
+       ],
+       "yt": [
+        [
+         250,
+         "250"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1000"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "$500"
+        ],
+        [
+         1000,
+         "$1,000"
+        ]
+       ],
+       "pl": 50,
+       "pr": 34
+      },
+      {
+       "series": "gd",
+       "chart": "g",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1000,
+         1000
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "label": "plain dollars",
+       "lat": [
+        820,
+        820
+       ],
+       "ldx": -64,
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "Their 1992 follow-up paper wrote the gain side as x to the power alpha. Alpha is the curvature.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 650,
+       "y": 110,
+       "size": 40,
+       "parts": [
+        [
+         "v(x) = ",
+         "v"
+        ],
+        [
+         "x^",
+         "x"
+        ],
+        [
+         "α",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With alpha below 1, each extra dollar feels a little smaller than the last. The typical value they found was 0.88.",
+     "speak": "With alpha below 1, each extra dollar feels a little smaller than the last. The typical value they found was nought point eight eight.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "a",
+       "tone": "amber"
+      },
+      {
+       "series": "gc",
+       "chart": "g",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         25,
+         17.0
+        ],
+        [
+         50,
+         31.3
+        ],
+        [
+         75,
+         44.7
+        ],
+        [
+         100,
+         57.5
+        ],
+        [
+         125,
+         70.0
+        ],
+        [
+         150,
+         82.2
+        ],
+        [
+         175,
+         94.2
+        ],
+        [
+         200,
+         105.9
+        ],
+        [
+         225,
+         117.5
+        ],
+        [
+         250,
+         128.9
+        ],
+        [
+         275,
+         140.2
+        ],
+        [
+         300,
+         151.3
+        ],
+        [
+         325,
+         162.4
+        ],
+        [
+         350,
+         173.3
+        ],
+        [
+         375,
+         184.1
+        ],
+        [
+         400,
+         194.9
+        ],
+        [
+         425,
+         205.6
+        ],
+        [
+         450,
+         216.2
+        ],
+        [
+         475,
+         226.7
+        ],
+        [
+         500,
+         237.2
+        ],
+        [
+         525,
+         247.6
+        ],
+        [
+         550,
+         257.9
+        ],
+        [
+         575,
+         268.2
+        ],
+        [
+         600,
+         278.5
+        ],
+        [
+         625,
+         288.7
+        ],
+        [
+         650,
+         298.8
+        ],
+        [
+         675,
+         308.9
+        ],
+        [
+         700,
+         318.9
+        ],
+        [
+         725,
+         328.9
+        ],
+        [
+         750,
+         338.9
+        ],
+        [
+         775,
+         348.8
+        ],
+        [
+         800,
+         358.7
+        ],
+        [
+         825,
+         368.5
+        ],
+        [
+         850,
+         378.3
+        ],
+        [
+         875,
+         388.1
+        ],
+        [
+         900,
+         397.9
+        ],
+        [
+         925,
+         407.6
+        ],
+        [
+         950,
+         417.3
+        ],
+        [
+         975,
+         426.9
+        ],
+        [
+         1000,
+         436.5
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1800,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "So the first $500 feels like 237. Doubling to $1,000 only takes you to 436, not 474. The curve bends over. That shape is called concave.",
+     "speak": "So the first 500 dollars feels like 237. Doubling to 1,000 dollars only takes you to 436, not 474. The curve bends over. That shape is called concave.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "dot": "d1",
+       "chart": "g",
+       "at": [
+        500,
+        237.2
+       ],
+       "text": "237",
+       "tone": "amber",
+       "dy": -16
+      },
+      {
+       "dot": "d2",
+       "chart": "g",
+       "at": [
+        1000,
+        436.5
+       ],
+       "text": "436",
+       "tone": "amber",
+       "dx": -30,
+       "dy": -16
+      },
+      {
+       "box": "cv",
+       "x": 535,
+       "y": 170,
+       "w": 240,
+       "h": 90,
+       "text": "concave",
+       "sub": "flattens as it grows",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Concave means a sure gain beats a gamble with the same average. So you lock gains in. You're risk-averse when you're ahead.",
+     "do": [
+      {
+       "box": "ra",
+       "x": 535,
+       "y": 290,
+       "w": 240,
+       "h": 110,
+       "text": "bank the\nsure gain",
+       "sub": "risk-averse when ahead",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Losses: mirrored, and steeper",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the loss side, to the left of zero. It mirrors the gain side: minus, minus x, to the power beta. Beta was also 0.88.",
+     "speak": "Now the loss side, to the left of zero. It mirrors the gain side: minus, minus x, to the power beta. Beta was also nought point eight eight.",
+     "do": [
+      {
+       "chart": "f",
+       "x": 50,
+       "y": 78,
+       "w": 500,
+       "h": 344,
+       "title": "how a gain or loss feels",
+       "xd": [
+        -1000,
+        1000
+       ],
+       "yd": [
+        -1000,
+        500
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -750,
+         "−750"
+        ],
+        [
+         -250,
+         "−250"
+        ],
+        [
+         250,
+         "+250"
+        ]
+       ],
+       "xt": [
+        [
+         -1000,
+         "−$1,000"
+        ],
+        [
+         0,
+         "entry"
+        ],
+        [
+         1000,
+         "+$1,000"
+        ]
+       ],
+       "pl": 52,
+       "pr": 34
+      },
+      {
+       "series": "fg",
+       "chart": "f",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         25,
+         17.0
+        ],
+        [
+         50,
+         31.3
+        ],
+        [
+         75,
+         44.7
+        ],
+        [
+         100,
+         57.5
+        ],
+        [
+         125,
+         70.0
+        ],
+        [
+         150,
+         82.2
+        ],
+        [
+         175,
+         94.2
+        ],
+        [
+         200,
+         105.9
+        ],
+        [
+         225,
+         117.5
+        ],
+        [
+         250,
+         128.9
+        ],
+        [
+         275,
+         140.2
+        ],
+        [
+         300,
+         151.3
+        ],
+        [
+         325,
+         162.4
+        ],
+        [
+         350,
+         173.3
+        ],
+        [
+         375,
+         184.1
+        ],
+        [
+         400,
+         194.9
+        ],
+        [
+         425,
+         205.6
+        ],
+        [
+         450,
+         216.2
+        ],
+        [
+         475,
+         226.7
+        ],
+        [
+         500,
+         237.2
+        ],
+        [
+         525,
+         247.6
+        ],
+        [
+         550,
+         257.9
+        ],
+        [
+         575,
+         268.2
+        ],
+        [
+         600,
+         278.5
+        ],
+        [
+         625,
+         288.7
+        ],
+        [
+         650,
+         298.8
+        ],
+        [
+         675,
+         308.9
+        ],
+        [
+         700,
+         318.9
+        ],
+        [
+         725,
+         328.9
+        ],
+        [
+         750,
+         338.9
+        ],
+        [
+         775,
+         348.8
+        ],
+        [
+         800,
+         358.7
+        ],
+        [
+         825,
+         368.5
+        ],
+        [
+         850,
+         378.3
+        ],
+        [
+         875,
+         388.1
+        ],
+        [
+         900,
+         397.9
+        ],
+        [
+         925,
+         407.6
+        ],
+        [
+         950,
+         417.3
+        ],
+        [
+         975,
+         426.9
+        ],
+        [
+         1000,
+         436.5
+        ]
+       ],
+       "tone": "purple",
+       "ms": 600,
+       "width": 3
+      },
+      {
+       "eq": "e",
+       "x": 668,
+       "y": 100,
+       "size": 28,
+       "parts": [
+        [
+         "v(x) = ",
+         "v"
+        ],
+        [
+         "−",
+         "lam0"
+        ],
+        [
+         "λ",
+         "lam",
+         "amber",
+         true
+        ],
+        [
+         "(−x)^",
+         "x"
+        ],
+        [
+         "β",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "series": "fl0",
+       "chart": "f",
+       "pts": [
+        [
+         -1000,
+         -436.5
+        ],
+        [
+         -975,
+         -426.9
+        ],
+        [
+         -950,
+         -417.3
+        ],
+        [
+         -925,
+         -407.6
+        ],
+        [
+         -900,
+         -397.9
+        ],
+        [
+         -875,
+         -388.1
+        ],
+        [
+         -850,
+         -378.3
+        ],
+        [
+         -825,
+         -368.5
+        ],
+        [
+         -800,
+         -358.7
+        ],
+        [
+         -775,
+         -348.8
+        ],
+        [
+         -750,
+         -338.9
+        ],
+        [
+         -725,
+         -328.9
+        ],
+        [
+         -700,
+         -318.9
+        ],
+        [
+         -675,
+         -308.9
+        ],
+        [
+         -650,
+         -298.8
+        ],
+        [
+         -625,
+         -288.7
+        ],
+        [
+         -600,
+         -278.5
+        ],
+        [
+         -575,
+         -268.2
+        ],
+        [
+         -550,
+         -257.9
+        ],
+        [
+         -525,
+         -247.6
+        ],
+        [
+         -500,
+         -237.2
+        ],
+        [
+         -475,
+         -226.7
+        ],
+        [
+         -450,
+         -216.2
+        ],
+        [
+         -425,
+         -205.6
+        ],
+        [
+         -400,
+         -194.9
+        ],
+        [
+         -375,
+         -184.1
+        ],
+        [
+         -350,
+         -173.3
+        ],
+        [
+         -325,
+         -162.4
+        ],
+        [
+         -300,
+         -151.3
+        ],
+        [
+         -275,
+         -140.2
+        ],
+        [
+         -250,
+         -128.9
+        ],
+        [
+         -225,
+         -117.5
+        ],
+        [
+         -200,
+         -105.9
+        ],
+        [
+         -175,
+         -94.2
+        ],
+        [
+         -150,
+         -82.2
+        ],
+        [
+         -125,
+         -70.0
+        ],
+        [
+         -100,
+         -57.5
+        ],
+        [
+         -75,
+         -44.7
+        ],
+        [
+         -50,
+         -31.3
+        ],
+        [
+         -25,
+         -17.0
+        ],
+        [
+         0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "So the second $100 lost hurts a little less than the first. The curve flattens as losses grow. On this side that shape is convex, and convex means a gamble beats a sure loss with the same average. You're risk-seeking when you're behind.",
+     "speak": "So the second 100 dollars lost hurts a little less than the first. The curve flattens as losses grow. On this side that shape is convex, and convex means a gamble beats a sure loss with the same average. You're risk-seeking when you're behind.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "b",
+       "tone": "blue"
+      },
+      {
+       "box": "rs",
+       "x": 570,
+       "y": 150,
+       "w": 210,
+       "h": 90,
+       "text": "convex",
+       "sub": "gamble to avoid",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then the third ingredient: lambda, the loss-aversion coefficient. Multiply the whole loss side by lambda. The 1992 estimate was 2.25.",
+     "speak": "Then the third ingredient: lambda, the loss-aversion coefficient. Multiply the whole loss side by lambda. The 1992 estimate was two point two five.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "lam"
+      },
+      {
+       "hl": "e",
+       "part": "lam",
+       "tone": "amber"
+      },
+      {
+       "series": "fl",
+       "chart": "f",
+       "pts": [
+        [
+         -1000,
+         -982.2
+        ],
+        [
+         -975,
+         -960.5
+        ],
+        [
+         -950,
+         -938.8
+        ],
+        [
+         -925,
+         -917.0
+        ],
+        [
+         -900,
+         -895.2
+        ],
+        [
+         -875,
+         -873.3
+        ],
+        [
+         -850,
+         -851.3
+        ],
+        [
+         -825,
+         -829.2
+        ],
+        [
+         -800,
+         -807.1
+        ],
+        [
+         -775,
+         -784.8
+        ],
+        [
+         -750,
+         -762.5
+        ],
+        [
+         -725,
+         -740.1
+        ],
+        [
+         -700,
+         -717.6
+        ],
+        [
+         -675,
+         -695.0
+        ],
+        [
+         -650,
+         -672.3
+        ],
+        [
+         -625,
+         -649.5
+        ],
+        [
+         -600,
+         -626.5
+        ],
+        [
+         -575,
+         -603.5
+        ],
+        [
+         -550,
+         -580.4
+        ],
+        [
+         -525,
+         -557.1
+        ],
+        [
+         -500,
+         -533.7
+        ],
+        [
+         -475,
+         -510.1
+        ],
+        [
+         -450,
+         -486.4
+        ],
+        [
+         -425,
+         -462.6
+        ],
+        [
+         -400,
+         -438.5
+        ],
+        [
+         -375,
+         -414.3
+        ],
+        [
+         -350,
+         -389.9
+        ],
+        [
+         -325,
+         -365.3
+        ],
+        [
+         -300,
+         -340.4
+        ],
+        [
+         -275,
+         -315.4
+        ],
+        [
+         -250,
+         -290.0
+        ],
+        [
+         -225,
+         -264.3
+        ],
+        [
+         -200,
+         -238.3
+        ],
+        [
+         -175,
+         -211.9
+        ],
+        [
+         -150,
+         -185.0
+        ],
+        [
+         -125,
+         -157.6
+        ],
+        [
+         -100,
+         -129.5
+        ],
+        [
+         -75,
+         -100.5
+        ],
+        [
+         -50,
+         -70.4
+        ],
+        [
+         -25,
+         -38.2
+        ],
+        [
+         0,
+         0.0
+        ]
+       ],
+       "tone": "red",
+       "ms": 1600,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "That makes losses steeper than gains, and it puts a kink at zero, right at your entry price. The full curve is shaped like a lazy S, with a corner in the middle.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "dim": "fl0"
+      },
+      {
+       "box": "k",
+       "x": 570,
+       "y": 270,
+       "w": 210,
+       "h": 100,
+       "text": "λ = 2.25",
+       "sub": "the kink at entry",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Twice as much, in numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put numbers on it. A gain of $500 is 500 to the power 0.88. That feels like 237.2.",
+     "speak": "Let's put numbers on it. A gain of 500 dollars is 500 to the power nought point eight eight. That feels like 237 point two.",
+     "do": [
+      {
+       "chart": "f",
+       "x": 30,
+       "y": 70,
+       "w": 430,
+       "h": 360,
+       "title": "the value function, 1992 numbers",
+       "xd": [
+        -1000,
+        1000
+       ],
+       "yd": [
+        -1000,
+        500
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -750,
+         "−750"
+        ],
+        [
+         -250,
+         "−250"
+        ],
+        [
+         250,
+         "+250"
+        ]
+       ],
+       "xt": [
+        [
+         -1000,
+         "−$1,000"
+        ],
+        [
+         0,
+         "entry"
+        ],
+        [
+         1000,
+         "+$1,000"
+        ]
+       ],
+       "pl": 52,
+       "pr": 34
+      },
+      {
+       "series": "fc",
+       "chart": "f",
+       "pts": [
+        [
+         -1000,
+         -982.2
+        ],
+        [
+         -975,
+         -960.5
+        ],
+        [
+         -950,
+         -938.8
+        ],
+        [
+         -925,
+         -917.0
+        ],
+        [
+         -900,
+         -895.2
+        ],
+        [
+         -875,
+         -873.3
+        ],
+        [
+         -850,
+         -851.3
+        ],
+        [
+         -825,
+         -829.2
+        ],
+        [
+         -800,
+         -807.1
+        ],
+        [
+         -775,
+         -784.8
+        ],
+        [
+         -750,
+         -762.5
+        ],
+        [
+         -725,
+         -740.1
+        ],
+        [
+         -700,
+         -717.6
+        ],
+        [
+         -675,
+         -695.0
+        ],
+        [
+         -650,
+         -672.3
+        ],
+        [
+         -625,
+         -649.5
+        ],
+        [
+         -600,
+         -626.5
+        ],
+        [
+         -575,
+         -603.5
+        ],
+        [
+         -550,
+         -580.4
+        ],
+        [
+         -525,
+         -557.1
+        ],
+        [
+         -500,
+         -533.7
+        ],
+        [
+         -475,
+         -510.1
+        ],
+        [
+         -450,
+         -486.4
+        ],
+        [
+         -425,
+         -462.6
+        ],
+        [
+         -400,
+         -438.5
+        ],
+        [
+         -375,
+         -414.3
+        ],
+        [
+         -350,
+         -389.9
+        ],
+        [
+         -325,
+         -365.3
+        ],
+        [
+         -300,
+         -340.4
+        ],
+        [
+         -275,
+         -315.4
+        ],
+        [
+         -250,
+         -290.0
+        ],
+        [
+         -225,
+         -264.3
+        ],
+        [
+         -200,
+         -238.3
+        ],
+        [
+         -175,
+         -211.9
+        ],
+        [
+         -150,
+         -185.0
+        ],
+        [
+         -125,
+         -157.6
+        ],
+        [
+         -100,
+         -129.5
+        ],
+        [
+         -75,
+         -100.5
+        ],
+        [
+         -50,
+         -70.4
+        ],
+        [
+         -25,
+         -38.2
+        ],
+        [
+         0,
+         0.0
+        ],
+        [
+         25,
+         17.0
+        ],
+        [
+         50,
+         31.3
+        ],
+        [
+         75,
+         44.7
+        ],
+        [
+         100,
+         57.5
+        ],
+        [
+         125,
+         70.0
+        ],
+        [
+         150,
+         82.2
+        ],
+        [
+         175,
+         94.2
+        ],
+        [
+         200,
+         105.9
+        ],
+        [
+         225,
+         117.5
+        ],
+        [
+         250,
+         128.9
+        ],
+        [
+         275,
+         140.2
+        ],
+        [
+         300,
+         151.3
+        ],
+        [
+         325,
+         162.4
+        ],
+        [
+         350,
+         173.3
+        ],
+        [
+         375,
+         184.1
+        ],
+        [
+         400,
+         194.9
+        ],
+        [
+         425,
+         205.6
+        ],
+        [
+         450,
+         216.2
+        ],
+        [
+         475,
+         226.7
+        ],
+        [
+         500,
+         237.2
+        ],
+        [
+         525,
+         247.6
+        ],
+        [
+         550,
+         257.9
+        ],
+        [
+         575,
+         268.2
+        ],
+        [
+         600,
+         278.5
+        ],
+        [
+         625,
+         288.7
+        ],
+        [
+         650,
+         298.8
+        ],
+        [
+         675,
+         308.9
+        ],
+        [
+         700,
+         318.9
+        ],
+        [
+         725,
+         328.9
+        ],
+        [
+         750,
+         338.9
+        ],
+        [
+         775,
+         348.8
+        ],
+        [
+         800,
+         358.7
+        ],
+        [
+         825,
+         368.5
+        ],
+        [
+         850,
+         378.3
+        ],
+        [
+         875,
+         388.1
+        ],
+        [
+         900,
+         397.9
+        ],
+        [
+         925,
+         407.6
+        ],
+        [
+         950,
+         417.3
+        ],
+        [
+         975,
+         426.9
+        ],
+        [
+         1000,
+         436.5
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1200,
+       "width": 3
+      },
+      {
+       "dot": "dg",
+       "chart": "f",
+       "at": [
+        500,
+        237.2
+       ],
+       "text": "+237",
+       "tone": "green",
+       "dy": -18
+      },
+      {
+       "eq": "e1",
+       "x": 630,
+       "y": 120,
+       "size": 24,
+       "parts": [
+        [
+         "v(500) = 500^",
+         "a"
+        ],
+        [
+         "0.88",
+         "p",
+         "blue"
+        ],
+        [
+         " = 237.2",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A loss of $500 is minus 2.25, times that same 237.2. It feels like minus 533.7.",
+     "speak": "A loss of 500 dollars is minus two point two five, times that same 237 point two. It feels like minus 533 point seven.",
+     "do": [
+      {
+       "dot": "dl",
+       "chart": "f",
+       "at": [
+        -500,
+        -533.7
+       ],
+       "text": "−534",
+       "tone": "red",
+       "dx": 34,
+       "dy": 4,
+       "anchor": "start"
+      },
+      {
+       "eq": "e2",
+       "x": 630,
+       "y": 190,
+       "size": 24,
+       "parts": [
+        [
+         "v(−500) = ",
+         "a"
+        ],
+        [
+         "−2.25",
+         "l",
+         "amber"
+        ],
+        [
+         " × 237.2",
+         "b"
+        ]
+       ]
+      },
+      {
+       "eq": "e3",
+       "x": 630,
+       "y": 240,
+       "size": 24,
+       "parts": [
+        [
+         "= −533.7",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Same $500. The loss weighs 2.25 times the gain. That's all lambda means: the size of the gap between the two sides.",
+     "speak": "Same 500 dollars. The loss weighs two point two five times the gain. That's all lambda means: the size of the gap between the two sides.",
+     "do": [
+      {
+       "hl": "e2",
+       "part": "l",
+       "tone": "amber"
+      },
+      {
+       "box": "x",
+       "x": 500,
+       "y": 300,
+       "w": 270,
+       "h": 100,
+       "text": "loss ÷ gain",
+       "sub": "= 2.25×",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Turning down a good bet",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's what that does to a bet. A coin flip: win $150, or lose $100. On average it pays $25 a flip. Most people still turn it down.",
+     "speak": "Here's what that does to a bet. A coin flip: win 150 dollars, or lose 100 dollars. On average it pays 25 dollars a flip. Most people still turn it down.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "win $150 or lose $100: +$25 on average",
+       "size": 24
+      },
+      {
+       "box": "w",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "win $150 feels",
+       "sub": "150^0.88 = 82.2",
+       "tone": "green"
+      },
+      {
+       "box": "l",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "lose $100 feels",
+       "sub": "2.25 × 57.5 = 129.5",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Why? The win feels like 82.2. The loss feels like 129.5. The pain is bigger than the pleasure, so the flip feels bad, even though it pays.",
+     "speak": "Why? The win feels like 82 point two. The loss feels like 129 point five. The pain is bigger than the pleasure, so the flip feels bad, even though it pays.",
+     "do": [
+      {
+       "pulse": "l"
+      }
+     ]
+    },
+    {
+     "say": "How low would lambda have to be before the flip is accepted? The win must outweigh lambda times the loss. That works out at lambda below about 1.43.",
+     "speak": "How low would lambda have to be before the flip is accepted? The win must outweigh lambda times the loss. That works out at lambda below about one point four three.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 240,
+       "size": 32,
+       "parts": [
+        [
+         "150^0.88",
+         "a"
+        ],
+        [
+         "  >  ",
+         "g"
+        ],
+        [
+         "λ",
+         "lam",
+         "amber"
+        ],
+        [
+         " × 100^0.88",
+         "b"
+        ]
+       ]
+      },
+      {
+       "box": "th",
+       "x": 230,
+       "y": 280,
+       "w": 340,
+       "h": 64,
+       "text": "accept only if λ < 1.43",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The typical 2.25 is far above that. But treat 2.25 as a typical person in a laboratory, not a law. Later studies find lambda anywhere from a little above 1 to well above 2, depending on the stakes, the people and how the question is framed.",
+     "speak": "The typical two point two five is far above that. But treat two point two five as a typical person in a laboratory, not a law. Later studies find lambda anywhere from a little above 1 to well above 2, depending on the stakes, the people and how the question is framed.",
+     "do": [
+      {
+       "box": "n",
+       "x": 110,
+       "y": 362,
+       "w": 580,
+       "h": 64,
+       "text": "λ = 2.25 is a lab median, not a constant",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Chances get bent too",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Prospect theory has a second ingredient. You don't weigh an outcome by its true probability, p. You weigh it by how big the chance feels, a decision weight called w of p.",
+     "do": [
+      {
+       "chart": "p",
+       "x": 40,
+       "y": 70,
+       "w": 440,
+       "h": 360,
+       "title": "how big a chance feels",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "true p 0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "pd",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         1
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "label": "as they are",
+       "lat": [
+        0.6,
+        0.6
+       ],
+       "ldx": -46,
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "The 1992 paper bends it with one number, gamma. Gamma of 1 means no bending. Their estimate was 0.61 for gains, and 0.69 for losses.",
+     "speak": "The 1992 paper bends it with one number, gamma. Gamma of 1 means no bending. Their estimate was nought point six one for gains, and nought point six nine for losses.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 640,
+       "y": 110,
+       "size": 24,
+       "parts": [
+        [
+         "w(p): bent by ",
+         "a"
+        ],
+        [
+         "γ",
+         "g",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "box": "gv",
+       "x": 510,
+       "y": 150,
+       "w": 260,
+       "h": 80,
+       "text": "γ = 0.61 gains",
+       "sub": "0.69 losses · 1 = none",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "series": "pw",
+       "chart": "p",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.01,
+         0.0553
+        ],
+        [
+         0.02,
+         0.0811
+        ],
+        [
+         0.03,
+         0.1008
+        ],
+        [
+         0.04,
+         0.1173
+        ],
+        [
+         0.05,
+         0.1316
+        ],
+        [
+         0.06,
+         0.1444
+        ],
+        [
+         0.07,
+         0.1561
+        ],
+        [
+         0.08,
+         0.1669
+        ],
+        [
+         0.09,
+         0.1769
+        ],
+        [
+         0.1,
+         0.1863
+        ],
+        [
+         0.11,
+         0.1952
+        ],
+        [
+         0.12,
+         0.2037
+        ],
+        [
+         0.13,
+         0.2117
+        ],
+        [
+         0.14,
+         0.2195
+        ],
+        [
+         0.15,
+         0.2269
+        ],
+        [
+         0.16,
+         0.2341
+        ],
+        [
+         0.17,
+         0.2411
+        ],
+        [
+         0.18,
+         0.2478
+        ],
+        [
+         0.19,
+         0.2544
+        ],
+        [
+         0.2,
+         0.2608
+        ],
+        [
+         0.21,
+         0.267
+        ],
+        [
+         0.22,
+         0.2731
+        ],
+        [
+         0.23,
+         0.2791
+        ],
+        [
+         0.24,
+         0.285
+        ],
+        [
+         0.25,
+         0.2907
+        ],
+        [
+         0.26,
+         0.2964
+        ],
+        [
+         0.27,
+         0.302
+        ],
+        [
+         0.28,
+         0.3075
+        ],
+        [
+         0.29,
+         0.313
+        ],
+        [
+         0.3,
+         0.3184
+        ],
+        [
+         0.31,
+         0.3237
+        ],
+        [
+         0.32,
+         0.329
+        ],
+        [
+         0.33,
+         0.3342
+        ],
+        [
+         0.34,
+         0.3394
+        ],
+        [
+         0.35,
+         0.3446
+        ],
+        [
+         0.36,
+         0.3497
+        ],
+        [
+         0.37,
+         0.3548
+        ],
+        [
+         0.38,
+         0.3599
+        ],
+        [
+         0.39,
+         0.365
+        ],
+        [
+         0.4,
+         0.37
+        ],
+        [
+         0.41,
+         0.3751
+        ],
+        [
+         0.42,
+         0.3801
+        ],
+        [
+         0.43,
+         0.3851
+        ],
+        [
+         0.44,
+         0.3902
+        ],
+        [
+         0.45,
+         0.3952
+        ],
+        [
+         0.46,
+         0.4003
+        ],
+        [
+         0.47,
+         0.4053
+        ],
+        [
+         0.48,
+         0.4104
+        ],
+        [
+         0.49,
+         0.4155
+        ],
+        [
+         0.5,
+         0.4206
+        ],
+        [
+         0.51,
+         0.4258
+        ],
+        [
+         0.52,
+         0.431
+        ],
+        [
+         0.53,
+         0.4362
+        ],
+        [
+         0.54,
+         0.4414
+        ],
+        [
+         0.55,
+         0.4467
+        ],
+        [
+         0.56,
+         0.452
+        ],
+        [
+         0.57,
+         0.4574
+        ],
+        [
+         0.58,
+         0.4628
+        ],
+        [
+         0.59,
+         0.4683
+        ],
+        [
+         0.6,
+         0.4739
+        ],
+        [
+         0.61,
+         0.4795
+        ],
+        [
+         0.62,
+         0.4851
+        ],
+        [
+         0.63,
+         0.4909
+        ],
+        [
+         0.64,
+         0.4967
+        ],
+        [
+         0.65,
+         0.5027
+        ],
+        [
+         0.66,
+         0.5087
+        ],
+        [
+         0.67,
+         0.5148
+        ],
+        [
+         0.68,
+         0.521
+        ],
+        [
+         0.69,
+         0.5274
+        ],
+        [
+         0.7,
+         0.5338
+        ],
+        [
+         0.71,
+         0.5404
+        ],
+        [
+         0.72,
+         0.5471
+        ],
+        [
+         0.73,
+         0.554
+        ],
+        [
+         0.74,
+         0.5611
+        ],
+        [
+         0.75,
+         0.5683
+        ],
+        [
+         0.76,
+         0.5757
+        ],
+        [
+         0.77,
+         0.5833
+        ],
+        [
+         0.78,
+         0.5911
+        ],
+        [
+         0.79,
+         0.5991
+        ],
+        [
+         0.8,
+         0.6074
+        ],
+        [
+         0.81,
+         0.616
+        ],
+        [
+         0.82,
+         0.6249
+        ],
+        [
+         0.83,
+         0.6341
+        ],
+        [
+         0.84,
+         0.6437
+        ],
+        [
+         0.85,
+         0.6537
+        ],
+        [
+         0.86,
+         0.6642
+        ],
+        [
+         0.87,
+         0.6751
+        ],
+        [
+         0.88,
+         0.6866
+        ],
+        [
+         0.89,
+         0.6988
+        ],
+        [
+         0.9,
+         0.7117
+        ],
+        [
+         0.91,
+         0.7255
+        ],
+        [
+         0.92,
+         0.7403
+        ],
+        [
+         0.93,
+         0.7563
+        ],
+        [
+         0.94,
+         0.7738
+        ],
+        [
+         0.95,
+         0.7932
+        ],
+        [
+         0.96,
+         0.8151
+        ],
+        [
+         0.97,
+         0.8404
+        ],
+        [
+         0.98,
+         0.871
+        ],
+        [
+         0.99,
+         0.9116
+        ],
+        [
+         1.0,
+         1.0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1800,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "With gamma below 1, small chances are overweighted, and big ones underweighted. A 1% chance feels like about 5.5%. A 99% chance feels like only about 91%.",
+     "speak": "With gamma below 1, small chances are overweighted, and big ones underweighted. A 1 percent chance feels like about five point five percent. A 99 percent chance feels like only about 91 percent.",
+     "do": [
+      {
+       "dot": "a",
+       "chart": "p",
+       "at": [
+        0.01,
+        0.055
+       ],
+       "text": "1% feels 5.5%",
+       "tone": "green",
+       "dx": 12,
+       "dy": -18,
+       "anchor": "start"
+      },
+      {
+       "dot": "b",
+       "chart": "p",
+       "at": [
+        0.99,
+        0.912
+       ],
+       "text": "99% feels 91%",
+       "tone": "red",
+       "dx": -12,
+       "dy": 26,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "That's the lottery ticket and the insurance policy in one curve. Now a question from the lesson. Why does this explain the pull of buying far out-of-the-money options, the cheap ones that only pay off on a huge move? Pause and decide.",
+     "ask": {
+      "q": "How does probability weighting explain the appeal of buying far out-of-the-money options?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "lt",
+       "x": 510,
+       "y": 260,
+       "w": 260,
+       "h": 80,
+       "text": "lottery tickets",
+       "sub": "and insurance",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A small chance of a big payoff gets a weight bigger than its true size. So it feels worth more than its average payoff. It's the same reason lottery tickets sell. On a screen, it's the pull of the setup that could go ten times.",
+     "do": [
+      {
+       "box": "ot",
+       "x": 510,
+       "y": 355,
+       "w": 260,
+       "h": 70,
+       "text": "'this could 10×'",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Feelings, not dollars",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now put the two pieces together. A bet's expected value, E V, weighs each dollar outcome by its true probability. That's what a long run of the same bet pays on average.",
+     "do": [
+      {
+       "eq": "ev",
+       "x": 400,
+       "y": 120,
+       "size": 40,
+       "parts": [
+        [
+         "EV = Σ ",
+         "a"
+        ],
+        [
+         "p",
+         "p",
+         "blue"
+        ],
+        [
+         " × ",
+         "m"
+        ],
+        [
+         "x",
+         "x",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "what the bet pays, on average",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Prospect value, V, swaps both parts for feelings. The decision weight in place of the chance, and the value function in place of the dollars. That's what you actually choose by.",
+     "do": [
+      {
+       "eq": "pv",
+       "x": 400,
+       "y": 250,
+       "size": 40,
+       "parts": [
+        [
+         "V = Σ ",
+         "a"
+        ],
+        [
+         "w(p)",
+         "p",
+         "purple"
+        ],
+        [
+         " × ",
+         "m"
+        ],
+        [
+         "v(x)",
+         "x",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 300,
+       "text": "how the bet feels: what you choose by",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Every trading mistake in this lesson lives in the gap between V and E V.",
+     "do": [
+      {
+       "box": "gap",
+       "x": 170,
+       "y": 340,
+       "w": 460,
+       "h": 70,
+       "text": "the mistakes live in the gap",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The same $500, framed two ways",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's central example. Choice one: a sure $500, or a coin flip for $1,000 or nothing. Most people take the sure $500.",
+     "speak": "Here's the lesson's central example. Choice one: a sure 500 dollars, or a coin flip for 1,000 dollars or nothing. Most people take the sure 500 dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same sizes, same odds, opposite choices",
+       "size": 24
+      },
+      {
+       "box": "gf",
+       "x": 60,
+       "y": 72,
+       "w": 320,
+       "h": 104,
+       "text": "sure +$500 or\n50% of +$1,000",
+       "sub": "?",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "lf",
+       "x": 420,
+       "y": 72,
+       "w": 320,
+       "h": 104,
+       "text": "sure −$500 or\n50% of −$1,000",
+       "sub": "?",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Choice two: a sure loss of $500, or a coin flip to lose $1,000 or nothing. Now most people take the flip. Same sizes, same odds. Why does the same person play safe in one and gamble in the other? Pause and decide.",
+     "speak": "Choice two: a sure loss of 500 dollars, or a coin flip to lose 1,000 dollars or nothing. Now most people take the flip. Same sizes, same odds. Why does the same person play safe in one and gamble in the other? Pause and decide.",
+     "ask": {
+      "q": "Why does the same person take a sure +$500 over a flip for +$1,000, but a flip for −$1,000 over a sure −$500?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "sub": "gf",
+       "text": "most take the sure thing"
+      },
+      {
+       "sub": "lf",
+       "text": "most take the flip"
+      }
+     ]
+    },
+    {
+     "say": "Score it. Gains first. The sure $500 feels like 237.2. The flip gets a weight of 0.421, times 436.5, which is 183.8. The sure thing feels better.",
+     "speak": "Score it. Gains first. The sure 500 dollars feels like 237 point two. The flip gets a weight of nought point four two one, times 436 point five, which is 183 point eight. The sure thing feels better.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 240,
+       "title": "how each choice feels (1992 numbers)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        -680,
+        300
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -500,
+         "−500"
+        ],
+        [
+         250,
+         "+250"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "sure +500"
+        ],
+        [
+         2,
+         "flip +1,000"
+        ],
+        [
+         3,
+         "sure −500"
+        ],
+        [
+         4,
+         "flip −1,000"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "b1",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         237.2,
+         "237.2",
+         "green"
+        ],
+        [
+         2,
+         183.8,
+         "183.8",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Now losses. The sure loss feels like minus 533.7. The flip gets a weight of 0.454, times minus 982.2, which is minus 445.9. The gamble feels less bad.",
+     "speak": "Now losses. The sure loss feels like minus 533 point seven. The flip gets a weight of nought point four five four, times minus 982 point two, which is minus 445 point nine. The gamble feels less bad.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "b",
+       "data": [
+        [
+         3,
+         -533.7,
+         "−533.7",
+         "red"
+        ],
+        [
+         4,
+         -445.9,
+         "−445.9",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "The answer is the curvature. Gains flatten, so half the feeling of $1,000 is less than the feeling of $500. Losses flatten too, so half the pain of losing $1,000 is less than the pain of losing $500. Lambda isn't even needed for this.",
+     "speak": "The answer is the curvature. Gains flatten, so half the feeling of 1,000 dollars is less than the feeling of 500 dollars. Losses flatten too, so half the pain of losing 1,000 dollars is less than the pain of losing 500 dollars. Lambda isn't even needed for this.",
+     "do": [
+      {
+       "pulse": "b1"
+      },
+      {
+       "pulse": "b2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The reflection effect",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Kahneman and Tversky called this the reflection effect. Only the sign changed, and the choice flipped.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the reflection effect",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 90,
+       "w": 290,
+       "h": 110,
+       "text": "ahead",
+       "sub": "play safe: bank it",
+       "size": 26,
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 470,
+       "y": 90,
+       "w": 290,
+       "h": 110,
+       "text": "behind",
+       "sub": "gamble to escape",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Their 1979 paper showed it in experiment after experiment. A large majority took the sure gain, and a large majority took the gamble once the same numbers were losses.",
+     "do": [
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "label": "flip the sign",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For a trader, that's exactly backwards. Safe when winning, reckless when losing. 'Cut your losses and let your winners run' is advice to do the opposite of what the curve pulls you toward.",
+     "do": [
+      {
+       "box": "c",
+       "x": 110,
+       "y": 260,
+       "w": 580,
+       "h": 110,
+       "text": "cut losses, let winners run",
+       "sub": "= the opposite of the curve's pull",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Down $1,000, at the stop",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the trading version. You're long. The trade is down $1,000, and price is sitting just above your stop, the exit you set in advance.",
+     "speak": "Now the trading version. You're long. The trade is down 1,000 dollars, and price is sitting just above your stop, the exit you set in advance.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "down $1,000, price at the stop",
+       "size": 24
+      },
+      {
+       "box": "st",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "let the stop go",
+       "sub": "a sure −$1,000",
+       "tone": "blue"
+      },
+      {
+       "box": "ho",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "pull the stop, hold",
+       "sub": "50% back to even, 50% −$2,200",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Or you pull the stop and hold through tomorrow's data. You judge it fifty-fifty: back to breakeven, or taken out at minus $2,200. On average, holding loses $1,100. That's worse than the stop's $1,000.",
+     "speak": "Or you pull the stop and hold through tomorrow's data. You judge it fifty-fifty: back to breakeven, or taken out at minus 2,200 dollars. On average, holding loses 1,100 dollars. That's worse than the stop's 1,000 dollars.",
+     "do": [
+      {
+       "box": "ev",
+       "x": 160,
+       "y": 200,
+       "w": 480,
+       "h": 70,
+       "text": "average: hold −$1,100 vs stop −$1,000",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So why does holding feel right? Pause and decide.",
+     "ask": {
+      "q": "Holding offers 50% back to even and 50% a loss of $2,200. Why does holding feel right?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Measured from your entry price, the stop is a sure loss on the steep side of the curve. It scores minus 982. The hold scores 0.454 times the value of minus $2,200, which is minus 892. The worse bet feels better, so you move the stop.",
+     "speak": "Measured from your entry price, the stop is a sure loss on the steep side of the curve. It scores minus 982. The hold scores nought point four five four times the value of minus 2,200 dollars, which is minus 892. The worse bet feels better, so you move the stop.",
+     "do": [
+      {
+       "box": "fs",
+       "x": 60,
+       "y": 300,
+       "w": 320,
+       "h": 100,
+       "text": "stop, from entry",
+       "sub": "feels -982",
+       "tone": "blue"
+      },
+      {
+       "box": "fh",
+       "x": 420,
+       "y": 300,
+       "w": 320,
+       "h": 100,
+       "text": "hold, from entry",
+       "sub": "feels -892: less bad",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Move the reference point",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Same position, same odds. Now measure from today's price instead, with the $1,000 already accepted as gone.",
+     "speak": "Same position, same odds. Now measure from today's price instead, with the 1,000 dollars already accepted as gone.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "measure from today, not from entry",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "fr",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 90,
+       "text": "holding, from today",
+       "sub": "a fresh coin flip: +$1,000 or −$1,200",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "From here, holding is a brand new coin flip: win $1,000 back, or lose $1,200 more. It scores minus 340, against zero for walking away. Now it's obviously a bad bet.",
+     "speak": "From here, holding is a brand new coin flip: win 1,000 dollars back, or lose 1,200 dollars more. It scores minus 340, against zero for walking away. Now it's obviously a bad bet.",
+     "do": [
+      {
+       "box": "h",
+       "x": 60,
+       "y": 200,
+       "w": 320,
+       "h": 90,
+       "text": "hold",
+       "sub": "feels -340",
+       "tone": "red"
+      },
+      {
+       "box": "wa",
+       "x": 420,
+       "y": 200,
+       "w": 320,
+       "h": 90,
+       "text": "walk away",
+       "sub": "feels 0",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The only thing that changed is where you measure from. That's why professionals ask one question: would I open this trade, at this size, right now? It moves the reference point to today, where the curve stops lying.",
+     "do": [
+      {
+       "box": "q",
+       "x": 110,
+       "y": 320,
+       "w": 580,
+       "h": 96,
+       "text": "would I open this trade,\nat this size, right now?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Barings: account 88888",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 1990, Richard Thaler and Eric Johnson named this pattern the break-even effect. After a loss, people are unusually drawn to gambles that offer a chance to get back to where they started. Here's the most expensive example on record.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: Barings, 1992 to 1995",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "be",
+       "x": 110,
+       "y": 70,
+       "w": 580,
+       "h": 70,
+       "text": "the break-even effect: chase 'back to even'",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Nick Leeson ran Barings bank's futures business in Singapore. Unusually, he controlled both the trading and the back office that recorded those trades.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 60,
+       "y": 160,
+       "s": 0.9,
+       "tone": "purple",
+       "label": "Leeson"
+      },
+      {
+       "box": "two",
+       "x": 200,
+       "y": 170,
+       "w": 300,
+       "h": 90,
+       "text": "trading + records",
+       "sub": "one person, both jobs",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 1992 an error account numbered 88888 was set up. Leeson began parking losing positions in it. First small errors, then his own losing trades.",
+     "speak": "In 1992 an error account numbered eight eight eight eight eight was set up. Leeson began parking losing positions in it. First small errors, then his own losing trades.",
+     "do": [
+      {
+       "box": "acc",
+       "x": 530,
+       "y": 170,
+       "w": 220,
+       "h": 90,
+       "text": "88888",
+       "sub": "hidden losses",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "London saw a profitable star trader. The account held the truth. Booking a loss meant a certain, visible loss. Hiding it and trading bigger offered a chance of getting back to even. So the hidden losses grew, and so did the size needed to recover them.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 60,
+       "y": 300,
+       "s": 0.8,
+       "tone": "blue",
+       "label": "London"
+      },
+      {
+       "box": "big",
+       "x": 200,
+       "y": 300,
+       "w": 550,
+       "h": 100,
+       "text": "hide it, trade bigger",
+       "sub": "short Nikkei straddles + long Nikkei futures",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Kobe, January 1995",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "He had sold large amounts of Nikkei options, called straddles, which pay as long as the index stays in a range. And he held a large long position in Nikkei 225 futures.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the bets, and the earthquake",
+       "size": 24
+      },
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 80,
+       "w": 210,
+       "h": 100,
+       "text": "the bets",
+       "sub": "straddles + futures",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On 17 January 1995 the Kobe earthquake struck, and the Nikkei fell sharply. The short options and the long futures lost money together. Leeson bought more futures, as if to hold the market up.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 295,
+       "y": 80,
+       "w": 210,
+       "h": 100,
+       "text": "17 Jan 1995",
+       "sub": "Kobe: Nikkei falls",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "k1",
+        "k2"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The exchange made margin calls, demands for more cash against the losing positions. They were met with money wired from Barings in London, which still believed the business was hedged.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 560,
+       "y": 80,
+       "w": 210,
+       "h": 100,
+       "text": "margin calls",
+       "sub": "London wires cash",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "k2",
+        "k3"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In late February Leeson left Singapore. The losses, roughly £827 million, were more than the bank's capital. Barings, founded in 1762, went into administration on 26 February 1995, and was sold to the Dutch group ING for £1.",
+     "speak": "In late February Leeson left Singapore. The losses, roughly 827 million pounds, were more than the bank's capital. Barings, founded in 1762, went into administration on 26 February 1995, and was sold to the Dutch group I N G for one pound.",
+     "do": [
+      {
+       "box": "k4",
+       "x": 150,
+       "y": 220,
+       "w": 500,
+       "h": 110,
+       "text": "≈ £827m lost, more than its capital",
+       "sub": "Barings, founded 1762, sold to ING for £1",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "k3",
+        "k4"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Leeson was arrested in Frankfurt and sentenced in Singapore to six and a half years in prison. Now a question. In this story, what did loss aversion supply, and what did it not? Pause and decide.",
+     "ask": {
+      "q": "In the Barings collapse, what did loss aversion supply and what did it not?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 385,
+       "text": "what did the bias supply, and what not?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Motive and opportunity",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Loss aversion supplied the motive. Booking a visible loss felt worse than hiding it and betting bigger to get back to even. Each larger loss pushed him further down the convex side of the curve.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the bias is not the whole story",
+       "size": 24
+      },
+      {
+       "box": "mo",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 110,
+       "text": "motive",
+       "sub": "loss aversion",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It did not supply the opportunity. That came from one person controlling both trading and settlement. The Bank of England's inquiry that July put the failure on the absence of basic controls, starting with exactly that.",
+     "do": [
+      {
+       "box": "op",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 110,
+       "text": "opportunity",
+       "sub": "missing controls",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's also where the textbook version breaks. Prospect theory describes how people choose. It doesn't say every trader who holds a loser is biased. Sometimes holding is right: the idea is intact, and the stop was badly placed.",
+     "do": [
+      {
+       "box": "tb",
+       "x": 60,
+       "y": 220,
+       "w": 680,
+       "h": 80,
+       "text": "holding a loser is not proof of bias",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the diagnosis isn't 'you held a loser'. It's 'you changed the rule because you were losing'.",
+     "do": [
+      {
+       "box": "dx",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 90,
+       "text": "the tell: you changed the rule\nbecause you were losing",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Boston condos",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Loss aversion isn't only a trading-floor story. David Genesove and Christopher Mayer studied flats in downtown Boston after prices fell in the early 1990s. They published it in 2001.",
+     "speak": "Loss aversion isn't only a trading-floor story. David Jenna sove and Christopher Mayer studied flats in downtown Boston after prices fell in the early 1990s. They published it in 2001.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: Boston, early 1990s",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "icon": "h",
+       "name": "house",
+       "x": 60,
+       "y": 90,
+       "s": 1.1,
+       "tone": "blue",
+       "label": "a Boston flat"
+      }
+     ]
+    },
+    {
+     "say": "Owners whose flats were now worth less than they had paid set higher asking prices than similar owners who weren't facing a loss. And their flats took longer to sell.",
+     "do": [
+      {
+       "box": "a",
+       "x": 230,
+       "y": 90,
+       "w": 520,
+       "h": 90,
+       "text": "facing a loss → higher asking price",
+       "sub": "and a slower sale",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The purchase price had nothing to do with what the flat was worth now. But it acted as the reference point. Ordinary people, real money, the same kink.",
+     "do": [
+      {
+       "box": "b",
+       "x": 230,
+       "y": 220,
+       "w": 520,
+       "h": 90,
+       "text": "reference point = what they paid",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "ordinary people, real money, the same kink",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "At your screen",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how does the curve show up at a trading screen? Four habits.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four habits the curve produces",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One: moving the stop. The stop is a sure loss, and moving it buys a gamble. The convex loss side makes that gamble feel cheaper than it is.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 50,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "moving the stop",
+       "sub": "sure loss → a gamble",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: averaging down without a plan. Adding to a loser lowers your break-even price, which feels like progress. Often it's just a bigger bet, placed on the steep side of the curve.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 410,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "averaging down",
+       "sub": "a bigger bet, behind",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: banking winners too early. The gain side is concave, so a small sure profit beats a larger uncertain one. The next lesson, on selling winners and holding losers, measures this in real brokerage accounts.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 50,
+       "y": 250,
+       "w": 340,
+       "h": 150,
+       "text": "banking winners early",
+       "sub": "the concave gain side",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four: lottery-ticket trades. Overweighted small chances make far out-of-the-money options feel better value than they are.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 410,
+       "y": 250,
+       "w": 340,
+       "h": 150,
+       "text": "lottery-ticket trades",
+       "sub": "bent small chances",
+       "size": 23,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Decide while flat",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The professional answer isn't willpower. It's to decide before the curve is active. You set exits and a maximum loss when you open the trade, while you're flat.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "decide before the curve gets a vote",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 70,
+       "text": "exits and max loss: set while flat",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then something other than you, in the moment, enforces them. A hard stop held with the broker. A risk manager. A daily loss limit that closes the screen. Banks separate trading from settlement because of cases like Barings.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 70,
+       "text": "enforced by someone else: broker stop, risk manager, loss limit",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And look less often. In 1995, Shlomo Benartzi and Richard Thaler argued that checking results more often makes loss aversion bite harder, because more looks mean more small losses to feel. Experiments since, by Gneezy and Potters in 1997, bore it out.",
+     "speak": "And look less often. In 1995, Shlomo Ben artsy and Richard Thaler argued that checking results more often makes loss aversion bite harder, because more looks mean more small losses to feel. Experiments since, by Neezy and Potters in 1997, bore it out.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 70,
+       "text": "check the P&L less often: fewer small losses to feel",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson gives a five-box checklist to keep by the screen. Would I open this trade now? Is the reason new information, not the size of the loss? Am I not adding size to get even? Did I write the change down first? Is the new worst case inside my daily limit? If you can't tick every box, the stop stays.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 70,
+       "text": "can't tick all five boxes? the stop stays.",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk measured? Here the answer is short. The claim that loss aversion costs traders money, and that fixed exits beat discretionary ones, hasn't been tested here.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28
+      },
+      {
+       "box": "u",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 90,
+       "text": "loss aversion costs traders money?",
+       "sub": "not tested here",
+       "size": 23,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The desk's evidence ledger tests claims about markets, not the behaviour of the person trading them. It has no entry that measures moved stops or break-even chasing.",
+     "do": [
+      {
+       "box": "l",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 70,
+       "text": "no ledger entry on moved stops or chasing even",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What the desk does have is the guard. Every study's rules, sample and kill criterion, the result that would end it, are written down before the data is seen. And a null is logged as a null. It's the research version of a stop you're not allowed to move.",
+     "do": [
+      {
+       "box": "g",
+       "x": 60,
+       "y": 265,
+       "w": 680,
+       "h": 70,
+       "text": "the guard: rules written before the data",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "You met the same habit in the class on judging the decision, not the result: write it down before the market answers. And in the class on overconfidence: a rule the feeling has to pass. That's a guard, not a measured effect.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "see also: process vs outcome · overconfidence",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four pitfalls. One: treating 2.25 as a constant of nature. It's a median from lab experiments with modest stakes. Your own number may differ, and it changes with mood, fatigue and recent results.",
+     "speak": "Four pitfalls. One: treating two point two five as a constant of nature. It's a median from lab experiments with modest stakes. Your own number may differ, and it changes with mood, fatigue and recent results.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28
+      },
+      {
+       "box": "p1",
+       "x": 50,
+       "y": 75,
+       "w": 340,
+       "h": 150,
+       "text": "λ = 2.25 isn't a law",
+       "sub": "a lab median; yours moves",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: thinking that knowing about the bias removes it. It doesn't. Rules set in advance work. Good intentions in the moment mostly don't.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 75,
+       "w": 340,
+       "h": 150,
+       "text": "knowing isn't fixing",
+       "sub": "rules beat intentions",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: over-correcting into 'never hold a loser'. The goal is exits that follow the plan, not closing every red trade instantly.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 50,
+       "y": 245,
+       "w": 340,
+       "h": 150,
+       "text": "over-correcting",
+       "sub": "follow the plan instead",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: forgetting the house-money effect. Thaler and Johnson also found the mirror image. After a gain, people take more risk with the house's money. A hot streak can loosen discipline as much as a loss can.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 245,
+       "w": 340,
+       "h": 150,
+       "text": "house money",
+       "sub": "a hot streak loosens too",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. You feel changes, not levels. Gains and losses are measured from a reference point, and for a trader that's usually the entry price.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 85,
+       "text": "you feel changes from a reference point",
+       "sub": "for a trader: the entry price",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The value curve is S-shaped and kinked. Flatter for gains, so you bank them. Flattening for losses, so you gamble to avoid them. And steeper for losses, with lambda about 2.25. Small chances feel bigger than they are, too.",
+     "speak": "The value curve is S-shaped and kinked. Flatter for gains, so you bank them. Flattening for losses, so you gamble to avoid them. And steeper for losses, with lambda about two point two five. Small chances feel bigger than they are, too.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 85,
+       "text": "S-shaped, kinked, λ ≈ 2.25",
+       "sub": "safe when ahead, gamble when behind",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So move the reference point to today. Would I open this trade now? Getting back to even is how small losses become fatal ones, as Barings found. And on this desk it's untested: the guard is rules set in advance.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 85,
+       "text": "would I open this trade now?",
+       "sub": "decide exits while flat",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the value-function sliders, a gamble chooser that catches your own curve, and a tool to find your own lambda. Decide your exits before the trade, while the curve has no vote. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the sliders, the gamble chooser, your own λ",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
