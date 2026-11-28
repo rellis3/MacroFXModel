@@ -6,7 +6,7 @@
 //        The FACT PACK is built from the public desk routes (js/jarvis/helixPodcastData.js) and the Helix scorecard in R2; ONE model call (task 'helix-podcast', routed by the
 //        owner's AI models page, DeepSeek by default) rewrites it as a two-voice dialogue; the FACT GATE (pure code) checks every number and phrase; one retry with the
 //        violations, then the template. A model failure goes straight to the template (paid-API rule). model=0 never calls a model. Cached per kind and London day.
-//   GET  /api/helix/podcast/voice/info   which voices speak (Edge neural by default: en-GB-RyanNeural host, en-GB-SoniaNeural analyst; ElevenLabs when two voice ids are set)
+//   GET  /api/helix/podcast/voice/info   which voices speak (Edge neural by default: en-US-AndrewMultilingualNeural host, en-US-AvaMultilingualNeural analyst; ElevenLabs when two voice ids are set)
 //   POST /api/helix/podcast/voice        { text, speaker: HOST|ANALYST, provider?: 'edge' } -> audio/mpeg, through the same voice code as /api/jarvis/voice (js/jarvis/jarvisVoice.js)
 //
 // AUTH: the owner's session, or the laptop's X-Auth-Token matching KV_WRITE_SECRET or HELIX_PODCAST_SECRET (either may be set; HELIX_PODCAST_SECRET leaves the other laptop
@@ -19,7 +19,7 @@ import { pushOk } from './helixBroadcast.js';
 
 export const MODEL_DAY_CAP = 6;               // model calls a London day across every kind (a daily, a weekly, two flashes, each with its one retry)
 export const SCRIPT_TTL_MS = 3 * 3600e3;
-export const EDGE_HOST = 'en-GB-RyanNeural', EDGE_ANALYST = 'en-GB-SoniaNeural';
+export const EDGE_HOST = 'en-US-AndrewMultilingualNeural', EDGE_ANALYST = 'en-US-AvaMultilingualNeural';      // 2026-11-28: Sonia sounded synthetic; Andrew + Ava are Edge's newest, most natural pair (HELIX_POD_VOICE_HOST / _ANALYST override)
 
 /** The two voices from the environment: { provider: 'edge' | 'eleven', HOST, ANALYST, dailyChars }. ElevenLabs only with its key AND both voice ids. */
 export function podcastVoices(env = {}) {

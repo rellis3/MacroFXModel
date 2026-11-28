@@ -15,8 +15,8 @@ LABEL = {'daily': 'Daily', 'weekly': 'Weekly', 'flash': 'Release flash'}
 SR = 44100
 INTRO_S = 4.0                # the intro sting
 STING_S = 1.6                # the stinger between chapters
-GAP_S = 0.42                 # silence after a line
-TURN_S = 0.55                # after a line when the other voice speaks next
+GAP_S = 0.26                 # silence after a line when the same voice carries on (2026-11-28: 0.42 felt stilted)
+TURN_S = 0.18                # handover to the other voice: a natural conversational gap (0.55 plus the clips' own silence felt like a pause)
 CHAPTER_END_S = 0.6          # extra air before a stinger
 LOUD_I, LOUD_TP, LOUD_LRA = -16.0, -1.0, 11.0
 BED_GAIN = 0.16              # the pad's level before ducking (about -16 dB)
@@ -130,7 +130,12 @@ def cmd_bed(ff: str, out: str, seconds: float) -> list[str]:
 
 def cmd_line_wav(ff: str, src: str, dst: str) -> list[str]:
     """One voiced line (Edge MP3, 24 kHz) as 44.1 kHz mono 16-bit WAV, so every piece of the concat has one format and its length can be read exactly."""
-    return [ff, '-y', '-loglevel', 'error', '-i', src, '-ar', str(SR), '-ac', '1', '-sample_fmt', 's16', dst]
+    return [ff, '-y', '-loglevel', 'error', '-i', src, '-af', TRIM_AF, '-ar', str(SR), '-ac', '1', '-sample_fmt', 's16', dst]
+
+
+# the voice clips carry their own lead-in and tail silence (~0.2-0.5 s each); trimmed so the gaps above are the real gaps between speakers
+TRIM_AF = ('silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,'
+           'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse')
 
 
 def cmd_silence(ff: str, dst: str, seconds: float) -> list[str]:

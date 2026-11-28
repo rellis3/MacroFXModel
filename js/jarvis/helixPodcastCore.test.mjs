@@ -199,9 +199,9 @@ test('podcast parts: three new audio-only parts, kept out of the video lists, wi
   assert.equal(podcastRows([{ id: 'abcdef1', part: 'podcast-flash', title: 'F', at: '2026-11-27T08:00:00Z' }], '/f')[0].part, 'podcast-flash');
 });
 
-test('voices: Edge by default (two distinct British voices), ElevenLabs only with a key and both ids', () => {
+test('voices: Edge by default (two distinct natural voices), ElevenLabs only with a key and both ids', () => {
   const e = podcastVoices({});
-  assert.equal(e.provider, 'edge'); assert.notEqual(e.HOST.edge, e.ANALYST.edge); assert.match(e.HOST.edge, /^en-GB-/);
+  assert.equal(e.provider, 'edge'); assert.notEqual(e.HOST.edge, e.ANALYST.edge); assert.match(e.HOST.edge, /^en-(GB|US)-/); assert.match(e.ANALYST.edge, /Ava|Libby|Emma/);
   assert.equal(podcastVoices({ ELEVENLABS_API_KEY: 'k', HELIX_POD_ELEVEN_HOST: 'abcdefgh12' }).provider, 'edge');
   assert.equal(podcastVoices({ ELEVENLABS_API_KEY: 'k', HELIX_POD_ELEVEN_HOST: 'abcdefgh12', HELIX_POD_ELEVEN_ANALYST: 'zyxwvuts98' }).provider, 'eleven');
 });
