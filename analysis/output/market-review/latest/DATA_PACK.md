@@ -1,6 +1,6 @@
 # Market Review Data Pack: 2026-11-28
 
-Fetched 2026-11-28T04:12:32+00:00. Descriptive numbers for the weekly review (read with `education/market_reviews/PLAYBOOK.md`). Correlations are of daily moves: last 20 sessions vs the 60 before. They are noisy; a flip is a question, not a signal.
+Fetched 2026-11-28T16:23:23+00:00. Descriptive numbers for the weekly review (read with `education/market_reviews/PLAYBOOK.md`). Correlations are of daily moves: last 20 sessions vs the 60 before. They are noisy; a flip is a question, not a signal.
 
 **Data notes:** fred DGS2: The read operation timed out · fred DFII10: The read operation timed out · fred T10YIE: The read operation timed out · fred BAMLH0A0HYM2: The read operation timed out · fred BAMLC0A0CM: The read operation timed out · FRED DGS2 missing: US 2y = US 5y stand-in for this run · No local OAT/Bund futures: French spread proxy unavailable
 
@@ -13,7 +13,7 @@ Fetched 2026-11-28T04:12:32+00:00. Descriptive numbers for the weekly review (re
 | HYG_TLT vs ^NDX | +0.47 | +0.30 | + | textbook | Credit vs tech: high + = credit and equities are one trade (credit stress leading) |
 | DX-Y.NYB vs ^GSPC | +0.14 | +0.08 | − | weak | Dollar vs stocks: - = safe-haven dollar; ~0/+ = "sell America" or liquidity dash |
 | AUDUSD=X vs ^NDX | +0.30 | +0.31 | + | weak | Aussie vs tech: near 0 = AUD trading commodities not risk |
-| BTC-USD vs ^NDX | +0.76 | +0.44 | + | textbook | Bitcoin vs tech: high = one liquidity complex |
+| BTC-USD vs ^NDX | +0.75 | +0.44 | + | textbook | Bitcoin vs tech: high = one liquidity complex |
 | XLE vs CL=F | +0.66 | +0.22 | + | textbook | Energy stocks vs oil: falling = equity investors fade the oil move |
 | USDJPY=X vs US10Y | +0.41 | +0.32 | + | textbook | Yen vs yields: high = yen is a pure rates trade |
 
@@ -23,8 +23,8 @@ Equity vol vs bond vol: VIX 23.8 (1y pct 88) · MOVE 95 (1y pct 82). When bond v
 
 ### EURUSD  `EURUSD=X`  1.097 (2026-11-27)
 **Move:** 1w +0.0% · 4w -1.9% (72nd pct of 2y 4w moves) · 13w -5.9% · 52w range position 6% (lo 1.091 / hi 1.202)
-**Drivers (recent corr):** US_EA2 -0.17 [weak] · US_DE10 -0.16 [weak] · FR_DE (missing) · ^STOXX50E -0.25 [weak] · BZ=F -0.10 [weak] → **no clear driver** (every |corr| < 0.3: drivers cancel or something off-list is moving it)
-**Last 20 sessions decomposed (R² 0.03, n=60):** actual -1.9% = BZ=F +0.2% · US_DE10 +0.0% · ^STOXX50E +0.0% · US_EA2 +0.0% · unexplained -2.1%
+**Drivers (recent corr):** US_EA2 -0.17 [weak] · US_DE10 -0.16 [weak] · FR_DE (missing) · ^STOXX50E -0.25 [weak] · BZ=F -0.08 [weak] → **no clear driver** (every |corr| < 0.3: drivers cancel or something off-list is moving it)
+**Last 20 sessions decomposed (R² 0.02, n=60):** actual -1.9% = BZ=F +0.1% · US_DE10 +0.0% · ^STOXX50E +0.0% · US_EA2 +0.0% · unexplained -2.1%
 **Positioning (CFTC EURO FX, 2026-11-17, + = long EURUSD):** lev funds -76,587 (-9% OI, 4w -7,747, 1st pct of 3y) · asset mgrs +147,234 (+17% OI, 4w -43,187, 1st pct of 3y)
 **This week:** 11-30 02:00 ET Germany: German Retail Sales · 12-01 04:00 ET Italy: Italian GDP (cons 0.0%, prev 0.0%) · 12-01 05:00 ET Euro Zone: Core CPI · 12-01 05:00 ET Euro Zone: CPI (cons 3.9%, prev 4.0%) · 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment
 
@@ -43,15 +43,15 @@ Equity vol vs bond vol: VIX 23.8 (1y pct 88) · MOVE 95 (1y pct 82). When bond v
 **This week:** 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment · 12-01 10:00 ET United States: ISM Manufacturing New Orders Index · 12-01 10:00 ET United States: ISM Manufacturing PMI (cons 55.2, prev 55.5) · 12-01 10:00 ET United States: ISM Manufacturing Prices · 12-02 08:15 ET United States: ADP Nonfarm Employment Change
 
 ### USDCAD  `USDCAD=X`  1.425 (2026-11-27)
-**Move:** 1w -0.7% · 4w +1.9% (79th pct of 2y 4w moves) · 13w +2.9% · 52w range position 87% (lo 1.349 / hi 1.437)
-**Drivers (recent corr):** CL=F -0.14 [weak] · US_CA2 +0.33 [textbook] · ^GSPC +0.09 [weak] → **in charge: US_CA2** (US-Canada 2y rate gap)
-**Last 20 sessions decomposed (R² 0.17, n=60):** actual +1.9% = US_CA2 +0.2% · ^GSPC +0.1% · CL=F +0.0% · unexplained +1.5%
+**Move:** 1w -0.7% · 4w +1.9% (79th pct of 2y 4w moves) · 13w +2.8% · 52w range position 86% (lo 1.349 / hi 1.437)
+**Drivers (recent corr):** CL=F -0.14 [weak] · US_CA2 +0.32 [textbook] · ^GSPC +0.09 [weak] → **in charge: US_CA2** (US-Canada 2y rate gap)
+**Last 20 sessions decomposed (R² 0.17, n=60):** actual +1.8% = US_CA2 +0.2% · ^GSPC +0.1% · CL=F +0.0% · unexplained +1.5%
 **Positioning (CFTC CANADIAN DOLLAR, 2026-11-17, + = long USDCAD):** lev funds +72,118 (+20% OI, 4w -18,995, 73rd pct of 3y) · asset mgrs -5,365 (-1% OI, 4w -10,764, 13th pct of 3y)
 **This week:** 11-30 08:30 ET Canada: GDP Implicit Price · 11-30 08:30 ET Canada: GDP (cons -0.1%, prev 0.0%) · 11-30 08:30 ET Canada: GDP Annualized · 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment · 12-01 10:00 ET United States: ISM Manufacturing New Orders Index
 
 ### AUDUSD  `AUDUSD=X`  0.6636 (2026-11-27)
 **Move:** 1w -0.3% · 4w -5.6% (98th pct of 2y 4w moves) · 13w -7.8% · 52w range position 14% (lo 0.6536 / hi 0.7255)
-**Drivers (recent corr):** HG=F +0.19 [weak] · ^NDX +0.30 [weak] · GC=F +0.20 [weak] → **no clear driver** (every |corr| < 0.3: drivers cancel or something off-list is moving it)
+**Drivers (recent corr):** HG=F +0.18 [weak] · ^NDX +0.30 [weak] · GC=F +0.20 [weak] → **no clear driver** (every |corr| < 0.3: drivers cancel or something off-list is moving it)
 **Last 20 sessions decomposed (R² 0.09, n=60):** actual -5.7% = ^NDX -0.4% · HG=F -0.2% · GC=F +0.2% · unexplained -5.3%
 **Positioning (CFTC AUSTRALIAN DOLLAR, 2026-11-17, + = long AUDUSD):** lev funds +37,980 (+10% OI, 4w -14,517, 75th pct of 3y) · asset mgrs -182,725 (-49% OI, 4w -53,986, 1st pct of 3y)
 **This week:** 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment · 12-01 10:00 ET United States: ISM Manufacturing New Orders Index · 12-01 10:00 ET United States: ISM Manufacturing PMI (cons 55.2, prev 55.5) · 12-01 10:00 ET United States: ISM Manufacturing Prices · 12-01 19:30 ET Australia: GDP
@@ -76,7 +76,7 @@ Equity vol vs bond vol: VIX 23.8 (1y pct 88) · MOVE 95 (1y pct 82). When bond v
 ### AUDNZD  `AUDNZD=X`  1.213 (2026-11-27)
 **Move:** 1w -0.1% · 4w -2.8% (98th pct of 2y 4w moves) · 13w +0.4% · 52w range position 64% (lo 1.141 / hi 1.254)
 **Drivers (recent corr):** HG=F +0.22 [weak] · ^AXJO -0.19 [weak] → **no clear driver** (every |corr| < 0.3: drivers cancel or something off-list is moving it)
-**Last 20 sessions decomposed (R² 0.06, n=60):** actual -2.8% = HG=F -0.5% · ^AXJO +0.1% · unexplained -2.4%
+**Last 20 sessions decomposed (R² 0.06, n=60):** actual -2.8% = HG=F -0.6% · ^AXJO +0.1% · unexplained -2.3%
 **This week:** 12-01 19:30 ET Australia: GDP · 12-01 19:30 ET Australia: GDP Capital Expenditure · 12-01 19:30 ET Australia: GDP Chain Price Index · 12-01 19:30 ET Australia: GDP Final Consumption
 
 ### EURGBP  `EURGBP=X`  0.8369 (2026-11-27)
@@ -103,15 +103,15 @@ Equity vol vs bond vol: VIX 23.8 (1y pct 88) · MOVE 95 (1y pct 82). When bond v
 
 ### USDBRL  `USDBRL=X`  5.65 (2026-11-27)
 **Move:** 1w -4.8% · 4w +4.9% (92nd pct of 2y 4w moves) · 13w +9.5% · 52w range position 72% (lo 4.906 / hi 5.933)
-**Drivers (recent corr):** ^VIX +0.25 [weak] · HG=F -0.28 [weak] · EWZ -0.47 [textbook] → **in charge: EWZ** (Brazil equities (local flows))
-**Last 20 sessions decomposed (R² 0.68, n=60):** actual +4.8% = EWZ -0.6% · HG=F -0.6% · ^VIX -0.0% · unexplained +5.9%
+**Drivers (recent corr):** ^VIX +0.25 [weak] · HG=F -0.29 [weak] · EWZ -0.47 [textbook] → **in charge: EWZ** (Brazil equities (local flows))
+**Last 20 sessions decomposed (R² 0.68, n=60):** actual +4.8% = EWZ -0.6% · HG=F -0.3% · ^VIX -0.0% · unexplained +5.7%
 **Positioning (CFTC BRAZILIAN REAL, 2026-11-17, + = long USDBRL):** lev funds -27,429 (-25% OI, 4w -8,752, 3rd pct of 3y) · asset mgrs -31,278 (-28% OI, 4w +19,990, 66th pct of 3y)
 **This week:** 11-30 06:30 ET Brazil: Net Debt-to-GDP ratio · 11-30 06:30 ET Brazil: Budget Balance · 11-30 06:30 ET Brazil: Budget Surplus · 11-30 06:30 ET Brazil: Gross Debt-to-GDP ratio · 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment
 
-### USDZAR  `USDZAR=X`  17.37 (2026-11-27)
-**Move:** 1w -0.7% · 4w +4.6% (91st pct of 2y 4w moves) · 13w +8.6% · 52w range position 90% (lo 15.71 / hi 17.54)
-**Drivers (recent corr):** GC=F -0.71 [textbook] · ^VIX +0.39 [textbook] · HG=F -0.69 [textbook] → **in charge: GC=F** (Gold / precious metals exporter)
-**Last 20 sessions decomposed (R² 0.20, n=60):** actual +4.5% = HG=F +0.8% · GC=F +0.4% · ^VIX +0.2% · unexplained +3.1%
+### USDZAR  `USDZAR=X`  17.52 (2026-11-27)
+**Move:** 1w +0.2% · 4w +5.5% (94th pct of 2y 4w moves) · 13w +9.6% · 52w range position 99% (lo 15.71 / hi 17.54)
+**Drivers (recent corr):** GC=F -0.65 [textbook] · ^VIX +0.37 [textbook] · HG=F -0.61 [textbook] → **in charge: GC=F** (Gold / precious metals exporter)
+**Last 20 sessions decomposed (R² 0.16, n=60):** actual +5.4% = HG=F +0.7% · GC=F +0.4% · ^VIX +0.2% · unexplained +4.0%
 **Positioning (CFTC SO AFRICAN RAND, 2026-11-17, + = long USDZAR):** lev funds -3,934 (-10% OI, 4w +954, 34th pct of 3y) · asset mgrs -13,570 (-36% OI, 4w +4,392, 36th pct of 3y)
 **This week:** 11-30 07:00 ET South Africa: Budget Balance · 12-01 04:00 ET South Africa: GDP · 12-01 04:00 ET South Africa: GDP Annualized · 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment · 12-01 10:00 ET United States: ISM Manufacturing New Orders Index
 
@@ -148,8 +148,8 @@ Equity vol vs bond vol: VIX 23.8 (1y pct 88) · MOVE 95 (1y pct 82). When bond v
 
 ### Nasdaq 100  `^NDX`  26,726 (2026-11-27)
 **Move:** 1w +6.8% · 4w -5.8% (77th pct of 2y 4w moves) · 13w -9.2% · 52w range position 46% (lo 22,953 / hi 31,224)
-**Drivers (recent corr):** US10Y +0.45 [INVERTED] · SOXX +0.96 [textbook] · HYG_TLT +0.47 [textbook] · BTC-USD +0.76 [textbook] → **in charge: SOXX** (Semis / AI capex)
-**Last 20 sessions decomposed (R² 0.92, n=60):** actual -6.0% = SOXX -6.2% · BTC-USD -3.3% · HYG_TLT -0.2% · US10Y -0.0% · unexplained +3.7%
+**Drivers (recent corr):** US10Y +0.45 [INVERTED] · SOXX +0.96 [textbook] · HYG_TLT +0.47 [textbook] · BTC-USD +0.75 [textbook] → **in charge: SOXX** (Semis / AI capex)
+**Last 20 sessions decomposed (R² 0.92, n=60):** actual -6.0% = SOXX -6.2% · BTC-USD -3.3% · HYG_TLT -0.2% · US10Y -0.0% · unexplained +3.8%
 **Positioning (CFTC NASDAQ MINI, 2026-11-17, + = long Nasdaq 100):** lev funds -10,928 (-4% OI, 4w -11,878, 85th pct of 3y) · asset mgrs +82,900 (+28% OI, 4w +5,110, 76th pct of 3y)
 **This week:** 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment · 12-01 10:00 ET United States: ISM Manufacturing New Orders Index · 12-01 10:00 ET United States: ISM Manufacturing PMI (cons 55.2, prev 55.5) · 12-01 10:00 ET United States: ISM Manufacturing Prices · 12-02 08:15 ET United States: ADP Nonfarm Employment Change
 
@@ -161,8 +161,8 @@ Equity vol vs bond vol: VIX 23.8 (1y pct 88) · MOVE 95 (1y pct 82). When bond v
 
 ### Euro Stoxx 50  `^STOXX50E`  6,089 (2026-11-27)
 **Move:** 1w +2.5% · 4w -0.7% (14th pct of 2y 4w moves) · 13w -6.1% · 52w range position 56% (lo 5,501 / hi 6,551)
-**Drivers (recent corr):** FR_DE (missing) · ^GSPC +0.70 [textbook] · BZ=F -0.54 [textbook] · EURUSD=X -0.25 [weak] → **in charge: ^GSPC** (US lead)
-**Last 20 sessions decomposed (R² 0.44, n=60):** actual -0.7% = BZ=F +2.2% · ^GSPC -1.8% · EURUSD=X +0.2% · unexplained -1.3%
+**Drivers (recent corr):** FR_DE (missing) · ^GSPC +0.70 [textbook] · BZ=F -0.49 [textbook] · EURUSD=X -0.25 [weak] → **in charge: ^GSPC** (US lead)
+**Last 20 sessions decomposed (R² 0.44, n=60):** actual -0.7% = ^GSPC -1.8% · BZ=F +1.7% · EURUSD=X +0.2% · unexplained -0.8%
 **This week:** 11-30 02:00 ET Germany: German Retail Sales · 12-01 04:00 ET Italy: Italian GDP (cons 0.0%, prev 0.0%) · 12-01 05:00 ET Euro Zone: Core CPI · 12-01 05:00 ET Euro Zone: CPI (cons 3.9%, prev 4.0%) · 12-02 02:45 ET France: French Government Budget Balance · 12-02 04:00 ET Italy: Italian Monthly Unemployment Rate
 
 ### CAC 40  `^FCHI`  8,156 (2026-11-27)
@@ -179,8 +179,8 @@ Equity vol vs bond vol: VIX 23.8 (1y pct 88) · MOVE 95 (1y pct 82). When bond v
 
 ### FTSE 100  `^FTSE`  10,699 (2026-11-27)
 **Move:** 1w +3.4% · 4w -0.3% (9th pct of 2y 4w moves) · 13w -1.2% · 52w range position 83% (lo 9,642 / hi 10,911)
-**Drivers (recent corr):** BZ=F -0.42 [INVERTED] · GBPUSD=X +0.03 [weak] · GB10Y -0.17 [weak] → **in charge: BZ=F** (Energy-heavy index)
-**Last 20 sessions decomposed (R² 0.21, n=60):** actual -0.3% = BZ=F +1.3% · GB10Y +0.8% · GBPUSD=X +0.0% · unexplained -2.4%
+**Drivers (recent corr):** BZ=F -0.37 [INVERTED] · GBPUSD=X +0.03 [weak] · GB10Y -0.17 [weak] → **in charge: BZ=F** (Energy-heavy index)
+**Last 20 sessions decomposed (R² 0.20, n=60):** actual -0.3% = BZ=F +0.9% · GB10Y +0.8% · GBPUSD=X +0.0% · unexplained -2.0%
 
 ### Nikkei 225  `^N225`  58,711 (2026-11-27)
 **Move:** 1w +4.0% · 4w -7.2% (71st pct of 2y 4w moves) · 13w -11.6% · 52w range position 42% (lo 49,002 / hi 72,366)
@@ -232,8 +232,8 @@ Equity vol vs bond vol: VIX 23.8 (1y pct 88) · MOVE 95 (1y pct 82). When bond v
 
 ### Bund 10y  `DE10Y`  3.33% (2026-11-27)
 **Move:** 1w -4bp · 4w -5bp (25th pct of 2y 4w moves) · 13w +13bp · 52w range position 66% (lo 2.69 / hi 3.66)
-**Drivers (recent corr):** US10Y +0.38 [textbook] · BZ=F -0.11 [weak] · FR_DE (missing) → **in charge: US10Y** (US spillover)
-**Last 20 sessions decomposed (R² 0.08, n=60):** actual -5bp = BZ=F +3bp · US10Y +0bp · unexplained -9bp
+**Drivers (recent corr):** US10Y +0.38 [textbook] · BZ=F -0.05 [weak] · FR_DE (missing) → **in charge: US10Y** (US spillover)
+**Last 20 sessions decomposed (R² 0.08, n=60):** actual -5bp = BZ=F +3bp · US10Y +0bp · unexplained -8bp
 **This week:** 11-30 02:00 ET Germany: German Retail Sales · 12-01 04:00 ET Italy: Italian GDP (cons 0.0%, prev 0.0%) · 12-01 05:00 ET Euro Zone: Core CPI · 12-01 05:00 ET Euro Zone: CPI (cons 3.9%, prev 4.0%) · 12-02 02:45 ET France: French Government Budget Balance · 12-02 04:00 ET Italy: Italian Monthly Unemployment Rate
 
 ### Gilt 10y  `GB10Y`  5.13% (2026-11-27)
@@ -261,29 +261,29 @@ _no data_
 
 ### WTI crude  `CL=F`  83.08 (2026-11-27)
 **Move:** 1w -1.1% · 4w -20.2% (89th pct of 2y 4w moves) · 13w -0.4% · 52w range position 48% (lo 55.27 / hi 112.9)
-**Drivers (recent corr):** XLE +0.66 [textbook] · ^GSPC -0.46 [INVERTED] · HG=F -0.36 [INVERTED] · DX-Y.NYB +0.20 [weak] → **in charge: XLE** (Energy equities (do they believe the move?))
-**Last 20 sessions decomposed (R² 0.28, n=60):** actual -22.6% = XLE -8.3% · HG=F +4.9% · ^GSPC +2.4% · DX-Y.NYB -0.6% · unexplained -21.0%
+**Drivers (recent corr):** XLE +0.66 [textbook] · ^GSPC -0.46 [INVERTED] · HG=F -0.39 [INVERTED] · DX-Y.NYB +0.20 [weak] → **in charge: XLE** (Energy equities (do they believe the move?))
+**Last 20 sessions decomposed (R² 0.29, n=60):** actual -22.6% = XLE -8.3% · HG=F +5.8% · ^GSPC +2.4% · DX-Y.NYB -0.6% · unexplained -21.8%
 **Positioning (CFTC WTI-PHYSICAL, 2026-11-17, + = long WTI crude):** managed money +15,814 (+1% OI, 4w -20,373, 10th pct of 3y) · producers +385,227 (+21% OI, 4w +25,659, 99th pct of 3y)
 **This week:** 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment · 12-01 10:00 ET United States: ISM Manufacturing New Orders Index · 12-01 10:00 ET United States: ISM Manufacturing PMI (cons 55.2, prev 55.5) · 12-01 10:00 ET United States: ISM Manufacturing Prices · 12-02 08:15 ET United States: ADP Nonfarm Employment Change
 
-### Gold  `GC=F`  3,668 (2026-11-27)
-**Move:** 1w +4.4% · 4w -5.9% (60th pct of 2y 4w moves) · 13w -19.0% · 52w range position 8% (lo 3,515 / hi 5,318)
-**Drivers (recent corr):** DFII10 (missing) · DX-Y.NYB -0.07 [weak] · SI=F +0.93 [textbook] · BTC-USD +0.61 [textbook] → **in charge: SI=F** (Precious block)
-**Last 20 sessions decomposed (R² 0.82, n=60):** actual -6.1% = SI=F -5.6% · DX-Y.NYB -0.3% · BTC-USD +0.0% · unexplained -0.2%
+### Gold  `GC=F`  3,640 (2026-11-27)
+**Move:** 1w +3.5% · 4w -6.7% (67th pct of 2y 4w moves) · 13w -19.7% · 52w range position 7% (lo 3,515 / hi 5,318)
+**Drivers (recent corr):** DFII10 (missing) · DX-Y.NYB -0.08 [weak] · SI=F +0.93 [textbook] · BTC-USD +0.60 [textbook] → **in charge: SI=F** (Precious block)
+**Last 20 sessions decomposed (R² 0.81, n=60):** actual -6.9% = SI=F -6.1% · DX-Y.NYB -0.4% · BTC-USD -0.1% · unexplained -0.3%
 **Positioning (CFTC GOLD, 2026-11-17, + = long Gold):** managed money +102,942 (+25% OI, 4w -1,264, 21st pct of 3y) · producers -4,591 (-1% OI, 4w +10,192, 100th pct of 3y)
 **This week:** 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment · 12-01 10:00 ET United States: ISM Manufacturing New Orders Index · 12-01 10:00 ET United States: ISM Manufacturing PMI (cons 55.2, prev 55.5) · 12-01 10:00 ET United States: ISM Manufacturing Prices · 12-02 08:15 ET United States: ADP Nonfarm Employment Change
 
-### Silver  `SI=F`  43.7 (2026-11-27)
-**Move:** 1w +6.5% · 4w -11.0% (66th pct of 2y 4w moves) · 13w -34.8% · 52w range position 5% (lo 40.05 / hi 115.1)
-**Drivers (recent corr):** GC=F +0.93 [textbook] · HG=F +0.87 [textbook] → **in charge: GC=F** (Gold)
-**Last 20 sessions decomposed (R² 0.87, n=60):** actual -11.6% = GC=F -8.1% · HG=F -7.0% · unexplained +3.5%
+### Silver  `SI=F`  43.17 (2026-11-27)
+**Move:** 1w +5.2% · 4w -12.1% (70th pct of 2y 4w moves) · 13w -35.6% · 52w range position 4% (lo 40.05 / hi 115.1)
+**Drivers (recent corr):** GC=F +0.93 [textbook] · HG=F +0.85 [textbook] → **in charge: GC=F** (Gold)
+**Last 20 sessions decomposed (R² 0.86, n=60):** actual -12.9% = GC=F -9.2% · HG=F -7.7% · unexplained +4.0%
 **Positioning (CFTC SILVER, 2026-11-17, + = long Silver):** managed money +1,280 (+1% OI, 4w -2,225, 3rd pct of 3y) · producers -12,877 (-10% OI, 4w +2,152, 98th pct of 3y)
 **This week:** 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment · 12-01 10:00 ET United States: ISM Manufacturing New Orders Index · 12-01 10:00 ET United States: ISM Manufacturing PMI (cons 55.2, prev 55.5) · 12-01 10:00 ET United States: ISM Manufacturing Prices · 12-02 08:15 ET United States: ADP Nonfarm Employment Change
 
-### Copper  `HG=F`  5.601 (2026-11-27)
-**Move:** 1w +2.3% · 4w -13.3% (91st pct of 2y 4w moves) · 13w -14.7% · 52w range position 27% (lo 5.161 / hi 6.804)
-**Drivers (recent corr):** ^GSPC +0.57 [textbook] → **in charge: ^GSPC** (Global growth)
-**Last 20 sessions decomposed (R² 0.19, n=60):** actual -14.3% = ^GSPC -2.4% · unexplained -11.8%
+### Copper  `HG=F`  5.517 (2026-11-27)
+**Move:** 1w +0.7% · 4w -14.6% (93rd pct of 2y 4w moves) · 13w -15.9% · 52w range position 22% (lo 5.161 / hi 6.804)
+**Drivers (recent corr):** ^GSPC +0.58 [textbook] → **in charge: ^GSPC** (Global growth)
+**Last 20 sessions decomposed (R² 0.19, n=60):** actual -15.8% = ^GSPC -2.3% · unexplained -13.4%
 **Positioning (CFTC COPPER- #1, 2026-11-17, + = long Copper):** managed money +28,692 (+9% OI, 4w -18,998, 42nd pct of 3y) · producers -33,014 (-10% OI, 4w +44,392, 87th pct of 3y)
 **This week:** 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment · 12-01 10:00 ET United States: ISM Manufacturing New Orders Index · 12-01 10:00 ET United States: ISM Manufacturing PMI (cons 55.2, prev 55.5) · 12-01 10:00 ET United States: ISM Manufacturing Prices · 12-02 08:15 ET United States: ADP Nonfarm Employment Change
 
@@ -297,10 +297,10 @@ _no data_
 
 ## 9. Crypto
 
-### Bitcoin  `BTC-USD`  60,495 (2026-11-27)
-**Move:** 1w +2.9% · 4w -21.6% (90th pct of 2y 4w moves) · 13w -22.3% · 52w range position 5% (lo 58,559 / hi 96,929)
-**Drivers (recent corr):** ^NDX +0.76 [textbook] · DX-Y.NYB +0.01 [weak] · GC=F +0.61 [textbook] → **in charge: ^NDX** (Tech / speculation)
-**Last 20 sessions decomposed (R² 0.46, n=60):** actual -24.4% = ^NDX -4.8% · DX-Y.NYB -1.8% · GC=F -0.4% · unexplained -17.4%
+### Bitcoin  `BTC-USD`  59,866 (2026-11-27)
+**Move:** 1w +1.8% · 4w -22.5% (91st pct of 2y 4w moves) · 13w -23.1% · 52w range position 3% (lo 58,559 / hi 96,929)
+**Drivers (recent corr):** ^NDX +0.75 [textbook] · DX-Y.NYB -0.01 [weak] · GC=F +0.60 [textbook] → **in charge: ^NDX** (Tech / speculation)
+**Last 20 sessions decomposed (R² 0.44, n=60):** actual -25.4% = ^NDX -4.8% · DX-Y.NYB -1.8% · GC=F -0.4% · unexplained -18.4%
 **Positioning (CFTC BITCOIN, 2026-11-17, + = long Bitcoin):** lev funds -1,211 (-6% OI, 4w +3,731, 100th pct of 3y) · asset mgrs +2,285 (+12% OI, 4w -714, 3rd pct of 3y)
 **This week:** 12-01 10:00 ET United States: IBD/TIPP Economic Optimism · 12-01 10:00 ET United States: ISM Manufacturing Employment · 12-01 10:00 ET United States: ISM Manufacturing New Orders Index · 12-01 10:00 ET United States: ISM Manufacturing PMI (cons 55.2, prev 55.5) · 12-01 10:00 ET United States: ISM Manufacturing Prices · 12-02 08:15 ET United States: ADP Nonfarm Employment Change
 
