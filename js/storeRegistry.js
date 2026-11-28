@@ -33,6 +33,7 @@ export const STORES = {
   residual_fx8_carry_forward_v1: R('Residual FX8 carry-guard forward shadow (Railway, nightly)', 3),
   residual_fx8_carry_forward_record_csv_v1: R('Residual FX8 carry-guard shadow record rows', 3),
   residual_fx8_carry_forward_disc_v1: L('Residual FX8 carry-guard shadow rebuild discrepancies', 365),
+  residual_fx8_forward_lastrun_v1: S('Residual FX8 recorder: last run stage, result or error', 3),
   global_read_v1: R('Global Read forward record', 1),
   daily_read_v1: R('Daily Read (tags + scored days)', 1),
   forecast_scorecard_v1: R('Forecast scorecard', 1),
