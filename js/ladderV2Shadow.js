@@ -117,9 +117,9 @@ function exhaustionBlock(name, sym, sigma, L) {
 
 /**
  * Build the paste text. sigmas = { NQ: {sigma, asof}, GOLD: {...}, EURUSD: {...} } (daily %).
- * kind: 'forecast' | 'exhaustion'; track: 'cfd' | 'fut'.
+ * kind: 'forecast' | 'exhaustion'; track: 'cfd' | 'fut'. extra: { SYM: [rows] } appended under that block (default none).
  */
-export function buildText(kind, track, sigmas, session) {
+export function buildText(kind, track, sigmas, session, extra = {}) {
   const order = ['GOLD', 'EURUSD', 'NQ', ...instrumentsFor(track).filter(s => !['GOLD', 'EURUSD', 'NQ'].includes(s) && s in sigmas)];
   const head = kind === 'forecast'
     ? ['**VOL & RANGE FORECAST — SHADOW ladder-v2 (not live)**',
@@ -134,7 +134,8 @@ export function buildText(kind, track, sigmas, session) {
     const s = sigmas[sym];
     if (!s || !Number.isFinite(s.sigma)) { lines.push(div(sym), 'unavailable (no recent bars)', ''); continue; }
     const L = ladderFor(sym, track, s.sigma);
-    lines.push(...(kind === 'forecast' ? forecastBlock(sym, s.sigma, L) : exhaustionBlock(sym, sym, s.sigma, L)), '');
+    // extra[sym]: optional layer rows appended under the base block (e.g. the OVX layer, js/ovxRangeLayer.js); none by default
+    lines.push(...(kind === 'forecast' ? forecastBlock(sym, s.sigma, L) : exhaustionBlock(sym, sym, s.sigma, L)), ...(extra[sym] ?? []), '');
   }
   return lines.join('\n');
 }

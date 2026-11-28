@@ -11,7 +11,9 @@ import { getJSON as r2Get, putJSON as r2Put, r2Configured } from './r2Store.js';
 import { qlikeParams, qlikeInstruments, qlikeSeries, qlikeDayLevels, qlikeText } from './ladderV2Qlike.js';
 import { eventLayerRows } from './ladderV2EventLayer.js';
 import { preopenParams, preopenSigma, preopenDayLevels, preopenText } from './ladderPreopen.js';
-import { PARAMS, nqSigma, harcjSigma, buildText, sessionDate, nyKey, nqSigmaSeries, harcjSigmaSeries, sigmaForSession, dayLevels, rolloutSigmaSeries } from './ladderV2Shadow.js';
+import { PARAMS, nqSigma, harcjSigma, buildText, sessionDate, nyKey, nqSigmaSeries, harcjSigmaSeries, sigmaForSession, dayLevels, rolloutSigmaSeries, ladderFor } from './ladderV2Shadow.js';
+import { OVX_LAYER, ovxLayer, ovxLayerRows, ovxLayerInstruments } from './ovxRangeLayer.js';
+import { DESK_EVIDENCE } from './deskEvidence.js';
 
 const TTL_MS = 10 * 60e3;
 let cache = null, cacheAt = 0, building = null;
@@ -294,6 +296,35 @@ async function preopenBoard(track = 'fut') {
   return c;
 }
 
+// ── OPTIONAL OVX range layer on the ladder-v2 shadow (WTI, BRENT CFDs; cboe-vol-indices-range; js/ovxRangeLayer.js) ──
+// Off by default: the plain export never carries it; ?ovx=1 on the CFD forecast export appends 'OVX' rows under the WTI
+// and BRENT blocks, and /ovx-layer returns the side-by-side numbers for the v3 page's 'OVX layer' switch. OVX = the
+// public Cboe daily file (the same one the pre-open ladder reads, ivHistory), close dated before the session only.
+async function ovxCloses() { try { return await ivHistory('OVX'); } catch { return null; } }
+async function ovxExtraRows(sigmas, session) {
+  const closes = await ovxCloses();
+  return Object.fromEntries(ovxLayerInstruments().map(s => [s, ovxLayerRows(s, sigmas[s]?.sigma, closes, session, { on: true })]));
+}
+export async function ovxLayerToday() {
+  const { session, sigmas } = await inputs();
+  const closes = await ovxCloses();
+  const instruments = {};
+  for (const s of ovxLayerInstruments()) {
+    const b = sigmas[s];
+    instruments[s] = { sigma: b?.sigma ?? null, asof: b?.asof ?? null,
+      base_hl: b && Number.isFinite(b.sigma) ? ladderFor(s, 'cfd', b.sigma).hl : null,
+      layer: ovxLayer(s, b?.sigma, closes, session, { on: true }) };
+  }
+  const evidence = Object.values(OVX_LAYER.cells).map(c => {
+    const e = DESK_EVIDENCE.find(x => x.id === c.evidence);
+    return { id: c.evidence, cell: `${c.inst} ${c.h}d`, form: c.form, verdict: e?.verdict ?? null, ratio: c.study.ratio, ci: c.study.ci, halves: c.study.halves,
+             other_form: c.study.other_form, use: e?.use ?? null };
+  });
+  return { ok: true, session, layer: 'OVX range layer (optional, off by default; range size only, never direction)', track: 'cfd',
+           ovx_last: closes?.length ? closes[closes.length - 1] : null, instruments, evidence,
+           provenance: { study: OVX_LAYER.study, study_commit: OVX_LAYER.study_commit, lockbox: OVX_LAYER.lockbox, frozen_by: OVX_LAYER.frozen_by, skipped: OVX_LAYER.skipped } };
+}
+
 export function mountLadderV2Shadow(app) {
   // Warm the stored board when the session flips (22:00 London): checked every 30 min, a no-op once today's board is complete. First check 3 min after boot, so a reboot just loads the stored copy.
   if (process.env.LADDER_QLIKE_WARM !== '0') {
@@ -314,6 +345,9 @@ export function mountLadderV2Shadow(app) {
   app.get('/api/vol-forecast/ladder-v2/preopen-today', async (req, res) => {
     try { const c = await preopenBoard(req.query.track === 'fut' ? 'fut' : 'cfd'); res.json({ ok: true, session: c.session, pending: !!c.pending, levels: c.lv ?? {} }); }
     catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
+  app.get('/api/vol-forecast/ladder-v2/ovx-layer', async (req, res) => {
+    try { res.json(await ovxLayerToday()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
   app.get('/api/vol-forecast/ladder-v2/qlike-today', async (req, res) => {
     try { res.json(await qlikeTodayLevels(req.query.track === 'fut' ? 'fut' : 'cfd')); } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -345,7 +379,9 @@ export function mountLadderV2Shadow(app) {
     try {
       const { session, sigmas } = await inputs();
       res.set('X-Ladder-V2-Asof', Object.entries(sigmas).map(([k, v]) => `${k}:${v?.asof ?? 'none'}`).join(','));
-      res.type('text/plain').send(buildText(kind, track, sigmas, session));
+      // ?ovx=1 (CFD forecast only): the optional OVX layer rows under WTI / BRENT; without it the paste is the base, unchanged
+      const extra = req.query.ovx === '1' && kind === 'forecast' && track === 'cfd' ? await ovxExtraRows(sigmas, session) : undefined;
+      res.type('text/plain').send(buildText(kind, track, sigmas, session, extra));
     } catch (e) {
       res.status(500).type('text/plain').send(`Error: ${e.message}`);
     }

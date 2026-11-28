@@ -223,7 +223,7 @@ IC ≈ 0.04 against a plausible 0.05–0.10), and they have not been run.
 - **Economies panel:**
   - the surprise backfill as each economy's surprise history (8 economies, 2007–)
   - non-US 2Y / policy rates once stored (B9)
-- **Vol layer:** OVX as an optional range layer on WTI/Brent (validated 2026-11-28, `cboe-vol-indices-range`); the extremes-only layer for VXTLT/VXSLV is the open candidate.
+- **Vol layer:** OVX as an optional range layer on WTI/Brent (validated 2026-11-28, `cboe-vol-indices-range`). **Shipped 2026-11-28, off by default:** `js/ovxRangeLayer.js` + `js/ovxRangeLayerParams.json` (frozen by `scripts/cboe-vol-indices-range/freeze_ovx_layer.py`, train to the 2026-08-21 lockbox); WTI 1d Lin, WTI 5d Ext, BRENT 1d/5d Lin, high-low lines only. OVX = the public Cboe daily file (`ivHistory` in `js/ladderV2ShadowRoutes.js`), close dated before the session, missing or older than 4 days = no layer. Shows on vol-forecast-v3.html behind the header switch "OVX layer" and in the "v2 Forecast · CFD + OVX layer" paste (`?ovx=1`); the plain v2 export is byte-identical. The extremes-only layer for VXTLT/VXSLV is the open candidate.
 - **FX layer:** EM FX daily (19 crosses); FX skew from the OI book.
 
 ### D. Research on data already held (ranked; each a fresh pre-registration, none a banked null in new clothes)
