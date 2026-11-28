@@ -1,5 +1,6 @@
 // js/jarvis/helixPodcastPublic.js: the PUBLIC, read-only half of the H.E.L.I.X. podcast (2026-11-28). The public player lives on the standalone site
-// (cog-standalone/podcast.html, its own Railway service), which proxies these routes so a listener never needs this domain.
+// (cog-standalone/podcast.html, its own Railway service), which proxies these routes so a listener never needs this domain. It is shared with a small group of
+// friends: not commercial, not for discovery (noindex everywhere, itunes:block in the feed, no analytics).
 //
 //   GET  /api/helix/podcast/public/episodes   no auth: the public episodes [{ id, title, part, label, seconds, at, chapters? }], newest first (cached 60 s)
 //   GET  /api/helix/podcast/public/<id>.mp3   no auth: one public episode's MP3 (HTTP Range: 206 / 416; Cache-Control public)
@@ -53,7 +54,8 @@ const itemText = e => (/^podcast-/.test(e.part)
   ? `${PART_LABEL[e.part]}: two voices, written for the ear, on what happened in markets and why. Description and education only. Not a forecast, not advice, not a trade.`
   : `${PART_LABEL[e.part]}: the desk's programme, narrated by H.E.L.I.X. Description and education only. Not a forecast, not advice, not a trade.`);
 
-/** The PUBLIC RSS feed. site = the standalone site's origin (enclosures at <site>/api/podcast/<id>.mp3, the page at <site>/podcast). No itunes:block. */
+/** The PUBLIC RSS feed. site = the standalone site's origin (enclosures at <site>/api/podcast/<id>.mp3, the page at <site>/podcast). Shared with a small group of
+ * friends, not for discovery: itunes:block keeps it out of every directory (subscribing by pasting the URL still works). */
 export function publicRss(rows, site = DEFAULT_PUBLIC_BASE) {
   const s = String(site).replace(/\/+$/, '');
   const items = rows.map(e => `<item><title>${esc(e.title)}</title><guid isPermaLink="false">helix-${esc(e.id)}</guid><link>${esc(`${s}/podcast?ep=${encodeURIComponent(e.id)}`)}</link>`
@@ -63,7 +65,7 @@ export function publicRss(rows, site = DEFAULT_PUBLIC_BASE) {
     + `<title>${esc(SHOW_TITLE)}</title><link>${esc(`${s}/podcast`)}</link><atom:link href="${esc(`${s}/api/podcast/feed.xml`)}" rel="self" type="application/rss+xml"/>`
     + `<language>en-gb</language><description>${esc(SHOW_LINE)}</description><itunes:summary>${esc(SHOW_LINE)}</itunes:summary><itunes:author>H.E.L.I.X.</itunes:author>`
     + `<itunes:image href="${esc(`${s}/podcast/cover.png`)}"/><image><url>${esc(`${s}/podcast/cover.png`)}</url><title>${esc(SHOW_TITLE)}</title><link>${esc(`${s}/podcast`)}</link></image>`
-    + '<itunes:category text="Education"/><itunes:category text="Business"><itunes:category text="Investing"/></itunes:category><itunes:explicit>false</itunes:explicit><itunes:type>episodic</itunes:type>'
+    + '<itunes:category text="Education"/><itunes:category text="Business"><itunes:category text="Investing"/></itunes:category><itunes:block>Yes</itunes:block><itunes:explicit>false</itunes:explicit><itunes:type>episodic</itunes:type>'
     + `${items}</channel></rss>\n`;
 }
 
@@ -96,14 +98,14 @@ export async function mount(app, deps) {
     if (!r2On()) return res.status(503).json({ ok: false, error: 'storage not configured' });
     try {
       const r = await rows();
-      res.set({ 'Cache-Control': 'public, max-age=60', 'Access-Control-Allow-Origin': '*' }).json({ ok: true, show: { title: SHOW_TITLE, description: SHOW_LINE }, episodes: r });
+      res.set({ 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'noindex, nofollow' }).json({ ok: true, show: { title: SHOW_TITLE, description: SHOW_LINE }, episodes: r });
     } catch (e) { res.status(500).json({ ok: false, error: 'could not read the episode list' }); }
   });
 
   app.get('/api/helix/podcast/public/feed.xml', async (_req, res) => {
     if (!r2On()) return res.status(503).end();
     try {
-      res.set({ 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' }).send(publicRss(await rows(), site()));
+      res.set({ 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex, nofollow' }).send(publicRss(await rows(), site()));
     } catch (e) { res.status(500).end(); }
   });
 
@@ -113,7 +115,7 @@ export async function mount(app, deps) {
     try {
       if (!(await rows()).some(e => e.id === m[1])) return res.status(404).end();      // only an episode on the public list, never a private soundtrack
       const buf = await mp3(m[1]); if (!buf) return res.status(404).end();
-      res.set({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400', 'Accept-Ranges': 'bytes', 'Access-Control-Allow-Origin': '*' });
+      res.set({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=86400', 'Accept-Ranges': 'bytes', 'X-Robots-Tag': 'noindex, nofollow' });
       const rg = byteRange(req.get('range'), buf.length);
       if (rg?.unsatisfiable) return res.status(416).set('Content-Range', `bytes */${buf.length}`).end();
       if (rg) return res.status(206).set('Content-Range', `bytes ${rg.start}-${rg.end}/${buf.length}`).send(buf.subarray(rg.start, rg.end + 1));

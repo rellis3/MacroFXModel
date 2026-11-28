@@ -79,7 +79,8 @@ test('routes: list, MP3 with Range 206/416, private parts and hidden ids 404, fe
 
     const f = await fetch(`${s.base}/api/helix/podcast/public/feed.xml`); assert.equal(f.status, 200);
     const xml = await f.text();
-    assert.ok(!xml.includes('itunes:block') && !xml.includes('privatekey'));
+    assert.ok(xml.includes('<itunes:block>Yes</itunes:block>') && !xml.includes('privatekey'));      // friends only: never in a directory
+    assert.match(f.headers.get('x-robots-tag'), /noindex/);
     assert.ok(xml.includes('Description only: not advice.'));
     const encl = [...xml.matchAll(/enclosure url="([^"]+)"/g)].map(m => m[1]);
     assert.equal(encl.length, 5); assert.ok(encl.every(u => u.startsWith('https://standalone.example/api/podcast/') && u.endsWith('.mp3')));
