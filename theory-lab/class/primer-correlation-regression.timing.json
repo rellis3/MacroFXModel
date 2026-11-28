@@ -1,0 +1,2136 @@
+{
+ "slug": "primer-correlation-regression",
+ "hash": "869200b8",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1254.617,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.477,
+     "Here's a puzzle to start."
+    ],
+    [
+     4.757,
+     7.296,
+     "A stock rose 12% this year."
+    ],
+    [
+     7.576,
+     10.733,
+     "In the same year, the whole market rose 10%."
+    ],
+    [
+     11.013,
+     13.211,
+     "Did the stock do anything special?"
+    ]
+   ],
+   "end": 13.211
+  },
+  {
+   "start": 13.961,
+   "sents": [
+    [
+     13.961,
+     15.177,
+     "Maybe not."
+    ],
+    [
+     15.457,
+     19.318,
+     "Maybe it simply moves with the market, a little more than one for one."
+    ],
+    [
+     19.598,
+     21.774,
+     "To find out, you need two tools."
+    ]
+   ],
+   "end": 21.774
+  },
+  {
+   "start": 22.524,
+   "sents": [
+    [
+     22.524,
+     25.703,
+     "The first tool measures whether two things move together."
+    ],
+    [
+     25.983,
+     27.433,
+     "That's correlation."
+    ],
+    [
+     27.713,
+     31.553,
+     "The second draws the single best straight line through the relationship."
+    ],
+    [
+     31.833,
+     33.199,
+     "That's regression."
+    ]
+   ],
+   "end": 33.199
+  },
+  {
+   "start": 33.949,
+   "sents": [
+    [
+     33.949,
+     39.709,
+     "Later lessons, like cointegration and the Kalman filter, lean on both without explaining them again."
+    ],
+    [
+     39.989,
+     42.399,
+     "So we build them here, from the ground up."
+    ]
+   ],
+   "end": 42.399
+  },
+  {
+   "start": 43.699,
+   "sents": [
+    [
+     43.699,
+     45.939,
+     "Let's begin with something everyday."
+    ],
+    [
+     46.219,
+     47.435,
+     "Two friends."
+    ],
+    [
+     47.715,
+     50.211,
+     "Every day, give each friend's mood a score."
+    ],
+    [
+     50.491,
+     55.419,
+     "Then put one dot on a chart for each day: across for the first friend, up for the second."
+    ],
+    [
+     55.699,
+     58.025,
+     "That picture is called a scatter plot."
+    ]
+   ],
+   "end": 58.025
+  },
+  {
+   "start": 58.775,
+   "sents": [
+    [
+     58.775,
+     65.367,
+     "If they're usually happy on the same days, and grumpy on the same days, the dots climb from bottom left to top right."
+    ],
+    [
+     65.647,
+     67.055,
+     "They move together."
+    ]
+   ],
+   "end": 67.055
+  },
+  {
+   "start": 67.805,
+   "sents": [
+    [
+     67.805,
+     73.181,
+     "If one is happy exactly when the other is grumpy, the dots fall from top left to bottom right."
+    ],
+    [
+     73.461,
+     75.765,
+     "They move in opposite directions."
+    ]
+   ],
+   "end": 75.765
+  },
+  {
+   "start": 76.515,
+   "sents": [
+    [
+     76.515,
+     81.251,
+     "And if one friend's mood tells you nothing about the other's, you just get a shapeless blob."
+    ]
+   ],
+   "end": 81.251
+  },
+  {
+   "start": 82.001,
+   "sents": [
+    [
+     82.001,
+     85.969,
+     "Covariance and correlation turn each picture into a single number."
+    ],
+    [
+     86.249,
+     87.507,
+     "Let's build it."
+    ]
+   ],
+   "end": 87.507
+  },
+  {
+   "start": 88.807,
+   "sents": [
+    [
+     88.807,
+     91.879,
+     "Now some real numbers, the ones the lesson uses."
+    ],
+    [
+     92.159,
+     93.503,
+     "Five pairs."
+    ],
+    [
+     93.783,
+     96.194,
+     "x is 1, 2, 3, 4 and 5."
+    ],
+    [
+     96.474,
+     101.722,
+     "y is 2.1, 3.9, 6.2, 7.8 and 10.1."
+    ],
+    [
+     102.002,
+     106.034,
+     "They roughly follow y equals two times x, plus a little noise."
+    ]
+   ],
+   "end": 106.034
+  },
+  {
+   "start": 106.784,
+   "sents": [
+    [
+     106.784,
+     108.853,
+     "First, find each one's average."
+    ],
+    [
+     109.133,
+     111.224,
+     "The average of x is 3."
+    ],
+    [
+     111.504,
+     116.773,
+     "The average of y is 30.1 divided by 5, which is 6.02."
+    ]
+   ],
+   "end": 116.773
+  },
+  {
+   "start": 117.523,
+   "sents": [
+    [
+     117.523,
+     121.257,
+     "Next, for every point, ask how far it sits from its own average."
+    ],
+    [
+     121.537,
+     123.798,
+     "That gap is called a deviation."
+    ],
+    [
+     124.078,
+     128.238,
+     "For x, the deviations are minus 2, minus 1, 0, 1 and 2."
+    ]
+   ],
+   "end": 128.238
+  },
+  {
+   "start": 128.988,
+   "sents": [
+    [
+     128.988,
+     136.433,
+     "For y, they're minus 3.92, minus 2.12, 0.18, 1.78 and 4.08."
+    ]
+   ],
+   "end": 136.433
+  },
+  {
+   "start": 137.183,
+   "sents": [
+    [
+     137.183,
+     140.469,
+     "The two average lines cut the chart into four corners."
+    ],
+    [
+     140.749,
+     143.287,
+     "Top right means above average on both."
+    ],
+    [
+     143.567,
+     146.277,
+     "Bottom left means below average on both."
+    ],
+    [
+     146.557,
+     149.223,
+     "And all five points sit in those two corners."
+    ]
+   ],
+   "end": 149.223
+  },
+  {
+   "start": 150.523,
+   "sents": [
+    [
+     150.523,
+     151.889,
+     "Here's the trick."
+    ],
+    [
+     152.169,
+     155.475,
+     "For each point, multiply its two deviations together."
+    ]
+   ],
+   "end": 155.475
+  },
+  {
+   "start": 156.225,
+   "sents": [
+    [
+     156.225,
+     157.761,
+     "Take the first point."
+    ],
+    [
+     158.041,
+     162.137,
+     "It's 2 below average on x, and 3.92 below on y."
+    ],
+    [
+     162.417,
+     167.089,
+     "Minus 2 times minus 3.92 is plus 7.84."
+    ],
+    [
+     167.369,
+     169.311,
+     "Two minuses make a plus."
+    ],
+    [
+     169.591,
+     172.556,
+     "Same side of average gives a positive product."
+    ]
+   ],
+   "end": 172.556
+  },
+  {
+   "start": 173.306,
+   "sents": [
+    [
+     173.306,
+     179.471,
+     "Do all five: 7.84, 2.12, 0, 1.78 and 8.16."
+    ],
+    [
+     179.751,
+     183.975,
+     "None of them is negative, because every point sits in a same-side corner."
+    ]
+   ],
+   "end": 183.975
+  },
+  {
+   "start": 184.725,
+   "sents": [
+    [
+     184.725,
+     186.965,
+     "Add them up: 19.9."
+    ],
+    [
+     187.245,
+     190.808,
+     "Divide by 5, the number of points: 3.98."
+    ],
+    [
+     191.088,
+     193.648,
+     "That average product is the covariance."
+    ]
+   ],
+   "end": 193.648
+  },
+  {
+   "start": 194.398,
+   "sents": [
+    [
+     194.398,
+     199.71,
+     "Positive covariance means the two tend to sit on the same side of their averages together."
+    ],
+    [
+     199.99,
+     202.187,
+     "Negative means opposite sides."
+    ],
+    [
+     202.467,
+     205.689,
+     "Zero means no straight-line tendency either way."
+    ]
+   ],
+   "end": 205.689
+  },
+  {
+   "start": 206.989,
+   "sents": [
+    [
+     206.989,
+     208.333,
+     "Two quick notes."
+    ],
+    [
+     208.613,
+     213.221,
+     "First, variance, from the last primer, is just covariance of a thing with itself."
+    ],
+    [
+     213.501,
+     217.405,
+     "Multiply x's gap by x's gap, and you get the gap squared."
+    ]
+   ],
+   "end": 217.405
+  },
+  {
+   "start": 218.155,
+   "sents": [
+    [
+     218.155,
+     222.293,
+     "For our x: 4, plus 1, plus 0, plus 1, plus 4, is 10."
+    ],
+    [
+     222.573,
+     225.539,
+     "Divided by 5, the variance of x is 2."
+    ]
+   ],
+   "end": 225.539
+  },
+  {
+   "start": 226.289,
+   "sents": [
+    [
+     226.289,
+     230.214,
+     "Second, some software divides by n minus 1 instead of n."
+    ],
+    [
+     230.494,
+     232.499,
+     "That's called Bessel's correction."
+    ],
+    [
+     232.779,
+     238.518,
+     "It matters for small samples, not for the idea, and it cancels out of every ratio we build next."
+    ]
+   ],
+   "end": 238.518
+  },
+  {
+   "start": 239.268,
+   "sents": [
+    [
+     239.268,
+     240.612,
+     "Now the problem."
+    ],
+    [
+     240.892,
+     243.217,
+     "The sign of covariance means something."
+    ],
+    [
+     243.497,
+     245.033,
+     "Its size doesn't."
+    ],
+    [
+     245.313,
+     251.671,
+     "Measure the same two things in different units, and the covariance changes, even though nothing real has changed."
+    ]
+   ],
+   "end": 251.671
+  },
+  {
+   "start": 252.421,
+   "sents": [
+    [
+     252.421,
+     257.989,
+     "For returns, percent or basis points give wildly different numbers for the same relationship."
+    ],
+    [
+     258.269,
+     260.295,
+     "We need to take the units out."
+    ]
+   ],
+   "end": 260.295
+  },
+  {
+   "start": 261.595,
+   "sents": [
+    [
+     261.595,
+     262.982,
+     "Here's the fix."
+    ],
+    [
+     263.262,
+     268.083,
+     "Divide the covariance by each variable's standard deviation, its typical spread."
+    ],
+    [
+     268.363,
+     270.518,
+     "The units cancel out completely."
+    ],
+    [
+     270.798,
+     273.166,
+     "The result is the correlation, r."
+    ]
+   ],
+   "end": 273.166
+  },
+  {
+   "start": 273.916,
+   "sents": [
+    [
+     273.916,
+     279.313,
+     "For x, the standard deviation is the square root of 2, about 1.4142."
+    ],
+    [
+     279.593,
+     286.633,
+     "For y, the variance is 7.9416, so its standard deviation is about 2.8181."
+    ]
+   ],
+   "end": 286.633
+  },
+  {
+   "start": 287.383,
+   "sents": [
+    [
+     287.383,
+     290.242,
+     "Multiply them: 3.9854."
+    ],
+    [
+     290.522,
+     296.922,
+     "And 3.98 divided by 3.9854 is about 0.9986."
+    ],
+    [
+     297.202,
+     298.717,
+     "Very close to 1."
+    ]
+   ],
+   "end": 298.717
+  },
+  {
+   "start": 299.467,
+   "sents": [
+    [
+     299.467,
+     303.627,
+     "Correlation always lives on a ruler from minus 1 to plus 1."
+    ],
+    [
+     303.907,
+     307.021,
+     "Plus 1 means perfectly together in a straight line."
+    ],
+    [
+     307.301,
+     309.776,
+     "Minus 1 means perfectly opposite."
+    ],
+    [
+     310.056,
+     312.787,
+     "Zero means no straight-line pattern at all."
+    ]
+   ],
+   "end": 312.787
+  },
+  {
+   "start": 313.537,
+   "sents": [
+    [
+     313.537,
+     315.905,
+     "It can never go past either end."
+    ],
+    [
+     316.185,
+     322.478,
+     "That's a mathematical fact, from something called the Cauchy-Schwarz inequality, not just a rare event."
+    ],
+    [
+     322.758,
+     328.881,
+     "This exact recipe is due to Karl Pearson, in the 1890s, so it's called the Pearson correlation."
+    ]
+   ],
+   "end": 328.881
+  },
+  {
+   "start": 330.181,
+   "sents": [
+    [
+     330.181,
+     333.338,
+     "Correlation says how tightly two things move together."
+    ],
+    [
+     333.618,
+     335.815,
+     "Regression goes one step further."
+    ],
+    [
+     336.095,
+     339.893,
+     "If I know X today, what's my single best straight-line guess for Y?"
+    ]
+   ],
+   "end": 339.893
+  },
+  {
+   "start": 340.643,
+   "sents": [
+    [
+     340.643,
+     342.584,
+     "The model has three pieces."
+    ],
+    [
+     342.864,
+     346.683,
+     "Alpha is the intercept: the predicted Y when X is zero."
+    ],
+    [
+     346.963,
+     351.549,
+     "Beta is the slope: how much Y changes for each one-unit step in X."
+    ]
+   ],
+   "end": 351.549
+  },
+  {
+   "start": 352.299,
+   "sents": [
+    [
+     352.299,
+     356.907,
+     "And epsilon is the error: everything about Y this straight line doesn't capture."
+    ]
+   ],
+   "end": 356.907
+  },
+  {
+   "start": 357.657,
+   "sents": [
+    [
+     357.657,
+     360.089,
+     "Now pick any line through a cloud of points."
+    ],
+    [
+     360.369,
+     365.447,
+     "Each point has a vertical gap to the line: the actual value, minus the line's prediction."
+    ],
+    [
+     365.727,
+     367.903,
+     "That gap is called the residual."
+    ]
+   ],
+   "end": 367.903
+  },
+  {
+   "start": 368.653,
+   "sents": [
+    [
+     368.653,
+     372.727,
+     "The best line is the one whose residuals are, in some sense, smallest."
+    ],
+    [
+     373.007,
+     375.461,
+     "But we need a rule for what smallest means."
+    ]
+   ],
+   "end": 375.461
+  },
+  {
+   "start": 376.761,
+   "sents": [
+    [
+     376.761,
+     379.065,
+     "Idea one: just add up the gaps."
+    ],
+    [
+     379.345,
+     380.539,
+     "That fails."
+    ],
+    [
+     380.819,
+     386.579,
+     "A big gap above and a big gap below cancel each other, so a terrible line could score as perfect."
+    ]
+   ],
+   "end": 386.579
+  },
+  {
+   "start": 387.329,
+   "sents": [
+    [
+     387.329,
+     390.124,
+     "Idea two: square each gap first, then add."
+    ],
+    [
+     390.404,
+     393.433,
+     "A square is never negative, so nothing cancels."
+    ],
+    [
+     393.713,
+     397.489,
+     "That total is called the sum of squared residuals, SSR."
+    ]
+   ],
+   "end": 397.489
+  },
+  {
+   "start": 398.239,
+   "sents": [
+    [
+     398.239,
+     400.373,
+     "Squaring has two other effects."
+    ],
+    [
+     400.653,
+     403.959,
+     "It's smooth, so calculus can find the answer exactly."
+    ],
+    [
+     404.239,
+     408.442,
+     "Plain distances have a sharp kink at zero, which makes that much harder."
+    ]
+   ],
+   "end": 408.442
+  },
+  {
+   "start": 409.192,
+   "sents": [
+    [
+     409.192,
+     411.368,
+     "And it punishes big misses hard."
+    ],
+    [
+     411.648,
+     414.805,
+     "A gap twice as large costs four times as much."
+    ],
+    [
+     415.085,
+     418.072,
+     "So the line avoids being far off any one point."
+    ],
+    [
+     418.352,
+     421.787,
+     "The price is that one wild point can pull it a long way."
+    ],
+    [
+     422.067,
+     424.605,
+     "That's a real trade-off, not a free lunch."
+    ]
+   ],
+   "end": 424.605
+  },
+  {
+   "start": 425.355,
+   "sents": [
+    [
+     425.355,
+     431.051,
+     "Ordinary least squares, or OLS, simply means this: choose the line with the smallest SSR."
+    ]
+   ],
+   "end": 431.051
+  },
+  {
+   "start": 432.351,
+   "sents": [
+    [
+     432.351,
+     434.101,
+     "How do we find that line?"
+    ],
+    [
+     434.381,
+     436.429,
+     "Picture the score as a bowl."
+    ],
+    [
+     436.709,
+     439.887,
+     "Every possible line gives a height, its SSR."
+    ],
+    [
+     440.167,
+     441.938,
+     "We want the very bottom."
+    ]
+   ],
+   "end": 441.938
+  },
+  {
+   "start": 442.688,
+   "sents": [
+    [
+     442.688,
+     446.763,
+     "For our five points, the bottom sits at a slope of 1.99."
+    ],
+    [
+     447.043,
+     449.155,
+     "At the bottom, the bowl is flat."
+    ],
+    [
+     449.435,
+     453.659,
+     "In calculus, flat means the derivative, the slope of the bowl, is zero."
+    ],
+    [
+     453.939,
+     458.461,
+     "So we set two derivatives to zero: one for the intercept, one for the slope."
+    ]
+   ],
+   "end": 458.461
+  },
+  {
+   "start": 459.211,
+   "sents": [
+    [
+     459.211,
+     461.387,
+     "Here's a question from the lesson."
+    ],
+    [
+     461.667,
+     466.51,
+     "Setting the intercept's derivative to zero says something simple about the residuals."
+    ],
+    [
+     466.79,
+     470.779,
+     "Suppose the gaps above the line added up to more than the gaps below."
+    ],
+    [
+     471.059,
+     472.851,
+     "Could you improve the line?"
+    ],
+    [
+     473.131,
+     474.753,
+     "Pause and decide."
+    ]
+   ],
+   "end": 474.753,
+   "ask": {
+    "q": "Why must the residuals add up to exactly zero at the best intercept?",
+    "at": 474.753,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 483.503,
+   "sents": [
+    [
+     483.503,
+     484.335,
+     "Yes."
+    ],
+    [
+     484.615,
+     488.241,
+     "Shift the whole line up a little, and the total squared error falls."
+    ],
+    [
+     488.521,
+     491.337,
+     "So at the best line, that trick can't work any more."
+    ],
+    [
+     491.617,
+     494.625,
+     "The gaps above and below must balance exactly."
+    ],
+    [
+     494.905,
+     497.124,
+     "The residuals add up to zero."
+    ]
+   ],
+   "end": 497.124
+  },
+  {
+   "start": 497.874,
+   "sents": [
+    [
+     497.874,
+     504.509,
+     "Rearranged, that gives the intercept: alpha equals the average of y, minus the slope times the average of x."
+    ],
+    [
+     504.789,
+     510.527,
+     "In plain words, the best line always runs through the point of averages, the centre of the data."
+    ]
+   ],
+   "end": 510.527
+  },
+  {
+   "start": 511.827,
+   "sents": [
+    [
+     511.827,
+     514.857,
+     "The slope's condition takes a little more algebra."
+    ],
+    [
+     515.137,
+     520.427,
+     "Regroup everything into gaps from the averages, and it collapses to something beautifully simple."
+    ]
+   ],
+   "end": 520.427
+  },
+  {
+   "start": 521.177,
+   "sents": [
+    [
+     521.177,
+     525.508,
+     "The best slope is the covariance, divided by the variance of x alone."
+    ],
+    [
+     525.788,
+     530.737,
+     "Compare correlation: the same covariance on top, but divided by both spreads."
+    ]
+   ],
+   "end": 530.737
+  },
+  {
+   "start": 531.487,
+   "sents": [
+    [
+     531.487,
+     535.989,
+     "With our numbers: 3.98 divided by 2 is 1.99."
+    ],
+    [
+     536.269,
+     542.605,
+     "Then the intercept: 6.02 minus 1.99 times 3, which is 0.05."
+    ]
+   ],
+   "end": 542.605
+  },
+  {
+   "start": 543.355,
+   "sents": [
+    [
+     543.355,
+     548.859,
+     "So the best line is y-hat equals 0.05 plus 1.99 times x."
+    ],
+    [
+     549.139,
+     553.171,
+     "Very close to the y equals two x the data was built around."
+    ],
+    [
+     553.451,
+     557.205,
+     "And it runs right through the centre point, 3 and 6.02."
+    ]
+   ],
+   "end": 557.205
+  },
+  {
+   "start": 557.955,
+   "sents": [
+    [
+     557.955,
+     562.179,
+     "This is the exact formula this project's own regression code uses."
+    ],
+    [
+     562.459,
+     567.75,
+     "There, x is just the bar number, 0, 1, 2 and so on, so the slope is a trend per bar."
+    ]
+   ],
+   "end": 567.75
+  },
+  {
+   "start": 569.05,
+   "sents": [
+    [
+     569.05,
+     570.479,
+     "Let's check the fit."
+    ],
+    [
+     570.759,
+     578.994,
+     "The line's predictions for our five points are 2.04, 4.03, 6.02, 8.01 and 10.00."
+    ]
+   ],
+   "end": 578.994
+  },
+  {
+   "start": 579.744,
+   "sents": [
+    [
+     579.744,
+     590.133,
+     "Subtract the predictions from the actual values, and the residuals are 0.06, minus 0.13, 0.18, minus 0.21 and 0.10."
+    ]
+   ],
+   "end": 590.133
+  },
+  {
+   "start": 590.883,
+   "sents": [
+    [
+     590.883,
+     594.745,
+     "They add up to zero, just as the intercept condition promised."
+    ],
+    [
+     595.025,
+     597.649,
+     "Some above, some below, perfectly balanced."
+    ]
+   ],
+   "end": 597.649
+  },
+  {
+   "start": 598.399,
+   "sents": [
+    [
+     598.399,
+     606.697,
+     "Square them and add: 0.0036, plus 0.0169, and so on, gives an SSR of 0.107."
+    ],
+    [
+     606.977,
+     610.519,
+     "That's the smallest score any straight line can get on these points."
+    ]
+   ],
+   "end": 610.519
+  },
+  {
+   "start": 611.819,
+   "sents": [
+    [
+     611.819,
+     613.568,
+     "How good is that line?"
+    ],
+    [
+     613.848,
+     617.773,
+     "Compare its leftover error with the total variation in y."
+    ]
+   ],
+   "end": 617.773
+  },
+  {
+   "start": 618.523,
+   "sents": [
+    [
+     618.523,
+     624.155,
+     "SST is the total sum of squares: each y's squared gap from its own average, added up."
+    ],
+    [
+     624.435,
+     629.363,
+     "Here it's 39.708, which is 5 times the variance of y."
+    ]
+   ],
+   "end": 629.363
+  },
+  {
+   "start": 630.113,
+   "sents": [
+    [
+     630.113,
+     638.497,
+     "So R squared is 1 minus 0.107 over 39.708, which is about 0.9973."
+    ],
+    [
+     638.777,
+     643.748,
+     "The line explains about 99.7% of the variation in y."
+    ],
+    [
+     644.028,
+     646.887,
+     "The remaining 0.3% is noise."
+    ]
+   ],
+   "end": 646.887
+  },
+  {
+   "start": 647.637,
+   "sents": [
+    [
+     647.637,
+     651.071,
+     "Think of R squared as a report card from 0 to 1."
+    ],
+    [
+     651.351,
+     654.85,
+     "A score of 1 means the line hits every point exactly."
+    ],
+    [
+     655.13,
+     661.167,
+     "A score of 0 means it's no better than always guessing the average of y, and ignoring x completely."
+    ]
+   ],
+   "end": 661.167
+  },
+  {
+   "start": 661.917,
+   "sents": [
+    [
+     661.917,
+     663.261,
+     "And a neat check."
+    ],
+    [
+     663.541,
+     669.792,
+     "Square the correlation: 0.9986 squared is also about 0.9973."
+    ],
+    [
+     670.072,
+     673.677,
+     "With one predictor, R squared equals r squared, exactly."
+    ],
+    [
+     673.957,
+     676.645,
+     "Add a second predictor, and that link breaks."
+    ]
+   ],
+   "end": 676.645
+  },
+  {
+   "start": 677.945,
+   "sents": [
+    [
+     677.945,
+     680.761,
+     "Time to predict, with a question from the lesson."
+    ],
+    [
+     681.041,
+     685.628,
+     "Our slope is 1.99, and r is about 0.999."
+    ],
+    [
+     685.908,
+     692.5,
+     "Now double every y value: 4.2, 7.8, 12.4, 15.6 and 20.2."
+    ],
+    [
+     692.78,
+     694.487,
+     "What will the slope be?"
+    ],
+    [
+     694.767,
+     696.409,
+     "And will r change?"
+    ],
+    [
+     696.689,
+     698.311,
+     "Pause and decide."
+    ]
+   ],
+   "end": 698.311,
+   "ask": {
+    "q": "Double every y value. What happens to the slope, and does r change?",
+    "at": 698.311,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 707.061,
+   "sents": [
+    [
+     707.061,
+     711.605,
+     "The slope becomes 3.98, exactly twice 1.99."
+    ],
+    [
+     711.885,
+     715.49,
+     "The covariance doubled, while the variance of x stayed at 2."
+    ]
+   ],
+   "end": 715.49
+  },
+  {
+   "start": 716.24,
+   "sents": [
+    [
+     716.24,
+     718.907,
+     "But r stays at 0.999."
+    ],
+    [
+     719.187,
+     723.347,
+     "Correlation also divides by the spread of y, and that doubled too."
+    ],
+    [
+     723.627,
+     725.44,
+     "The slope carries units."
+    ],
+    [
+     725.72,
+     727.341,
+     "Correlation doesn't."
+    ]
+   ],
+   "end": 727.341
+  },
+  {
+   "start": 728.091,
+   "sents": [
+    [
+     728.091,
+     731.675,
+     "Now go back to the original numbers and change just one."
+    ],
+    [
+     731.955,
+     735.817,
+     "Set y at x equals 5 to 4, instead of 10.1."
+    ],
+    [
+     736.097,
+     738.955,
+     "Watch one bad point drag the whole line down."
+    ]
+   ],
+   "end": 738.955
+  },
+  {
+   "start": 739.705,
+   "sents": [
+    [
+     739.705,
+     745.145,
+     "That's the price of squaring the gaps: the far-off point costs so much that the line tilts towards it."
+    ]
+   ],
+   "end": 745.145
+  },
+  {
+   "start": 746.445,
+   "sents": [
+    [
+     746.445,
+     750.349,
+     "The lesson has a slider that adds scatter around the same true line."
+    ],
+    [
+     750.629,
+     752.805,
+     "Here are three made-up clouds."
+    ],
+    [
+     753.085,
+     756.285,
+     "Underneath, all three have the same true slope of 2."
+    ]
+   ],
+   "end": 756.285
+  },
+  {
+   "start": 757.035,
+   "sents": [
+    [
+     757.035,
+     760.15,
+     "Add more scatter, and the points spread away from the line."
+    ]
+   ],
+   "end": 760.15
+  },
+  {
+   "start": 760.9,
+   "sents": [
+    [
+     760.9,
+     764.292,
+     "Add lots, and the line is still there, but much harder to see."
+    ]
+   ],
+   "end": 764.292
+  },
+  {
+   "start": 765.042,
+   "sents": [
+    [
+     765.042,
+     767.687,
+     "Watch the correlation as the scatter grows."
+    ],
+    [
+     767.967,
+     772.021,
+     "It falls, and R squared falls even faster, because it's r squared."
+    ],
+    [
+     772.301,
+     774.69,
+     "The true relationship never changed."
+    ],
+    [
+     774.97,
+     777.082,
+     "Only the noise around it did."
+    ]
+   ],
+   "end": 777.082
+  },
+  {
+   "start": 778.382,
+   "sents": [
+    [
+     778.382,
+     780.494,
+     "Now the mistakes people make."
+    ],
+    [
+     780.774,
+     783.334,
+     "The first one, as a question from the lesson."
+    ],
+    [
+     783.614,
+     788.179,
+     "Can you think of two things that are perfectly linked, yet have a correlation of zero?"
+    ],
+    [
+     788.459,
+     789.803,
+     "Pause and think."
+    ]
+   ],
+   "end": 789.803,
+   "ask": {
+    "q": "Give an example of two things with a strong, exact link but a correlation near zero.",
+    "at": 789.803,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 798.553,
+   "sents": [
+    [
+     798.553,
+     800.431,
+     "Here's the classic answer."
+    ],
+    [
+     800.711,
+     804.572,
+     "Let x run from minus 5 to 5, and set y to x squared."
+    ],
+    [
+     804.852,
+     807.391,
+     "Every y is completely fixed by x."
+    ],
+    [
+     807.671,
+     809.527,
+     "There's no noise at all."
+    ]
+   ],
+   "end": 809.527
+  },
+  {
+   "start": 810.277,
+   "sents": [
+    [
+     810.277,
+     813.071,
+     "But on the left, y falls as x rises."
+    ],
+    [
+     813.351,
+     815.293,
+     "On the right, y rises."
+    ],
+    [
+     815.573,
+     820.415,
+     "The positive and negative products cancel, and r comes out at exactly zero."
+    ],
+    [
+     820.695,
+     822.701,
+     "The best straight line is flat."
+    ]
+   ],
+   "end": 822.701
+  },
+  {
+   "start": 823.451,
+   "sents": [
+    [
+     823.451,
+     827.013,
+     "So r equal to zero means no straight-line tendency."
+    ],
+    [
+     827.293,
+     829.597,
+     "It does not mean no relationship."
+    ]
+   ],
+   "end": 829.597
+  },
+  {
+   "start": 830.347,
+   "sents": [
+    [
+     830.347,
+     839.67,
+     "Francis Anscombe made this point famous in 1973, with four data sets that share the same summary numbers but look completely different."
+    ],
+    [
+     839.95,
+     842.681,
+     "Always look at the scatter plot, not just the number."
+    ]
+   ],
+   "end": 842.681
+  },
+  {
+   "start": 843.981,
+   "sents": [
+    [
+     843.981,
+     845.346,
+     "Pitfall two."
+    ],
+    [
+     845.626,
+     850.255,
+     "Across cities and months, ice cream sales and drownings rise and fall together."
+    ],
+    [
+     850.535,
+     851.623,
+     "Strongly."
+    ],
+    [
+     851.903,
+     854.015,
+     "Does ice cream cause drowning?"
+    ]
+   ],
+   "end": 854.015
+  },
+  {
+   "start": 854.765,
+   "sents": [
+    [
+     854.765,
+     855.619,
+     "No."
+    ],
+    [
+     855.899,
+     858.757,
+     "And drowning doesn't cause ice cream sales either."
+    ],
+    [
+     859.037,
+     861.512,
+     "Both follow a third thing: warm weather."
+    ],
+    [
+     861.792,
+     864.757,
+     "More people swim, and more people buy ice cream."
+    ]
+   ],
+   "end": 864.757
+  },
+  {
+   "start": 865.507,
+   "sents": [
+    [
+     865.507,
+     868.985,
+     "That's called confounding: a shared driver behind both."
+    ],
+    [
+     869.265,
+     872.934,
+     "It's the first explanation to rule out, not a rare exception."
+    ]
+   ],
+   "end": 872.934
+  },
+  {
+   "start": 873.684,
+   "sents": [
+    [
+     873.684,
+     884.692,
+     "In markets, two currencies can move together because one drives the other, because both follow the same thing, like broad dollar strength or global risk mood, or by pure chance in the window you looked at."
+    ],
+    [
+     884.972,
+     887.127,
+     "The correlation can't tell you which."
+    ],
+    [
+     887.407,
+     891.972,
+     "Treating a high r as proof of a link is the most common misuse of this tool."
+    ]
+   ],
+   "end": 891.972
+  },
+  {
+   "start": 893.272,
+   "sents": [
+    [
+     893.272,
+     896.045,
+     "Pitfall three, as a question from the lesson."
+    ],
+    [
+     896.325,
+     900.208,
+     "Add more predictors to a regression, even ones that are pure noise."
+    ],
+    [
+     900.488,
+     902.387,
+     "What happens to R squared?"
+    ],
+    [
+     902.667,
+     904.373,
+     "Can it ever go down?"
+    ],
+    [
+     904.653,
+     906.275,
+     "Pause and decide."
+    ]
+   ],
+   "end": 906.275,
+   "ask": {
+    "q": "Add useless, pure-noise predictors to a regression. Can R squared go down?",
+    "at": 906.275,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 915.025,
+   "sents": [
+    [
+     915.025,
+     916.753,
+     "It can never go down."
+    ],
+    [
+     917.033,
+     922.793,
+     "The fitting is free to set a useless predictor's weight to exactly zero, which gives back the old fit."
+    ],
+    [
+     923.073,
+     928.043,
+     "So the score can only stay the same, or creep up by finding chance patterns in the noise."
+    ]
+   ],
+   "end": 928.043
+  },
+  {
+   "start": 928.793,
+   "sents": [
+    [
+     928.793,
+     930.564,
+     "Here's a made-up run."
+    ],
+    [
+     930.844,
+     936.924,
+     "Thirty observations, one real predictor, then twenty columns of random numbers added one at a time."
+    ],
+    [
+     937.204,
+     941.727,
+     "R squared never falls, it keeps climbing, and none of the junk explains anything."
+    ]
+   ],
+   "end": 941.727
+  },
+  {
+   "start": 942.477,
+   "sents": [
+    [
+     942.477,
+     946.743,
+     "So a suspiciously high R squared should raise questions, not confidence."
+    ],
+    [
+     947.023,
+     950.245,
+     "Check how many predictors there are compared to the data."
+    ],
+    [
+     950.525,
+     954.77,
+     "Use an adjusted R squared, which charges a penalty for each predictor."
+    ],
+    [
+     955.05,
+     958.122,
+     "Or better, test on data the model has never seen."
+    ]
+   ],
+   "end": 958.122
+  },
+  {
+   "start": 959.422,
+   "sents": [
+    [
+     959.422,
+     960.723,
+     "Pitfall four."
+    ],
+    [
+     961.003,
+     968.214,
+     "Alongside the slope, regression software reports how confident to be in it: standard errors, t-statistics and p-values."
+    ]
+   ],
+   "end": 968.214
+  },
+  {
+   "start": 968.964,
+   "sents": [
+    [
+     968.964,
+     972.121,
+     "Those formulas assume two things about the residuals."
+    ],
+    [
+     972.401,
+     975.132,
+     "Their spread stays constant across the sample."
+    ],
+    [
+     975.412,
+     978.697,
+     "And one period's residual doesn't help predict the next."
+    ]
+   ],
+   "end": 978.697
+  },
+  {
+   "start": 979.447,
+   "sents": [
+    [
+     979.447,
+     981.986,
+     "Market returns routinely break both."
+    ],
+    [
+     982.266,
+     986.213,
+     "Volatility comes in clusters, calm stretches and wild ones."
+    ],
+    [
+     986.493,
+     990.439,
+     "And a poorly specified model leaves residuals that trend for a while."
+    ]
+   ],
+   "end": 990.439
+  },
+  {
+   "start": 991.189,
+   "sents": [
+    [
+     991.189,
+     998.443,
+     "When that happens, the reported confidence is wrong, usually too confident, so a relationship looks more significant than it is."
+    ],
+    [
+     998.723,
+     1001.581,
+     "The slope itself can still be a fair estimate."
+    ],
+    [
+     1001.861,
+     1008.624,
+     "The fix is to check first, with tests like Durbin-Watson for autocorrelation and Breusch-Pagan for changing spread."
+    ]
+   ],
+   "end": 1008.624
+  },
+  {
+   "start": 1009.924,
+   "sents": [
+    [
+     1009.924,
+     1011.567,
+     "Back to our puzzle stock."
+    ],
+    [
+     1011.847,
+     1020.465,
+     "Regress its returns on the market's returns, and the slope is its beta: for every 1% the market moves, the stock tends to move beta percent."
+    ],
+    [
+     1020.745,
+     1029.129,
+     "William Sharpe made this the measure of market risk, in 1963 to 64, with what became the Capital Asset Pricing Model, CAPM."
+    ]
+   ],
+   "end": 1029.129
+  },
+  {
+   "start": 1029.879,
+   "sents": [
+    [
+     1029.879,
+     1031.394,
+     "Hedge ratios."
+    ],
+    [
+     1031.674,
+     1037.157,
+     "To hedge one instrument with a correlated one, the regression slope tells you how many units to use."
+    ],
+    [
+     1037.437,
+     1043.943,
+     "In 1979, Louis Ederington used exactly this slope to hedge the new financial futures."
+    ],
+    [
+     1044.223,
+     1050.858,
+     "It's also step one of the Engle-Granger cointegration test, and the Kalman filter tracks the same slope as it drifts."
+    ]
+   ],
+   "end": 1050.858
+  },
+  {
+   "start": 1051.608,
+   "sents": [
+    [
+     1051.608,
+     1053.144,
+     "Splitting performance."
+    ],
+    [
+     1053.424,
+     1058.501,
+     "Regress a strategy's returns on known factors, like value, momentum or carry."
+    ],
+    [
+     1058.781,
+     1061.299,
+     "What the factors explain is exposure."
+    ],
+    [
+     1061.579,
+     1065.76,
+     "What's left is the residual, sometimes optimistically called alpha."
+    ]
+   ],
+   "end": 1065.76
+  },
+  {
+   "start": 1066.51,
+   "sents": [
+    [
+     1066.51,
+     1067.555,
+     "Screening."
+    ],
+    [
+     1067.835,
+     1074.385,
+     "A rolling correlation table across many markets is the cheap first pass for finding pairs worth a closer look."
+    ],
+    [
+     1074.665,
+     1077.929,
+     "Cheap and fast, and for that reason easy to over-trust."
+    ]
+   ],
+   "end": 1077.929
+  },
+  {
+   "start": 1078.679,
+   "sents": [
+    [
+     1078.679,
+     1087.02,
+     "The word regression comes from Francis Galton, who found that tall parents' children tend to be shorter than their parents, regressing towards the average."
+    ],
+    [
+     1087.3,
+     1093.423,
+     "On this site, the Correlation Lab shows pair correlations and betas moving from one window to the next."
+    ]
+   ],
+   "end": 1093.423
+  },
+  {
+   "start": 1094.723,
+   "sents": [
+    [
+     1094.723,
+     1096.92,
+     "Here's a real case from the lesson."
+    ],
+    [
+     1097.2,
+     1105.605,
+     "In September 2011, the Swiss National Bank, the SNB, set a floor: the euro would not trade below 1.20 Swiss francs."
+    ]
+   ],
+   "end": 1105.605
+  },
+  {
+   "start": 1106.355,
+   "sents": [
+    [
+     1106.355,
+     1113.715,
+     "Because the franc was tied to the euro, USD/CHF and EUR/USD moved almost exactly opposite each other for three years."
+    ],
+    [
+     1113.995,
+     1116.961,
+     "A regression hedge between them fitted beautifully."
+    ],
+    [
+     1117.241,
+     1119.801,
+     "The correlation was close to minus 1."
+    ]
+   ],
+   "end": 1119.801
+  },
+  {
+   "start": 1120.551,
+   "sents": [
+    [
+     1120.551,
+     1123.452,
+     "So what does that regression tell you about tomorrow?"
+    ],
+    [
+     1123.732,
+     1126.399,
+     "Only that the lockstep held in that window."
+    ],
+    [
+     1126.679,
+     1132.417,
+     "It existed because of a policy, the floor, not because of anything permanent in the two currencies."
+    ]
+   ],
+   "end": 1132.417
+  },
+  {
+   "start": 1133.167,
+   "sents": [
+    [
+     1133.167,
+     1138.565,
+     "On the 15th of January 2015, the SNB scrapped the floor without warning."
+    ],
+    [
+     1138.845,
+     1142.621,
+     "Within minutes the franc surged against both the euro and the dollar."
+    ],
+    [
+     1142.901,
+     1149.962,
+     "One account has EUR/CHF falling from 1.201 to 0.895 in about 24 minutes."
+    ]
+   ],
+   "end": 1149.962
+  },
+  {
+   "start": 1150.712,
+   "sents": [
+    [
+     1150.712,
+     1153.272,
+     "Three years of lockstep broke in a morning."
+    ],
+    [
+     1153.552,
+     1156.56,
+     "A slope fitted over a window describes that window."
+    ],
+    [
+     1156.84,
+     1158.355,
+     "It is not a law."
+    ],
+    [
+     1158.635,
+     1163.328,
+     "So ask what causes a correlation, and what happens if that cause goes away."
+    ]
+   ],
+   "end": 1163.328
+  },
+  {
+   "start": 1164.628,
+   "sents": [
+    [
+     1164.628,
+     1167.316,
+     "This lesson has no desk test of its own."
+    ],
+    [
+     1167.596,
+     1170.113,
+     "It's the toolkit underneath many others."
+    ]
+   ],
+   "end": 1170.113
+  },
+  {
+   "start": 1170.863,
+   "sents": [
+    [
+     1170.863,
+     1176.346,
+     "Every beta, hedge ratio and alpha you'll meet is a regression slope, or what's left after one."
+    ],
+    [
+     1176.626,
+     1179.997,
+     "And correlations feed every portfolio risk number."
+    ]
+   ],
+   "end": 1179.997
+  },
+  {
+   "start": 1180.747,
+   "sents": [
+    [
+     1180.747,
+     1184.864,
+     "Knowing what a correlation cannot tell you keeps you out of hedges that break."
+    ],
+    [
+     1185.144,
+     1186.68,
+     "It doesn't say why."
+    ],
+    [
+     1186.96,
+     1188.752,
+     "It doesn't say it will last."
+    ],
+    [
+     1189.032,
+     1191.123,
+     "And it only sees straight lines."
+    ]
+   ],
+   "end": 1191.123
+  },
+  {
+   "start": 1191.873,
+   "sents": [
+    [
+     1191.873,
+     1196.075,
+     "It's maths, not a trading signal: a description of the past, not advice."
+    ],
+    [
+     1196.355,
+     1201.966,
+     "But now, when a later lesson regresses one price on another, you know exactly what's being computed."
+    ]
+   ],
+   "end": 1201.966
+  },
+  {
+   "start": 1203.266,
+   "sents": [
+    [
+     1203.266,
+     1204.482,
+     "Let's recap."
+    ],
+    [
+     1204.762,
+     1209.519,
+     "Covariance multiplies each pair of gaps from the averages, and averages them."
+    ],
+    [
+     1209.799,
+     1216.029,
+     "Correlation divides by both spreads, which puts it on a ruler from minus 1 to plus 1, with no units."
+    ]
+   ],
+   "end": 1216.029
+  },
+  {
+   "start": 1216.779,
+   "sents": [
+    [
+     1216.779,
+     1219.637,
+     "The best straight line minimises the squared gaps."
+    ],
+    [
+     1219.917,
+     1226.083,
+     "Its slope is the covariance over the variance of x: 3.98 over 2, or 1.99."
+    ],
+    [
+     1226.363,
+     1229.861,
+     "And R squared is the share of the variation it explains."
+    ]
+   ],
+   "end": 1229.861
+  },
+  {
+   "start": 1230.611,
+   "sents": [
+    [
+     1230.611,
+     1231.849,
+     "And the limits."
+    ],
+    [
+     1232.129,
+     1235.073,
+     "Zero correlation isn't no relationship."
+    ],
+    [
+     1235.353,
+     1237.55,
+     "Correlation isn't causation."
+    ],
+    [
+     1237.83,
+     1240.497,
+     "More predictors always lift R squared."
+    ],
+    [
+     1240.777,
+     1243.678,
+     "And a slope describes its window, not the future."
+    ]
+   ],
+   "end": 1243.678
+  },
+  {
+   "start": 1244.428,
+   "sents": [
+    [
+     1244.428,
+     1250.508,
+     "The full lesson has the worked example to edit live, a noise slider, and practice rounds on new data."
+    ],
+    [
+     1250.788,
+     1252.217,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1252.217
+  }
+ ]
+}

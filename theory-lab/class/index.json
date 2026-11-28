@@ -57,6 +57,13 @@
    "lesson": "lessons/feature-engineering-leakage-reproducibility.html"
   },
   {
+   "slug": "four-markets-four-questions",
+   "title": "Four markets, four questions, from scratch",
+   "minutes": 19,
+   "blurb": "Stocks, Treasuries, options and currencies each answer a different question; learn each one, split a yield move, and see why the disagreements matter most.",
+   "lesson": "lessons/four-markets-four-questions.html"
+  },
+  {
    "slug": "gamma-exposure-dealer-hedging",
    "title": "Gamma exposure, explained",
    "minutes": 6,
@@ -150,7 +157,7 @@
   {
    "slug": "primer-correlation-regression",
    "title": "Correlation and regression, from scratch",
-   "minutes": 22,
+   "minutes": 21,
    "blurb": "Two friends' moods first: covariance, correlation, the best straight line, R squared, and what none of them can tell you. No maths background needed.",
    "lesson": "lessons/primer-correlation-regression.html"
   },

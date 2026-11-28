@@ -1,0 +1,2767 @@
+{
+ "slug": "four-markets-four-questions",
+ "title": "Four markets, four questions, from scratch",
+ "lesson": "lessons/four-markets-four-questions.html",
+ "minutes": 19,
+ "blurb": "Stocks, Treasuries, options and currencies each answer a different question; learn each one, split a yield move, and see why the disagreements matter most.",
+ "sources": [
+  "lessons/four-markets-four-questions.html",
+  "js/deskEvidence.js: curve-inversion, rates-pivot-lead, front-end-shock, yields-to-fx-direction, vix-inversion, breadth-all-down, iv-over-rv-wider, mv-vixterm-range, stock-bond-flip, which-gold, fear-gold"
+ ],
+ "scenes": [
+  {
+   "title": "Four screens, one trap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture four screens on a trading desk. Stocks, government bonds, the VIX, and currencies.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 34,
+       "y": 80,
+       "w": 160,
+       "h": 70,
+       "text": "Stocks",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 220,
+       "y": 80,
+       "w": 160,
+       "h": 70,
+       "text": "Bonds",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "b3",
+       "x": 406,
+       "y": 80,
+       "w": 160,
+       "h": 70,
+       "text": "VIX",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "b4",
+       "x": 592,
+       "y": 80,
+       "w": 160,
+       "h": 70,
+       "text": "Currencies",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Some days they all seem to disagree. And you can't tell whether today is a good day or a bad day.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 200,
+       "text": "good day or bad day?",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's the trap. You're treating every number as a vote on the same question. They aren't answering the same question.",
+     "do": [
+      {
+       "box": "v",
+       "x": 150,
+       "y": 230,
+       "w": 500,
+       "h": 64,
+       "text": "every screen = a vote on \"good or bad?\"",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "cross": "v"
+      }
+     ]
+    },
+    {
+     "say": "Stocks price future earnings. Bonds price the rate path and the demand for safety. Options price the size of moves. Currencies price one money against another.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "n1",
+       "x": 114,
+       "y": 175,
+       "text": "future earnings",
+       "size": 18
+      },
+      {
+       "note": "n2",
+       "x": 300,
+       "y": 175,
+       "text": "rates + safety",
+       "size": 18
+      },
+      {
+       "note": "n3",
+       "x": 486,
+       "y": 175,
+       "text": "size of moves",
+       "size": 18
+      },
+      {
+       "note": "n4",
+       "x": 672,
+       "y": 175,
+       "text": "money vs money",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Once you know which question each one answers, disagreement stops being noise and becomes information. This lesson puts all four on one board.",
+     "do": [
+      {
+       "box": "d",
+       "x": 100,
+       "y": 320,
+       "w": 600,
+       "h": 80,
+       "text": "disagreement = information",
+       "size": 26,
+       "sub": "once you know each market's question",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four witnesses",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture four witnesses to the same event. A mood reader. A banker who knows where interest rates are heading. An insurer who prices risk. And a money-changer who sees which currencies people are queuing for.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four witnesses, each an expert on one thing",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "i1",
+       "name": "crowd",
+       "x": 65,
+       "y": 70,
+       "s": 0.9,
+       "label": "mood reader",
+       "tone": "blue"
+      },
+      {
+       "icon": "i2",
+       "name": "bank",
+       "x": 250,
+       "y": 70,
+       "s": 0.9,
+       "label": "banker",
+       "tone": "blue"
+      },
+      {
+       "icon": "i3",
+       "name": "shield",
+       "x": 435,
+       "y": 70,
+       "s": 0.9,
+       "label": "insurer",
+       "tone": "blue"
+      },
+      {
+       "icon": "i4",
+       "name": "cash",
+       "x": 620,
+       "y": 70,
+       "s": 0.9,
+       "label": "money-changer",
+       "tone": "blue",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "Ask the insurer, is it going up or down, and you'll get a useless answer. That isn't their expertise.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 210,
+       "w": 340,
+       "h": 70,
+       "text": "insurer: \"up or down?\"",
+       "size": 22,
+       "sub": "useless answer",
+       "tone": "red"
+      },
+      {
+       "cross": "w1"
+      }
+     ]
+    },
+    {
+     "say": "Ask them, how big a move should I insure against, and they're the best witness you have.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 420,
+       "y": 210,
+       "w": 340,
+       "h": 70,
+       "text": "insurer: \"how big a move?\"",
+       "size": 22,
+       "sub": "the best witness you have",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Usually the four tell compatible stories. When one contradicts the rest, like the banker selling the safest asset in the room while the mood reader panics, listen to that one most closely. Something unusual is forcing their hand.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 60,
+       "y": 305,
+       "w": 680,
+       "h": 70,
+       "text": "listen hardest to the one that disagrees",
+       "size": 24,
+       "sub": "something unusual is forcing its hand",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For a five-year-old: four friends watch one football match. One reports how excited the crowd is, one how safe people want to be, one how wild the game might get, one which scarves everyone's buying. Same match, four different questions.",
+     "do": [
+      {
+       "note": "fb",
+       "x": 400,
+       "y": 405,
+       "text": "same match, four questions: excitement, safety, wildness, scarves",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Equities: mood",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now one at a time. First, equities, meaning stocks. Their question: how do investors feel about growth and future earnings? In a word, mood.",
+     "do": [
+      {
+       "icon": "ic",
+       "name": "crowd",
+       "x": 50,
+       "y": 110,
+       "s": 1.2,
+       "label": "equities",
+       "tone": "blue"
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Equities: mood",
+       "size": 26
+      },
+      {
+       "box": "r0",
+       "x": 220,
+       "y": 80,
+       "w": 545,
+       "h": 84,
+       "text": "the question: how do investors feel?",
+       "size": 22,
+       "sub": "about growth and future earnings: MOOD",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You read it from the index level, and from breadth. Breadth means: is the move in just a few big names, or in everything?",
+     "do": [
+      {
+       "box": "r1",
+       "x": 220,
+       "y": 185,
+       "w": 545,
+       "h": 84,
+       "text": "read it from: the index level",
+       "size": 22,
+       "sub": "and breadth: a few names, or everything?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What equities can't tell you is why. A fall can be growth fear, rate fear, or forced selling, where someone has to sell to raise cash.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 220,
+       "y": 290,
+       "w": 545,
+       "h": 84,
+       "text": "it can't tell you: WHY",
+       "size": 22,
+       "sub": "growth fear? rate fear? forced selling?",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Treasuries: safety and the rate path",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Second witness: Treasuries, the bonds the US government sells to borrow money. Their yield is the interest rate they pay. Their question is really two. How much do people want safety, and what path do they expect interest rates to take?",
+     "speak": "Second witness: Treasuries, the bonds the U S government sells to borrow money. Their yield is the interest rate they pay. Their question is really two. How much do people want safety, and what path do they expect interest rates to take?",
+     "do": [
+      {
+       "icon": "ic",
+       "name": "govt",
+       "x": 50,
+       "y": 110,
+       "s": 1.2,
+       "label": "Treasuries",
+       "tone": "blue"
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Treasuries: safety and the rate path",
+       "size": 26
+      },
+      {
+       "box": "r0",
+       "x": 220,
+       "y": 80,
+       "w": 545,
+       "h": 84,
+       "text": "the question: how much safety is wanted?",
+       "size": 22,
+       "sub": "and what path for interest rates?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You read it from the 2-year yield, which mostly tracks the expected policy path, from the 10-year, from the gap between them, called the curve, and from the 10-year split in two, which we'll build shortly.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 220,
+       "y": 185,
+       "w": 545,
+       "h": 84,
+       "text": "read it from: the 2-year, the 10-year",
+       "size": 22,
+       "sub": "the curve, and the 10-year split in two",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What Treasuries can't tell you on their own: is a move about growth, or about inflation? Not unless you split the yield.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 220,
+       "y": 290,
+       "w": 545,
+       "h": 84,
+       "text": "it can't tell you: growth or inflation?",
+       "size": 22,
+       "sub": "not unless you split the yield",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Options: size, not sign",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Third witness: options, contracts that pay out if the market makes a big move. So their price is a price for movement. The number most people watch is the VIX. Its question: how uncertain is everyone?",
+     "do": [
+      {
+       "icon": "ic",
+       "name": "umbrella",
+       "x": 50,
+       "y": 110,
+       "s": 1.2,
+       "label": "options / VIX",
+       "tone": "blue"
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Options: size, not sign",
+       "size": 26
+      },
+      {
+       "box": "r0",
+       "x": 220,
+       "y": 80,
+       "w": 545,
+       "h": 84,
+       "text": "the question: how uncertain is everyone?",
+       "size": 22,
+       "sub": "answered as the SIZE of coming moves",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You read it from the VIX level, from the VIX against its three-month cousin, VIX3M, and from implied volatility against realised. Implied is what options price in. Realised is what the market actually did.",
+     "speak": "You read it from the VIX level, from the VIX against its three-month cousin, VIX three M, and from implied volatility against realised. Implied is what options price in. Realised is what the market actually did.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 220,
+       "y": 185,
+       "w": 545,
+       "h": 84,
+       "text": "read it from: the VIX level",
+       "size": 22,
+       "sub": "VIX vs VIX3M, and implied vs realised",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And what it can never tell you is direction. Volatility is size, never sign. Lesson three covers this witness in depth.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 220,
+       "y": 290,
+       "w": 545,
+       "h": 84,
+       "text": "it can't tell you: DIRECTION",
+       "size": 22,
+       "sub": "volatility is size, never sign",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "FX: whose money?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Fourth witness: FX, the foreign-exchange market, where currencies are swapped. Its question: whose money do people want? The answer comes from relative interest rates and flows of money.",
+     "speak": "Fourth witness: F X, the foreign-exchange market, where currencies are swapped. Its question: whose money do people want? The answer comes from relative interest rates and flows of money.",
+     "do": [
+      {
+       "icon": "ic",
+       "name": "globe",
+       "x": 50,
+       "y": 110,
+       "s": 1.2,
+       "label": "FX",
+       "tone": "blue"
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "FX: whose money?",
+       "size": 26
+      },
+      {
+       "box": "r0",
+       "x": 220,
+       "y": 80,
+       "w": 545,
+       "h": 84,
+       "text": "the question: whose money do people want?",
+       "size": 22,
+       "sub": "relative interest rates, and flows",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You read it from the dollar against everything. And from the haven currencies, the Japanese yen and the Swiss franc, against growth-linked currencies like the Australian dollar.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 220,
+       "y": 185,
+       "w": 545,
+       "h": 84,
+       "text": "read it from: the dollar vs everything",
+       "size": 22,
+       "sub": "havens (yen, franc) vs growth (Aussie)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On its own, FX can't tell you whether a move is a rates story or a risk story. You need the other witnesses for that.",
+     "speak": "On its own, F X can't tell you whether a move is a rates story or a risk story. You need the other witnesses for that.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 220,
+       "y": 290,
+       "w": 545,
+       "h": 84,
+       "text": "it can't tell you: rates or risk?",
+       "size": 22,
+       "sub": "on its own, which story moved it",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two more witnesses, and one we leave out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two more witnesses are worth knowing. Gold answers more than one question at once, which is exactly why it's hard to read.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "gold: several questions at once",
+       "size": 26
+      },
+      {
+       "icon": "g",
+       "name": "gold",
+       "x": 30,
+       "y": 75,
+       "s": 0.8,
+       "label": "gold",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Across 689 rolling stretches of history, real yields drove gold in 19 percent of them. The dollar in 18 percent. Both in 16. And neither, almost half the time, 45 percent.",
+     "do": [
+      {
+       "chart": "gc",
+       "x": 130,
+       "y": 70,
+       "w": 290,
+       "h": 340,
+       "title": "what drove gold (%)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        55
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         25,
+         "25"
+        ],
+        [
+         50,
+         "50"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "rates"
+        ],
+        [
+         2,
+         "dollar"
+        ],
+        [
+         3,
+         "both"
+        ],
+        [
+         4,
+         "neither"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "gb",
+       "chart": "gc",
+       "data": [
+        [
+         1,
+         19,
+         "19%",
+         "blue"
+        ],
+        [
+         2,
+         18,
+         "18%",
+         "blue"
+        ],
+        [
+         3,
+         16,
+         "16%",
+         "blue"
+        ],
+        [
+         4,
+         45,
+         "45%",
+         "amber"
+        ]
+       ],
+       "bw": 34
+      }
+     ]
+    },
+    {
+     "say": "Credit spreads, what companies pay to borrow above what the government pays, answer: how worried are lenders about getting paid back? This desk has a first, marginal reading, but nothing to act on yet.",
+     "do": [
+      {
+       "box": "cr",
+       "x": 450,
+       "y": 80,
+       "w": 320,
+       "h": 110,
+       "text": "credit spreads",
+       "size": 22,
+       "sub": "will lenders be repaid?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Prediction markets quote explicit probabilities, but their macro contracts are thin. A probability from a handful of trades isn't a consensus, so they're not on this board.",
+     "do": [
+      {
+       "box": "pm",
+       "x": 450,
+       "y": 220,
+       "w": 320,
+       "h": 110,
+       "text": "prediction markets",
+       "size": 22,
+       "sub": "too thin: not on this board",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Splitting a yield: flour or icing?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the most useful piece of maths. Yields are up: is that strong growth, or coming inflation? The ordinary yield alone can't tell you.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "yields up: growth, or inflation?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Here's the picture. A cake got bigger. Was it more flour, or more icing? You'd want to weigh the two separately.",
+     "do": [
+      {
+       "box": "ck",
+       "x": 150,
+       "y": 75,
+       "w": 500,
+       "h": 70,
+       "text": "the cake got bigger:",
+       "size": 24,
+       "sub": "more flour, or more icing?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Start with the ordinary 10-year Treasury yield, called the nominal yield. On its own it mixes the two stories.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 205,
+       "size": 36,
+       "parts": [
+        [
+         "10-yr nominal",
+         "n",
+         "amber"
+        ],
+        [
+         " ≈ ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "real yield",
+         "r",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "breakeven",
+         "b",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "n",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The US also sells inflation-protected bonds, called TIPS. Their yield is a real yield, the return after inflation. It moves with growth and the expected path of policy rates.",
+     "speak": "The U S also sells inflation-protected bonds, called tips. Their yield is a real yield, the return after inflation. It moves with growth and the expected path of policy rates.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "e",
+        "r"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "r",
+       "tone": "blue"
+      },
+      {
+       "note": "nr",
+       "x": 400,
+       "y": 270,
+       "text": "real yield (from TIPS): growth and the policy path = the flour",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What's left over is breakeven inflation: the inflation rate at which the two bonds would pay the same. Breakeven is the icing.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "p",
+        "b"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 310,
+       "text": "breakeven: expected inflation = the icing",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One honest caveat. Strictly, the breakeven also carries an inflation risk premium and a liquidity difference between the two bonds. So it's market-implied expectations plus some noise, not a survey.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "box": "cv",
+       "x": 110,
+       "y": 345,
+       "w": 580,
+       "h": 64,
+       "text": "caveat: breakeven = expectations + noise",
+       "size": 20,
+       "sub": "a risk premium and a liquidity gap"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One day's move, split in two",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Apply it to one day's move. The triangle, delta, means the change. The nominal change is about the real change plus the breakeven change.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "apply it to one day's change",
+       "size": 26
+      },
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 105,
+       "size": 32,
+       "parts": [
+        [
+         "Δ nominal",
+         "n"
+        ],
+        [
+         " ≈ ",
+         "e"
+        ],
+        [
+         "Δ real",
+         "r",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "Δ breakeven",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Say the 10-year is up 12 basis points. A basis point is one hundredth of a percentage point. The real yield is up 10 of those, and breakevens only 2.",
+     "do": [
+      {
+       "eq": "x",
+       "x": 400,
+       "y": 170,
+       "size": 34,
+       "parts": [
+        [
+         "+12bp",
+         "n"
+        ],
+        [
+         " ≈ ",
+         "e"
+        ],
+        [
+         "+10bp",
+         "r",
+         "blue",
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "+2bp",
+         "b",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "x",
+       "part": [
+        "r",
+        "p",
+        "b"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The rule: whichever leg moved more names the story. Here the real leg moved 10 and the breakeven 2. So this is a growth or policy story, not an inflation scare.",
+     "do": [
+      {
+       "box": "L",
+       "x": 40,
+       "y": 215,
+       "w": 340,
+       "h": 84,
+       "text": "real moved more",
+       "size": 22,
+       "sub": "a growth or policy-path story",
+       "tone": "blue"
+      },
+      {
+       "box": "R",
+       "x": 420,
+       "y": 215,
+       "w": 340,
+       "h": 84,
+       "text": "breakeven moved more",
+       "size": 22,
+       "sub": "an inflation story",
+       "tone": "amber"
+      },
+      {
+       "pulse": "L"
+      }
+     ]
+    },
+    {
+     "say": "One practical check. Only compare legs that printed on the same day. Otherwise you're splitting two different days.",
+     "do": [
+      {
+       "note": "chk",
+       "x": 400,
+       "y": 325,
+       "text": "check: both legs from the same day",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Your turn. The 10-year yield rose 15 basis points. The real yield rose 3. What drove it? Pause and decide.",
+     "ask": {
+      "q": "The 10-year rose 15bp and the real yield rose 3bp. Growth story or inflation story?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hide": "chk"
+      },
+      {
+       "eq": "y",
+       "x": 400,
+       "y": 375,
+       "size": 34,
+       "parts": [
+        [
+         "+15bp",
+         "a"
+        ],
+        [
+         " ≈ ",
+         "e"
+        ],
+        [
+         "+3bp",
+         "c",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "?",
+         "q",
+         "amber"
+        ],
+        [
+         "+12bp",
+         "z",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Breakevens rose about 12, which is 15 minus 3. The breakeven leg moved more, so it's an inflation-expectations story, not a growth or policy story.",
+     "do": [
+      {
+       "hide": "y"
+      },
+      {
+       "eq": "y2",
+       "x": 400,
+       "y": 375,
+       "size": 34,
+       "parts": [
+        [
+         "+15bp",
+         "a"
+        ],
+        [
+         " ≈ ",
+         "e"
+        ],
+        [
+         "+3bp",
+         "c",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "+12bp",
+         "z",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "pulse": "R"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The curve: two ends, two questions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second piece of maths is the slope of the yield curve. Traders call it tens-twos: the 10-year yield minus the 2-year yield.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the curve's slope: \"tens-twos\"",
+       "size": 26
+      },
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "10s2s",
+         "l",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "10-year",
+         "a",
+         null,
+         true
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "2-year",
+         "b",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The 2-year yield is mostly the expected policy rate over the next two years. It answers: what will the central bank do?",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "b"
+      },
+      {
+       "hl": "c",
+       "part": "b",
+       "tone": "blue"
+      },
+      {
+       "box": "fe",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 90,
+       "text": "2-year: the front end",
+       "size": 20,
+       "sub": "what will the central bank do?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The 10-year yield is the longer path, plus a term premium, extra pay for lending for longer. It mixes the policy path with growth, inflation and the demand for safety.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "a",
+        "m"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "a",
+       "tone": "purple"
+      },
+      {
+       "box": "le",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 90,
+       "text": "10-year: the long end",
+       "size": 20,
+       "sub": "policy, growth, inflation, safety",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "If tens-twos goes below zero, the curve is inverted. The market expects rates to be lower later than now.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "box": "inv",
+       "x": 160,
+       "y": 285,
+       "w": 480,
+       "h": 80,
+       "text": "tens-twos below zero: inverted",
+       "size": 22,
+       "sub": "rates expected lower later than now",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Lesson four covers the curve in depth, including this desk's verdict that the inversion's famous stock-market signal doesn't survive a control. We'll come back to that.",
+     "do": [
+      {
+       "note": "l4",
+       "x": 400,
+       "y": 400,
+       "text": "lesson 4: the curve in depth (and the desk's verdict)",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Turning the VIX into a size",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The third piece turns the VIX into a size. The VIX is a yearly number. For a typical one-month move, one standard deviation, divide it by the square root of 12, since a year has 12 months.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from the VIX to a move you can picture",
+       "size": 26
+      },
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "1-month move",
+         "l"
+        ],
+        [
+         " ≈ ",
+         "e"
+        ],
+        [
+         "VIX",
+         "v",
+         "blue"
+        ],
+        [
+         " ÷ √12",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "m",
+       "part": "r",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At a VIX of 21, that's 21 divided by about 3.46. Roughly 6.1 percent, either way.",
+     "speak": "At a VIX of 21, that's 21 divided by about 3 point four six. Roughly 6 point one percent, either way.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "box": "w",
+       "x": 160,
+       "y": 165,
+       "w": 480,
+       "h": 84,
+       "text": "VIX 21 ÷ 3.46 ≈ 6.1%",
+       "size": 24,
+       "sub": "a one-month move, up OR down",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For one day, divide by 16. That's the rule of 16. Sixteen is roughly the square root of 252, the number of trading days in a year.",
+     "do": [
+      {
+       "eq": "dd",
+       "x": 400,
+       "y": 300,
+       "size": 38,
+       "parts": [
+        [
+         "1-day move",
+         "l"
+        ],
+        [
+         " ≈ ",
+         "e"
+        ],
+        [
+         "VIX ÷ 16",
+         "r",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "r16",
+       "x": 400,
+       "y": 345,
+       "text": "16 ≈ √252 trading days: the rule of 16",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Notice what both answers are measured in. Percent. Not up, not down. The options witness answers how big, never which way.",
+     "do": [
+      {
+       "note": "sz",
+       "x": 400,
+       "y": 400,
+       "text": "an answer in %, never in up or down",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A worked day, question by question",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's read one made-up practice day. The S&P 500 is down 1.8%. The 10-year yield is up 12 basis points: real up 10, breakeven up 2. The 2-year is up 14. The VIX goes from 16 to 21, VIX3M is 22, the dollar is up broadly, and the yen is flat.",
+     "speak": "Let's read one made-up practice day. The S and P 500 is down 1 point eight percent. The 10-year yield is up 12 basis points: real up 10, breakeven up 2. The 2-year is up 14. The VIX goes from 16 to 21, VIX three M is 22, the dollar is up broadly, and the yen is flat.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "one made-up day, four questions",
+       "size": 24
+      },
+      {
+       "box": "set",
+       "x": 30,
+       "y": 58,
+       "w": 740,
+       "h": 68,
+       "text": "S&P −1.8%  ·  10-yr +12bp (real +10, breakeven +2)  ·  2-yr +14bp\nVIX 16 → 21, VIX3M 22  ·  dollar up broadly  ·  yen flat",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Equities: mood? Down 1.8%. Mood soured. On its own, that's all it tells you.",
+     "speak": "Equities: mood? Down 1 point eight percent. Mood soured. On its own, that's all it tells you.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 136,
+       "w": 170,
+       "h": 48,
+       "text": "equities",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "a1",
+       "x": 215,
+       "y": 136,
+       "w": 555,
+       "h": 48,
+       "text": "mood soured. On its own, that's all it says.",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Treasuries? Yields up on a down day for stocks: no flight to safety. Real 10, breakeven 2, so it's real-rate driven. And the 2-year rose most, so the market priced a more hawkish path, meaning higher rates.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 30,
+       "y": 192,
+       "w": 170,
+       "h": 48,
+       "text": "Treasuries",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "a2",
+       "x": 215,
+       "y": 192,
+       "w": 555,
+       "h": 48,
+       "text": "no haven bid · real-led · 2-yr rose most: hawkish",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Options? A VIX of 21 means about a 6.1% one-month move. But 21 is still below VIX3M at 22, the normal shape, called contango. So the inversion flag this desk validated hasn't fired. More uncertainty, not a something-is-happening-now signal.",
+     "speak": "Options? A VIX of 21 means about a 6 point one percent one-month move. But 21 is still below VIX three M at 22, the normal shape, called contango. So the inversion flag this desk validated hasn't fired. More uncertainty, not a something-is-happening-now signal.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 30,
+       "y": 248,
+       "w": 170,
+       "h": 48,
+       "text": "options",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "a3",
+       "x": 215,
+       "y": 248,
+       "w": 555,
+       "h": 48,
+       "text": "≈ 6.1% a month · 21 < 22: no inversion",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "FX? The dollar up broadly with the yen flat fits relative rates, with US yields rising. In a scramble for a haven, the yen would usually be bid too.",
+     "speak": "F X? The dollar up broadly with the yen flat fits relative rates, with U S yields rising. In a scramble for a haven, the yen would usually be bid too.",
+     "do": [
+      {
+       "box": "k4",
+       "x": 30,
+       "y": 304,
+       "w": 170,
+       "h": 48,
+       "text": "FX",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "a4",
+       "x": 215,
+       "y": 304,
+       "w": 555,
+       "h": 48,
+       "text": "dollar up, yen flat: rates, not a haven scramble",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Four answers, one story: a hawkish rates shock, not a panic. And then stop there. This desk found a 2-year shock isn't followed by a volatile FX week, and yield moves don't predict the next move in FX or indices.",
+     "speak": "Four answers, one story: a hawkish rates shock, not a panic. And then stop there. This desk found a 2-year shock isn't followed by a volatile F X week, and yield moves don't predict the next move in F X or indices.",
+     "do": [
+      {
+       "box": "all",
+       "x": 30,
+       "y": 362,
+       "w": 740,
+       "h": 50,
+       "text": "one story: a hawkish rates shock, not a panic. Then stop: no forecast.",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the safe asset gets sold",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A puzzle. Stocks are down 4% today, and the 10-year yield is up. Why is that unusual, and what might it mean? Pause and decide.",
+     "speak": "A puzzle. Stocks are down 4 percent today, and the 10-year yield is up. Why is that unusual, and what might it mean? Pause and decide.",
+     "ask": {
+      "q": "Stocks down 4% and the 10-year yield up. Why is that unusual, and what might it mean?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "pz",
+       "x": 150,
+       "y": 60,
+       "w": 500,
+       "h": 56,
+       "text": "stocks −4%  ·  10-year yield UP",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In ordinary risk-off, investors sell stocks and buy Treasuries as a haven, so yields fall. Yields rising in a crash means Treasuries are being sold too. Either it's an inflation or rates scare, so check the split. Or, in an extreme, it's a scramble for cash.",
+     "do": [
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 142,
+       "text": "usually yields FALL in a crash; rising = rates scare, or a cash scramble",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's the scramble, link by link. A sudden global need for cash hits. Funds must meet redemptions and margin calls, so they sell what's easiest to sell, including Treasuries.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 30,
+       "y": 170,
+       "w": 230,
+       "h": 90,
+       "text": "sudden need for cash",
+       "size": 19,
+       "sub": "a global shock",
+       "tone": "red"
+      },
+      {
+       "box": "c2",
+       "x": 285,
+       "y": 170,
+       "w": 230,
+       "h": 90,
+       "text": "funds must sell",
+       "size": 19,
+       "sub": "even Treasuries",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Dealers, the banks that make markets in bonds, fill up and can't absorb it all, so prices widen. The haven stops acting like one: yields rise while stocks fall.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 540,
+       "y": 170,
+       "w": 230,
+       "h": 90,
+       "text": "dealers fill up",
+       "size": 19,
+       "sub": "prices widen",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ]
+      },
+      {
+       "box": "c4",
+       "x": 540,
+       "y": 300,
+       "w": 230,
+       "h": 90,
+       "text": "yields up, stocks down",
+       "size": 19,
+       "sub": "the haven fails",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Dollar borrowers must buy dollars to repay, so the dollar rises against almost everything. Finally the central bank steps in, as buyer and lender of last resort.",
+     "do": [
+      {
+       "box": "c5",
+       "x": 285,
+       "y": 300,
+       "w": 230,
+       "h": 90,
+       "text": "borrowers buy dollars",
+       "size": 19,
+       "sub": "dollar up vs all",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c4",
+        "c5"
+       ]
+      },
+      {
+       "box": "c6",
+       "x": 30,
+       "y": 300,
+       "w": 230,
+       "h": 90,
+       "text": "central bank steps in",
+       "size": 19,
+       "sub": "lender of last resort",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "c5",
+        "c6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "March 2020: the bond market told the truth",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It actually happened. March 2020: as the pandemic hit, stocks fell hard, and on 16 March the VIX closed at a record, 82.69.",
+     "speak": "It actually happened. March 2020: as the pandemic hit, stocks fell hard, and on 16 March the VIX closed at a record, 82 point six nine.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "It actually happened: March 2020",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "m1",
+       "x": 30,
+       "y": 75,
+       "w": 340,
+       "h": 56,
+       "text": "stocks: terrible mood",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "m2",
+       "x": 30,
+       "y": 141,
+       "w": 340,
+       "h": 56,
+       "text": "VIX: a record 82.69",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two witnesses gave the expected answers: terrible mood, extreme uncertainty. But for several days the Treasury market gave the wrong answer. The 10-year yield rose while stocks fell, and the dollar surged against almost every currency.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 30,
+       "y": 207,
+       "w": 340,
+       "h": 56,
+       "text": "10-year yield: ROSE",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "m4",
+       "x": 30,
+       "y": 273,
+       "w": 340,
+       "h": 56,
+       "text": "dollar: surged vs almost all",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That disagreement was the most important reading on the board. Not an ordinary flight to safety, but a scramble for cash and dollars so severe that even Treasuries were sold.",
+     "do": [
+      {
+       "box": "dx",
+       "x": 30,
+       "y": 345,
+       "w": 740,
+       "h": 66,
+       "text": "the disagreement = a scramble for cash",
+       "size": 22,
+       "sub": "not ordinary risk-off: even Treasuries were sold",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The response targeted exactly that. On 15 March the Federal Reserve cut rates to near zero, announced large purchases of Treasuries and mortgage securities, and enhanced its dollar swap lines, which lend dollars to other central banks.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 400,
+       "y": 75,
+       "w": 370,
+       "h": 56,
+       "text": "15 Mar: rates near zero",
+       "size": 19,
+       "sub": "big purchases + dollar swap lines",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Within days the swap lines were extended to more central banks. And on 23 March the purchases were made open-ended, with no fixed limit.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 400,
+       "y": 141,
+       "w": 370,
+       "h": 56,
+       "text": "within days: more swap lines",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "box": "p3",
+       "x": 400,
+       "y": 207,
+       "w": 370,
+       "h": 56,
+       "text": "23 Mar: purchases open-ended",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The S&P 500's closing low came on 23 March. Bonds didn't predict the bottom. The Treasury market answered its own question, and its odd answer identified a liquidity problem, which needed a liquidity fix.",
+     "speak": "The S and P 500's closing low came on 23 March. Bonds didn't predict the bottom. The Treasury market answered its own question, and its odd answer identified a liquidity problem, which needed a liquidity fix.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 400,
+       "y": 273,
+       "w": 370,
+       "h": 56,
+       "text": "23 Mar: the S&P's closing low",
+       "size": 19,
+       "sub": "diagnosed, not predicted",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "August 2019: two right answers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A second episode. In mid-August 2019 the 10-year yield dipped below the 2-year, for the first time since 2007. The curve inverted, and US stocks fell sharply that day.",
+     "speak": "A second episode. In mid-August 2019 the 10-year yield dipped below the 2-year, for the first time since 2007. The curve inverted, and U S stocks fell sharply that day.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "August 2019: the curve inverts",
+       "size": 26
+      },
+      {
+       "icon": "gv",
+       "name": "govt",
+       "x": 140,
+       "y": 70,
+       "s": 0.8,
+       "label": "bonds",
+       "tone": "blue"
+      },
+      {
+       "icon": "cw",
+       "name": "crowd",
+       "x": 580,
+       "y": 70,
+       "s": 0.8,
+       "label": "stocks",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The bond market answered its own question, where is the policy rate heading, with: lower. A recession did follow: the NBER, which dates US recessions, put the peak in February 2020. Though the cause was a pandemic no yield curve could have forecast.",
+     "speak": "The bond market answered its own question, where is the policy rate heading, with: lower. A recession did follow: the N B E R, which dates U S recessions, put the peak in February 2020. Though the cause was a pandemic no yield curve could have forecast.",
+     "do": [
+      {
+       "box": "bq",
+       "x": 40,
+       "y": 200,
+       "w": 340,
+       "h": 90,
+       "text": "\"policy rate heading?\"",
+       "size": 21,
+       "sub": "lower: and a recession followed",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now the stock side. On this desk's own count, the Nasdaq-100 rose 48.5% over the following year. So was the bond market wrong? Pause and decide.",
+     "speak": "Now the stock side. On this desk's own count, the Nasdaq 100 rose 48 point five percent over the following year. So was the bond market wrong? Pause and decide.",
+     "ask": {
+      "q": "The curve inverted, then the Nasdaq-100 rose 48.5% over the year. Was the bond market wrong?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "sq",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 90,
+       "text": "\"what are earnings worth?\"",
+       "size": 21,
+       "sub": "Nasdaq-100 +48.5% next year",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "No. The curve priced a lower future policy rate, and was right. It never answered, what will stocks do? Both markets were right about their own question, and anyone who used the curve's answer for the stock question was badly wrong.",
+     "do": [
+      {
+       "sub": "bq",
+       "text": "lower: and right about that"
+      },
+      {
+       "sub": "sq",
+       "text": "+48.5%: also right"
+      },
+      {
+       "pulse": "bq"
+      },
+      {
+       "pulse": "sq"
+      },
+      {
+       "box": "bw",
+       "x": 110,
+       "y": 320,
+       "w": 580,
+       "h": 70,
+       "text": "wrong question = wrong answer",
+       "size": 22,
+       "sub": "the curve never answered \"what will stocks do?\"",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Desk test: the inverted curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, the desk's tests of one market leading another. The most famous: an inverted curve means trouble for stocks.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "test 1: does an inverted curve warn about stocks?",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Over 12,581 daily readings, from 1976 to 2026, there were only ten inversion episodes. Ten. A recession within 24 months followed 6 of the 10.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 60,
+       "text": "12,581 days → just 10 episodes",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "e2",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 60,
+       "text": "recession within 2 years: 6 of 10",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Six of ten sounds strong. But with ten cases, the 95 percent range of plausible values runs from 31 to 83 percent, which contains a coin flip. Within 12 months, only 3 of 10.",
+     "do": [
+      {
+       "chart": "ci",
+       "x": 40,
+       "y": 145,
+       "w": 720,
+       "h": 120,
+       "title": "recession within 24 months: 95% range",
+       "xd": [
+        0,
+        100
+       ],
+       "yd": [
+        0,
+        2
+       ],
+       "yt": [],
+       "xt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         75,
+         "75%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "rng",
+       "chart": "ci",
+       "pts": [
+        [
+         31,
+         0.8
+        ],
+        [
+         83,
+         0.8
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "pt",
+       "chart": "ci",
+       "at": [
+        60,
+        0.8
+       ],
+       "text": "6 of 10",
+       "dy": -16
+      },
+      {
+       "series": "cf",
+       "chart": "ci",
+       "pts": [
+        [
+         50,
+         0.2
+        ],
+        [
+         50,
+         1.6
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "coin flip",
+       "lat": [
+        50,
+        1.6
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then the stocks. The Nasdaq a year after inversions: up 10.5%. Comparable months picked as a control: up 13.0%. No real difference.",
+     "speak": "Then the stocks. The Nasdaq a year after inversions: up 10 point five percent. Comparable months picked as a control: up 13 point nought percent. No real difference.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 30,
+       "y": 285,
+       "w": 360,
+       "h": 60,
+       "text": "after inversions: +10.5%",
+       "size": 20,
+       "sub": "Nasdaq, 12 months on"
+      },
+      {
+       "box": "e4",
+       "x": 410,
+       "y": 285,
+       "w": 360,
+       "h": 60,
+       "text": "matched control: +13.0%",
+       "size": 20,
+       "sub": "no real difference"
+      }
+     ]
+    },
+    {
+     "say": "And the mirror test killed it. Steepening episodes, the opposite shape, returned −1.1% over 12 months, worse than inversions. Desk test: nothing found.",
+     "speak": "And the mirror test killed it. Steepening episodes, the opposite shape, returned minus 1 point one percent over 12 months, worse than inversions. Desk test: nothing found.",
+     "do": [
+      {
+       "box": "e5",
+       "x": 110,
+       "y": 360,
+       "w": 580,
+       "h": 54,
+       "text": "mirror: steepenings −1.1%, worse → nothing found",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rates don't lead stocks or FX",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A trader says: the 2-year yield just made a confirmed low, so the Nasdaq will rally next. What did this desk find? Pause and decide.",
+     "ask": {
+      "q": "The 2-year just made a confirmed low. Does the Nasdaq rally next? What did the desk find?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "tq",
+       "x": 100,
+       "y": 60,
+       "w": 600,
+       "h": 64,
+       "text": "\"the 2-year made a confirmed low: Nasdaq rallies next\"",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Nothing. Across 2,010 events, the Nasdaq's signed return an hour later averaged −0.005%, inside the control range. Null at one, two and four hours, both directions, both halves.",
+     "speak": "Nothing. Across 2,010 events, the Nasdaq's signed return an hour later averaged minus nought point nought nought five percent, inside the control range. Null at one, two and four hours, both directions, both halves.",
+     "do": [
+      {
+       "cross": "tq"
+      },
+      {
+       "box": "t1",
+       "x": 30,
+       "y": 145,
+       "w": 360,
+       "h": 70,
+       "text": "2,010 events: −0.005% at 1h",
+       "size": 20,
+       "sub": "null at 1h, 2h, 4h",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's the telling number. A confirmed rates low was followed by an up-move 54.1% of the time. And the base rate, how often it went up anyway, is also 54.1%.",
+     "speak": "Here's the telling number. A confirmed rates low was followed by an up-move 54 point one percent of the time. And the base rate, how often it went up anyway, is also 54 point one percent.",
+     "do": [
+      {
+       "chart": "hr",
+       "x": 30,
+       "y": 230,
+       "w": 360,
+       "h": 190,
+       "title": "up-move after (%)",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        70
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ]
+       ],
+       "xt": [],
+       "pl": 44
+      },
+      {
+       "bars": "hb",
+       "chart": "hr",
+       "data": [
+        [
+         1,
+         54.1,
+         "after a low",
+         "amber"
+        ],
+        [
+         2,
+         54.1,
+         "base rate",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "54 percent looked like an edge, and was nothing. Rates and equities move in the same bar, not in sequence.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 145,
+       "w": 350,
+       "h": 70,
+       "text": "54.1% vs 54.1%",
+       "size": 22,
+       "sub": "same bar, not in sequence",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Currencies too. The claim: a big jump in the 2-year means a volatile FX week. On about 211 shocks per pair, nothing. After an up shock, euro-dollar and pound-dollar ran calmer, by 0.34 and 0.28 ATR, a yardstick for a day's range.",
+     "speak": "Currencies too. The claim: a big jump in the 2-year means a volatile F X week. On about 211 shocks per pair, nothing. After an up shock, euro-dollar and pound-dollar ran calmer, by nought point three four and nought point two eight A T R, a yardstick for a day's range.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 420,
+       "y": 235,
+       "w": 350,
+       "h": 84,
+       "text": "2-yr shock → wild FX week?",
+       "size": 20,
+       "sub": "no: calmer (−0.34, −0.28 ATR)",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And yield moves don't predict where a currency pair goes next. They move together in the same bar, and that's all.",
+     "do": [
+      {
+       "box": "t4",
+       "x": 420,
+       "y": 335,
+       "w": 350,
+       "h": 70,
+       "text": "yields → next FX move?",
+       "size": 20,
+       "sub": "null: only the same bar",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What held up: range, inside one market",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what did survive testing? The survivors are all range findings, read inside a single market.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what held up: range, read inside one market",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "First, options on their own. When the VIX rises above VIX3M, that's an inversion. From its first day, the next five sessions ran wider than matched controls: S&P 500 +0.76 ATR, Nasdaq 100 +0.82, on 86 entries since 2008. Desk test: held up.",
+     "speak": "First, options on their own. When the VIX rises above VIX three M, that's an inversion. From its first day, the next five sessions ran wider than matched controls: S and P 500 plus nought point seven six A T R, Nasdaq 100 plus nought point eight two, on 86 entries since 2008. Desk test: held up.",
+     "do": [
+      {
+       "chart": "vi",
+       "x": 30,
+       "y": 70,
+       "w": 380,
+       "h": 250,
+       "title": "VIX > VIX3M: next-5 range (ATR)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "+0.5"
+        ],
+        [
+         1,
+         "+1.0"
+        ]
+       ],
+       "xt": [],
+       "pl": 48
+      },
+      {
+       "bars": "vb",
+       "chart": "vi",
+       "data": [
+        [
+         1,
+         0.76,
+         "S&P",
+         "green"
+        ],
+        [
+         2,
+         0.82,
+         "Nasdaq",
+         "green"
+        ],
+        [
+         3,
+         0.44,
+         "$/yen",
+         "green"
+        ],
+        [
+         4,
+         0.43,
+         "gold",
+         "green"
+        ]
+       ],
+       "bw": 38
+      }
+     ]
+    },
+    {
+     "say": "Second, equities on their own. After all six indices fell on one day, the next five sessions ran wider: S&P 500 +0.31 ATR, Nasdaq 100 +0.26, on 1,002 days since 2008. Held up.",
+     "speak": "Second, equities on their own. After all six indices fell on one day, the next five sessions ran wider: S and P 500 plus nought point three one A T R, Nasdaq 100 plus nought point two six, on 1,002 days since 2008. Held up.",
+     "do": [
+      {
+       "box": "bd",
+       "x": 440,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "all six indices down",
+       "size": 22,
+       "sub": "next 5: +0.31 ATR (S&P)",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Neither says which way. Five sessions after a breadth wipe-out, the market was up 58 to 61 percent of the time, its ordinary drift. Not a bounce call.",
+     "do": [
+      {
+       "box": "nd",
+       "x": 440,
+       "y": 210,
+       "w": 330,
+       "h": 90,
+       "text": "up 58-61% later",
+       "size": 22,
+       "sub": "just the ordinary drift",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One more held up: when implied volatility sits far above realised, ranges widened afterwards, not narrowed. A second check on the VIX finding, over a month, has since been re-run and is now too small to tell.",
+     "do": [
+      {
+       "box": "iv",
+       "x": 30,
+       "y": 360,
+       "w": 380,
+       "h": 56,
+       "text": "implied ≫ realised → wider: held up",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "mv",
+       "x": 430,
+       "y": 360,
+       "w": 340,
+       "h": 56,
+       "text": "month re-check: too small to tell",
+       "size": 18,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same moment, not a queue",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put the verdicts side by side and a pattern jumps out.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "read the verdicts together",
+       "size": 26
+      },
+      {
+       "box": "hg",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 60,
+       "text": "held up",
+       "size": 22,
+       "sub": "range, inside one market",
+       "tone": "green"
+      },
+      {
+       "box": "hn",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 60,
+       "text": "nothing found",
+       "size": 22,
+       "sub": "one market forecasting another",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Held up: range, read inside one market.",
+     "do": [
+      {
+       "note": "g1",
+       "x": 50,
+       "y": 160,
+       "text": "VIX above VIX3M → wider week",
+       "size": 19,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "note": "g2",
+       "x": 50,
+       "y": 192,
+       "text": "all indices down → wider week",
+       "size": 19,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "note": "g3",
+       "x": 50,
+       "y": 224,
+       "text": "implied ≫ realised → wider",
+       "size": 19,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Null: one market forecasting another, every time it was tried.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 430,
+       "y": 160,
+       "text": "inverted curve → stocks",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "note": "n2",
+       "x": 430,
+       "y": 192,
+       "text": "2-year pivot → Nasdaq",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "note": "n3",
+       "x": 430,
+       "y": 224,
+       "text": "2-year shock → wild FX week",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "note": "n4",
+       "x": 430,
+       "y": 256,
+       "text": "yields → next FX move",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Two more are context only. Stocks and bonds falling together: 71 episodes since 2008, but only 36 clean flips, too few to test what follows. And fear buys gold was re-tested: too small to tell either way.",
+     "do": [
+      {
+       "note": "x1",
+       "x": 400,
+       "y": 292,
+       "text": "context: stocks + bonds falling together, 71 episodes, too few to test",
+       "size": 18,
+       "tone": "purple"
+      },
+      {
+       "note": "x2",
+       "x": 400,
+       "y": 320,
+       "text": "\"fear buys gold\": re-tested, too small to tell",
+       "size": 18,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The capstone finding. Markets talk to each other at the same moment, not in a queue. Read all four together to understand today. Don't use one market's answer to forecast another's next move.",
+     "do": [
+      {
+       "box": "cap",
+       "x": 60,
+       "y": 345,
+       "w": 680,
+       "h": 66,
+       "text": "same moment, not a queue",
+       "size": 22,
+       "sub": "read all four together; don't forecast one from another",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners use this? One: label the question, not just the number. It stops VIX up being read as stocks down.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 26
+      },
+      {
+       "box": "u1",
+       "x": 30,
+       "y": 70,
+       "w": 355,
+       "h": 110,
+       "text": "label the question",
+       "size": 22,
+       "sub": "not just the number",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: hunt for the disagreement. Each morning ask: which market tells a different story, and what would force it to?",
+     "do": [
+      {
+       "box": "u2",
+       "x": 415,
+       "y": 70,
+       "w": 355,
+       "h": 110,
+       "text": "hunt the disagreement",
+       "size": 22,
+       "sub": "which witness breaks ranks?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Three: always split the yield. A 10-year move without its real and breakeven split is half a reading.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 30,
+       "y": 205,
+       "w": 355,
+       "h": 110,
+       "text": "always split the yield",
+       "size": 22,
+       "sub": "real vs breakeven",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Four: use range, not direction. Size for a wider week, and don't turn it into a call on which way.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 415,
+       "y": 205,
+       "w": 355,
+       "h": 110,
+       "text": "range, not direction",
+       "size": 22,
+       "sub": "size for a wider week",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On this desk, the Rates and Policy page already does the split, and refuses to compare legs from different days. Market View puts the four witnesses on one board.",
+     "do": [
+      {
+       "note": "desk",
+       "x": 400,
+       "y": 355,
+       "text": "on the desk: Rates & Policy splits the 10-year;",
+       "size": 19
+      },
+      {
+       "note": "desk2",
+       "x": 400,
+       "y": 385,
+       "text": "Market View puts the four witnesses on one board",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five pitfalls. First, asking a market the wrong question: the VIX can't tell direction, and the curve can't tell you what stocks will do.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "five pitfalls",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "q0",
+       "x": 30,
+       "y": 70,
+       "w": 740,
+       "h": 62,
+       "text": "asking a market the wrong question",
+       "size": 20,
+       "sub": "the VIX can't tell direction; the curve can't call stocks",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, reading a yield move without the split. Growth and inflation stories mean different things for every other market.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 30,
+       "y": 138,
+       "w": 740,
+       "h": 62,
+       "text": "reading a yield move without the split",
+       "size": 20,
+       "sub": "growth story or inflation story?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, treating one market as a leading indicator of another. Tested here three ways for rates into stocks and rates into FX, and null each time.",
+     "speak": "Third, treating one market as a leading indicator of another. Tested here three ways for rates into stocks and rates into F X, and null each time.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 30,
+       "y": 206,
+       "w": 740,
+       "h": 62,
+       "text": "treating one market as a leading indicator",
+       "size": 20,
+       "sub": "tested three ways for rates: null each time",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, assuming Treasuries always rally in a crash. In a scramble for cash, the safest asset is sold too. Remember March 2020.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 30,
+       "y": 274,
+       "w": 740,
+       "h": 62,
+       "text": "assuming Treasuries always rally in a crash",
+       "size": 20,
+       "sub": "in a scramble for cash the haven is sold too",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And fifth, quoting a thin market's probability. A price from a handful of trades isn't a consensus.",
+     "do": [
+      {
+       "box": "q4",
+       "x": 30,
+       "y": 342,
+       "w": 740,
+       "h": 62,
+       "text": "quoting a thin market's \"probability\"",
+       "size": 20,
+       "sub": "a handful of trades isn't a consensus",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Each market answers its own question. Equities, mood. Treasuries, safety and the rate path. Options, the size of moves. FX, whose money people want.",
+     "speak": "Let's recap. Each market answers its own question. Equities, mood. Treasuries, safety and the rate path. Options, the size of moves. F X, whose money people want.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "each market answers its own question",
+       "size": 22,
+       "sub": "mood · safety + rate path · size · whose money",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Split the yield. Nominal is about real plus breakeven, and whichever leg moved more names the story.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "split the yield: nominal ≈ real + breakeven",
+       "size": 22,
+       "sub": "whichever leg moved more names the story",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Disagreement is the signal, like Treasuries sold in a crash. Read the four at the same moment. What tested well here is range inside one market, and it never says which way.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "disagreement is the signal",
+       "size": 22,
+       "sub": "same moment, not a queue; range, never which way",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the scenario board, three rounds of practice and the March 2020 drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the scenario board, practice rounds and the March 2020 drill",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
