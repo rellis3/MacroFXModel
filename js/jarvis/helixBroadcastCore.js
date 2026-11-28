@@ -8,7 +8,7 @@ export const KV_KEY = 'helix_published_v1';
 export const MAX_ITEMS = 60;                 // the list Helix shows (and the dedupe window)
 export const DAY_CAP = 16;                   // at most this many published notes a London day (morning, evening, short, podcast, a special or two, the weekly)
 export const FAIL_CAP = 6;                   // at most this many failure notes a London day
-export const PARTS = { morning: 'Morning briefing', evening: 'Evening briefing', afternoon: 'Afternoon briefing', weekly: 'Weekly recap', special: 'Release special', short: 'Short', podcast: 'Podcast episode', guide: 'Visual guide' };
+export const PARTS = { morning: 'Morning briefing', evening: 'Evening briefing', afternoon: 'Afternoon briefing', weekly: 'Week in review', weekahead: 'Week ahead', special: 'Release special', short: 'Short', podcast: 'Podcast episode', guide: 'Visual guide' };
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const EP_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/;
 

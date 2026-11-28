@@ -1,11 +1,13 @@
-# jarvis_broadcast/setup_tasks.ps1: registers the NEW H.E.L.I.X. scheduled tasks on the laptop. It only ADDS tasks that do not exist yet:
-# the existing "Jarvis Broadcast" (07:00), "Jarvis Broadcast Evening" (21:00) and "Jarvis Desk Run" (06:30) tasks are never read, changed or removed.
+# jarvis_broadcast/setup_tasks.ps1: registers the H.E.L.I.X. scheduled tasks on the laptop. It ADDS tasks that do not exist yet, with ONE exception: the task it owns
+# named exactly "Helix Weekly Recap" is deleted and re-created when its trigger is not yet Saturdays 09:00 (it moved from Friday 22:00 on 28 Nov 2026).
+# The existing "Jarvis Broadcast" (07:00), "Jarvis Broadcast Evening" (21:00) and "Jarvis Desk Run" (06:30) tasks are never read, changed or removed.
 #
 #   powershell -ExecutionPolicy Bypass -File jarvis_broadcast\setup_tasks.ps1 -WhatIf    show what would be registered, change nothing
 #   powershell -ExecutionPolicy Bypass -File jarvis_broadcast\setup_tasks.ps1            register the missing ones
 #
 # Tasks (all "run only when the user is logged on": they drive a real browser window):
-#   Helix Weekly Recap     Fridays 22:00                         run_weekly.bat         the weekly recap, after the Friday evening briefing (queues behind it)
+#   Helix Weekly Recap     Saturdays 09:00                       run_weekly.bat         the week in review (the week to Friday); window Sat 07:00 - Sun 12:00
+#   Helix Week Ahead       Sundays 18:00                         run_weekahead.bat      the week ahead, before the Asia open; window Sun 16:00-23:59
 #   Helix Release Special  weekdays 07:00, every 10 min to 22:30 run_special_check.bat  exits at once unless a rank-3 release printed 30-80 min ago has no special
 #   Helix Upload Retry     daily 08:15, every 2 h to 23:15       run_upload_retry.bat   retries failed uploads; exits at once when there are none
 # The Short and the podcast episode need no task: they are made by the morning / evening runs.
@@ -28,9 +30,21 @@ function Add-HelixTask([string]$Name, [string]$Bat, $Trigger, [bool]$Wake, [bool
   Write-Host "registered: $Name"
 }
 
-# Friday 22:00, after the 21:00 evening briefing (which takes ~30-40 min frame by frame). A missed start may run late; the recorder's window (18:00-23:59, Fridays) skips it after midnight.
-$weekly = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Friday -At '22:00'
-Add-HelixTask 'Helix Weekly Recap' 'run_weekly.bat' $weekly $true $true (New-TimeSpan -Hours 2 -Minutes 30) 'H.E.L.I.X. weekly recap to YouTube (unlisted), after the Friday evening briefing. Telegram note from the server.'
+# Saturday 09:00: the week in review. A missed start may run late; the recorder's window (Saturday 07:00 to Sunday 12:00) skips it after that.
+# The old Friday 22:00 task of the same name is replaced: ONLY the task named exactly 'Helix Weekly Recap' is ever unregistered here.
+$weekly = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Saturday -At '09:00'
+$old = Get-ScheduledTask -TaskName 'Helix Weekly Recap' -ErrorAction SilentlyContinue
+if ($old) {
+  $sat = $old.Triggers | Where-Object { $_.DaysOfWeek -eq 64 -and ([datetime]$_.StartBoundary).ToString('HH:mm') -eq '09:00' }      # 64 = Saturday in the task's DaysOfWeek mask
+  if ($sat) { Write-Host "already Saturdays 09:00: Helix Weekly Recap" }
+  elseif ($WhatIf) { Write-Host "would delete and re-create: Helix Weekly Recap (Fridays 22:00 -> Saturdays 09:00)" }
+  else { Unregister-ScheduledTask -TaskName 'Helix Weekly Recap' -Confirm:$false; Write-Host "deleted (to re-create at Saturdays 09:00): Helix Weekly Recap" }
+}
+Add-HelixTask 'Helix Weekly Recap' 'run_weekly.bat' $weekly $true $true (New-TimeSpan -Hours 2 -Minutes 30) 'H.E.L.I.X. week in review to YouTube (unlisted), Saturday mornings: the week to Friday. Telegram note from the server.'
+
+# Sunday 18:00, before the Asia open: the week ahead. Wakes the laptop; a missed start runs when it is next on, and the recorder's window (Sunday 16:00-23:59) skips it after that.
+$ahead = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At '18:00'
+Add-HelixTask 'Helix Week Ahead' 'run_weekahead.bat' $ahead $true $true (New-TimeSpan -Hours 2 -Minutes 30) 'H.E.L.I.X. week ahead to YouTube (unlisted), Sunday evenings before the Asia open. Telegram note from the server.'
 
 # Weekdays from 07:00, every 10 minutes for 15 h 30 min (to 22:30). No wake (it would wake the laptop 90 times a day) and no catch-up (a missed check does not matter).
 $special = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Tuesday, Wednesday, Thursday, Friday -At '07:00'

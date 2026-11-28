@@ -25,11 +25,11 @@ test('the sign-off knows Friday night and the extra programmes', () => {
   for (const p of ['briefing', 'weekly', 'special']) assert.match(signoffLine({ date: dateWords(fri), part: 'evening', programme: p }), /Description, not advice/, 'the one disclaimer is always said');
 });
 
-test('the weekly recap and the release special plan as evening look-backs with their own title and words', () => {
+test('the week in review (its own planner, weekProgrammeCore.js) and the release special have their own title and words', () => {
   const W = planBroadcast({ now: fri }, { hooks: [], programme: 'weekly', mode: 'quick' });
-  assert.equal(W.programme, 'weekly'); assert.equal(W.items[0].title, 'THE WEEKLY RECAP');
-  assert.match(W.items[0].text, /with the weekly recap for the week to Friday the twenty-seventh of November\.$/);
-  assert.match(W.items[W.items.length - 1].text, /^That is the week\./);
+  assert.equal(W.programme, 'weekly'); assert.equal(W.items[0].title, 'THE WEEK IN REVIEW');
+  assert.match(W.items[0].text, /with the week in review\. The week's data is not in yet/, "no week block: a short programme that says so, never the day's live scenes");
+  assert.match(W.items[W.items.length - 1].text, /^That is the week in review\./);
   const at = new Date('2026-12-04T14:10:00Z');
   const S = planBroadcast({ now: at }, { hooks: [], programme: 'special', mode: 'short', release: { name: 'Non-Farm Employment Change', ccy: 'USD', hm: '13:30' } });
   assert.equal(S.items[0].title, 'THE RELEASE SPECIAL');

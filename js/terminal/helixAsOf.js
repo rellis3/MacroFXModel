@@ -12,6 +12,8 @@ export function asOfInfo(src, { now = Date.now(), maxAgeMs = null } = {}) {
 }
 /** "AS OF 07:02 UTC" today, "AS OF 26 NOV 21:00 UTC" before today, "AS OF 26 NOV" for a date-only stamp; "· STALE" when stale; "AS OF —" when unknown. UTC on purpose (no Intl). */
 export function asOfLabel(info, now = Date.now()) {
+  // WEEKEND MODE (28 Nov 2026): while a closed-market programme plays, every view says what it is ("WEEK TO FRI 27 NOV · LAST PRICED", "WEEK AHEAD · 30 NOV–4 DEC"), never "STALE"
+  const wk = globalThis.__helixAsOfOverride; if (typeof wk === 'string' && wk) return wk;
   const { asOf, stale } = info ?? {};
   if (asOf == null) return stale ? 'DATA UNAVAILABLE' : 'AS OF —';
   const d = new Date(asOf), n = new Date(now), sameDay = d.toISOString().slice(0, 10) === n.toISOString().slice(0, 10);

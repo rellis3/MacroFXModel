@@ -1,5 +1,5 @@
 @echo off
-REM Fridays 22:00 ("Helix Weekly Recap"): the H.E.L.I.X. weekly recap, recorded AFTER the Friday evening briefing (that one still goes out at 21:00); queues behind it if it is still recording.
+REM Saturdays 09:00 ("Helix Weekly Recap"): the H.E.L.I.X. week in review (the week to Friday); queues behind a running recorder.
 REM Registered by setup_tasks.ps1 (new tasks only; the 07:00 / 21:00 briefing tasks are not touched). See README.md "The extra programmes".
 cd /d "%~dp0"
 REM the same Python as run_daily.bat: the venv OUTSIDE OneDrive first (an "if exist" on the OneDrive-linked .venv hung for minutes on 25 Nov), then the older venvs, then python.

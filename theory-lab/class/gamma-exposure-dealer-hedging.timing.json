@@ -1,0 +1,497 @@
+{
+ "slug": "gamma-exposure-dealer-hedging",
+ "hash": "a07a7126",
+ "voice": "bm_george",
+ "speed": 0.96,
+ "duration": 356.71,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.595,
+     "Every day, people buy and sell options on the Nasdaq and the S&P 500."
+    ],
+    [
+     8.875,
+     16.981,
+     "On the other side of most of those trades is a dealer: a bank whose job is to make markets, not to bet on direction."
+    ]
+   ],
+   "end": 16.981
+  },
+  {
+   "start": 17.731,
+   "sents": [
+    [
+     17.731,
+     19.609,
+     "So the dealer hedges."
+    ],
+    [
+     19.889,
+     24.433,
+     "It trades the index itself to cancel out the risk on its options."
+    ],
+    [
+     24.713,
+     29.726,
+     "And as the price moves, that hedge has to be adjusted, again and again."
+    ]
+   ],
+   "end": 29.726
+  },
+  {
+   "start": 30.476,
+   "sents": [
+    [
+     30.476,
+     32.631,
+     "Those adjustments are forced."
+    ],
+    [
+     32.911,
+     35.812,
+     "The dealer doesn't choose them; the maths does."
+    ],
+    [
+     36.092,
+     43.089,
+     "Gamma exposure, or GEX, estimates how much of that forced buying and selling a move will trigger."
+    ]
+   ],
+   "end": 43.089
+  },
+  {
+   "start": 44.389,
+   "sents": [
+    [
+     44.389,
+     45.819,
+     "Start with delta."
+    ],
+    [
+     46.099,
+     49.981,
+     "Delta is how much an option moves when the index moves."
+    ],
+    [
+     50.261,
+     55.68,
+     "An option at the money moves about half as much, so its delta is about a half."
+    ]
+   ],
+   "end": 55.68
+  },
+  {
+   "start": 56.43,
+   "sents": [
+    [
+     56.43,
+     60.398,
+     "Gamma is how fast delta changes as the price moves."
+    ],
+    [
+     60.678,
+     67.313,
+     "High gamma means the hedge has to be rebuilt quickly: a lot of forced trading for a small move."
+    ]
+   ],
+   "end": 67.313
+  },
+  {
+   "start": 68.063,
+   "sents": [
+    [
+     68.063,
+     71.135,
+     "Gamma grows as expiry gets closer."
+    ],
+    [
+     71.415,
+     86.22,
+     "With the index at 100 and volatility at 20 percent, an at-the-money option has gamma of about 0.07 with a month left, 0.14 with a week left, and 0.38 on its last day."
+    ]
+   ],
+   "end": 86.22
+  },
+  {
+   "start": 86.97,
+   "sents": [
+    [
+     86.97,
+     89.935,
+     "That's why expiry days can feel strange."
+    ],
+    [
+     90.215,
+     97.149,
+     "The same options suddenly force about five times as much hedging for every point the index moves."
+    ]
+   ],
+   "end": 97.149
+  },
+  {
+   "start": 98.449,
+   "sents": [
+    [
+     98.449,
+     100.817,
+     "Now the part that matters most."
+    ],
+    [
+     101.097,
+     104.105,
+     "It isn't the option that decides the effect."
+    ],
+    [
+     104.385,
+     107.414,
+     "It's which side of the trade the dealer is on."
+    ]
+   ],
+   "end": 107.414
+  },
+  {
+   "start": 108.164,
+   "sents": [
+    [
+     108.164,
+     113.945,
+     "If dealers are long gamma, they have to sell when the price rises and buy when it falls."
+    ],
+    [
+     114.225,
+     118.257,
+     "They lean against every move, and that calms the market down."
+    ]
+   ],
+   "end": 118.257
+  },
+  {
+   "start": 119.007,
+   "sents": [
+    [
+     119.007,
+     121.61,
+     "If dealers are short gamma, it flips."
+    ],
+    [
+     121.89,
+     125.965,
+     "They have to buy as the price rises and sell as it falls."
+    ],
+    [
+     126.245,
+     129.594,
+     "Their hedging chases the move, and that can feed it."
+    ]
+   ],
+   "end": 129.594
+  },
+  {
+   "start": 130.344,
+   "sents": [
+    [
+     130.344,
+     131.453,
+     "One catch."
+    ],
+    [
+     131.733,
+     136.512,
+     "Open interest tells you how many contracts exist, not who owns them."
+    ],
+    [
+     136.792,
+     146.179,
+     "Everyone assumes customers buy puts for protection and sell calls for income, so every GEX number has a guess built into it."
+    ]
+   ],
+   "end": 146.179
+  },
+  {
+   "start": 147.479,
+   "sents": [
+    [
+     147.479,
+     157.399,
+     "To turn this into dollars, multiply gamma by the open interest, by 100 shares per contract, and by the price squared times one percent."
+    ],
+    [
+     157.679,
+     164.377,
+     "That gives dollars of hedging for a one percent move, so a small stock and a big index can be compared."
+    ]
+   ],
+   "end": 164.377
+  },
+  {
+   "start": 165.127,
+   "sents": [
+    [
+     165.127,
+     170.077,
+     "Here's a toy book, with the index at 100 and a week to expiry."
+    ],
+    [
+     170.357,
+     178.314,
+     "At the 95 strike, there are more puts than calls, so dealers are short about 0.6 million dollars of gamma."
+    ]
+   ],
+   "end": 178.314
+  },
+  {
+   "start": 179.064,
+   "sents": [
+    [
+     179.064,
+     182.904,
+     "At 100, right where the price sits, gamma is biggest."
+    ],
+    [
+     183.184,
+     189.648,
+     "So even a modest put position makes it the largest bar: minus 1.44 million."
+    ]
+   ],
+   "end": 189.648
+  },
+  {
+   "start": 190.398,
+   "sents": [
+    [
+     190.398,
+     196.755,
+     "At 105, there are more calls, so it's positive: plus 1.12 million."
+    ],
+    [
+     197.035,
+     203.798,
+     "Somewhere between 100 and 105, the book crosses from short gamma to long gamma."
+    ],
+    [
+     204.078,
+     206.915,
+     "That crossing is called the gamma flip."
+    ]
+   ],
+   "end": 206.915
+  },
+  {
+   "start": 207.665,
+   "sents": [
+    [
+     207.665,
+     213.233,
+     "Add it all up and this book is short about 0.92 million dollars of gamma."
+    ],
+    [
+     213.513,
+     218.463,
+     "Near today's price, hedging would tend to feed moves rather than calm them."
+    ]
+   ],
+   "end": 218.463
+  },
+  {
+   "start": 219.763,
+   "sents": [
+    [
+     219.763,
+     225.779,
+     "Short gamma at its most extreme looked like the fifth of February 2018."
+    ],
+    [
+     226.059,
+     229.408,
+     "The VIX closed at 17 on the Friday."
+    ],
+    [
+     229.688,
+     235.555,
+     "On the Monday it closed at 37, up about 115 percent in a day."
+    ]
+   ],
+   "end": 235.555
+  },
+  {
+   "start": 236.305,
+   "sents": [
+    [
+     236.305,
+     245.755,
+     "Products like XIV were short VIX futures, and their own daily rule forced them to buy more futures as the VIX rose."
+    ],
+    [
+     246.035,
+     249.001,
+     "Buying into the jump made the jump bigger."
+    ]
+   ],
+   "end": 249.001
+  },
+  {
+   "start": 249.751,
+   "sents": [
+    [
+     249.751,
+     256.193,
+     "After the close, XIV had lost more than 90 percent of its value, and it was shut down."
+    ]
+   ],
+   "end": 256.193
+  },
+  {
+   "start": 257.493,
+   "sents": [
+    [
+     257.493,
+     259.861,
+     "So does any of this help you trade?"
+    ],
+    [
+     260.141,
+     267.459,
+     "We tested it ourselves on Nasdaq and S&P 500 futures, over several years of data."
+    ]
+   ],
+   "end": 267.459
+  },
+  {
+   "start": 268.209,
+   "sents": [
+    [
+     268.209,
+     270.982,
+     "Long-gamma days have been quieter."
+    ],
+    [
+     271.262,
+     276.531,
+     "The next day's range came in smaller than usual for that level of volatility."
+    ],
+    [
+     276.811,
+     285.409,
+     "Part of that is because long gamma tends to come with calm, rising markets, but a real piece is left after allowing for that."
+    ]
+   ],
+   "end": 285.409
+  },
+  {
+   "start": 286.159,
+   "sents": [
+    [
+     286.159,
+     289.103,
+     "Short-gamma days were roughly ordinary."
+    ],
+    [
+     289.383,
+     291.793,
+     "Not the explosions people talk about."
+    ]
+   ],
+   "end": 291.793
+  },
+  {
+   "start": 292.543,
+   "sents": [
+    [
+     292.543,
+     301.781,
+     "And three popular ideas didn't hold up at all: walls stopping the price, gamma telling you the direction, and any of it working on currencies."
+    ]
+   ],
+   "end": 301.781
+  },
+  {
+   "start": 302.531,
+   "sents": [
+    [
+     302.531,
+     304.92,
+     "So the practical read is simple."
+    ],
+    [
+     305.2,
+     309.637,
+     "Before an index session, check whether the price sits in long gamma."
+    ],
+    [
+     309.917,
+     315.421,
+     "If it does, expect a smaller day than usual and lean toward smaller targets."
+    ]
+   ],
+   "end": 315.421
+  },
+  {
+   "start": 316.721,
+   "sents": [
+    [
+     316.721,
+     317.916,
+     "Let's recap."
+    ],
+    [
+     318.196,
+     323.828,
+     "Dealers hedge the options they sell, and gamma is how fast that hedge has to change."
+    ]
+   ],
+   "end": 323.828
+  },
+  {
+   "start": 324.578,
+   "sents": [
+    [
+     324.578,
+     328.973,
+     "Long gamma leans against moves and short gamma chases them."
+    ],
+    [
+     329.253,
+     334.821,
+     "Which one you're in depends on who owns the options, and that part is an assumption."
+    ]
+   ],
+   "end": 334.821
+  },
+  {
+   "start": 335.571,
+   "sents": [
+    [
+     335.571,
+     341.48,
+     "And on our data, it's a range read for the indices: long gamma means a quieter day."
+    ],
+    [
+     341.76,
+     346.987,
+     "It isn't a direction call, walls aren't special, and it doesn't work on currencies."
+    ]
+   ],
+   "end": 346.987
+  },
+  {
+   "start": 347.737,
+   "sents": [
+    [
+     347.737,
+     352.579,
+     "The full lesson has the maths, a gamma calculator and a self-test."
+    ],
+    [
+     352.859,
+     354.31,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 354.31
+  }
+ ]
+}

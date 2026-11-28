@@ -21,8 +21,15 @@ def test_window_guard_skips_late_and_missed_runs():
     part, why = bc.resolve_part(datetime(2026, 11, 28, 7, 0), 'evening')
     assert part is None and 'outside its window' in why, 'a missed 21:00 run fired next morning is skipped'
     assert bc.resolve_part(datetime(2026, 11, 28, 7, 0), 'evening', force=True) == ('evening', None)
-    assert bc.resolve_part(datetime(2026, 11, 27, 22, 0), 'weekly') == ('weekly', None)
-    assert bc.resolve_part(datetime(2026, 11, 26, 22, 0), 'weekly')[0] is None, 'the weekly is Fridays only'
+    assert bc.resolve_part(datetime(2026, 11, 28, 9, 0), 'weekly') == ('weekly', None), 'Saturday 09:00: the week in review'
+    assert bc.resolve_part(datetime(2026, 11, 27, 22, 0), 'weekly')[0] is None, 'Friday night is no longer the weekly'
+    assert bc.resolve_part(datetime(2026, 11, 28, 6, 30), 'weekly')[0] is None, 'before 07:00 Saturday'
+    assert bc.resolve_part(datetime(2026, 11, 29, 11, 0), 'weekly') == ('weekly', None), 'Sunday before noon still records a slipped weekly'
+    assert bc.resolve_part(datetime(2026, 11, 29, 13, 0), 'weekly')[0] is None, 'Sunday afternoon is too late'
+    assert bc.resolve_part(datetime(2026, 11, 27, 22, 0), 'weekly', force=True) == ('weekly', None)
+    assert bc.resolve_part(datetime(2026, 11, 29, 18, 0), 'weekahead') == ('weekahead', None), 'Sunday 18:00: the week ahead'
+    assert bc.resolve_part(datetime(2026, 11, 28, 18, 0), 'weekahead')[0] is None, 'the week ahead is Sundays only'
+    assert bc.resolve_part(datetime(2026, 11, 29, 15, 0), 'weekahead')[0] is None, 'before 16:00 Sunday'
     assert bc.resolve_part(datetime(2026, 12, 4, 14, 5), 'special') == ('special', None)
     assert bc.resolve_part(datetime(2026, 12, 4, 6, 30))[0] is None, 'before 06:45 is not the morning briefing'
 
@@ -42,7 +49,12 @@ def test_title_carries_the_headline_and_fits():
     assert t == 'H.E.L.I.X. Morning · Gold runs 2.4 times its usual move · Fri 27 Nov #Shorts'
     long = bc.title_for(d, 'evening', 'word ' * 60)
     assert len(long) <= 100 and long.endswith(' · Fri 27 Nov #Shorts') and '…' in long
-    assert bc.title_for(d, 'weekly').startswith('H.E.L.I.X. Weekly Recap · ')
+    assert bc.title_for(date(2026, 11, 28), 'weekly') == 'H.E.L.I.X. Week in Review · week to Fri 27 Nov #Shorts'
+    assert bc.title_for(date(2026, 11, 29), 'weekly', 'ignored headline') == 'H.E.L.I.X. Week in Review · week to Fri 27 Nov #Shorts', 'fixed title, Sunday too'
+    assert bc.title_for(d, 'weekly') == 'H.E.L.I.X. Week in Review · week to Fri 27 Nov #Shorts', 'a forced Friday run is that Friday'
+    assert bc.title_for(date(2026, 11, 29), 'weekahead') == 'H.E.L.I.X. Week Ahead · 30 Nov – 4 Dec #Shorts'
+    assert bc.title_for(date(2026, 12, 27), 'weekahead') == 'H.E.L.I.X. Week Ahead · 28 Dec – 1 Jan #Shorts'
+    assert bc.PAGE_PROGRAMME['weekly'] == ('weekly', None) and bc.PAGE_PROGRAMME['weekahead'] == ('weekahead', None)
     assert bc.title_for(d, 'special', 'USD Non-Farm Employment Change').startswith('H.E.L.I.X. Release Special · USD Non-Farm')
 
 
@@ -54,7 +66,9 @@ def test_description_has_chapters_and_no_meta_line():
     assert bc.chapters_text([{'t': 0, 'kind': 'open'}, {'t': 30, 'kind': 'close'}], 40) == '', 'YouTube needs three'
     desc = bc.description_for(d, 'server voice', 131.4, 'evening', chapters=ch, headline='Gold ran')
     assert '0:40 Markets' in desc and 'The headline: Gold ran' in desc and 'voice:' not in desc and 'Not a forecast' in desc
-    assert 'weekly recap' in bc.description_for(d, part='weekly') and 'release special' in bc.description_for(d, part='special', release='CPI')
+    assert 'week in review for the week to Fri 27 Nov' in bc.description_for(date(2026, 11, 28), part='weekly') and 'release special' in bc.description_for(d, part='special', release='CPI')
+    wa = bc.description_for(date(2026, 11, 29), part='weekahead')
+    assert 'week ahead for the week of Mon 30 Nov to Fri 4 Dec 2026' in wa and 'Not a forecast' in wa and 'No directional calls' in wa
     assert bc.clock(3725) == '1:02:05'
 
 

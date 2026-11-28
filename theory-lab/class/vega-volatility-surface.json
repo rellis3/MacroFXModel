@@ -1,0 +1,92 @@
+{
+  "slug": "vega-volatility-surface",
+  "title": "Vega and the volatility surface, explained",
+  "lesson": "lessons/vega-volatility-surface.html",
+  "minutes": 6,
+  "blurb": "Why every option is also a bet on how much the market will move, and what an inverted VIX curve has told us.",
+  "sources": ["lessons/vega-volatility-surface.html", "js/deskEvidence.js: vix-inversion, mv-vixterm-range"],
+  "scenes": [
+    { "title": "A bet on the wobble", "w": 800, "h": 450, "steps": [
+      { "say": "When you buy an option, you're betting on two things at once. Which way the market goes, and how much it's expected to move along the way.",
+        "do": [ {"icon":"up","name":"up","x":110,"y":90,"s":1.3,"label":"which way","tone":"blue"},
+                {"icon":"thermo","name":"thermo","x":560,"y":90,"s":1.3,"label":"how much it wobbles","tone":"amber"} ] },
+      { "say": "That second part is implied volatility: the size of the moves the option price is assuming. If the market starts expecting bigger moves, options get more expensive, even if the price hasn't moved at all.",
+        "do": [ {"box":"iv","x":250,"y":320,"w":300,"h":80,"text":"implied volatility","sub":"the wobble the price assumes","tone":"amber"},
+                {"arrow":["thermo","iv"],"tone":"amber","bend":-20} ] },
+      { "say": "Vega measures that. It's how much an option's value changes when implied volatility rises by one point.",
+        "do": [ {"note":"vega","x":400,"y":44,"text":"vega = value change per 1 point of implied vol","size":26,"tone":"amber"} ] }
+    ]},
+    { "title": "Where vega lives", "w": 800, "h": 450, "steps": [
+      { "say": "Take a stock at 100 with volatility at 20 percent. A one-point rise in implied vol adds about 11 cents to a 30-day at-the-money option, 20 cents to a 90-day one, and 39 cents to a one-year option.",
+        "speak": "Take a stock at 100 with volatility at 20 percent. A one point rise in implied vol adds about 11 cents to a 30 day at the money option, 20 cents to a 90 day one, and 39 cents to a one year option.",
+        "do": [ {"chart":"te","x":30,"y":40,"w":360,"h":340,"title":"by expiry (at the money)","xd":[0.4,3.6],"yd":[0,0.45],"yt":[[0,"0"],[0.2,"20¢"],[0.4,"40¢"]],"xt":[[1,"30d"],[2,"90d"],[3,"1 yr"]]},
+                {"bars":"tb","chart":"te","data":[[1,0.114,"11¢","blue"],[2,0.197,"20¢","blue"],[3,0.391,"39¢","amber"]],"bw":54} ] },
+      { "say": "So vega keeps growing the longer an option has to run. More time means more room for volatility to matter.",
+        "do": [ {"note":"tn","chart":"te","at":[1.6,0.38],"text":"grows with time","tone":"amber","size":20} ] },
+      { "say": "Now fix the expiry at 90 days and change the strike. Vega is biggest at the money, about 20 cents, and smaller either side: about 10 cents at the 90 strike and 14 cents at 110.",
+        "speak": "Now fix the expiry at 90 days and change the strike. Vega is biggest at the money, about 20 cents, and smaller either side: about 10 cents at the 90 strike and 14 cents at 110.",
+        "do": [ {"chart":"ks","x":410,"y":40,"w":360,"h":340,"title":"by strike (90 days)","xd":[0.4,3.6],"yd":[0,0.45],"yt":[[0,"0"],[0.2,"20¢"],[0.4,"40¢"]],"xt":[[1,"90"],[2,"100"],[3,"110"]]},
+                {"bars":"kb","chart":"ks","data":[[1,0.101,"10¢","blue"],[2,0.197,"20¢","amber"],[3,0.137,"14¢","blue"]],"bw":54} ] },
+      { "say": "That's because volatility matters most where the outcome is most uncertain, right at the money.",
+        "do": [ {"note":"kn","x":400,"y":420,"text":"vega peaks where the outcome is most uncertain","size":21,"tone":"amber"} ] }
+    ]},
+    { "title": "You can't hedge it with the index", "w": 800, "h": 450, "steps": [
+      { "say": "Here's what makes vega different. The index itself has no vega at all. Its price doesn't depend on implied volatility.",
+        "do": [ {"box":"idx","x":290,"y":40,"w":220,"h":80,"text":"the index itself","sub":"vega = 0","tone":"blue"} ] },
+      { "say": "So a dealer can fix direction risk, delta, by trading the index. But to fix vega risk, it has to trade other options.",
+        "do": [ {"box":"d","x":60,"y":200,"w":300,"h":90,"text":"delta risk","sub":"hedge with the index","tone":"blue"},
+                {"box":"v","x":440,"y":200,"w":300,"h":90,"text":"vega risk","sub":"hedge with other options","tone":"amber"},
+                {"arrow":["idx","d"],"bend":-10}, {"arrow":["idx","v"],"dash":true,"label":"can't help","tone":"red","bend":10} ] },
+      { "say": "That's why options desks talk about the shape of volatility so much. It's a whole separate risk, and it can only be traded in the options market.",
+        "do": [ {"note":"sep","x":400,"y":380,"text":"a separate risk, traded only in options","size":24} ] }
+    ]},
+    { "title": "The surface", "w": 800, "h": 450, "steps": [
+      { "say": "In the textbook, one volatility number prices every option. Real markets don't work like that. Every strike and every expiry gets its own implied vol.",
+        "do": [ {"note":"t4","x":400,"y":40,"text":"one vol per strike and per expiry","size":26} ] },
+      { "say": "Across strikes, index puts below the price carry higher vol than calls above it. That tilt is called the skew: crash protection costs extra.",
+        "do": [ {"chart":"sk","x":30,"y":76,"w":360,"h":320,"title":"across strikes: the skew","xd":[80,120],"yd":[10,32],"yt":[[15,"15%"],[25,"25%"]],"xt":[[85,"puts"],[100,"spot"],[115,"calls"]]},
+                {"series":"sks","chart":"sk","pts":[[80,30],[85,27],[90,24],[95,21.5],[100,19.5],[105,18],[110,17.2],[115,16.9],[120,17]],"tone":"amber"} ] },
+      { "say": "Across expiries, the shape is called the term structure. Normally, longer-dated vol is a bit higher. When fear arrives, near-dated vol jumps above it, and the curve inverts.",
+        "do": [ {"chart":"ts","x":410,"y":76,"w":360,"h":320,"title":"across expiries: term structure","xd":[0,6],"yd":[10,45],"yt":[[15,"15"],[30,"30"]],"xt":[[0.5,"1 m"],[3,"3 m"],[5.5,"6 m"]]},
+                {"series":"tn","chart":"ts","pts":[[0.5,15],[1.5,16.5],[3,18],[4.5,19],[5.5,19.5]],"tone":"blue","label":"calm","lat":[5.5,19.5],"ldy":16},
+                {"series":"ti","chart":"ts","pts":[[0.5,40],[1.5,34],[3,29],[4.5,26.5],[5.5,25.5]],"tone":"red","label":"inverted","lat":[1.5,34],"ldy":-16} ] },
+      { "say": "Put the two together and you get the volatility surface: one landscape of implied vol across strikes and expiries.",
+        "do": [ {"note":"surf","x":400,"y":424,"text":"strikes × expiries = the volatility surface","size":22,"tone":"amber"} ] }
+    ]},
+    { "title": "It happened: October 1987", "w": 800, "h": 450, "steps": [
+      { "say": "The skew was born in a single day. In the mid-1980s, big investors bought portfolio insurance. It wasn't really options; it was a plan to sell futures quickly whenever prices fell.",
+        "do": [ {"icon":"umbrella","name":"umbrella","x":70,"y":70,"s":1.2,"label":"portfolio insurance","tone":"blue"},
+                {"box":"plan","x":260,"y":96,"w":260,"h":80,"text":"a plan, not options","sub":"sell futures as prices fall","tone":"blue"} ] },
+      { "say": "On the 19th of October 1987, the Dow fell 22.6 percent in one session. Everyone ran the same plan at once, prices gapped, and the insurance couldn't be carried out.",
+        "speak": "On the 19th of October 1987, the Dow fell twenty two point six percent in one session. Everyone ran the same plan at once, prices gapped, and the insurance couldn't be carried out.",
+        "do": [ {"icon":"down","name":"down","x":580,"y":70,"s":1.2,"tone":"red","label":"Dow −22.6% in a day"}, {"cross":"plan"} ] },
+      { "say": "Since then, out-of-the-money index puts have always carried extra implied vol. The market learned that crashes are more likely than the textbook says, and it charges for that.",
+        "do": [ {"box":"since","x":150,"y":300,"w":500,"h":90,"text":"ever since: crash protection costs extra","sub":"the skew never went away","tone":"amber"} ] }
+    ]},
+    { "title": "What our tests found", "w": 800, "h": 450, "steps": [
+      { "say": "So what can a trader do with the surface? We tested the expiry axis on our own data, using the VIX against its three-month version, VIX3M.",
+        "speak": "So what can a trader do with the surface? We tested the expiry axis on our own data, using the VIX against its three month version, VIX three M.",
+        "do": [ {"note":"t6","x":400,"y":38,"text":"what our own tests found","size":26} ] },
+      { "say": "On the first day the VIX rises above VIX3M, the next week has run wider than matched calm days: about three quarters of a normal day's range more on the S&P and Nasdaq, and less but still clear on gold and dollar-yen.",
+        "speak": "On the first day the VIX rises above VIX three M, the next week has run wider than matched calm days: about three quarters of a normal day's range more on the S and P and Nasdaq, and less but still clear on gold and dollar yen.",
+        "do": [ {"box":"w","x":60,"y":74,"w":680,"h":82,"text":"Curve inverts → a wider week","sub":"S&P +0.76 ATR · Nasdaq +0.82 · gold and USD/JPY about +0.4","tone":"green"} ] },
+      { "say": "A separate test found the next month runs wider too, and that held in both halves of the history.",
+        "do": [ {"box":"m","x":60,"y":174,"w":680,"h":82,"text":"…and a wider month","sub":"held in both halves of the history","tone":"green"} ] },
+      { "say": "What it doesn't tell you is direction. After an inversion, there was no reliable way the market went next. And the skew itself hasn't been tested as a signal here yet.",
+        "do": [ {"box":"dir","x":60,"y":274,"w":680,"h":82,"text":"Direction · the skew as a signal","sub":"nothing found · not tested yet","tone":"red"}, {"cross":"dir"} ] },
+      { "say": "So the practical read: if the VIX curve inverts, expect bigger ranges for a while, and size for it. Don't read it as a call on which way.",
+        "do": [ {"note":"use","x":400,"y":402,"text":"inverted VIX curve → size for bigger ranges","tone":"green","size":24} ] }
+    ]},
+    { "title": "Recap", "w": 800, "h": 450, "steps": [
+      { "say": "Let's recap. Every option is also a bet on volatility, and vega is the size of that bet. It grows with time and peaks at the money.",
+        "do": [ {"note":"t7","x":400,"y":40,"text":"recap","size":30},
+                {"box":"r1","x":70,"y":78,"w":660,"h":80,"text":"Vega: the option's bet on volatility","size":21,"tone":"blue"} ] },
+      { "say": "Vega can only be hedged with other options, and each strike and expiry has its own implied vol. Together they make the surface: the skew across strikes, and the term structure across expiries.",
+        "do": [ {"box":"r2","x":70,"y":178,"w":660,"h":80,"text":"Skew across strikes, term structure across expiries","size":21,"tone":"amber"} ] },
+      { "say": "And on our data, an inverted VIX curve has meant bigger ranges ahead. Range, never direction.",
+        "do": [ {"box":"r3","x":70,"y":278,"w":660,"h":80,"text":"Inverted VIX curve: bigger ranges, not direction","size":21,"tone":"green"} ] },
+      { "say": "The full lesson has the maths, the worked numbers and a self-test. Thanks for watching.",
+        "do": [ {"note":"end","x":400,"y":406,"text":"full lesson: the maths, worked numbers, a self-test","size":19} ] }
+    ]}
+  ]
+}

@@ -1,0 +1,49 @@
+/* Theory Lab — Class player (class.html, assets/class.js). Uses theory.css tokens; the board is whiteboard.css. */
+#cl-page{max-width:1000px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+.cl-kicker{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.cl-head h1{font-size:26px;line-height:1.25;margin-bottom:8px;text-wrap:balance}
+.cl-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);margin-bottom:16px}
+.cl-meta a{color:var(--blue);text-decoration:none}
+.cl-stage{position:relative;border:1.5px solid var(--border2);border-radius:14px;overflow:hidden;background:#11141c}
+/* the board's own chrome is replaced by the class controls */
+.cl-board{margin:0;border:0;border-radius:0}
+.cl-board>.wb-head,.cl-board .wb-start,.cl-board>.wb-cap,.cl-board>.wb-bar,.cl-board>.wb-transcript{display:none!important}
+.cl-board[hidden]{display:none}
+.cl-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:#11141c;color:#e8eaf2}
+.cl-card[hidden]{display:none}
+.cl-card-k{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.cl-card-t{font-family:'Kalam','Segoe Print',cursive;font-size:clamp(26px,5vw,46px);line-height:1.2;max-width:22ch}
+.cl-card-s{font-size:14px;color:#9ba3bf}
+.cl-sub{min-height:3.6em;padding:14px 4px 6px;font-size:18px;line-height:1.5;color:var(--text);text-align:center;text-wrap:balance}
+.cl-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}
+.cl-btn{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--border2);background:var(--s1);color:var(--text);font-size:15px;cursor:pointer}
+.cl-btn:hover{border-color:var(--blue)}
+.cl-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.cl-play{color:var(--amber);border-color:var(--amber-bd);min-width:56px}
+.cl-rate{font-family:'DM Mono',monospace;font-weight:600;color:var(--amber)}
+.cl-prog{flex:1;min-width:120px;height:10px;border-radius:6px;background:var(--s2);cursor:pointer;overflow:hidden}
+.cl-prog i{display:block;height:100%;width:0;background:var(--amber);border-radius:6px}
+.cl-time{font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);min-width:84px;text-align:right}
+.cl-scenes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cl-chip{font-size:12.5px;padding:6px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer}
+.cl-chip.on{color:var(--amber);border-color:var(--amber-bd);background:var(--amber-bg)}
+.cl-list{display:grid;gap:10px;margin:10px 0 24px}
+.cl-list[hidden]{display:none}
+.cl-pick{display:block;padding:14px 16px;border:1px solid var(--border2);border-radius:12px;text-decoration:none;color:var(--text);background:var(--s1)}
+.cl-pick b{display:block;font-size:16px;margin-bottom:2px}
+.cl-pick span{font-size:13px;color:var(--text2)}
+.cl-pick:hover{border-color:var(--amber-bd)}
+/* recording layout: a 1280x720 frame, board on top, subtitles under it, nothing else */
+.cl-video,.cl-video body{background:#11141c;overflow:hidden}
+.cl-video #cl-page{max-width:none;width:1280px;height:720px;padding:0;display:flex;flex-direction:column}
+.cl-video .cl-crumb,.cl-video .cl-head,.cl-video .cl-bar,.cl-video .cl-scenes,.cl-video .cl-list{display:none!important}
+.cl-video .cl-stage{width:1067px;height:600px;margin:0 auto;border:0;border-radius:0}
+.cl-video .cl-sub{height:120px;min-height:0;padding:10px 60px 0;font-size:27px;line-height:1.4;color:#e8eaf2;background:#0c0f16;display:flex;align-items:center;justify-content:center}
+.cl-ask{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,640px);padding:22px 26px;border-radius:16px;background:rgba(17,20,28,.96);border:2px solid var(--amber-bd);box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center;color:#e8eaf2;z-index:2}
+.cl-ask[hidden]{display:none}
+.cl-ask-k{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+.cl-ask-q{font-family:'Kalam','Segoe Print',cursive;font-size:clamp(20px,3.4vw,30px);line-height:1.3}
+.cl-ask-n{font-family:'DM Mono',monospace;font-size:34px;color:var(--amber);margin-top:8px}
+.cl-ask-n:empty{display:none}
+.cl-ask-go{margin-top:16px;min-height:44px;padding:0 20px;border-radius:24px;border:1.5px solid var(--amber-bd);background:var(--amber-bg);color:var(--amber);font-weight:600;font-size:15px;cursor:pointer}
+.cl-video .cl-ask-go{display:none}
