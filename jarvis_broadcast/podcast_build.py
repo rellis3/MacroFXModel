@@ -238,7 +238,7 @@ def main(argv=None) -> int:
         if a.dry_run or a.no_upload:
             log('dry run: not uploaded' if a.dry_run else '--no-upload: not uploaded')
             return 0
-        up = helix_notify.upload_podcast(a.base, mp3, ep, title, part, res['seconds'], log=log)
+        up = helix_notify.upload_podcast(a.base, mp3, ep, title, part, res['seconds'], chapters=res.get('chapters'), log=log)
         if not up or not up.get('ok'):
             raise RuntimeError(f"upload failed: {(up or {}).get('error', 'no answer')}")
         log(f"published {ep} to the podcast feed{' (already there)' if up.get('duplicate') else ''}")

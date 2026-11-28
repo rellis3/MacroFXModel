@@ -7,6 +7,7 @@
 //   GET  /api/helix/special-due          the rank-3 release (payrolls, CPI, a rate decision) printed 30-80 minutes ago that has no special yet, or none (read-only)
 //   POST /api/helix/podcast/episode?id=&title=&part=&seconds=  (audio/mpeg body) -> R2 helix/podcast/<id>.mp3, the feed, and the note. The push secret when set.
 //   GET  /api/helix/podcast/<feedKey>/feed.xml | /<id>.mp3     the private podcast feed (an obscure address, not listed anywhere)
+//        (the PUBLIC list, feed and MP3s are js/jarvis/helixPodcastPublic.js: /api/helix/podcast/public/..., a subset of episodes, never this key)
 //   GET  /api/helix/weekly-digest?week=YYYY-MM-DD[&format=text|json]  owner only: the WRITTEN weekly digest (a printable page; js/jarvis/helixDigestCore.js), read-only.
 //        Its link goes in the Friday weekly recap's Telegram note.
 //
@@ -146,7 +147,8 @@ export async function mount(app, deps) {
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 
-  const feedGate = (req, res, next) => { const fk = feedKey(); if (!fk || req.params.key !== fk || !deps.r2?.configured?.()) return res.status(404).end(); next(); };
+  // /api/helix/podcast/public/... is the PUBLIC list (js/jarvis/helixPodcastPublic.js): skip to its routes whatever the mount order (a feed key is 16+ characters)
+  const feedGate = (req, res, next) => { if (req.params.key === 'public') return next('route'); const fk = feedKey(); if (!fk || req.params.key !== fk || !deps.r2?.configured?.()) return res.status(404).end(); next(); };
   app.get('/api/helix/podcast/:key/feed.xml', feedGate, async (req, res) => {
     try {
       const idx = (await deps.r2.getJSON(`${R2_PREFIX}index.json`).catch(() => null)) ?? { episodes: [] };

@@ -234,6 +234,10 @@ export const FULL_EXCLUDED = [
   { path: 'helix/podcast/script', why: 'owner / push-auth POST: a two-voice script rewritten from a fact pack of other routes (one model call, fact gate); the published MP3 in R2 helix/podcast/ is the record' },
   { path: 'helix/podcast/voice', why: 'owner / push-auth POST: speaks one script line with the free Edge voice (or ElevenLabs); audio for the laptop, nothing to snapshot' },
   { path: 'helix/podcast/voice/info', why: 'owner / push-auth: which two voices the podcast uses and the ElevenLabs budget left; configuration, not data' },
+  // the PUBLIC podcast (js/jarvis/helixPodcastPublic.js, 2026-11-28): no-auth read-only list, feed and MP3s for the standalone site's player; the R2 index is the record
+  { path: 'helix/podcast/public/episodes', why: 'public read-only list of the public podcast episodes, a filtered copy of R2 helix/podcast/index.json; the index is the record' },
+  { path: 'helix/podcast/public/feed.xml', why: 'public RSS feed for podcast apps, rendered from R2 helix/podcast/index.json on request; XML, not a terminal feed' },
+  { path: 'helix/podcast/hide', why: 'owner-only POST that takes an episode off the public list (R2 helix/podcast/hidden.json); a write, nothing to snapshot' },
 ];
 /** Feeds that carry trade levels or the owner's own record: stored in FULL for the owner, removed from a desk viewer's copy. */
 export const OWNER_ONLY_FEEDS = ['trade-watch', 'pair-select', 'desk-alerts', 'desk-score/record', 'desk-quality'];

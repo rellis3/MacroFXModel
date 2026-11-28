@@ -1,0 +1,115 @@
+// js/jarvis/helixPodcastPublic.test.mjs: the PUBLIC podcast routes on a mounted express app with a fake R2 (no network). Run: node --test js/jarvis/helixPodcastPublic.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import express from 'express';
+import { publicEpisodes, readHiddenIds, publicRss, PUBLIC_PARTS } from './helixPodcastPublic.js';
+import { readChapters, validateEpisode } from './helixBroadcastCore.js';
+
+const at = d => `2026-11-${d}T10:00:00.000Z`;
+const EPISODES = [
+  { id: '2026-11-27-podcast-weekly', part: 'podcast-weekly', title: 'Weekly deep-dive', seconds: 900, at: at(27), bytes: 4000, chapters: [{ title: 'Open', start: 0 }, { title: 'Rates', start: 61.2 }] },
+  { id: '2026-11-26-podcast-flash-cpi', part: 'podcast-flash', title: 'CPI flash', seconds: 180, at: at(26), bytes: 4000 },
+  { id: '2026-11-25-podcast-daily', part: 'podcast-daily', title: 'Daily', seconds: 500, at: at(25), bytes: 4000 },
+  { id: '2026-11-22-weekly', part: 'weekly', title: 'Week in review', seconds: 600, at: at(22), bytes: 4000 },
+  { id: '2026-11-23-weekahead', part: 'weekahead', title: 'Week ahead', seconds: 600, at: at(23), bytes: 4000 },
+  { id: '2026-11-27-morning', part: 'morning', title: 'Morning briefing', seconds: 300, at: at(27), bytes: 4000 },
+  { id: '2026-11-27-special-x', part: 'special', title: 'Special', seconds: 300, at: at(27), bytes: 4000 },
+  { id: '2026-11-24-podcast-daily', part: 'podcast-daily', title: 'Hidden daily', seconds: 500, at: at(24), bytes: 4000 },
+  { id: '2026-11-21-podcast-daily', part: 'podcast-daily', title: 'Media-hidden daily', seconds: 500, at: at(21), bytes: 4000 },
+];
+const MP3 = Buffer.alloc(4000, 7); MP3[0] = 0x49; MP3[1] = 0x44; MP3[2] = 0x33;
+
+function fakeR2() {
+  const json = new Map([
+    ['helix/podcast/index.json', { episodes: EPISODES }],
+    ['helix/podcast/hidden.json', { ids: ['2026-11-24-podcast-daily'] }],
+    ['helix/media/hidden.json', { ids: ['pod-2026-11-21-podcast-daily', 'AbCdEfGhIjK'] }],
+  ]);
+  return { configured: () => true, getJSON: async k => json.get(k) ?? null, putJSON: async (k, v) => { json.set(k, v); }, getBuffer: async k => (/\.mp3$/.test(k) ? MP3 : null), json };
+}
+
+async function server({ owner = false } = {}) {
+  process.env.HELIX_PODCAST_KEY = 'privatekey0123456789abcd';
+  process.env.HELIX_PODCAST_PUBLIC_BASE = 'https://standalone.example';
+  const app = express(), r2 = fakeR2();
+  const deps = { express, r2, kv: { get: async () => null, put: async () => {} }, ownerOnly: (_q, res, next) => (owner ? next() : res.status(401).json({ ok: false })) };
+  await (await import('./helixBroadcast.js')).mount(app, deps);          // the private routes first: /public/ must still reach the public ones
+  await (await import('./helixPodcastPublic.js')).mount(app, deps);
+  const s = await new Promise(r => { const x = app.listen(0, '127.0.0.1', () => r(x)); });
+  return { base: `http://127.0.0.1:${s.address().port}`, close: () => s.close(), r2 };
+}
+
+test('the public filter: public parts only, both hidden lists honoured, newest first', () => {
+  const hidden = new Set([...readHiddenIds({ ids: ['2026-11-24-podcast-daily'] }), ...readHiddenIds({ ids: ['pod-2026-11-21-podcast-daily'] })]);
+  const rows = publicEpisodes(EPISODES, hidden);
+  assert.deepEqual(rows.map(r => r.id), ['2026-11-27-podcast-weekly', '2026-11-26-podcast-flash-cpi', '2026-11-25-podcast-daily', '2026-11-23-weekahead', '2026-11-22-weekly']);
+  assert.ok(rows.every(r => PUBLIC_PARTS.includes(r.part) && r.label));
+  assert.deepEqual(rows[0].chapters, [{ title: 'Open', start: 0 }, { title: 'Rates', start: 61.2 }]);
+  assert.equal(rows[1].chapters, undefined);
+  assert.equal(rows.find(r => r.part === 'weekly').label, 'Week in Review');
+});
+
+test('chapters on upload are optional and tolerant', () => {
+  assert.equal(readChapters(undefined), null);
+  assert.equal(readChapters('not json'), null);
+  assert.deepEqual(readChapters('[{"title":"B","start":30},{"title":"A","start":0,"end":30},{"title":"","start":5},{"title":"X","start":-1}]'), [{ title: 'A', start: 0, end: 30 }, { title: 'B', start: 30 }]);
+  const v = validateEpisode({ id: '2026-11-27-podcast-daily', title: 'D', part: 'podcast-daily', chapters: '[{"title":"Open","start":0}]' }, 5000);
+  assert.ok(v.ok); assert.deepEqual(v.ep.chapters, [{ title: 'Open', start: 0 }]);
+  assert.equal(validateEpisode({ id: '2026-11-27-podcast-daily', title: 'D', part: 'podcast-daily', chapters: '{bad' }, 5000).ep.chapters, undefined);
+});
+
+test('routes: list, MP3 with Range 206/416, private parts and hidden ids 404, feed points at the standalone site, the private key never leaks', async () => {
+  const s = await server();
+  try {
+    const r = await fetch(`${s.base}/api/helix/podcast/public/episodes`); assert.equal(r.status, 200);
+    assert.match(r.headers.get('cache-control'), /public/);
+    const j = await r.json(); assert.equal(j.episodes.length, 5); assert.ok(!JSON.stringify(j).includes('privatekey'));
+
+    const full = await fetch(`${s.base}/api/helix/podcast/public/2026-11-27-podcast-weekly.mp3`); assert.equal(full.status, 200);
+    assert.equal(full.headers.get('content-type'), 'audio/mpeg'); assert.match(full.headers.get('cache-control'), /public/); assert.equal((await full.arrayBuffer()).byteLength, 4000);
+    const part = await fetch(`${s.base}/api/helix/podcast/public/2026-11-27-podcast-weekly.mp3`, { headers: { Range: 'bytes=0-99' } });
+    assert.equal(part.status, 206); assert.equal(part.headers.get('content-range'), 'bytes 0-99/4000'); assert.equal((await part.arrayBuffer()).byteLength, 100);
+    const bad = await fetch(`${s.base}/api/helix/podcast/public/2026-11-27-podcast-weekly.mp3`, { headers: { Range: 'bytes=5000-' } });
+    assert.equal(bad.status, 416); assert.equal(bad.headers.get('content-range'), 'bytes */4000'); await bad.arrayBuffer();
+
+    for (const id of ['2026-11-27-morning', '2026-11-27-special-x', '2026-11-24-podcast-daily', '2026-11-21-podcast-daily', 'nope-not-there']) {
+      const x = await fetch(`${s.base}/api/helix/podcast/public/${id}.mp3`); assert.equal(x.status, 404, id); await x.arrayBuffer();
+    }
+    const trav = await fetch(`${s.base}/api/helix/podcast/public/..%2Findex.json`); assert.equal(trav.status, 404); await trav.arrayBuffer();
+
+    const f = await fetch(`${s.base}/api/helix/podcast/public/feed.xml`); assert.equal(f.status, 200);
+    const xml = await f.text();
+    assert.ok(!xml.includes('itunes:block') && !xml.includes('privatekey'));
+    assert.ok(xml.includes('Description only: not advice.'));
+    const encl = [...xml.matchAll(/enclosure url="([^"]+)"/g)].map(m => m[1]);
+    assert.equal(encl.length, 5); assert.ok(encl.every(u => u.startsWith('https://standalone.example/api/podcast/') && u.endsWith('.mp3')));
+    assert.ok(!xml.includes('morning'));
+
+    // the private feed still answers on its own key (the /public/ skip did not break it)
+    const priv = await fetch(`${s.base}/api/helix/podcast/privatekey0123456789abcd/feed.xml`); assert.equal(priv.status, 200); await priv.text();
+  } finally { s.close(); }
+});
+
+test('hide is owner only, and a hidden episode leaves the public list at once', async () => {
+  const anon = await server();
+  try {
+    const r = await fetch(`${anon.base}/api/helix/podcast/hide`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: '2026-11-25-podcast-daily' }) });
+    assert.equal(r.status, 401); await r.text();
+  } finally { anon.close(); }
+  const s = await server({ owner: true });
+  try {
+    await (await fetch(`${s.base}/api/helix/podcast/public/episodes`)).json();     // warm the cache first
+    const r = await fetch(`${s.base}/api/helix/podcast/hide`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: '2026-11-25-podcast-daily' }) });
+    assert.equal(r.status, 200); assert.ok((await r.json()).hidden.includes('2026-11-25-podcast-daily'));
+    const j = await (await fetch(`${s.base}/api/helix/podcast/public/episodes`)).json();
+    assert.ok(!j.episodes.some(e => e.id === '2026-11-25-podcast-daily'));
+    const x = await fetch(`${s.base}/api/helix/podcast/public/2026-11-25-podcast-daily.mp3`); assert.equal(x.status, 404); await x.arrayBuffer();
+    const back = await fetch(`${s.base}/api/helix/podcast/hide`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: '2026-11-25-podcast-daily', hidden: false }) });
+    assert.ok(!(await back.json()).hidden.includes('2026-11-25-podcast-daily'));
+  } finally { s.close(); }
+});
+
+test('the feed escapes titles', () => {
+  const xml = publicRss([{ id: 'abcdef', part: 'podcast-daily', title: 'A <b> & "c"', at: at(1), seconds: 61 }], 'https://x.example/');
+  assert.ok(xml.includes('A &lt;b&gt; &amp; &quot;c&quot;') && xml.includes('https://x.example/api/podcast/abcdef.mp3') && xml.includes('00:01:01'));
+});

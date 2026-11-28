@@ -126,14 +126,35 @@ export function specialsDue(events, nowMs, done = new Set(), { fromMin = SPECIAL
 }
 
 // ── the podcast ──
-/** A podcast episode the laptop uploads: query { id, title, part, seconds }. */
+export const CHAPTERS_MAX = 60;
+/**
+ * The optional chapter list an upload carries (query chapters = JSON [{ title, start, end? }], seconds from the start; podcast_build.py sends the same list it writes
+ * into the MP3's ID3 CHAP frames). Tolerant: a missing or malformed list is null (the episode still goes up), bad rows are dropped, starts are sorted and deduped.
+ */
+export function readChapters(v) {
+  let a = v; if (typeof v === 'string') { if (v.length > 16_000) return null; try { a = JSON.parse(v); } catch { return null; } }
+  if (!Array.isArray(a)) return null;
+  const out = [], seen = new Set();
+  for (const c of a.slice(0, CHAPTERS_MAX * 2)) {
+    const start = Number(c?.start), title = plain(c?.title, 80);
+    if (!title || !Number.isFinite(start) || start < 0 || start >= 4 * 3600) continue;
+    const s = Math.round(start * 10) / 10; if (seen.has(s)) continue; seen.add(s);
+    const end = Number(c?.end);
+    out.push({ title, start: s, ...(Number.isFinite(end) && end > start && end < 4 * 3600 ? { end: Math.round(end * 10) / 10 } : {}) });
+  }
+  out.sort((x, y) => x.start - y.start);
+  return out.length ? out.slice(0, CHAPTERS_MAX) : null;
+}
+
+/** A podcast episode the laptop uploads: query { id, title, part, seconds, chapters? }. */
 export function validateEpisode(q, bytes) {
   const id = String(q?.id ?? '').trim(); if (!EP_ID.test(id)) return { ok: false, error: 'id must be 6-64 letters, digits, - or _' };
   const part = String(q?.part ?? '').trim().toLowerCase(); if (!PARTS[part] || part === 'short' || part === 'podcast') return { ok: false, error: 'unknown part' };
   const title = plain(q?.title, 120); if (!title) return { ok: false, error: 'title required' };
   if (!(bytes > 1000)) return { ok: false, error: 'no audio' };
   const secs = Number(q?.seconds), seconds = Number.isFinite(secs) && secs > 0 && secs < 4 * 3600 ? Math.round(secs) : null;
-  return { ok: true, ep: { id, part, title, seconds, bytes } };
+  const chapters = readChapters(q?.chapters);
+  return { ok: true, ep: { id, part, title, seconds, bytes, ...(chapters ? { chapters } : {}) } };
 }
 
 const rfc822 = iso => new Date(iso).toUTCString();
