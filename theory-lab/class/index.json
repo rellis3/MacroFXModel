@@ -78,6 +78,13 @@
    "lesson": "lessons/ito-lemma.html"
   },
   {
+   "slug": "kelly-criterion",
+   "title": "The Kelly criterion, from scratch",
+   "minutes": 19,
+   "blurb": "How big to bet when you have a real edge: why betting everything goes broke, where the Kelly fraction comes from, why twice Kelly grows nothing, why half-Kelly is the practical default, and how LTCM showed what a calm-years variance does. No maths background needed.",
+   "lesson": "lessons/kelly-criterion.html"
+  },
+  {
    "slug": "merton-jump-diffusion",
    "title": "Merton jump-diffusion, from scratch",
    "minutes": 18,
