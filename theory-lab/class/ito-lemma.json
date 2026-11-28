@@ -2,7 +2,7 @@
  "slug": "ito-lemma",
  "title": "Brownian motion and Itô's lemma, from scratch",
  "lesson": "lessons/ito-lemma.html",
- "minutes": 10,
+ "minutes": 7,
  "blurb": "A coin-flip walk, the square-root rule, and the one extra term that random paths add to calculus. No maths background needed.",
  "sources": [
   "lessons/ito-lemma.html",
