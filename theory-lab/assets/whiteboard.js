@@ -556,8 +556,11 @@
     setTimeout(function () { item.g.classList.remove('wb-flash'); }, 900);
   };
 
+  // The class player (assets/class.js) builds its own boards and drives them from a narration track.
+  window.TLWhiteboard = { Board: Board, loadFont: loadFont };
+
   function init() {
-    var boards = document.querySelectorAll('.wb:not(.wb-ready)');
+    var boards = document.querySelectorAll('.wb:not(.wb-ready):not([data-manual])');
     if (!boards.length) return;
     loadFont();
     Array.prototype.forEach.call(boards, function (r) { new Board(r); });

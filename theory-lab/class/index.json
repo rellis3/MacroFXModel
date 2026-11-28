@@ -1,0 +1,25 @@
+{
+ "classes": [
+  {
+   "slug": "gamma-exposure-dealer-hedging",
+   "title": "Gamma exposure, explained",
+   "minutes": 6,
+   "blurb": "Why dealers' hedging can calm a market or feed it, and the one read that held up in our tests.",
+   "lesson": "lessons/gamma-exposure-dealer-hedging.html"
+  },
+  {
+   "slug": "primer-returns-compounding",
+   "title": "Returns and compounding, explained",
+   "minutes": 6,
+   "blurb": "Why up 50% then down 50% loses you a quarter, and how volatility quietly eats compounded returns.",
+   "lesson": "lessons/primer-returns-compounding.html"
+  },
+  {
+   "slug": "vega-volatility-surface",
+   "title": "Vega and the volatility surface, explained",
+   "minutes": 6,
+   "blurb": "Why every option is also a bet on how much the market will move, and what an inverted VIX curve has told us.",
+   "lesson": "lessons/vega-volatility-surface.html"
+  }
+ ]
+}

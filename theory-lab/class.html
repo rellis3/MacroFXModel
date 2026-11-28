@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class — Theory Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theory.css">
+<link rel="stylesheet" href="assets/whiteboard.css">
+<link rel="stylesheet" href="assets/class.css">
+<script>try{if(localStorage.getItem('theoryLabTheme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<div id="cl-page">
+  <div class="tl-crumb cl-crumb"><a href="index.html">Theory Lab</a> / Class</div>
+  <header class="cl-head">
+    <div class="cl-kicker">Class · a teacher talks it through</div>
+    <h1 id="cl-title">Class</h1>
+    <div class="cl-meta"><span id="cl-scene"></span><span id="cl-mode"></span><a id="cl-lesson" href="hub.html">Open the full lesson →</a></div>
+  </header>
+
+  <div id="cl-list" class="cl-list" hidden></div>
+
+  <div class="cl-stage">
+    <div id="cl-boards"></div>
+    <div id="cl-card" class="cl-card"><div class="cl-card-k">Theory Lab · Class</div><div id="cl-card-title" class="cl-card-t"></div><div class="cl-card-s">Description only: what the idea is, and what our own tests found.</div></div>
+  </div>
+  <div id="cl-sub" class="cl-sub" aria-live="polite"></div>
+
+  <div class="cl-bar">
+    <button type="button" id="cl-prev" class="cl-btn" aria-label="Previous step">◀</button>
+    <button type="button" id="cl-play" class="cl-btn cl-play" aria-label="Play">▶</button>
+    <button type="button" id="cl-next" class="cl-btn" aria-label="Next step">▶|</button>
+    <div id="cl-prog" class="cl-prog" role="progressbar" aria-label="Position in the class"><i></i></div>
+    <span id="cl-time" class="cl-time"></span>
+    <button type="button" id="cl-rate" class="cl-btn cl-rate" aria-label="Playback speed">1×</button>
+  </div>
+  <div id="cl-scenes" class="cl-scenes"></div>
+  <audio id="cl-audio" preload="auto"></audio>
+</div>
+<script src="assets/whiteboard.js"></script>
+<script src="assets/class.js"></script>
+</body>
+</html>
