@@ -126,21 +126,21 @@ const HOOKS = [hook('reactor', 'reactor', 'The chain reactor: every market on on
 test('planBroadcast QUICK: cold open, the lead, one scene per segment (first available tier), numbered segments, sign-off', () => {
   const have = new Set(['reactor', 'chainfly', 'cbpaths', 'yields', 'ccy', 'vol', 'gpillar', 'gterrain', 'gamma', 'ahead']);
   const P = planBroadcast(inp, { hooks: HOOKS, have, mode: 'quick' });
-  assert.deepEqual(P.segments.map(s => [s.name, s.num, s.total, s.scenes.join()]), [['The Outlook', 1, 8, 'dayahead'], ['Markets', 2, 8, 'candles'], ['The Chain', 3, 8, 'reactor'], ['Rates', 4, 8, 'cbpaths'], ['Currencies', 5, 8, 'ccy'],
-    ['Volatility', 6, 8, 'vol'], ['Positioning', 7, 8, 'gpillar']], 'in the morning the outlook comes first');
+  assert.deepEqual(P.segments.map(s => [s.name, s.num, s.total, s.scenes.join()]), [['The Outlook', 1, 7, 'dayahead'], ['Markets', 2, 7, 'candles'], ['The Chain', 3, 7, 'reactor'], ['Rates', 4, 7, 'cbpaths'],
+    ['Volatility', 5, 7, 'vol'], ['Positioning', 6, 7, 'gpillar']], 'in the morning the outlook comes first; currencies belong to the evening lens (28 Nov 2026)');
   const kinds = P.items.map(x => x.kind);
   assert.equal(kinds[0], 'open'); assert.deepEqual(kinds.slice(1, 4), ['lead', 'lead', 'lead']); assert.equal(kinds[kinds.length - 1], 'close');
-  assert.equal(kinds.filter(k => k === 'bumper').length, 7); assert.equal(kinds.filter(k => k === 'scene').length, 7);
+  assert.equal(kinds.filter(k => k === 'bumper').length, 6); assert.equal(kinds.filter(k => k === 'scene').length, 6);
   assert.equal(P.items[0].text, 'Good morning. This is Helix, with the morning briefing for Friday the twentieth of November.');
-  const close = P.items[P.items.length - 1]; assert.equal(close.text, SIGNOFF_TEXT); assert.deepEqual([close.seg.num, close.seg.total], [8, 8]); assert.equal(close.date.card, 'FRIDAY 20 NOVEMBER');
+  const close = P.items[P.items.length - 1]; assert.equal(close.text, SIGNOFF_TEXT); assert.deepEqual([close.seg.num, close.seg.total], [7, 7]); assert.equal(close.date.card, 'FRIDAY 20 NOVEMBER');
   const all = P.items.filter(x => x.kind === 'scene'), scenes = [...all.slice(1), all[0]];      // indices below as before: the outlook (played first) is last here
   assert.match(scenes[0].text, /^Starting with the markets\. Of 5 on the board, 2 are up, 2 down, 1 barely moving\. Beyond the lead, /, 'the lead already named gold and the yen');
   assert.equal(scenes[1].text, 'The chain: 5 links holding, 2 broken.', 'the chain is one line: the counts, no body');
   assert.equal(scenes[2].text, 'Rates. The Fed has about 65 basis points of cuts priced.', 'QUICK drops the picture-naming opener and keeps the number; the segue never speaks a bare figure (Helix 27 Nov 2026)');
-  assert.match(scenes[3].text, /^Currencies\. All 2 pairs are on the move\. The franc/); assert.match(scenes[5].text, /^Positioning, and where the options sit\. Spot is 0\.1 percent below the flip\./, 'the figure stays on screen, not in the segue');
-  assert.match(scenes[6].text, /^The outlook for today: three high-impact releases on the clock\./);
-  assert.deepEqual(scenes[2].figure, { value: '65 bp', label: '' }); assert.deepEqual(scenes[5].figure, { value: '5,813', label: 'gamma flip' }, 'a scene may give its own key number');
-  assert.equal(scenes[6].view, 'ahead');
+  assert.match(scenes[4].text, /^Positioning, and where the options sit\. Spot is 0\.1 percent below the flip\./, 'the figure stays on screen, not in the segue');
+  assert.match(scenes[5].text, /^The outlook for today: three high-impact releases on the clock\./);
+  assert.deepEqual(scenes[2].figure, { value: '65 bp', label: '' }); assert.deepEqual(scenes[4].figure, { value: '5,813', label: 'gamma flip' }, 'a scene may give its own key number');
+  assert.equal(scenes[5].view, 'ahead');
   for (const s of scenes) assert.ok(s.text.split(/\s+/).length <= QUICK_WORDS + 12, s.text);
   for (const x of P.items) assert.doesNotMatch(x.text, FORECASTY, x.text);
   const bump = P.items.find(x => x.kind === 'bumper'); assert.equal(bump.text, ''); assert.ok(bump.hold > 1);

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 MAX_SHORT_SECONDS = 180          # YouTube treats a vertical video up to 3 minutes as a Short
 SILENT_DB = -50.0                # a recording whose loudest moment is quieter than this has no voice on it
@@ -79,9 +79,11 @@ def part_of_day(hour: int) -> str:
 
 
 # ── which programme, and the time-window guard (0.15) ──
-PART_TITLES = {'morning': 'Morning Briefing', 'afternoon': 'Afternoon Briefing', 'evening': 'Evening Briefing', 'weekly': 'Weekly Recap', 'special': 'Release Special', 'short': 'Short', 'guide': 'Visual Guide'}
-WINDOWS = {'morning': ((6, 45), (11, 30)), 'evening': ((18, 0), (23, 59)), 'weekly': ((18, 0), (23, 59)), 'special': ((7, 0), (22, 30))}
-PAGE_PROGRAMME = {'morning': ('briefing', None), 'evening': ('briefing', 'evening'), 'afternoon': ('briefing', None), 'weekly': ('weekly', 'evening'), 'special': ('special', 'evening')}
+PART_TITLES = {'morning': 'Morning Briefing', 'afternoon': 'Afternoon Briefing', 'evening': 'Evening Briefing', 'weekly': 'Week in Review', 'weekahead': 'Week Ahead', 'special': 'Release Special', 'short': 'Short', 'guide': 'Visual Guide'}
+WINDOWS = {'morning': ((6, 45), (11, 30)), 'evening': ((18, 0), (23, 59)), 'weekly': ((7, 0), (23, 59)), 'weekahead': ((16, 0), (23, 59)), 'special': ((7, 0), (22, 30))}
+# the weekly window is day-aware: Saturday 07:00-23:59 (WINDOWS) or Sunday 00:00-12:00 (a Saturday run that slipped overnight); the week ahead is Sundays only
+WEEKLY_SUNDAY_UNTIL = (12, 0)
+PAGE_PROGRAMME = {'morning': ('briefing', None), 'evening': ('briefing', 'evening'), 'afternoon': ('briefing', None), 'weekly': ('weekly', None), 'weekahead': ('weekahead', None), 'special': ('special', 'evening')}
 
 
 def resolve_part(now: datetime, requested: str | None = None, force: bool = False) -> tuple[str | None, str | None]:
@@ -94,17 +96,50 @@ def resolve_part(now: datetime, requested: str | None = None, force: bool = Fals
     if part not in WINDOWS:
         return None, f'{now:%H:%M} is outside the morning and evening windows (a late run is not recorded as an {part} briefing): --part and --force record anyway'
     a, b = WINDOWS[part]
+    if part == 'weekly':
+        wd = now.weekday()
+        if wd == 5 and a <= hm <= b or wd == 6 and hm <= WEEKLY_SUNDAY_UNTIL:
+            return part, None
+        return None, f'the week in review is recorded Saturday 07:00 to Sunday 12:00 (this run started {now:%a %H:%M}): --force records anyway'
+    if part == 'weekahead' and now.weekday() != 6:
+        return None, f'the week ahead is recorded on Sundays 16:00-23:59 (this run started {now:%a %H:%M}): --force records anyway'
     if not a <= hm <= b:
         return None, f'the {part} run started at {now:%H:%M}, outside its window {a[0]:02d}:{a[1]:02d}-{b[0]:02d}:{b[1]:02d} (a missed run is skipped, not recorded late): --force records anyway'
-    if part == 'weekly' and now.weekday() != 4:
-        return None, 'the weekly recap is recorded on Fridays (--force records anyway)'
     return part, None
+
+
+def week_to_friday(d: date) -> date:
+    """The Friday the week in review covers: the Friday on or before d (a Saturday or Sunday recording reviews the Friday just gone)."""
+    return d - timedelta(days=(d.weekday() - 4) % 7)
+
+
+def week_ahead_span(d: date) -> tuple[date, date]:
+    """The Monday-Friday the week ahead covers: the next Monday after d (d itself when d is a Monday)."""
+    mon = d + timedelta(days=(7 - d.weekday()) % 7)
+    return mon, mon + timedelta(days=4)
+
+
+def span_text(a: date, b: date) -> str:
+    """'30 Nov – 4 Dec'; the month on both ends always (the spec's form), so '28 Dec – 1 Jan' reads the same way."""
+    return f"{a.day} {a.strftime('%b')} – {b.day} {b.strftime('%b')}"
+
+
+def week_label(d: date, part: str) -> str | None:
+    """'week to Fri 27 Nov' (weekly) or '30 Nov – 4 Dec' (weekahead); None for the other parts."""
+    if part == 'weekly':
+        f = week_to_friday(d)
+        return f"week to {f.strftime('%a')} {f.day} {f.strftime('%b')}"
+    if part == 'weekahead':
+        return span_text(*week_ahead_span(d))
+    return None
 
 
 def title_for(d: date, part: str = 'morning', headline: str | None = None) -> str:
     """'H.E.L.I.X. Morning Briefing · Mon 23 Nov 2026 #Shorts' (YouTube titles are capped at 100 characters).
     With a headline (4.6): 'H.E.L.I.X. Morning · Gold runs 2.4 times its usual · Mon 23 Nov #Shorts', the headline cut to fit."""
     name = PART_TITLES.get(part, f'{part.capitalize()} Briefing')
+    if part in ('weekly', 'weekahead'):          # the week programmes have fixed titles (no headline): 'H.E.L.I.X. Week in Review · week to Fri 27 Nov'
+        return f'H.E.L.I.X. {name} · {week_label(d, part)} #Shorts'[:100]
     if not headline:
         return f"H.E.L.I.X. {name} · {d.strftime('%a')} {d.day} {d.strftime('%b %Y')} #Shorts"[:100]
     head = re.sub(r'\s+', ' ', str(headline)).strip().rstrip('.')
@@ -118,7 +153,8 @@ def title_for(d: date, part: str = 'morning', headline: str | None = None) -> st
 
 WHAT = {
     'evening': "The day looked back on: the move of the day, the releases and what followed them, the markets, and tomorrow's calendar.",
-    'weekly': "The week looked back on: the releases and what followed them, the markets, the five-day chain, and next week's calendar.",
+    'weekly': "The week looked back on: each market's move and range against its usual week, the releases and what followed them, central banks, rates and credit, positioning, the chain's breaks and heals, and a look at next week.",
+    'weekahead': "The week ahead: the calendar ranked by impact, the central-bank meetings and what is priced, holidays, positioning, the volatility regime and the desk's validated base rates. No directional calls.",
     'special': 'A short special after a major release: what printed against what was expected, and what the markets did in the half hour after.',
 }
 
@@ -127,11 +163,14 @@ def description_for(d: date, voice: str | None = None, seconds: float | None = N
                     release: str | None = None, guide_url: str | None = None) -> str:
     """The description. 4.5: chapters from the bumper times, and no "N s · voice:" line (voice and seconds are kept as arguments for the callers, not printed)."""
     what = WHAT.get(part, 'What markets did and how things stand.')
-    kind = {'weekly': 'weekly recap', 'special': 'release special'}.get(part, f'{part} briefing')
+    kind = {'weekly': 'week in review', 'weekahead': 'week ahead', 'special': 'release special'}.get(part, f'{part} briefing')
     parts = []
     if guide_url:
         parts += [f'New to the pictures? The visual guide explains each one: {guide_url}', '']
-    parts += [f"The desk's {kind} for {d.strftime('%A')} {d.day} {d.strftime('%B %Y')}{f' on {release}' if release else ''}, narrated by H.E.L.I.X. (Holistic Economic Links & Intermarket Xplorer) over the desk's own hologram views."]
+    wk = week_ahead_span(d) if part == 'weekahead' else None
+    when = (f"the {week_label(d, part)}" if part == 'weekly' else f"the week of Mon {wk[0].day} {wk[0].strftime('%b')} to Fri {wk[1].day} {wk[1].strftime('%b %Y')}" if wk
+            else f"{d.strftime('%A')} {d.day} {d.strftime('%B %Y')}")
+    parts += [f"The desk's {kind} for {when}{f' on {release}' if release else ''}, narrated by H.E.L.I.X. (Holistic Economic Links & Intermarket Xplorer) over the desk's own hologram views."]
     if headline:
         parts += ['', f'The headline: {headline}']
     parts += ['', what, '', 'Description only. Not a forecast, not advice, not a trade.']
@@ -154,7 +193,7 @@ TAG_NAMES = {'NQ': 'Nasdaq', 'SPX500': 'S&P 500', 'DE30': 'DAX', 'GOLD': 'gold',
 
 def tags_for(keys, part: str = 'morning', short: bool = False) -> list[str]:
     """4.6: the base tags plus the markets the programme named (lead and headline keys), deduped, within YouTube's 500-character budget."""
-    out = ['HELIX', 'macro', 'markets', {'weekly': 'weekly recap', 'special': 'economic data'}.get(part, f'{part} briefing')]
+    out = ['HELIX', 'macro', 'markets', {'weekly': 'week in review', 'weekahead': 'week ahead', 'special': 'economic data'}.get(part, f'{part} briefing')]
     for k in keys or []:
         t = TAG_NAMES.get(str(k).upper(), str(k) if re.fullmatch(r'[A-Z0-9]{3,8}', str(k)) else None)
         if t and t not in out:

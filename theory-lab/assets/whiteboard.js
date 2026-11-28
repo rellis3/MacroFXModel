@@ -23,6 +23,9 @@
  *   {"line":"id","points":[[x,y],…],"tone":"…","width":3}             draw-on polyline
  *   {"count":"boxId","from":161.9,"to":141.7,"dp":1,"pre":"","suf":""} tween a box's sub line
  *   {"sub":"boxId","text":"…"}                                         replace a box's sub line
+ *   {"eq":"id","x":,"y":,"size":34,"parts":[["text","partId","tone",hidden?],…]}   an equation built from parts;
+ *       {"hl":"id","part":"partId"|[…],"tone":"amber"} lights parts and fades the rest, {"hl":"id"} clears,
+ *       {"reveal":"id","part":"partId"|[…]} shows parts written hidden (4th item true)
  *   {"pulse":"id"}   flash      {"dim":"id"}   fade back      {"hide":"id"}   remove      {"cross":"id"}   strike through
  * Mini charts (data coordinates; xd/yd are the axis ranges):
  *   {"chart":"id","x":,"y":,"w":,"h":,"title":"…","xd":[x0,x1],"yd":[y0,y1],"yt":[[v,"label"]],"xt":[[t,"label"]],"zero":true}
@@ -538,6 +541,34 @@
       sb.sub.textContent = op.text; fadeIn(sb.sub, 400, anim); b.flash(sb, anim);
       return 450;
     }
+    if (op.eq) {   // an equation as named parts (tspans), so a step can light one term or write it in later
+      var efs = op.size || 34, eg = el('text', { x: op.x, y: op.y, 'text-anchor': op.anchor || 'middle', 'dominant-baseline': 'middle', 'font-size': efs, class: 'wb-eq ' + tone(op.tone) }, b.marks);
+      var parts = {};
+      (op.parts || []).forEach(function (p) {
+        var ts = el('tspan', { class: 'wb-eqp' + (p[2] ? ' ' + tone(p[2]) : '') + (p[3] ? ' wb-eqhide' : '') }, eg); ts.textContent = p[0];
+        if (p[1]) parts[p[1]] = ts;
+      });
+      it[op.eq] = { kind: 'text', g: eg, x: op.x, y: op.y, w: 0, h: 0, parts: parts };
+      fadeIn(eg, 600, anim);
+      return 650;
+    }
+    if (op.hl) {
+      var E = it[op.hl]; if (!E || !E.parts) return 0;
+      var want = [].concat(op.part || []), on = want.length > 0;
+      Array.prototype.forEach.call(E.g.childNodes, function (ts) {
+        var name = null; for (var k in E.parts) if (E.parts[k] === ts) name = k;
+        var lit = on && want.indexOf(name) >= 0;
+        ts.classList.toggle('wb-eqdim', on && !lit); ts.classList.toggle('wb-eqlit', lit);
+        ['amber', 'blue', 'green', 'red', 'purple'].forEach(function (t) { ts.classList.remove('wb-hl-' + t); });
+        if (lit) ts.classList.add('wb-hl-' + (op.tone || 'amber'));
+      });
+      return anim ? 450 : 0;
+    }
+    if (op.reveal) {
+      var R = it[op.reveal]; if (!R || !R.parts) return 0;
+      [].concat(op.part || []).forEach(function (n) { var ts = R.parts[n]; if (ts) { ts.classList.remove('wb-eqhide'); if (anim) fadeIn(ts, 500, true); } });
+      return anim ? 550 : 0;
+    }
     if (op.pulse) { var pb = it[op.pulse]; if (pb) b.flash(pb, anim); return anim ? 700 : 0; }
     if (op.dim) { var db = it[op.dim]; if (db) { db.g.classList.add('wb-dim'); if (db.lab) db.lab.classList.add('wb-dim'); if (db.cross) db.cross.classList.add('wb-dim'); } return anim ? 350 : 0; }
     if (op.hide) { var hb = it[op.hide]; if (hb) { hb.g.classList.add('wb-gone'); if (hb.lab) hb.lab.classList.add('wb-gone'); if (hb.cross) hb.cross.classList.add('wb-gone'); } return anim ? 300 : 0; }
@@ -556,8 +587,11 @@
     setTimeout(function () { item.g.classList.remove('wb-flash'); }, 900);
   };
 
+  // The class player (assets/class.js) builds its own boards and drives them from a narration track.
+  window.TLWhiteboard = { Board: Board, loadFont: loadFont };
+
   function init() {
-    var boards = document.querySelectorAll('.wb:not(.wb-ready)');
+    var boards = document.querySelectorAll('.wb:not(.wb-ready):not([data-manual])');
     if (!boards.length) return;
     loadFont();
     Array.prototype.forEach.call(boards, function (r) { new Board(r); });

@@ -5,10 +5,14 @@
 //   GET  /api/helix/roll-health  rates-legs/_health.json (written by the IBKR roll job; absent = not yet), cached 10 min
 //   GET  /api/helix/stress       intraday MOVE and DXY from archive/i15_* once 10+ days exist, cached 30 min
 //   GET  /api/helix/bundle       owner-only: the broadcast's morning payload in one request, each block { asOf, source, stale, degraded }, cached 2 min
+//   GET  /api/helix/week?end=YYYY-MM-DD        owner-only: THE WEEK IN REVIEW block (js/jarvis/helixWeekCore.js buildWeek): the week to that Friday (default: the week just done), cached 30 min, 6 weeks kept
+//   GET  /api/helix/week-ahead?start=YYYY-MM-DD owner-only: THE WEEK AHEAD block (buildWeekAhead): the week from that Monday (default: the coming week), cached 20 min, 6 weeks kept
 //   POST /api/helix/record       owner-only: one broadcast run into helix/days/<date>.json (inputs, headline, plan, scene texts, watcher summary)
 //   GET  /api/helix/record       owner-only: ?date=YYYY-MM-DD, the day's record
 // Every cache is a single slot with one shared promise in flight, so a burst of requests costs one build. Read-only except the record. DESCRIPTION ONLY.
 import { buildG10Rates, G10_KEYS, buildFundingBoard, FUNDING_KEYS, AUCTION_KEYS } from './helixData.js';
+import { buildWeek, buildWeekAhead, lastWeek, comingWeek, londonIso, REACT_KEYS, G10_2Y } from './jarvis/helixWeekCore.js';
+import { closuresBetween } from './marketCalendars.js';
 import { buildHelixBundle, cleanRun, mergeDayRecord, watcherSummary, readRollHealth, buildStress, STRESS_IDS, STRESS_MIN_DAYS, terrainRanges, TERRAIN_MARKETS } from './helixBundle.js';
 
 /** A single-slot cache: get() returns the cached value while fresh, else one shared build. A failed build keeps serving the last good value (marked stale) for up to keepMs. */
@@ -77,6 +81,54 @@ export function mountHelixRoutes(app, deps) {
     const tr = terrainRanges(bars, today);
     return { ok: Object.keys(tr.markets).length >= 3, asOf: new Date(t).toISOString(), from, to: today, markets: tr.markets, missing: tr.missing, failed };
   }, 600e3, { now });
+
+  // ── THE WEEK programmes (owner-only): one bounded cache per week, one build in flight per week. OANDA daily bars for the 25 VOL markets (~200 days, for the usual week)
+  // and 15-minute bars for the release markets; the rest is R2 (day records, scores, G10 series) and the server's own routes. ──
+  const weekCache = new Map(), WEEK_KEEP = 6;
+  const cached = (key, ttl, build) => {
+    const hit = weekCache.get(key); if (hit?.val && now() - hit.at < ttl) return Promise.resolve(hit.val); if (hit?.p) return hit.p;
+    const p = build().then(val => { weekCache.set(key, { at: now(), val }); while (weekCache.size > WEEK_KEEP) weekCache.delete(weekCache.keys().next().value); return val; })
+      .catch(e => { const old = weekCache.get(key); if (old?.val) { weekCache.set(key, { at: old.at, val: old.val }); return { ...old.val, stale: true, error: e.message }; } weekCache.delete(key); throw e; });
+    weekCache.set(key, { ...(hit ?? {}), p }); return p;
+  };
+  const self = (cookie, u) => selfFetch(u, { cookie }).catch(() => null);
+  const evList = j => (Array.isArray(j) ? j : Array.isArray(j?.events) ? j.events : []);
+  const iso = ms => new Date(ms).toISOString().slice(0, 10);
+  async function barsFor(markets, gran, fromIso, toIso) {
+    const out = {}; if (!fetchRange) return out;
+    for (let k = 0; k < markets.length; k += 7) await Promise.all(markets.slice(k, k + 7).map(async m => { try { out[m.key] = await fetchRange(m.oanda, gran, `${fromIso}T00:00:00Z`, `${toIso}T23:59:59Z`); } catch (e) { /* that market is missing */ } }));
+    return out;
+  }
+  const r2day = async k => { try { return r2Ok() ? await r2GetJSON(k) : null; } catch (e) { return null; } };
+  function weekBlock(end, cookie) {
+    return cached(`w|${end}`, 30 * 60e3, async () => {
+      const t = now(), wk = lastWeek(end), mon = wk[0], fri = wk[4], addD = (d, n) => iso(Date.parse(`${d}T12:00:00Z`) + n * 864e5);
+      const [daily, m15, recs, scores, ev, wm, cbx, cot, vixHist, rr, g10Series, feed] = await Promise.all([
+        barsFor(TERRAIN_MARKETS, 'D', addD(mon, -200), addD(fri, 1)),
+        barsFor(TERRAIN_MARKETS.filter(m => REACT_KEYS.includes(m.key)), 'M15', addD(mon, -1), addD(fri, 1)),
+        Promise.all(wk.map(async d => [d, await r2day(`helix/days/${d}.json`)])), Promise.all(wk.map(async d => [d, await r2day(`helix/scores/${d}.json`)])),
+        self(cookie, '/api/events'), self(cookie, '/api/weekmap'), self(cookie, '/api/cb-expectations'), self(cookie, '/api/desk-cot-history?weeks=26'), self(cookie, '/api/fredhistory?keys=vix,vix3m'),
+        self(cookie, '/api/release-reactions'), r2Ok() ? seriesOf(G10_2Y.map(x => x[1])) : {}, self(cookie, '/api/calendar-feed'),
+      ]);
+      return buildWeek({ end: fri, now: t, daily, m15, records: Object.fromEntries(recs.filter(x => x[1])), scores: Object.fromEntries(scores.filter(x => x[1])), events: evList(ev), weekmap: wm, cbx, cot, vixHist, g10Series, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], printed: feed?.printed?.rows ?? [] });
+    });
+  }
+  app.get('/api/helix/week', ownerOnly, (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const q = String(req.query.end ?? ''), end = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonIso(now());
+    weekBlock(end, req.headers.cookie ?? '').then(j => res.json(j)).catch(e => res.status(500).json({ ok: false, error: e.message }));
+  });
+  app.get('/api/helix/week-ahead', ownerOnly, (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const q = String(req.query.start ?? ''), cookie = req.headers.cookie ?? '', wk = comingWeek(/^\d{4}-\d{2}-\d{2}$/.test(q) ? q : londonIso(now()));
+    cached(`a|${wk[0]}`, 20 * 60e3, async () => {
+      const [ev, cbx, cot, vixHist, wm, rr, st, last] = await Promise.all([self(cookie, '/api/events'), self(cookie, '/api/cb-expectations'), self(cookie, '/api/desk-cot-history?weeks=26'),
+        self(cookie, '/api/fredhistory?keys=vix,vix3m'), self(cookie, '/api/weekmap'), self(cookie, '/api/release-reactions'), stress().catch(() => null),
+        weekBlock(iso(Date.parse(`${wk[0]}T12:00:00Z`) - 2 * 864e5), cookie).catch(() => null)]);
+      const mv = st?.series?.MOVE, move = mv?.ok && Number.isFinite(+mv.last) ? { value: +mv.last } : null;
+      return buildWeekAhead({ start: wk[0], now: now(), events: evList(ev), cbx, cot, vixHist, weekmap: wm, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], closures: closuresBetween(wk[0], wk[4]), last, move });
+    }).then(j => res.json(j)).catch(e => res.status(500).json({ ok: false, error: e.message }));
+  });
 
   app.get('/api/g10-rates', (_req, res) => send(res, g10()));
   app.get('/api/funding-board', (_req, res) => send(res, funding()));

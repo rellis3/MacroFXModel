@@ -26,8 +26,8 @@ from urllib.parse import parse_qs, urlparse
 
 HERE = Path(__file__).resolve().parent
 BASE = 'https://macrofxmodel-production.up.railway.app'
-PARTS = ('morning', 'afternoon', 'evening', 'weekly', 'special', 'short', 'guide')
-LABEL = {'morning': 'Morning', 'afternoon': 'Afternoon', 'evening': 'Evening', 'weekly': 'Weekly', 'special': 'Special', 'short': 'Short', 'guide': 'Visual guide'}
+PARTS = ('morning', 'afternoon', 'evening', 'weekly', 'weekahead', 'special', 'short', 'guide')
+LABEL = {'morning': 'Morning', 'afternoon': 'Afternoon', 'evening': 'Evening', 'weekly': 'Weekly', 'weekahead': 'Week ahead', 'special': 'Special', 'short': 'Short', 'guide': 'Visual guide'}
 CHUNK = 100
 
 RE_TIME = re.compile(r'^(\d{2}):(\d{2}):(\d{2})\s{2}(.*)$')
@@ -159,7 +159,7 @@ def parse_run_log(text: str, metas: list[dict] | None = None) -> tuple[list[dict
     return out, notes
 
 
-PART_FROM_TITLE = [('visual guide', 'guide'), ('guide', 'guide'), ('weekly', 'weekly'), ('special', 'special'), ('morning', 'morning'), ('afternoon', 'afternoon'),
+PART_FROM_TITLE = [('visual guide', 'guide'), ('guide', 'guide'), ('week ahead', 'weekahead'), ('week in review', 'weekly'), ('weekly', 'weekly'), ('special', 'special'), ('morning', 'morning'), ('afternoon', 'afternoon'),
                    ('evening', 'evening'), ('short', 'short')]
 
 

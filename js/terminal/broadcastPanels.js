@@ -11,6 +11,7 @@ import { registerShowScene } from './showCore.js';
 import { intradayAsset } from './jarvisSessionCore.js';
 import { marketName, spokenName } from './jarvisNames.js';
 import { closuresOn } from './dayAheadCore.js';
+import { marketsClosed } from './weekProgrammeCore.js';
 
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -28,6 +29,7 @@ const londonDate = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lo
 /** A theme colour for canvas drawing, read from the page's CSS custom properties (the desk's palette rule: nothing hard-coded). */
 const tc = (el, name) => { try { const cs = getComputedStyle(el); return cs.getPropertyValue(name).trim() || cs.color; } catch (e) { return 'currentColor'; } };
 const ok = async p => { try { const j = await p; return j && j.ok !== false ? j : null; } catch (e) { return null; } };
+const closedNow = () => { try { return marketsClosed(Date.now()); } catch (e) { return false; } };
 const isEvening = ms => +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false }).format(new Date(ms)) >= 18;
 
 // ───────────────────────── MARKET TONE ─────────────────────────
@@ -51,13 +53,13 @@ function toneHtml(d) {
   const sc = fin(d.score) ? Math.max(-1, Math.min(1, d.score)) : 0, tone = d.label === 'risk-off' ? 'dn' : d.label === 'risk-on' ? 'up' : 'tx';
   const mx = Math.max(0.5, ...d.ccy.map(c => Math.abs(c.score)));
   const legs = Object.entries(d.legs ?? {}).filter(([, v]) => fin(v));
-  return `<div class="bp-grid bp-g3">
+  return `<div class="bp-grid ${d.ccy.length ? 'bp-g3' : 'bp-g2'}">
   <section class="bp-box bp-gauge"><h3>RISK TAPE</h3><div class="bp-big bp-${tone}">${esc((d.label ?? '—').toUpperCase())}</div>
     <div class="bp-meter"><i style="left:${((sc + 1) / 2 * 100).toFixed(1)}%"></i><span>RISK-OFF</span><span>RISK-ON</span></div>
     <div class="bp-legs">${legs.map(([k, v], i) => `<div class="bp-row" style="--i:${i}"><span>${esc(k.replace(/([A-Z])/g, ' $1').toUpperCase())}</span><b class="bp-${v > 0.05 ? 'up' : v < -0.05 ? 'dn' : 'tx'}">${v > 0 ? '+' : ''}${v.toFixed(2)}</b></div>`).join('')}</div></section>
   <section class="bp-box"><h3>STRESS FLAGS · ${d.flagsOn.length} OF ${d.flagsTotal} ON</h3>${d.flags.map((f, i) => `<div class="bp-flag ${f.on ? 'on' : ''}" style="--i:${i}"><i></i><div><b>${esc(f.label)}</b><small>${esc(f.detail ?? (f.on ? 'on' : 'off'))}</small></div></div>`).join('')}
     ${d.gpr ? `<div class="bp-foot">Geopolitical risk ${d.gpr.level.toFixed(0)} · z ${fin(d.gpr.z) ? d.gpr.z.toFixed(2) : '—'} · ${esc(d.gpr.trend ?? '')} · as of ${esc(d.gpr.asOf ?? '')}</div>` : ''}</section>
-  <section class="bp-box"><h3>CURRENCY STRENGTH · TODAY</h3>${d.ccy.map((c, i) => `<div class="bp-bar" style="--i:${i}"><span>${esc(c.ccy)}</span><div class="bp-track"><i class="${c.score >= 0 ? 'up' : 'dn'}" style="${c.score >= 0 ? 'left:50%' : `left:${(50 - Math.abs(c.score) / mx * 50).toFixed(1)}%`};width:${(Math.abs(c.score) / mx * 50).toFixed(1)}%"></i></div><b class="bp-${c.score >= 0 ? 'up' : 'dn'}">${c.score > 0 ? '+' : ''}${c.score.toFixed(2)}</b></div>`).join('')}</section>
+  ${d.ccy.length ? `<section class="bp-box"><h3>CURRENCY STRENGTH · ${closedNow() ? 'LAST PRICED' : 'TODAY'}</h3>${d.ccy.map((c, i) => `<div class="bp-bar" style="--i:${i}"><span>${esc(c.ccy)}</span><div class="bp-track"><i class="${c.score >= 0 ? 'up' : 'dn'}" style="${c.score >= 0 ? 'left:50%' : `left:${(50 - Math.abs(c.score) / mx * 50).toFixed(1)}%`};width:${(Math.abs(c.score) / mx * 50).toFixed(1)}%"></i></div><b class="bp-${c.score >= 0 ? 'up' : 'dn'}">${c.score > 0 ? '+' : ''}${c.score.toFixed(2)}</b></div>`).join('')}</section>` : ''}
 </div>`;
 }
 

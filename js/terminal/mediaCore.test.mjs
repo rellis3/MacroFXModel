@@ -56,3 +56,7 @@ test('podcast: resume rule, speeds, the saved positions stay small, and only the
   assert.equal(safeSrc('/api/helix/podcast/KEY_123/2026-11-27-evening.mp3'), '/api/helix/podcast/KEY_123/2026-11-27-evening.mp3');
   for (const u of ['https://evil.example/x.mp3', 'javascript:alert(1)', '/api/helix/podcast/k/../x.mp3']) assert.equal(safeSrc(u), '');
 });
+
+test('the week ahead sorts after the week in review in the broadcast order', () => {
+  assert.deepEqual(partsIn([V('b', 'weekahead', '2026-11-29T18:30:00Z'), V('a', 'weekly', '2026-11-28T09:30:00Z')]), ['weekly', 'weekahead']);
+});
