@@ -1,0 +1,3808 @@
+{
+ "slug": "trade-management-exits",
+ "title": "Managing the trade, from scratch",
+ "lesson": "lessons/trade-management-exits.html",
+ "minutes": 20,
+ "blurb": "What happens after you click buy: counting trades in R, expectancy, where a stop really belongs, why no exit rule can create an edge from noise, what partial exits and trailing stops actually do, and how the Swiss franc showed that a stop is an order, not a guarantee. No maths background needed.",
+ "sources": [
+  "lessons/trade-management-exits.html",
+  "js/deskEvidence.js: exit-on-fixed-entries, exit-on-fixed-entries-map, vol-layer-stops-confirm-steady, vol-layer-stops-confirm-weekend, gold-line-target-stop, gold-line-target-stop-wide, gold-rolling-mae-trade",
+  "js/evidenceAudit.js: vol-layer-stops-confirm-steady (unverified)"
+ ],
+ "scenes": [
+  {
+   "title": "After the click",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Most trading lessons are about entries. But an entry is one decision. Everything after it is an exit decision, and there are many more of those.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "once you're in, every decision is an exit decision",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "en",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 110,
+       "text": "the entry",
+       "sub": "one decision",
+       "tone": "blue"
+      },
+      {
+       "box": "ex",
+       "x": 340,
+       "y": 80,
+       "w": 420,
+       "h": 110,
+       "text": "move the stop? take profit?\ntrail it? give it till Friday?",
+       "sub": "many decisions",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "en",
+        "ex"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Two traders with the same entries can end up with opposite results, purely from how they manage the trade.",
+     "do": [
+      {
+       "box": "ta",
+       "x": 40,
+       "y": 215,
+       "w": 340,
+       "h": 76,
+       "text": "trader A",
+       "sub": "same entries: makes money",
+       "tone": "green"
+      },
+      {
+       "box": "tb",
+       "x": 420,
+       "y": 215,
+       "w": 340,
+       "h": 76,
+       "text": "trader B",
+       "sub": "same entries: loses money",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This class gives you a language, the R-multiple, and a toolkit: stops, targets, trailing stops, time stops and partial exits.",
+     "do": [
+      {
+       "box": "tk",
+       "x": 40,
+       "y": 315,
+       "w": 720,
+       "h": 76,
+       "text": "language: R  ·  toolkit: stops, targets, trails, time, partials",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And its most important fact is a negative one. On a market with no edge, no exit rule can create one. Exits reshape your results. They don't make them.",
+     "do": [
+      {
+       "note": "neg",
+       "x": 400,
+       "y": 425,
+       "text": "no edge in, no edge out: exits only reshape",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the idea dies",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every trade starts with a reason. Say: this range should hold. If the range breaks, the reason is dead. That price is the invalidation point, and the stop goes just beyond it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a stop goes where the idea dies, not where it hurts",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "why",
+       "x": 40,
+       "y": 75,
+       "w": 220,
+       "h": 100,
+       "text": "the reason",
+       "sub": "the range holds",
+       "tone": "blue"
+      },
+      {
+       "box": "dead",
+       "x": 290,
+       "y": 75,
+       "w": 220,
+       "h": 100,
+       "text": "range breaks",
+       "sub": "the idea is dead",
+       "tone": "red"
+      },
+      {
+       "box": "stp",
+       "x": 540,
+       "y": 75,
+       "w": 220,
+       "h": 100,
+       "text": "the stop",
+       "sub": "just beyond it",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "why",
+        "dead"
+       ]
+      },
+      {
+       "arrow": [
+        "dead",
+        "stp"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A pain threshold is different: I don't want to lose more than 20 pips. A pip is the small price step currencies are quoted in. The market doesn't know about your pain.",
+     "do": [
+      {
+       "box": "pain",
+       "x": 40,
+       "y": 205,
+       "w": 340,
+       "h": 100,
+       "text": "\"no more than 20 pips\"",
+       "sub": "a pain threshold",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "If ordinary noise moves 50 pips a day, a 20-pip stop gets hit by noise most days, while your reason is still intact. You're right about the idea, and you still lose.",
+     "do": [
+      {
+       "box": "noise",
+       "x": 420,
+       "y": 205,
+       "w": 340,
+       "h": 100,
+       "text": "noise: 50 pips a day",
+       "sub": "stop hit, idea still fine",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So put the stop where the idea fails, then choose the size so that hitting it costs an amount you can accept. Fear belongs in the size, never in the stop.",
+     "do": [
+      {
+       "box": "fix",
+       "x": 110,
+       "y": 330,
+       "w": 580,
+       "h": 80,
+       "text": "fear belongs in the SIZE, never in the stop",
+       "sub": "stop at invalidation, size for the loss",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Counting in R",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Once set, the stop defines one R, your unit of risk. On top: what the trade actually made or lost.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "R: every result as a multiple of the planned risk",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 105,
+       "size": 34,
+       "parts": [
+        [
+         "R = ",
+         "r",
+         "amber"
+        ],
+        [
+         "(exit − entry)",
+         "num",
+         "green"
+        ],
+        [
+         " ÷ ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "(entry − stop)",
+         "den",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "num",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Underneath: the planned risk, entry to stop, fixed before you enter. That's one R.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "d",
+        "den"
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "den",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Buy at 1.0850 with a stop at 1.0775: that risks 75 pips. Exit at 1.1000, and you've made 150 pips: plus 2R.",
+     "speak": "Buy at one point nought eight five nought with a stop at one point nought seven seven five: that risks 75 pips. Exit at one point one nought nought nought, and you've made 150 pips: plus 2 R.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "box": "w",
+       "x": 40,
+       "y": 170,
+       "w": 220,
+       "h": 110,
+       "text": "exit 1.1000",
+       "sub": "+150 pips = +2R",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Stopped out, it's minus 1R. If the price gaps and fills at 1.0700, it's minus 150 over 75: minus 2R.",
+     "speak": "Stopped out, it's minus 1 R. If the price gaps and fills at one point nought seven nought nought, it's minus 150 over 75: minus 2 R.",
+     "do": [
+      {
+       "box": "l",
+       "x": 290,
+       "y": 170,
+       "w": 220,
+       "h": 110,
+       "text": "stop 1.0775",
+       "sub": "−75 pips = −1R",
+       "tone": "red"
+      },
+      {
+       "box": "g",
+       "x": 540,
+       "y": 170,
+       "w": 220,
+       "h": 110,
+       "text": "gap fill 1.0700",
+       "sub": "−150 pips = −2R",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For a short, flip the signs. R divides out size and instrument, so any trade fits the same journal. Van Tharp made the idea popular.",
+     "do": [
+      {
+       "box": "j",
+       "x": 110,
+       "y": 310,
+       "w": 580,
+       "h": 80,
+       "text": "every trade speaks the same language",
+       "sub": "any size, any instrument",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Expectancy",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a game where you risk one sweet a round: that's 1R. You win two sweets in 4 rounds of 10, and lose one in the other 6.",
+     "speak": "Picture a game where you risk one sweet a round: that's 1 R. You win two sweets in 4 rounds of 10, and lose one in the other 6.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "expectancy: the average result per trade, in R",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "coin",
+       "name": "coin",
+       "x": 40,
+       "y": 70,
+       "s": 0.8,
+       "label": "1 sweet = 1R",
+       "tone": "amber"
+      },
+      {
+       "box": "sw",
+       "x": 190,
+       "y": 80,
+       "w": 570,
+       "h": 80,
+       "text": "4 wins × 2 sweets − 6 losses × 1 sweet",
+       "sub": "after 10 rounds: 8 − 6 = 2 extra sweets",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "You end 2 sweets up, a fifth per round. You lose more often, and still come out ahead, because the wins are bigger.",
+     "do": [
+      {
+       "pulse": "sw"
+      }
+     ]
+    },
+    {
+     "say": "In symbols, start with the winners. A share p of trades win, and the average winner makes W-bar R.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 225,
+       "size": 36,
+       "parts": [
+        [
+         "E = ",
+         "e",
+         "amber"
+        ],
+        [
+         "p · W̄",
+         "pw",
+         "green"
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "(1 − p) · L̄",
+         "ql",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "pw",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Subtract the losers. The other one minus p lose L-bar R on average. If every stop fills at its level, L-bar is exactly 1.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "m",
+        "ql"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "ql",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So 40 percent winners at 2R: 0.40 times 2, minus 0.60 times 1, is plus 0.20R a trade. Risk half a percent of the account each time, and that's plus 0.10 percent per trade.",
+     "speak": "So 40 percent winners at 2 R: nought point four nought times 2, minus nought point six nought times 1, is plus nought point two noughtR a trade. Risk half a percent of the account each time, and that's plus nought point one nought percent per trade.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "num",
+       "x": 110,
+       "y": 290,
+       "w": 580,
+       "h": 100,
+       "text": "0.40 × 2 − 0.60 × 1 = +0.20R",
+       "sub": "at 0.5% risk: +0.10% of the account per trade",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hit rate is not the edge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The hit rate alone isn't in the formula. Win 70 percent of the time with 0.4R winners, and you get 0.28 minus 0.30: minus 0.02R.",
+     "speak": "The hit rate alone isn't in the formula. Win 70 percent of the time with nought point fourR winners, and you get nought point two eight minus nought point three nought: minus nought point nought twoR.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "hit rate feels good; expectancy pays",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "h70",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 100,
+       "text": "70% hit, +0.4R wins",
+       "sub": "0.28 − 0.30 = −0.02R",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Win 30 percent with 3R winners: 0.90 minus 0.70, plus 0.20R.",
+     "speak": "Win 30 percent with 3 R winners: nought point nine nought minus nought point seven nought, plus nought point two noughtR.",
+     "do": [
+      {
+       "box": "h30",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 100,
+       "text": "30% hit, +3R wins",
+       "sub": "0.90 − 0.70 = +0.20R",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now subtract costs, c: spread and slippage, in R. Set expectancy to zero and solve: that's the break-even win rate, p star. With 2R winners and no costs, it's one in three.",
+     "speak": "Now subtract costs, c: spread and slippage, in R. Set expectancy to zero and solve: that's the break-even win rate, p star. With 2 R winners and no costs, it's one in three.",
+     "do": [
+      {
+       "eq": "ps",
+       "x": 400,
+       "y": 215,
+       "size": 30,
+       "parts": [
+        [
+         "E = pW̄ − (1−p)L̄ ",
+         "a"
+        ],
+        [
+         "− c",
+         "c",
+         "amber"
+        ],
+        [
+         "  →  p* = (L̄+c) ÷ (W̄+L̄)",
+         "p",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "ps",
+       "part": [
+        "c",
+        "p"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. A system wins 30 percent of the time. Winners average 2.5R, losers 1R, and costs are 0.05R a trade. Is it profitable? Pause and work it out.",
+     "speak": "Your turn. A system wins 30 percent of the time. Winners average 2 point fiveR, losers 1 R, and costs are nought point nought fiveR a trade. Is it profitable? Pause and work it out.",
+     "ask": {
+      "q": "30% winners at +2.5R, losers −1R, costs 0.05R: profitable?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "hl": "ps"
+      },
+      {
+       "box": "q",
+       "x": 110,
+       "y": 262,
+       "w": 580,
+       "h": 80,
+       "text": "30% hit · +2.5R · −1R · costs 0.05R → E = ?",
+       "sub": "pause and work it out",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "0.75 minus 0.70 minus 0.05: exactly zero. Break-even is 1.05 over 3.5, which is 30 percent. The costs ate the whole edge.",
+     "speak": "nought point seven five minus nought point seven nought minus nought point nought five: exactly zero. Break-even is 1 point nought five over 3 point five, which is 30 percent. The costs ate the whole edge.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "E = 0.75 − 0.70 − 0.05 = 0.00R; p* = 30%"
+      },
+      {
+       "note": "qa",
+       "x": 400,
+       "y": 375,
+       "text": "the costs ate the whole edge",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One trade is noisy",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One trade swings far more than its average. The variance per trade is the average squared result, minus the squared average.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the average is small; the swing is big",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 95,
+       "size": 32,
+       "parts": [
+        [
+         "σ² = ",
+         "s",
+         "amber"
+        ],
+        [
+         "p·W̄² + (1−p)·L̄²",
+         "sq",
+         "blue"
+        ],
+        [
+         " − E²",
+         "e",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For our system: 1.6 plus 0.6, minus 0.04, is 2.16. The square root is a swing of 1.47R per trade, seven times the average.",
+     "speak": "For our system: 1 point six plus nought point six, minus nought point nought four, is 2 point one six. The square root is a swing of 1 point four sevenR per trade, seven times the average.",
+     "do": [
+      {
+       "box": "n",
+       "x": 110,
+       "y": 130,
+       "w": 580,
+       "h": 64,
+       "text": "2.16 → σ = 1.47R a trade, against an average of 0.20R",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Over 200 trades you expect plus 40R, give or take about 20.8R. So about 1 run in 37 still finishes below zero, with a real edge.",
+     "speak": "Over 200 trades you expect plus 40 R, give or take about 20 point eight R. So about 1 run in 37 still finishes below zero, with a real edge.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 40,
+       "y": 210,
+       "w": 720,
+       "h": 220,
+       "title": "total after 200 trades, R",
+       "xd": [
+        -30,
+        110
+       ],
+       "yd": [
+        0,
+        1.1
+       ],
+       "yt": [],
+       "xt": [
+        [
+         -20,
+         "−20"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         40,
+         "+40"
+        ],
+        [
+         80,
+         "+80"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "dc",
+       "chart": "d",
+       "pts": [
+        [
+         -30.0,
+         0.003
+        ],
+        [
+         -28.0,
+         0.005
+        ],
+        [
+         -26.0,
+         0.006
+        ],
+        [
+         -24.0,
+         0.009
+        ],
+        [
+         -22.0,
+         0.012
+        ],
+        [
+         -20.0,
+         0.016
+        ],
+        [
+         -18.0,
+         0.02
+        ],
+        [
+         -16.0,
+         0.027
+        ],
+        [
+         -14.0,
+         0.034
+        ],
+        [
+         -12.0,
+         0.044
+        ],
+        [
+         -10.0,
+         0.055
+        ],
+        [
+         -8.0,
+         0.069
+        ],
+        [
+         -6.0,
+         0.086
+        ],
+        [
+         -4.0,
+         0.106
+        ],
+        [
+         -2.0,
+         0.13
+        ],
+        [
+         0.0,
+         0.157
+        ],
+        [
+         2.0,
+         0.188
+        ],
+        [
+         4.0,
+         0.223
+        ],
+        [
+         6.0,
+         0.262
+        ],
+        [
+         8.0,
+         0.306
+        ],
+        [
+         10.0,
+         0.353
+        ],
+        [
+         12.0,
+         0.404
+        ],
+        [
+         14.0,
+         0.457
+        ],
+        [
+         16.0,
+         0.513
+        ],
+        [
+         18.0,
+         0.571
+        ],
+        [
+         20.0,
+         0.629
+        ],
+        [
+         22.0,
+         0.687
+        ],
+        [
+         24.0,
+         0.744
+        ],
+        [
+         26.0,
+         0.797
+        ],
+        [
+         28.0,
+         0.846
+        ],
+        [
+         30.0,
+         0.891
+        ],
+        [
+         32.0,
+         0.929
+        ],
+        [
+         34.0,
+         0.959
+        ],
+        [
+         36.0,
+         0.982
+        ],
+        [
+         38.0,
+         0.995
+        ],
+        [
+         40.0,
+         1.0
+        ],
+        [
+         42.0,
+         0.995
+        ],
+        [
+         44.0,
+         0.982
+        ],
+        [
+         46.0,
+         0.959
+        ],
+        [
+         48.0,
+         0.929
+        ],
+        [
+         50.0,
+         0.891
+        ],
+        [
+         52.0,
+         0.846
+        ],
+        [
+         54.0,
+         0.797
+        ],
+        [
+         56.0,
+         0.744
+        ],
+        [
+         58.0,
+         0.687
+        ],
+        [
+         60.0,
+         0.629
+        ],
+        [
+         62.0,
+         0.571
+        ],
+        [
+         64.0,
+         0.513
+        ],
+        [
+         66.0,
+         0.457
+        ],
+        [
+         68.0,
+         0.404
+        ],
+        [
+         70.0,
+         0.353
+        ],
+        [
+         72.0,
+         0.306
+        ],
+        [
+         74.0,
+         0.262
+        ],
+        [
+         76.0,
+         0.223
+        ],
+        [
+         78.0,
+         0.188
+        ],
+        [
+         80.0,
+         0.157
+        ],
+        [
+         82.0,
+         0.13
+        ],
+        [
+         84.0,
+         0.106
+        ],
+        [
+         86.0,
+         0.086
+        ],
+        [
+         88.0,
+         0.069
+        ],
+        [
+         90.0,
+         0.055
+        ],
+        [
+         92.0,
+         0.044
+        ],
+        [
+         94.0,
+         0.034
+        ],
+        [
+         96.0,
+         0.027
+        ],
+        [
+         98.0,
+         0.02
+        ],
+        [
+         100.0,
+         0.016
+        ],
+        [
+         102.0,
+         0.012
+        ],
+        [
+         104.0,
+         0.009
+        ],
+        [
+         106.0,
+         0.006
+        ],
+        [
+         108.0,
+         0.005
+        ],
+        [
+         110.0,
+         0.003
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "gap": "dg",
+       "chart": "d",
+       "top": [
+        [
+         -30.0,
+         0.003
+        ],
+        [
+         -28.0,
+         0.005
+        ],
+        [
+         -26.0,
+         0.006
+        ],
+        [
+         -24.0,
+         0.009
+        ],
+        [
+         -22.0,
+         0.012
+        ],
+        [
+         -20.0,
+         0.016
+        ],
+        [
+         -18.0,
+         0.02
+        ],
+        [
+         -16.0,
+         0.027
+        ],
+        [
+         -14.0,
+         0.034
+        ],
+        [
+         -12.0,
+         0.044
+        ],
+        [
+         -10.0,
+         0.055
+        ],
+        [
+         -8.0,
+         0.069
+        ],
+        [
+         -6.0,
+         0.086
+        ],
+        [
+         -4.0,
+         0.106
+        ],
+        [
+         -2.0,
+         0.13
+        ],
+        [
+         0.0,
+         0.157
+        ]
+       ],
+       "bot": [
+        [
+         -30.0,
+         0
+        ],
+        [
+         -28.0,
+         0
+        ],
+        [
+         -26.0,
+         0
+        ],
+        [
+         -24.0,
+         0
+        ],
+        [
+         -22.0,
+         0
+        ],
+        [
+         -20.0,
+         0
+        ],
+        [
+         -18.0,
+         0
+        ],
+        [
+         -16.0,
+         0
+        ],
+        [
+         -14.0,
+         0
+        ],
+        [
+         -12.0,
+         0
+        ],
+        [
+         -10.0,
+         0
+        ],
+        [
+         -8.0,
+         0
+        ],
+        [
+         -6.0,
+         0
+        ],
+        [
+         -4.0,
+         0
+        ],
+        [
+         -2.0,
+         0
+        ],
+        [
+         0.0,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.35
+      },
+      {
+       "dot": "dm",
+       "chart": "d",
+       "at": [
+        40,
+        1.0
+       ],
+       "text": "expected +40R",
+       "dy": -10,
+       "tone": "green"
+      },
+      {
+       "note": "dn",
+       "chart": "d",
+       "at": [
+        -15,
+        0.35
+       ],
+       "text": "1 run in 37",
+       "tone": "red",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Seeing this edge clearly takes about 216 trades, so twenty trades tell you almost nothing about an exit rule.",
+     "do": [
+      {
+       "pulse": "dg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Noise touches stops",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a puppy wandering on a walk. A line one step to its left gets crossed almost at once. A line five steps away gets crossed only if it really turns. A stop is that line.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how often does pure noise touch your stop?",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "ln",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "a line 1 step away: crossed at once",
+       "sub": "5 steps away: only if the walk truly turns",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Treat price as a random walk whose daily standard deviation, sigma, is a typical day's move. The reflection principle gives the chance it touches a level d below entry within T days.",
+     "do": [
+      {
+       "eq": "rp",
+       "x": 400,
+       "y": 205,
+       "size": 34,
+       "parts": [
+        [
+         "P(touch) = ",
+         "p",
+         "amber"
+        ],
+        [
+         "2",
+         "two",
+         "blue",
+         true
+        ],
+        [
+         "Φ(−",
+         "phi",
+         null,
+         true
+        ],
+        [
+         "d",
+         "d",
+         "red",
+         true
+        ],
+        [
+         " ÷ ",
+         "o",
+         null,
+         true
+        ],
+        [
+         "σ√T",
+         "s",
+         "green",
+         true
+        ],
+        [
+         ")",
+         "c",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "d is your stop distance. Sigma root T is how far noise wanders in T days. Phi is the normal tail, and the 2 counts paths that touch and come back.",
+     "do": [
+      {
+       "reveal": "rp",
+       "part": [
+        "two",
+        "phi",
+        "d",
+        "o",
+        "s",
+        "c"
+       ]
+      },
+      {
+       "hl": "rp",
+       "part": [
+        "d",
+        "s",
+        "two"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "rpn",
+       "x": 400,
+       "y": 260,
+       "text": "only the ratio d ÷ σ matters",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A stop 0.4 sigma away, 20 pips when a day's sigma is 50, is touched within a day 69 percent of the time. A 1.5 sigma stop: 13 percent in a day, and about 50 percent within five days.",
+     "speak": "A stop nought point four sigma away, 20 pips when a day's sigma is 50, is touched within a day 69 percent of the time. A 1 point five sigma stop: 13 percent in a day, and about 50 percent within five days.",
+     "do": [
+      {
+       "hl": "rp"
+      },
+      {
+       "hide": "rp"
+      },
+      {
+       "hide": "rpn"
+      },
+      {
+       "hide": "ln"
+      },
+      {
+       "chart": "tc",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 360,
+       "title": "chance noise touches the stop, % · distance in daily σ",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1σ"
+        ],
+        [
+         1.5,
+         "1.5σ"
+        ],
+        [
+         2,
+         "2σ"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "t5",
+       "chart": "tc",
+       "pts": [
+        [
+         0.0,
+         100.0
+        ],
+        [
+         0.05,
+         98.22
+        ],
+        [
+         0.1,
+         96.43
+        ],
+        [
+         0.15,
+         94.65
+        ],
+        [
+         0.2,
+         92.87
+        ],
+        [
+         0.25,
+         91.1
+        ],
+        [
+         0.3,
+         89.33
+        ],
+        [
+         0.35,
+         87.56
+        ],
+        [
+         0.4,
+         85.8
+        ],
+        [
+         0.45,
+         84.05
+        ],
+        [
+         0.5,
+         82.31
+        ],
+        [
+         0.55,
+         80.57
+        ],
+        [
+         0.6,
+         78.84
+        ],
+        [
+         0.65,
+         77.13
+        ],
+        [
+         0.7,
+         75.42
+        ],
+        [
+         0.75,
+         73.73
+        ],
+        [
+         0.8,
+         72.05
+        ],
+        [
+         0.85,
+         70.38
+        ],
+        [
+         0.9,
+         68.73
+        ],
+        [
+         0.95,
+         67.09
+        ],
+        [
+         1.0,
+         65.47
+        ],
+        [
+         1.05,
+         63.87
+        ],
+        [
+         1.1,
+         62.28
+        ],
+        [
+         1.15,
+         60.7
+        ],
+        [
+         1.2,
+         59.15
+        ],
+        [
+         1.25,
+         57.62
+        ],
+        [
+         1.3,
+         56.1
+        ],
+        [
+         1.35,
+         54.6
+        ],
+        [
+         1.4,
+         53.12
+        ],
+        [
+         1.45,
+         51.67
+        ],
+        [
+         1.5,
+         50.23
+        ],
+        [
+         1.55,
+         48.82
+        ],
+        [
+         1.6,
+         47.43
+        ],
+        [
+         1.65,
+         46.06
+        ],
+        [
+         1.7,
+         44.71
+        ],
+        [
+         1.75,
+         43.38
+        ],
+        [
+         1.8,
+         42.08
+        ],
+        [
+         1.85,
+         40.8
+        ],
+        [
+         1.9,
+         39.55
+        ],
+        [
+         1.95,
+         38.32
+        ],
+        [
+         2.0,
+         37.11
+        ],
+        [
+         2.05,
+         35.93
+        ],
+        [
+         2.1,
+         34.77
+        ],
+        [
+         2.15,
+         33.63
+        ],
+        [
+         2.2,
+         32.52
+        ],
+        [
+         2.25,
+         31.43
+        ],
+        [
+         2.3,
+         30.37
+        ],
+        [
+         2.35,
+         29.33
+        ],
+        [
+         2.4,
+         28.31
+        ],
+        [
+         2.45,
+         27.32
+        ],
+        [
+         2.5,
+         26.36
+        ],
+        [
+         2.55,
+         25.41
+        ],
+        [
+         2.6,
+         24.49
+        ],
+        [
+         2.65,
+         23.6
+        ],
+        [
+         2.7,
+         22.72
+        ],
+        [
+         2.75,
+         21.88
+        ],
+        [
+         2.8,
+         21.05
+        ],
+        [
+         2.85,
+         20.25
+        ],
+        [
+         2.9,
+         19.47
+        ],
+        [
+         2.95,
+         18.71
+        ],
+        [
+         3.0,
+         17.97
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "label": "within 5 days",
+       "lat": [
+        2.2,
+        32.5
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "t1",
+       "chart": "tc",
+       "pts": [
+        [
+         0.0,
+         100.0
+        ],
+        [
+         0.05,
+         96.01
+        ],
+        [
+         0.1,
+         92.03
+        ],
+        [
+         0.15,
+         88.08
+        ],
+        [
+         0.2,
+         84.15
+        ],
+        [
+         0.25,
+         80.26
+        ],
+        [
+         0.3,
+         76.42
+        ],
+        [
+         0.35,
+         72.63
+        ],
+        [
+         0.4,
+         68.92
+        ],
+        [
+         0.45,
+         65.27
+        ],
+        [
+         0.5,
+         61.71
+        ],
+        [
+         0.55,
+         58.23
+        ],
+        [
+         0.6,
+         54.85
+        ],
+        [
+         0.65,
+         51.57
+        ],
+        [
+         0.7,
+         48.39
+        ],
+        [
+         0.75,
+         45.33
+        ],
+        [
+         0.8,
+         42.37
+        ],
+        [
+         0.85,
+         39.53
+        ],
+        [
+         0.9,
+         36.81
+        ],
+        [
+         0.95,
+         34.21
+        ],
+        [
+         1.0,
+         31.73
+        ],
+        [
+         1.05,
+         29.37
+        ],
+        [
+         1.1,
+         27.13
+        ],
+        [
+         1.15,
+         25.01
+        ],
+        [
+         1.2,
+         23.01
+        ],
+        [
+         1.25,
+         21.13
+        ],
+        [
+         1.3,
+         19.36
+        ],
+        [
+         1.35,
+         17.7
+        ],
+        [
+         1.4,
+         16.15
+        ],
+        [
+         1.45,
+         14.71
+        ],
+        [
+         1.5,
+         13.36
+        ],
+        [
+         1.55,
+         12.11
+        ],
+        [
+         1.6,
+         10.96
+        ],
+        [
+         1.65,
+         9.89
+        ],
+        [
+         1.7,
+         8.91
+        ],
+        [
+         1.75,
+         8.01
+        ],
+        [
+         1.8,
+         7.19
+        ],
+        [
+         1.85,
+         6.43
+        ],
+        [
+         1.9,
+         5.74
+        ],
+        [
+         1.95,
+         5.12
+        ],
+        [
+         2.0,
+         4.55
+        ],
+        [
+         2.05,
+         4.04
+        ],
+        [
+         2.1,
+         3.57
+        ],
+        [
+         2.15,
+         3.16
+        ],
+        [
+         2.2,
+         2.78
+        ],
+        [
+         2.25,
+         2.44
+        ],
+        [
+         2.3,
+         2.14
+        ],
+        [
+         2.35,
+         1.88
+        ],
+        [
+         2.4,
+         1.64
+        ],
+        [
+         2.45,
+         1.43
+        ],
+        [
+         2.5,
+         1.24
+        ],
+        [
+         2.55,
+         1.08
+        ],
+        [
+         2.6,
+         0.93
+        ],
+        [
+         2.65,
+         0.8
+        ],
+        [
+         2.7,
+         0.69
+        ],
+        [
+         2.75,
+         0.6
+        ],
+        [
+         2.8,
+         0.51
+        ],
+        [
+         2.85,
+         0.44
+        ],
+        [
+         2.9,
+         0.37
+        ],
+        [
+         2.95,
+         0.32
+        ],
+        [
+         3.0,
+         0.27
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "label": "within 1 day",
+       "lat": [
+        2.2,
+        2.8
+       ],
+       "ldy": -14
+      },
+      {
+       "dot": "a",
+       "chart": "tc",
+       "at": [
+        0.4,
+        68.9
+       ],
+       "text": "0.4σ: 69%",
+       "dx": 12,
+       "dy": -6,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "dot": "b",
+       "chart": "tc",
+       "at": [
+        1.5,
+        13.4
+       ],
+       "text": "1.5σ: 13%",
+       "dy": 22,
+       "tone": "green"
+      },
+      {
+       "dot": "c5",
+       "chart": "tc",
+       "at": [
+        1.5,
+        50.2
+       ],
+       "text": "50% in 5 days",
+       "dx": 12,
+       "dy": -8,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Scale stops with volatility",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Double the volatility, from 50 pips a day to 100. The same 20-pip stop is now touched within a day 84 percent of the time. A stop that doubled to 150 pips stays at 13 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "stops in σ keep their meaning; fixed pips don't",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "f",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 100,
+       "text": "fixed 20 pips",
+       "sub": "σ 50 → 69%  ·  σ 100 → 84%",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "s",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 100,
+       "text": "1.5σ stop",
+       "sub": "σ 50 → 13%  ·  σ 100 → 13%",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So set stops as a multiple of sigma, or of the average true range, and their meaning stays constant. A fixed-pip stop is wide in a quiet market and a coin toss in a busy one.",
+     "do": [
+      {
+       "pulse": "s"
+      }
+     ]
+    },
+    {
+     "say": "The average true range, or ATR, from Welles Wilder in 1978, averages each day's high-to-low range, including gaps. On a random walk that's about 1.6 sigma, so an ATR of 80 pips goes with a sigma near 50.",
+     "speak": "The average true range, or A T R, from Welles Wilder in 1978, averages each day's high-to-low range, including gaps. On a random walk that's about 1 point six sigma, so an A T R of 80 pips goes with a sigma near 50.",
+     "do": [
+      {
+       "box": "atr",
+       "x": 40,
+       "y": 195,
+       "w": 720,
+       "h": 80,
+       "text": "ATR ≈ 1.6σ on a random walk",
+       "sub": "ATR 80 pips ↔ daily σ about 50",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Costs scale with tightness too. Two pips of cost is 0.20R on a 10-pip stop, 0.10R on a 20-pip stop, and 0.027R on a 75-pip stop.",
+     "speak": "Costs scale with tightness too. Two pips of cost is nought point two noughtR on a 10-pip stop, nought point one noughtR on a 20-pip stop, and nought point nought two sevenR on a 75-pip stop.",
+     "do": [
+      {
+       "chart": "cc",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 140,
+       "title": "2 pips of cost, in R",
+       "xd": [
+        0.3,
+        3.7
+       ],
+       "yd": [
+        0,
+        0.26
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2R"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "10-pip stop"
+        ],
+        [
+         2,
+         "20-pip stop"
+        ],
+        [
+         3,
+         "75-pip stop"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "cb",
+       "chart": "cc",
+       "data": [
+        [
+         1,
+         0.2,
+         "0.20R",
+         "red"
+        ],
+        [
+         2,
+         0.1,
+         "0.10R",
+         "amber"
+        ],
+        [
+         3,
+         0.027,
+         "0.027R",
+         "green"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Never move a stop away",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Moving a stop further away feels like giving the trade room. But beyond invalidation, the reason has already failed: it's a new, bigger bet on a broken idea.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "moving the stop away is a new, bigger bet",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "mv",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "\"give it a bit more room\"",
+       "sub": "a new bet on a broken idea, made when you're least able to judge",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Predict. Same entries: 40 percent winners at 2R. But on 1 loser in 5 you move the stop, and those end at minus 3R. The average loser becomes 1.4R. What's the expectancy now? Pause and decide.",
+     "speak": "Predict. Same entries: 40 percent winners at 2 R. But on 1 loser in 5 you move the stop, and those end at minus 3 R. The average loser becomes 1 point fourR. What's the expectancy now? Pause and decide.",
+     "ask": {
+      "q": "One loser in five runs to −3R: what is the expectancy now?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "eq": "lb",
+       "x": 400,
+       "y": 200,
+       "size": 32,
+       "parts": [
+        [
+         "L̄ = 0.8 × 1 + 0.2 × 3 = ",
+         "a"
+        ],
+        [
+         "1.4",
+         "v",
+         "red"
+        ]
+       ]
+      },
+      {
+       "box": "q",
+       "x": 160,
+       "y": 235,
+       "w": 480,
+       "h": 80,
+       "text": "E = 0.40 × 2 − 0.60 × 1.4 = ?",
+       "sub": "pause and decide",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Minus 0.04R: 0.80 minus 0.84. One moved stop in five turned a winning system into a losing one, with the same hit rate and the same winners.",
+     "speak": "Minus nought point nought four R: nought point eight nought minus nought point eight four. One moved stop in five turned a winning system into a losing one, with the same hit rate and the same winners.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "0.80 − 0.84 = −0.04R"
+      },
+      {
+       "box": "cure",
+       "x": 60,
+       "y": 330,
+       "w": 680,
+       "h": 80,
+       "text": "let stops move only in the direction that cuts risk",
+       "sub": "write the stop before entry",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Exits can't make an edge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In a game of pure luck, choosing when to stop can't help. Two sweets up comes first one time in three; one sweet down, two times in three.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on pure noise, no exit rule creates an edge",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "dice",
+       "name": "dice",
+       "x": 40,
+       "y": 65,
+       "s": 0.8,
+       "label": "pure luck",
+       "tone": "blue"
+      },
+      {
+       "box": "ev",
+       "x": 190,
+       "y": 80,
+       "w": 570,
+       "h": 80,
+       "text": "+2 sweets first: 1 time in 3",
+       "sub": "−1 sweet first: 2 times in 3",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Put a stop a below entry and a target b above, on a random walk with no drift. The chance of reaching the target first is a over a plus b: the gambler's-ruin result.",
+     "do": [
+      {
+       "eq": "gr",
+       "x": 400,
+       "y": 210,
+       "size": 32,
+       "parts": [
+        [
+         "P(target first) = ",
+         "p",
+         "amber"
+        ],
+        [
+         "a ÷ (a + b)",
+         "f",
+         "green"
+        ],
+        [
+         "   →   E = 0",
+         "z",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "gr",
+       "part": "f",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Self-test. On a driftless walk, you exit at a 2R target or a 1R stop. What's the hit rate, and the expectancy? Pause and work it out.",
+     "speak": "Self-test. On a driftless walk, you exit at a 2 R target or a 1 R stop. What's the hit rate, and the expectancy? Pause and work it out.",
+     "ask": {
+      "q": "Driftless walk, +2R target, −1R stop: hit rate and expectancy?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 110,
+       "y": 250,
+       "w": 580,
+       "h": 80,
+       "text": "a = 1R, b = 2R → hit rate? E?",
+       "sub": "pause and work it out",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One in three, so 33 percent. Expectancy is a third of 2, minus two thirds of 1: zero. With a 0.5R target, the hit rate jumps to 67 percent, and the expectancy is still zero. The hit rate moved. The edge didn't.",
+     "speak": "One in three, so 33 percent. Expectancy is a third of 2, minus two thirds of 1: zero. With a nought point five R target, the hit rate jumps to 67 percent, and the expectancy is still zero. The hit rate moved. The edge didn't.",
+     "do": [
+      {
+       "reveal": "gr",
+       "part": "z"
+      },
+      {
+       "hl": "gr",
+       "part": "z",
+       "tone": "red"
+      },
+      {
+       "sub": "q",
+       "text": "hit 33%, E = 2/3 − 2/3 = 0"
+      },
+      {
+       "box": "q2",
+       "x": 110,
+       "y": 345,
+       "w": 580,
+       "h": 64,
+       "text": "target 0.5R: hit 67%, E still 0",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Wald's identity",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Wald's identity makes it general. If price drifts mu a day in your favour, then for any exit that can't see the future, expected profit is mu times your average holding time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "expected profit = drift × time held",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 105,
+       "size": 38,
+       "parts": [
+        [
+         "E[profit] = ",
+         "e",
+         "amber"
+        ],
+        [
+         "μ",
+         "mu",
+         "green"
+        ],
+        [
+         " · ",
+         "x"
+        ],
+        [
+         "E[τ]",
+         "tau",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "hl": "w",
+       "part": "mu",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "No drift: every stop, target, trail or time rule earns zero before costs, and less after. With a steady drift, an exit only changes how long you're exposed to it.",
+     "do": [
+      {
+       "hl": "w",
+       "part": "tau",
+       "tone": "blue"
+      },
+      {
+       "box": "z",
+       "x": 110,
+       "y": 150,
+       "w": 580,
+       "h": 64,
+       "text": "no drift → every exit earns minus its costs",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Exits matter in three cases. When the edge fades, a time stop ends exposure. When price says the idea is wrong, a stop cuts it early. And trends reward letting winners run, while ranges reward taking profits.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 235,
+       "w": 230,
+       "h": 100,
+       "text": "edge fades",
+       "sub": "a time stop",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "m2",
+       "x": 285,
+       "y": 235,
+       "w": 230,
+       "h": 100,
+       "text": "price says \"wrong\"",
+       "sub": "a stop cuts it",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "m3",
+       "x": 530,
+       "y": 235,
+       "w": 230,
+       "h": 100,
+       "text": "trend or range",
+       "sub": "run, or take profit",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Kaminski and Lo showed in 2014 that under a random walk a stop-loss always lowers expected return. With momentum, it can add value.",
+     "do": [
+      {
+       "note": "kl",
+       "x": 400,
+       "y": 380,
+       "text": "Kaminski & Lo: stops help only when returns have momentum",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Targets, trails and time stops",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A profit target caps the winner: high hit rate, capped payoff. Letting winners run usually means a trailing stop, following the best price at a distance d.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "every exit rule gives something to get something",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "tg",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 90,
+       "text": "target",
+       "sub": "high hit rate, capped payoff",
+       "tone": "blue"
+      },
+      {
+       "box": "tr",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 90,
+       "text": "trailing stop",
+       "sub": "exits d below the best price",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So every trailed trade gives back d from its peak. On a driftless walk the peak averages exactly d above entry, a result from Lehoczky in 1977, so the trail earns zero again. With an upward drift, it earns a little more.",
+     "speak": "So every trailed trade gives back d from its peak. On a driftless walk the peak averages exactly d above entry, a result from Le hot ski in 1977, so the trail earns zero again. With an upward drift, it earns a little more.",
+     "do": [
+      {
+       "box": "tz",
+       "x": 420,
+       "y": 175,
+       "w": 340,
+       "h": 90,
+       "text": "peak ≈ d on noise",
+       "sub": "so the trail earns 0",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A tight trail is stopped by noise before a trend develops; a wide one hands back a lot. Which wins is an empirical question about your market, not taste.",
+     "do": [
+      {
+       "box": "tt",
+       "x": 40,
+       "y": 175,
+       "w": 340,
+       "h": 90,
+       "text": "tight vs wide trail",
+       "sub": "noise-stopped vs gives back",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Time stops. Most edges have a lifetime, like a reaction to news. Once it has passed, each extra day adds variance and no expected profit, so a time stop ends the exposure.",
+     "do": [
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 60,
+       "y": 285,
+       "s": 0.75,
+       "tone": "green"
+      },
+      {
+       "box": "ts",
+       "x": 190,
+       "y": 290,
+       "w": 570,
+       "h": 90,
+       "text": "time stop: out after N days",
+       "sub": "the edge's window has closed",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Partial exits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Scaling out, say half at plus 1R and the rest later, blends two exit rules. Its expectancy is the weighted average of the parts, so it can never beat the better one.",
+     "speak": "Scaling out, say half at plus 1 R and the rest later, blends two exit rules. Its expectancy is the weighted average of the parts, so it can never beat the better one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a blend can never beat its better half",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "E(blend) = ",
+         "e",
+         "amber"
+        ],
+        [
+         "w · E₁ + (1 − w) · E₂",
+         "wa",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "What changes is the shape. On a driftless walk with a 1R stop, all out at 2R wins a third of the time and swings 1.41R. Half at 1R, half at 3R swings 1.22R. Add a break-even stop after the first half, and it wins half the time, swinging 1.12R. Every plan's expectancy is still zero.",
+     "speak": "What changes is the shape. On a driftless walk with a 1 R stop, all out at 2 R wins a third of the time and swings 1 point four one R. Half at 1 R, half at 3 R swings 1 point two two R. Add a break-even stop after the first half, and it wins half the time, swinging 1 point one two R. Every plan's expectancy is still zero.",
+     "do": [
+      {
+       "chart": "pc",
+       "x": 40,
+       "y": 140,
+       "w": 720,
+       "h": 220,
+       "title": "swing per trade, R · every plan's expectancy = 0",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        1.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1R"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "all out at +2R"
+        ],
+        [
+         2,
+         "half +1R, half +3R"
+        ],
+        [
+         3,
+         "same + break-even"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "pb",
+       "chart": "pc",
+       "data": [
+        [
+         1,
+         1.41,
+         "1.41R · hit 33%",
+         "blue"
+        ],
+        [
+         2,
+         1.22,
+         "1.22R · hit 25%",
+         "blue"
+        ],
+        [
+         3,
+         1.12,
+         "1.12R · hit 50%",
+         "amber"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Self-test. A trader takes half off at plus 1R on every trade, to lock in profits. What happens to expectancy, hit rate and swings? Pause and decide.",
+     "speak": "Self-test. A trader takes half off at plus 1 R on every trade, to lock in profits. What happens to expectancy, hit rate and swings? Pause and decide.",
+     "ask": {
+      "q": "Half off at +1R on every trade: what happens to expectancy, hit rate and swings?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 90,
+       "y": 370,
+       "w": 620,
+       "h": 70,
+       "text": "half off at +1R, every trade → E? hit rate? swings?",
+       "sub": "pause and decide",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The hit rate rises and the swings shrink, but expectancy is the average of the halves. It trades upside for smoothness: worth it only if smoothness keeps you on the plan.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "smoother, more wins, E never above the better half"
+      }
+     ]
+    },
+    {
+     "say": "Scaling in, adding to a winner, pays only if moves persist. Afterwards, recompute the combined stop. It often risks more than the original 1R.",
+     "speak": "Scaling in, adding to a winner, pays only if moves persist. Afterwards, recompute the combined stop. It often risks more than the original 1 R.",
+     "do": [
+      {
+       "pulse": "pb"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "MAE and MFE",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "To set stops from evidence, record two more numbers per trade. Maximum adverse excursion, or MAE: how far it went against you. Maximum favourable excursion, or MFE: how far it went for you. John Sweeney's 1996 book made this standard.",
+     "speak": "To set stops from evidence, record two more numbers per trade. Maximum adverse excursion, or M A E: how far it went against you. Maximum favourable excursion, or M F E: how far it went for you. John Sweeney's 1996 book made this standard.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "set stops from how far your trades actually went",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "ma",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 64,
+       "text": "MAE: the worst point",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "mf",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 64,
+       "text": "MFE: the best point",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A simulated study like the lesson's: 20,000 trades, ideas right 55 percent of the time, held three days, no stop. Green: how far eventual winners went against you. Red: the losers.",
+     "do": [
+      {
+       "chart": "m",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 280,
+       "title": "share of trades, % · worst point against you · simulated",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        26
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         20,
+         "20%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1σ"
+        ],
+        [
+         2,
+         "2σ"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "mw",
+       "chart": "m",
+       "pts": [
+        [
+         0.1,
+         23.58
+        ],
+        [
+         0.3,
+         18.54
+        ],
+        [
+         0.5,
+         15.09
+        ],
+        [
+         0.7,
+         11.86
+        ],
+        [
+         0.9,
+         9.78
+        ],
+        [
+         1.1,
+         7.2
+        ],
+        [
+         1.3,
+         5.22
+        ],
+        [
+         1.5,
+         3.62
+        ],
+        [
+         1.7,
+         2.21
+        ],
+        [
+         1.9,
+         1.28
+        ],
+        [
+         2.1,
+         0.82
+        ],
+        [
+         2.3,
+         0.38
+        ],
+        [
+         2.5,
+         0.23
+        ],
+        [
+         2.7,
+         0.08
+        ],
+        [
+         2.9,
+         0.08
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "label": "eventual winners",
+       "lat": [
+        0.5,
+        15.09
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "ml",
+       "chart": "m",
+       "pts": [
+        [
+         0.1,
+         0.09
+        ],
+        [
+         0.3,
+         0.77
+        ],
+        [
+         0.5,
+         2.07
+        ],
+        [
+         0.7,
+         3.5
+        ],
+        [
+         0.9,
+         5.38
+        ],
+        [
+         1.1,
+         6.38
+        ],
+        [
+         1.3,
+         7.26
+        ],
+        [
+         1.5,
+         8.14
+        ],
+        [
+         1.7,
+         8.06
+        ],
+        [
+         1.9,
+         8.18
+        ],
+        [
+         2.1,
+         7.3
+        ],
+        [
+         2.3,
+         7.23
+        ],
+        [
+         2.5,
+         6.35
+        ],
+        [
+         2.7,
+         5.1
+        ],
+        [
+         2.9,
+         4.46
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "label": "eventual losers",
+       "lat": [
+        2.3,
+        7.23
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "In the lesson's run, a stop at 1 sigma kills 22.9 percent of the winners, and cuts 88.9 percent of the losers. At half a sigma it kills over half the winners; at 2 sigma it catches far fewer losers. The useful zone is where the green has run out.",
+     "speak": "In the lesson's run, a stop at 1 sigma kills 22 point nine percent of the winners, and cuts 88 point nine percent of the losers. At half a sigma it kills over half the winners; at 2 sigma it catches far fewer losers. The useful zone is where the green has run out.",
+     "do": [
+      {
+       "series": "ms",
+       "chart": "m",
+       "pts": [
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         25
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "width": 2
+      },
+      {
+       "note": "mn",
+       "chart": "m",
+       "at": [
+        1.05,
+        24
+       ],
+       "text": "stop at 1σ: kills 22.9% of winners, cuts 88.9% of losers",
+       "anchor": "start",
+       "tone": "amber",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "And the MFE side: 22.7 percent of eventual losers had been at least 1 sigma in profit. A partial exit or trail would have banked some. Run this on your own trades, tuned on one sample, checked on another.",
+     "speak": "And the M F E side: 22 point seven percent of eventual losers had been at least 1 sigma in profit. A partial exit or trail would have banked some. Run this on your own trades, tuned on one sample, checked on another.",
+     "do": [
+      {
+       "pulse": "mf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Gaps, and the leaks add up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far every stop filled at its level. But over a weekend or a central bank announcement, price can jump past it. If a share g of losers fill at G R instead of 1R, the average loser grows.",
+     "speak": "So far every stop filled at its level. But over a weekend or a central bank announcement, price can jump past it. If a share g of losers fill at G R instead of 1 R, the average loser grows.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "small leaks, big damage",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "L̄ = (1 − g) · 1 + ",
+         "a"
+        ],
+        [
+         "g · G",
+         "gg",
+         "red"
+        ]
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "gg",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "With 5 percent of losers gapping to minus 3R, L-bar is 1.10, and the system drops from 0.20R to 0.14R. A rare, huge gap is a sizing problem: if one trade can fill at minus 20R, your risk per trade must survive it.",
+     "speak": "With 5 percent of losers gapping to minus 3 R, L bar is 1 point one nought, and the system drops from nought point two nought R to nought point one four R. A rare, huge gap is a sizing problem: if one trade can fill at minus 20 R, your risk per trade must survive it.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "box": "g5",
+       "x": 110,
+       "y": 135,
+       "w": 580,
+       "h": 60,
+       "text": "5% of losers gap to −3R: +0.20R → +0.14R",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now add up two habits that feel prudent. Close half your winners at 1R instead of 2R: expectancy falls to zero. Move the stop on 1 loser in 5: minus 0.04R. Do both, and the same entries earn minus 0.24R a trade.",
+     "speak": "Now add up two habits that feel prudent. Close half your winners at 1 R instead of 2 R: expectancy falls to zero. Move the stop on 1 loser in 5: minus nought point nought four R. Do both, and the same entries earn minus nought point two four R a trade.",
+     "do": [
+      {
+       "chart": "lk",
+       "x": 40,
+       "y": 210,
+       "w": 720,
+       "h": 220,
+       "title": "expectancy per trade, R · same entries, same market",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        -0.3,
+        0.27
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.2,
+         "−0.2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "+0.2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "your plan"
+        ],
+        [
+         2,
+         "cut winners"
+        ],
+        [
+         3,
+         "move stops"
+        ],
+        [
+         4,
+         "both"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "lb",
+       "chart": "lk",
+       "data": [
+        [
+         1,
+         0.2,
+         "+0.20R",
+         "green"
+        ],
+        [
+         2,
+         0.0,
+         "0.00R",
+         "amber"
+        ],
+        [
+         3,
+         -0.04,
+         "−0.04R",
+         "red"
+        ],
+        [
+         4,
+         -0.24,
+         "−0.24R",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "The entries never changed. Only the exits did.",
+     "do": [
+      {
+       "pulse": "lb"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Up 1.5R before a central bank",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An illustrative scenario. You're long from the worked example, and four days in you're up 1.47R. Tomorrow the European Central Bank announces its decision.",
+     "speak": "An illustrative scenario. You're long from the worked example, and four days in you're up 1 point four seven R. Tomorrow the European Central Bank announces its decision.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the first question: is the reason still valid?",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "pos",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 70,
+       "text": "long 1.0850 · stop 1.0775 · now 1.0960 = +1.47R · decision tomorrow",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Three instincts arrive at once. Move the stop to break-even. Take half off. Or let it run.",
+     "do": [
+      {
+       "box": "i1",
+       "x": 40,
+       "y": 160,
+       "w": 230,
+       "h": 100,
+       "text": "break-even\nstop",
+       "sub": "an exit rule",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "i2",
+       "x": 285,
+       "y": 160,
+       "w": 230,
+       "h": 100,
+       "text": "take half\noff",
+       "sub": "a blend",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "i3",
+       "x": 530,
+       "y": 160,
+       "w": 230,
+       "h": 100,
+       "text": "let it\nrun",
+       "sub": "no plan",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A break-even stop, with a real edge, gives some up: an ordinary pullback now ends a trade whose reason is intact. Half off is a blend: smoother, never better.",
+     "do": [
+      {
+       "dim": "i1"
+      },
+      {
+       "dim": "i2"
+      }
+     ]
+    },
+    {
+     "say": "The right first question: is the reason still valid, and what happens over the event? A rate decision is a scheduled gap risk. If a 150-pip jump is possible, you're sized for 1R but exposed to 3R.",
+     "speak": "The right first question: is the reason still valid, and what happens over the event? A rate decision is a scheduled gap risk. If a 150-pip jump is possible, you're sized for 1 R but exposed to 3 R.",
+     "do": [
+      {
+       "dim": "i3"
+      },
+      {
+       "box": "gap",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 64,
+       "text": "sized for 1R, exposed to 3R over the event",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "If the trade wasn't meant to hold through the decision, close or cut it today. If it was, keep the stop at invalidation and cut the size to what a gap could cost. The plan decides, not the open profit.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 40,
+       "y": 360,
+       "w": 720,
+       "h": 64,
+       "text": "the plan decides, not the open profit",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Swiss franc floor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It actually happened. In September 2011 the Swiss National Bank set a floor of 1.20 francs per euro, promising unlimited buying to defend it. For over three years traders bought near 1.20, with stops a little below.",
+     "speak": "It actually happened. In September 2011 the Swiss National Bank set a floor of 1 point two nought francs per euro, promising unlimited buying to defend it. For over three years traders bought near 1 point two nought, with stops a little below.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "15 January 2015: a stop is an order, not a guarantee",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 70,
+       "w": 220,
+       "h": 110,
+       "text": "Sept 2011",
+       "sub": "floor at 1.20",
+       "tone": "blue"
+      },
+      {
+       "box": "f2",
+       "x": 290,
+       "y": 70,
+       "w": 220,
+       "h": 110,
+       "text": "3+ years",
+       "sub": "stops just below",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "f1",
+        "f2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On 15 January 2015, with no warning, the bank dropped the floor. The euro fell below 0.90 francs within minutes, with almost no trading in between. Stops filled wherever the next real price was. FXCM needed a $300 million rescue loan, and Alpari UK went insolvent.",
+     "speak": "On 15 January 2015, with no warning, the bank dropped the floor. The euro fell below nought point nine nought francs within minutes, with almost no trading in between. Stops filled wherever the next real price was. F X C M needed a 300 million dollar rescue loan, and Alpari U K went insolvent.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 540,
+       "y": 70,
+       "w": 220,
+       "h": 110,
+       "text": "15 Jan 2015",
+       "sub": "< 0.90 in minutes",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "f2",
+        "f3"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Illustrative fills. Long at 1.2050 with a stop at 1.2000, so 1R is 50 pips. If the stop filled at 1.1000, that's minus 1,050 pips over 50.",
+     "speak": "Illustrative fills. Long at one point two nought five nought with a stop at one point two nought nought nought, so 1 R is 50 pips. If the stop filled at one point one nought nought nought, that's minus 1,050 pips over 50.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 225,
+       "size": 34,
+       "parts": [
+        [
+         "R = −1050 pips ÷ 50 pips = ",
+         "a"
+        ],
+        [
+         "−21R",
+         "c",
+         "red",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Minus 21R. A fill at 1.0000 is minus 41R. At 1 percent risk, that's 41 percent of the account in one trade whose plan said 1 percent. At 2 percent risk, 82 percent.",
+     "speak": "Minus 21 R. A fill at one point nought nought nought nought is minus 41 R. At 1 percent risk, that's 41 percent of the account in one trade whose plan said 1 percent. At 2 percent risk, 82 percent.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": "c"
+      },
+      {
+       "hl": "g",
+       "part": "c",
+       "tone": "red"
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 265,
+       "w": 230,
+       "h": 70,
+       "text": "−21R at 1%",
+       "sub": "21% of the account",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "r2",
+       "x": 285,
+       "y": 265,
+       "w": 230,
+       "h": 70,
+       "text": "−41R at 1%",
+       "sub": "41% of the account",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "r3",
+       "x": 530,
+       "y": 265,
+       "w": 230,
+       "h": 70,
+       "text": "−41R at 2%",
+       "sub": "82% of the account",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The invalidation level was right; the fill was not. A stop is an order to trade at the next available price, not a promise. The defences sit outside the exit rule: a smaller size, a written gap line for each event, or protection like a bought option.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "box": "def",
+       "x": 40,
+       "y": 355,
+       "w": 720,
+       "h": 70,
+       "text": "defences: smaller size · a gap line · an option or guaranteed stop",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Referendum night",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill: 23 June 2016, the UK votes on leaving the European Union. You're long sterling from 1.4700 dollars, illustratively, with a 150-pip stop, and up about 2R. Results come overnight, in thin markets.",
+     "speak": "A drill: 23 June 2016, the U K votes on leaving the European Union. You're long sterling from one point four seven nought nought dollars, illustratively, with a 150-pip stop, and up about 2 R. Results come overnight, in thin markets.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a binary event, and your trade is in profit",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 64,
+       "text": "long 1.4700 · stop 1.4550 (1R = 150 pips) · now about 1.50: +2R",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Move the stop to entry? It's an order, not a floor. Add to it? A vote isn't a trend, and that adds size right before the year's biggest gap risk.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 150,
+       "w": 340,
+       "h": 90,
+       "text": "stop to entry",
+       "sub": "an order, not a floor",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "o2",
+       "x": 420,
+       "y": 150,
+       "w": 340,
+       "h": 90,
+       "text": "add to it",
+       "sub": "more size into the gap",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Close it, or cut it to a size you could lose on a gap of many hundreds of pips: the trade was never built for a vote. Buying an option is defensible, but expensive that night.",
+     "do": [
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 255,
+       "w": 340,
+       "h": 90,
+       "text": "close or cut",
+       "sub": "size for the gap line",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "o4",
+       "x": 420,
+       "y": 255,
+       "w": 340,
+       "h": 90,
+       "text": "buy protection",
+       "sub": "defensible, but costly",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "What happened: sterling fell to about 1.32 on 24 June, its lowest since 1985. A long from 1.4700 faced roughly 1,500 pips: about 10R.",
+     "speak": "What happened: sterling fell to about 1 point three two on 24 June, its lowest since 1985. A long from one point four seven nought nought faced roughly 1,500 pips: about 10 R.",
+     "do": [
+      {
+       "box": "wh",
+       "x": 40,
+       "y": 360,
+       "w": 720,
+       "h": 64,
+       "text": "24 June: about 1.32, lowest since 1985 · about 10R against",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Professionals journal every trade in R, with its MAE and MFE. Any loss beyond minus 1R gets flagged: either a gap, or a stop that wasn't honoured.",
+     "speak": "Professionals journal every trade in R, with its M A E and M F E. Any loss beyond minus 1 R gets flagged: either a gap, or a stop that wasn't honoured.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "journal in R, scale with volatility, test exits like entries",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "j",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 100,
+       "text": "journal in R",
+       "sub": "any loss past −1R is flagged",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Systematic traders set stops in volatility units. The Turtle rules put stops two N from entry, N being a 20-day average true range. The chandelier exit trails a multiple of ATR below the highest high.",
+     "speak": "Systematic traders set stops in volatility units. The Turtle rules put stops two N from entry, N being a 20-day average true range. The chandelier exit trails a multiple of A T R below the highest high.",
+     "do": [
+      {
+       "box": "tu",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 100,
+       "text": "Turtles: stop at 2N",
+       "sub": "chandelier: ATR trail",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Exits get tested like entries: fixed entries, each real path replayed under each exit, scored in R with costs, chosen on one sample and checked on another.",
+     "do": [
+      {
+       "box": "te",
+       "x": 40,
+       "y": 195,
+       "w": 720,
+       "h": 80,
+       "text": "same entries, replayed under each exit, in R, with costs",
+       "sub": "pick on one sample, check on another",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "This desk's exit study page does that for the bot's trades, and labels itself exploratory, not a change to ship.",
+     "do": [
+      {
+       "box": "de",
+       "x": 40,
+       "y": 295,
+       "w": 340,
+       "h": 110,
+       "text": "exit study page",
+       "sub": "exploratory, not shipped",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And gap risk is handled in the size: around weekends, central banks, elections and pegs, size for the plausible gap, or use options.",
+     "do": [
+      {
+       "box": "gs",
+       "x": 420,
+       "y": 295,
+       "w": 340,
+       "h": 110,
+       "text": "gaps: size for them",
+       "sub": "or options",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Six pitfalls. One: moving stops away and cutting winners early, the disposition effect. Write the stop before entry, and only move it to cut risk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where trade management quietly goes wrong",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 230,
+       "h": 160,
+       "text": "1. moved stops,\ncut winners",
+       "sub": "disposition effect",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Two: the reflex break-even stop. With an edge, it scratches ordinary pullbacks. Use it only if your MAE data say winners rarely return to entry.",
+     "speak": "Two: the reflex break-even stop. With an edge, it scratches ordinary pullbacks. Use it only if your M A E data say winners rarely return to entry.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 160,
+       "text": "2. reflex\nbreak-even",
+       "sub": "scratches pullbacks",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Three: testing exits without costs. Tight stops look wonderful, because R shrinks while the spread doesn't.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 530,
+       "y": 70,
+       "w": 230,
+       "h": 160,
+       "text": "3. no costs\nin the test",
+       "sub": "tight stops flatter",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Four: tuning stops on the trades you judge them on. Prefer round, volatility-scaled numbers to an optimised 1.37 ATR.",
+     "speak": "Four: tuning stops on the trades you judge them on. Prefer round, volatility-scaled numbers to an optimised 1 point three seven A T R.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 250,
+       "w": 230,
+       "h": 160,
+       "text": "4. tuned and\njudged together",
+       "sub": "not 1.37 ATR",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Five: judging an exit on 30 trades. The standard error is about 0.27R, bigger than most edges. Six: treating a stop as a guaranteed exit.",
+     "speak": "Five: judging an exit on 30 trades. The standard error is about nought point two sevenR, bigger than most edges. Six: treating a stop as a guaranteed exit.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 285,
+       "y": 250,
+       "w": 230,
+       "h": 160,
+       "text": "5. judged on\n30 trades",
+       "sub": "error ≈ 0.27R",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "p6",
+       "x": 530,
+       "y": 250,
+       "w": 230,
+       "h": 160,
+       "text": "6. stop as a\nguarantee",
+       "sub": "size for the gap",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson is a framework, not a tested strategy, but this desk has tested exits. One test fixed 32,738 entries in 13 markets, 2016 to 2026, and tried six exits, including time stops and half off at plus 1R, against a plain evening close.",
+     "speak": "The lesson is a framework, not a tested strategy, but this desk has tested exits. One test fixed 32,738 entries in 13 markets, 2016 to 2026, and tried six exits, including time stops and half off at plus 1 R, against a plain evening close.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "six exits on fixed entries: none beat the plain close",
+       "sub": "they reshaped the payoff, not the mean: nothing found",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Nothing was found. They reshaped the payoff, not the mean, as Wald's identity says. And those entries hit plus 1R before minus 1R about 48 percent of the time, the same as a random side.",
+     "speak": "Nothing was found. They reshaped the payoff, not the mean, as Wald's identity says. And those entries hit plus 1 R before minus 1 R about 48 percent of the time, the same as a random side.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 64,
+       "text": "+1R before −1R: 47.7% on the signal, 47.1% on a random side",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "On stops: a sigma-width stop's hit rate was far steadier month to month than a fixed-width stop's. That held up in a pre-registered test, though its code awaits a full re-audit. Stops hit at a weekend open lost 1.38R on average, not 1R.",
+     "speak": "On stops: a sigma-width stop's hit rate was far steadier month to month than a fixed-width stop's. That held up in a pre-registered test, though its code awaits a full re-audit. Stops hit at a weekend open lost 1 point three eight R on average, not 1 R.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 40,
+       "y": 234,
+       "w": 350,
+       "h": 90,
+       "text": "σ stops: steadier",
+       "sub": "held up (re-audit pending)",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "e4",
+       "x": 410,
+       "y": 234,
+       "w": 350,
+       "h": 90,
+       "text": "weekend stop: −1.38R",
+       "sub": "described, not scored",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "On gold lines: across 36 settings, stop size was the whole effect, and targets and break-even mattered little. That was too small to tell, and nothing was found on 16 other futures. MAE-sized stops didn't make the plain line fade pay. Read all of this as description, not advice.",
+     "speak": "On gold lines: across 36 settings, stop size was the whole effect, and targets and break-even mattered little. That was too small to tell, and nothing was found on 16 other futures. M A E sized stops didn't make the plain line fade pay. Read all of this as description, not advice.",
+     "do": [
+      {
+       "box": "e5",
+       "x": 40,
+       "y": 334,
+       "w": 720,
+       "h": 90,
+       "text": "gold lines: stop size mattered, targets and break-even little",
+       "sub": "too small to tell; nothing found on 16 other futures",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Count every trade in R, the loss you planned at entry. Expectancy, not hit rate, is what pays.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 84,
+       "text": "count in R: E = pW̄ − (1−p)L̄ − c",
+       "sub": "expectancy pays, not hit rate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Put stops where the idea dies, outside the noise, scaled with volatility. Fear belongs in the size. Never move a stop further away.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 84,
+       "text": "stop at invalidation, in σ, never moved away",
+       "sub": "fear belongs in the size",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Exits reshape results; they don't create edge. And a stop is an order, not a guarantee, so size for the gap.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 84,
+       "text": "exits reshape, they don't create edge",
+       "sub": "a stop is an order: size for the gap",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a stop-touch slider, an MAE study, a trade simulator and an expectancy calculator to try. Thanks for watching.",
+     "speak": "The full lesson has a stop-touch slider, an M A E study, a trade simulator and an expectancy calculator to try. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: stop slider, MAE study, trade simulator, calculator",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -204,6 +204,13 @@
    "lesson": "lessons/theta-decay.html"
   },
   {
+   "slug": "trade-management-exits",
+   "title": "Managing the trade, from scratch",
+   "minutes": 20,
+   "blurb": "What happens after you click buy: counting trades in R, expectancy, where a stop really belongs, why no exit rule can create an edge from noise, what partial exits and trailing stops actually do, and how the Swiss franc showed that a stop is an order, not a guarantee. No maths background needed.",
+   "lesson": "lessons/trade-management-exits.html"
+  },
+  {
    "slug": "variance-risk-premium",
    "title": "The variance risk premium, from scratch",
    "minutes": 20,
