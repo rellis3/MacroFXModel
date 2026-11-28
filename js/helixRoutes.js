@@ -11,7 +11,7 @@
 //   GET  /api/helix/record       owner-only: ?date=YYYY-MM-DD, the day's record
 // Every cache is a single slot with one shared promise in flight, so a burst of requests costs one build. Read-only except the record. DESCRIPTION ONLY.
 import { buildG10Rates, G10_KEYS, buildFundingBoard, FUNDING_KEYS, AUCTION_KEYS } from './helixData.js';
-import { buildWeek, buildWeekAhead, lastWeek, comingWeek, londonIso, REACT_KEYS, G10_2Y } from './jarvis/helixWeekCore.js';
+import { buildWeek, buildWeekAhead, lastWeek, comingWeek, londonIso, REACT_KEYS, G10_2Y, releaseCandidates } from './jarvis/helixWeekCore.js';
 import { closuresBetween } from './marketCalendars.js';
 import { buildHelixBundle, cleanRun, mergeDayRecord, watcherSummary, readRollHealth, buildStress, STRESS_IDS, STRESS_MIN_DAYS, terrainRanges, TERRAIN_MARKETS } from './helixBundle.js';
 
@@ -110,7 +110,13 @@ export function mountHelixRoutes(app, deps) {
         self(cookie, '/api/events'), self(cookie, '/api/weekmap'), self(cookie, '/api/cb-expectations'), self(cookie, '/api/desk-cot-history?weeks=26'), self(cookie, '/api/fredhistory?keys=vix,vix3m'),
         self(cookie, '/api/release-reactions'), r2Ok() ? seriesOf(G10_2Y.map(x => x[1])) : {}, self(cookie, '/api/calendar-feed'),
       ]);
-      return buildWeek({ end: fri, now: t, daily, m15, records: Object.fromEntries(recs.filter(x => x[1])), scores: Object.fromEntries(scores.filter(x => x[1])), events: evList(ev), weekmap: wm, cbx, cot, vixHist, g10Series, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], printed: feed?.printed?.rows ?? [] });
+      // the actuals the calendar no longer carries: each past high-impact print looked up once in the surprise store (/api/release-history; at most 12 lookups, inside this 30-minute cache)
+      const history = {};
+      for (const c of releaseCandidates(evList(ev), mon, fri, { now: t })) {
+        const j = await self(cookie, `/api/release-history?country=${encodeURIComponent(c.country)}&event=${encodeURIComponent(c.event)}&n=4`);
+        if (j?.found && Array.isArray(j.rows)) history[`${c.country}|${c.event}`] = j.rows.slice(0, 4).map(x => ({ ms: x.ms, actual: x.actual ?? null, z: x.z ?? null }));
+      }
+      return buildWeek({ end: fri, now: t, daily, m15, records: Object.fromEntries(recs.filter(x => x[1])), scores: Object.fromEntries(scores.filter(x => x[1])), events: evList(ev), weekmap: wm, cbx, cot, vixHist, g10Series, reactions: [...(rr?.live ?? []), ...(rr?.recent ?? [])], printed: feed?.printed?.rows ?? [], history });
     });
   }
   app.get('/api/helix/week', ownerOnly, (req, res) => {

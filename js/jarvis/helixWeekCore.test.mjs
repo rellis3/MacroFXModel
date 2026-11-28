@@ -58,7 +58,12 @@ test('pricing, rates, positioning and the scorecard read their routes; nothing i
     vixHist: { vix: [{ date: '2026-11-27', value: 26.8 }], vix3m: [{ date: '2026-11-27', value: 26.3 }] }, g10Series: { 'g10_yields/EA_2Y': [['2026-11-20', 3.0], ['2026-11-27', 3.05]] }, end: '2026-11-27' });
   assert.deepEqual([r.us2y.chgBp, r.s2s10.bp, r.hy.bp, r.vix.start, r.curve.inverted], [-2, 24, 377, 35.9, true]); assert.equal(r.g10[0].chgBp, 5);
   const c = cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] } } }, { asOf: '2026-11-20' }); assert.equal(c.rows[0].chg, -0.4); assert.equal(c.late, false, 'read on Friday 20 Nov, the 17 Nov report is the one for that week');
-  assert.equal(cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] } } }, { asOf: '2026-11-27' }).late, true, 'on Friday 27 Nov (Thanksgiving week) the 24 Nov report is missing'); assert.equal(cotWeek(null), null);
+  // owner, 28 Nov 2026: positions are as of a Tuesday, published that Friday; in Thanksgiving week the 24 Nov report is DELAYED to Monday 30 Nov, not missing
+  const tg = cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] } } }, { asOf: '2026-11-27' });
+  assert.deepEqual([tg.reportDate, tg.published, tg.late], ['2026-11-17', '2026-11-20', false]);
+  assert.deepEqual(tg.next, { dataDate: '2026-11-24', release: '2026-11-30', delayed: true, holiday: 'Thanksgiving', out: false });
+  assert.equal(cotWeek({ series: { EUR: { dates: ['2026-11-10', '2026-11-17'], specShare: [-8.4, -8.8] } } }, { asOf: '2026-12-01' }).late, true, 'by Tuesday 1 Dec the 24 Nov report is out, so a store still on 17 Nov is late');
+  assert.equal(cotWeek(null), null);
   assert.deepEqual(scoreWeek({ '2026-11-24': { results: [{ hit: true }, { hit: false }, { hit: null }] } }), { days: ['2026-11-24'], hit: 1, miss: 1, n: 2 }); assert.equal(scoreWeek({}), null);
 });
 
@@ -79,4 +84,30 @@ test('buildWeek: the whole block, bounded, every gap listed', () => {
   assert.ok(W.moves.length === 3 && W.days.length === 5 && W.heat.length === 3);
   for (const k of ['releases', 'cb', 'rates', 'cot', 'chain', 'score']) assert.ok(W.missing.includes(k), k);
   assert.ok(JSON.stringify(W).length < 60_000); assert.equal(buildWeek({ end: 'nope' }).ok, false);
+});
+
+// ── the owner's week-in-review fixes (28 Nov 2026): actuals from the surprise store, the week's central-bank events, the next decisions with what is priced ──
+import { releaseCandidates, cbEvents, nextDecisions } from './helixWeekCore.js';
+test('releases take the actual from the surprise store, else a reactions row of the same release under another name; the candidates are the past prints with no actual', () => {
+  const ms = Date.parse('2026-11-25T13:30:00Z'), ev = [{ country: 'US', event: 'Prelim GDP q/q', impact: 'high', ms, estimate: '3.5%', actual: null }, { country: 'US', event: 'Core PCE Price Index m/m', impact: 'high', ms, estimate: '0.3%', actual: null },
+    { country: 'AU', event: 'CPI m/m', impact: 'high', ms: Date.parse('2026-11-25T00:30:00Z'), estimate: '0.4%', actual: null }, { country: 'US', event: 'Nonfarm Payrolls', impact: 'high', ms: Date.parse('2026-12-04T13:30:00Z'), actual: null }];
+  const now = Date.parse('2026-11-28T09:00:00Z');
+  assert.deepEqual(releaseCandidates(ev, '2026-11-23', '2026-11-27', { now }), [{ country: 'US', event: 'Prelim GDP q/q' }, { country: 'US', event: 'Core PCE Price Index m/m' }, { country: 'AU', event: 'CPI m/m' }]);
+  const r = weekReleases(ev, '2026-11-23', '2026-11-27', {}, { now, history: { 'US|Prelim GDP q/q': [{ ms, actual: '4.3%', z: 5.4 }] }, reactions: [{ at: '2026-11-25T13:30:00.000Z', event: 'Core PCE m/m', surprise: { actual: 0.3 } }] });
+  assert.deepEqual(r.map(x => [x.event, x.actual, x.z]), [['CPI m/m', null, null], ['Prelim GDP q/q', '4.3%', 5.4], ['Core PCE Price Index m/m', '0.3%', null]]);
+});
+test("the week's central-bank events (not decisions, not data), events before speakers; each G10 bank's next decision with what the futures price", () => {
+  const e = (t, c, n, i = 'low') => ({ time: t, ms: Date.parse(`${t.replace(' ', 'T')}Z`), country: c, event: n, impact: i });
+  const c = cbEvents([e('2026-11-25 14:15:00', 'GB', 'Monetary Policy Report Hearings', 'medium'), e('2026-11-26 12:30:00', 'EU', 'ECB Monetary Policy Meeting Accounts'), e('2026-11-25 05:00:00', 'JP', 'BOJ Core CPI y/y'),
+    e('2026-11-23 00:00:00', 'JP', 'Bank Holiday'), e('2026-11-24 17:25:00', 'CA', 'BOC Gov Macklem Speaks', 'medium'), e('2026-12-01 10:00:00', 'EU', 'ECB President Lagarde Speaks')], '2026-11-23', '2026-11-27');
+  assert.deepEqual(c.events.map(x => [x.ccy, x.event]), [['GBP', 'Monetary Policy Report Hearings'], ['EUR', 'ECB Monetary Policy Meeting Accounts']]);
+  assert.deepEqual([c.speakers.map(x => x.event), c.speakerCount], [['BOC Gov Macklem Speaks'], 1]);
+  const cbx = { banks: { USD: { kind: '1m', policy: 3.875, rungs: [{ month: '202612', bp: 17 }, { month: '202701', bp: 27 }] }, CAD: { kind: '3m', policy: 2.5, rungs: [{ month: '202612', bp: -7 }, { month: '202703', bp: 32 }] },
+    EUR: { kind: '3m', policy: 2.5, rungs: [], path: { meetings: [{ date: '2026-12-17', stepBp: 21.9, probMove: 0.88, direction: 'hike' }] } } } };
+  const n = nextDecisions('2026-11-27', cbx);
+  assert.deepEqual(n.slice(0, 3).map(x => [x.ccy, x.date]), [['AUD', '2026-12-08'], ['USD', '2026-12-09'], ['CAD', '2026-12-09']], 'soonest first, from the banks\' own calendars');
+  assert.deepEqual(n.find(x => x.ccy === 'USD').priced, { kind: 'month', bp: 27, month: '202701', monthName: 'January', year: '2027' }, 'a 1-month contract: the month after the meeting');
+  assert.equal(n.find(x => x.ccy === 'CAD').priced.month, '202703', 'a 3-month strip: the first rung that ends after the meeting');
+  assert.deepEqual(n.find(x => x.ccy === 'EUR').priced, { kind: 'meeting', bp: 22, prob: 0.88, dir: 'hike' }, 'the meeting-by-meeting path where the bank has one');
+  assert.equal(n.find(x => x.ccy === 'AUD').priced, null, 'no contract held: nothing invented'); assert.equal(n.length, 8);
 });
