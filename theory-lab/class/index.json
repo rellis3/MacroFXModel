@@ -120,6 +120,13 @@
    "lesson": "lessons/primer-stats-normal.html"
   },
   {
+   "slug": "process-vs-outcome-decision-journals",
+   "title": "Judge the decision, not the result, from scratch",
+   "minutes": 20,
+   "blurb": "A drunk drive home, a Super Bowl pass and a few lines of odds arithmetic: why one result says almost nothing, and how a journal written first keeps you honest. No background needed.",
+   "lesson": "lessons/process-vs-outcome-decision-journals.html"
+  },
+  {
    "slug": "research-pipeline-hypothesis-to-backtest",
    "title": "The research pipeline, from scratch",
    "minutes": 20,
@@ -136,7 +143,7 @@
   {
    "slug": "theta-decay",
    "title": "Theta decay, from scratch",
-   "minutes": 16,
+   "minutes": 18,
    "blurb": "Why an option melts a little every quiet day, why the melt speeds up near expiry, and why that daily rent is the price of gamma.",
    "lesson": "lessons/theta-decay.html"
   },
