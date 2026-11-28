@@ -50,6 +50,13 @@
    "lesson": "lessons/gamma-exposure-dealer-hedging.html"
   },
   {
+   "slug": "garch-volatility",
+   "title": "GARCH and volatility clustering, from scratch",
+   "minutes": 20,
+   "blurb": "Why big moves come in clumps, and how GARCH turns yesterday's storm into tomorrow's volatility forecast. No maths background needed.",
+   "lesson": "lessons/garch-volatility.html"
+  },
+  {
    "slug": "ito-lemma",
    "title": "Brownian motion and Itô's lemma, from scratch",
    "minutes": 7,
