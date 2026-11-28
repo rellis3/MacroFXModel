@@ -36,6 +36,13 @@
    "lesson": "lessons/emh.html"
   },
   {
+   "slug": "feature-engineering-leakage-reproducibility",
+   "title": "Feature engineering, leakage and reproducibility, from scratch",
+   "minutes": 18,
+   "blurb": "Why every model input must be computable on the day it is dated, the three quiet ways features leak, and why a result you can rerun is not yet a result you can trust. No background needed.",
+   "lesson": "lessons/feature-engineering-leakage-reproducibility.html"
+  },
+  {
    "slug": "gamma-exposure-dealer-hedging",
    "title": "Gamma exposure, explained",
    "minutes": 6,
