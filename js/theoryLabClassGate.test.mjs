@@ -33,7 +33,8 @@ ok(/class\.html/.test(index), 'start page links the classes for admins');
 ok(!/class\.html/.test(strip(index)), 'start page has no class link once stripped');
 
 const cdir = path.join(ROOT, 'theory-lab', 'class');
-const classes = fs.readdirSync(cdir).filter(f => f.endsWith('.json') && !f.endsWith('.timing.json') && f !== 'index.json');
+// the published list (build_class.py / publish_classes.py write it); drafts still being written are not in it yet
+const classes = JSON.parse(fs.readFileSync(path.join(cdir, 'index.json'), 'utf8')).classes.map(c => c.slug + '.json');
 ok(classes.length > 0, 'at least one class');
 for (const f of classes) {
   const c = JSON.parse(fs.readFileSync(path.join(cdir, f), 'utf8'));

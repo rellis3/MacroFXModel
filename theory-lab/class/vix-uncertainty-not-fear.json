@@ -1,0 +1,3995 @@
+{
+ "slug": "vix-uncertainty-not-fear",
+ "title": "The VIX: uncertainty, not fear, from scratch",
+ "lesson": "lessons/vix-uncertainty-not-fear.html",
+ "minutes": 20,
+ "blurb": "What the VIX is built from, how to turn it into an expected move, and why it prices the size of moves but never their direction.",
+ "sources": [
+  "lessons/vix-uncertainty-not-fear.html",
+  "js/deskEvidence.js: vix-inversion, iv-over-rv-wider, mv-vixterm-range, fear-gold"
+ ],
+ "scenes": [
+  {
+   "title": "Why this lesson matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Almost every market screen shows a number called the VIX. And almost every headline calls it Wall Street's fear gauge.",
+     "do": [
+      {
+       "icon": "mega",
+       "name": "megaphone",
+       "x": 70,
+       "y": 70,
+       "s": 1.0,
+       "label": "\"the fear gauge\"",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The nickname is old. It comes from an academic paper literally titled The Investor Fear Gauge. It stuck because the VIX usually jumps on days when stocks fall.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 240,
+       "y": 80,
+       "w": 500,
+       "h": 84,
+       "text": "The Investor Fear Gauge",
+       "size": 22,
+       "sub": "the academic paper behind the nickname",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But the nickname smuggles in a claim the number itself never makes. That a high VIX means the market is about to go down.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 240,
+       "y": 190,
+       "w": 500,
+       "h": 84,
+       "text": "high VIX → stocks will fall?",
+       "size": 22,
+       "sub": "the claim the number never makes",
+       "tone": "red"
+      },
+      {
+       "cross": "p2"
+      }
+     ]
+    },
+    {
+     "say": "In fact the VIX is a price for movement. It tells you how big the next month's moves in the S&P 500 are expected to be, and nothing about which way.",
+     "speak": "In fact the VIX is a price for movement. It tells you how big the next month's moves in the S and P 500 are expected to be, and nothing about which way.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 90,
+       "text": "the VIX = a price for the SIZE of moves",
+       "size": 24,
+       "sub": "not a forecast of direction",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Wind speed, not wind direction",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture to hold on to. Think of the VIX as a weather forecast for wind speed over the next month. Not wind direction.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a forecast of wind SPEED, not direction",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "umb",
+       "name": "umbrella",
+       "x": 80,
+       "y": 90,
+       "s": 1.0,
+       "label": "storm warning",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A storm warning tells you to tie things down. It doesn't tell you whether the gusts will come from the north or the south.",
+     "do": [
+      {
+       "icon": "glob",
+       "name": "globe",
+       "x": 340,
+       "y": 90,
+       "s": 1.0,
+       "label": "north or south?"
+      }
+     ]
+    },
+    {
+     "say": "Options buyers pay for protection against big moves. The more they pay, the stronger the wind the market is bracing for.",
+     "do": [
+      {
+       "icon": "shld",
+       "name": "shield",
+       "x": 600,
+       "y": 90,
+       "s": 1.0,
+       "label": "protection costs more",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Or try the bouncy-castle shop. When lots of people think tomorrow might be really bumpy, they rush to buy bouncy castles and the price goes up.",
+     "do": [
+      {
+       "box": "bc",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 84,
+       "text": "the VIX = the price of bouncy castles",
+       "size": 22,
+       "sub": "high price: a bumpy ride expected",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A high price tells you everyone expects a bumpy ride. It doesn't tell you whether they'll bounce up or fall down.",
+     "do": [
+      {
+       "note": "bc2",
+       "x": 400,
+       "y": 395,
+       "text": "bumpy, yes.  Up or down?  It doesn't say.",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Insurance tickets on both sides",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what is the VIX actually made of? Not one option. It's built from a whole strip of S&P 500 index options, all out of the money.",
+     "speak": "So what is the VIX actually made of? Not one option. It's built from a whole strip of S and P 500 index options, all out of the money.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a strip of out-of-the-money options",
+       "size": 26
+      },
+      {
+       "chart": "sp",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 290,
+       "title": "30-day option prices across strikes (illustrative)",
+       "xd": [
+        4250,
+        5750
+       ],
+       "yd": [
+        0,
+        86.25
+       ],
+       "yt": [],
+       "xt": [
+        [
+         4400,
+         "4,400"
+        ],
+        [
+         5000,
+         "5,000 (forward)"
+        ],
+        [
+         5600,
+         "5,600"
+        ]
+       ],
+       "pl": 30
+      }
+     ]
+    },
+    {
+     "say": "Out of the money means an option that would pay nothing if it expired today. Below the forward price, the expected index level, those are puts: they pay if the market falls a lot.",
+     "do": [
+      {
+       "bars": "bp",
+       "chart": "sp",
+       "data": [
+        [
+         4300,
+         3.0,
+         "",
+         "red"
+        ],
+        [
+         4400,
+         5.4,
+         "",
+         "red"
+        ],
+        [
+         4500,
+         9.8,
+         "",
+         "red"
+        ],
+        [
+         4600,
+         17.0,
+         "",
+         "red"
+        ],
+        [
+         4700,
+         28.8,
+         "",
+         "red"
+        ],
+        [
+         4800,
+         47.3,
+         "",
+         "red"
+        ],
+        [
+         4900,
+         75.0,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 26
+      },
+      {
+       "note": "pl",
+       "x": 190,
+       "y": 395,
+       "text": "puts: pay if it falls a lot",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Above the forward price, they're calls: they pay if the market rises a lot.",
+     "do": [
+      {
+       "bars": "bk",
+       "chart": "sp",
+       "data": [
+        [
+         5100,
+         67.4,
+         "",
+         "blue"
+        ],
+        [
+         5200,
+         34.8,
+         "",
+         "blue"
+        ],
+        [
+         5300,
+         15.1,
+         "",
+         "blue"
+        ],
+        [
+         5400,
+         5.2,
+         "",
+         "blue"
+        ],
+        [
+         5500,
+         1.3,
+         "",
+         "blue"
+        ],
+        [
+         5600,
+         0.2,
+         "",
+         "blue"
+        ],
+        [
+         5700,
+         0.0,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 26
+      },
+      {
+       "note": "cl",
+       "x": 610,
+       "y": 395,
+       "text": "calls: pay if it rises a lot",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Think of them as insurance tickets, for a big fall or a big rise. Add up what they all cost, and the total tells you how wild everyone thinks the next month will be.",
+     "do": [
+      {
+       "note": "sum",
+       "x": 400,
+       "y": 428,
+       "text": "add up the whole pile → how wild the month will be",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Both kinds of ticket go in the pile. So the answer can't tell you which way.",
+     "do": [
+      {
+       "pulse": "bp"
+      },
+      {
+       "pulse": "bk"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The strip formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the published formula, for one expiry. Don't panic. We'll take it one piece at a time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the VIX recipe, for one expiry",
+       "size": 24
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 120,
+       "size": 27,
+       "parts": [
+        [
+         "σ² = ",
+         "lhs"
+        ],
+        [
+         "(2/T)·eᴿᵀ",
+         "scale",
+         null,
+         true
+        ],
+        [
+         " · Σ ",
+         "sum",
+         null,
+         true
+        ],
+        [
+         "ΔKᵢ/Kᵢ²",
+         "wt",
+         null,
+         true
+        ],
+        [
+         " · Q(Kᵢ)",
+         "q",
+         null,
+         true
+        ],
+        [
+         "  −  (1/T)(F/K₀ − 1)²",
+         "corr",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Start at the heart of it. Q of K is the price of one out-of-the-money option at strike K. A put below the forward, a call above it.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "sum",
+        "q"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "q",
+       "tone": "amber"
+      },
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 180,
+       "w": 350,
+       "h": 78,
+       "text": "Q(Kᵢ): one option's price",
+       "size": 21,
+       "sub": "a put below, a call above",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Each price gets a weight: the gap between neighbouring strikes, divided by the strike squared. Dividing by the strike squared means low-strike puts count for more per dollar.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "wt"
+      },
+      {
+       "hl": "f",
+       "part": "wt",
+       "tone": "red"
+      },
+      {
+       "box": "k2",
+       "x": 410,
+       "y": 180,
+       "w": 350,
+       "h": 78,
+       "text": "ΔKᵢ/Kᵢ²: the weight",
+       "size": 21,
+       "sub": "low strikes count for more",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The sum adds up every option on the strip, on both sides. Out in front, two over T, times e to the R T, scales the total to a yearly variance at the risk-free rate.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "scale"
+      },
+      {
+       "hl": "f",
+       "part": [
+        "scale",
+        "sum"
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "k3",
+       "x": 40,
+       "y": 280,
+       "w": 350,
+       "h": 78,
+       "text": "(2/T)·eᴿᵀ: scaling",
+       "size": 21,
+       "sub": "to a yearly variance",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The last piece is a small correction. K nought, the first strike below the forward, isn't exactly at the forward, so a tiny adjustment is taken off.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "corr"
+      },
+      {
+       "hl": "f",
+       "part": "corr",
+       "tone": "purple"
+      },
+      {
+       "box": "k4",
+       "x": 410,
+       "y": 280,
+       "w": 350,
+       "h": 78,
+       "text": "the correction",
+       "size": 21,
+       "sub": "K₀ isn't exactly at F",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So the first term is just a weighted sum of option prices. It's the same replication behind a variance swap. The Breeden-Litzenberger lesson has the full derivation.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "note": "vs",
+       "x": 400,
+       "y": 405,
+       "text": "a weighted sum of option prices = a variance swap's price",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From variance to the VIX",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The VIX uses the two expiries either side of thirty days. Each gets its own variance from that formula, and the two are blended to exactly thirty days.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two expiries, blended to exactly 30 days",
+       "size": 24
+      },
+      {
+       "box": "e1",
+       "x": 60,
+       "y": 80,
+       "w": 300,
+       "h": 70,
+       "text": "nearer expiry: σ²",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "e2",
+       "x": 440,
+       "y": 80,
+       "w": 300,
+       "h": 70,
+       "text": "further expiry: σ²",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "e3",
+       "x": 250,
+       "y": 180,
+       "w": 300,
+       "h": 70,
+       "text": "σ² for 30 days",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "e1",
+        "e3"
+       ]
+      },
+      {
+       "arrow": [
+        "e2",
+        "e3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then one last line turns that into the number on your screen.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 300,
+       "size": 40,
+       "parts": [
+        [
+         "VIX = ",
+         "l"
+        ],
+        [
+         "100 × ",
+         "h",
+         null,
+         true
+        ],
+        [
+         "√",
+         "r",
+         null,
+         true
+        ],
+        [
+         "σ²₃₀",
+         "s"
+        ]
+       ]
+      },
+      {
+       "hl": "v",
+       "part": "s",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Sigma squared is the expected variance. That's the market's price for the next thirty days of squared moves, quoted per year.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 360,
+       "text": "σ²: expected variance, the price of squared moves",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The square root turns variance back into volatility, a standard deviation. That's the typical size of a move.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "r"
+      },
+      {
+       "hl": "v",
+       "part": "r",
+       "tone": "blue"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 360,
+       "text": "√: back to volatility, the typical size of a move",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And times one hundred just quotes it in points. A yearly volatility of 0.20 prints as VIX 20.",
+     "speak": "And times one hundred just quotes it in points. A yearly volatility of nought point two nought prints as VIX 20.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "h"
+      },
+      {
+       "hl": "v",
+       "part": "h",
+       "tone": "green"
+      },
+      {
+       "hide": "n2"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 360,
+       "text": "× 100: 0.20 a year prints as \"VIX 20\"",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "hl": "v"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Nothing in it knows which way",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now you've seen the whole recipe. So here's the first question from the lesson's self-test. Why is fear gauge a misleading name for the VIX? Pause and decide.",
+     "ask": {
+      "q": "Why is \"fear gauge\" a misleading name for the VIX?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why is \"fear gauge\" misleading?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because the recipe uses puts and calls, and it squares the moves it prices. A put is in the sum. So is a call.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "puts AND calls",
+       "size": 22,
+       "sub": "both sides in the sum",
+       "tone": "blue"
+      },
+      {
+       "box": "a2",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "moves are SQUARED",
+       "size": 22,
+       "sub": "up and down count the same",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Squaring is the key. A move of plus 5 percent, squared, gives the same number as a move of minus 5 percent, squared.",
+     "do": [
+      {
+       "eq": "sq",
+       "x": 400,
+       "y": 230,
+       "size": 38,
+       "parts": [
+        [
+         "(+5%)²",
+         "u",
+         "green"
+        ],
+        [
+         "  =  ",
+         "e"
+        ],
+        [
+         "(−5%)²",
+         "d",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the VIX measures the expected size of moves in either direction. It usually rises when stocks fall only because demand for crash protection dominates. On its own, it says nothing about which way the market will go.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 300,
+       "w": 660,
+       "h": 90,
+       "text": "the VIX = expected SIZE, either direction",
+       "size": 22,
+       "sub": "it rises on falls only because crash insurance dominates",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The square-root-of-time rule",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The VIX is a yearly number. But you usually care about the next month, the next week, or tomorrow. So how do you shrink it?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a yearly number → any horizon",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "With the square root of time, the same rule that drives every random-walk model. Take the VIX, divide by one hundred, and multiply by the square root of the horizon.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 120,
+       "size": 40,
+       "parts": [
+        [
+         "σₕ ≈ ",
+         "l"
+        ],
+        [
+         "VIX/100",
+         "v"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "√h",
+         "h",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "h",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Sigma h is the one-standard-deviation move over that horizon, in percent of the index. And h is the horizon as a fraction of a year.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 200,
+       "w": 230,
+       "h": 80,
+       "text": "a month",
+       "size": 22,
+       "sub": "h = 1/12 → ÷ √12",
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 285,
+       "y": 200,
+       "w": 230,
+       "h": 80,
+       "text": "a week",
+       "size": 22,
+       "sub": "h = 1/52 → ÷ √52",
+       "tone": "blue"
+      },
+      {
+       "box": "h3",
+       "x": 530,
+       "y": 200,
+       "w": 230,
+       "h": 80,
+       "text": "a trading day",
+       "size": 22,
+       "sub": "h = 1/252 → ÷ √252",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So for a month, divide the VIX by the square root of twelve. For a week, by root fifty-two. For one trading day, by root two hundred and fifty-two.",
+     "do": [
+      {
+       "pulse": "h1"
+      },
+      {
+       "pulse": "h2"
+      },
+      {
+       "pulse": "h3"
+      }
+     ]
+    },
+    {
+     "say": "The square root of two hundred and fifty-two is about sixteen. That's the trader's rule of sixteen: divide the VIX by sixteen for a one-day move.",
+     "do": [
+      {
+       "box": "r16",
+       "x": 170,
+       "y": 310,
+       "w": 460,
+       "h": 90,
+       "text": "√252 ≈ 16: the rule of 16",
+       "size": 24,
+       "sub": "VIX ÷ 16 ≈ the one-day move, in %",
+       "tone": "amber"
+      },
+      {
+       "hl": "r"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: VIX 20",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do the lesson's worked example. The VIX is at 20, and the S&P 500 is at 5,000.",
+     "speak": "Let's do the lesson's worked example. The VIX is at 20, and the S and P 500 is at 5,000.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "VIX 20, S&P 500 at 5,000",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One month: 20 divided by root 12 is 5.77%. Of 5,000, that's about ±289 points for a 1σ month, and ±577 points for 2σ.",
+     "speak": "One month: 20 divided by root 12 is 5 point seven seven percent. Of 5,000, that's about plus or minus 289 points for a one sigma month, and plus or minus 577 points for two sigma.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 72,
+       "w": 680,
+       "h": 66,
+       "text": "month: 20 ÷ √12 = 5.77%",
+       "size": 22,
+       "sub": "≈ ±289 points (1σ),  ±577 (2σ)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One week: 20 divided by root 52 is 2.77%, about ±139 points.",
+     "speak": "One week: 20 divided by root 52 is 2 point seven seven percent, about plus or minus 139 points.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 60,
+       "y": 148,
+       "w": 680,
+       "h": 66,
+       "text": "week: 20 ÷ √52 = 2.77%",
+       "size": 22,
+       "sub": "≈ ±139 points",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One day: 20 divided by root 252 is 1.26%, about ±63 points. The rule of 16 gives 1.25%. Close enough.",
+     "speak": "One day: 20 divided by root 252 is 1 point two six percent, about plus or minus 63 points. The rule of 16 gives 1 point two five percent. Close enough.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 60,
+       "y": 224,
+       "w": 680,
+       "h": 66,
+       "text": "day: 20 ÷ √252 = 1.26%",
+       "size": 22,
+       "sub": "≈ ±63 points  (rule of 16: 1.25%)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Notice every one of those numbers has a plus or minus in front. Nothing in any step says which way.",
+     "do": [
+      {
+       "note": "w4",
+       "x": 400,
+       "y": 320,
+       "text": "every number is ± : no step says which way",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now the extreme. On 16 March 2020 the VIX closed at 82.69. Divide by root 12: about 23.9% for an ordinary month, around ±1,194 points on 5,000. Even one day is about 5.2%.",
+     "speak": "Now the extreme. On 16 March 2020 the VIX closed at 82 point six nine. Divide by root 12: about 23 point nine percent for an ordinary month, around plus or minus 1,194 points on 5,000. Even one day is about 5 point two percent.",
+     "do": [
+      {
+       "box": "w5",
+       "x": 60,
+       "y": 346,
+       "w": 680,
+       "h": 66,
+       "text": "16 March 2020: VIX 82.69",
+       "size": 22,
+       "sub": "≈ ±23.9% a month (±1,194 points),  ±5.2% a day",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The bell curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's what that means as a picture. The bell shows the spread of possible S&P 500 moves over the next month, at VIX 20.",
+     "speak": "Here's what that means as a picture. The bell shows the spread of possible S and P 500 moves over the next month, at VIX 20.",
+     "do": [
+      {
+       "chart": "bl",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 330,
+       "title": "S&P 500 move over the next month (%)",
+       "xd": [
+        -30,
+        30
+       ],
+       "yd": [
+        0,
+        0.08
+       ],
+       "yt": [],
+       "xt": [
+        [
+         -23.1,
+         "−23.1"
+        ],
+        [
+         -11.5,
+         "−11.5"
+        ],
+        [
+         -5.8,
+         "−5.8"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         5.8,
+         "+5.8"
+        ],
+        [
+         11.5,
+         "+11.5"
+        ],
+        [
+         23.1,
+         "+23.1"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "c20",
+       "chart": "bl",
+       "pts": [
+        [
+         -30.0,
+         0.0
+        ],
+        [
+         -29.5,
+         0.0
+        ],
+        [
+         -29.0,
+         0.0
+        ],
+        [
+         -28.5,
+         0.0
+        ],
+        [
+         -28.0,
+         0.0
+        ],
+        [
+         -27.5,
+         0.0
+        ],
+        [
+         -27.0,
+         0.0
+        ],
+        [
+         -26.5,
+         0.0
+        ],
+        [
+         -26.0,
+         0.0
+        ],
+        [
+         -25.5,
+         0.0
+        ],
+        [
+         -25.0,
+         1e-05
+        ],
+        [
+         -24.5,
+         1e-05
+        ],
+        [
+         -24.0,
+         1e-05
+        ],
+        [
+         -23.5,
+         2e-05
+        ],
+        [
+         -23.0,
+         2e-05
+        ],
+        [
+         -22.5,
+         3e-05
+        ],
+        [
+         -22.0,
+         5e-05
+        ],
+        [
+         -21.5,
+         7e-05
+        ],
+        [
+         -21.0,
+         9e-05
+        ],
+        [
+         -20.5,
+         0.00013
+        ],
+        [
+         -20.0,
+         0.00017
+        ],
+        [
+         -19.5,
+         0.00023
+        ],
+        [
+         -19.0,
+         0.00031
+        ],
+        [
+         -18.5,
+         0.00041
+        ],
+        [
+         -18.0,
+         0.00054
+        ],
+        [
+         -17.5,
+         0.0007
+        ],
+        [
+         -17.0,
+         0.00091
+        ],
+        [
+         -16.5,
+         0.00116
+        ],
+        [
+         -16.0,
+         0.00149
+        ],
+        [
+         -15.5,
+         0.00188
+        ],
+        [
+         -15.0,
+         0.00236
+        ],
+        [
+         -14.5,
+         0.00295
+        ],
+        [
+         -14.0,
+         0.00365
+        ],
+        [
+         -13.5,
+         0.00449
+        ],
+        [
+         -13.0,
+         0.00548
+        ],
+        [
+         -12.5,
+         0.00663
+        ],
+        [
+         -12.0,
+         0.00797
+        ],
+        [
+         -11.5,
+         0.0095
+        ],
+        [
+         -11.0,
+         0.01125
+        ],
+        [
+         -10.5,
+         0.01322
+        ],
+        [
+         -10.0,
+         0.01542
+        ],
+        [
+         -9.5,
+         0.01785
+        ],
+        [
+         -9.0,
+         0.0205
+        ],
+        [
+         -8.5,
+         0.02338
+        ],
+        [
+         -8.0,
+         0.02646
+        ],
+        [
+         -7.5,
+         0.02972
+        ],
+        [
+         -7.0,
+         0.03313
+        ],
+        [
+         -6.5,
+         0.03666
+        ],
+        [
+         -6.0,
+         0.04027
+        ],
+        [
+         -5.5,
+         0.04389
+        ],
+        [
+         -5.0,
+         0.04749
+        ],
+        [
+         -4.5,
+         0.051
+        ],
+        [
+         -4.0,
+         0.05436
+        ],
+        [
+         -3.5,
+         0.0575
+        ],
+        [
+         -3.0,
+         0.06037
+        ],
+        [
+         -2.5,
+         0.06292
+        ],
+        [
+         -2.0,
+         0.06507
+        ],
+        [
+         -1.5,
+         0.06681
+        ],
+        [
+         -1.0,
+         0.06807
+        ],
+        [
+         -0.5,
+         0.06884
+        ],
+        [
+         0.0,
+         0.0691
+        ],
+        [
+         0.5,
+         0.06884
+        ],
+        [
+         1.0,
+         0.06807
+        ],
+        [
+         1.5,
+         0.06681
+        ],
+        [
+         2.0,
+         0.06507
+        ],
+        [
+         2.5,
+         0.06292
+        ],
+        [
+         3.0,
+         0.06037
+        ],
+        [
+         3.5,
+         0.0575
+        ],
+        [
+         4.0,
+         0.05436
+        ],
+        [
+         4.5,
+         0.051
+        ],
+        [
+         5.0,
+         0.04749
+        ],
+        [
+         5.5,
+         0.04389
+        ],
+        [
+         6.0,
+         0.04027
+        ],
+        [
+         6.5,
+         0.03666
+        ],
+        [
+         7.0,
+         0.03313
+        ],
+        [
+         7.5,
+         0.02972
+        ],
+        [
+         8.0,
+         0.02646
+        ],
+        [
+         8.5,
+         0.02338
+        ],
+        [
+         9.0,
+         0.0205
+        ],
+        [
+         9.5,
+         0.01785
+        ],
+        [
+         10.0,
+         0.01542
+        ],
+        [
+         10.5,
+         0.01322
+        ],
+        [
+         11.0,
+         0.01125
+        ],
+        [
+         11.5,
+         0.0095
+        ],
+        [
+         12.0,
+         0.00797
+        ],
+        [
+         12.5,
+         0.00663
+        ],
+        [
+         13.0,
+         0.00548
+        ],
+        [
+         13.5,
+         0.00449
+        ],
+        [
+         14.0,
+         0.00365
+        ],
+        [
+         14.5,
+         0.00295
+        ],
+        [
+         15.0,
+         0.00236
+        ],
+        [
+         15.5,
+         0.00188
+        ],
+        [
+         16.0,
+         0.00149
+        ],
+        [
+         16.5,
+         0.00116
+        ],
+        [
+         17.0,
+         0.00091
+        ],
+        [
+         17.5,
+         0.0007
+        ],
+        [
+         18.0,
+         0.00054
+        ],
+        [
+         18.5,
+         0.00041
+        ],
+        [
+         19.0,
+         0.00031
+        ],
+        [
+         19.5,
+         0.00023
+        ],
+        [
+         20.0,
+         0.00017
+        ],
+        [
+         20.5,
+         0.00013
+        ],
+        [
+         21.0,
+         9e-05
+        ],
+        [
+         21.5,
+         7e-05
+        ],
+        [
+         22.0,
+         5e-05
+        ],
+        [
+         22.5,
+         3e-05
+        ],
+        [
+         23.0,
+         2e-05
+        ],
+        [
+         23.5,
+         2e-05
+        ],
+        [
+         24.0,
+         1e-05
+        ],
+        [
+         24.5,
+         1e-05
+        ],
+        [
+         25.0,
+         1e-05
+        ],
+        [
+         25.5,
+         0.0
+        ],
+        [
+         26.0,
+         0.0
+        ],
+        [
+         26.5,
+         0.0
+        ],
+        [
+         27.0,
+         0.0
+        ],
+        [
+         27.5,
+         0.0
+        ],
+        [
+         28.0,
+         0.0
+        ],
+        [
+         28.5,
+         0.0
+        ],
+        [
+         29.0,
+         0.0
+        ],
+        [
+         29.5,
+         0.0
+        ],
+        [
+         30.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "The shaded middle is plus or minus one sigma, 5.8%. Under a normal bell curve, roughly two months in three should land inside it. Only about one in twenty should land outside ±11.5%, two sigma.",
+     "speak": "The shaded middle is plus or minus one sigma, 5 point eight percent. Under a normal bell curve, roughly two months in three should land inside it. Only about one in twenty should land outside plus or minus 11 point five percent, two sigma.",
+     "do": [
+      {
+       "gap": "g1",
+       "chart": "bl",
+       "top": [
+        [
+         -5.77,
+         0
+        ],
+        [
+         -5.5,
+         0.04389
+        ],
+        [
+         -5.0,
+         0.04749
+        ],
+        [
+         -4.5,
+         0.051
+        ],
+        [
+         -4.0,
+         0.05436
+        ],
+        [
+         -3.5,
+         0.0575
+        ],
+        [
+         -3.0,
+         0.06037
+        ],
+        [
+         -2.5,
+         0.06292
+        ],
+        [
+         -2.0,
+         0.06507
+        ],
+        [
+         -1.5,
+         0.06681
+        ],
+        [
+         -1.0,
+         0.06807
+        ],
+        [
+         -0.5,
+         0.06884
+        ],
+        [
+         0.0,
+         0.0691
+        ],
+        [
+         0.5,
+         0.06884
+        ],
+        [
+         1.0,
+         0.06807
+        ],
+        [
+         1.5,
+         0.06681
+        ],
+        [
+         2.0,
+         0.06507
+        ],
+        [
+         2.5,
+         0.06292
+        ],
+        [
+         3.0,
+         0.06037
+        ],
+        [
+         3.5,
+         0.0575
+        ],
+        [
+         4.0,
+         0.05436
+        ],
+        [
+         4.5,
+         0.051
+        ],
+        [
+         5.0,
+         0.04749
+        ],
+        [
+         5.5,
+         0.04389
+        ],
+        [
+         5.77,
+         0
+        ]
+       ],
+       "bot": [
+        [
+         -5.77,
+         0
+        ],
+        [
+         -5.5,
+         0
+        ],
+        [
+         -5.0,
+         0
+        ],
+        [
+         -4.5,
+         0
+        ],
+        [
+         -4.0,
+         0
+        ],
+        [
+         -3.5,
+         0
+        ],
+        [
+         -3.0,
+         0
+        ],
+        [
+         -2.5,
+         0
+        ],
+        [
+         -2.0,
+         0
+        ],
+        [
+         -1.5,
+         0
+        ],
+        [
+         -1.0,
+         0
+        ],
+        [
+         -0.5,
+         0
+        ],
+        [
+         0.0,
+         0
+        ],
+        [
+         0.5,
+         0
+        ],
+        [
+         1.0,
+         0
+        ],
+        [
+         1.5,
+         0
+        ],
+        [
+         2.0,
+         0
+        ],
+        [
+         2.5,
+         0
+        ],
+        [
+         3.0,
+         0
+        ],
+        [
+         3.5,
+         0
+        ],
+        [
+         4.0,
+         0
+        ],
+        [
+         4.5,
+         0
+        ],
+        [
+         5.0,
+         0
+        ],
+        [
+         5.5,
+         0
+        ],
+        [
+         5.77,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.25
+      },
+      {
+       "note": "n1",
+       "x": 590,
+       "y": 110,
+       "text": "±1σ = ±5.8%: about 2 months in 3",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 590,
+       "y": 145,
+       "text": "outside ±11.5%: about 1 in 20",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A warning, though. Real returns have fatter tails than a bell curve, and the VIX usually includes an insurance premium. So treat these as a rough guide, not a probability promise.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 428,
+       "text": "a guide, not a promise: fat tails and an insurance premium",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now double the VIX, from 20 to 40. Every number doubles: about 11.5% a month, and 2.5% a day. The bell gets twice as wide, and flatter.",
+     "speak": "Now double the VIX, from 20 to 40. Every number doubles: about 11 point five percent a month, and 2 point five percent a day. The bell gets twice as wide, and flatter.",
+     "do": [
+      {
+       "hide": "n1"
+      },
+      {
+       "hide": "n2"
+      },
+      {
+       "hide": "n3"
+      },
+      {
+       "series": "c40",
+       "chart": "bl",
+       "pts": [
+        [
+         -30.0,
+         0.00118
+        ],
+        [
+         -29.5,
+         0.00132
+        ],
+        [
+         -29.0,
+         0.00147
+        ],
+        [
+         -28.5,
+         0.00164
+        ],
+        [
+         -28.0,
+         0.00183
+        ],
+        [
+         -27.5,
+         0.00203
+        ],
+        [
+         -27.0,
+         0.00224
+        ],
+        [
+         -26.5,
+         0.00248
+        ],
+        [
+         -26.0,
+         0.00274
+        ],
+        [
+         -25.5,
+         0.00302
+        ],
+        [
+         -25.0,
+         0.00332
+        ],
+        [
+         -24.5,
+         0.00364
+        ],
+        [
+         -24.0,
+         0.00398
+        ],
+        [
+         -23.5,
+         0.00436
+        ],
+        [
+         -23.0,
+         0.00475
+        ],
+        [
+         -22.5,
+         0.00518
+        ],
+        [
+         -22.0,
+         0.00563
+        ],
+        [
+         -21.5,
+         0.0061
+        ],
+        [
+         -21.0,
+         0.00661
+        ],
+        [
+         -20.5,
+         0.00715
+        ],
+        [
+         -20.0,
+         0.00771
+        ],
+        [
+         -19.5,
+         0.0083
+        ],
+        [
+         -19.0,
+         0.00892
+        ],
+        [
+         -18.5,
+         0.00957
+        ],
+        [
+         -18.0,
+         0.01025
+        ],
+        [
+         -17.5,
+         0.01096
+        ],
+        [
+         -17.0,
+         0.01169
+        ],
+        [
+         -16.5,
+         0.01245
+        ],
+        [
+         -16.0,
+         0.01323
+        ],
+        [
+         -15.5,
+         0.01403
+        ],
+        [
+         -15.0,
+         0.01486
+        ],
+        [
+         -14.5,
+         0.0157
+        ],
+        [
+         -14.0,
+         0.01657
+        ],
+        [
+         -13.5,
+         0.01744
+        ],
+        [
+         -13.0,
+         0.01833
+        ],
+        [
+         -12.5,
+         0.01923
+        ],
+        [
+         -12.0,
+         0.02013
+        ],
+        [
+         -11.5,
+         0.02104
+        ],
+        [
+         -11.0,
+         0.02195
+        ],
+        [
+         -10.5,
+         0.02285
+        ],
+        [
+         -10.0,
+         0.02375
+        ],
+        [
+         -9.5,
+         0.02463
+        ],
+        [
+         -9.0,
+         0.0255
+        ],
+        [
+         -8.5,
+         0.02635
+        ],
+        [
+         -8.0,
+         0.02718
+        ],
+        [
+         -7.5,
+         0.02798
+        ],
+        [
+         -7.0,
+         0.02875
+        ],
+        [
+         -6.5,
+         0.02949
+        ],
+        [
+         -6.0,
+         0.03019
+        ],
+        [
+         -5.5,
+         0.03084
+        ],
+        [
+         -5.0,
+         0.03146
+        ],
+        [
+         -4.5,
+         0.03202
+        ],
+        [
+         -4.0,
+         0.03254
+        ],
+        [
+         -3.5,
+         0.033
+        ],
+        [
+         -3.0,
+         0.0334
+        ],
+        [
+         -2.5,
+         0.03375
+        ],
+        [
+         -2.0,
+         0.03404
+        ],
+        [
+         -1.5,
+         0.03426
+        ],
+        [
+         -1.0,
+         0.03442
+        ],
+        [
+         -0.5,
+         0.03452
+        ],
+        [
+         0.0,
+         0.03455
+        ],
+        [
+         0.5,
+         0.03452
+        ],
+        [
+         1.0,
+         0.03442
+        ],
+        [
+         1.5,
+         0.03426
+        ],
+        [
+         2.0,
+         0.03404
+        ],
+        [
+         2.5,
+         0.03375
+        ],
+        [
+         3.0,
+         0.0334
+        ],
+        [
+         3.5,
+         0.033
+        ],
+        [
+         4.0,
+         0.03254
+        ],
+        [
+         4.5,
+         0.03202
+        ],
+        [
+         5.0,
+         0.03146
+        ],
+        [
+         5.5,
+         0.03084
+        ],
+        [
+         6.0,
+         0.03019
+        ],
+        [
+         6.5,
+         0.02949
+        ],
+        [
+         7.0,
+         0.02875
+        ],
+        [
+         7.5,
+         0.02798
+        ],
+        [
+         8.0,
+         0.02718
+        ],
+        [
+         8.5,
+         0.02635
+        ],
+        [
+         9.0,
+         0.0255
+        ],
+        [
+         9.5,
+         0.02463
+        ],
+        [
+         10.0,
+         0.02375
+        ],
+        [
+         10.5,
+         0.02285
+        ],
+        [
+         11.0,
+         0.02195
+        ],
+        [
+         11.5,
+         0.02104
+        ],
+        [
+         12.0,
+         0.02013
+        ],
+        [
+         12.5,
+         0.01923
+        ],
+        [
+         13.0,
+         0.01833
+        ],
+        [
+         13.5,
+         0.01744
+        ],
+        [
+         14.0,
+         0.01657
+        ],
+        [
+         14.5,
+         0.0157
+        ],
+        [
+         15.0,
+         0.01486
+        ],
+        [
+         15.5,
+         0.01403
+        ],
+        [
+         16.0,
+         0.01323
+        ],
+        [
+         16.5,
+         0.01245
+        ],
+        [
+         17.0,
+         0.01169
+        ],
+        [
+         17.5,
+         0.01096
+        ],
+        [
+         18.0,
+         0.01025
+        ],
+        [
+         18.5,
+         0.00957
+        ],
+        [
+         19.0,
+         0.00892
+        ],
+        [
+         19.5,
+         0.0083
+        ],
+        [
+         20.0,
+         0.00771
+        ],
+        [
+         20.5,
+         0.00715
+        ],
+        [
+         21.0,
+         0.00661
+        ],
+        [
+         21.5,
+         0.0061
+        ],
+        [
+         22.0,
+         0.00563
+        ],
+        [
+         22.5,
+         0.00518
+        ],
+        [
+         23.0,
+         0.00475
+        ],
+        [
+         23.5,
+         0.00436
+        ],
+        [
+         24.0,
+         0.00398
+        ],
+        [
+         24.5,
+         0.00364
+        ],
+        [
+         25.0,
+         0.00332
+        ],
+        [
+         25.5,
+         0.00302
+        ],
+        [
+         26.0,
+         0.00274
+        ],
+        [
+         26.5,
+         0.00248
+        ],
+        [
+         27.0,
+         0.00224
+        ],
+        [
+         27.5,
+         0.00203
+        ],
+        [
+         28.0,
+         0.00183
+        ],
+        [
+         28.5,
+         0.00164
+        ],
+        [
+         29.0,
+         0.00147
+        ],
+        [
+         29.5,
+         0.00132
+        ],
+        [
+         30.0,
+         0.00118
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "ms": 1600,
+       "label": "VIX 40",
+       "lat": [
+        16,
+        0.0125
+       ],
+       "ldx": 34,
+       "ldy": -18
+      },
+      {
+       "note": "n4",
+       "x": 590,
+       "y": 110,
+       "text": "VIX 20: ±5.8% a month",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "n5",
+       "x": 590,
+       "y": 145,
+       "text": "VIX 40: ±11.5% a month",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But look at the middle. The centre of the bell hasn't moved an inch. The market is paying for twice the size of move, and has said nothing new about direction.",
+     "do": [
+      {
+       "dot": "ctr",
+       "chart": "bl",
+       "at": [
+        0,
+        0.0691
+       ],
+       "text": "centre: still 0",
+       "tone": "amber",
+       "dy": -16
+      },
+      {
+       "note": "n6",
+       "x": 400,
+       "y": 428,
+       "text": "twice the size.  Nothing new about which way.",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. The VIX is 30, and the S&P is at 6,000. What's the approximate one-day and one-month 1σ move, in points? Pause and work it out.",
+     "speak": "Your turn. The VIX is 30, and the S and P is at 6,000. What's the approximate one-day and one-month one sigma move, in points? Pause and work it out.",
+     "ask": {
+      "q": "VIX 30, S&P at 6,000: about how many points is a one-day 1σ move? And a one-month one?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "VIX 30, S&P 500 at 6,000",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "q1",
+       "x": 60,
+       "y": 90,
+       "w": 320,
+       "h": 90,
+       "text": "one day?",
+       "size": 22,
+       "sub": "÷ √252  (or ÷ 16)",
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 420,
+       "y": 90,
+       "w": 320,
+       "h": 90,
+       "text": "one month?",
+       "size": 22,
+       "sub": "÷ √12",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One day: 30 divided by root 252 is about 1.89%. Of 6,000, that's about ±113 points. The rule of 16 gives 1.875%, nearly the same.",
+     "speak": "One day: 30 divided by root 252 is about 1 point eight nine percent. Of 6,000, that's about plus or minus 113 points. The rule of 16 gives 1 point eight seven five percent, nearly the same.",
+     "do": [
+      {
+       "sub": "q1",
+       "text": "1.89% → about ±113 points"
+      },
+      {
+       "pulse": "q1"
+      }
+     ]
+    },
+    {
+     "say": "One month: 30 divided by root 12 is 8.66%. That's about ±520 points.",
+     "speak": "One month: 30 divided by root 12 is 8 point six six percent. That's about plus or minus 520 points.",
+     "do": [
+      {
+       "sub": "q2",
+       "text": "8.66% → about ±520 points"
+      },
+      {
+       "pulse": "q2"
+      }
+     ]
+    },
+    {
+     "say": "And you'll notice, again, neither answer tells you which way. They tell you how much room to give a position.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 260,
+       "text": "both are ± : room to give a position, not a side to pick",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it can rise in a rally",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's another self-test question. Stocks are up 1.5% today, and the VIX is also up. Is that possible? And what might it mean? Pause and decide.",
+     "speak": "Here's another self-test question. Stocks are up 1 point five percent today, and the VIX is also up. Is that possible? And what might it mean? Pause and decide.",
+     "ask": {
+      "q": "Stocks are up 1.5% today and the VIX is also up. Is that possible, and what might it mean?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "stocks UP 1.5%, and the VIX UP too?",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "upi",
+       "name": "up",
+       "x": 160,
+       "y": 80,
+       "s": 0.9,
+       "label": "stocks +1.5%",
+       "tone": "green"
+      },
+      {
+       "icon": "vxi",
+       "name": "up",
+       "x": 540,
+       "y": 80,
+       "s": 0.9,
+       "label": "VIX up",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Yes, it's possible. Calls are part of the strip. Heavy demand for upside calls, a squeeze or a frenzy, lifts implied variance just like a rush into puts.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 230,
+       "w": 320,
+       "h": 80,
+       "text": "calls are in the strip",
+       "size": 22,
+       "sub": "a call frenzy lifts it too",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So does genuine two-sided uncertainty before a big event, where the outcome could go either way.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 420,
+       "y": 230,
+       "w": 320,
+       "h": 80,
+       "text": "two-sided uncertainty",
+       "size": 22,
+       "sub": "a binary event ahead",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "When stocks and the VIX rise together, that's your tell. The uncertainty being priced isn't only about a fall.",
+     "do": [
+      {
+       "note": "r3",
+       "x": 400,
+       "y": 370,
+       "text": "stocks and the VIX up together = the tell",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it usually spikes on down days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So why does it nearly always spike on down days? You met the answer in the vega and volatility surface class: the skew.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the skew, from the vega class",
+       "size": 26
+      },
+      {
+       "chart": "sk",
+       "x": 40,
+       "y": 70,
+       "w": 420,
+       "h": 320,
+       "title": "implied vol across strikes (illustrative)",
+       "xd": [
+        4300,
+        5700
+       ],
+       "yd": [
+        10,
+        36
+       ],
+       "yt": [
+        [
+         15,
+         "15%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         30,
+         "30%"
+        ]
+       ],
+       "xt": [
+        [
+         4500,
+         "puts"
+        ],
+        [
+         5000,
+         "spot"
+        ],
+        [
+         5500,
+         "calls"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "sks",
+       "chart": "sk",
+       "pts": [
+        [
+         4300,
+         26.3
+        ],
+        [
+         4350,
+         25.9
+        ],
+        [
+         4400,
+         25.4
+        ],
+        [
+         4450,
+         24.9
+        ],
+        [
+         4500,
+         24.5
+        ],
+        [
+         4550,
+         24.1
+        ],
+        [
+         4600,
+         23.6
+        ],
+        [
+         4650,
+         23.1
+        ],
+        [
+         4700,
+         22.7
+        ],
+        [
+         4750,
+         22.3
+        ],
+        [
+         4800,
+         21.8
+        ],
+        [
+         4850,
+         21.4
+        ],
+        [
+         4900,
+         20.9
+        ],
+        [
+         4950,
+         20.5
+        ],
+        [
+         5000,
+         20.0
+        ],
+        [
+         5050,
+         19.6
+        ],
+        [
+         5100,
+         19.1
+        ],
+        [
+         5150,
+         18.6
+        ],
+        [
+         5200,
+         18.2
+        ],
+        [
+         5250,
+         17.8
+        ],
+        [
+         5300,
+         17.3
+        ],
+        [
+         5350,
+         16.8
+        ],
+        [
+         5400,
+         16.4
+        ],
+        [
+         5450,
+         15.9
+        ],
+        [
+         5500,
+         15.5
+        ],
+        [
+         5550,
+         15.0
+        ],
+        [
+         5600,
+         14.6
+        ],
+        [
+         5650,
+         14.2
+        ],
+        [
+         5700,
+         13.7
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "S&P puts are almost always priced at a higher implied volatility than calls the same distance away. Institutions buy downside protection as a matter of routine. Few need upside protection.",
+     "speak": "S and P puts are almost always priced at a higher implied volatility than calls the same distance away. Institutions buy downside protection as a matter of routine. Few need upside protection.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 490,
+       "y": 80,
+       "w": 280,
+       "h": 84,
+       "text": "puts cost more",
+       "size": 22,
+       "sub": "routine crash insurance",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Add the weighting you saw in the formula, one over K squared, which gives low strikes more say.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 490,
+       "y": 184,
+       "w": 280,
+       "h": 84,
+       "text": "1/K² weighting",
+       "size": 22,
+       "sub": "low strikes count more",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Together, those two are why the index is usually driven by downside demand, even though it measures both sides. The fear lives in the skew, not in the level.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 490,
+       "y": 288,
+       "w": 280,
+       "h": 100,
+       "text": "usually driven\nby downside demand",
+       "size": 21,
+       "sub": "but it measures both sides",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Term structure: VIX vs VIX3M",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The VIX has siblings at other horizons. The most used is VIX3M: the same calculation, over three months instead of one.",
+     "speak": "The VIX has siblings at other horizons. The most used is VIX three M: the same calculation, over three months instead of one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "VIX (30 days) vs VIX3M (3 months)",
+       "size": 26
+      },
+      {
+       "chart": "ts",
+       "x": 40,
+       "y": 70,
+       "w": 420,
+       "h": 320,
+       "title": "the two horizons (illustrative shapes)",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        10,
+        34
+       ],
+       "yt": [],
+       "xt": [
+        [
+         1,
+         "VIX: 1 m"
+        ],
+        [
+         3,
+         "VIX3M: 3 m"
+        ]
+       ],
+       "pl": 30
+      }
+     ]
+    },
+    {
+     "say": "In the vega class you saw the term structure: implied vol across expiries. Comparing these two is the simplest way to read it.",
+     "do": []
+    },
+    {
+     "say": "Usually the VIX sits below VIX3M. That's called contango: nothing's happening now, but anything could happen over three months. Most days look like this.",
+     "speak": "Usually the VIX sits below VIX three M. That's called contango: nothing's happening now, but anything could happen over three months. Most days look like this.",
+     "do": [
+      {
+       "series": "cn",
+       "chart": "ts",
+       "pts": [
+        [
+         0.5,
+         14.5
+        ],
+        [
+         1,
+         15
+        ],
+        [
+         2,
+         16.6
+        ],
+        [
+         3,
+         18
+        ],
+        [
+         3.5,
+         18.5
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "label": "contango",
+       "lat": [
+        3.5,
+        18.5
+       ],
+       "ldy": 18
+      },
+      {
+       "box": "c1",
+       "x": 490,
+       "y": 80,
+       "w": 280,
+       "h": 90,
+       "text": "contango: VIX < VIX3M",
+       "size": 20,
+       "sub": "the usual, calm state",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "When the VIX climbs above VIX3M, the curve inverts. That's backwardation. The next thirty days are priced as more uncertain than the next ninety. Something is happening now.",
+     "speak": "When the VIX climbs above VIX three M, the curve inverts. That's backwardation. The next thirty days are priced as more uncertain than the next ninety. Something is happening now.",
+     "do": [
+      {
+       "series": "iv",
+       "chart": "ts",
+       "pts": [
+        [
+         0.5,
+         31
+        ],
+        [
+         1,
+         29.5
+        ],
+        [
+         2,
+         27.2
+        ],
+        [
+         3,
+         25.5
+        ],
+        [
+         3.5,
+         25
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "label": "inverted",
+       "lat": [
+        2,
+        27.2
+       ],
+       "ldy": -18
+      },
+      {
+       "box": "c2",
+       "x": 490,
+       "y": 190,
+       "w": 280,
+       "h": 90,
+       "text": "backwardation: VIX > VIX3M",
+       "size": 20,
+       "sub": "something is happening now",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On this desk's data, inversions are brief. The median one lasts a single session. Keep that in mind for the tests later.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 490,
+       "y": 300,
+       "w": 280,
+       "h": 90,
+       "text": "inversions are brief",
+       "size": 20,
+       "sub": "median: one session",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Implied vs realised",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second comparison is implied versus realised. Implied volatility, the VIX, is what the market is paying for. Realised volatility is what the index actually did, measured from its own returns.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what you pay for vs what you get",
+       "size": 26
+      },
+      {
+       "box": "i1",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 84,
+       "text": "implied (the VIX)",
+       "size": 22,
+       "sub": "what the market pays for",
+       "tone": "blue"
+      },
+      {
+       "box": "i2",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 84,
+       "text": "realised",
+       "size": 22,
+       "sub": "what the index actually did",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On average, implied sits above realised. Option sellers earn an insurance premium for carrying crash risk. It's called the variance risk premium, and it's well documented.",
+     "do": [
+      {
+       "box": "i3",
+       "x": 160,
+       "y": 190,
+       "w": 480,
+       "h": 80,
+       "text": "implied > realised, on average",
+       "size": 22,
+       "sub": "the variance risk premium",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "There's a popular extension of that idea. When implied is very far above realised, the market is over-insured, so things will calm down.",
+     "do": [
+      {
+       "box": "i4",
+       "x": 160,
+       "y": 290,
+       "w": 480,
+       "h": 80,
+       "text": "\"over-insured → it'll calm down\"",
+       "size": 22,
+       "sub": "the folk story",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Here's the self-test question. A colleague says implied vol is way above realised, everyone's over-hedged, so expect calm. What would you guess this desk found? Pause and decide.",
+     "ask": {
+      "q": "Implied vol is far above realised. Does that mean calm ahead, or wider ranges ahead?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The opposite. When the VIX was far above realised, the following weeks ran wider, not calmer. Realised caught up to implied.",
+     "do": [
+      {
+       "cross": "i4"
+      },
+      {
+       "note": "i5",
+       "x": 400,
+       "y": 405,
+       "text": "tested: wider weeks followed. Realised caught up.",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The chain: who is forced to do what",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The VIX doesn't move by itself. It moves because specific people are forced to pay more, or charge more, for options. Here's how a typical spike runs.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a spike, link by link",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "First, a shock. A surprise data print, a big gap, a funding scare makes the next month's range genuinely harder to call.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "shock",
+       "size": 20,
+       "sub": "range harder to call",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then hedgers. Portfolio managers with mandates must protect themselves, so they buy puts, and some buy calls to cover short positions.",
+     "do": [
+      {
+       "box": "l2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "hedgers",
+       "size": 20,
+       "sub": "buy puts (and calls)",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "l1",
+        "l2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Market makers, the firms that sell them those options, are now short more options. So they must raise the implied vol they quote, to be paid for that risk.",
+     "do": [
+      {
+       "box": "l3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "market makers",
+       "size": 20,
+       "sub": "raise quoted vol",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "l2",
+        "l3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then the formula. Higher out-of-the-money prices on the strip mechanically lift sigma squared, so the VIX prints higher.",
+     "do": [
+      {
+       "box": "l4",
+       "x": 540,
+       "y": 230,
+       "w": 230,
+       "h": 90,
+       "text": "the formula",
+       "size": 20,
+       "sub": "σ² up → VIX up",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "l3",
+        "l4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Funds that sold volatility for income are hit on their marks, and must buy it back. More demand. Higher still.",
+     "do": [
+      {
+       "box": "l5",
+       "x": 285,
+       "y": 230,
+       "w": 230,
+       "h": 90,
+       "text": "short-vol sellers",
+       "size": 20,
+       "sub": "forced to buy back",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "l4",
+        "l5"
+       ]
+      },
+      {
+       "pulse": "l4"
+      }
+     ]
+    },
+    {
+     "say": "The outcome is a wider expected range, priced in both directions. The chain says how big. It never says which way.",
+     "do": [
+      {
+       "box": "l6",
+       "x": 30,
+       "y": 230,
+       "w": 230,
+       "h": 90,
+       "text": "outcome",
+       "size": 20,
+       "sub": "wider range, both ways",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "l5",
+        "l6"
+       ]
+      },
+      {
+       "note": "o",
+       "x": 400,
+       "y": 420,
+       "text": "the chain says how big, never which way",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: February 2018",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's that chain for real. Through 2017 the VIX sat very low, and inverse-VIX notes, which paid out when volatility stayed low, grew popular. They rebalanced daily, so when VIX futures rose, they had to buy into the close.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "5 February 2018: \"Volmageddon\"",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 76,
+       "w": 340,
+       "h": 80,
+       "text": "inverse-VIX notes",
+       "size": 22,
+       "sub": "had to BUY into a rise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On Monday the fifth of February 2018, the S&P 500 fell about 4%. The VIX closed at 37.32, against 17.31 the Friday before. More than doubling in one session.",
+     "speak": "On Monday the fifth of February 2018, the S and P 500 fell about 4 percent. The VIX closed at 37 point three two, against 17 point three one the Friday before. More than doubling in one session.",
+     "do": [
+      {
+       "chart": "vb",
+       "x": 420,
+       "y": 66,
+       "w": 340,
+       "h": 210,
+       "title": "VIX close",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        45
+       ],
+       "yt": [
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "Fri 2 Feb"
+        ],
+        [
+         2,
+         "Mon 5 Feb"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "bars": "vbb",
+       "chart": "vb",
+       "data": [
+        [
+         1,
+         17.31,
+         "17.31",
+         "blue"
+        ],
+        [
+         2,
+         37.32,
+         "37.32",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Overnight, the largest inverse-VIX note lost more than 90% of its value, and its issuer ended it. The forced buyers made the spike bigger. The spike destroyed them.",
+     "speak": "Overnight, the largest inverse-VIX note lost more than 90 percent of its value, and its issuer ended it. The forced buyers made the spike bigger. The spike destroyed them.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 40,
+       "y": 176,
+       "w": 340,
+       "h": 80,
+       "text": "largest inverse note",
+       "size": 22,
+       "sub": "lost more than 90% overnight",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now the lesson's drill. You're long the S&P, sized for last week's calm. A colleague says the fear gauge is screaming, so flip short.",
+     "speak": "Now the lesson's drill. You're long the S and P, sized for last week's calm. A colleague says the fear gauge is screaming, so flip short.",
+     "do": []
+    },
+    {
+     "say": "Don't flip: that reads a direction into a number that has none. Resize instead. 37.32 divided by 16 is about 2.3% a day, against about 1.1% at 17.31. So cut the position by roughly half, and widen the stop.",
+     "speak": "Don't flip: that reads a direction into a number that has none. Resize instead. 37 point three two divided by 16 is about 2 point three percent a day, against about 1 point one percent at 17 point three one. So cut the position by roughly half, and widen the stop.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 40,
+       "y": 284,
+       "w": 720,
+       "h": 80,
+       "text": "resize, don't flip: 1.1% → 2.3% a day",
+       "size": 22,
+       "sub": "about half the size, a wider stop; direction stays your call",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And what did the VIX tell anyone? The next weeks really were wilder. But where the S&P would be a few months later, it never said a word.",
+     "speak": "And what did the VIX tell anyone? The next weeks really were wilder. But where the S and P would be a few months later, it never said a word.",
+     "do": [
+      {
+       "note": "v4",
+       "x": 400,
+       "y": 405,
+       "text": "right about SIZE.  Silent about direction.",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: August 2024",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more episode. On 5 August 2024, during a global unwind of yen-funded carry trades, Japan's Nikkei fell more than 12%.",
+     "speak": "One more episode. On 5 August 2024, during a global unwind of yen-funded carry trades, Japan's Nikkei fell more than 12 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "5 August 2024",
+       "size": 28,
+       "tone": "red"
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 70,
+       "text": "Nikkei down more than 12%: the yen carry unwind",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Before and just after the US open, the VIX printed above 65 intraday. That's one of its highest readings on record.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 84,
+       "text": "intraday: above 65",
+       "size": 22,
+       "sub": "one of the highest on record",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Yet it closed the same day near 39. And within a couple of weeks it was back near the high teens.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 84,
+       "text": "close: near 39",
+       "size": 22,
+       "sub": "high teens in a couple of weeks",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Part of that spike came from thin, wide quotes on the options in the strip. The VIX uses mid-prices, so a gap in quotes can lift it before much has traded.",
+     "do": [
+      {
+       "note": "a4",
+       "x": 400,
+       "y": 300,
+       "text": "thin, wide quotes on the strip can lift the print",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson: an intraday VIX print is a price in a stressed market, not a settled measurement. Check the close, and check the term structure.",
+     "do": [
+      {
+       "box": "a5",
+       "x": 110,
+       "y": 335,
+       "w": 580,
+       "h": 76,
+       "text": "intraday print ≠ a settled measurement",
+       "size": 22,
+       "sub": "check the close and VIX3M",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do professionals actually use the VIX? Four ways.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four ways the desk uses it",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One: size positions and stops. Convert the VIX into a daily 1σ move, so an ordinary move doesn't take you out. A higher VIX means smaller size, not a different direction.",
+     "speak": "One: size positions and stops. Convert the VIX into a daily one sigma move, so an ordinary move doesn't take you out. A higher VIX means smaller size, not a different direction.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "1. size and stops",
+       "size": 22,
+       "sub": "VIX → a daily 1σ move",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two: watch VIX against VIX3M, the cleanest flag for is something happening now. A first-day inversion is a range warning, not a bottom or crash call.",
+     "speak": "Two: watch VIX against VIX three M, the cleanest flag for is something happening now. A first-day inversion is a range warning, not a bottom or crash call.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "2. term structure",
+       "size": 22,
+       "sub": "inversion = a range warning",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three: compare implied with realised. The gap is the insurance premium, but an extreme gap has come before wider ranges here.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "3. implied vs realised",
+       "size": 22,
+       "sub": "extreme gap → wider, not calmer",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four: read the skew separately. How much more puts cost than calls is a different question from the level. That's where the fear actually lives.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "4. read the skew",
+       "size": 22,
+       "sub": "where the fear lives",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five traps to avoid.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "five common pitfalls",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One. The VIX is high, so stocks will fall. No. A high reading says moves will be bigger, and is silent on direction.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 74,
+       "w": 720,
+       "h": 58,
+       "text": "1. \"VIX high, so stocks will fall\"  → size, not sign",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two. Treating the 1σ move as a cap. About one month in three lands outside it, even on a bell curve.",
+     "speak": "Two. Treating the one sigma move as a cap. About one month in three lands outside it, even on a bell curve.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 40,
+       "y": 142,
+       "w": 720,
+       "h": 58,
+       "text": "2. treating 1σ as a cap  → 1 month in 3 lands outside",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three. Quoting an intraday spike as the VIX. In a thin market, wide option quotes can lift it. Check the close and VIX3M first.",
+     "speak": "Three. Quoting an intraday spike as the VIX. In a thin market, wide option quotes can lift it. Check the close and VIX three M first.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 40,
+       "y": 210,
+       "w": 720,
+       "h": 58,
+       "text": "3. an intraday spike as \"the VIX\"  → check the close",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four. Buying VIX and expecting the index. You can't buy the index itself. VIX futures roll along the term structure, and in normal contango that roll is a steady cost.",
+     "do": [
+      {
+       "box": "x4",
+       "x": 40,
+       "y": 278,
+       "w": 720,
+       "h": 58,
+       "text": "4. \"buying the VIX\"  → futures roll: a steady cost",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five. Over-insured means it'll calm down. Tested here: an extreme implied-over-realised ratio came before wider ranges.",
+     "do": [
+      {
+       "box": "x5",
+       "x": 40,
+       "y": 346,
+       "w": 720,
+       "h": 58,
+       "text": "5. \"over-insured, it'll calm down\"  → it ran wider",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: the inverted curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, what did this desk find when it tested the VIX? Every result that held up is about range. None is about direction.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "desk tests: size, never sign",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First, VIX above VIX3M. From the first day of an inversion, the desk measured the next five sessions' range against matched ordinary days, in ATR, a yardstick for range.",
+     "speak": "First, VIX above VIX three M. From the first day of an inversion, the desk measured the next five sessions' range against matched ordinary days, in A T R, a yardstick for range.",
+     "do": [
+      {
+       "chart": "inv",
+       "x": 40,
+       "y": 70,
+       "w": 450,
+       "h": 330,
+       "title": "next 5 sessions: extra range (ATR)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        1.0
+       ],
+       "yt": [
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         0.75,
+         "0.75"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "S&P"
+        ],
+        [
+         2,
+         "Nasdaq"
+        ],
+        [
+         3,
+         "USD/JPY"
+        ],
+        [
+         4,
+         "gold"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "The S&P 500 ran +0.76 ATR wider. The Nasdaq 100, +0.82. Dollar yen, +0.44. And gold, +0.43. That's 86 inversions since 2008, and every interval was clear of zero.",
+     "speak": "The S and P 500 ran plus nought point seven six A T R wider. The Nasdaq 100, plus nought point eight two. Dollar yen, plus nought point four four. And gold, plus nought point four three. That's 86 inversions since 2008, and every interval was clear of zero.",
+     "do": [
+      {
+       "bars": "ib",
+       "chart": "inv",
+       "data": [
+        [
+         1,
+         0.76,
+         "+0.76",
+         "green"
+        ],
+        [
+         2,
+         0.82,
+         "+0.82",
+         "green"
+        ],
+        [
+         3,
+         0.44,
+         "+0.44",
+         "green"
+        ],
+        [
+         4,
+         0.43,
+         "+0.43",
+         "green"
+        ]
+       ],
+       "bw": 54
+      }
+     ]
+    },
+    {
+     "say": "Desk test: held up. Range, not direction. And it applies to the first day of an inversion. Later days of a long inversion weren't tested.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 510,
+       "y": 80,
+       "w": 260,
+       "h": 100,
+       "text": "held up",
+       "size": 26,
+       "sub": "vix-inversion",
+       "tone": "green"
+      },
+      {
+       "box": "ok2",
+       "x": 510,
+       "y": 200,
+       "w": 260,
+       "h": 100,
+       "text": "range, not direction",
+       "size": 20,
+       "sub": "first day only",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A second check, on the month after an inversion, leaned the same way. But after a re-run it has only ten firings, so it's too small to tell. Lean on the five-session result.",
+     "do": [
+      {
+       "box": "uw",
+       "x": 510,
+       "y": 320,
+       "w": 260,
+       "h": 90,
+       "text": "month after: too small to tell",
+       "size": 16,
+       "sub": "mv-vixterm-range",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: over-insured, and fear gold",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, the over-insured story. The desk took days when the VIX, divided by the last twenty sessions' realised S&P volatility, was in the top tenth. That's 88 first days since 2010.",
+     "speak": "Next, the over-insured story. The desk took days when the VIX, divided by the last twenty sessions' realised S and P volatility, was in the top tenth. That's 88 first days since 2010.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "implied far above realised: calmer, or wider?",
+       "size": 24
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 70,
+       "text": "Nasdaq 100, next 5 sessions",
+       "size": 21,
+       "sub": "+0.38 ATR wider",
+       "tone": "green"
+      },
+      {
+       "box": "o2",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 70,
+       "text": "Nasdaq 100, next 20 sessions",
+       "size": 21,
+       "sub": "+0.56 ATR wider",
+       "tone": "green"
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 70,
+       "text": "S&P 500, next 20 sessions",
+       "size": 21,
+       "sub": "+0.67 ATR wider",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The Nasdaq 100 ran +0.38 ATR wider over the next five sessions, and +0.56 over twenty. The S&P 500 ran +0.67 wider over twenty. Its five-session number, +0.17, wasn't shown.",
+     "speak": "The Nasdaq 100 ran plus nought point three eight A T R wider over the next five sessions, and plus nought point five six over twenty. The S and P 500 ran plus nought point six seven wider over twenty. Its five-session number, plus nought point one seven, wasn't shown.",
+     "do": [
+      {
+       "note": "o4",
+       "x": 215,
+       "y": 350,
+       "text": "S&P next 5: +0.17, not shown",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Desk test: held up. Realised volatility catches up to implied. A reason to expect wider indices over the coming weeks, not calmer ones. Range, not direction.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "held up",
+       "size": 26,
+       "sub": "iv-over-rv-wider",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the one test that read the VIX as a directional fear signal: fear buys gold. After 63 VIX spikes since 2010, no fear bid in gold was shown, and none ruled out. Too small to tell.",
+     "do": [
+      {
+       "box": "fg",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "\"fear buys gold\"",
+       "size": 22,
+       "sub": "too small to tell (fear-gold)",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The house rule all of this adds up to: volatility tells you about size, never about sign.",
+     "do": [
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 410,
+       "text": "volatility tells you about size, never about sign",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The VIX is thirty-day implied volatility, built from a strip of puts and calls. It's the square root of the market's expected variance, times 100. A price for size, not a mood.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "VIX = 100 × √(expected variance)",
+       "size": 22,
+       "sub": "from puts AND calls: a price for size",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "To use it, divide by root 12 for a one-month 1σ move, or by 16 for a day. Double the VIX, and the bell doubles in width, centre still at zero.",
+     "speak": "To use it, divide by root 12 for a one-month one sigma move, or by 16 for a day. Double the VIX, and the bell doubles in width, centre still at zero.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "÷ √12 a month,  ÷ 16 a day",
+       "size": 22,
+       "sub": "VIX 20 ≈ ±5.8% a month, centred on zero",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "An inverted curve and an extreme implied-over-realised gap both came before wider ranges here. Range, never direction. And fear buys gold was too small to tell.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "inversion, implied ≫ realised → wider",
+       "size": 22,
+       "sub": "range, never direction",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live bell-curve calculator, the 2018 drill and the full self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the calculator, the 2018 drill and the self-test",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4052 @@
+{
+ "slug": "black-scholes",
+ "title": "Black-Scholes-Merton, from scratch",
+ "lesson": "lessons/black-scholes.html",
+ "minutes": 20,
+ "blurb": "How copying an option with stock and cash prices it with no forecast, the formula built piece by piece, the Greeks, and where it broke in 1987.",
+ "sources": [
+  "lessons/black-scholes.html",
+  "js/deskEvidence.js: iv-over-rv-wider"
+ ],
+ "scenes": [
+  {
+   "title": "Why this lesson matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You may have heard that dealers hedging options can push a market around, so a big strike acts like a magnet or a wall.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 84,
+       "text": "dealers hedging options → magnets and walls",
+       "sub": "short gamma: buy as price rises, sell as it falls",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Those stories use two words, delta and gamma. This lesson is where those words come from. They're the first and second slopes of one formula.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 84,
+       "text": "delta and gamma = slopes of one formula",
+       "sub": "not folklore: maths",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In 1973, Black, Scholes and Merton showed how to price an option without guessing where the market goes.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 84,
+       "text": "1973: Black, Scholes and Merton",
+       "sub": "an option price with no forecast",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What should a promise cost?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Remember the four positions? Say you sold a call. You've promised to sell someone a share at 100 dollars, any time over the next year, however high it goes.",
+     "do": [
+      {
+       "icon": "person",
+       "name": "person",
+       "x": 70,
+       "y": 60,
+       "s": 0.95,
+       "label": "you, the seller"
+      },
+      {
+       "icon": "scroll",
+       "name": "scroll",
+       "x": 320,
+       "y": 60,
+       "s": 0.95,
+       "label": "promise: sell at $100",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "person",
+        "scroll"
+       ],
+       "label": "sold a call"
+      }
+     ]
+    },
+    {
+     "say": "If the stock rockets to 200, you hand over a 200 dollar share for 100. That's a 100 dollar loss on every share.",
+     "do": [
+      {
+       "icon": "rocket",
+       "name": "rocket",
+       "x": 580,
+       "y": 60,
+       "s": 0.95,
+       "label": "stock → $200",
+       "tone": "red"
+      },
+      {
+       "note": "loss",
+       "x": 400,
+       "y": 250,
+       "text": "you lose $100 on every share",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So how much should you charge for that promise? It sounds like you'd have to know where the stock is going.",
+     "do": [
+      {
+       "box": "q",
+       "x": 150,
+       "y": 300,
+       "w": 500,
+       "h": 84,
+       "text": "what should the promise cost?",
+       "sub": "a forecast seems to be needed",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Build a copy",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the trick. Build your own copy of the option out of just two things: the stock itself, and cash earning a safe rate of interest.",
+     "do": [
+      {
+       "icon": "stk",
+       "name": "up",
+       "x": 50,
+       "y": 50,
+       "s": 0.85,
+       "label": "the stock",
+       "tone": "blue"
+      },
+      {
+       "note": "plus",
+       "x": 175,
+       "y": 95,
+       "text": "+",
+       "size": 40
+      },
+      {
+       "icon": "cash",
+       "name": "piggy",
+       "x": 210,
+       "y": 50,
+       "s": 0.85,
+       "label": "safe cash",
+       "tone": "green",
+       "sym": "$"
+      },
+      {
+       "note": "eqs",
+       "x": 345,
+       "y": 95,
+       "text": "=",
+       "size": 40
+      },
+      {
+       "icon": "copy",
+       "name": "scroll",
+       "x": 380,
+       "y": 50,
+       "s": 0.85,
+       "label": "a copy of the option",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Deep in the money, the option behaves like the stock, so the copy holds nearly a whole share. Far out of the money, it holds almost none. At the money, about half.",
+     "do": [
+      {
+       "box": "h0",
+       "x": 30,
+       "y": 190,
+       "w": 236,
+       "h": 72,
+       "text": "far out of the money",
+       "sub": "≈ 0 shares",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "h1",
+       "x": 282,
+       "y": 190,
+       "w": 236,
+       "h": 72,
+       "text": "at the money",
+       "sub": "≈ ½ a share",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 534,
+       "y": 190,
+       "w": 236,
+       "h": 72,
+       "text": "deep in the money",
+       "sub": "≈ 1 share",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Keep adjusting that mix, and at expiry the copy pays exactly what the option pays, whether the stock went to 50 or to 500.",
+     "do": [
+      {
+       "note": "adj",
+       "x": 400,
+       "y": 300,
+       "text": "keep adjusting → the same payoff in every future",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Two things that always pay the same must cost the same today, or you'd buy the cheap one, sell the dear one, and pocket free money. So the option's fair price is the cost of building the copy.",
+     "do": [
+      {
+       "icon": "scales",
+       "name": "scales",
+       "x": 620,
+       "y": 45,
+       "s": 0.85,
+       "label": "same payoff,\nsame price",
+       "tone": "amber"
+      },
+      {
+       "note": "fair",
+       "x": 400,
+       "y": 350,
+       "text": "fair price = the cost of the copy",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. Does your own view, whether the stock goes up or down, change that fair price? Pause and decide.",
+     "ask": {
+      "q": "Does your view of the stock's direction change the option's fair price?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "It doesn't. Building the copy only needs to know how much the stock moves around, never which way. That's the most surprising fact in the whole model.",
+     "do": [
+      {
+       "note": "nodir",
+       "x": 400,
+       "y": 405,
+       "text": "needs: how much it moves.  Not needed: which way.",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Layer one: how prices move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The maths comes in three layers: how prices move, the copying argument, and the formula. Layer one is the price model from the Itô class. The next tiny price change, d S, has two parts.",
+     "speak": "The maths comes in three layers: how prices move, the copying argument, and the formula. Layer one is the price model from the Ito class. The next tiny price change, d S, has two parts.",
+     "do": [
+      {
+       "chip": "l1",
+       "x": 160,
+       "y": 32,
+       "text": "1 · price model",
+       "tone": "amber"
+      },
+      {
+       "chip": "l2",
+       "x": 400,
+       "y": 32,
+       "text": "2 · copy argument"
+      },
+      {
+       "chip": "l3",
+       "x": 640,
+       "y": 32,
+       "text": "3 · the formula"
+      },
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 95,
+       "size": 40,
+       "parts": [
+        [
+         "dS",
+         "ds"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "μS dt",
+         "drift",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "σS dW",
+         "kick",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "ds",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "First, the drift: mu, the expected return, times the price, times a tiny slice of time. It's exactly what forecasters argue about, so keep an eye on it.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": "drift"
+      },
+      {
+       "hl": "g",
+       "part": "drift",
+       "tone": "blue"
+      },
+      {
+       "note": "dn",
+       "x": 310,
+       "y": 150,
+       "text": "drift: expected return μ",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, the random kick: sigma, the volatility, times the price, times d W, the Brownian wiggle.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": [
+        "p",
+        "kick"
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "kick",
+       "tone": "amber"
+      },
+      {
+       "note": "kn",
+       "x": 560,
+       "y": 150,
+       "text": "kick: volatility σ",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Both parts grow with the price, so moves are percentages. A 1% wobble on a $10 stock is 10 cents. On a $1000 stock, it's $10.",
+     "speak": "Both parts grow with the price, so moves are percentages. A 1 percent wobble on a 10 dollars stock is 10 cents. On a 1000 dollars stock, it's 10 dollars.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 190,
+       "w": 320,
+       "h": 80,
+       "text": "$10 stock",
+       "sub": "1% wobble = 10 cents",
+       "tone": "blue"
+      },
+      {
+       "box": "w2",
+       "x": 420,
+       "y": 190,
+       "w": 320,
+       "h": 80,
+       "text": "$1000 stock",
+       "sub": "1% wobble = $10",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the price can never go negative, and big moves compound. The model also assumes sigma never changes and prices never jump. Real markets break both.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "assumes: σ is constant, prices never jump",
+       "sub": "real markets break both",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Layer two: the hedge cancels the noise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the copying argument, made precise. You sold one option, so you buy delta shares of the stock, where delta is how much the option moves for each $1 move in the stock.",
+     "speak": "Now the copying argument, made precise. You sold one option, so you buy delta shares of the stock, where delta is how much the option moves for each 1 dollars move in the stock.",
+     "do": [
+      {
+       "chip": "l2",
+       "x": 400,
+       "y": 32,
+       "text": "2 · copy argument",
+       "tone": "amber"
+      },
+      {
+       "box": "o",
+       "x": 60,
+       "y": 70,
+       "w": 300,
+       "h": 84,
+       "text": "sold 1 option",
+       "sub": "short the option",
+       "tone": "red"
+      },
+      {
+       "box": "d",
+       "x": 440,
+       "y": 70,
+       "w": 300,
+       "h": 84,
+       "text": "bought Δ shares",
+       "sub": "Δ = option move per $1",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Over the next instant, the option's random shock is delta times the stock's. You're short one and long the other, so the shocks cancel.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 210,
+       "size": 30,
+       "parts": [
+        [
+         "option's shock",
+         "a",
+         "red"
+        ],
+        [
+         "  +  ",
+         "p"
+        ],
+        [
+         "stock's shock",
+         "b",
+         "blue"
+        ],
+        [
+         "  =  0",
+         "z",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "c",
+       "part": "z"
+      }
+     ]
+    },
+    {
+     "say": "Keep rebalancing, and what's left has no randomness at all.",
+     "do": [
+      {
+       "note": "rb",
+       "x": 400,
+       "y": 268,
+       "text": "rebalance constantly → no risk left",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And a riskless portfolio must earn exactly the safe interest rate, r. Otherwise you could borrow or lend at r against it, for free money.",
+     "do": [
+      {
+       "box": "rf",
+       "x": 140,
+       "y": 310,
+       "w": 520,
+       "h": 90,
+       "text": "riskless → must earn the safe rate r",
+       "sub": "otherwise: free money",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Black-Scholes equation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Set that hedged return equal to the safe rate, work through the calculus, and you get an equation that every fairly priced option's value, V, must obey.",
+     "do": [
+      {
+       "note": "v",
+       "x": 400,
+       "y": 40,
+       "text": "V = the option's value, at price S and time t",
+       "size": 21
+      },
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "∂V/∂t",
+         "th",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "rS ∂V/∂S",
+         "de",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p2",
+         null,
+         true
+        ],
+        [
+         "½σ²S² ∂²V/∂S²",
+         "ga",
+         null,
+         true
+        ],
+        [
+         " − rV",
+         "rv",
+         null,
+         true
+        ],
+        [
+         " = 0",
+         "z",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The first term is how the value changes as time passes. That's theta, the time decay.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": "th"
+      },
+      {
+       "hl": "p",
+       "part": "th",
+       "tone": "blue"
+      },
+      {
+       "note": "nth",
+       "x": 150,
+       "y": 170,
+       "text": "theta:\ntime decay",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second is the safe rate, times the price, times how the value changes with the price. That slope is delta.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": [
+        "p1",
+        "de"
+       ]
+      },
+      {
+       "hl": "p",
+       "part": "de",
+       "tone": "green"
+      },
+      {
+       "note": "nde",
+       "x": 265,
+       "y": 170,
+       "text": "delta:\nthe slope",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The third is half sigma squared, times the price squared, times the curvature: how fast delta itself changes. That's gamma. And the half sigma squared is the same Itô term you met last class.",
+     "speak": "The third is half sigma squared, times the price squared, times the curvature: how fast delta itself changes. That's gamma. And the half sigma squared is the same Ito term you met last class.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": [
+        "p2",
+        "ga"
+       ]
+      },
+      {
+       "hl": "p",
+       "part": "ga",
+       "tone": "amber"
+      },
+      {
+       "note": "nga",
+       "x": 470,
+       "y": 170,
+       "text": "gamma:\nthe curvature",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then subtract the safe rate times the value, and it all equals zero. Just notice its terms are the Greeks.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": [
+        "rv",
+        "z"
+       ]
+      },
+      {
+       "hl": "p"
+      },
+      {
+       "box": "sum",
+       "x": 110,
+       "y": 260,
+       "w": 580,
+       "h": 90,
+       "text": "the precise form of “no free lunch”",
+       "sub": "its pieces are theta, delta and gamma",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where did μ go?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A question from the lesson's self-test. The price model had mu, the expected return, in it. Where did mu go, and why? Pause and think.",
+     "ask": {
+      "q": "μ was in the price model. Why isn't it in the pricing equation?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 50,
+       "size": 28,
+       "parts": [
+        [
+         "price model:  dS = ",
+         "a"
+        ],
+        [
+         "μS dt",
+         "mu",
+         "blue"
+        ],
+        [
+         " + σS dW",
+         "b"
+        ]
+       ]
+      },
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 110,
+       "size": 26,
+       "parts": [
+        [
+         "equation:  ∂V/∂t + rS ∂V/∂S + ½σ²S² ∂²V/∂S² − rV = 0",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Mu cancelled out in the hedge. The copy's return depends only on how the option moves against the stock, and that's set by sigma, not by which way the stock drifts. The safe rate r takes mu's place.",
+     "do": [
+      {
+       "hl": "a",
+       "part": "mu",
+       "tone": "red"
+      },
+      {
+       "box": "x",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 90,
+       "text": "μ cancelled in the hedge; r takes its place",
+       "sub": "price needs σ, never a forecast",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This is called risk-neutral pricing. For pricing only, never for predicting, you may act as if every asset grows at the safe rate.",
+     "do": [
+      {
+       "box": "rn",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 90,
+       "text": "risk-neutral: price as if everything grows at r",
+       "sub": "for pricing, never for predicting",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Layer three: the formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Layer three. Solve that equation for a European call, one that can only be used on its expiry day, and you get the famous formula. C is the call's fair price today.",
+     "do": [
+      {
+       "chip": "l3",
+       "x": 400,
+       "y": 28,
+       "text": "3 · the formula",
+       "tone": "amber"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 78,
+       "size": 38,
+       "parts": [
+        [
+         "C = ",
+         "c"
+        ],
+        [
+         "S₀N(d₁)",
+         "recv",
+         null,
+         true
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "Ke⁻ʳᵀ",
+         "disc",
+         null,
+         true
+        ],
+        [
+         "N(d₂)",
+         "nd2",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, what you receive: the stock price today, S nought, times a weight, N of d one. That weight is also delta, the number of shares the copy holds.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "recv"
+      },
+      {
+       "hl": "f",
+       "part": "recv",
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 290,
+       "y": 132,
+       "text": "what you receive\n(weight = delta)",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then subtract what you pay: the strike, K, times e to the minus r T, which shrinks the strike back into today's money.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "m",
+        "disc"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "disc",
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 470,
+       "y": 132,
+       "text": "strike, in\ntoday's money",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And that's weighted by N of d two: the model's chance that the call finishes in the money, so you really do pay the strike.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": "nd2"
+      },
+      {
+       "hl": "f",
+       "part": "nd2",
+       "tone": "amber"
+      },
+      {
+       "note": "n3",
+       "x": 612,
+       "y": 132,
+       "text": "chance it ends\nin the money",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the whole formula reads: what you expect to receive, minus what you expect to pay, each weighted by its chance and brought back to today.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "note": "rd",
+       "x": 400,
+       "y": 200,
+       "text": "receive − pay, each weighted by its chance",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "N itself is the bell-curve lookup from statistics. It turns any number into the chance a standard bell curve lands below it, between 0 and 1. Zero gives exactly a half.",
+     "do": [
+      {
+       "chart": "n",
+       "x": 210,
+       "y": 222,
+       "w": 380,
+       "h": 200,
+       "title": "N(x): the bell-curve lookup",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "½"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "nc",
+       "chart": "n",
+       "pts": [
+        [
+         -3.0,
+         0.0013
+        ],
+        [
+         -2.9,
+         0.0019
+        ],
+        [
+         -2.8,
+         0.0026
+        ],
+        [
+         -2.7,
+         0.0035
+        ],
+        [
+         -2.6,
+         0.0047
+        ],
+        [
+         -2.5,
+         0.0062
+        ],
+        [
+         -2.4,
+         0.0082
+        ],
+        [
+         -2.3,
+         0.0107
+        ],
+        [
+         -2.2,
+         0.0139
+        ],
+        [
+         -2.1,
+         0.0179
+        ],
+        [
+         -2.0,
+         0.0228
+        ],
+        [
+         -1.9,
+         0.0287
+        ],
+        [
+         -1.8,
+         0.0359
+        ],
+        [
+         -1.7,
+         0.0446
+        ],
+        [
+         -1.6,
+         0.0548
+        ],
+        [
+         -1.5,
+         0.0668
+        ],
+        [
+         -1.4,
+         0.0808
+        ],
+        [
+         -1.3,
+         0.0968
+        ],
+        [
+         -1.2,
+         0.1151
+        ],
+        [
+         -1.1,
+         0.1357
+        ],
+        [
+         -1.0,
+         0.1587
+        ],
+        [
+         -0.9,
+         0.1841
+        ],
+        [
+         -0.8,
+         0.2119
+        ],
+        [
+         -0.7,
+         0.242
+        ],
+        [
+         -0.6,
+         0.2743
+        ],
+        [
+         -0.5,
+         0.3085
+        ],
+        [
+         -0.4,
+         0.3446
+        ],
+        [
+         -0.3,
+         0.3821
+        ],
+        [
+         -0.2,
+         0.4207
+        ],
+        [
+         -0.1,
+         0.4602
+        ],
+        [
+         0.0,
+         0.5
+        ],
+        [
+         0.1,
+         0.5398
+        ],
+        [
+         0.2,
+         0.5793
+        ],
+        [
+         0.3,
+         0.6179
+        ],
+        [
+         0.4,
+         0.6554
+        ],
+        [
+         0.5,
+         0.6915
+        ],
+        [
+         0.6,
+         0.7257
+        ],
+        [
+         0.7,
+         0.758
+        ],
+        [
+         0.8,
+         0.7881
+        ],
+        [
+         0.9,
+         0.8159
+        ],
+        [
+         1.0,
+         0.8413
+        ],
+        [
+         1.1,
+         0.8643
+        ],
+        [
+         1.2,
+         0.8849
+        ],
+        [
+         1.3,
+         0.9032
+        ],
+        [
+         1.4,
+         0.9192
+        ],
+        [
+         1.5,
+         0.9332
+        ],
+        [
+         1.6,
+         0.9452
+        ],
+        [
+         1.7,
+         0.9554
+        ],
+        [
+         1.8,
+         0.9641
+        ],
+        [
+         1.9,
+         0.9713
+        ],
+        [
+         2.0,
+         0.9772
+        ],
+        [
+         2.1,
+         0.9821
+        ],
+        [
+         2.2,
+         0.9861
+        ],
+        [
+         2.3,
+         0.9893
+        ],
+        [
+         2.4,
+         0.9918
+        ],
+        [
+         2.5,
+         0.9938
+        ],
+        [
+         2.6,
+         0.9953
+        ],
+        [
+         2.7,
+         0.9965
+        ],
+        [
+         2.8,
+         0.9974
+        ],
+        [
+         2.9,
+         0.9981
+        ],
+        [
+         3.0,
+         0.9987
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1400
+      },
+      {
+       "dot": "n0",
+       "chart": "n",
+       "at": [
+        0,
+        0.5
+       ],
+       "text": "N(0) = ½",
+       "dx": 14,
+       "dy": 8,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Inside d₁ and d₂",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Both weights come from one number, d one. On top, first, the log of price over strike: how far in or out of the money you are. At the money, it's zero.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "d₁ = [ ",
+         "a"
+        ],
+        [
+         "ln(S₀/K)",
+         "ln"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "(r + σ²/2)T",
+         "rt"
+        ],
+        [
+         " ] ÷ ",
+         "b"
+        ],
+        [
+         "σ√T",
+         "sd"
+        ]
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "ln",
+       "tone": "blue"
+      },
+      {
+       "box": "k1",
+       "x": 70,
+       "y": 118,
+       "w": 660,
+       "h": 70,
+       "text": "ln(S₀/K): how far in or out of the money",
+       "sub": "zero at the money",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Next, the safe rate plus sigma squared over two, times the time left. That sigma squared over two is the Itô term again.",
+     "speak": "Next, the safe rate plus sigma squared over two, times the time left. That sigma squared over two is the Ito term again.",
+     "do": [
+      {
+       "hl": "d",
+       "part": "rt",
+       "tone": "amber"
+      },
+      {
+       "box": "k2",
+       "x": 70,
+       "y": 200,
+       "w": 660,
+       "h": 70,
+       "text": "(r + σ²/2)T: the rate plus the Itô term",
+       "sub": "times the time left",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On the bottom, sigma times the square root of T: the typical move over the option's life. That's the square-root rule from the Brownian motion class.",
+     "do": [
+      {
+       "hl": "d",
+       "part": "sd",
+       "tone": "purple"
+      },
+      {
+       "box": "k3",
+       "x": 70,
+       "y": 282,
+       "w": 660,
+       "h": 70,
+       "text": "σ√T: the typical move over the option's life",
+       "sub": "the square-root rule",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So d one is moneyness measured in units of volatility. And d two is just d one minus that same sigma root T, so it always sits a little lower.",
+     "do": [
+      {
+       "hl": "d"
+      },
+      {
+       "eq": "d2",
+       "x": 400,
+       "y": 395,
+       "size": 32,
+       "parts": [
+        [
+         "d₂ = d₁ − ",
+         "a"
+        ],
+        [
+         "σ√T",
+         "sd",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The put, and a pretend-world chance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The put, the right to sell, is the mirror image. First, the strike you'd receive, in today's money, weighted by N of minus d two: the chance the put finishes in the money.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 70,
+       "size": 38,
+       "parts": [
+        [
+         "P = ",
+         "a"
+        ],
+        [
+         "Ke⁻ʳᵀN(−d₂)",
+         "k",
+         null,
+         true
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "S₀N(−d₁)",
+         "s",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "p",
+       "part": "k"
+      },
+      {
+       "hl": "p",
+       "part": "k",
+       "tone": "green"
+      },
+      {
+       "note": "pk",
+       "x": 320,
+       "y": 125,
+       "text": "receive the strike",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then subtract the stock you'd hand over, weighted by N of minus d one.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": [
+        "m",
+        "s"
+       ]
+      },
+      {
+       "hl": "p",
+       "part": "s",
+       "tone": "blue"
+      },
+      {
+       "note": "ps",
+       "x": 560,
+       "y": 125,
+       "text": "hand over the stock",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now, about the word chance. N of d two is a chance in a pretend world where every asset grows at the safe rate.",
+     "do": [
+      {
+       "hl": "p"
+      },
+      {
+       "box": "rn",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 90,
+       "text": "N(d₂): the chance in a world growing at r",
+       "sub": "a pricing tool, not a forecast",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Real-world odds differ by a risk premium. Investors demand extra return from a risky stock, so its real chance of finishing above the strike is usually higher.",
+     "do": [
+      {
+       "box": "rw",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "real-world odds = pretend odds + a risk premium",
+       "sub": "usually higher for a risky stock",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Greeks: delta and gamma",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A Greek is simply how much the option's price changes when you nudge one input, holding everything else still.",
+     "do": [
+      {
+       "box": "gk",
+       "x": 500,
+       "y": 50,
+       "w": 270,
+       "h": 96,
+       "text": "a Greek = price change\nfor a nudge\nin one input",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Delta is the change per $1 move in the stock: N of d one, for a call. It's the copy's hedge: a dealer who sold a call buys delta shares.",
+     "speak": "Delta is the change per 1 dollars move in the stock: N of d one, for a call. It's the copy's hedge: a dealer who sold a call buys delta shares.",
+     "do": [
+      {
+       "chart": "dc",
+       "x": 30,
+       "y": 50,
+       "w": 450,
+       "h": 320,
+       "title": "delta of a call, strike 100",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "½"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         60,
+         "60"
+        ],
+        [
+         100,
+         "K = 100"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "d1y",
+       "chart": "dc",
+       "pts": [
+        [
+         60,
+         0.009
+        ],
+        [
+         62,
+         0.014
+        ],
+        [
+         64,
+         0.021
+        ],
+        [
+         66,
+         0.03
+        ],
+        [
+         68,
+         0.042
+        ],
+        [
+         70,
+         0.057
+        ],
+        [
+         72,
+         0.075
+        ],
+        [
+         74,
+         0.096
+        ],
+        [
+         76,
+         0.121
+        ],
+        [
+         78,
+         0.149
+        ],
+        [
+         80,
+         0.18
+        ],
+        [
+         82,
+         0.214
+        ],
+        [
+         84,
+         0.251
+        ],
+        [
+         86,
+         0.29
+        ],
+        [
+         88,
+         0.33
+        ],
+        [
+         90,
+         0.372
+        ],
+        [
+         92,
+         0.414
+        ],
+        [
+         94,
+         0.456
+        ],
+        [
+         96,
+         0.498
+        ],
+        [
+         98,
+         0.539
+        ],
+        [
+         100,
+         0.579
+        ],
+        [
+         102,
+         0.618
+        ],
+        [
+         104,
+         0.654
+        ],
+        [
+         106,
+         0.688
+        ],
+        [
+         108,
+         0.721
+        ],
+        [
+         110,
+         0.751
+        ],
+        [
+         112,
+         0.778
+        ],
+        [
+         114,
+         0.804
+        ],
+        [
+         116,
+         0.827
+        ],
+        [
+         118,
+         0.848
+        ],
+        [
+         120,
+         0.867
+        ],
+        [
+         122,
+         0.884
+        ],
+        [
+         124,
+         0.899
+        ],
+        [
+         126,
+         0.912
+        ],
+        [
+         128,
+         0.924
+        ],
+        [
+         130,
+         0.935
+        ],
+        [
+         132,
+         0.944
+        ],
+        [
+         134,
+         0.952
+        ],
+        [
+         136,
+         0.959
+        ],
+        [
+         138,
+         0.965
+        ],
+        [
+         140,
+         0.97
+        ]
+       ],
+       "tone": "blue",
+       "label": "1 year",
+       "lat": [
+        74,
+        0.12
+       ],
+       "ldy": -16,
+       "ms": 1300
+      },
+      {
+       "box": "bd",
+       "x": 500,
+       "y": 160,
+       "w": 270,
+       "h": 84,
+       "text": "Δ delta = N(d₁)",
+       "sub": "shares in the hedge",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Gamma is how fast delta itself changes: the curvature. The red curve has one week left, and it flips from zero to one right at the strike. Gamma is highest at the money, close to expiry.",
+     "do": [
+      {
+       "series": "d1w",
+       "chart": "dc",
+       "pts": [
+        [
+         60.0,
+         0.0
+        ],
+        [
+         61.0,
+         0.0
+        ],
+        [
+         62.0,
+         0.0
+        ],
+        [
+         63.0,
+         0.0
+        ],
+        [
+         64.0,
+         0.0
+        ],
+        [
+         65.0,
+         0.0
+        ],
+        [
+         66.0,
+         0.0
+        ],
+        [
+         67.0,
+         0.0
+        ],
+        [
+         68.0,
+         0.0
+        ],
+        [
+         69.0,
+         0.0
+        ],
+        [
+         70.0,
+         0.0
+        ],
+        [
+         71.0,
+         0.0
+        ],
+        [
+         72.0,
+         0.0
+        ],
+        [
+         73.0,
+         0.0
+        ],
+        [
+         74.0,
+         0.0
+        ],
+        [
+         75.0,
+         0.0
+        ],
+        [
+         76.0,
+         0.0
+        ],
+        [
+         77.0,
+         0.0
+        ],
+        [
+         78.0,
+         0.0
+        ],
+        [
+         79.0,
+         0.0
+        ],
+        [
+         80.0,
+         0.0
+        ],
+        [
+         81.0,
+         0.0
+        ],
+        [
+         82.0,
+         0.0
+        ],
+        [
+         83.0,
+         0.0
+        ],
+        [
+         84.0,
+         0.0
+        ],
+        [
+         85.0,
+         0.0
+        ],
+        [
+         86.0,
+         0.0
+        ],
+        [
+         87.0,
+         0.0
+        ],
+        [
+         88.0,
+         0.0
+        ],
+        [
+         89.0,
+         0.0
+        ],
+        [
+         90.0,
+         0.0
+        ],
+        [
+         91.0,
+         0.0
+        ],
+        [
+         92.0,
+         0.001
+        ],
+        [
+         93.0,
+         0.005
+        ],
+        [
+         94.0,
+         0.014
+        ],
+        [
+         95.0,
+         0.034
+        ],
+        [
+         96.0,
+         0.074
+        ],
+        [
+         97.0,
+         0.142
+        ],
+        [
+         98.0,
+         0.242
+        ],
+        [
+         99.0,
+         0.369
+        ],
+        [
+         100.0,
+         0.511
+        ],
+        [
+         101.0,
+         0.65
+        ],
+        [
+         102.0,
+         0.771
+        ],
+        [
+         103.0,
+         0.863
+        ],
+        [
+         104.0,
+         0.925
+        ],
+        [
+         105.0,
+         0.963
+        ],
+        [
+         106.0,
+         0.983
+        ],
+        [
+         107.0,
+         0.993
+        ],
+        [
+         108.0,
+         0.997
+        ],
+        [
+         109.0,
+         0.999
+        ],
+        [
+         110.0,
+         1.0
+        ],
+        [
+         111.0,
+         1.0
+        ],
+        [
+         112.0,
+         1.0
+        ],
+        [
+         113.0,
+         1.0
+        ],
+        [
+         114.0,
+         1.0
+        ],
+        [
+         115.0,
+         1.0
+        ],
+        [
+         116.0,
+         1.0
+        ],
+        [
+         117.0,
+         1.0
+        ],
+        [
+         118.0,
+         1.0
+        ],
+        [
+         119.0,
+         1.0
+        ],
+        [
+         120.0,
+         1.0
+        ],
+        [
+         121.0,
+         1.0
+        ],
+        [
+         122.0,
+         1.0
+        ],
+        [
+         123.0,
+         1.0
+        ],
+        [
+         124.0,
+         1.0
+        ],
+        [
+         125.0,
+         1.0
+        ],
+        [
+         126.0,
+         1.0
+        ],
+        [
+         127.0,
+         1.0
+        ],
+        [
+         128.0,
+         1.0
+        ],
+        [
+         129.0,
+         1.0
+        ],
+        [
+         130.0,
+         1.0
+        ],
+        [
+         131.0,
+         1.0
+        ],
+        [
+         132.0,
+         1.0
+        ],
+        [
+         133.0,
+         1.0
+        ],
+        [
+         134.0,
+         1.0
+        ],
+        [
+         135.0,
+         1.0
+        ],
+        [
+         136.0,
+         1.0
+        ],
+        [
+         137.0,
+         1.0
+        ],
+        [
+         138.0,
+         1.0
+        ],
+        [
+         139.0,
+         1.0
+        ],
+        [
+         140.0,
+         1.0
+        ]
+       ],
+       "tone": "red",
+       "label": "1 week",
+       "lat": [
+        93,
+        0.75
+       ],
+       "lanchor": "end",
+       "ldy": 0,
+       "ms": 1300
+      },
+      {
+       "box": "bg",
+       "x": 500,
+       "y": 258,
+       "w": 270,
+       "h": 84,
+       "text": "Γ gamma = slope of Δ",
+       "sub": "steepest at K near expiry",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A dealer who sold options is short gamma: to stay hedged, they must buy as price rises and sell as it falls.",
+     "do": [
+      {
+       "note": "sg",
+       "x": 400,
+       "y": 405,
+       "text": "short gamma: buy as it rises, sell as it falls",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. Which one is the hedge you need now, and which tells you how often to redo it? And why does gamma matter most near expiry? Pause and think.",
+     "ask": {
+      "q": "Delta or gamma: which is the hedge now, which is how fast it goes stale? Why does gamma matter most near expiry?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Delta is the hedge now. Gamma is how fast it goes stale. Near expiry, at-the-money gamma shoots up, so a hedge can go stale in minutes rather than days. That's why pinning and gamma-wall effects are said to intensify in the final 48 hours.",
+     "do": [
+      {
+       "sub": "bd",
+       "text": "the hedge you need now"
+      },
+      {
+       "sub": "bg",
+       "text": "how fast it goes stale"
+      },
+      {
+       "pulse": "bg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Greeks: theta, vega and rho",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Theta is time decay. Hold everything else still, and an option loses value just because there's less time left to move, like an ice cube melting.",
+     "do": [
+      {
+       "icon": "ice",
+       "name": "ice",
+       "x": 60,
+       "y": 45,
+       "s": 0.8,
+       "label": "theta",
+       "tone": "blue"
+      },
+      {
+       "box": "t",
+       "x": 220,
+       "y": 55,
+       "w": 540,
+       "h": 76,
+       "text": "theta: value melts as days pass",
+       "sub": "like an ice cube",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Buyers bleed theta every day. Sellers collect it, in exchange for carrying gamma risk. Theta against gamma is the central tension of making markets in options.",
+     "do": [
+      {
+       "sub": "t",
+       "text": "sellers collect it, and carry gamma risk"
+      }
+     ]
+    },
+    {
+     "say": "Vega is how much the price changes when volatility changes. Nobody can see sigma directly, so a vega position is a bet on volatility itself, whichever way the stock goes.",
+     "do": [
+      {
+       "icon": "vg",
+       "name": "thermo",
+       "x": 60,
+       "y": 165,
+       "s": 0.8,
+       "label": "vega",
+       "tone": "purple"
+      },
+      {
+       "box": "v",
+       "x": 220,
+       "y": 175,
+       "w": 540,
+       "h": 76,
+       "text": "vega: a bet on volatility itself",
+       "sub": "not on direction",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Rho is sensitivity to the interest rate. It's usually the smallest Greek for short-dated stock options, but it matters more for currency options, where the rate is really a gap between two countries' rates.",
+     "do": [
+      {
+       "icon": "rh",
+       "name": "bank",
+       "x": 60,
+       "y": 285,
+       "s": 0.8,
+       "label": "rho",
+       "tone": "green"
+      },
+      {
+       "box": "r",
+       "x": 220,
+       "y": 295,
+       "w": 540,
+       "h": 76,
+       "text": "rho: the interest rate",
+       "sub": "bigger for FX: a gap between two rates",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: $8.92",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's price one by hand. Stock at 100, strike at 100, so exactly at the money. A 2% rate, 20% volatility, and one year to go.",
+     "speak": "Now let's price one by hand. Stock at 100, strike at 100, so exactly at the money. A 2 percent rate, 20 percent volatility, and one year to go.",
+     "do": [
+      {
+       "box": "i0",
+       "x": 34,
+       "y": 22,
+       "w": 140,
+       "h": 50,
+       "text": "S₀ = 100",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "i1",
+       "x": 182,
+       "y": 22,
+       "w": 140,
+       "h": 50,
+       "text": "K = 100",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "i2",
+       "x": 330,
+       "y": 22,
+       "w": 140,
+       "h": 50,
+       "text": "r = 2%",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "i3",
+       "x": 478,
+       "y": 22,
+       "w": 140,
+       "h": 50,
+       "text": "σ = 20%",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "i4",
+       "x": 626,
+       "y": 22,
+       "w": 140,
+       "h": 50,
+       "text": "T = 1 year",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step one, d one. The log of 100 over 100 is zero. Sigma squared over two is 0.04 over two: 0.02. Add the rate, 0.02, to get 0.04. Divide by sigma root T, 0.20, and d one is 0.20.",
+     "speak": "Step one, d one. The log of 100 over 100 is zero. Sigma squared over two is nought point nought four over two: nought point nought two. Add the rate, nought point nought two, to get nought point nought four. Divide by sigma root T, nought point two, and d one is nought point two.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 112,
+       "size": 30,
+       "parts": [
+        [
+         "d₁ = (0 + 0.02 + 0.02) ÷ 0.20 = ",
+         "a"
+        ],
+        [
+         "0.20",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Step two. d two is d one minus sigma root T: 0.20 minus 0.20, exactly zero. That's a coincidence of these round numbers, not a rule.",
+     "speak": "Step two. d two is d one minus sigma root T: nought point two minus nought point two, exactly zero. That's a coincidence of these round numbers, not a rule.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 162,
+       "size": 30,
+       "parts": [
+        [
+         "d₂ = 0.20 − 0.20 = ",
+         "a"
+        ],
+        [
+         "0",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Step three, the lookups. N of 0.20 is about 0.5793. N of zero is exactly a half, because the bell curve is symmetric.",
+     "speak": "Step three, the lookups. N of nought point two is about nought point five seven nine three. N of zero is exactly a half, because the bell curve is symmetric.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 212,
+       "size": 30,
+       "parts": [
+        [
+         "N(0.20) ≈ 0.5793",
+         "a"
+        ],
+        [
+         " ,   N(0) = 0.5",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Step four. The first term is 100 times 0.5793: 57.93. A dollar in a year at 2% is worth about 98 cents today, a discount factor of 0.9802. So the second term is 100 times 0.9802 times a half: 49.01.",
+     "speak": "Step four. The first term is 100 times nought point five seven nine three: 57 point nine three. A dollar in a year at 2 percent is worth about 98 cents today, a discount factor of nought point nine eight nought two. So the second term is 100 times nought point nine eight nought two times a half: 49 point nought one.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 285,
+       "size": 40,
+       "parts": [
+        [
+         "C = ",
+         "c"
+        ],
+        [
+         "57.93",
+         "t1",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "49.01",
+         "t2",
+         "blue"
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "$8.92",
+         "ans",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 335,
+       "text": "49.01 = 100 × 0.9802 × 0.5",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Subtract, and the call is worth about $8.92. Using it today would pay nothing, so it's all time value.",
+     "speak": "Subtract, and the call is worth about 8 dollars 92. Using it today would pay nothing, so it's all time value.",
+     "do": [
+      {
+       "reveal": "d",
+       "part": [
+        "e",
+        "ans"
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "ans",
+       "tone": "amber"
+      },
+      {
+       "note": "tv",
+       "x": 400,
+       "y": 395,
+       "text": "all time value: using it today pays 0",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Double the volatility",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A self-test question. Keep everything the same, but double the volatility to 40%. What happens to d one and d two? Pause and work it out.",
+     "speak": "A self-test question. Keep everything the same, but double the volatility to 40 percent. What happens to d one and d two? Pause and work it out.",
+     "ask": {
+      "q": "σ doubles to 40%. What happens to d₁ and d₂?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 45,
+       "size": 28,
+       "parts": [
+        [
+         "at the money, one year:   d₁ = (r + σ²/2) ÷ σ",
+         "a"
+        ]
+       ]
+      },
+      {
+       "chip": "s40",
+       "x": 400,
+       "y": 92,
+       "text": "σ = 40%",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "On top: 0.40 squared over two is 0.08, plus the 0.02 rate makes 0.10. Divide by 0.40, and d one is 0.25. Then d two is 0.25 minus 0.40: minus 0.15.",
+     "speak": "On top: nought point four squared over two is nought point nought eight, plus the nought point nought two rate makes nought point one. Divide by nought point four, and d one is nought point two five. Then d two is nought point two five minus nought point four: minus nought point one five.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 135,
+       "size": 28,
+       "parts": [
+        [
+         "d₁ = 0.10 ÷ 0.40 = ",
+         "a"
+        ],
+        [
+         "0.25",
+         "v",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "eq": "a2",
+       "x": 400,
+       "y": 172,
+       "size": 28,
+       "parts": [
+        [
+         "d₂ = 0.25 − 0.40 = ",
+         "b"
+        ],
+        [
+         "−0.15",
+         "w",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And the call? N of 0.25 is about 0.5987, and N of minus 0.15 is about 0.4404. So the call is worth about $16.70. Doubling volatility nearly doubled the price.",
+     "speak": "And the call? N of nought point two five is about nought point five nine eight seven, and N of minus nought point one five is about nought point four four nought four. So the call is worth about 16 dollars 70. Doubling volatility nearly doubled the price.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 212,
+       "size": 28,
+       "parts": [
+        [
+         "C = 100 × 0.5987 − 98.02 × 0.4404 ≈ ",
+         "a"
+        ],
+        [
+         "$16.70",
+         "v",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But look. The model's chance of finishing in the money fell, from a half to about 0.44. The call is still dearer, because its value depends on the whole payoff, including the bigger right-hand tail. That's why vega is always positive for a plain call or put.",
+     "speak": "But look. The model's chance of finishing in the money fell, from a half to about nought point four four. The call is still dearer, because its value depends on the whole payoff, including the bigger right-hand tail. That's why vega is always positive for a plain call or put.",
+     "do": [
+      {
+       "box": "pz",
+       "x": 60,
+       "y": 252,
+       "w": 680,
+       "h": 90,
+       "text": "chance in the money: 0.50 → 0.44, yet the call is dearer",
+       "sub": "the bigger right tail pays · vega is always positive",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Delta is not the odds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A common shortcut says a 0.30 delta call has about a 30% chance of finishing in the money. It's handy for short-dated, calm options, but it isn't true in general.",
+     "speak": "A common shortcut says a nought point three delta call has about a 30 percent chance of finishing in the money. It's handy for short-dated, calm options, but it isn't true in general.",
+     "do": [
+      {
+       "box": "my",
+       "x": 100,
+       "y": 40,
+       "w": 600,
+       "h": 70,
+       "text": "“0.30 delta = 30% chance”",
+       "sub": "handy when short-dated and calm, not an identity",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The formula holds both numbers. Delta is N of d one. The model's chance is N of d two. And d one always sits sigma root T above d two, so delta is always the bigger one.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 150,
+       "size": 24,
+       "parts": [
+        [
+         "Δ = N(d₁)",
+         "a",
+         "blue"
+        ],
+        [
+         "  ·  ",
+         "s1"
+        ],
+        [
+         "P(in the money) = N(d₂)",
+         "b",
+         "amber"
+        ],
+        [
+         "  ·  ",
+         "s2"
+        ],
+        [
+         "d₁ = d₂ + σ√T",
+         "c",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Three at-the-money calls. At 20% for a year: 0.58 against 0.50. At 40%: 0.60 against 0.44. At 60% over two years: 0.68 against 0.35, nearly double.",
+     "speak": "Three at-the-money calls. At 20 percent for a year: nought point five eight against nought point five. At 40 percent: nought point six against nought point four four. At 60 percent over two years: nought point six eight against nought point three five, nearly double.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 190,
+       "w": 230,
+       "h": 80,
+       "text": "0.579 vs 0.500",
+       "sub": "σ 20%, 1 year",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "t2",
+       "x": 285,
+       "y": 190,
+       "w": 230,
+       "h": 80,
+       "text": "0.599 vs 0.440",
+       "sub": "σ 40%, 1 year",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "t3",
+       "x": 530,
+       "y": 190,
+       "w": 230,
+       "h": 80,
+       "text": "0.681 vs 0.353",
+       "sub": "σ 60%, 2 years",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Self-test question. A colleague says a one-year call with a 0.60 delta has a 60% chance of paying off. What's wrong, and what's the model's own chance? Pause and decide.",
+     "speak": "Self-test question. A colleague says a one-year call with a nought point six delta has a 60 percent chance of paying off. What's wrong, and what's the model's own chance? Pause and decide.",
+     "ask": {
+      "q": "A 0.60 delta call: is that a 60% chance of paying off? What is the model's own chance?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Delta is a hedge ratio, not a chance. The model's own chance is N of d two, about 0.44: below a coin flip. Read delta as the odds, and you'd be 16 points off, on the wrong side of a half.",
+     "speak": "Delta is a hedge ratio, not a chance. The model's own chance is N of d two, about nought point four four: below a coin flip. Read delta as the odds, and you'd be 16 points off, on the wrong side of a half.",
+     "do": [
+      {
+       "pulse": "t2"
+      },
+      {
+       "box": "ans",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 76,
+       "text": "0.60 delta → only a 0.44 chance",
+       "sub": "a hedge ratio, not the odds",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Why is delta bigger? Picture a raffle paying $1 or $1000, depending on how high the stock goes. Your chance of winning might be under half, but some wins are huge, so copying it still takes a lot of shares.",
+     "speak": "Why is delta bigger? Picture a raffle paying 1 dollars or 1000 dollars, depending on how high the stock goes. Your chance of winning might be under half, but some wins are huge, so copying it still takes a lot of shares.",
+     "do": [
+      {
+       "note": "rf",
+       "x": 400,
+       "y": 405,
+       "text": "big payoffs pull the hedge above the odds",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The picture: time value",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The hockey stick is what the call pays on expiry day: nothing below the strike, a dollar for every dollar above it.",
+     "do": [
+      {
+       "chart": "v",
+       "x": 30,
+       "y": 40,
+       "w": 490,
+       "h": 380,
+       "title": "call value: expiry day vs today",
+       "xd": [
+        60,
+        140
+       ],
+       "yd": [
+        0,
+        45
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "xt": [
+        [
+         60,
+         "60"
+        ],
+        [
+         100,
+         "K = 100"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "pay",
+       "chart": "v",
+       "pts": [
+        [
+         60,
+         0
+        ],
+        [
+         100,
+         0
+        ],
+        [
+         140,
+         40
+        ]
+       ],
+       "label": "payoff at expiry",
+       "lat": [
+        117,
+        4
+       ],
+       "lanchor": "start",
+       "ldy": 0,
+       "ms": 1000
+      }
+     ]
+    },
+    {
+     "say": "Before expiry, it's worth more: the blue curve. The gap is time value, the price of the chance things improve. It's biggest at the strike, where the outcome is least certain.",
+     "do": [
+      {
+       "series": "val",
+       "chart": "v",
+       "pts": [
+        [
+         60,
+         0.04
+        ],
+        [
+         62,
+         0.06
+        ],
+        [
+         64,
+         0.09
+        ],
+        [
+         66,
+         0.14
+        ],
+        [
+         68,
+         0.22
+        ],
+        [
+         70,
+         0.31
+        ],
+        [
+         72,
+         0.44
+        ],
+        [
+         74,
+         0.61
+        ],
+        [
+         76,
+         0.83
+        ],
+        [
+         78,
+         1.1
+        ],
+        [
+         80,
+         1.43
+        ],
+        [
+         82,
+         1.82
+        ],
+        [
+         84,
+         2.29
+        ],
+        [
+         86,
+         2.83
+        ],
+        [
+         88,
+         3.45
+        ],
+        [
+         90,
+         4.15
+        ],
+        [
+         92,
+         4.93
+        ],
+        [
+         94,
+         5.8
+        ],
+        [
+         96,
+         6.76
+        ],
+        [
+         98,
+         7.8
+        ],
+        [
+         100,
+         8.92
+        ],
+        [
+         102,
+         10.11
+        ],
+        [
+         104,
+         11.38
+        ],
+        [
+         106,
+         12.73
+        ],
+        [
+         108,
+         14.14
+        ],
+        [
+         110,
+         15.61
+        ],
+        [
+         112,
+         17.14
+        ],
+        [
+         114,
+         18.72
+        ],
+        [
+         116,
+         20.35
+        ],
+        [
+         118,
+         22.03
+        ],
+        [
+         120,
+         23.74
+        ],
+        [
+         122,
+         25.49
+        ],
+        [
+         124,
+         27.28
+        ],
+        [
+         126,
+         29.09
+        ],
+        [
+         128,
+         30.92
+        ],
+        [
+         130,
+         32.78
+        ],
+        [
+         132,
+         34.66
+        ],
+        [
+         134,
+         36.56
+        ],
+        [
+         136,
+         38.47
+        ],
+        [
+         138,
+         40.39
+        ],
+        [
+         140,
+         42.33
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1500,
+       "label": "value today",
+       "lat": [
+        124,
+        32
+       ],
+       "lanchor": "end",
+       "ldx": -8,
+       "ldy": 0
+      },
+      {
+       "gap": "tvg",
+       "chart": "v",
+       "top": [
+        [
+         60,
+         0.04
+        ],
+        [
+         62,
+         0.06
+        ],
+        [
+         64,
+         0.09
+        ],
+        [
+         66,
+         0.14
+        ],
+        [
+         68,
+         0.22
+        ],
+        [
+         70,
+         0.31
+        ],
+        [
+         72,
+         0.44
+        ],
+        [
+         74,
+         0.61
+        ],
+        [
+         76,
+         0.83
+        ],
+        [
+         78,
+         1.1
+        ],
+        [
+         80,
+         1.43
+        ],
+        [
+         82,
+         1.82
+        ],
+        [
+         84,
+         2.29
+        ],
+        [
+         86,
+         2.83
+        ],
+        [
+         88,
+         3.45
+        ],
+        [
+         90,
+         4.15
+        ],
+        [
+         92,
+         4.93
+        ],
+        [
+         94,
+         5.8
+        ],
+        [
+         96,
+         6.76
+        ],
+        [
+         98,
+         7.8
+        ],
+        [
+         100,
+         8.92
+        ],
+        [
+         102,
+         10.11
+        ],
+        [
+         104,
+         11.38
+        ],
+        [
+         106,
+         12.73
+        ],
+        [
+         108,
+         14.14
+        ],
+        [
+         110,
+         15.61
+        ],
+        [
+         112,
+         17.14
+        ],
+        [
+         114,
+         18.72
+        ],
+        [
+         116,
+         20.35
+        ],
+        [
+         118,
+         22.03
+        ],
+        [
+         120,
+         23.74
+        ],
+        [
+         122,
+         25.49
+        ],
+        [
+         124,
+         27.28
+        ],
+        [
+         126,
+         29.09
+        ],
+        [
+         128,
+         30.92
+        ],
+        [
+         130,
+         32.78
+        ],
+        [
+         132,
+         34.66
+        ],
+        [
+         134,
+         36.56
+        ],
+        [
+         136,
+         38.47
+        ],
+        [
+         138,
+         40.39
+        ],
+        [
+         140,
+         42.33
+        ]
+       ],
+       "bot": [
+        [
+         60,
+         0
+        ],
+        [
+         62,
+         0
+        ],
+        [
+         64,
+         0
+        ],
+        [
+         66,
+         0
+        ],
+        [
+         68,
+         0
+        ],
+        [
+         70,
+         0
+        ],
+        [
+         72,
+         0
+        ],
+        [
+         74,
+         0
+        ],
+        [
+         76,
+         0
+        ],
+        [
+         78,
+         0
+        ],
+        [
+         80,
+         0
+        ],
+        [
+         82,
+         0
+        ],
+        [
+         84,
+         0
+        ],
+        [
+         86,
+         0
+        ],
+        [
+         88,
+         0
+        ],
+        [
+         90,
+         0
+        ],
+        [
+         92,
+         0
+        ],
+        [
+         94,
+         0
+        ],
+        [
+         96,
+         0
+        ],
+        [
+         98,
+         0
+        ],
+        [
+         100,
+         0
+        ],
+        [
+         102,
+         2
+        ],
+        [
+         104,
+         4
+        ],
+        [
+         106,
+         6
+        ],
+        [
+         108,
+         8
+        ],
+        [
+         110,
+         10
+        ],
+        [
+         112,
+         12
+        ],
+        [
+         114,
+         14
+        ],
+        [
+         116,
+         16
+        ],
+        [
+         118,
+         18
+        ],
+        [
+         120,
+         20
+        ],
+        [
+         122,
+         22
+        ],
+        [
+         124,
+         24
+        ],
+        [
+         126,
+         26
+        ],
+        [
+         128,
+         28
+        ],
+        [
+         130,
+         30
+        ],
+        [
+         132,
+         32
+        ],
+        [
+         134,
+         34
+        ],
+        [
+         136,
+         36
+        ],
+        [
+         138,
+         38
+        ],
+        [
+         140,
+         40
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "box": "g",
+       "x": 540,
+       "y": 60,
+       "w": 230,
+       "h": 84,
+       "text": "gap = time value",
+       "sub": "biggest at the strike",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At the strike, the gap is our $8.92, all time value.",
+     "speak": "At the strike, the gap is our 8 dollars 92, all time value.",
+     "do": [
+      {
+       "dot": "p",
+       "chart": "v",
+       "at": [
+        100,
+        8.92
+       ],
+       "text": "$8.92",
+       "dx": -10,
+       "dy": -18,
+       "anchor": "end",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the slope of the curve is delta. At the strike it's about 0.58: the copy holds 0.58 of a share for each option.",
+     "speak": "And the slope of the curve is delta. At the strike it's about nought point five eight: the copy holds nought point five eight of a share for each option.",
+     "do": [
+      {
+       "series": "tg",
+       "chart": "v",
+       "pts": [
+        [
+         85,
+         0.23
+        ],
+        [
+         115,
+         17.61
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "ms": 700
+      },
+      {
+       "box": "s",
+       "x": 540,
+       "y": 170,
+       "w": 230,
+       "h": 84,
+       "text": "slope = delta",
+       "sub": "≈ 0.58 at the strike",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Intrinsic plus time value",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of an option's price as two things glued together. First, what it would be worth if you used it this second. That's intrinsic value, and it never goes below zero.",
+     "do": [
+      {
+       "eq": "pr",
+       "x": 400,
+       "y": 60,
+       "size": 34,
+       "parts": [
+        [
+         "premium = ",
+         "a"
+        ],
+        [
+         "max(S − K, 0)",
+         "in"
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "time value",
+         "ex",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "pr",
+       "part": "in",
+       "tone": "blue"
+      },
+      {
+       "note": "ni",
+       "x": 380,
+       "y": 112,
+       "text": "intrinsic: worth if used now",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second: what's the chance it gets better before time runs out? That's extrinsic value, or time value. It's the part sigma and time set, and the part theta eats.",
+     "do": [
+      {
+       "reveal": "pr",
+       "part": [
+        "p",
+        "ex"
+       ]
+      },
+      {
+       "hl": "pr",
+       "part": "ex",
+       "tone": "amber"
+      },
+      {
+       "note": "ne",
+       "x": 640,
+       "y": 112,
+       "text": "extrinsic: the chance",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Our at-the-money call: $8.92, with zero intrinsic. All of it is time value.",
+     "speak": "Our at-the-money call: 8 dollars 92, with zero intrinsic. All of it is time value.",
+     "do": [
+      {
+       "hl": "pr"
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 66,
+       "text": "at the money, 1 year: $8.92",
+       "sub": "intrinsic 0  +  time value 8.92",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now an in-the-money call: the stock at 110, the strike at 100, three months left. It costs about $11.36. Intrinsic value is $10, so time value is only about $1.36.",
+     "speak": "Now an in-the-money call: the stock at 110, the strike at 100, three months left. It costs about 11 dollars 36. Intrinsic value is 10 dollars, so time value is only about 1 dollars 36.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 66,
+       "text": "in the money, S 110, 3 months: $11.36",
+       "sub": "intrinsic 10.00  +  time value 1.36",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The put on that same strike is worth about 87 cents, all time value.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 66,
+       "text": "the put, K 100, S 110: $0.87",
+       "sub": "intrinsic 0  +  time value 0.87",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "On expiry day there's no time left. The time value melts to nothing, and only intrinsic value remains.",
+     "do": [
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 418,
+       "text": "on expiry day: time value = 0",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: October 1987",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the mid-1980s, US pension funds bought portfolio insurance. It was this lesson's copy, put to work: instead of buying a put, the insurer built one, selling index futures as the market fell and buying them back as it rose.",
+     "do": [
+      {
+       "icon": "sh",
+       "name": "shield",
+       "x": 40,
+       "y": 30,
+       "s": 0.8,
+       "label": "portfolio insurance",
+       "tone": "blue"
+      },
+      {
+       "box": "pi",
+       "x": 200,
+       "y": 40,
+       "w": 560,
+       "h": 84,
+       "text": "a home-made put, built by copying",
+       "sub": "sell futures as prices fall",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "To copy a bought put, you trade like a hedger who's short gamma.",
+     "do": [
+      {
+       "sub": "pi",
+       "text": "trades like short gamma: sell falls, buy rallies"
+      }
+     ]
+    },
+    {
+     "say": "The market slid all week. On Friday the 16th of October, the Dow fell about 4.6%. On Monday the 19th, it fell 22.6%, still its largest one-day percentage fall of the modern era.",
+     "speak": "The market slid all week. On Friday the 16th of October, the Dow fell about 4 point six percent. On Monday the 19th, it fell 22 point six percent, still its largest one-day percentage fall of the modern era.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 160,
+       "w": 170,
+       "h": 90,
+       "text": "Friday:\nDow −4.6%",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "box": "k4",
+       "x": 600,
+       "y": 160,
+       "w": 170,
+       "h": 90,
+       "text": "Monday:\nDow −22.6%",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In between, the deltas told insurers to sell more as prices fell. Their selling pushed prices further, and fills came far below the model's prices. The Brady Commission, a presidential task force, found this selling was a significant source of the day's pressure.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 220,
+       "y": 160,
+       "w": 170,
+       "h": 90,
+       "text": "deltas say:\nsell more",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "box": "k3",
+       "x": 410,
+       "y": 160,
+       "w": 170,
+       "h": 90,
+       "text": "futures far\nbelow stocks",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "k1",
+        "k2"
+       ]
+      },
+      {
+       "arrow": [
+        "k2",
+        "k3"
+       ]
+      },
+      {
+       "arrow": [
+        "k3",
+        "k4"
+       ]
+      },
+      {
+       "note": "fb",
+       "x": 400,
+       "y": 272,
+       "text": "↻ their selling fed the fall",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Where did the textbook break? It assumed smooth prices, and hedgers too small to move them. On the day, prices gapped, and the hedging was the price move. Clients got less protection than promised.",
+     "do": [
+      {
+       "box": "br",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 66,
+       "text": "assumed: smooth prices, small hedgers",
+       "sub": "reality: gaps, and the hedgers were the market",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Constant sigma failed too, for good. Since then, out-of-the-money index puts have carried higher implied volatility than at-the-money ones. That's the skew: the market charges for a crash the model says can essentially never happen.",
+     "do": [
+      {
+       "note": "sk",
+       "x": 400,
+       "y": 405,
+       "text": "ever since: crash protection costs extra (the skew)",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do desks use it? Not to call an option cheap because of where the stock is heading. There's no mu in it, so there's no direction view to disagree with.",
+     "do": [
+      {
+       "note": "no",
+       "x": 400,
+       "y": 45,
+       "text": "not a forecast: there is no μ in it",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "First, it's a quoting language. Implied volatility is the sigma that makes the formula match the traded price, and market makers quote in it because it compares across strikes, expiries and markets.",
+     "do": [
+      {
+       "icon": "u1",
+       "name": "megaphone",
+       "x": 70,
+       "y": 85,
+       "s": 0.8,
+       "tone": "blue"
+      },
+      {
+       "box": "u1b",
+       "x": 190,
+       "y": 90,
+       "w": 570,
+       "h": 76,
+       "text": "quoting: in implied volatility",
+       "sub": "the σ that matches the traded price",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, it's a hedging engine. The Greeks say how much to buy or sell to stay neutral on direction, and how fast that hedge will change.",
+     "do": [
+      {
+       "icon": "u2",
+       "name": "scales",
+       "x": 70,
+       "y": 195,
+       "s": 0.8,
+       "tone": "green"
+      },
+      {
+       "box": "u2b",
+       "x": 190,
+       "y": 200,
+       "w": 570,
+       "h": 76,
+       "text": "hedging: the Greeks size the hedge",
+       "sub": "and how fast it goes stale",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Third, it's the starting point. Fancier models, like local volatility, Heston and jump-diffusion, are built as corrections to it, not replacements.",
+     "do": [
+      {
+       "icon": "u3",
+       "name": "key",
+       "x": 70,
+       "y": 305,
+       "s": 0.8,
+       "tone": "purple"
+      },
+      {
+       "box": "u3b",
+       "x": 190,
+       "y": 310,
+       "w": 570,
+       "h": 76,
+       "text": "the base every fancier model corrects",
+       "sub": "local vol, Heston, jump-diffusion",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five common pitfalls. One: reading the price as a forecast. A rising call price isn't the market predicting a rise. It's the market's volatility view, run through this formula.",
+     "do": [
+      {
+       "box": "p0",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 68,
+       "text": "1 · reading the price as a forecast",
+       "sub": "it says what the option is worth for a σ, not where price goes",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: trusting one flat sigma. The smile, implied vol differing by strike, is direct evidence against it, so desks quote a different implied sigma for each strike.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 108,
+       "w": 720,
+       "h": 68,
+       "text": "2 · trusting one flat σ",
+       "sub": "desks quote a different implied σ for each strike",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: forgetting that continuous rebalancing is an ideal. Real dealers hedge in steps and pay costs on every trade. That's why their hedging shows up as visible, laggy pressure: walls and squeezes.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 186,
+       "w": 720,
+       "h": 68,
+       "text": "3 · forgetting rebalancing isn't continuous",
+       "sub": "real hedging is in steps, with costs → walls, squeezes",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four: treating the pretend-world chance as the real chance. Mixing them up is a classic source of claims that an option looks mispriced.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 264,
+       "w": 720,
+       "h": 68,
+       "text": "4 · pretend-world odds as real odds",
+       "sub": "N(d₂) is risk-neutral; real odds add a risk premium",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Five: American against European. The formula prices a European option, used only at expiry. Most US single-stock and ETF options are American, usable any time, and can be worth more. They're priced with numerical methods, like binomial trees.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 342,
+       "w": 720,
+       "h": 68,
+       "text": "5 · American vs European",
+       "sub": "use-any-time options need numerical methods",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a tempting idea. When implied volatility sits far above the volatility that actually turned up, the market is over-insured, and should calm down.",
+     "do": [
+      {
+       "box": "cl",
+       "x": 30,
+       "y": 50,
+       "w": 340,
+       "h": 96,
+       "text": "claim: implied ≫ realised\n→ calm ahead",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "We tested that on our own data, and the opposite held up. We compared the VIX with the S&P's realised volatility over 20 sessions, and took the top tenth: 88 first days since 2010.",
+     "speak": "We tested that on our own data, and the opposite held up. We compared the VIX with the S and P's realised volatility over 20 sessions, and took the top tenth: 88 first days since 2010.",
+     "do": [
+      {
+       "cross": "cl"
+      },
+      {
+       "box": "ok",
+       "x": 30,
+       "y": 170,
+       "w": 340,
+       "h": 96,
+       "text": "held up: wider ahead,\nnot calmer",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "chart": "b",
+       "x": 400,
+       "y": 50,
+       "w": 370,
+       "h": 320,
+       "title": "extra range, in normal days' ranges",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        0.85
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "+0.4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "Nasdaq, 5 days"
+        ],
+        [
+         2,
+         "S&P, 20 days"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "Afterwards, the Nasdaq's next five sessions ran wider by about 0.38 of a normal day's range. The S&P's next twenty ran wider by about 0.67.",
+     "speak": "Afterwards, the Nasdaq's next five sessions ran wider by about nought point three eight of a normal day's range. The S and P's next twenty ran wider by about nought point six seven.",
+     "do": [
+      {
+       "bars": "bb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         0.38,
+         "+0.38",
+         "green"
+        ],
+        [
+         2,
+         0.67,
+         "+0.67",
+         "green"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Realised volatility catches up to implied. That's a range result, not a direction. And it isn't a test of whether the options themselves were mispriced.",
+     "do": [
+      {
+       "note": "rg",
+       "x": 200,
+       "y": 320,
+       "text": "range, not direction",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "rg2",
+       "x": 200,
+       "y": 360,
+       "text": "not a test of option mispricing",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. An option's fair price is the cost of copying it with stock and cash. That needs volatility, never a forecast: mu cancels.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "price = cost of the copy: needs σ, not μ",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The formula is what you receive minus what you pay, each weighted by its chance. On our worked example, that's $8.92, all time value.",
+     "speak": "The formula is what you receive minus what you pay, each weighted by its chance. On our worked example, that's 8 dollars 92, all time value.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "C = S₀N(d₁) − Ke⁻ʳᵀN(d₂)",
+       "sub": "worked example: $8.92, all time value",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Delta, the hedge ratio, and gamma, how fast it goes stale, are its slopes. Delta isn't the odds. And as 1987 showed, the copy only works while the market lets you trade smoothly.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "delta = hedge ratio, not the odds",
+       "sub": "copying fails when hedgers are the market",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator, the payoff chart and the full self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the calculator, the chart and the self-test",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,27 @@
 {
  "classes": [
   {
+   "slug": "black-scholes",
+   "title": "Black-Scholes-Merton, from scratch",
+   "minutes": 20,
+   "blurb": "How copying an option with stock and cash prices it with no forecast, the formula built piece by piece, the Greeks, and where it broke in 1987.",
+   "lesson": "lessons/black-scholes.html"
+  },
+  {
+   "slug": "bootstrapping-monte-carlo",
+   "title": "Bootstrapping and Monte Carlo, from scratch",
+   "minutes": 18,
+   "blurb": "How to put an error bar on a backtest number by resampling your own trades, why time series need the block bootstrap, what Monte Carlo simulates, and the one question neither can answer. No maths background needed.",
+   "lesson": "lessons/bootstrapping-monte-carlo.html"
+  },
+  {
+   "slug": "delta-hedging-gamma-scalping",
+   "title": "Delta hedging and gamma scalping, from scratch",
+   "minutes": 18,
+   "blurb": "Hedge away direction and what's left is a race: gamma pays you for movement, theta charges rent. The equation, the breakeven move, the costs and 1987.",
+   "lesson": "lessons/delta-hedging-gamma-scalping.html"
+  },
+  {
    "slug": "gamma-exposure-dealer-hedging",
    "title": "Gamma exposure, explained",
    "minutes": 6,
@@ -15,11 +36,46 @@
    "lesson": "lessons/ito-lemma.html"
   },
   {
+   "slug": "multiple-testing",
+   "title": "Multiple testing, from scratch",
+   "minutes": 16,
+   "blurb": "Why seventy tests of nothing still hand you a few winners, and how Bonferroni, Holm and the BH staircase keep you honest. No statistics background needed.",
+   "lesson": "lessons/multiple-testing.html"
+  },
+  {
+   "slug": "open-interest-walls-max-pain",
+   "title": "Open interest walls and max pain, from scratch",
+   "minutes": 15,
+   "blurb": "Read an options chain like a map: find the call wall, the put wall and max pain by hand, follow a wall that breaks, GameStop in 2021, and what our tests found.",
+   "lesson": "lessons/open-interest-walls-max-pain.html"
+  },
+  {
+   "slug": "options-contract-mechanics",
+   "title": "Options contract mechanics, from scratch",
+   "minutes": 17,
+   "blurb": "What is actually printed on an option: per-share quotes and the multiplier, intrinsic and time value, the real cost of the spread, and how each market's contract ends.",
+   "lesson": "lessons/options-contract-mechanics.html"
+  },
+  {
    "slug": "options-four-positions",
    "title": "What is an option? The four positions",
    "minutes": 4,
    "blurb": "Options from zero: insurance on a price, the two choices that make four positions, and why 'lots of puts' doesn't mean bearish.",
    "lesson": "lessons/options-four-positions.html"
+  },
+  {
+   "slug": "primer-correlation-regression",
+   "title": "Correlation and regression, from scratch",
+   "minutes": 22,
+   "blurb": "Two friends' moods first: covariance, correlation, the best straight line, R squared, and what none of them can tell you. No maths background needed.",
+   "lesson": "lessons/primer-correlation-regression.html"
+  },
+  {
+   "slug": "primer-probability",
+   "title": "Probability and random variables, from scratch",
+   "minutes": 19,
+   "blurb": "Dice, coins and weather first: expectation, variance, independence, and why averages turn into bell curves. No maths background needed.",
+   "lesson": "lessons/primer-probability.html"
   },
   {
    "slug": "primer-returns-compounding",
@@ -29,11 +85,32 @@
    "lesson": "lessons/primer-returns-compounding.html"
   },
   {
+   "slug": "primer-stats-normal",
+   "title": "Mean, spread and the bell curve, from scratch",
+   "minutes": 17,
+   "blurb": "What the mean and standard deviation really measure, why we square and divide by n minus 1, z-scores, the 68/95/99.7 rule, and where the bell curve breaks. No maths background needed.",
+   "lesson": "lessons/primer-stats-normal.html"
+  },
+  {
+   "slug": "theta-decay",
+   "title": "Theta decay, from scratch",
+   "minutes": 16,
+   "blurb": "Why an option melts a little every quiet day, why the melt speeds up near expiry, and why that daily rent is the price of gamma.",
+   "lesson": "lessons/theta-decay.html"
+  },
+  {
    "slug": "vega-volatility-surface",
    "title": "Vega and the volatility surface, explained",
    "minutes": 5,
    "blurb": "Why every option is also a bet on how much the market will move, and what an inverted VIX curve has told us.",
    "lesson": "lessons/vega-volatility-surface.html"
+  },
+  {
+   "slug": "vix-uncertainty-not-fear",
+   "title": "The VIX: uncertainty, not fear, from scratch",
+   "minutes": 20,
+   "blurb": "What the VIX is built from, how to turn it into an expected move, and why it prices the size of moves but never their direction.",
+   "lesson": "lessons/vix-uncertainty-not-fear.html"
   }
  ]
 }

@@ -1,0 +1,2292 @@
+{
+ "slug": "open-interest-walls-max-pain",
+ "title": "Open interest walls and max pain, from scratch",
+ "lesson": "lessons/open-interest-walls-max-pain.html",
+ "minutes": 15,
+ "blurb": "Read an options chain like a map: find the call wall, the put wall and max pain by hand, follow a wall that breaks, GameStop in 2021, and what our tests found.",
+ "sources": [
+  "lessons/open-interest-walls-max-pain.html",
+  "js/deskEvidence.js: oi-max-pain, gex-range"
+ ],
+ "scenes": [
+  {
+   "title": "A map of bets",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a casino at the end of the night. Every winning ticket has to be paid out. The casino would love the night to end wherever it owes the least.",
+     "do": [
+      {
+       "icon": "dice",
+       "name": "dice",
+       "x": 80,
+       "y": 70,
+       "s": 1.1,
+       "label": "winning tickets",
+       "tone": "blue"
+      },
+      {
+       "icon": "bank",
+       "name": "bank",
+       "x": 610,
+       "y": 70,
+       "s": 1.1,
+       "label": "the casino",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "bank",
+        "dice"
+       ],
+       "label": "pays out at the end",
+       "bend": -30,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Options work the same way. The casino is the option writers, the people who sold the options. The tickets are every option still open.",
+     "do": [
+      {
+       "note": "wr",
+       "x": 400,
+       "y": 250,
+       "text": "casino = option writers (the sellers)",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The number of contracts still open is called open interest. It's counted at each strike, the fixed price written into an option.",
+     "do": [
+      {
+       "box": "oi",
+       "x": 140,
+       "y": 280,
+       "w": 520,
+       "h": 80,
+       "text": "open interest = contracts still open",
+       "sub": "counted at each strike",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "An options chain is just a table: strikes down one column, call and put open interest in two more. Read the right way, that table is a map. Today we look for two kinds of landmark on it: walls, and max pain.",
+     "do": [
+      {
+       "note": "lm",
+       "x": 400,
+       "y": 405,
+       "text": "two landmarks: walls and max pain",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the pressure lives",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This lesson builds on the previous one, about dealer hedging. Dealers are the banks that make markets in options. When they hold options, they hedge by trading the underlying itself, and they keep adjusting that hedge as price moves.",
+     "do": [
+      {
+       "icon": "dl",
+       "name": "bank",
+       "x": 70,
+       "y": 70,
+       "s": 1.0,
+       "label": "dealer",
+       "tone": "blue"
+      },
+      {
+       "box": "mk",
+       "x": 440,
+       "y": 85,
+       "w": 300,
+       "h": 80,
+       "text": "the underlying",
+       "sub": "bought and sold to hedge",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "dl",
+        "mk"
+       ],
+       "label": "hedge trades",
+       "tone": "blue",
+       "bend": -20
+      }
+     ]
+    },
+    {
+     "say": "That hedging is real buying and selling. Around a big pile of open interest, it can fuel a move as price approaches. Once the hedge is done, that pressure is gone.",
+     "do": [
+      {
+       "box": "fu",
+       "x": 60,
+       "y": 215,
+       "w": 330,
+       "h": 80,
+       "text": "fuel as price approaches",
+       "tone": "amber"
+      },
+      {
+       "box": "ab",
+       "x": 410,
+       "y": 215,
+       "w": 330,
+       "h": 80,
+       "text": "gone once the hedge is done",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So every large number in the chain marks a place where hedging pressure may live. The two biggest piles either side of price are the walls. Together they sketch a rough expected range.",
+     "do": [
+      {
+       "note": "wl",
+       "x": 400,
+       "y": 335,
+       "text": "biggest piles either side of price = the walls",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Max pain is a different kind of landmark on the same map. And none of these levels are fixed: the map redraws every time a position opens or closes.",
+     "do": [
+      {
+       "note": "rd",
+       "x": 400,
+       "y": 395,
+       "text": "the map redraws every day",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One option's payout",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build the maths from a single option. At expiry, the writer owes the holder the option's value, if it finished in the money, and nothing otherwise. In the money means it's worth something on the day: a call that settles above its strike, or a put that settles below it.",
+     "do": [
+      {
+       "eq": "c1",
+       "x": 400,
+       "y": 80,
+       "size": 34,
+       "parts": [
+        [
+         "a call pays  ",
+         "a"
+        ],
+        [
+         "max(0, S − k)",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "S is the price it settles at, and k is the strike. If S is above k, each contract pays S minus k. If not, the max picks zero, and the writer pays nothing.",
+     "do": [
+      {
+       "box": "sk",
+       "x": 160,
+       "y": 130,
+       "w": 480,
+       "h": 80,
+       "text": "S = settlement price · k = strike",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two examples from our chain. A call struck at 235 that settles at 250 pays 15 per contract. A call struck at 260 that settles at 250 pays nothing.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 60,
+       "y": 235,
+       "w": 330,
+       "h": 80,
+       "text": "strike 235, settles 250",
+       "sub": "pays 15",
+       "tone": "green"
+      },
+      {
+       "box": "e2",
+       "x": 410,
+       "y": 235,
+       "w": 330,
+       "h": 80,
+       "text": "strike 260, settles 250",
+       "sub": "pays 0",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A put is the mirror image. It pays k minus S, so it only pays when the settlement ends below the strike.",
+     "do": [
+      {
+       "eq": "c2",
+       "x": 400,
+       "y": 380,
+       "size": 34,
+       "parts": [
+        [
+         "a put pays  ",
+         "a"
+        ],
+        [
+         "max(0, k − S)",
+         "b",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Adding up the whole chain",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now add up across the chain. Pick one settlement price S. Start from each call's payout at that price, the max of zero and S minus k.",
+     "do": [
+      {
+       "eq": "q1",
+       "x": 400,
+       "y": 70,
+       "size": 30,
+       "parts": [
+        [
+         "CallPain(S) = ",
+         "a"
+        ],
+        [
+         "sum of  call OI × ",
+         "b",
+         null,
+         true
+        ],
+        [
+         "max(0, S − k)",
+         "c"
+        ]
+       ]
+      },
+      {
+       "hl": "q1",
+       "part": "c",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Multiply it by the number of calls open at that strike, called OI for open interest. Then add over every strike. That's CallPain: the bill for every call writer at once.",
+     "speak": "Multiply it by the number of calls open at that strike, called O I for open interest. Then add over every strike. That's call pain: the bill for every call writer at once.",
+     "do": [
+      {
+       "reveal": "q1",
+       "part": "b"
+      },
+      {
+       "hl": "q1",
+       "part": [
+        "b",
+        "c"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "oin",
+       "x": 400,
+       "y": 112,
+       "text": "OI = open interest, added over every strike",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Do the same for puts, and you get PutPain: the bill for every put writer.",
+     "speak": "Do the same for puts, and you get put pain: the bill for every put writer.",
+     "do": [
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 165,
+       "size": 30,
+       "parts": [
+        [
+         "PutPain(S) = ",
+         "a"
+        ],
+        [
+         "sum of  put OI × max(0, k − S)",
+         "b",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add the two, and you get TotalPain. That's everything the writers owe if the price settles at S.",
+     "speak": "Add the two, and you get total pain. That's everything the writers owe if the price settles at S.",
+     "do": [
+      {
+       "eq": "q3",
+       "x": 400,
+       "y": 235,
+       "size": 32,
+       "parts": [
+        [
+         "TotalPain(S) = ",
+         "a"
+        ],
+        [
+         "CallPain",
+         "c",
+         "blue"
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "PutPain",
+         "d",
+         "purple",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "q1"
+      },
+      {
+       "reveal": "q3",
+       "part": [
+        "p",
+        "d"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Work that out with S at every strike in the chain, in turn. The S with the smallest total is max pain.",
+     "do": [
+      {
+       "box": "mpb",
+       "x": 60,
+       "y": 285,
+       "w": 680,
+       "h": 80,
+       "text": "max pain = the S with the smallest TotalPain",
+       "sub": "where writers, as a group, pay least",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In casino terms, max pain isn't the strike with the biggest pile of bets. It's the one settlement price that leaves the casino paying out least, across every bet on the table at once.",
+     "do": [
+      {
+       "note": "cas",
+       "x": 400,
+       "y": 405,
+       "text": "the casino's cheapest ending, across every bet",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the whole chain?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a question from the lesson's self-test. Why add up every strike for each candidate price, instead of comparing one strike's own calls and puts with today's price? Pause and decide.",
+     "ask": {
+      "q": "Why sum pain over every strike, not just one strike's own OI?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "one strike's own pile",
+       "sub": "vs today's price",
+       "tone": "blue"
+      },
+      {
+       "box": "w2",
+       "x": 410,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "every strike's payout",
+       "sub": "for each candidate S",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because the writers' bill depends on every option that finishes in the money, not just the ones at one strike. Pick any settlement price, and every call below it and every put above it pays out.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 80,
+       "text": "settle at S: calls below S and puts above S all pay",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Looking at one strike ignores everything else in the book, and can point to the wrong level. A strike with a modest pile of its own can still be max pain, as our example will show.",
+     "do": [
+      {
+       "cross": "w1"
+      },
+      {
+       "note": "w4",
+       "x": 400,
+       "y": 340,
+       "text": "a modest strike can still be max pain",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the minimum?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why the minimum, and not the maximum? Every option has a writer on the other side, who is short that contract.",
+     "do": [
+      {
+       "icon": "wri",
+       "name": "pawn",
+       "x": 80,
+       "y": 70,
+       "s": 0.9,
+       "label": "writer (short)",
+       "tone": "amber"
+      },
+      {
+       "icon": "hol",
+       "name": "person",
+       "x": 620,
+       "y": 70,
+       "s": 0.9,
+       "label": "holder (long)",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "wri",
+        "hol"
+       ],
+       "label": "same contract",
+       "bend": -25
+      }
+     ]
+    },
+    {
+     "say": "At expiry, writers as a group pay exactly the value of every option that finished in the money. Nothing more, nothing less. Options that finish out of the money cost them nothing further.",
+     "do": [
+      {
+       "box": "pay",
+       "x": 60,
+       "y": 215,
+       "w": 680,
+       "h": 80,
+       "text": "writers pay exactly the in-the-money value",
+       "sub": "out-of-the-money options cost nothing",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the price that minimises the bill is where sellers, as a group, lose the least. Every dollar a writer pays is a dollar a holder gains, so it's also where buyers gain the least.",
+     "do": [
+      {
+       "note": "ll",
+       "x": 400,
+       "y": 330,
+       "text": "max pain: sellers lose least, buyers gain least",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's where the saying comes from, that price gravitates toward max pain. Writers tend to be larger, better-funded players. If they have any pull at all on where price ends up, on purpose or by accident, max pain is the one ending that suits them across the whole book.",
+     "do": [
+      {
+       "note": "if",
+       "x": 400,
+       "y": 375,
+       "text": "IF writers have any pull on the settlement…",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Notice that big if. The logic is real, but it's incomplete. It tells you who would like an outcome, not who makes it happen.",
+     "do": [
+      {
+       "note": "inc",
+       "x": 400,
+       "y": 415,
+       "text": "who would like it, not who makes it happen",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two different engines",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This is easy to mix up with dealer hedging, so let's keep the two apart.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two mechanisms, not one",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Dealer hedging is a mechanical flow. It happens moment to moment as price moves, whatever the date.",
+     "do": [
+      {
+       "box": "h",
+       "x": 50,
+       "y": 80,
+       "w": 340,
+       "h": 120,
+       "text": "dealer hedging",
+       "sub": "a flow, all the time",
+       "tone": "blue"
+      },
+      {
+       "icon": "hc",
+       "name": "clock",
+       "x": 170,
+       "y": 215,
+       "s": 0.8,
+       "tone": "blue",
+       "label": "every moment"
+      }
+     ]
+    },
+    {
+     "say": "The max pain argument is about payouts, at one single moment: settlement.",
+     "do": [
+      {
+       "box": "m",
+       "x": 410,
+       "y": 80,
+       "w": 340,
+       "h": 120,
+       "text": "max pain",
+       "sub": "a payout, at settlement",
+       "tone": "amber"
+      },
+      {
+       "icon": "mc",
+       "name": "scales",
+       "x": 540,
+       "y": 215,
+       "s": 0.8,
+       "tone": "amber",
+       "label": "one moment"
+      }
+     ]
+    },
+    {
+     "say": "They can point the same way and reinforce each other. But one is a flow and the other is a payoff structure. Treating them as the same thing is a common source of overconfidence that the price has to go there.",
+     "do": [
+      {
+       "note": "oc",
+       "x": 400,
+       "y": 395,
+       "text": "mixing them up breeds overconfidence",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Put/call ratio and skew",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two more quick summaries of the same chain. The first is the put/call ratio: all the put open interest divided by all the call open interest.",
+     "speak": "Two more quick summaries of the same chain. The first is the put to call ratio: all the put open interest divided by all the call open interest.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "P/C ratio = ",
+         "a"
+        ],
+        [
+         "total put OI",
+         "p",
+         "purple"
+        ],
+        [
+         " ÷ ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "total call OI",
+         "c",
+         "blue",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "p",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Around 1 means roughly balanced. Above 1, put open interest dominates: more downside hedging or speculation outstanding. Below 1, call open interest dominates.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "d",
+        "c"
+       ]
+      },
+      {
+       "hl": "r"
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 105,
+       "w": 230,
+       "h": 80,
+       "text": "about 1",
+       "sub": "balanced",
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 285,
+       "y": 105,
+       "w": 230,
+       "h": 80,
+       "text": "above 1",
+       "sub": "puts dominate",
+       "tone": "purple"
+      },
+      {
+       "box": "r3",
+       "x": 530,
+       "y": 105,
+       "w": 230,
+       "h": 80,
+       "text": "below 1",
+       "sub": "calls dominate",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second is skew: where the imbalance sits, not just how big it is. Lots of puts well below the price, with calls bunched near it, describes a book braced for a bigger fall than any rise.",
+     "do": [
+      {
+       "note": "sk",
+       "x": 400,
+       "y": 225,
+       "text": "skew = WHERE the imbalance sits",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's picture: it's like knowing more people bought umbrellas than sunglasses this week. It tells you how the crowd is positioned. It doesn't tell you whether it will rain.",
+     "do": [
+      {
+       "icon": "um",
+       "name": "umbrella",
+       "x": 180,
+       "y": 255,
+       "s": 0.9,
+       "tone": "purple",
+       "label": "more umbrellas sold"
+      },
+      {
+       "note": "rain",
+       "x": 520,
+       "y": 320,
+       "text": "…but will it rain?",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "note": "ctx",
+       "x": 520,
+       "y": 365,
+       "text": "context, not a signal",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Finding the walls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real-looking chain. These are the lesson's made-up numbers, with the price near 255. Calls are drawn above the line, puts below it.",
+     "do": [
+      {
+       "chart": "oi",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 370,
+       "title": "open interest by strike (made-up chain)",
+       "xd": [
+        231,
+        269
+       ],
+       "yd": [
+        -8500,
+        10500
+       ],
+       "zero": true,
+       "pl": 50,
+       "yt": [
+        [
+         -6000,
+         "6k"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         6000,
+         "6k"
+        ]
+       ],
+       "xt": [
+        [
+         235,
+         "235"
+        ],
+        [
+         240,
+         "240"
+        ],
+        [
+         245,
+         "245"
+        ],
+        [
+         250,
+         "250"
+        ],
+        [
+         255,
+         "255"
+        ],
+        [
+         260,
+         "260"
+        ],
+        [
+         265,
+         "265"
+        ]
+       ]
+      },
+      {
+       "bars": "cb",
+       "chart": "oi",
+       "data": [
+        [
+         235,
+         800,
+         "800",
+         "blue"
+        ],
+        [
+         240,
+         1200,
+         "1,200",
+         "blue"
+        ],
+        [
+         245,
+         2000,
+         "2,000",
+         "blue"
+        ],
+        [
+         250,
+         2400,
+         "2,400",
+         "blue"
+        ],
+        [
+         255,
+         2200,
+         "2,200",
+         "blue"
+        ],
+        [
+         265,
+         1400,
+         "1,400",
+         "blue"
+        ]
+       ],
+       "bw": 26,
+       "size": 15
+      },
+      {
+       "bars": "pb",
+       "chart": "oi",
+       "data": [
+        [
+         235,
+         -2000,
+         "2,000",
+         "purple"
+        ],
+        [
+         245,
+         -2600,
+         "2,600",
+         "purple"
+        ],
+        [
+         250,
+         -2300,
+         "2,300",
+         "purple"
+        ],
+        [
+         255,
+         -2200,
+         "2,200",
+         "purple"
+        ],
+        [
+         260,
+         -1600,
+         "1,600",
+         "purple"
+        ],
+        [
+         265,
+         -900,
+         "900",
+         "purple"
+        ]
+       ],
+       "bw": 26,
+       "size": 15
+      },
+      {
+       "bars": "cw",
+       "chart": "oi",
+       "data": [
+        [
+         260,
+         7800,
+         "7,800",
+         "blue"
+        ]
+       ],
+       "bw": 26,
+       "size": 15
+      },
+      {
+       "bars": "pw",
+       "chart": "oi",
+       "data": [
+        [
+         240,
+         -6500,
+         "6,500",
+         "purple"
+        ]
+       ],
+       "bw": 26,
+       "size": 15
+      },
+      {
+       "note": "lc",
+       "chart": "oi",
+       "at": [
+        233.5,
+        5000
+       ],
+       "text": "calls",
+       "size": 19,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "note": "lp",
+       "chart": "oi",
+       "at": [
+        233.5,
+        -4500
+       ],
+       "text": "puts",
+       "size": 19,
+       "tone": "purple",
+       "anchor": "start"
+      },
+      {
+       "dot": "spot",
+       "chart": "oi",
+       "at": [
+        255,
+        0
+       ],
+       "text": "price ≈ 255",
+       "dy": -150,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A wall is a strike whose open interest is an outlier next to its neighbours. Look at 260: 7,800 calls, against 2,200 next door at 255. That's three and a half times, past the usual three-times bar for a strong wall. So 260 is the call wall.",
+     "speak": "A wall is a strike whose open interest is an outlier next to its neighbours. Look at 260: 7800 calls, against 2200 next door at 255. That's three and a half times, past the usual three-times bar for a strong wall. So 260 is the call wall.",
+     "do": [
+      {
+       "bars": "cw2",
+       "chart": "oi",
+       "data": [
+        [
+         260,
+         7800,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 26,
+       "ms": 300
+      },
+      {
+       "note": "cwn",
+       "chart": "oi",
+       "at": [
+        258.2,
+        6800
+       ],
+       "text": "call wall: 3.5×",
+       "size": 21,
+       "tone": "amber",
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Now the puts. 240 has 6,500 puts, and 245 next door has 2,600. Is that a strong wall by the three-times rule? Pause and decide.",
+     "speak": "Now the puts. 240 has 6500 puts, and 245 next door has 2600. Is that a strong wall by the three-times rule? Pause and decide.",
+     "ask": {
+      "q": "6,500 puts at 240, 2,600 next door. Strong wall by the 3× rule?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "bars": "pw2",
+       "chart": "oi",
+       "data": [
+        [
+         240,
+         -6500,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 26,
+       "ms": 300
+      }
+     ]
+    },
+    {
+     "say": "6,500 divided by 2,600 is 2.5 times. That's under the bar, so it's a moderate to strong wall, not a strong one. It's still the standout pile of puts, so 240 is the put wall.",
+     "speak": "6500 divided by 2600 is 2 point five times. That's under the bar, so it's a moderate to strong wall, not a strong one. It's still the standout pile of puts, so 240 is the put wall.",
+     "do": [
+      {
+       "note": "pwn",
+       "chart": "oi",
+       "at": [
+        241.5,
+        -7600
+       ],
+       "text": "put wall: 2.5×",
+       "size": 21,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The usual read is a rough range between the two walls, 240 to 260, for as long as that open interest stays in place.",
+     "do": [
+      {
+       "note": "rng",
+       "chart": "oi",
+       "at": [
+        240.8,
+        9700
+       ],
+       "text": "the usual read: 240 to 260",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Total pain at 245",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's find max pain by hand. Start with a settlement at 245.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "suppose it all settles at 245",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Calls struck below 245 finish in the money: 235 and 240. That's 800 calls times 10, plus 1,200 times 5. CallPain is 14,000.",
+     "speak": "Calls struck below 245 finish in the money: 235 and 240. That's 800 calls times 10, plus 1200 times 5. call pain is 14000.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 90,
+       "text": "calls: 800×10 + 1,200×5",
+       "sub": "= 14,000",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Puts struck above 245 finish in the money: 250, 255, 260 and 265. That's 2,300 times 5, plus 2,200 times 10, plus 1,600 times 15, plus 900 times 20. PutPain is 75,500.",
+     "speak": "Puts struck above 245 finish in the money: 250, 255, 260 and 265. That's 2300 times 5, plus 2200 times 10, plus 1600 times 15, plus 900 times 20. put pain is 75500.",
+     "do": [
+      {
+       "box": "p",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 90,
+       "text": "puts: 2,300×5 + 2,200×10 + 1,600×15 + 900×20",
+       "sub": "= 75,500",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Add them: a settlement at 245 costs writers 89,500. Most of that is the puts above, because 245 sits low in the chain.",
+     "speak": "Add them: a settlement at 245 costs writers 89500. Most of that is the puts above, because 245 sits low in the chain.",
+     "do": [
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 330,
+       "size": 34,
+       "parts": [
+        [
+         "TotalPain(245) = 14,000 + 75,500 = ",
+         "a"
+        ],
+        [
+         "89,500",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Total pain at 250",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Move up one strike, to 250.",
+     "do": [
+      {
+       "note": "t4",
+       "x": 400,
+       "y": 40,
+       "text": "now settle at 250",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The calls at 235, 240 and 245 finish in the money. 800 calls times 15, plus 1,200 times 10, plus 2,000 times 5. That comes to 34,000.",
+     "speak": "The calls at 235, 240 and 245 finish in the money. 800 calls times 15, plus 1200 times 10, plus 2000 times 5. That comes to 34000.",
+     "do": [
+      {
+       "box": "cp",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 90,
+       "text": "calls: 800×15 + 1,200×10 + 2,000×5",
+       "sub": "= 34,000",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The puts at 255, 260 and 265 finish in the money. 2,200 times 5, plus 1,600 times 10, plus 900 times 15. That comes to 40,500.",
+     "speak": "The puts at 255, 260 and 265 finish in the money. 2200 times 5, plus 1600 times 10, plus 900 times 15. That comes to 40500.",
+     "do": [
+      {
+       "box": "pp",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 90,
+       "text": "puts: 2,200×5 + 1,600×10 + 900×15",
+       "sub": "= 40,500",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Add the two bills, and writers owe 74,500 in total if it settles at 250. Lower than at 245.",
+     "speak": "Add the two bills, and writers owe 74500 in total if it settles at 250. Lower than at 245.",
+     "do": [
+      {
+       "eq": "tot",
+       "x": 400,
+       "y": 320,
+       "size": 34,
+       "parts": [
+        [
+         "TotalPain(250) = 34,000 + 40,500 = ",
+         "a"
+        ],
+        [
+         "74,500",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now a guess. If it settled at 260, right on the big call wall, would the writers pay more than that, or less? Pause and decide.",
+     "ask": {
+      "q": "Settle at 260, on the call wall. Do writers pay more or less than 74,500?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 400,
+       "text": "settle at 260 instead: more, or less?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The pain curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "More. A lot more: 113,500. Settling at 260 puts every call below it deep in the money, and those calls add up to a big bill. Even 255, one strike up from 250, costs 83,000.",
+     "speak": "More. A lot more: 113500. Settling at 260 puts every call below it deep in the money, and those calls add up to a big bill. Even 255, one strike up from 250, costs 83000.",
+     "do": [
+      {
+       "note": "a",
+       "x": 400,
+       "y": 40,
+       "text": "at 260: 113,500 · at 255: 83,000",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "chart": "pc",
+       "x": 40,
+       "y": 112,
+       "w": 720,
+       "h": 320,
+       "title": "writers' total payout if it settles here",
+       "xd": [
+        231,
+        269
+       ],
+       "yd": [
+        0,
+        245000
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         100000,
+         "100k"
+        ],
+        [
+         200000,
+         "200k"
+        ]
+       ],
+       "xt": [
+        [
+         235,
+         "235"
+        ],
+        [
+         240,
+         "240"
+        ],
+        [
+         245,
+         "245"
+        ],
+        [
+         250,
+         "250"
+        ],
+        [
+         255,
+         "255"
+        ],
+        [
+         260,
+         "260"
+        ],
+        [
+         265,
+         "265"
+        ]
+       ]
+      },
+      {
+       "bars": "p260",
+       "chart": "pc",
+       "data": [
+        [
+         260,
+         113500,
+         "113.5k",
+         "red"
+        ],
+        [
+         255,
+         83000,
+         "83k",
+         "blue"
+        ]
+       ],
+       "bw": 40,
+       "size": 16
+      }
+     ]
+    },
+    {
+     "say": "Do the same sum at every strike and you get this curve. The lowest point is 250, at 74,500. So max pain is 250.",
+     "speak": "Do the same sum at every strike and you get this curve. The lowest point is 250, at 74500. So max pain is 250.",
+     "do": [
+      {
+       "bars": "prest",
+       "chart": "pc",
+       "data": [
+        [
+         235,
+         204000,
+         "204k",
+         "blue"
+        ],
+        [
+         240,
+         127500,
+         "127.5k",
+         "red"
+        ],
+        [
+         245,
+         89500,
+         "89.5k",
+         "blue"
+        ],
+        [
+         250,
+         74500,
+         "74.5k",
+         "green"
+        ],
+        [
+         265,
+         191000,
+         "191k",
+         "blue"
+        ]
+       ],
+       "bw": 40,
+       "size": 16
+      },
+      {
+       "note": "mp",
+       "chart": "pc",
+       "at": [
+        250,
+        185000
+       ],
+       "text": "max pain 250",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Another self-test question. Max pain came out at 250. Why isn't it the call wall at 260, or the put wall at 240? Pause and decide.",
+     "ask": {
+      "q": "Why is max pain (250) neither the call wall (260) nor the put wall (240)?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hide": "a"
+      },
+      {
+       "note": "q3",
+       "x": 400,
+       "y": 40,
+       "text": "why is max pain neither wall?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because a wall is a local thing: one big pile at one strike. Max pain belongs to the whole chain. A huge pile of calls at 260 doesn't make 260 cheap to settle at, because every call below it would pay out. The cheapest ending tends to sit nearer the middle of the open interest.",
+     "do": [
+      {
+       "note": "nw",
+       "chart": "pc",
+       "at": [
+        250,
+        155000
+       ],
+       "text": "neither wall",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The usual read",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put the landmarks together on one line. Price near 255, put wall at 240, call wall at 260, and max pain at 250.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one snapshot, four landmarks",
+       "size": 26
+      },
+      {
+       "line": "ax",
+       "points": [
+        [
+         70,
+         215
+        ],
+        [
+         730,
+         215
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "k235",
+       "x": 90.0,
+       "y": 240,
+       "text": "235",
+       "size": 18
+      },
+      {
+       "note": "k240",
+       "x": 193.33333333333331,
+       "y": 240,
+       "text": "240",
+       "size": 18
+      },
+      {
+       "note": "k245",
+       "x": 296.66666666666663,
+       "y": 240,
+       "text": "245",
+       "size": 18
+      },
+      {
+       "note": "k250",
+       "x": 400.0,
+       "y": 240,
+       "text": "250",
+       "size": 18
+      },
+      {
+       "note": "k255",
+       "x": 503.3333333333333,
+       "y": 240,
+       "text": "255",
+       "size": 18
+      },
+      {
+       "note": "k260",
+       "x": 606.6666666666666,
+       "y": 240,
+       "text": "260",
+       "size": 18
+      },
+      {
+       "note": "k265",
+       "x": 710.0,
+       "y": 240,
+       "text": "265",
+       "size": 18
+      },
+      {
+       "box": "bpw",
+       "x": 133.33333333333331,
+       "y": 120,
+       "w": 120,
+       "h": 60,
+       "text": "put wall",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "bcw",
+       "x": 546.6666666666666,
+       "y": 120,
+       "w": 120,
+       "h": 60,
+       "text": "call wall",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "bmp",
+       "x": 345.0,
+       "y": 260,
+       "w": 110,
+       "h": 56,
+       "text": "max pain",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "bsp",
+       "x": 473.3333333333333,
+       "y": 260,
+       "w": 90,
+       "h": 56,
+       "text": "price",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The conventional read is an expected range of roughly 240 to 260. Some add a pull from 255 down toward 250 as the nearest expiry approaches.",
+     "do": [
+      {
+       "line": "rg",
+       "points": [
+        [
+         193.33333333333331,
+         197
+        ],
+        [
+         606.6666666666666,
+         197
+        ]
+       ],
+       "tone": "green",
+       "width": 6
+      },
+      {
+       "arrow": [
+        "bsp",
+        "bmp"
+       ],
+       "label": "claimed pull",
+       "tone": "red",
+       "dash": true,
+       "bend": -70
+      }
+     ]
+    },
+    {
+     "say": "Tests of max pain as a magnet haven't supported that pull, including ours, which we'll come to. So treat all of this as a description of one snapshot of open interest, not a forecast.",
+     "do": [
+      {
+       "hide": "t"
+      },
+      {
+       "note": "nf",
+       "x": 400,
+       "y": 40,
+       "text": "a description of one snapshot, not a forecast",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A wall is a snapshot",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the big catch. Open interest changes every day, as positions open and close. Follow the 240 put wall for three days.",
+     "do": [
+      {
+       "note": "t6",
+       "x": 400,
+       "y": 40,
+       "text": "the same wall, three days running",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Day one. Price falls toward the wall, with 6,500 puts behind it, and bounces cleanly. From the outside it looks like solid support.",
+     "speak": "Day one. Price falls toward the wall, with 6500 puts behind it, and bounces cleanly. From the outside it looks like solid support.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 80,
+       "w": 210,
+       "h": 110,
+       "text": "day 1\n6,500 puts",
+       "sub": "price bounces",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Day two. Traders take profit on the puts that just paid off, and the wall thins to about 5,100. That's about 1.96 times its neighbour, not even twice. To count as strong with 2,600 next door, it would need 7,800.",
+     "speak": "Day two. Traders take profit on the puts that just paid off, and the wall thins to about 5100. That's about 1 point nine six times its neighbour, not even twice. To count as strong with 2600 next door, it would need 7800.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 295,
+       "y": 80,
+       "w": 210,
+       "h": 110,
+       "text": "day 2\n≈ 5,100 puts",
+       "sub": "≈ 1.96× next door",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "d1",
+        "d2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Day three. Price comes back to the same level, and goes straight through. No news, no gap.",
+     "do": [
+      {
+       "box": "d3",
+       "x": 550,
+       "y": 80,
+       "w": 210,
+       "h": 110,
+       "text": "day 3\nretest",
+       "sub": "straight through",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "d2",
+        "d3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Self-test time. Why did the wall stop holding on its second test, when nothing about price or news had changed? Pause and decide.",
+     "ask": {
+      "q": "Why did the put wall stop holding on its second test?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q4",
+       "x": 400,
+       "y": 250,
+       "text": "same strike, same news: why did it break?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because the open interest behind it changed. Fewer positions meant less hedging to defend the level. The strike never moved, but the positions behind it did. That's why a wall has to be re-checked every session, not drawn once and trusted.",
+     "do": [
+      {
+       "box": "rc",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "the strike stayed, the open interest left",
+       "sub": "re-check walls every session",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It happened: GameStop, 2021",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In January 2021, a single stock showed this at its most extreme. GameStop, a struggling video-game retailer, was one of the most heavily shorted stocks in the US. Reported short interest was above 100% of its free float, the shares available to trade.",
+     "speak": "In January twenty twenty-one, a single stock showed this at its most extreme. GameStop, a struggling video-game retailer, was one of the most heavily shorted stocks in the U S. Reported short interest was above 100 percent of its free float, the shares available to trade.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 30,
+       "y": 70,
+       "w": 235,
+       "h": 110,
+       "text": "retail wave",
+       "sub": "short-dated calls",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A wave of retail buying, organised partly on online forums, went into the shares, and especially into short-dated, out-of-the-money call options.",
+     "do": []
+    },
+    {
+     "say": "Here, customers bought the calls, so dealers were short them. As price climbs toward a big call strike, a hedger who is short calls has to buy shares. Each call wall above the price becomes fuel on the way up.",
+     "do": [
+      {
+       "box": "g2",
+       "x": 283,
+       "y": 70,
+       "w": 235,
+       "h": 110,
+       "text": "call writers hedge",
+       "sub": "buy shares (size?)",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "g1",
+        "g2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "As each strike was overrun, buyers moved up to higher strikes, so a fresh wall above became fresh fuel. Short sellers faced growing losses and margin calls, and some had to buy to close.",
+     "do": [
+      {
+       "box": "g3",
+       "x": 536,
+       "y": 70,
+       "w": 235,
+       "h": 110,
+       "text": "roll up strikes",
+       "sub": "a new wall above",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "g2",
+        "g3"
+       ]
+      },
+      {
+       "box": "g4",
+       "x": 536,
+       "y": 220,
+       "w": 235,
+       "h": 110,
+       "text": "short sellers",
+       "sub": "some buy to close",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "g3",
+        "g4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Melvin Capital, a hedge fund short the stock, needed about $2.75 billion from Citadel and Point72. On 28 January, Robinhood and several other brokers restricted customers to selling the stock, not buying it. Robinhood said its clearing-house deposit requirement had jumped.",
+     "speak": "Melvin Capital, a hedge fund short the stock, needed about 2 point seven five billion dollars from Citadel and Point Seventy-Two. On 28 January, Robinhood and several other brokers restricted customers to selling the stock, not buying it. Robinhood said its clearing-house deposit requirement had jumped.",
+     "do": [
+      {
+       "box": "g5",
+       "x": 283,
+       "y": 220,
+       "w": 235,
+       "h": 110,
+       "text": "brokers",
+       "sub": "restrict buying",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "g4",
+        "g5"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The share price went from under $20 at the start of January to an intraday high of $483 on 28 January. Then it fell sharply from that high.",
+     "speak": "The share price went from under 20 dollars at the start of January to an intraday high of 483 dollars on 28 January. Then it fell sharply from that high.",
+     "do": [
+      {
+       "box": "g6",
+       "x": 30,
+       "y": 220,
+       "w": 235,
+       "h": 110,
+       "text": "under $20 → $483",
+       "sub": "then a sharp fall",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "g5",
+        "g6"
+       ]
+      },
+      {
+       "note": "gq",
+       "x": 400,
+       "y": 395,
+       "text": "the dealer-hedging link is the contested part",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What drove it?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What drove it is genuinely contested. The SEC staff report, in October 2021, attributed the rise mainly to a broad wave of buying.",
+     "speak": "What drove it is genuinely contested. The S E C staff report, in October twenty twenty-one, attributed the rise mainly to a broad wave of buying.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the SEC staff report, October 2021",
+       "size": 24
+      },
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 70,
+       "text": "the rise: mainly a broad wave of buying",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It found that short sellers buying to cover were only a small part of it. And it found no evidence of the gamma squeeze in the popular story: on its data, customers' options buying was mostly in puts, and market makers were buying calls, not writing them.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 60,
+       "y": 152,
+       "w": 680,
+       "h": 70,
+       "text": "short covering: only a small part",
+       "tone": "blue"
+      },
+      {
+       "box": "s3",
+       "x": 60,
+       "y": 234,
+       "w": 680,
+       "h": 70,
+       "text": "no evidence of a gamma squeeze",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the call walls are a plausible accelerant. They are not a proven engine. And whatever the max pain strike was on each expiry, it described who would lose least, nothing more. Nobody was enforcing it.",
+     "do": [
+      {
+       "note": "acc",
+       "x": 400,
+       "y": 340,
+       "text": "a plausible accelerant, not a proven engine",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This is also where the textbook picture breaks. It assumes a fixed stock of open interest. Here open interest was rebuilt higher every day, short interest was bigger than the float, and buying was partly switched off at some brokers. A wall worked out from one morning's chain described a market that was gone by the afternoon.",
+     "do": [
+      {
+       "note": "brk",
+       "x": 400,
+       "y": 400,
+       "text": "this morning's chain, stale by the afternoon",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Traders use the same structure in two opposite ways, plus one timing rule.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two reads and a timing rule",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One: the wall-to-wall range read. The put wall and call wall are treated as the rough edges of a range while both stay intact, sometimes with max pain as a claimed pull inside it, a pull tests have not supported. This read stops being valid the moment either wall decisively breaks.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 230,
+       "h": 160,
+       "text": "range read\nwall to wall",
+       "sub": "only while both hold",
+       "tone": "blue",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Two: the wall-break momentum read, the opposite trade. Where dealers are short that open interest, a decisive break turns the same pile into forced hedging in the direction of the breakout.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 285,
+       "y": 75,
+       "w": 230,
+       "h": 160,
+       "text": "break read\nmomentum",
+       "sub": "after a decisive break",
+       "tone": "amber",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Three: use the nearest expiry that has meaningful open interest. Gamma, how fast a dealer's hedge must change, rises sharply for an at-the-money strike as expiry approaches. A wall three months out carries far less force than the same wall a few days from expiring.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 530,
+       "y": 75,
+       "w": 230,
+       "h": 160,
+       "text": "nearest expiry\nmatters most",
+       "sub": "gamma rises into expiry",
+       "tone": "green",
+       "size": 19
+      },
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 600,
+       "y": 260,
+       "s": 0.85,
+       "tone": "green",
+       "label": "days, not months"
+      }
+     ]
+    },
+    {
+     "say": "Notice the first two reads disagree about the same wall. That alone tells you a wall isn't a fixed answer.",
+     "do": [
+      {
+       "note": "dis",
+       "x": 290,
+       "y": 330,
+       "text": "hold or break? the same wall,\ntwo opposite reads",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where it gets over-trusted",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three pitfalls. First, treating max pain or a wall as a guaranteed target. They're at best tendencies, built from a snapshot. News, a data release, or simply enough conviction from other traders can override either one. Walls don't stop a real catalyst.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 70,
+       "text": "1 · not a guaranteed target: news can override it",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, open interest is a lagged, shifting snapshot. A wall or max pain level worked out from yesterday's close can already be stale before the next session opens.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 40,
+       "y": 155,
+       "w": 720,
+       "h": 70,
+       "text": "2 · a lagged snapshot: can be stale by the open",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third, a last self-test question. Why might a big headline open interest number at a strike overstate how strong that wall really is? Pause and decide.",
+     "ask": {
+      "q": "Why might a big headline OI number overstate a wall's real strength?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 70,
+       "text": "3 · a big headline number, but how strong?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Because the wall only pushes through dealers who keep re-hedging as price moves. Some of that open interest belongs to directional traders, covered-call writers, or institutions hedging something else, and they don't rebalance that way. You can't see that split from the open interest figure, so the headline number is an upper bound, not a guarantee.",
+     "do": [
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 60,
+       "y": 320,
+       "s": 0.8,
+       "tone": "blue",
+       "label": ""
+      },
+      {
+       "note": "door",
+       "x": 470,
+       "y": 345,
+       "text": "a crowd near a doorway only blocks it",
+       "size": 21
+      },
+      {
+       "note": "door2",
+       "x": 470,
+       "y": 378,
+       "text": "if they're the type who'll hold it shut",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So do walls and max pain actually move price? We checked on our own desk's data.",
+     "do": [
+      {
+       "note": "t7",
+       "x": 400,
+       "y": 40,
+       "text": "what our own tests found",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "First, does price get pulled to max pain as expiry gets close? This was tested properly, including the delay before open interest is published, and the details like days to expiry and which way dealers sit were checked. Nothing was found. Max pain is a level to know about, not a magnet.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 72,
+       "w": 680,
+       "h": 80,
+       "text": "price pulled to max pain",
+       "sub": "tested: nothing found",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, do walls pull price toward them? Our dealer-gamma study scored that. On data the test hadn't been tuned on, the idea that walls pull price scored 48.8%. A placebo, a fake version with nothing behind it, scored 49.9%. That's no better than chance.",
+     "speak": "Second, do walls pull price toward them? Our dealer-gamma study scored that. On data the test hadn't been tuned on, the idea that walls pull price scored 48 point eight percent. A placebo, a fake version with nothing behind it, scored 49 point nine percent. That's no better than chance.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 60,
+       "y": 168,
+       "w": 680,
+       "h": 80,
+       "text": "walls pull price toward them",
+       "sub": "48.8% vs 49.9% for a placebo: not shown",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, do walls work as fences, keeping the day's high and low between them? That one hasn't been tested here yet. It's queued, with the rules fixed in advance: walls must beat bands of the same width placed at random.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 60,
+       "y": 264,
+       "w": 680,
+       "h": 80,
+       "text": "walls as range fences",
+       "sub": "not tested here yet (queued)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "None of this proves the ideas false. It means that on our data, walls and max pain describe where positions sit, but neither has shown that it moves price.",
+     "do": [
+      {
+       "note": "use",
+       "x": 400,
+       "y": 395,
+       "text": "they describe positions, not where price goes",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A wall is a strike whose open interest is an outlier next to its neighbours, often three times or more. It's usually read as support or resistance, because of dealer hedging.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "Wall = an outlier pile of open interest",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Max pain is the settlement price where option writers, as a group, pay out the least, summed across the whole chain. It's a payout argument, separate from hedging, and it's rarely either wall.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "Max pain = where writers pay least, chain-wide",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Both are snapshots that redraw every day. On our data, neither has shown that it moves price. So re-read them each session, and don't mistake them for a forecast.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "Snapshots, not forecasts",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the whole pain table, a practice chain and a wall calculator to play with. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: the pain table, a practice chain, a calculator",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,9192 @@
+{
+ "slug": "bootstrapping-monte-carlo",
+ "title": "Bootstrapping and Monte Carlo, from scratch",
+ "lesson": "lessons/bootstrapping-monte-carlo.html",
+ "minutes": 18,
+ "blurb": "How to put an error bar on a backtest number by resampling your own trades, why time series need the block bootstrap, what Monte Carlo simulates, and the one question neither can answer. No maths background needed.",
+ "sources": [
+  "lessons/bootstrapping-monte-carlo.html"
+ ],
+ "scenes": [
+  {
+   "title": "One backtest, one number",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A backtest gives you one Sharpe ratio and one equity curve, from one slice of history. A Sharpe ratio is a score: return per unit of risk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one history → one number",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "hist",
+       "name": "scroll",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "one slice of history",
+       "tone": "blue"
+      },
+      {
+       "box": "one",
+       "x": 250,
+       "y": 100,
+       "w": 300,
+       "h": 76,
+       "text": "one Sharpe ratio",
+       "sub": "one number, one curve",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "hist",
+        "one"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So here's the honest question. If history had gone slightly differently, a few different trades, a slightly different order, how much would that number have moved?",
+     "do": [
+      {
+       "icon": "dice",
+       "name": "dice",
+       "x": 620,
+       "y": 80,
+       "s": 0.9,
+       "label": "how lucky was it?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You don't have a second history to check against. This class is about two tools that manufacture many possible outcomes out of the one you have. The bootstrap, and Monte Carlo simulation.",
+     "do": [
+      {
+       "box": "bs",
+       "x": 60,
+       "y": 240,
+       "w": 320,
+       "h": 76,
+       "text": "the bootstrap",
+       "sub": "resample your real data",
+       "tone": "green"
+      },
+      {
+       "box": "mc",
+       "x": 420,
+       "y": 240,
+       "w": 320,
+       "h": 76,
+       "text": "Monte Carlo",
+       "sub": "simulate from a fitted model",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Both are legitimate, and widely used in finance. But there's one easy-to-miss thing neither can tell you: whether a signal works on data it has never seen. By the end, you'll see exactly why.",
+     "do": [
+      {
+       "box": "no",
+       "x": 110,
+       "y": 345,
+       "w": 580,
+       "h": 60,
+       "text": "neither says if it works on unseen data",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A backtest is a single path through history. Its Sharpe ratio and its maximum drawdown, the worst fall from a peak, have no tidy formula for how much they'd wobble. And an option whose payoff depends on the whole price path has no neat formula for its price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "numbers with no tidy formula",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 70,
+       "w": 320,
+       "h": 76,
+       "text": "Sharpe, max drawdown",
+       "sub": "how much do they wobble?",
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 70,
+       "w": 320,
+       "h": 76,
+       "text": "path-dependent option",
+       "sub": "what is it worth?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 1977, Phelim Boyle brought Monte Carlo simulation into option pricing. In 1979, Bradley Efron invented the bootstrap.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 180,
+       "w": 170,
+       "h": 110,
+       "text": "1977\nBoyle",
+       "sub": "Monte Carlo",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "h2",
+       "x": 228,
+       "y": 180,
+       "w": 170,
+       "h": 110,
+       "text": "1979\nEfron",
+       "sub": "the bootstrap",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In 1992, Brock, Lakonishok and LeBaron resampled returns to test whether technical trading rules beat what random-walk models produce. And White's Reality Check in 2000 used block resampling to test the best of many rules, after the search.",
+     "speak": "In 1992, Brock, Lakko nishok and Le Baron resampled returns to test whether technical trading rules beat what random-walk models produce. And White's Reality Check in 2000 used block resampling to test the best of many rules, after the search.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 416,
+       "y": 180,
+       "w": 170,
+       "h": 110,
+       "text": "1992\nBrock et al.",
+       "sub": "trading rules",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "h4",
+       "x": 604,
+       "y": 180,
+       "w": 170,
+       "h": 110,
+       "text": "2000\nWhite",
+       "sub": "Reality Check",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "h2",
+        "h3"
+       ]
+      },
+      {
+       "arrow": [
+        "h3",
+        "h4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On a desk today, the bootstrap puts error bars on a strategy's Sharpe and drawdown. Monte Carlo generates the stress paths behind risk limits and option prices.",
+     "do": [
+      {
+       "box": "td",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 76,
+       "text": "today: error bars on Sharpe and drawdown",
+       "sub": "and stress paths for risk limits and option prices",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One bag of marbles",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture to keep in your head. You have exactly one bag of marbles, pulled from some bigger, unknown population. You want to know how much the average marble weight would bounce around if you'd drawn a different bag.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the bootstrap: reach into the same bag",
+       "size": 26,
+       "tone": "green"
+      },
+      {
+       "box": "bag",
+       "x": 40,
+       "y": 80,
+       "w": 140,
+       "h": 144,
+       "text": "your\none bag",
+       "sub": "● ● ● ●",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But you can't get more bags. So the bootstrap pretends your one bag is the whole population. Reach in, pull out a marble, note its weight, and put it back. Repeat until you've filled a new bag the same size as the original.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 210,
+       "y": 80,
+       "w": 240,
+       "h": 56,
+       "text": "pull one out, note it",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "s2",
+       "x": 210,
+       "y": 168,
+       "w": 240,
+       "h": 56,
+       "text": "put it back",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "bag",
+        "s1"
+       ]
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      },
+      {
+       "box": "s3",
+       "x": 490,
+       "y": 80,
+       "w": 260,
+       "h": 144,
+       "text": "repeat until\na new bag is full,\nthen weigh it",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Do that thousands of times, and you get thousands of averages. A whole spread of plausible averages, built entirely from the one bag you actually have. With a strategy, the marbles are its trades.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 262,
+       "text": "thousands of bags → a spread of averages",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Monte Carlo starts somewhere else. Instead of reaching into real marbles, you build a small dice machine designed to behave like your data, same average, same typical swings. Then you run it thousands of times to make brand-new, made-up paths.",
+     "do": [
+      {
+       "icon": "dm",
+       "name": "dice",
+       "x": 50,
+       "y": 300,
+       "s": 0.85,
+       "tone": "purple"
+      },
+      {
+       "box": "m1",
+       "x": 200,
+       "y": 310,
+       "w": 550,
+       "h": 70,
+       "text": "Monte Carlo: a fitted dice machine",
+       "sub": "brand-new, made-up paths",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Neither needs new, real data. That's their appeal, and their limit.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 475,
+       "y": 412,
+       "text": "no new data needed: the appeal, and the limit",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The question, in symbols",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths, one step at a time. You have one sample of n values, x 1 to x n. They might be daily returns, or the profit of each closed trade.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 60,
+       "size": 34,
+       "parts": [
+        [
+         "x₁, x₂, … , xₙ",
+         "x",
+         "blue"
+        ],
+        [
+         "   from an unknown  ",
+         "f",
+         null,
+         true
+        ],
+        [
+         "F",
+         "F",
+         "red",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "They came from some true distribution, called F, the full pattern of outcomes the strategy could produce. Nobody knows F.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": [
+        "f",
+        "F"
+       ]
+      },
+      {
+       "hl": "s",
+       "part": "F",
+       "tone": "red"
+      },
+      {
+       "note": "fn",
+       "x": 620,
+       "y": 105,
+       "text": "F: true, unknown",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "You compute a statistic, called T. It might be the mean, a Sharpe ratio, a max drawdown or a hit rate. You get one number.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "box": "T",
+       "x": 210,
+       "y": 140,
+       "w": 380,
+       "h": 76,
+       "text": "T(x₁ … xₙ) = one number",
+       "sub": "mean, Sharpe, drawdown, hit rate",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The question that matters is how much T would vary if you'd drawn a different sample of the same size from F. That spread is called the sampling distribution of T.",
+     "do": [
+      {
+       "box": "sd",
+       "x": 160,
+       "y": 240,
+       "w": 480,
+       "h": 70,
+       "text": "how much would T vary, sample to sample?",
+       "sub": "the sampling distribution",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "T",
+        "sd"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The classic answers either assume F is a bell curve, or derive a special formula by hand. Neither works cleanly for a Sharpe ratio or a drawdown on a short, lumpy run of trades.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 340,
+       "w": 320,
+       "h": 70,
+       "text": "assume a bell curve",
+       "sub": "not for lumpy trades",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 340,
+       "w": 320,
+       "h": 70,
+       "text": "a formula by hand",
+       "sub": "none for drawdown",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 1: your sample becomes the world",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Efron's insight in 1979 was to stop trying to know F at all. Instead, use your own sample as a stand-in for it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "stop trying to know F",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's how it's written. F-hat n, the empirical distribution, puts probability one over n on each value you actually observed. The hat means an estimate.",
+     "speak": "Here's how it's written. F hat n, the empirical distribution, puts probability one over n on each value you actually observed. The hat means an estimate.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "F̂ₙ",
+         "fh",
+         "amber"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "probability 1/n on each observed xᵢ",
+         "p",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e",
+       "part": "p"
+      },
+      {
+       "hl": "e",
+       "part": "p",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Let's use the lesson's example. A strategy has closed exactly five trades, in percent: plus 2, minus 1, plus 3, minus 2 and plus 1. Their mean is 3 divided by 5, which is 0.6 percent.",
+     "speak": "Let's use the lesson's example. A strategy has closed exactly five trades, in percent: plus 2, minus 1, plus 3, minus 2 and plus 1. Their mean is 3 divided by 5, which is nought point six percent.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "t0",
+       "x": 70,
+       "y": 180,
+       "w": 116,
+       "h": 70,
+       "text": "+2",
+       "sub": "trade 1",
+       "tone": "blue"
+      },
+      {
+       "box": "t1",
+       "x": 206,
+       "y": 180,
+       "w": 116,
+       "h": 70,
+       "text": "−1",
+       "sub": "trade 2",
+       "tone": "blue"
+      },
+      {
+       "box": "t2",
+       "x": 342,
+       "y": 180,
+       "w": 116,
+       "h": 70,
+       "text": "+3",
+       "sub": "trade 3",
+       "tone": "blue"
+      },
+      {
+       "box": "t3",
+       "x": 478,
+       "y": 180,
+       "w": 116,
+       "h": 70,
+       "text": "−2",
+       "sub": "trade 4",
+       "tone": "blue"
+      },
+      {
+       "box": "t4",
+       "x": 614,
+       "y": 180,
+       "w": 116,
+       "h": 70,
+       "text": "+1",
+       "sub": "trade 5",
+       "tone": "blue"
+      },
+      {
+       "note": "mn",
+       "x": 400,
+       "y": 290,
+       "text": "mean = (2 − 1 + 3 − 2 + 1) ÷ 5 = 3 ÷ 5 = 0.6%",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So each of those five trades gets probability one fifth. As far as the bootstrap is concerned, this little bag of five is the whole world.",
+     "do": [
+      {
+       "sub": "t0",
+       "text": "chance 1/5"
+      },
+      {
+       "sub": "t1",
+       "text": "chance 1/5"
+      },
+      {
+       "sub": "t2",
+       "text": "chance 1/5"
+      },
+      {
+       "sub": "t3",
+       "text": "chance 1/5"
+      },
+      {
+       "sub": "t4",
+       "text": "chance 1/5"
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 360,
+       "text": "these five trades are now the whole world",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 2: draw with replacement",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, draw n new values from that world. Mechanically, that just means picking from your original values with replacement. Each one is equally likely every single time, and goes back in the bag after it's picked.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 50,
+       "size": 34,
+       "parts": [
+        [
+         "x₁*, … , xₙ*",
+         "xs",
+         "green"
+        ],
+        [
+         "  drawn from  ",
+         "m"
+        ],
+        [
+         "F̂ₙ",
+         "fh",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "chip": "o0",
+       "x": 120,
+       "y": 120,
+       "text": "+2",
+       "tone": "blue"
+      },
+      {
+       "chip": "o1",
+       "x": 260,
+       "y": 120,
+       "text": "−1",
+       "tone": "blue"
+      },
+      {
+       "chip": "o2",
+       "x": 400,
+       "y": 120,
+       "text": "+3",
+       "tone": "blue"
+      },
+      {
+       "chip": "o3",
+       "x": 540,
+       "y": 120,
+       "text": "−2",
+       "tone": "blue"
+      },
+      {
+       "chip": "o4",
+       "x": 680,
+       "y": 120,
+       "text": "+1",
+       "tone": "blue"
+      },
+      {
+       "note": "ol",
+       "x": 400,
+       "y": 168,
+       "text": "the original five",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The little star marks a resampled value. Here's one legal resample: minus 2, minus 2, plus 1, minus 1, minus 2.",
+     "do": [
+      {
+       "hl": "d",
+       "part": "xs",
+       "tone": "green"
+      },
+      {
+       "chip": "r0",
+       "x": 120,
+       "y": 230,
+       "text": "−2",
+       "tone": "green"
+      },
+      {
+       "chip": "r1",
+       "x": 260,
+       "y": 230,
+       "text": "−2",
+       "tone": "green"
+      },
+      {
+       "chip": "r2",
+       "x": 400,
+       "y": 230,
+       "text": "+1",
+       "tone": "green"
+      },
+      {
+       "chip": "r3",
+       "x": 540,
+       "y": 230,
+       "text": "−1",
+       "tone": "green"
+      },
+      {
+       "chip": "r4",
+       "x": 680,
+       "y": 230,
+       "text": "−2",
+       "tone": "green"
+      },
+      {
+       "note": "rl",
+       "x": 400,
+       "y": 278,
+       "text": "one resample: trade 4 three times, trade 3 never",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Some trades repeat and some are left out. That's expected. It's exactly what makes the resample a genuinely different sample, rather than the same five reshuffled.",
+     "do": [
+      {
+       "hl": "d"
+      },
+      {
+       "pulse": "r0"
+      },
+      {
+       "pulse": "r1"
+      },
+      {
+       "pulse": "r4"
+      }
+     ]
+    },
+    {
+     "say": "Think of a hand of cards. Shuffle those exact cards back into the deck and redraw. Some come up twice, some not at all. You get a feel for how much your hand could have differed, without ever getting a card you didn't already have.",
+     "do": [
+      {
+       "box": "card",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 76,
+       "text": "same cards, redrawn: never a brand-new card",
+       "sub": "some twice, some not at all",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three resamples by hand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now compute the same statistic on each resample. Here, the statistic is the mean. The first resample is plus 2, plus 2, minus 1, plus 1, plus 3. Its mean is 7 over 5, which is 1.4.",
+     "speak": "Now compute the same statistic on each resample. Here, the statistic is the mean. The first resample is plus 2, plus 2, minus 1, plus 1, plus 3. Its mean is 7 over 5, which is 1 point four.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 40,
+       "y": 60,
+       "w": 450,
+       "h": 360,
+       "title": "mean of each sample, %",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        -1.8,
+        2.2
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         1,
+         "+1"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "original"
+        ],
+        [
+         2,
+         "resample 1"
+        ],
+        [
+         3,
+         "resample 2"
+        ],
+        [
+         4,
+         "resample 3"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "b0",
+       "chart": "r",
+       "data": [
+        [
+         1,
+         0.6,
+         "0.6",
+         "blue"
+        ]
+       ],
+       "bw": 54
+      },
+      {
+       "bars": "b1",
+       "chart": "r",
+       "data": [
+        [
+         2,
+         1.4,
+         "1.4",
+         "green"
+        ]
+       ],
+       "bw": 54
+      },
+      {
+       "box": "q1",
+       "x": 515,
+       "y": 66,
+       "w": 255,
+       "h": 76,
+       "text": "{2, 2, −1, 1, 3}",
+       "sub": "mean 7 ÷ 5 = 1.4",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The second is the one we just drew: minus 2, minus 2, plus 1, minus 1, minus 2. Its mean is minus 6 over 5, which is minus 1.2.",
+     "speak": "The second is the one we just drew: minus 2, minus 2, plus 1, minus 1, minus 2. Its mean is minus 6 over 5, which is minus 1 point two.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "r",
+       "data": [
+        [
+         3,
+         -1.2,
+         "−1.2",
+         "red"
+        ]
+       ],
+       "bw": 54
+      },
+      {
+       "box": "q2",
+       "x": 515,
+       "y": 160,
+       "w": 255,
+       "h": 76,
+       "text": "{−2, −2, 1, −1, −2}",
+       "sub": "mean −6 ÷ 5 = −1.2",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The third is plus 3, plus 1, plus 3, plus 2, minus 1. Its mean is 8 over 5, which is 1.6.",
+     "speak": "The third is plus 3, plus 1, plus 3, plus 2, minus 1. Its mean is 8 over 5, which is 1 point six.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "r",
+       "data": [
+        [
+         4,
+         1.6,
+         "1.6",
+         "green"
+        ]
+       ],
+       "bw": 54
+      },
+      {
+       "box": "q3",
+       "x": 515,
+       "y": 254,
+       "w": 255,
+       "h": 76,
+       "text": "{3, 1, 3, 2, −1}",
+       "sub": "mean 8 ÷ 5 = 1.6",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Nothing new has entered. Yet the means already range from minus 1.2 to plus 1.6, swinging past the original 0.6 in both directions, just from which trades repeated and which were left out.",
+     "speak": "Nothing new has entered. Yet the means already range from minus 1 point two to plus 1 point six, swinging past the original nought point six in both directions, just from which trades repeated and which were left out.",
+     "do": [
+      {
+       "note": "nn",
+       "x": 642,
+       "y": 370,
+       "text": "nothing new entered,",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "nn2",
+       "x": 642,
+       "y": 400,
+       "text": "yet −1.2 to +1.6",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 3: do it thousands of times",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Each of those numbers is called a bootstrap replicate, T star b: the statistic recomputed on resample number b. You repeat the whole draw-and-compute step B times. B is just how many resamples you draw.",
+     "speak": "Each of those numbers is called a bootstrap replicate, T star b: the statistic recomputed on resample number b. You repeat the whole draw and compute step B times. B is just how many resamples you draw.",
+     "do": [
+      {
+       "eq": "tb",
+       "x": 400,
+       "y": 44,
+       "size": 32,
+       "parts": [
+        [
+         "T*(b)",
+         "t",
+         "amber"
+        ],
+        [
+         " = T( resample b )",
+         "r"
+        ],
+        [
+         ",   b = 1 … B",
+         "b",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "tb",
+       "part": "b"
+      },
+      {
+       "hl": "tb",
+       "part": "b",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In practice B is 1,000 to 10,000 or more, because a computer does it in a blink. So I ran it for real: 10,000 resamples of our five trades. Here is how often each mean came up.",
+     "speak": "In practice B is one thousand to ten thousand or more, because a computer does it in a blink. So I ran it for real: ten thousand resamples of our five trades. Here is how often each mean came up.",
+     "do": [
+      {
+       "hl": "tb"
+      },
+      {
+       "chart": "h",
+       "x": 40,
+       "y": 82,
+       "w": 720,
+       "h": 338,
+       "title": "means of 10,000 resamples of the five trades",
+       "xd": [
+        -2.3,
+        3.2
+       ],
+       "yd": [
+        0,
+        1050
+       ],
+       "yt": [
+        [
+         250,
+         "250"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         750,
+         "750"
+        ],
+        [
+         1000,
+         "1000"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2%"
+        ],
+        [
+         -1,
+         "−1%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1%"
+        ],
+        [
+         2,
+         "+2%"
+        ],
+        [
+         3,
+         "+3%"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "hb",
+       "chart": "h",
+       "data": [
+        [
+         -2.0,
+         4,
+         "",
+         "green"
+        ],
+        [
+         -1.8,
+         16,
+         "",
+         "green"
+        ],
+        [
+         -1.6,
+         40,
+         "",
+         "green"
+        ],
+        [
+         -1.4,
+         57,
+         "",
+         "green"
+        ],
+        [
+         -1.2,
+         102,
+         "",
+         "green"
+        ],
+        [
+         -1.0,
+         179,
+         "",
+         "green"
+        ],
+        [
+         -0.8,
+         263,
+         "",
+         "green"
+        ],
+        [
+         -0.6,
+         329,
+         "",
+         "green"
+        ],
+        [
+         -0.4,
+         440,
+         "",
+         "green"
+        ],
+        [
+         -0.2,
+         616,
+         "",
+         "green"
+        ],
+        [
+         0.0,
+         784,
+         "",
+         "green"
+        ],
+        [
+         0.2,
+         774,
+         "",
+         "green"
+        ],
+        [
+         0.4,
+         932,
+         "",
+         "green"
+        ],
+        [
+         0.6,
+         922,
+         "",
+         "green"
+        ],
+        [
+         0.8,
+         883,
+         "",
+         "green"
+        ],
+        [
+         1.0,
+         880,
+         "",
+         "green"
+        ],
+        [
+         1.2,
+         695,
+         "",
+         "green"
+        ],
+        [
+         1.4,
+         658,
+         "",
+         "green"
+        ],
+        [
+         1.6,
+         479,
+         "",
+         "green"
+        ],
+        [
+         1.8,
+         366,
+         "",
+         "green"
+        ],
+        [
+         2.0,
+         254,
+         "",
+         "green"
+        ],
+        [
+         2.2,
+         153,
+         "",
+         "green"
+        ],
+        [
+         2.4,
+         101,
+         "",
+         "green"
+        ],
+        [
+         2.6,
+         49,
+         "",
+         "green"
+        ],
+        [
+         2.8,
+         24,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 18
+      }
+     ]
+    },
+    {
+     "say": "The means swing from minus 2 to almost plus 3, piled up around the 0.6 you actually saw. This spread is the bootstrap's answer. It approximates the sampling distribution of the mean, built from nothing but five trades, with no assumption about F's shape.",
+     "speak": "The means swing from minus 2 to almost plus 3, piled up around the nought point six you actually saw. This spread is the bootstrap's answer. It approximates the sampling distribution of the mean, built from nothing but five trades, with no assumption about F's shape.",
+     "do": [
+      {
+       "series": "you",
+       "chart": "h",
+       "pts": [
+        [
+         0.6,
+         0
+        ],
+        [
+         0.6,
+         1000
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "your 0.6",
+       "lat": [
+        0.6,
+        1000
+       ],
+       "ldy": -8
+      },
+      {
+       "note": "nt",
+       "chart": "h",
+       "at": [
+        2.55,
+        720
+       ],
+       "text": "no assumption\nabout F's shape",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 4: read off the error bar",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two outputs come off that pile. The first is the bootstrap standard error: the ordinary standard deviation of the replicates, how far a typical one sits from their average. For our 10,000, it comes out at about 0.84 percent.",
+     "speak": "Two outputs come off that pile. The first is the bootstrap standard error: the ordinary standard deviation of the replicates, how far a typical one sits from their average. For our ten thousand, it comes out at about nought point eight four percent.",
+     "do": [
+      {
+       "eq": "se",
+       "x": 400,
+       "y": 44,
+       "size": 28,
+       "parts": [
+        [
+         "SE(boot)",
+         "s",
+         "green"
+        ],
+        [
+         " = std. dev. of replicates",
+         "r"
+        ],
+        [
+         "  ≈ 0.84%",
+         "v",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "se",
+       "part": "v"
+      },
+      {
+       "chart": "h",
+       "x": 40,
+       "y": 82,
+       "w": 720,
+       "h": 338,
+       "title": "the same 10,000 means: the middle 95% in amber",
+       "xd": [
+        -2.3,
+        3.2
+       ],
+       "yd": [
+        0,
+        1050
+       ],
+       "yt": [
+        [
+         250,
+         "250"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         750,
+         "750"
+        ],
+        [
+         1000,
+         "1000"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2%"
+        ],
+        [
+         -1,
+         "−1%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1%"
+        ],
+        [
+         2,
+         "+2%"
+        ],
+        [
+         3,
+         "+3%"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "hb",
+       "chart": "h",
+       "data": [
+        [
+         -2.0,
+         4,
+         "",
+         null
+        ],
+        [
+         -1.8,
+         16,
+         "",
+         null
+        ],
+        [
+         -1.6,
+         40,
+         "",
+         null
+        ],
+        [
+         -1.4,
+         57,
+         "",
+         null
+        ],
+        [
+         -1.2,
+         102,
+         "",
+         null
+        ],
+        [
+         -1.0,
+         179,
+         "",
+         "amber"
+        ],
+        [
+         -0.8,
+         263,
+         "",
+         "amber"
+        ],
+        [
+         -0.6,
+         329,
+         "",
+         "amber"
+        ],
+        [
+         -0.4,
+         440,
+         "",
+         "amber"
+        ],
+        [
+         -0.2,
+         616,
+         "",
+         "amber"
+        ],
+        [
+         0.0,
+         784,
+         "",
+         "amber"
+        ],
+        [
+         0.2,
+         774,
+         "",
+         "amber"
+        ],
+        [
+         0.4,
+         932,
+         "",
+         "amber"
+        ],
+        [
+         0.6,
+         922,
+         "",
+         "amber"
+        ],
+        [
+         0.8,
+         883,
+         "",
+         "amber"
+        ],
+        [
+         1.0,
+         880,
+         "",
+         "amber"
+        ],
+        [
+         1.2,
+         695,
+         "",
+         "amber"
+        ],
+        [
+         1.4,
+         658,
+         "",
+         "amber"
+        ],
+        [
+         1.6,
+         479,
+         "",
+         "amber"
+        ],
+        [
+         1.8,
+         366,
+         "",
+         "amber"
+        ],
+        [
+         2.0,
+         254,
+         "",
+         "amber"
+        ],
+        [
+         2.2,
+         153,
+         "",
+         "amber"
+        ],
+        [
+         2.4,
+         101,
+         "",
+         null
+        ],
+        [
+         2.6,
+         49,
+         "",
+         null
+        ],
+        [
+         2.8,
+         24,
+         "",
+         null
+        ]
+       ],
+       "bw": 18
+      }
+     ]
+    },
+    {
+     "say": "The second is a 95 percent confidence interval. Sort the replicates, and read off the value 2.5 percent of the way up and the value 97.5 percent of the way up. Here that's minus 1.0 to plus 2.2 percent.",
+     "speak": "The second is a 95 percent confidence interval. Sort the replicates, and read off the value 2 point 5 percent of the way up and the value 97 point 5 percent of the way up. Here that's minus 1 point nought to plus 2 point 2 percent.",
+     "do": [
+      {
+       "hide": "se"
+      },
+      {
+       "eq": "ci",
+       "x": 400,
+       "y": 44,
+       "size": 26,
+       "parts": [
+        [
+         "middle 95% = ",
+         "l"
+        ],
+        [
+         "2.5th to 97.5th pct",
+         "p",
+         "amber"
+        ],
+        [
+         "  = −1.0 to +2.2%",
+         "v",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "ci",
+       "part": "v"
+      }
+     ]
+    },
+    {
+     "say": "So the honest report isn't just an average trade of 0.6 percent. It's 0.6 percent, with an interval from minus 1.0 to plus 2.2. That's your error bar.",
+     "speak": "So the honest report isn't just an average trade of nought point six percent. It's nought point six percent, with an interval from minus 1 point nought to plus 2 point two. That's your error bar.",
+     "do": [
+      {
+       "note": "eb",
+       "chart": "h",
+       "at": [
+        2.55,
+        820
+       ],
+       "text": "0.6%, error bar\n−1.0 to +2.2",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Notice that no formula for the mean's distribution was needed. Swap the mean for a Sharpe ratio, or a max drawdown, and the steps are identical. That generality is why the bootstrap spread so fast after 1979.",
+     "do": [
+      {
+       "note": "gn",
+       "chart": "h",
+       "at": [
+        -1.45,
+        820
+       ],
+       "text": "any statistic:\nsame four steps",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One trade, drawn three times",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's see what drives the width. Remember resample 2: it drew trade 4 three times, plus trade 5 and trade 2. Its mean was minus 1.2.",
+     "speak": "Let's see what drives the width. Remember resample 2: it drew trade 4 three times, plus trade 5 and trade 2. Its mean was minus 1 point two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "resample 2 drew trades 4, 4, 5, 2, 4",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "t0",
+       "x": 70,
+       "y": 70,
+       "w": 116,
+       "h": 70,
+       "text": "+2",
+       "sub": "trade 1",
+       "tone": "blue"
+      },
+      {
+       "box": "t1",
+       "x": 206,
+       "y": 70,
+       "w": 116,
+       "h": 70,
+       "text": "−1",
+       "sub": "trade 2",
+       "tone": "blue"
+      },
+      {
+       "box": "t2",
+       "x": 342,
+       "y": 70,
+       "w": 116,
+       "h": 70,
+       "text": "+3",
+       "sub": "trade 3",
+       "tone": "blue"
+      },
+      {
+       "box": "t3",
+       "x": 478,
+       "y": 70,
+       "w": 116,
+       "h": 70,
+       "text": "−2",
+       "sub": "trade 4",
+       "tone": "amber"
+      },
+      {
+       "box": "t4",
+       "x": 614,
+       "y": 70,
+       "w": 116,
+       "h": 70,
+       "text": "+1",
+       "sub": "trade 5",
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 200,
+       "y": 165,
+       "w": 400,
+       "h": 64,
+       "text": "resample 2 mean = −1.2",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now change trade 4 from minus 2 to plus 2, and leave the others alone. What is resample 2's mean now? Lock in a guess. Pause and work it out.",
+     "ask": {
+      "q": "Trade 4 changes from −2 to +2. Resample 2 drew trades 4, 4, 5, 2, 4. What is its mean now?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "sub": "t3",
+       "text": "→ +2 ?"
+      }
+     ]
+    },
+    {
+     "say": "It's 1.2 percent. Resample 2 is now plus 2, plus 2, plus 1, minus 1, plus 2, which is 6 over 5. One trade drawn three times moved the resample by 2.4 points. The original mean only moved from 0.6 to 1.4.",
+     "speak": "It's 1 point two percent. Resample 2 is now plus 2, plus 2, plus 1, minus 1, plus 2, which is 6 over 5. One trade drawn three times moved the resample by 2 point four points. The original mean only moved from nought point six to 1 point four.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 255,
+       "w": 330,
+       "h": 76,
+       "text": "resample 2: −1.2 → +1.2",
+       "sub": "moved 2.4 points",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "a2",
+       "x": 410,
+       "y": 255,
+       "w": 330,
+       "h": 76,
+       "text": "original: 0.6 → 1.4",
+       "sub": "moved 0.8 points",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now make trade 4 a huge loss, minus 10. Resample 2 collapses to minus 6 percent. That's how a single outlier trade makes a bootstrap interval wide. A tight interval means no single trade is carrying the result.",
+     "do": [
+      {
+       "sub": "t3",
+       "text": "→ −10"
+      },
+      {
+       "box": "a3",
+       "x": 110,
+       "y": 355,
+       "w": 580,
+       "h": 64,
+       "text": "trade 4 = −10  →  resample 2 = −6.0%",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Twenty trades is still twenty",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a self-test question from the lesson. You bootstrap 10,000 resamples from only 20 real trades. What have you actually learned? And what's the limit of what you can learn? Pause and decide.",
+     "speak": "Here's a self-test question from the lesson. You bootstrap ten thousand resamples from only 20 real trades. What have you actually learned? And what's the limit of what you can learn? Pause and decide.",
+     "ask": {
+      "q": "10,000 resamples from only 20 trades: what have you learned, and what's the limit?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "20 trades, 10,000 resamples",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "in",
+       "x": 60,
+       "y": 80,
+       "w": 260,
+       "h": 76,
+       "text": "20 real trades",
+       "sub": "the only data",
+       "tone": "blue"
+      },
+      {
+       "box": "outb",
+       "x": 480,
+       "y": 80,
+       "w": 260,
+       "h": 76,
+       "text": "10,000 numbers",
+       "sub": "resample means",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "in",
+        "outb"
+       ],
+       "label": "resample"
+      }
+     ]
+    },
+    {
+     "say": "You've learned a real thing: roughly how much a statistic, like the mean or the Sharpe, would vary for samples that look like those 20 trades. An honest measure of sampling uncertainty.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 70,
+       "text": "learned: how much the statistic wobbles",
+       "sub": "an honest measure of uncertainty",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The limit: every one of the 10,000 is built from the same 20 data points. Twenty observations are a coarse, noisy stand-in for the true F. Resampling faithfully reflects that uncertainty. It can't shrink it, however big you make B.",
+     "speak": "The limit: every one of the ten thousand is built from the same 20 data points. Twenty observations are a coarse, noisy stand-in for the true F. Resampling faithfully reflects that uncertainty. It can't shrink it, however big you make B.",
+     "do": [
+      {
+       "box": "lim",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 70,
+       "text": "limit: still only 20 data points",
+       "sub": "a bigger B cannot shrink the uncertainty",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It is not the same as collecting 10,000, or even 1,000, genuinely new trades.",
+     "speak": "It is not the same as collecting ten thousand, or even one thousand, genuinely new trades.",
+     "do": [
+      {
+       "note": "nn",
+       "x": 400,
+       "y": 395,
+       "text": "10,000 resamples ≠ 10,000 new trades",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When days are not independent",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The plain bootstrap has one hidden assumption: that each value was drawn independently. Picking one day says nothing about which day comes next.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "hidden assumption: every day independent",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Markets break that. Volatile days cluster together, prices trend in runs, and they bounce back. That's called serial correlation: neighbouring days carry information about each other. Here's a made-up practice series of 120 days with runs built in.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 290,
+       "title": "made-up series: running total of daily % moves",
+       "xd": [
+        0,
+        120
+       ],
+       "yd": [
+        -4,
+        33
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "+10"
+        ],
+        [
+         20,
+         "+20"
+        ],
+        [
+         30,
+         "+30"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "day 0"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         80,
+         "80"
+        ],
+        [
+         120,
+         "120"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "orig",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.1
+        ],
+        [
+         2,
+         0.43
+        ],
+        [
+         3,
+         0.8
+        ],
+        [
+         4,
+         0.36
+        ],
+        [
+         5,
+         -0.8
+        ],
+        [
+         6,
+         -1.19
+        ],
+        [
+         7,
+         -1.05
+        ],
+        [
+         8,
+         0.59
+        ],
+        [
+         9,
+         1.11
+        ],
+        [
+         10,
+         1.79
+        ],
+        [
+         11,
+         2.37
+        ],
+        [
+         12,
+         2.57
+        ],
+        [
+         13,
+         1.7
+        ],
+        [
+         14,
+         0.02
+        ],
+        [
+         15,
+         0.62
+        ],
+        [
+         16,
+         0.61
+        ],
+        [
+         17,
+         2.27
+        ],
+        [
+         18,
+         3.86
+        ],
+        [
+         19,
+         4.36
+        ],
+        [
+         20,
+         5.06
+        ],
+        [
+         21,
+         4.31
+        ],
+        [
+         22,
+         3.53
+        ],
+        [
+         23,
+         3.11
+        ],
+        [
+         24,
+         3.17
+        ],
+        [
+         25,
+         2.84
+        ],
+        [
+         26,
+         1.88
+        ],
+        [
+         27,
+         1.23
+        ],
+        [
+         28,
+         0.98
+        ],
+        [
+         29,
+         0.58
+        ],
+        [
+         30,
+         0.28
+        ],
+        [
+         31,
+         0.94
+        ],
+        [
+         32,
+         2.47
+        ],
+        [
+         33,
+         4.52
+        ],
+        [
+         34,
+         5.2
+        ],
+        [
+         35,
+         5.38
+        ],
+        [
+         36,
+         6.04
+        ],
+        [
+         37,
+         6.83
+        ],
+        [
+         38,
+         8.63
+        ],
+        [
+         39,
+         9.78
+        ],
+        [
+         40,
+         11.3
+        ],
+        [
+         41,
+         11.91
+        ],
+        [
+         42,
+         11.87
+        ],
+        [
+         43,
+         11.65
+        ],
+        [
+         44,
+         12.52
+        ],
+        [
+         45,
+         11.66
+        ],
+        [
+         46,
+         10.72
+        ],
+        [
+         47,
+         9.3
+        ],
+        [
+         48,
+         8.37
+        ],
+        [
+         49,
+         8.52
+        ],
+        [
+         50,
+         9.1
+        ],
+        [
+         51,
+         9.91
+        ],
+        [
+         52,
+         9.39
+        ],
+        [
+         53,
+         9.44
+        ],
+        [
+         54,
+         10.69
+        ],
+        [
+         55,
+         11.78
+        ],
+        [
+         56,
+         13.54
+        ],
+        [
+         57,
+         13.72
+        ],
+        [
+         58,
+         14.11
+        ],
+        [
+         59,
+         15.25
+        ],
+        [
+         60,
+         15.92
+        ],
+        [
+         61,
+         15.41
+        ],
+        [
+         62,
+         14.03
+        ],
+        [
+         63,
+         12.5
+        ],
+        [
+         64,
+         11.56
+        ],
+        [
+         65,
+         10.14
+        ],
+        [
+         66,
+         8.8
+        ],
+        [
+         67,
+         7.01
+        ],
+        [
+         68,
+         5.4
+        ],
+        [
+         69,
+         4.28
+        ],
+        [
+         70,
+         3.4
+        ],
+        [
+         71,
+         2.87
+        ],
+        [
+         72,
+         2.93
+        ],
+        [
+         73,
+         3.83
+        ],
+        [
+         74,
+         4.52
+        ],
+        [
+         75,
+         3.68
+        ],
+        [
+         76,
+         3.75
+        ],
+        [
+         77,
+         3.37
+        ],
+        [
+         78,
+         3.67
+        ],
+        [
+         79,
+         3.7
+        ],
+        [
+         80,
+         4.36
+        ],
+        [
+         81,
+         5.12
+        ],
+        [
+         82,
+         4.88
+        ],
+        [
+         83,
+         5.76
+        ],
+        [
+         84,
+         5.87
+        ],
+        [
+         85,
+         5.79
+        ],
+        [
+         86,
+         6.55
+        ],
+        [
+         87,
+         6.5
+        ],
+        [
+         88,
+         6.66
+        ],
+        [
+         89,
+         7.73
+        ],
+        [
+         90,
+         8.84
+        ],
+        [
+         91,
+         9.95
+        ],
+        [
+         92,
+         11.9
+        ],
+        [
+         93,
+         13.99
+        ],
+        [
+         94,
+         15.4
+        ],
+        [
+         95,
+         16.04
+        ],
+        [
+         96,
+         16.19
+        ],
+        [
+         97,
+         16.27
+        ],
+        [
+         98,
+         17.74
+        ],
+        [
+         99,
+         18.07
+        ],
+        [
+         100,
+         18.85
+        ],
+        [
+         101,
+         18.7
+        ],
+        [
+         102,
+         19.68
+        ],
+        [
+         103,
+         21.07
+        ],
+        [
+         104,
+         23.47
+        ],
+        [
+         105,
+         24.31
+        ],
+        [
+         106,
+         25.23
+        ],
+        [
+         107,
+         26.47
+        ],
+        [
+         108,
+         26.37
+        ],
+        [
+         109,
+         26.15
+        ],
+        [
+         110,
+         25.57
+        ],
+        [
+         111,
+         25.88
+        ],
+        [
+         112,
+         25.51
+        ],
+        [
+         113,
+         25.11
+        ],
+        [
+         114,
+         25.04
+        ],
+        [
+         115,
+         25.42
+        ],
+        [
+         116,
+         25.24
+        ],
+        [
+         117,
+         24.45
+        ],
+        [
+         118,
+         23.78
+        ],
+        [
+         119,
+         23.93
+        ],
+        [
+         120,
+         24.64
+        ]
+       ],
+       "tone": "blue",
+       "ms": 2000,
+       "width": 2.6,
+       "label": "the real order",
+       "lat": [
+        76,
+        3.75
+       ],
+       "ldy": 26
+      }
+     ]
+    },
+    {
+     "say": "Now do a plain bootstrap: draw 120 single days with replacement. This resample has almost the same average day. But the runs are gone, shuffled away into a steady drift.",
+     "do": [
+      {
+       "series": "pl",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.76
+        ],
+        [
+         2,
+         0.32
+        ],
+        [
+         3,
+         1.73
+        ],
+        [
+         4,
+         2.11
+        ],
+        [
+         5,
+         2.76
+        ],
+        [
+         6,
+         4.52
+        ],
+        [
+         7,
+         3.87
+        ],
+        [
+         8,
+         3.46
+        ],
+        [
+         9,
+         2.67
+        ],
+        [
+         10,
+         2.61
+        ],
+        [
+         11,
+         1.72
+        ],
+        [
+         12,
+         2.71
+        ],
+        [
+         13,
+         2.74
+        ],
+        [
+         14,
+         4.39
+        ],
+        [
+         15,
+         3.55
+        ],
+        [
+         16,
+         2.12
+        ],
+        [
+         17,
+         1.97
+        ],
+        [
+         18,
+         3.91
+        ],
+        [
+         19,
+         3.51
+        ],
+        [
+         20,
+         2.58
+        ],
+        [
+         21,
+         1.47
+        ],
+        [
+         22,
+         2.3
+        ],
+        [
+         23,
+         1.46
+        ],
+        [
+         24,
+         2.98
+        ],
+        [
+         25,
+         3.96
+        ],
+        [
+         26,
+         3.96
+        ],
+        [
+         27,
+         3.81
+        ],
+        [
+         28,
+         3.44
+        ],
+        [
+         29,
+         3.38
+        ],
+        [
+         30,
+         2.98
+        ],
+        [
+         31,
+         4.51
+        ],
+        [
+         32,
+         4.65
+        ],
+        [
+         33,
+         5.23
+        ],
+        [
+         34,
+         6.83
+        ],
+        [
+         35,
+         6.76
+        ],
+        [
+         36,
+         7.45
+        ],
+        [
+         37,
+         8.56
+        ],
+        [
+         38,
+         8.51
+        ],
+        [
+         39,
+         8.46
+        ],
+        [
+         40,
+         7.07
+        ],
+        [
+         41,
+         7.13
+        ],
+        [
+         42,
+         7.16
+        ],
+        [
+         43,
+         8.08
+        ],
+        [
+         44,
+         8.74
+        ],
+        [
+         45,
+         8.34
+        ],
+        [
+         46,
+         9.18
+        ],
+        [
+         47,
+         7.8
+        ],
+        [
+         48,
+         8.46
+        ],
+        [
+         49,
+         10.27
+        ],
+        [
+         50,
+         10.41
+        ],
+        [
+         51,
+         11.33
+        ],
+        [
+         52,
+         11.23
+        ],
+        [
+         53,
+         9.85
+        ],
+        [
+         54,
+         10.51
+        ],
+        [
+         55,
+         10.57
+        ],
+        [
+         56,
+         10.17
+        ],
+        [
+         57,
+         10.82
+        ],
+        [
+         58,
+         10.75
+        ],
+        [
+         59,
+         11.05
+        ],
+        [
+         60,
+         11.12
+        ],
+        [
+         61,
+         12.23
+        ],
+        [
+         62,
+         11.65
+        ],
+        [
+         63,
+         11.71
+        ],
+        [
+         64,
+         11.89
+        ],
+        [
+         65,
+         11.67
+        ],
+        [
+         66,
+         13.2
+        ],
+        [
+         67,
+         14.72
+        ],
+        [
+         68,
+         15.1
+        ],
+        [
+         69,
+         15.2
+        ],
+        [
+         70,
+         15.2
+        ],
+        [
+         71,
+         15.26
+        ],
+        [
+         72,
+         14.51
+        ],
+        [
+         73,
+         13.13
+        ],
+        [
+         74,
+         13.84
+        ],
+        [
+         75,
+         12.9
+        ],
+        [
+         76,
+         13.88
+        ],
+        [
+         77,
+         13.83
+        ],
+        [
+         78,
+         14.91
+        ],
+        [
+         79,
+         14.94
+        ],
+        [
+         80,
+         16.88
+        ],
+        [
+         81,
+         16.1
+        ],
+        [
+         82,
+         16.78
+        ],
+        [
+         83,
+         16.86
+        ],
+        [
+         84,
+         17.51
+        ],
+        [
+         85,
+         17.54
+        ],
+        [
+         86,
+         16.42
+        ],
+        [
+         87,
+         16.8
+        ],
+        [
+         88,
+         15.39
+        ],
+        [
+         89,
+         16.98
+        ],
+        [
+         90,
+         17.69
+        ],
+        [
+         91,
+         17.87
+        ],
+        [
+         92,
+         17.93
+        ],
+        [
+         93,
+         18.52
+        ],
+        [
+         94,
+         19.19
+        ],
+        [
+         95,
+         20.01
+        ],
+        [
+         96,
+         20.85
+        ],
+        [
+         97,
+         20.34
+        ],
+        [
+         98,
+         19.0
+        ],
+        [
+         99,
+         19.39
+        ],
+        [
+         100,
+         20.37
+        ],
+        [
+         101,
+         22.18
+        ],
+        [
+         102,
+         22.34
+        ],
+        [
+         103,
+         20.67
+        ],
+        [
+         104,
+         21.57
+        ],
+        [
+         105,
+         22.7
+        ],
+        [
+         106,
+         23.95
+        ],
+        [
+         107,
+         24.11
+        ],
+        [
+         108,
+         23.36
+        ],
+        [
+         109,
+         23.42
+        ],
+        [
+         110,
+         22.54
+        ],
+        [
+         111,
+         21.12
+        ],
+        [
+         112,
+         20.28
+        ],
+        [
+         113,
+         21.09
+        ],
+        [
+         114,
+         22.73
+        ],
+        [
+         115,
+         23.26
+        ],
+        [
+         116,
+         23.58
+        ],
+        [
+         117,
+         22.42
+        ],
+        [
+         118,
+         22.48
+        ],
+        [
+         119,
+         24.12
+        ],
+        [
+         120,
+         24.17
+        ]
+       ],
+       "tone": "red",
+       "ms": 1600,
+       "width": 2.2,
+       "label": "plain resample",
+       "lat": [
+        86,
+        16.42
+       ],
+       "ldy": -18
+      }
+     ]
+    },
+    {
+     "say": "It's like tearing a movie into single frames and shuffling them. What happens in frame 50 is tied to frame 49, so the story is destroyed.",
+     "do": [
+      {
+       "note": "mv",
+       "x": 400,
+       "y": 384,
+       "text": "frames shuffled: the story is gone",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question. Why does a plain bootstrap give the wrong answer on a series like this, and what would you change? Pause and decide.",
+     "ask": {
+      "q": "Why is a plain bootstrap wrong for time series, and what would you do instead?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "Because shuffling single days erases the runs, the resamples understate how a real stretch of bad days can compound. So the interval comes out too narrow, quietly overconfident. The fix is to resample blocks of consecutive days instead.",
+     "do": [
+      {
+       "note": "fx",
+       "x": 400,
+       "y": 418,
+       "text": "→ interval too narrow: resample blocks",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The block bootstrap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That fix is the block bootstrap, due to Hans Künsch in 1989. Instead of single days, you resample runs of consecutive days.",
+     "speak": "That fix is the block bootstrap, due to Hans Koonsh in 1989. Instead of single days, you resample runs of consecutive days.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "cut the movie into scenes, shuffle the scenes",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First, fix a block length, l. Say 10 trading days. Every run of 10 in a row is a possible block: days 1 to 10, days 2 to 11, and so on.",
+     "speak": "First, fix a block length, ell. Say 10 trading days. Every run of 10 in a row is a possible block: days 1 to 10, days 2 to 11, and so on.",
+     "do": [
+      {
+       "box": "l",
+       "x": 60,
+       "y": 70,
+       "w": 330,
+       "h": 76,
+       "text": "block length ℓ = 10",
+       "sub": "days 1–10, 2–11, 3–12 …",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Then draw k blocks with replacement, where k is n over l, rounded up. With 120 days and blocks of 10, that's 12 blocks.",
+     "speak": "Then draw k blocks with replacement, where k is n over ell, rounded up. With 120 days and blocks of 10, that's 12 blocks.",
+     "do": [
+      {
+       "eq": "k",
+       "x": 590,
+       "y": 108,
+       "size": 32,
+       "parts": [
+        [
+         "k = ⌈n ÷ ℓ⌉",
+         "a",
+         "amber"
+        ],
+        [
+         " = 120 ÷ 10 = 12",
+         "b",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "k",
+       "part": "b"
+      }
+     ]
+    },
+    {
+     "say": "I drew them for real. This resample's blocks start on these days. Stick the 12 blocks end to end, trim to 120 days, and that's one resampled series.",
+     "do": [
+      {
+       "chip": "bk0",
+       "x": 130,
+       "y": 178,
+       "text": "days 60–69",
+       "tone": "green"
+      },
+      {
+       "chip": "bk1",
+       "x": 310,
+       "y": 178,
+       "text": "days 4–13",
+       "tone": "green"
+      },
+      {
+       "chip": "bk2",
+       "x": 490,
+       "y": 178,
+       "text": "days 58–67",
+       "tone": "green"
+      },
+      {
+       "chip": "bk3",
+       "x": 670,
+       "y": 178,
+       "text": "days 47–56",
+       "tone": "green"
+      },
+      {
+       "chip": "bk4",
+       "x": 130,
+       "y": 220,
+       "text": "days 37–46",
+       "tone": "green"
+      },
+      {
+       "chip": "bk5",
+       "x": 310,
+       "y": 220,
+       "text": "days 30–39",
+       "tone": "green"
+      },
+      {
+       "chip": "bk6",
+       "x": 490,
+       "y": 220,
+       "text": "days 25–34",
+       "tone": "green"
+      },
+      {
+       "chip": "bk7",
+       "x": 670,
+       "y": 220,
+       "text": "days 5–14",
+       "tone": "green"
+      },
+      {
+       "chip": "bk8",
+       "x": 130,
+       "y": 262,
+       "text": "days 88–97",
+       "tone": "green"
+      },
+      {
+       "chip": "bk9",
+       "x": 310,
+       "y": 262,
+       "text": "days 52–61",
+       "tone": "green"
+      },
+      {
+       "chip": "bk10",
+       "x": 490,
+       "y": 262,
+       "text": "days 5–14",
+       "tone": "green"
+      },
+      {
+       "chip": "bk11",
+       "x": 670,
+       "y": 262,
+       "text": "days 93–102",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Each block is a real, intact run, lifted straight out of history. So whatever short-term dependence lived inside it survives. Then compute the statistic, repeat B times, and read off the interval, exactly as before.",
+     "do": [
+      {
+       "box": "keep",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 100,
+       "text": "inside each block: the real order survives",
+       "sub": "then the same steps: statistic, repeat B times, interval",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Plain versus block: real numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the block resample, drawn on top of the real series. It's a remix of real scenes, so it still has runs.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 200,
+       "title": "running total of daily % moves",
+       "xd": [
+        0,
+        120
+       ],
+       "yd": [
+        -22,
+        33
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         15,
+         "+15"
+        ],
+        [
+         30,
+         "+30"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "day 0"
+        ],
+        [
+         60,
+         "60"
+        ],
+        [
+         120,
+         "120"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "orig",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.1
+        ],
+        [
+         2,
+         0.43
+        ],
+        [
+         3,
+         0.8
+        ],
+        [
+         4,
+         0.36
+        ],
+        [
+         5,
+         -0.8
+        ],
+        [
+         6,
+         -1.19
+        ],
+        [
+         7,
+         -1.05
+        ],
+        [
+         8,
+         0.59
+        ],
+        [
+         9,
+         1.11
+        ],
+        [
+         10,
+         1.79
+        ],
+        [
+         11,
+         2.37
+        ],
+        [
+         12,
+         2.57
+        ],
+        [
+         13,
+         1.7
+        ],
+        [
+         14,
+         0.02
+        ],
+        [
+         15,
+         0.62
+        ],
+        [
+         16,
+         0.61
+        ],
+        [
+         17,
+         2.27
+        ],
+        [
+         18,
+         3.86
+        ],
+        [
+         19,
+         4.36
+        ],
+        [
+         20,
+         5.06
+        ],
+        [
+         21,
+         4.31
+        ],
+        [
+         22,
+         3.53
+        ],
+        [
+         23,
+         3.11
+        ],
+        [
+         24,
+         3.17
+        ],
+        [
+         25,
+         2.84
+        ],
+        [
+         26,
+         1.88
+        ],
+        [
+         27,
+         1.23
+        ],
+        [
+         28,
+         0.98
+        ],
+        [
+         29,
+         0.58
+        ],
+        [
+         30,
+         0.28
+        ],
+        [
+         31,
+         0.94
+        ],
+        [
+         32,
+         2.47
+        ],
+        [
+         33,
+         4.52
+        ],
+        [
+         34,
+         5.2
+        ],
+        [
+         35,
+         5.38
+        ],
+        [
+         36,
+         6.04
+        ],
+        [
+         37,
+         6.83
+        ],
+        [
+         38,
+         8.63
+        ],
+        [
+         39,
+         9.78
+        ],
+        [
+         40,
+         11.3
+        ],
+        [
+         41,
+         11.91
+        ],
+        [
+         42,
+         11.87
+        ],
+        [
+         43,
+         11.65
+        ],
+        [
+         44,
+         12.52
+        ],
+        [
+         45,
+         11.66
+        ],
+        [
+         46,
+         10.72
+        ],
+        [
+         47,
+         9.3
+        ],
+        [
+         48,
+         8.37
+        ],
+        [
+         49,
+         8.52
+        ],
+        [
+         50,
+         9.1
+        ],
+        [
+         51,
+         9.91
+        ],
+        [
+         52,
+         9.39
+        ],
+        [
+         53,
+         9.44
+        ],
+        [
+         54,
+         10.69
+        ],
+        [
+         55,
+         11.78
+        ],
+        [
+         56,
+         13.54
+        ],
+        [
+         57,
+         13.72
+        ],
+        [
+         58,
+         14.11
+        ],
+        [
+         59,
+         15.25
+        ],
+        [
+         60,
+         15.92
+        ],
+        [
+         61,
+         15.41
+        ],
+        [
+         62,
+         14.03
+        ],
+        [
+         63,
+         12.5
+        ],
+        [
+         64,
+         11.56
+        ],
+        [
+         65,
+         10.14
+        ],
+        [
+         66,
+         8.8
+        ],
+        [
+         67,
+         7.01
+        ],
+        [
+         68,
+         5.4
+        ],
+        [
+         69,
+         4.28
+        ],
+        [
+         70,
+         3.4
+        ],
+        [
+         71,
+         2.87
+        ],
+        [
+         72,
+         2.93
+        ],
+        [
+         73,
+         3.83
+        ],
+        [
+         74,
+         4.52
+        ],
+        [
+         75,
+         3.68
+        ],
+        [
+         76,
+         3.75
+        ],
+        [
+         77,
+         3.37
+        ],
+        [
+         78,
+         3.67
+        ],
+        [
+         79,
+         3.7
+        ],
+        [
+         80,
+         4.36
+        ],
+        [
+         81,
+         5.12
+        ],
+        [
+         82,
+         4.88
+        ],
+        [
+         83,
+         5.76
+        ],
+        [
+         84,
+         5.87
+        ],
+        [
+         85,
+         5.79
+        ],
+        [
+         86,
+         6.55
+        ],
+        [
+         87,
+         6.5
+        ],
+        [
+         88,
+         6.66
+        ],
+        [
+         89,
+         7.73
+        ],
+        [
+         90,
+         8.84
+        ],
+        [
+         91,
+         9.95
+        ],
+        [
+         92,
+         11.9
+        ],
+        [
+         93,
+         13.99
+        ],
+        [
+         94,
+         15.4
+        ],
+        [
+         95,
+         16.04
+        ],
+        [
+         96,
+         16.19
+        ],
+        [
+         97,
+         16.27
+        ],
+        [
+         98,
+         17.74
+        ],
+        [
+         99,
+         18.07
+        ],
+        [
+         100,
+         18.85
+        ],
+        [
+         101,
+         18.7
+        ],
+        [
+         102,
+         19.68
+        ],
+        [
+         103,
+         21.07
+        ],
+        [
+         104,
+         23.47
+        ],
+        [
+         105,
+         24.31
+        ],
+        [
+         106,
+         25.23
+        ],
+        [
+         107,
+         26.47
+        ],
+        [
+         108,
+         26.37
+        ],
+        [
+         109,
+         26.15
+        ],
+        [
+         110,
+         25.57
+        ],
+        [
+         111,
+         25.88
+        ],
+        [
+         112,
+         25.51
+        ],
+        [
+         113,
+         25.11
+        ],
+        [
+         114,
+         25.04
+        ],
+        [
+         115,
+         25.42
+        ],
+        [
+         116,
+         25.24
+        ],
+        [
+         117,
+         24.45
+        ],
+        [
+         118,
+         23.78
+        ],
+        [
+         119,
+         23.93
+        ],
+        [
+         120,
+         24.64
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.2,
+       "label": "real",
+       "lat": [
+        30,
+        0.28
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "bl",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.67
+        ],
+        [
+         2,
+         0.16
+        ],
+        [
+         3,
+         -1.22
+        ],
+        [
+         4,
+         -2.75
+        ],
+        [
+         5,
+         -3.69
+        ],
+        [
+         6,
+         -5.11
+        ],
+        [
+         7,
+         -6.45
+        ],
+        [
+         8,
+         -8.24
+        ],
+        [
+         9,
+         -9.85
+        ],
+        [
+         10,
+         -10.97
+        ],
+        [
+         11,
+         -11.41
+        ],
+        [
+         12,
+         -12.57
+        ],
+        [
+         13,
+         -12.97
+        ],
+        [
+         14,
+         -12.82
+        ],
+        [
+         15,
+         -11.18
+        ],
+        [
+         16,
+         -10.66
+        ],
+        [
+         17,
+         -9.98
+        ],
+        [
+         18,
+         -9.4
+        ],
+        [
+         19,
+         -9.2
+        ],
+        [
+         20,
+         -10.07
+        ],
+        [
+         21,
+         -9.68
+        ],
+        [
+         22,
+         -8.55
+        ],
+        [
+         23,
+         -7.88
+        ],
+        [
+         24,
+         -8.38
+        ],
+        [
+         25,
+         -9.76
+        ],
+        [
+         26,
+         -11.29
+        ],
+        [
+         27,
+         -12.24
+        ],
+        [
+         28,
+         -13.65
+        ],
+        [
+         29,
+         -15.0
+        ],
+        [
+         30,
+         -16.79
+        ],
+        [
+         31,
+         -18.22
+        ],
+        [
+         32,
+         -19.15
+        ],
+        [
+         33,
+         -19.0
+        ],
+        [
+         34,
+         -18.42
+        ],
+        [
+         35,
+         -17.6
+        ],
+        [
+         36,
+         -18.12
+        ],
+        [
+         37,
+         -18.07
+        ],
+        [
+         38,
+         -16.82
+        ],
+        [
+         39,
+         -15.74
+        ],
+        [
+         40,
+         -13.97
+        ],
+        [
+         41,
+         -13.19
+        ],
+        [
+         42,
+         -11.38
+        ],
+        [
+         43,
+         -10.24
+        ],
+        [
+         44,
+         -8.72
+        ],
+        [
+         45,
+         -8.1
+        ],
+        [
+         46,
+         -8.15
+        ],
+        [
+         47,
+         -8.36
+        ],
+        [
+         48,
+         -7.49
+        ],
+        [
+         49,
+         -8.36
+        ],
+        [
+         50,
+         -9.29
+        ],
+        [
+         51,
+         -9.59
+        ],
+        [
+         52,
+         -8.93
+        ],
+        [
+         53,
+         -7.4
+        ],
+        [
+         54,
+         -5.36
+        ],
+        [
+         55,
+         -4.67
+        ],
+        [
+         56,
+         -4.49
+        ],
+        [
+         57,
+         -3.83
+        ],
+        [
+         58,
+         -3.04
+        ],
+        [
+         59,
+         -1.24
+        ],
+        [
+         60,
+         -0.09
+        ],
+        [
+         61,
+         -0.42
+        ],
+        [
+         62,
+         -1.38
+        ],
+        [
+         63,
+         -2.03
+        ],
+        [
+         64,
+         -2.28
+        ],
+        [
+         65,
+         -2.68
+        ],
+        [
+         66,
+         -2.98
+        ],
+        [
+         67,
+         -2.32
+        ],
+        [
+         68,
+         -0.79
+        ],
+        [
+         69,
+         1.25
+        ],
+        [
+         70,
+         1.94
+        ],
+        [
+         71,
+         0.77
+        ],
+        [
+         72,
+         0.38
+        ],
+        [
+         73,
+         0.52
+        ],
+        [
+         74,
+         2.16
+        ],
+        [
+         75,
+         2.68
+        ],
+        [
+         76,
+         3.36
+        ],
+        [
+         77,
+         3.94
+        ],
+        [
+         78,
+         4.14
+        ],
+        [
+         79,
+         3.27
+        ],
+        [
+         80,
+         1.6
+        ],
+        [
+         81,
+         1.76
+        ],
+        [
+         82,
+         2.83
+        ],
+        [
+         83,
+         3.94
+        ],
+        [
+         84,
+         5.05
+        ],
+        [
+         85,
+         7.0
+        ],
+        [
+         86,
+         9.09
+        ],
+        [
+         87,
+         10.5
+        ],
+        [
+         88,
+         11.14
+        ],
+        [
+         89,
+         11.29
+        ],
+        [
+         90,
+         11.37
+        ],
+        [
+         91,
+         10.84
+        ],
+        [
+         92,
+         10.9
+        ],
+        [
+         93,
+         12.15
+        ],
+        [
+         94,
+         13.23
+        ],
+        [
+         95,
+         15.0
+        ],
+        [
+         96,
+         15.18
+        ],
+        [
+         97,
+         15.57
+        ],
+        [
+         98,
+         16.71
+        ],
+        [
+         99,
+         17.37
+        ],
+        [
+         100,
+         16.87
+        ],
+        [
+         101,
+         15.7
+        ],
+        [
+         102,
+         15.31
+        ],
+        [
+         103,
+         15.45
+        ],
+        [
+         104,
+         17.09
+        ],
+        [
+         105,
+         17.62
+        ],
+        [
+         106,
+         18.3
+        ],
+        [
+         107,
+         18.87
+        ],
+        [
+         108,
+         19.08
+        ],
+        [
+         109,
+         18.2
+        ],
+        [
+         110,
+         16.53
+        ],
+        [
+         111,
+         18.62
+        ],
+        [
+         112,
+         20.03
+        ],
+        [
+         113,
+         20.67
+        ],
+        [
+         114,
+         20.82
+        ],
+        [
+         115,
+         20.9
+        ],
+        [
+         116,
+         22.37
+        ],
+        [
+         117,
+         22.7
+        ],
+        [
+         118,
+         23.48
+        ],
+        [
+         119,
+         23.33
+        ],
+        [
+         120,
+         24.31
+        ]
+       ],
+       "tone": "green",
+       "ms": 1600,
+       "width": 2.2,
+       "label": "block resample",
+       "lat": [
+        40,
+        -13.97
+       ],
+       "ldy": -18
+      }
+     ]
+    },
+    {
+     "say": "Now the intervals. The statistic is the average day, which is 0.21 percent. Both methods drew 2,000 resamples.",
+     "speak": "Now the intervals. The statistic is the average day, which is nought point two one percent. Both methods drew two thousand resamples.",
+     "do": [
+      {
+       "chart": "iv",
+       "x": 40,
+       "y": 285,
+       "w": 720,
+       "h": 140,
+       "title": "95% interval for the average day, %",
+       "xd": [
+        -0.15,
+        0.95
+       ],
+       "yd": [
+        0.4,
+        2.6
+       ],
+       "yt": [
+        [
+         2,
+         "plain"
+        ],
+        [
+         1,
+         "block"
+        ]
+       ],
+       "xt": [
+        [
+         -0.1,
+         "−0.1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.6,
+         "0.6"
+        ],
+        [
+         0.8,
+         "0.8"
+        ]
+       ],
+       "pl": 64
+      },
+      {
+       "series": "avg",
+       "chart": "iv",
+       "pts": [
+        [
+         0.21,
+         0.5
+        ],
+        [
+         0.21,
+         2.5
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "The plain bootstrap says 0.04 to 0.36. The block bootstrap says −0.09 to 0.52, about 2 times as wide.",
+     "speak": "The plain bootstrap says nought point nought four to nought point three six. The block bootstrap says minus nought point nought nine to nought point five two, about 2 times as wide.",
+     "do": [
+      {
+       "series": "ip",
+       "chart": "iv",
+       "pts": [
+        [
+         0.04,
+         2
+        ],
+        [
+         0.36,
+         2
+        ]
+       ],
+       "tone": "red",
+       "width": 6
+      },
+      {
+       "series": "ib",
+       "chart": "iv",
+       "pts": [
+        [
+         -0.09,
+         1
+        ],
+        [
+         0.52,
+         1
+        ]
+       ],
+       "tone": "green",
+       "width": 6
+      },
+      {
+       "note": "pn",
+       "chart": "iv",
+       "at": [
+        0.38,
+        2
+       ],
+       "text": "0.04 to 0.36",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "note": "bn",
+       "chart": "iv",
+       "at": [
+        0.54,
+        1
+       ],
+       "text": "−0.09 to 0.52",
+       "size": 19,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Same data, same statistic. The plain version shuffled away the runs, and with them a lot of the real uncertainty. It was quietly overconfident.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Reading a results line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now you can read a line like this one, the kind a research report prints next to a result.",
+     "do": [
+      {
+       "box": "line",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 64,
+       "text": "95% interval, block bootstrap, 21-session blocks, B 2000",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "B 2000 means 2,000 resamples were drawn. 21-session blocks means each block is a run of 21 consecutive sessions, kept in order, so the day-to-day dependence inside each run survives.",
+     "speak": "B two thousand means two thousand resamples were drawn. 21 session blocks means each block is a run of 21 consecutive sessions, kept in order, so the day to day dependence inside each run survives.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 150,
+       "w": 330,
+       "h": 76,
+       "text": "B 2000",
+       "sub": "2,000 resamples",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "r2",
+       "x": 410,
+       "y": 150,
+       "w": 330,
+       "h": 76,
+       "text": "21-session blocks",
+       "sub": "block length ℓ = 21",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And the 95 percent interval is the middle 95 percent of those 2,000 replicates: the error bar on that one number.",
+     "speak": "And the 95 percent interval is the middle 95 percent of those two thousand replicates: the error bar on that one number.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 245,
+       "w": 680,
+       "h": 64,
+       "text": "95% interval = the middle 95% of the 2,000 replicates",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Picking the block length is a trade-off. Too short, and the correlation still leaks out at the block edges. Too long, and there are too few distinct blocks to resample. Politis and Romano's stationary bootstrap, from 1994, draws the block lengths at random to soften that choice.",
+     "speak": "Picking the block length is a trade-off. Too short, and the correlation still leaks out at the block edges. Too long, and there are too few distinct blocks to resample. Politiss and Romano's stationary bootstrap, from 1994, draws the block lengths at random to soften that choice.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 330,
+       "w": 210,
+       "h": 76,
+       "text": "too short",
+       "sub": "leaks at the edges",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "s2",
+       "x": 295,
+       "y": 330,
+       "w": 210,
+       "h": 76,
+       "text": "too long",
+       "sub": "too few blocks",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "s3",
+       "x": 530,
+       "y": 330,
+       "w": 210,
+       "h": 76,
+       "text": "stationary",
+       "sub": "random lengths",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Monte Carlo: build a machine",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second tool. Monte Carlo doesn't resample real days at all. You fit a model to the data, and let the model invent brand-new days.",
+     "speak": "Now the second tool. Monte Carlo doesn't resample real days at all. You fit a model to the data, and let the model invent brand new days.",
+     "do": [
+      {
+       "eq": "mc",
+       "x": 400,
+       "y": 44,
+       "size": 32,
+       "parts": [
+        [
+         "rₜ(sim)",
+         "r",
+         "purple"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "μ̂",
+         "mu",
+         "blue",
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "σ̂ₜ · zₜ",
+         "sz",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Mu-hat is the average day, fitted to the history. For our practice series, that's 0.21 percent.",
+     "speak": "Mu hat is the average day, fitted to the history. For our practice series, that's nought point two one percent.",
+     "do": [
+      {
+       "reveal": "mc",
+       "part": [
+        "mu",
+        "p"
+       ]
+      },
+      {
+       "hl": "mc",
+       "part": "mu",
+       "tone": "blue"
+      },
+      {
+       "note": "mn",
+       "x": 230,
+       "y": 92,
+       "text": "μ̂ = 0.21% a day (fitted)",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Sigma-hat is the typical size of a day's swing, also fitted, here 0.90 percent. And z is a fresh random draw from a bell curve every single day. That's the dice roll.",
+     "speak": "Sigma hat is the typical size of a day's swing, also fitted, here nought point nine nought percent. And z is a fresh random draw from a bell curve every single day. That's the dice roll.",
+     "do": [
+      {
+       "reveal": "mc",
+       "part": "sz"
+      },
+      {
+       "hl": "mc",
+       "part": "sz",
+       "tone": "amber"
+      },
+      {
+       "note": "sn",
+       "x": 580,
+       "y": 92,
+       "text": "σ̂ = 0.90%, z = a fresh dice roll",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fancier machines exist. GARCH lets the swing size change from day to day. Geometric Brownian motion is a random walk with drift for prices. Here, I ran this simple machine 1,000 times, 60 days ahead.",
+     "speak": "Fancier machines exist. garch lets the swing size change from day to day. Geometric Brownian motion is a random walk with drift for prices. Here, I ran this simple machine one thousand times, 60 days ahead.",
+     "do": [
+      {
+       "hl": "mc"
+      },
+      {
+       "chart": "m",
+       "x": 40,
+       "y": 115,
+       "w": 720,
+       "h": 310,
+       "title": "history, then 60 simulated days (24 of 1,000 paths shown)",
+       "xd": [
+        0,
+        180
+       ],
+       "yd": [
+        -4,
+        55
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "+20"
+        ],
+        [
+         40,
+         "+40"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "day 0"
+        ],
+        [
+         60,
+         "60"
+        ],
+        [
+         120,
+         "today"
+        ],
+        [
+         170,
+         "+60 days"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "hist",
+       "chart": "m",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.1
+        ],
+        [
+         2,
+         0.43
+        ],
+        [
+         3,
+         0.8
+        ],
+        [
+         4,
+         0.36
+        ],
+        [
+         5,
+         -0.8
+        ],
+        [
+         6,
+         -1.19
+        ],
+        [
+         7,
+         -1.05
+        ],
+        [
+         8,
+         0.59
+        ],
+        [
+         9,
+         1.11
+        ],
+        [
+         10,
+         1.79
+        ],
+        [
+         11,
+         2.37
+        ],
+        [
+         12,
+         2.57
+        ],
+        [
+         13,
+         1.7
+        ],
+        [
+         14,
+         0.02
+        ],
+        [
+         15,
+         0.62
+        ],
+        [
+         16,
+         0.61
+        ],
+        [
+         17,
+         2.27
+        ],
+        [
+         18,
+         3.86
+        ],
+        [
+         19,
+         4.36
+        ],
+        [
+         20,
+         5.06
+        ],
+        [
+         21,
+         4.31
+        ],
+        [
+         22,
+         3.53
+        ],
+        [
+         23,
+         3.11
+        ],
+        [
+         24,
+         3.17
+        ],
+        [
+         25,
+         2.84
+        ],
+        [
+         26,
+         1.88
+        ],
+        [
+         27,
+         1.23
+        ],
+        [
+         28,
+         0.98
+        ],
+        [
+         29,
+         0.58
+        ],
+        [
+         30,
+         0.28
+        ],
+        [
+         31,
+         0.94
+        ],
+        [
+         32,
+         2.47
+        ],
+        [
+         33,
+         4.52
+        ],
+        [
+         34,
+         5.2
+        ],
+        [
+         35,
+         5.38
+        ],
+        [
+         36,
+         6.04
+        ],
+        [
+         37,
+         6.83
+        ],
+        [
+         38,
+         8.63
+        ],
+        [
+         39,
+         9.78
+        ],
+        [
+         40,
+         11.3
+        ],
+        [
+         41,
+         11.91
+        ],
+        [
+         42,
+         11.87
+        ],
+        [
+         43,
+         11.65
+        ],
+        [
+         44,
+         12.52
+        ],
+        [
+         45,
+         11.66
+        ],
+        [
+         46,
+         10.72
+        ],
+        [
+         47,
+         9.3
+        ],
+        [
+         48,
+         8.37
+        ],
+        [
+         49,
+         8.52
+        ],
+        [
+         50,
+         9.1
+        ],
+        [
+         51,
+         9.91
+        ],
+        [
+         52,
+         9.39
+        ],
+        [
+         53,
+         9.44
+        ],
+        [
+         54,
+         10.69
+        ],
+        [
+         55,
+         11.78
+        ],
+        [
+         56,
+         13.54
+        ],
+        [
+         57,
+         13.72
+        ],
+        [
+         58,
+         14.11
+        ],
+        [
+         59,
+         15.25
+        ],
+        [
+         60,
+         15.92
+        ],
+        [
+         61,
+         15.41
+        ],
+        [
+         62,
+         14.03
+        ],
+        [
+         63,
+         12.5
+        ],
+        [
+         64,
+         11.56
+        ],
+        [
+         65,
+         10.14
+        ],
+        [
+         66,
+         8.8
+        ],
+        [
+         67,
+         7.01
+        ],
+        [
+         68,
+         5.4
+        ],
+        [
+         69,
+         4.28
+        ],
+        [
+         70,
+         3.4
+        ],
+        [
+         71,
+         2.87
+        ],
+        [
+         72,
+         2.93
+        ],
+        [
+         73,
+         3.83
+        ],
+        [
+         74,
+         4.52
+        ],
+        [
+         75,
+         3.68
+        ],
+        [
+         76,
+         3.75
+        ],
+        [
+         77,
+         3.37
+        ],
+        [
+         78,
+         3.67
+        ],
+        [
+         79,
+         3.7
+        ],
+        [
+         80,
+         4.36
+        ],
+        [
+         81,
+         5.12
+        ],
+        [
+         82,
+         4.88
+        ],
+        [
+         83,
+         5.76
+        ],
+        [
+         84,
+         5.87
+        ],
+        [
+         85,
+         5.79
+        ],
+        [
+         86,
+         6.55
+        ],
+        [
+         87,
+         6.5
+        ],
+        [
+         88,
+         6.66
+        ],
+        [
+         89,
+         7.73
+        ],
+        [
+         90,
+         8.84
+        ],
+        [
+         91,
+         9.95
+        ],
+        [
+         92,
+         11.9
+        ],
+        [
+         93,
+         13.99
+        ],
+        [
+         94,
+         15.4
+        ],
+        [
+         95,
+         16.04
+        ],
+        [
+         96,
+         16.19
+        ],
+        [
+         97,
+         16.27
+        ],
+        [
+         98,
+         17.74
+        ],
+        [
+         99,
+         18.07
+        ],
+        [
+         100,
+         18.85
+        ],
+        [
+         101,
+         18.7
+        ],
+        [
+         102,
+         19.68
+        ],
+        [
+         103,
+         21.07
+        ],
+        [
+         104,
+         23.47
+        ],
+        [
+         105,
+         24.31
+        ],
+        [
+         106,
+         25.23
+        ],
+        [
+         107,
+         26.47
+        ],
+        [
+         108,
+         26.37
+        ],
+        [
+         109,
+         26.15
+        ],
+        [
+         110,
+         25.57
+        ],
+        [
+         111,
+         25.88
+        ],
+        [
+         112,
+         25.51
+        ],
+        [
+         113,
+         25.11
+        ],
+        [
+         114,
+         25.04
+        ],
+        [
+         115,
+         25.42
+        ],
+        [
+         116,
+         25.24
+        ],
+        [
+         117,
+         24.45
+        ],
+        [
+         118,
+         23.78
+        ],
+        [
+         119,
+         23.93
+        ],
+        [
+         120,
+         24.64
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6,
+       "label": "history",
+       "lat": [
+        60,
+        15.92
+       ],
+       "ldy": -16
+      },
+      {
+       "series": "mp0",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         26.33
+        ],
+        [
+         124,
+         26.63
+        ],
+        [
+         126,
+         25.63
+        ],
+        [
+         128,
+         26.01
+        ],
+        [
+         130,
+         26.18
+        ],
+        [
+         132,
+         25.65
+        ],
+        [
+         134,
+         24.78
+        ],
+        [
+         136,
+         25.03
+        ],
+        [
+         138,
+         24.9
+        ],
+        [
+         140,
+         25.02
+        ],
+        [
+         142,
+         26.15
+        ],
+        [
+         144,
+         25.93
+        ],
+        [
+         146,
+         28.18
+        ],
+        [
+         148,
+         29.2
+        ],
+        [
+         150,
+         31.17
+        ],
+        [
+         152,
+         30.66
+        ],
+        [
+         154,
+         30.8
+        ],
+        [
+         156,
+         32.08
+        ],
+        [
+         158,
+         29.76
+        ],
+        [
+         160,
+         29.55
+        ],
+        [
+         162,
+         29.72
+        ],
+        [
+         164,
+         28.71
+        ],
+        [
+         166,
+         28.45
+        ],
+        [
+         168,
+         28.3
+        ],
+        [
+         170,
+         29.11
+        ],
+        [
+         172,
+         28.16
+        ],
+        [
+         174,
+         29.02
+        ],
+        [
+         176,
+         29.36
+        ],
+        [
+         178,
+         27.67
+        ],
+        [
+         180,
+         27.15
+        ],
+        [
+         180,
+         27.15
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp1",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         23.44
+        ],
+        [
+         124,
+         22.4
+        ],
+        [
+         126,
+         24.28
+        ],
+        [
+         128,
+         26.73
+        ],
+        [
+         130,
+         28.65
+        ],
+        [
+         132,
+         28.5
+        ],
+        [
+         134,
+         29.1
+        ],
+        [
+         136,
+         29.23
+        ],
+        [
+         138,
+         29.36
+        ],
+        [
+         140,
+         29.71
+        ],
+        [
+         142,
+         31.47
+        ],
+        [
+         144,
+         33.93
+        ],
+        [
+         146,
+         33.38
+        ],
+        [
+         148,
+         34.25
+        ],
+        [
+         150,
+         36.84
+        ],
+        [
+         152,
+         36.72
+        ],
+        [
+         154,
+         38.82
+        ],
+        [
+         156,
+         39.51
+        ],
+        [
+         158,
+         40.77
+        ],
+        [
+         160,
+         39.74
+        ],
+        [
+         162,
+         39.51
+        ],
+        [
+         164,
+         38.57
+        ],
+        [
+         166,
+         39.77
+        ],
+        [
+         168,
+         40.65
+        ],
+        [
+         170,
+         44.06
+        ],
+        [
+         172,
+         48.85
+        ],
+        [
+         174,
+         48.49
+        ],
+        [
+         176,
+         49.04
+        ],
+        [
+         178,
+         47.94
+        ],
+        [
+         180,
+         50.71
+        ],
+        [
+         180,
+         50.71
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp2",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         25.42
+        ],
+        [
+         124,
+         26.42
+        ],
+        [
+         126,
+         24.75
+        ],
+        [
+         128,
+         26.01
+        ],
+        [
+         130,
+         27.28
+        ],
+        [
+         132,
+         25.48
+        ],
+        [
+         134,
+         25.08
+        ],
+        [
+         136,
+         24.37
+        ],
+        [
+         138,
+         23.84
+        ],
+        [
+         140,
+         23.47
+        ],
+        [
+         142,
+         25.04
+        ],
+        [
+         144,
+         25.08
+        ],
+        [
+         146,
+         26.02
+        ],
+        [
+         148,
+         28.61
+        ],
+        [
+         150,
+         30.35
+        ],
+        [
+         152,
+         30.53
+        ],
+        [
+         154,
+         30.45
+        ],
+        [
+         156,
+         30.54
+        ],
+        [
+         158,
+         31.87
+        ],
+        [
+         160,
+         32.94
+        ],
+        [
+         162,
+         32.67
+        ],
+        [
+         164,
+         34.97
+        ],
+        [
+         166,
+         37.01
+        ],
+        [
+         168,
+         34.92
+        ],
+        [
+         170,
+         36.94
+        ],
+        [
+         172,
+         37.94
+        ],
+        [
+         174,
+         38.18
+        ],
+        [
+         176,
+         38.47
+        ],
+        [
+         178,
+         41.5
+        ],
+        [
+         180,
+         40.18
+        ],
+        [
+         180,
+         40.18
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp3",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         24.47
+        ],
+        [
+         124,
+         24.06
+        ],
+        [
+         126,
+         23.79
+        ],
+        [
+         128,
+         23.7
+        ],
+        [
+         130,
+         25.06
+        ],
+        [
+         132,
+         23.85
+        ],
+        [
+         134,
+         25.24
+        ],
+        [
+         136,
+         25.95
+        ],
+        [
+         138,
+         26.04
+        ],
+        [
+         140,
+         26.5
+        ],
+        [
+         142,
+         24.61
+        ],
+        [
+         144,
+         24.76
+        ],
+        [
+         146,
+         25.85
+        ],
+        [
+         148,
+         25.99
+        ],
+        [
+         150,
+         28.17
+        ],
+        [
+         152,
+         28.03
+        ],
+        [
+         154,
+         30.75
+        ],
+        [
+         156,
+         31.82
+        ],
+        [
+         158,
+         31.23
+        ],
+        [
+         160,
+         31.11
+        ],
+        [
+         162,
+         29.34
+        ],
+        [
+         164,
+         28.45
+        ],
+        [
+         166,
+         29.48
+        ],
+        [
+         168,
+         30.1
+        ],
+        [
+         170,
+         27.99
+        ],
+        [
+         172,
+         27.17
+        ],
+        [
+         174,
+         28.42
+        ],
+        [
+         176,
+         28.16
+        ],
+        [
+         178,
+         27.25
+        ],
+        [
+         180,
+         27.56
+        ],
+        [
+         180,
+         27.56
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp4",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         26.71
+        ],
+        [
+         124,
+         26.68
+        ],
+        [
+         126,
+         26.7
+        ],
+        [
+         128,
+         28.27
+        ],
+        [
+         130,
+         29.83
+        ],
+        [
+         132,
+         31.34
+        ],
+        [
+         134,
+         34.45
+        ],
+        [
+         136,
+         37.19
+        ],
+        [
+         138,
+         37.03
+        ],
+        [
+         140,
+         38.66
+        ],
+        [
+         142,
+         39.26
+        ],
+        [
+         144,
+         42.4
+        ],
+        [
+         146,
+         41.28
+        ],
+        [
+         148,
+         44.5
+        ],
+        [
+         150,
+         41.77
+        ],
+        [
+         152,
+         43.28
+        ],
+        [
+         154,
+         43.21
+        ],
+        [
+         156,
+         45.78
+        ],
+        [
+         158,
+         43.98
+        ],
+        [
+         160,
+         45.5
+        ],
+        [
+         162,
+         46.28
+        ],
+        [
+         164,
+         45.48
+        ],
+        [
+         166,
+         44.18
+        ],
+        [
+         168,
+         44.24
+        ],
+        [
+         170,
+         44.3
+        ],
+        [
+         172,
+         44.41
+        ],
+        [
+         174,
+         45.74
+        ],
+        [
+         176,
+         44.19
+        ],
+        [
+         178,
+         44.28
+        ],
+        [
+         180,
+         44.67
+        ],
+        [
+         180,
+         44.67
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp5",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         22.92
+        ],
+        [
+         124,
+         24.96
+        ],
+        [
+         126,
+         23.59
+        ],
+        [
+         128,
+         23.91
+        ],
+        [
+         130,
+         26.31
+        ],
+        [
+         132,
+         27.34
+        ],
+        [
+         134,
+         28.73
+        ],
+        [
+         136,
+         28.68
+        ],
+        [
+         138,
+         30.55
+        ],
+        [
+         140,
+         31.74
+        ],
+        [
+         142,
+         31.06
+        ],
+        [
+         144,
+         31.6
+        ],
+        [
+         146,
+         33.16
+        ],
+        [
+         148,
+         32.98
+        ],
+        [
+         150,
+         33.3
+        ],
+        [
+         152,
+         34.66
+        ],
+        [
+         154,
+         37.99
+        ],
+        [
+         156,
+         40.44
+        ],
+        [
+         158,
+         41.04
+        ],
+        [
+         160,
+         40.7
+        ],
+        [
+         162,
+         39.45
+        ],
+        [
+         164,
+         39.64
+        ],
+        [
+         166,
+         40.27
+        ],
+        [
+         168,
+         41.17
+        ],
+        [
+         170,
+         41.88
+        ],
+        [
+         172,
+         41.05
+        ],
+        [
+         174,
+         40.78
+        ],
+        [
+         176,
+         42.28
+        ],
+        [
+         178,
+         43.25
+        ],
+        [
+         180,
+         46.35
+        ],
+        [
+         180,
+         46.35
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp6",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         25.63
+        ],
+        [
+         124,
+         26.91
+        ],
+        [
+         126,
+         29.07
+        ],
+        [
+         128,
+         27.33
+        ],
+        [
+         130,
+         28.01
+        ],
+        [
+         132,
+         28.75
+        ],
+        [
+         134,
+         29.62
+        ],
+        [
+         136,
+         30.11
+        ],
+        [
+         138,
+         30.92
+        ],
+        [
+         140,
+         31.44
+        ],
+        [
+         142,
+         31.59
+        ],
+        [
+         144,
+         31.05
+        ],
+        [
+         146,
+         32.44
+        ],
+        [
+         148,
+         32.85
+        ],
+        [
+         150,
+         32.05
+        ],
+        [
+         152,
+         32.54
+        ],
+        [
+         154,
+         31.75
+        ],
+        [
+         156,
+         32.51
+        ],
+        [
+         158,
+         30.53
+        ],
+        [
+         160,
+         31.5
+        ],
+        [
+         162,
+         32.8
+        ],
+        [
+         164,
+         32.71
+        ],
+        [
+         166,
+         33.23
+        ],
+        [
+         168,
+         30.82
+        ],
+        [
+         170,
+         31.02
+        ],
+        [
+         172,
+         32.16
+        ],
+        [
+         174,
+         33.82
+        ],
+        [
+         176,
+         32.88
+        ],
+        [
+         178,
+         34.85
+        ],
+        [
+         180,
+         35.44
+        ],
+        [
+         180,
+         35.44
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp7",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         24.79
+        ],
+        [
+         124,
+         23.94
+        ],
+        [
+         126,
+         23.26
+        ],
+        [
+         128,
+         23.39
+        ],
+        [
+         130,
+         23.13
+        ],
+        [
+         132,
+         22.96
+        ],
+        [
+         134,
+         24.59
+        ],
+        [
+         136,
+         25.33
+        ],
+        [
+         138,
+         25.93
+        ],
+        [
+         140,
+         26.62
+        ],
+        [
+         142,
+         26.91
+        ],
+        [
+         144,
+         27.57
+        ],
+        [
+         146,
+         28.32
+        ],
+        [
+         148,
+         28.17
+        ],
+        [
+         150,
+         28.18
+        ],
+        [
+         152,
+         28.37
+        ],
+        [
+         154,
+         25.89
+        ],
+        [
+         156,
+         27.8
+        ],
+        [
+         158,
+         29.65
+        ],
+        [
+         160,
+         28.87
+        ],
+        [
+         162,
+         31.84
+        ],
+        [
+         164,
+         30.49
+        ],
+        [
+         166,
+         30.46
+        ],
+        [
+         168,
+         29.67
+        ],
+        [
+         170,
+         28.87
+        ],
+        [
+         172,
+         28.63
+        ],
+        [
+         174,
+         31.22
+        ],
+        [
+         176,
+         30.93
+        ],
+        [
+         178,
+         30.13
+        ],
+        [
+         180,
+         28.81
+        ],
+        [
+         180,
+         28.81
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp8",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         27.3
+        ],
+        [
+         124,
+         26.62
+        ],
+        [
+         126,
+         25.5
+        ],
+        [
+         128,
+         25.38
+        ],
+        [
+         130,
+         26.32
+        ],
+        [
+         132,
+         25.43
+        ],
+        [
+         134,
+         25.29
+        ],
+        [
+         136,
+         27.08
+        ],
+        [
+         138,
+         26.93
+        ],
+        [
+         140,
+         28.26
+        ],
+        [
+         142,
+         31.7
+        ],
+        [
+         144,
+         33.01
+        ],
+        [
+         146,
+         32.04
+        ],
+        [
+         148,
+         32.27
+        ],
+        [
+         150,
+         33.28
+        ],
+        [
+         152,
+         34.7
+        ],
+        [
+         154,
+         34.92
+        ],
+        [
+         156,
+         36.86
+        ],
+        [
+         158,
+         38.82
+        ],
+        [
+         160,
+         40.71
+        ],
+        [
+         162,
+         41.02
+        ],
+        [
+         164,
+         42.08
+        ],
+        [
+         166,
+         43.48
+        ],
+        [
+         168,
+         44.3
+        ],
+        [
+         170,
+         45.98
+        ],
+        [
+         172,
+         50.14
+        ],
+        [
+         174,
+         50.23
+        ],
+        [
+         176,
+         51.21
+        ],
+        [
+         178,
+         52.38
+        ],
+        [
+         180,
+         52.9
+        ],
+        [
+         180,
+         52.9
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp9",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         25.02
+        ],
+        [
+         124,
+         28.21
+        ],
+        [
+         126,
+         27.54
+        ],
+        [
+         128,
+         25.57
+        ],
+        [
+         130,
+         26.24
+        ],
+        [
+         132,
+         25.21
+        ],
+        [
+         134,
+         27.28
+        ],
+        [
+         136,
+         26.1
+        ],
+        [
+         138,
+         27.2
+        ],
+        [
+         140,
+         28.29
+        ],
+        [
+         142,
+         28.59
+        ],
+        [
+         144,
+         29.0
+        ],
+        [
+         146,
+         30.16
+        ],
+        [
+         148,
+         30.95
+        ],
+        [
+         150,
+         33.71
+        ],
+        [
+         152,
+         34.64
+        ],
+        [
+         154,
+         34.95
+        ],
+        [
+         156,
+         35.27
+        ],
+        [
+         158,
+         36.42
+        ],
+        [
+         160,
+         36.78
+        ],
+        [
+         162,
+         36.57
+        ],
+        [
+         164,
+         36.31
+        ],
+        [
+         166,
+         35.83
+        ],
+        [
+         168,
+         37.18
+        ],
+        [
+         170,
+         35.32
+        ],
+        [
+         172,
+         33.88
+        ],
+        [
+         174,
+         33.88
+        ],
+        [
+         176,
+         32.66
+        ],
+        [
+         178,
+         34.31
+        ],
+        [
+         180,
+         34.35
+        ],
+        [
+         180,
+         34.35
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp10",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         24.32
+        ],
+        [
+         124,
+         24.74
+        ],
+        [
+         126,
+         26.26
+        ],
+        [
+         128,
+         26.12
+        ],
+        [
+         130,
+         25.38
+        ],
+        [
+         132,
+         24.66
+        ],
+        [
+         134,
+         26.96
+        ],
+        [
+         136,
+         27.67
+        ],
+        [
+         138,
+         29.51
+        ],
+        [
+         140,
+         30.99
+        ],
+        [
+         142,
+         31.52
+        ],
+        [
+         144,
+         31.33
+        ],
+        [
+         146,
+         31.76
+        ],
+        [
+         148,
+         30.62
+        ],
+        [
+         150,
+         30.11
+        ],
+        [
+         152,
+         32.56
+        ],
+        [
+         154,
+         33.49
+        ],
+        [
+         156,
+         35.35
+        ],
+        [
+         158,
+         36.03
+        ],
+        [
+         160,
+         37.87
+        ],
+        [
+         162,
+         37.85
+        ],
+        [
+         164,
+         38.5
+        ],
+        [
+         166,
+         36.8
+        ],
+        [
+         168,
+         36.24
+        ],
+        [
+         170,
+         39.51
+        ],
+        [
+         172,
+         38.48
+        ],
+        [
+         174,
+         35.41
+        ],
+        [
+         176,
+         37.07
+        ],
+        [
+         178,
+         34.33
+        ],
+        [
+         180,
+         35.33
+        ],
+        [
+         180,
+         35.33
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp11",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         25.28
+        ],
+        [
+         124,
+         27.29
+        ],
+        [
+         126,
+         27.37
+        ],
+        [
+         128,
+         26.16
+        ],
+        [
+         130,
+         25.66
+        ],
+        [
+         132,
+         25.76
+        ],
+        [
+         134,
+         28.3
+        ],
+        [
+         136,
+         27.66
+        ],
+        [
+         138,
+         27.91
+        ],
+        [
+         140,
+         27.81
+        ],
+        [
+         142,
+         28.74
+        ],
+        [
+         144,
+         30.83
+        ],
+        [
+         146,
+         30.29
+        ],
+        [
+         148,
+         30.3
+        ],
+        [
+         150,
+         30.3
+        ],
+        [
+         152,
+         32.42
+        ],
+        [
+         154,
+         34.0
+        ],
+        [
+         156,
+         37.26
+        ],
+        [
+         158,
+         36.43
+        ],
+        [
+         160,
+         35.97
+        ],
+        [
+         162,
+         35.21
+        ],
+        [
+         164,
+         35.99
+        ],
+        [
+         166,
+         36.7
+        ],
+        [
+         168,
+         40.02
+        ],
+        [
+         170,
+         40.24
+        ],
+        [
+         172,
+         40.71
+        ],
+        [
+         174,
+         39.61
+        ],
+        [
+         176,
+         40.63
+        ],
+        [
+         178,
+         39.32
+        ],
+        [
+         180,
+         37.77
+        ],
+        [
+         180,
+         37.77
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp12",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         25.45
+        ],
+        [
+         124,
+         27.05
+        ],
+        [
+         126,
+         28.74
+        ],
+        [
+         128,
+         28.7
+        ],
+        [
+         130,
+         29.8
+        ],
+        [
+         132,
+         30.4
+        ],
+        [
+         134,
+         29.18
+        ],
+        [
+         136,
+         29.22
+        ],
+        [
+         138,
+         30.1
+        ],
+        [
+         140,
+         31.07
+        ],
+        [
+         142,
+         30.9
+        ],
+        [
+         144,
+         30.46
+        ],
+        [
+         146,
+         30.17
+        ],
+        [
+         148,
+         29.27
+        ],
+        [
+         150,
+         31.62
+        ],
+        [
+         152,
+         31.25
+        ],
+        [
+         154,
+         33.05
+        ],
+        [
+         156,
+         31.31
+        ],
+        [
+         158,
+         30.41
+        ],
+        [
+         160,
+         30.65
+        ],
+        [
+         162,
+         30.2
+        ],
+        [
+         164,
+         30.93
+        ],
+        [
+         166,
+         34.53
+        ],
+        [
+         168,
+         37.63
+        ],
+        [
+         170,
+         38.66
+        ],
+        [
+         172,
+         39.17
+        ],
+        [
+         174,
+         40.44
+        ],
+        [
+         176,
+         41.41
+        ],
+        [
+         178,
+         41.3
+        ],
+        [
+         180,
+         41.33
+        ],
+        [
+         180,
+         41.33
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp13",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         25.6
+        ],
+        [
+         124,
+         26.06
+        ],
+        [
+         126,
+         25.08
+        ],
+        [
+         128,
+         26.31
+        ],
+        [
+         130,
+         27.26
+        ],
+        [
+         132,
+         28.54
+        ],
+        [
+         134,
+         29.84
+        ],
+        [
+         136,
+         29.99
+        ],
+        [
+         138,
+         30.98
+        ],
+        [
+         140,
+         30.85
+        ],
+        [
+         142,
+         28.91
+        ],
+        [
+         144,
+         27.88
+        ],
+        [
+         146,
+         29.14
+        ],
+        [
+         148,
+         29.58
+        ],
+        [
+         150,
+         28.78
+        ],
+        [
+         152,
+         28.79
+        ],
+        [
+         154,
+         29.29
+        ],
+        [
+         156,
+         28.88
+        ],
+        [
+         158,
+         31.07
+        ],
+        [
+         160,
+         32.42
+        ],
+        [
+         162,
+         32.37
+        ],
+        [
+         164,
+         33.04
+        ],
+        [
+         166,
+         33.69
+        ],
+        [
+         168,
+         33.09
+        ],
+        [
+         170,
+         33.04
+        ],
+        [
+         172,
+         32.65
+        ],
+        [
+         174,
+         33.73
+        ],
+        [
+         176,
+         33.71
+        ],
+        [
+         178,
+         34.43
+        ],
+        [
+         180,
+         35.17
+        ],
+        [
+         180,
+         35.17
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp14",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         26.43
+        ],
+        [
+         124,
+         25.91
+        ],
+        [
+         126,
+         28.11
+        ],
+        [
+         128,
+         27.74
+        ],
+        [
+         130,
+         29.5
+        ],
+        [
+         132,
+         31.11
+        ],
+        [
+         134,
+         31.99
+        ],
+        [
+         136,
+         32.52
+        ],
+        [
+         138,
+         32.08
+        ],
+        [
+         140,
+         34.32
+        ],
+        [
+         142,
+         34.99
+        ],
+        [
+         144,
+         34.13
+        ],
+        [
+         146,
+         36.63
+        ],
+        [
+         148,
+         36.42
+        ],
+        [
+         150,
+         36.23
+        ],
+        [
+         152,
+         36.87
+        ],
+        [
+         154,
+         37.87
+        ],
+        [
+         156,
+         38.07
+        ],
+        [
+         158,
+         37.68
+        ],
+        [
+         160,
+         39.56
+        ],
+        [
+         162,
+         42.03
+        ],
+        [
+         164,
+         43.67
+        ],
+        [
+         166,
+         44.64
+        ],
+        [
+         168,
+         44.81
+        ],
+        [
+         170,
+         44.55
+        ],
+        [
+         172,
+         45.56
+        ],
+        [
+         174,
+         43.77
+        ],
+        [
+         176,
+         45.14
+        ],
+        [
+         178,
+         44.49
+        ],
+        [
+         180,
+         43.82
+        ],
+        [
+         180,
+         43.82
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp15",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         24.53
+        ],
+        [
+         124,
+         26.46
+        ],
+        [
+         126,
+         25.34
+        ],
+        [
+         128,
+         25.77
+        ],
+        [
+         130,
+         23.47
+        ],
+        [
+         132,
+         24.35
+        ],
+        [
+         134,
+         24.34
+        ],
+        [
+         136,
+         25.6
+        ],
+        [
+         138,
+         27.18
+        ],
+        [
+         140,
+         27.7
+        ],
+        [
+         142,
+         27.14
+        ],
+        [
+         144,
+         26.59
+        ],
+        [
+         146,
+         26.74
+        ],
+        [
+         148,
+         26.96
+        ],
+        [
+         150,
+         28.92
+        ],
+        [
+         152,
+         27.92
+        ],
+        [
+         154,
+         30.96
+        ],
+        [
+         156,
+         30.65
+        ],
+        [
+         158,
+         31.33
+        ],
+        [
+         160,
+         31.14
+        ],
+        [
+         162,
+         31.81
+        ],
+        [
+         164,
+         32.91
+        ],
+        [
+         166,
+         34.9
+        ],
+        [
+         168,
+         33.62
+        ],
+        [
+         170,
+         34.47
+        ],
+        [
+         172,
+         33.61
+        ],
+        [
+         174,
+         35.33
+        ],
+        [
+         176,
+         36.03
+        ],
+        [
+         178,
+         33.73
+        ],
+        [
+         180,
+         34.58
+        ],
+        [
+         180,
+         34.58
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp16",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         23.5
+        ],
+        [
+         124,
+         23.92
+        ],
+        [
+         126,
+         22.9
+        ],
+        [
+         128,
+         24.67
+        ],
+        [
+         130,
+         24.61
+        ],
+        [
+         132,
+         24.29
+        ],
+        [
+         134,
+         24.82
+        ],
+        [
+         136,
+         24.0
+        ],
+        [
+         138,
+         26.14
+        ],
+        [
+         140,
+         23.68
+        ],
+        [
+         142,
+         24.11
+        ],
+        [
+         144,
+         27.52
+        ],
+        [
+         146,
+         26.4
+        ],
+        [
+         148,
+         29.17
+        ],
+        [
+         150,
+         27.84
+        ],
+        [
+         152,
+         29.1
+        ],
+        [
+         154,
+         29.13
+        ],
+        [
+         156,
+         31.4
+        ],
+        [
+         158,
+         30.22
+        ],
+        [
+         160,
+         29.82
+        ],
+        [
+         162,
+         30.1
+        ],
+        [
+         164,
+         30.71
+        ],
+        [
+         166,
+         29.83
+        ],
+        [
+         168,
+         30.42
+        ],
+        [
+         170,
+         29.63
+        ],
+        [
+         172,
+         29.37
+        ],
+        [
+         174,
+         30.43
+        ],
+        [
+         176,
+         30.62
+        ],
+        [
+         178,
+         30.33
+        ],
+        [
+         180,
+         30.91
+        ],
+        [
+         180,
+         30.91
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp17",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         26.65
+        ],
+        [
+         124,
+         29.78
+        ],
+        [
+         126,
+         29.87
+        ],
+        [
+         128,
+         29.57
+        ],
+        [
+         130,
+         30.72
+        ],
+        [
+         132,
+         29.5
+        ],
+        [
+         134,
+         30.01
+        ],
+        [
+         136,
+         27.86
+        ],
+        [
+         138,
+         29.23
+        ],
+        [
+         140,
+         30.58
+        ],
+        [
+         142,
+         31.36
+        ],
+        [
+         144,
+         30.42
+        ],
+        [
+         146,
+         28.87
+        ],
+        [
+         148,
+         26.49
+        ],
+        [
+         150,
+         28.2
+        ],
+        [
+         152,
+         28.12
+        ],
+        [
+         154,
+         27.04
+        ],
+        [
+         156,
+         27.97
+        ],
+        [
+         158,
+         28.4
+        ],
+        [
+         160,
+         29.78
+        ],
+        [
+         162,
+         28.22
+        ],
+        [
+         164,
+         29.0
+        ],
+        [
+         166,
+         28.56
+        ],
+        [
+         168,
+         28.19
+        ],
+        [
+         170,
+         28.27
+        ],
+        [
+         172,
+         28.59
+        ],
+        [
+         174,
+         30.17
+        ],
+        [
+         176,
+         28.3
+        ],
+        [
+         178,
+         26.75
+        ],
+        [
+         180,
+         27.37
+        ],
+        [
+         180,
+         27.37
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp18",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         25.49
+        ],
+        [
+         124,
+         25.18
+        ],
+        [
+         126,
+         24.85
+        ],
+        [
+         128,
+         27.16
+        ],
+        [
+         130,
+         28.32
+        ],
+        [
+         132,
+         30.42
+        ],
+        [
+         134,
+         29.43
+        ],
+        [
+         136,
+         31.02
+        ],
+        [
+         138,
+         32.28
+        ],
+        [
+         140,
+         31.51
+        ],
+        [
+         142,
+         31.25
+        ],
+        [
+         144,
+         30.37
+        ],
+        [
+         146,
+         30.7
+        ],
+        [
+         148,
+         31.16
+        ],
+        [
+         150,
+         30.04
+        ],
+        [
+         152,
+         30.58
+        ],
+        [
+         154,
+         31.4
+        ],
+        [
+         156,
+         31.19
+        ],
+        [
+         158,
+         31.34
+        ],
+        [
+         160,
+         31.43
+        ],
+        [
+         162,
+         34.09
+        ],
+        [
+         164,
+         34.04
+        ],
+        [
+         166,
+         31.47
+        ],
+        [
+         168,
+         31.15
+        ],
+        [
+         170,
+         32.55
+        ],
+        [
+         172,
+         31.74
+        ],
+        [
+         174,
+         32.03
+        ],
+        [
+         176,
+         32.18
+        ],
+        [
+         178,
+         33.1
+        ],
+        [
+         180,
+         32.06
+        ],
+        [
+         180,
+         32.06
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp19",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         25.51
+        ],
+        [
+         124,
+         26.21
+        ],
+        [
+         126,
+         29.47
+        ],
+        [
+         128,
+         31.86
+        ],
+        [
+         130,
+         31.16
+        ],
+        [
+         132,
+         30.62
+        ],
+        [
+         134,
+         32.23
+        ],
+        [
+         136,
+         34.75
+        ],
+        [
+         138,
+         31.83
+        ],
+        [
+         140,
+         30.73
+        ],
+        [
+         142,
+         29.91
+        ],
+        [
+         144,
+         30.22
+        ],
+        [
+         146,
+         31.08
+        ],
+        [
+         148,
+         31.46
+        ],
+        [
+         150,
+         31.56
+        ],
+        [
+         152,
+         31.57
+        ],
+        [
+         154,
+         31.92
+        ],
+        [
+         156,
+         31.47
+        ],
+        [
+         158,
+         33.78
+        ],
+        [
+         160,
+         34.33
+        ],
+        [
+         162,
+         33.22
+        ],
+        [
+         164,
+         33.28
+        ],
+        [
+         166,
+         30.81
+        ],
+        [
+         168,
+         31.4
+        ],
+        [
+         170,
+         32.08
+        ],
+        [
+         172,
+         32.47
+        ],
+        [
+         174,
+         34.1
+        ],
+        [
+         176,
+         34.27
+        ],
+        [
+         178,
+         33.54
+        ],
+        [
+         180,
+         35.65
+        ],
+        [
+         180,
+         35.65
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp20",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         26.48
+        ],
+        [
+         124,
+         26.81
+        ],
+        [
+         126,
+         27.28
+        ],
+        [
+         128,
+         30.36
+        ],
+        [
+         130,
+         31.47
+        ],
+        [
+         132,
+         31.55
+        ],
+        [
+         134,
+         30.4
+        ],
+        [
+         136,
+         29.48
+        ],
+        [
+         138,
+         31.39
+        ],
+        [
+         140,
+         29.63
+        ],
+        [
+         142,
+         29.51
+        ],
+        [
+         144,
+         30.78
+        ],
+        [
+         146,
+         32.98
+        ],
+        [
+         148,
+         34.74
+        ],
+        [
+         150,
+         35.8
+        ],
+        [
+         152,
+         37.11
+        ],
+        [
+         154,
+         36.2
+        ],
+        [
+         156,
+         35.57
+        ],
+        [
+         158,
+         39.48
+        ],
+        [
+         160,
+         42.45
+        ],
+        [
+         162,
+         44.15
+        ],
+        [
+         164,
+         45.06
+        ],
+        [
+         166,
+         45.02
+        ],
+        [
+         168,
+         46.34
+        ],
+        [
+         170,
+         47.77
+        ],
+        [
+         172,
+         46.19
+        ],
+        [
+         174,
+         46.61
+        ],
+        [
+         176,
+         45.04
+        ],
+        [
+         178,
+         47.35
+        ],
+        [
+         180,
+         47.36
+        ],
+        [
+         180,
+         47.36
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp21",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         23.58
+        ],
+        [
+         124,
+         21.69
+        ],
+        [
+         126,
+         23.37
+        ],
+        [
+         128,
+         23.16
+        ],
+        [
+         130,
+         22.99
+        ],
+        [
+         132,
+         22.6
+        ],
+        [
+         134,
+         23.77
+        ],
+        [
+         136,
+         23.34
+        ],
+        [
+         138,
+         23.2
+        ],
+        [
+         140,
+         23.92
+        ],
+        [
+         142,
+         25.31
+        ],
+        [
+         144,
+         24.98
+        ],
+        [
+         146,
+         25.58
+        ],
+        [
+         148,
+         25.14
+        ],
+        [
+         150,
+         27.32
+        ],
+        [
+         152,
+         29.99
+        ],
+        [
+         154,
+         29.38
+        ],
+        [
+         156,
+         30.13
+        ],
+        [
+         158,
+         33.49
+        ],
+        [
+         160,
+         34.4
+        ],
+        [
+         162,
+         34.41
+        ],
+        [
+         164,
+         36.92
+        ],
+        [
+         166,
+         35.98
+        ],
+        [
+         168,
+         35.78
+        ],
+        [
+         170,
+         37.22
+        ],
+        [
+         172,
+         36.75
+        ],
+        [
+         174,
+         37.44
+        ],
+        [
+         176,
+         36.97
+        ],
+        [
+         178,
+         35.27
+        ],
+        [
+         180,
+         36.98
+        ],
+        [
+         180,
+         36.98
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp22",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         24.67
+        ],
+        [
+         124,
+         26.33
+        ],
+        [
+         126,
+         26.25
+        ],
+        [
+         128,
+         26.19
+        ],
+        [
+         130,
+         28.39
+        ],
+        [
+         132,
+         28.56
+        ],
+        [
+         134,
+         29.33
+        ],
+        [
+         136,
+         28.69
+        ],
+        [
+         138,
+         31.17
+        ],
+        [
+         140,
+         30.9
+        ],
+        [
+         142,
+         29.72
+        ],
+        [
+         144,
+         30.87
+        ],
+        [
+         146,
+         30.08
+        ],
+        [
+         148,
+         30.74
+        ],
+        [
+         150,
+         31.1
+        ],
+        [
+         152,
+         30.8
+        ],
+        [
+         154,
+         31.69
+        ],
+        [
+         156,
+         30.6
+        ],
+        [
+         158,
+         30.07
+        ],
+        [
+         160,
+         30.21
+        ],
+        [
+         162,
+         30.9
+        ],
+        [
+         164,
+         32.55
+        ],
+        [
+         166,
+         31.93
+        ],
+        [
+         168,
+         32.28
+        ],
+        [
+         170,
+         31.32
+        ],
+        [
+         172,
+         31.25
+        ],
+        [
+         174,
+         29.53
+        ],
+        [
+         176,
+         29.89
+        ],
+        [
+         178,
+         30.46
+        ],
+        [
+         180,
+         29.38
+        ],
+        [
+         180,
+         29.38
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      },
+      {
+       "series": "mp23",
+       "chart": "m",
+       "pts": [
+        [
+         120,
+         24.64
+        ],
+        [
+         122,
+         24.95
+        ],
+        [
+         124,
+         27.13
+        ],
+        [
+         126,
+         28.05
+        ],
+        [
+         128,
+         27.38
+        ],
+        [
+         130,
+         27.31
+        ],
+        [
+         132,
+         27.71
+        ],
+        [
+         134,
+         28.16
+        ],
+        [
+         136,
+         26.79
+        ],
+        [
+         138,
+         28.08
+        ],
+        [
+         140,
+         27.57
+        ],
+        [
+         142,
+         28.48
+        ],
+        [
+         144,
+         32.04
+        ],
+        [
+         146,
+         33.06
+        ],
+        [
+         148,
+         31.91
+        ],
+        [
+         150,
+         33.56
+        ],
+        [
+         152,
+         31.91
+        ],
+        [
+         154,
+         31.39
+        ],
+        [
+         156,
+         31.72
+        ],
+        [
+         158,
+         34.44
+        ],
+        [
+         160,
+         32.48
+        ],
+        [
+         162,
+         31.76
+        ],
+        [
+         164,
+         31.69
+        ],
+        [
+         166,
+         31.87
+        ],
+        [
+         168,
+         32.88
+        ],
+        [
+         170,
+         32.1
+        ],
+        [
+         172,
+         30.75
+        ],
+        [
+         174,
+         32.51
+        ],
+        [
+         176,
+         33.51
+        ],
+        [
+         178,
+         31.78
+        ],
+        [
+         180,
+         32.61
+        ],
+        [
+         180,
+         32.61
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.2,
+       "ms": 400
+      }
+     ]
+    },
+    {
+     "say": "Ninety percent of the 1,000 paths end between 25 and 48. It's a spread of what this fitted machine considers plausible.",
+     "speak": "Ninety percent of the one thousand paths end between 25 and 48. It's a spread of what this fitted machine considers plausible.",
+     "do": [
+      {
+       "gap": "band",
+       "chart": "m",
+       "top": [
+        [
+         120,
+         24.64
+        ],
+        [
+         121,
+         26.25
+        ],
+        [
+         124,
+         28.38
+        ],
+        [
+         127,
+         29.97
+        ],
+        [
+         130,
+         31.28
+        ],
+        [
+         133,
+         32.55
+        ],
+        [
+         136,
+         34.06
+        ],
+        [
+         139,
+         35.12
+        ],
+        [
+         142,
+         36.39
+        ],
+        [
+         145,
+         37.34
+        ],
+        [
+         148,
+         38.07
+        ],
+        [
+         151,
+         39.39
+        ],
+        [
+         154,
+         40.35
+        ],
+        [
+         157,
+         41.4
+        ],
+        [
+         160,
+         42.58
+        ],
+        [
+         163,
+         43.49
+        ],
+        [
+         166,
+         44.4
+        ],
+        [
+         169,
+         45.14
+        ],
+        [
+         172,
+         46.17
+        ],
+        [
+         175,
+         46.77
+        ],
+        [
+         178,
+         47.46
+        ],
+        [
+         180,
+         48.12
+        ]
+       ],
+       "bot": [
+        [
+         120,
+         24.64
+        ],
+        [
+         121,
+         23.42
+        ],
+        [
+         124,
+         22.35
+        ],
+        [
+         127,
+         22.22
+        ],
+        [
+         130,
+         21.66
+        ],
+        [
+         133,
+         21.53
+        ],
+        [
+         136,
+         21.56
+        ],
+        [
+         139,
+         21.77
+        ],
+        [
+         142,
+         21.95
+        ],
+        [
+         145,
+         21.72
+        ],
+        [
+         148,
+         21.71
+        ],
+        [
+         151,
+         21.86
+        ],
+        [
+         154,
+         22.35
+        ],
+        [
+         157,
+         22.56
+        ],
+        [
+         160,
+         22.87
+        ],
+        [
+         163,
+         23.33
+        ],
+        [
+         166,
+         23.19
+        ],
+        [
+         169,
+         23.67
+        ],
+        [
+         172,
+         23.95
+        ],
+        [
+         175,
+         24.36
+        ],
+        [
+         178,
+         24.86
+        ],
+        [
+         180,
+         25.22
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.22
+      },
+      {
+       "note": "bn",
+       "chart": "m",
+       "at": [
+        150,
+        2
+       ],
+       "text": "90% end between 25 and 48",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What Monte Carlo inherits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Monte Carlo is powerful, because you can make as many what-if paths as you like. Desks price path-dependent options this way, like Asian and barrier options, by simulating thousands of price paths and averaging the discounted payoff. Value-at-risk, a bad-day loss figure, is computed the same way.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "only as good as the machine",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 60,
+       "y": 70,
+       "w": 330,
+       "h": 76,
+       "text": "option pricing",
+       "sub": "Asian, barrier options",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 70,
+       "w": 330,
+       "h": 76,
+       "text": "value-at-risk",
+       "sub": "thousands of scenarios",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But it's only as trustworthy as the machine's design. If the dice were built wrong, every path inherits that same wrongness.",
+     "do": [
+      {
+       "icon": "dm",
+       "name": "dice",
+       "x": 60,
+       "y": 165,
+       "s": 0.8,
+       "tone": "red"
+      },
+      {
+       "box": "w",
+       "x": 190,
+       "y": 175,
+       "w": 550,
+       "h": 64,
+       "text": "dice built wrong → every path wrong",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A GARCH model can understate tail risk. Geometric Brownian motion ignores jumps. Settings fitted over a calm period miss a storm. Look at our own machine: it rolls each day independently, so it throws away the runs the history had.",
+     "speak": "A garch model can understate tail risk. Geometric Brownian motion ignores jumps. Settings fitted over a calm period miss a storm. Look at our own machine: it rolls each day independently, so it throws away the runs the history had.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 270,
+       "w": 210,
+       "h": 76,
+       "text": "GARCH",
+       "sub": "tails too thin",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "m2",
+       "x": 295,
+       "y": 270,
+       "w": 210,
+       "h": 76,
+       "text": "GBM",
+       "sub": "no jumps",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "m3",
+       "x": 530,
+       "y": 270,
+       "w": 210,
+       "h": 76,
+       "text": "our machine",
+       "sub": "no runs",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Thousands of paths from a wrong model give a precise-looking, wrong answer. More paths only cut the simulation noise. They never fix the model.",
+     "do": [
+      {
+       "note": "mp",
+       "x": 400,
+       "y": 385,
+       "text": "more paths: less noise, same wrong model",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Neither tool leaves the sample",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the most important idea in the lesson. Here's its own self-test question. Why does bootstrapping a strategy's own historical trades not prove it will work on new, unseen data? Pause and decide.",
+     "ask": {
+      "q": "Why doesn't bootstrapping a strategy's own trades prove it will work on new, unseen data?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "read this one twice",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because every resample is drawn from the same fixed set of trades: made by the same signal, over the same period. Reshuffling a fixed pool can't create information about a market, or a time, that the pool never contained.",
+     "do": [
+      {
+       "box": "pool",
+       "x": 60,
+       "y": 72,
+       "w": 330,
+       "h": 96,
+       "text": "the bootstrap",
+       "sub": "same trades, redrawn",
+       "tone": "green"
+      },
+      {
+       "box": "mod",
+       "x": 410,
+       "y": 72,
+       "w": 330,
+       "h": 96,
+       "text": "Monte Carlo",
+       "sub": "a model fitted to them",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Monte Carlo is no better. Its settings were estimated from that same history, so every path shares the same blind spots, however many you generate.",
+     "do": [
+      {
+       "box": "past",
+       "x": 60,
+       "y": 218,
+       "w": 680,
+       "h": 64,
+       "text": "both start from the same one sample",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "pool",
+        "past"
+       ]
+      },
+      {
+       "arrow": [
+        "mod",
+        "past"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Think of studying for an exam by rewriting your own class notes, over and over, in different orders. It tells you how solid your notes are. But you can never learn something the teacher never covered.",
+     "do": [
+      {
+       "icon": "nb",
+       "name": "scroll",
+       "x": 60,
+       "y": 300,
+       "s": 0.8,
+       "tone": "amber"
+      },
+      {
+       "box": "ex",
+       "x": 180,
+       "y": 305,
+       "w": 560,
+       "h": 70,
+       "text": "rewriting your notes ≠ a real exam",
+       "sub": "you can't learn what was never covered",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So resampling tells you how much your one sample wobbles. It never tells you whether the signal works outside it.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 412,
+       "text": "how much it wobbles ≠ whether it generalises",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The reassuring narrow interval",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's scenario. A researcher bootstraps a strategy's trades 10,000 times and computes the Sharpe ratio on each. The 95 percent interval is tight. They want to tell the risk committee the strategy is robust.",
+     "speak": "Here's the lesson's scenario. A researcher bootstraps a strategy's trades ten thousand times and computes the Sharpe ratio on each. The 95 percent interval is tight. They want to tell the risk committee the strategy is robust.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustrative risk-committee pitch",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "claim",
+       "x": 110,
+       "y": 70,
+       "w": 580,
+       "h": 64,
+       "text": "\"tight interval, so it's robust\"",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The tight interval is genuine evidence of one thing. The sample is internally consistent: no single outlier trade is carrying the result. That's real and useful. It's a different fact from whether the signal works on data it has never touched.",
+     "do": [
+      {
+       "box": "yes",
+       "x": 60,
+       "y": 155,
+       "w": 330,
+       "h": 76,
+       "text": "shows: no outlier",
+       "sub": "sample is consistent",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "nope",
+       "x": 410,
+       "y": 155,
+       "w": 330,
+       "h": 76,
+       "text": "doesn't show: edge",
+       "sub": "on unseen data",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So what do you ask for? Asking for a block bootstrap is a real improvement, but it still never leaves the sample. Asking for 100,000 resamples only cuts simulation noise.",
+     "speak": "So what do you ask for? Asking for a block bootstrap is a real improvement, but it still never leaves the sample. Asking for a hundred thousand resamples only cuts simulation noise.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 60,
+       "y": 250,
+       "w": 330,
+       "h": 64,
+       "text": "block bootstrap: better",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 250,
+       "w": 330,
+       "h": 64,
+       "text": "100,000 resamples: no",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The good answer: relabel the interval as sample consistency and expectation-setting. Then require a walk-forward test on unseen data before anyone calls it robust. Walk-forward fits on one period and tests on a later one the strategy never touched.",
+     "do": [
+      {
+       "box": "good",
+       "x": 60,
+       "y": 335,
+       "w": 680,
+       "h": 80,
+       "text": "relabel it, then walk-forward on unseen data",
+       "sub": "fit on one period, test on a later one",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it's used, and on our desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Used that way, both tools earn their place. Risk desks routinely ask for bootstrap intervals on a Sharpe ratio, a max drawdown or a hit rate. Block bootstrapping is the standard fix wherever a series' own correlation would otherwise be thrown away.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "legitimate, when labelled honestly",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 70,
+       "w": 330,
+       "h": 76,
+       "text": "metric intervals",
+       "sub": "Sharpe, drawdown, hit rate",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 70,
+       "w": 330,
+       "h": 76,
+       "text": "block bootstrap",
+       "sub": "keeps the correlation",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Monte Carlo prices options and computes value-at-risk. And retirement planners simulate thousands of market paths to show a saver the range of outcomes. That's expectation-setting, never a guarantee.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 60,
+       "y": 162,
+       "w": 330,
+       "h": 76,
+       "text": "options and risk",
+       "sub": "Monte Carlo",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "c4",
+       "x": 410,
+       "y": 162,
+       "w": 330,
+       "h": 76,
+       "text": "retirement planning",
+       "sub": "a range, not a promise",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "This lesson is a method, not a signal, so there's no desk test result to report. But the project already runs these tools. The backtest stats report a bootstrap interval on Sharpe and total return, and a trade-order Monte Carlo drawdown range. The stats core has a stationary block bootstrap.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 60,
+       "y": 262,
+       "w": 680,
+       "h": 70,
+       "text": "here: Sharpe intervals, drawdown paths",
+       "sub": "and a stationary block bootstrap",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And the multi-spread sleeve bootstraps its out-of-sample trades 1,000 times, and shuffles their order for drawdown paths. Its own text states the same limit: uncertainty within one sample, not proof the edge generalises.",
+     "speak": "And the multi-spread sleeve bootstraps its out-of-sample trades one thousand times, and shuffles their order for drawdown paths. Its own text states the same limit: uncertainty within one sample, not proof the edge generalises.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 70,
+       "text": "multi-spread sleeve: 1,000 resamples",
+       "sub": "uncertainty within one sample, not proof",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common pitfalls. One: reporting a tight interval as robustness evidence. Always say which claim a number supports: sample consistency, or generalisation.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four ways it goes wrong",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "1. tight interval\n= \"robust\"",
+       "sub": "it's consistency, not edge",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: a plain bootstrap on clustered, correlated data. The interval looks tighter than it should. Use blocks, long enough to hold the correlation.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "2. plain bootstrap\non a time series",
+       "sub": "too narrow: use blocks",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: treating a Monte Carlo model's assumptions as settled fact. More paths won't fix a wrong model.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "3. trusting the\nmodel's dice",
+       "sub": "more paths ≠ a right model",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: expecting the bootstrap to manufacture information that a small sample doesn't have. Twenty trades stay twenty trades.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "4. expecting new\ninformation",
+       "sub": "20 trades stay 20",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The bootstrap resamples your one dataset with replacement, thousands of times. The spread of the replicates is your error bar, with no assumption about shape.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 84,
+       "text": "resample with replacement, B times",
+       "sub": "the middle 95% is the error bar",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For time series, resample blocks of consecutive days, so the runs and clustering survive. Otherwise the interval is too narrow.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 84,
+       "text": "time series: block bootstrap",
+       "sub": "keeps the runs; plain is too narrow",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Monte Carlo generates new paths from a fitted model. But neither tool can leave the sample it started from, so neither tests whether a signal generalises.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 84,
+       "text": "neither leaves the sample",
+       "sub": "expectation-setting, not robustness",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For that, you need walk-forward validation on data the strategy has never seen. The full lesson has a live resampling calculator and practice rounds to try. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: a live calculator and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

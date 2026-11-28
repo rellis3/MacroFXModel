@@ -55,6 +55,7 @@ def ffmpeg():
 def build(slug, kokoro, force=False):
     c = json.load(open(os.path.join(CDIR, slug + '.json'), encoding='utf-8'))
     h = fnv1a(say_text(c))
+    voice = c.get('voice', VOICE)              # a class can pin its narrator (the 2026-11-28 pilots keep George)
     tpath = os.path.join(CDIR, slug + '.timing.json')
     apath = os.path.join(CDIR, 'audio', slug + '.m4a')
     if not force and os.path.exists(tpath) and os.path.exists(apath) and json.load(open(tpath, encoding='utf-8')).get('hash') == h:
@@ -73,7 +74,7 @@ def build(slug, kokoro, force=False):
             for j, (sub, sp) in enumerate(zip(subs, spk)):
                 if j:
                     chunks.append(np.zeros(int(GAP_SENT * SR), np.float32)); t += GAP_SENT
-                a, sr = kokoro.create(sp, voice=VOICE, speed=SPEED, lang='en-gb')
+                a, sr = kokoro.create(sp, voice=voice, speed=SPEED, lang='en-gb')
                 assert sr == SR
                 a = np.asarray(a, np.float32)
                 row['sents'].append([round(t, 3), round(t + len(a) / SR, 3), sub])
@@ -96,7 +97,7 @@ def build(slug, kokoro, force=False):
         wav = os.path.join(td, 'a.wav'); sf.write(wav, audio, SR)
         subprocess.run([ffmpeg(), '-y', '-loglevel', 'error', '-i', wav, '-ac', '1', '-c:a', 'aac', '-b:a', '48k',
                         '-metadata', f'title={c["title"]}', '-metadata', 'artist=Theory Lab', apath], check=True)
-    json.dump({'slug': slug, 'hash': h, 'voice': VOICE, 'speed': SPEED, 'duration': round(t, 3), 'steps': steps},
+    json.dump({'slug': slug, 'hash': h, 'voice': voice, 'speed': SPEED, 'duration': round(t, 3), 'steps': steps},
               open(tpath, 'w', encoding='utf-8', newline='\n'), indent=1, ensure_ascii=False)
     print(f'{slug}: {t / 60:.1f} min -> {os.path.relpath(apath, ROOT)} ({os.path.getsize(apath) / 1e6:.1f} MB)')
 

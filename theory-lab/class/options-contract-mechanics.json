@@ -1,0 +1,2615 @@
+{
+ "slug": "options-contract-mechanics",
+ "title": "Options contract mechanics, from scratch",
+ "lesson": "lessons/options-contract-mechanics.html",
+ "minutes": 17,
+ "blurb": "What is actually printed on an option: per-share quotes and the multiplier, intrinsic and time value, the real cost of the spread, and how each market's contract ends.",
+ "sources": [
+  "lessons/options-contract-mechanics.html"
+ ],
+ "scenes": [
+  {
+   "title": "A voucher with terms",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last time we met calls and puts: a call is the right to buy at a fixed price, and a put is the right to sell. Today is about the contract itself, the thing you actually trade.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 400,
+       "y": 40,
+       "text": "the contract itself",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "vch",
+       "name": "scroll",
+       "x": 50,
+       "y": 75,
+       "s": 1.2,
+       "tone": "amber",
+       "label": "a voucher"
+      }
+     ]
+    },
+    {
+     "say": "Picture a voucher. It says: good for 100 shares of a stock called XYZ, at 105 dollars each, any time in the next 30 days. You paid for it, and whoever sold it to you must honour it.",
+     "speak": "Picture a voucher. It says: good for 100 shares of a stock called X Y Z, at 105 dollars each, any time in the next 30 days. You paid for it, and whoever sold it to you must honour it.",
+     "do": [
+      {
+       "box": "v",
+       "x": 230,
+       "y": 80,
+       "w": 520,
+       "h": 110,
+       "text": "good for 100 shares of XYZ\nat $105 each, for 30 days",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Everything printed on it is a term. The underlying is the thing it's on. The strike is the fixed price, here 105. The expiry is the last moment the right exists. The style says whether you can use it early, and the settlement says what you get when you do.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 220,
+       "w": 220,
+       "h": 78,
+       "text": "underlying",
+       "sub": "XYZ shares"
+      },
+      {
+       "box": "t2",
+       "x": 290,
+       "y": 220,
+       "w": 220,
+       "h": 78,
+       "text": "strike",
+       "sub": "105",
+       "tone": "amber"
+      },
+      {
+       "box": "t3",
+       "x": 540,
+       "y": 220,
+       "w": 220,
+       "h": 78,
+       "text": "expiry",
+       "sub": "30 days away"
+      },
+      {
+       "box": "t4",
+       "x": 165,
+       "y": 315,
+       "w": 220,
+       "h": 78,
+       "text": "style",
+       "sub": "use it early?",
+       "tone": "purple"
+      },
+      {
+       "box": "t5",
+       "x": 415,
+       "y": 315,
+       "w": 220,
+       "h": 78,
+       "text": "settlement",
+       "sub": "what you get",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "On a listed option, every term is standard, so strangers can trade the same piece of paper. The stock is at 100 today, and we'll use this one voucher, a 105 call, all the way through.",
+     "do": [
+      {
+       "note": "today",
+       "x": 400,
+       "y": 422,
+       "text": "XYZ trades at 100 today · our 105 call, 30 days",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Per share, per contract",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the first trap. The screen shows a price of 1.15 for our call. That's the premium, the price the buyer pays, and it's quoted per share, not per contract.",
+     "speak": "Here's the first trap. The screen shows a price of one point one five for our call. That's the premium, the price the buyer pays, and it's quoted per share, not per contract.",
+     "do": [
+      {
+       "box": "q",
+       "x": 250,
+       "y": 60,
+       "w": 300,
+       "h": 90,
+       "text": "quote: 1.15",
+       "sub": "per share",
+       "tone": "blue",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One contract covers 100 shares, and that number is called the multiplier. So one contract costs 1.15 times 100, which is $115. Buy five contracts, and you multiply again: $575.",
+     "speak": "One contract covers 100 shares, and that number is called the multiplier. So one contract costs one point one five times 100, which is a hundred and fifteen dollars. Buy five contracts, and you multiply again: five hundred and seventy five dollars.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 195,
+       "size": 34,
+       "parts": [
+        [
+         "cost = ",
+         "a"
+        ],
+        [
+         "1.15",
+         "q",
+         "blue"
+        ],
+        [
+         " × 100",
+         "m",
+         "amber",
+         true
+        ],
+        [
+         " × contracts",
+         "n",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e",
+       "part": [
+        "m",
+        "n"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "m",
+       "tone": "amber"
+      },
+      {
+       "box": "one",
+       "x": 120,
+       "y": 240,
+       "w": 270,
+       "h": 66,
+       "text": "1 contract = $115",
+       "tone": "amber"
+      },
+      {
+       "box": "five",
+       "x": 410,
+       "y": 240,
+       "w": 270,
+       "h": 66,
+       "text": "5 contracts = $575",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Try one from the lesson's self-test. A US stock option is quoted at 2.40, and you buy 3 contracts. How much cash do you pay before fees, and what does the 2.40 refer to? Pause and work it out.",
+     "speak": "Try one from the lesson's self-test. A U S stock option is quoted at two point four oh, and you buy 3 contracts. How much cash do you pay before fees, and what does the two point four oh refer to? Pause and work it out.",
+     "ask": {
+      "q": "Quoted at 2.40, you buy 3 contracts. How much cash before fees, and what is the 2.40?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "qq",
+       "x": 400,
+       "y": 370,
+       "text": "quote 2.40 · buy 3 contracts · cash?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The 2.40 is the premium per share. One contract costs 2.40 times 100, that's $240, and three cost $720. Forgetting the multiplier is the most common sizing mistake, and it's a mistake by a factor of 100.",
+     "speak": "The two point four oh is the premium per share. One contract costs two point four oh times 100, that's two hundred and forty dollars, and three cost seven hundred and twenty dollars. Forgetting the multiplier is the most common sizing mistake, and it's a mistake by a factor of 100.",
+     "do": [
+      {
+       "hide": "qq"
+      },
+      {
+       "note": "qa",
+       "x": 400,
+       "y": 370,
+       "text": "2.40 × 100 × 3 = $720",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The payoff, piece by piece",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build the profit, piece by piece. On expiry day, if the stock, S, finishes above the strike, K, the call is worth the difference. If not, it's worth zero, never less, because a right can be walked away from.",
+     "do": [
+      {
+       "eq": "pl",
+       "x": 400,
+       "y": 60,
+       "size": 28,
+       "parts": [
+        [
+         "P&L = ",
+         "a"
+        ],
+        [
+         "[max(S − K, 0)",
+         "mx",
+         "amber"
+        ],
+        [
+         " − ask]",
+         "ask",
+         "red",
+         true
+        ],
+        [
+         " × 100",
+         "m",
+         "blue",
+         true
+        ],
+        [
+         " × n",
+         "n",
+         "green",
+         true
+        ],
+        [
+         " − fees × n",
+         "f",
+         "purple",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "pl",
+       "part": "mx",
+       "tone": "amber"
+      },
+      {
+       "note": "l1",
+       "x": 60,
+       "y": 125,
+       "text": "max(S − K, 0): the call's worth at expiry, never below 0",
+       "size": 21,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Next, take off what you paid. You're a buyer, so you pay the ask, the seller's price, not the midpoint. Now the worst case is losing the whole premium.",
+     "do": [
+      {
+       "reveal": "pl",
+       "part": "ask"
+      },
+      {
+       "hl": "pl",
+       "part": "ask",
+       "tone": "red"
+      },
+      {
+       "note": "l2",
+       "x": 60,
+       "y": 180,
+       "text": "− ask: the premium you paid, per share",
+       "size": 21,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Quotes are per share, so multiply by 100 shares to get dollars. Trade n contracts, and the whole line scales by n.",
+     "do": [
+      {
+       "reveal": "pl",
+       "part": [
+        "m",
+        "n"
+       ]
+      },
+      {
+       "hl": "pl",
+       "part": [
+        "m",
+        "n"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "l3",
+       "x": 60,
+       "y": 235,
+       "text": "× 100: the multiplier, shares per contract",
+       "size": 21,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "note": "l4",
+       "x": 60,
+       "y": 290,
+       "text": "× n: the number of contracts",
+       "size": 21,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Last, take off the fees on every contract: commission plus exchange and clearing charges, about 70 cents in the lesson's examples. Small, but paid every time, win or lose.",
+     "do": [
+      {
+       "reveal": "pl",
+       "part": "f"
+      },
+      {
+       "hl": "pl",
+       "part": "f",
+       "tone": "purple"
+      },
+      {
+       "note": "l5",
+       "x": 60,
+       "y": 345,
+       "text": "− fees: about 70 cents a contract, every time",
+       "size": 21,
+       "tone": "purple",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And the break-even, the stock price where you neither win nor lose, is where this whole line equals zero.",
+     "do": [
+      {
+       "hl": "pl"
+      },
+      {
+       "note": "l6",
+       "x": 400,
+       "y": 405,
+       "text": "break-even: where the whole line = 0",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where you break even",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is that line for one of our calls, held to expiry. Below 105 it's worth nothing, and you've lost the $115 you paid. That's the worst case, and it can't get worse.",
+     "speak": "Here is that line for one of our calls, held to expiry. Below 105 it's worth nothing, and you've lost the hundred and fifteen dollars you paid. That's the worst case, and it can't get worse.",
+     "do": [
+      {
+       "chart": "be",
+       "x": 60,
+       "y": 62,
+       "w": 680,
+       "h": 365,
+       "title": "profit per contract ($) by stock price at expiry",
+       "xd": [
+        98,
+        114
+       ],
+       "yd": [
+        -250,
+        900
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -115,
+         "−115"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         400,
+         "+400"
+        ],
+        [
+         800,
+         "+800"
+        ]
+       ],
+       "xt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         105,
+         "105"
+        ],
+        [
+         110,
+         "110"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "pl",
+       "chart": "be",
+       "pts": [
+        [
+         98.0,
+         -115.0
+        ],
+        [
+         98.5,
+         -115.0
+        ],
+        [
+         99.0,
+         -115.0
+        ],
+        [
+         99.5,
+         -115.0
+        ],
+        [
+         100.0,
+         -115.0
+        ],
+        [
+         100.5,
+         -115.0
+        ],
+        [
+         101.0,
+         -115.0
+        ],
+        [
+         101.5,
+         -115.0
+        ],
+        [
+         102.0,
+         -115.0
+        ],
+        [
+         102.5,
+         -115.0
+        ],
+        [
+         103.0,
+         -115.0
+        ],
+        [
+         103.5,
+         -115.0
+        ],
+        [
+         104.0,
+         -115.0
+        ],
+        [
+         104.5,
+         -115.0
+        ],
+        [
+         105.0,
+         -115.0
+        ],
+        [
+         105.5,
+         -65.0
+        ],
+        [
+         106.0,
+         -15.0
+        ],
+        [
+         106.5,
+         35.0
+        ],
+        [
+         107.0,
+         85.0
+        ],
+        [
+         107.5,
+         135.0
+        ],
+        [
+         108.0,
+         185.0
+        ],
+        [
+         108.5,
+         235.0
+        ],
+        [
+         109.0,
+         285.0
+        ],
+        [
+         109.5,
+         335.0
+        ],
+        [
+         110.0,
+         385.0
+        ],
+        [
+         110.5,
+         435.0
+        ],
+        [
+         111.0,
+         485.0
+        ],
+        [
+         111.5,
+         535.0
+        ],
+        [
+         112.0,
+         585.0
+        ],
+        [
+         112.5,
+         635.0
+        ],
+        [
+         113.0,
+         685.0
+        ],
+        [
+         113.5,
+         735.0
+        ],
+        [
+         114.0,
+         785.0
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400
+      },
+      {
+       "dot": "wc",
+       "chart": "be",
+       "at": [
+        101,
+        -115
+       ],
+       "text": "worst case: −$115",
+       "dy": 26
+      }
+     ]
+    },
+    {
+     "say": "It only crosses zero at the strike, plus the premium, plus the opening fee per share. That's 105, plus 1.15, plus less than a cent: about 106.16.",
+     "speak": "It only crosses zero at the strike, plus the premium, plus the opening fee per share. That's 105, plus one point one five, plus less than a cent: about a hundred and six point one six.",
+     "do": [
+      {
+       "eq": "bq",
+       "x": 400,
+       "y": 32,
+       "size": 26,
+       "parts": [
+        [
+         "break-even = ",
+         "a"
+        ],
+        [
+         "105",
+         "k",
+         "amber"
+        ],
+        [
+         " + 1.15",
+         "p",
+         "red"
+        ],
+        [
+         " + 0.007",
+         "c",
+         "purple"
+        ],
+        [
+         " = 106.157",
+         "t",
+         "green"
+        ]
+       ]
+      },
+      {
+       "dot": "bk",
+       "chart": "be",
+       "at": [
+        106.15,
+        0
+       ],
+       "text": "break-even ≈ 106.16",
+       "dx": -14,
+       "dy": -22,
+       "anchor": "end"
+      },
+      {
+       "pulse": "bk"
+      }
+     ]
+    },
+    {
+     "say": "So the stock must rise about 6 percent in 30 days before you've made a single cent.",
+     "do": [
+      {
+       "dot": "k",
+       "chart": "be",
+       "at": [
+        105,
+        -115
+       ],
+       "text": "strike 105",
+       "dy": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Intrinsic value and time value",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The stock is at 100. Why pay anything for the right to buy it at 105? Because it might rise. You're paying for a chance.",
+     "do": [
+      {
+       "note": "why",
+       "x": 400,
+       "y": 40,
+       "text": "stock 100 · strike 105 · why pay anything?",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "So the premium splits into two pieces. The first is intrinsic value: what using the voucher right now would be worth. For a call, that's the stock minus the strike, or zero. For a put, it's the strike minus the stock.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 95,
+       "size": 34,
+       "parts": [
+        [
+         "premium = ",
+         "a"
+        ],
+        [
+         "intrinsic",
+         "i",
+         "blue",
+         true
+        ],
+        [
+         " + ",
+         "plus",
+         null,
+         true
+        ],
+        [
+         "time value",
+         "t",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "p",
+       "part": "i"
+      },
+      {
+       "hl": "p",
+       "part": "i",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second is time value: the price of the chance that it ends up worth more. Our call is worth about 1.13 on the model, and its intrinsic value is zero, because buying at 105 a stock worth 100 is no use. So all of it is time value.",
+     "speak": "The second is time value: the price of the chance that it ends up worth more. Our call is worth about one point one three on the model, and its intrinsic value is zero, because buying at 105 a stock worth 100 is no use. So all of it is time value.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": [
+        "plus",
+        "t"
+       ]
+      },
+      {
+       "hl": "p",
+       "part": "t",
+       "tone": "amber"
+      },
+      {
+       "box": "bi",
+       "x": 150,
+       "y": 140,
+       "w": 230,
+       "h": 66,
+       "text": "intrinsic: 0",
+       "tone": "blue"
+      },
+      {
+       "box": "bt",
+       "x": 420,
+       "y": 140,
+       "w": 230,
+       "h": 66,
+       "text": "time value: 1.13",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's time value for five strikes on the same stock. It's biggest when the strike is near the stock price, and fades both ways. And it melts: on expiry day, time value is zero, and only intrinsic value is left.",
+     "do": [
+      {
+       "hl": "p"
+      },
+      {
+       "hide": "bi"
+      },
+      {
+       "hide": "bt"
+      },
+      {
+       "chart": "tv",
+       "x": 70,
+       "y": 135,
+       "w": 660,
+       "h": 290,
+       "title": "time value per share (stock at 100, 30 days)",
+       "xd": [
+        86,
+        114
+       ],
+       "yd": [
+        0,
+        3.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         90,
+         "90"
+        ],
+        [
+         95,
+         "95"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         105,
+         "105 ours"
+        ],
+        [
+         110,
+         "110"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "tvb",
+       "chart": "tv",
+       "bw": 46,
+       "data": [
+        [
+         90,
+         0.35,
+         "0.35",
+         "blue"
+        ],
+        [
+         95,
+         1.09,
+         "1.09",
+         "blue"
+        ],
+        [
+         100,
+         2.94,
+         "2.94",
+         "blue"
+        ],
+        [
+         105,
+         1.13,
+         "1.13",
+         "amber"
+        ],
+        [
+         110,
+         0.34,
+         "0.34",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The deep 90 call is almost pure stock exposure: it costs 10.35, which ties up $1,035 a contract. And a far call like the 110 is cheap in dollars but all time value, so it's the kind that most often ends at zero.",
+     "speak": "The deep 90 call is almost pure stock exposure: it costs ten point three five, which ties up one thousand and thirty five dollars a contract. And a far call like the 110 is cheap in dollars but all time value, so it's the kind that most often ends at zero.",
+     "do": [
+      {
+       "pulse": "tvb"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Moneyness",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where the stock sits compared with the strike has a name: moneyness. A call is in the money when the stock is above the strike, at the money when they're about equal, and out of the money when the stock is below. A put is the mirror image.",
+     "speak": "Where the stock sits compared with the strike has a name: moneyness. A call is in the money when the stock is above the strike, at the money when they're about equal, and out of the money when the stock is below. A put is the mirror image.",
+     "do": [
+      {
+       "box": "itm",
+       "x": 40,
+       "y": 60,
+       "w": 230,
+       "h": 86,
+       "text": "in the money",
+       "sub": "stock above strike",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "atm",
+       "x": 285,
+       "y": 60,
+       "w": 230,
+       "h": 86,
+       "text": "at the money",
+       "sub": "stock ≈ strike",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "otm",
+       "x": 530,
+       "y": 60,
+       "w": 230,
+       "h": 86,
+       "text": "out of the money",
+       "sub": "stock below strike",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But a 5-dollar gap means something different for a quiet stock and a wild one. So traders also measure the gap in typical moves.",
+     "speak": "But a 5-dollar gap means something different for a quiet stock and a wild one. So traders also measure the gap in typical moves.",
+     "do": [
+      {
+       "eq": "mn",
+       "x": 400,
+       "y": 200,
+       "size": 34,
+       "parts": [
+        [
+         "moneyness = ",
+         "a"
+        ],
+        [
+         "ln(S/K)",
+         "top",
+         "blue",
+         true
+        ],
+        [
+         " ÷ ",
+         "div",
+         null,
+         true
+        ],
+        [
+         "σ√T",
+         "bot",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top, the log of stock over strike: the gap written as a return. For us, the log of 100 over 105 is minus 0.0488.",
+     "speak": "On top, the log of stock over strike: the gap written as a return. For us, the log of 100 over 105 is minus nought point nought four eight eight.",
+     "do": [
+      {
+       "reveal": "mn",
+       "part": "top"
+      },
+      {
+       "hl": "mn",
+       "part": "top",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 60,
+       "y": 260,
+       "text": "ln(100/105) = −0.0488: the gap as a return",
+       "size": 22,
+       "tone": "blue",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Underneath, sigma root T: the typical size of the move over the option's life. Sigma is the yearly volatility, 25 percent, and T is the time in years, 30 days over 365. Together that's 0.0717.",
+     "speak": "Underneath, sigma root T: the typical size of the move over the option's life. Sigma is the yearly volatility, 25 percent, and T is the time in years, 30 days over 365. Together that's nought point nought seven one seven.",
+     "do": [
+      {
+       "reveal": "mn",
+       "part": [
+        "div",
+        "bot"
+       ]
+      },
+      {
+       "hl": "mn",
+       "part": "bot",
+       "tone": "purple"
+      },
+      {
+       "note": "n2",
+       "x": 60,
+       "y": 310,
+       "text": "σ√T = 0.25 × √(30/365) = 0.0717: a typical move",
+       "size": 22,
+       "tone": "purple",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Divide, and the strike is minus 0.68 typical moves away. The market is pricing about a one-in-four chance of the call ending in the money. That's a pricing number, not a forecast.",
+     "speak": "Divide, and the strike is minus nought point six eight typical moves away. The market is pricing about a one-in-four chance of the call ending in the money. That's a pricing number, not a forecast.",
+     "do": [
+      {
+       "hl": "mn"
+      },
+      {
+       "box": "n3",
+       "x": 90,
+       "y": 340,
+       "w": 620,
+       "h": 76,
+       "text": "−0.68 typical moves · about 1-in-4 to end in the money",
+       "sub": "a pricing number, not a forecast",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bid and ask",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of a shop that sells to you at one price, and buys back at a slightly lower one. That gap is a cost you pay every time. Options work exactly like that.",
+     "do": [
+      {
+       "box": "ask",
+       "x": 40,
+       "y": 60,
+       "w": 290,
+       "h": 86,
+       "text": "ask",
+       "sub": "what you pay to buy",
+       "tone": "red"
+      },
+      {
+       "box": "bid",
+       "x": 470,
+       "y": 60,
+       "w": 290,
+       "h": 86,
+       "text": "bid",
+       "sub": "what you get to sell",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Buy at the ask, sell straight back at the bid, and you lose the gap, whatever the stock did. Here's the round-trip cost.",
+     "do": [
+      {
+       "arrow": [
+        "ask",
+        "bid"
+       ],
+       "label": "spread",
+       "tone": "amber"
+      },
+      {
+       "eq": "rt",
+       "x": 400,
+       "y": 215,
+       "size": 27,
+       "parts": [
+        [
+         "round trip = ",
+         "a"
+        ],
+        [
+         "(ask − bid)",
+         "sp",
+         "amber",
+         true
+        ],
+        [
+         " × 100 × n",
+         "mn",
+         "blue",
+         true
+        ],
+        [
+         " + 2 × fees × n",
+         "f",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, ask minus bid: the spread per share.",
+     "do": [
+      {
+       "reveal": "rt",
+       "part": "sp"
+      },
+      {
+       "hl": "rt",
+       "part": "sp",
+       "tone": "amber"
+      },
+      {
+       "note": "r1",
+       "x": 60,
+       "y": 275,
+       "text": "(ask − bid): the spread, per share",
+       "size": 22,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Then times 100 and the number of contracts: the shares covered. Then fees twice, on the way in and on the way out.",
+     "do": [
+      {
+       "reveal": "rt",
+       "part": [
+        "mn",
+        "f"
+       ]
+      },
+      {
+       "hl": "rt",
+       "part": [
+        "mn",
+        "f"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "r2",
+       "x": 60,
+       "y": 325,
+       "text": "× 100 × n: the shares covered",
+       "size": 22,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "note": "r3",
+       "x": 60,
+       "y": 375,
+       "text": "+ 2 × fees × n: paid going in and coming out",
+       "size": 22,
+       "tone": "purple",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: a busy contract",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now real numbers. Our 105 call is quoted 1.10 bid, 1.15 ask, and we buy five. Cash out is 1.15 times 100 times 5, that's $575, plus 70 cents of fees on each contract, $3.50. Total, $578.50.",
+     "speak": "Now real numbers. Our 105 call is quoted one point one oh bid, one point one five ask, and we buy five. Cash out is one point one five times 100 times 5, that's five hundred and seventy five dollars, plus 70 cents of fees on each contract, three dollars fifty. Total, five hundred and seventy eight dollars fifty.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 40,
+       "text": "bid 1.10 · ask 1.15 · 5 contracts · fees $0.70",
+       "size": 22
+      },
+      {
+       "eq": "co",
+       "x": 400,
+       "y": 95,
+       "size": 28,
+       "parts": [
+        [
+         "cash out = ",
+         "a"
+        ],
+        [
+         "$575.00",
+         "p",
+         "blue"
+        ],
+        [
+         " + $3.50",
+         "f",
+         "purple"
+        ],
+        [
+         " = $578.50",
+         "t",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now sell all five straight back at the bid. The 5-cent spread, times 100, times 5, costs $25. Fees both ways are $7. So the round trip costs $32: 5.53 percent of what you laid out, with the stock unchanged.",
+     "speak": "Now sell all five straight back at the bid. The 5-cent spread, times 100, times 5, costs twenty five dollars. Fees both ways are seven dollars. So the round trip costs thirty two dollars: five point five three percent of what you laid out, with the stock unchanged.",
+     "do": [
+      {
+       "eq": "rq",
+       "x": 400,
+       "y": 160,
+       "size": 28,
+       "parts": [
+        [
+         "round trip = ",
+         "a"
+        ],
+        [
+         "$25",
+         "s",
+         "amber"
+        ],
+        [
+         " + $7",
+         "f",
+         "purple"
+        ],
+        [
+         " = $32",
+         "t",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "pc",
+       "x": 400,
+       "y": 205,
+       "text": "5.53% of the $578.50 laid out",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Delta is how much the option gains when the stock rises a dollar, about 0.27 here. Theta is how much it loses each day just from time passing, about 0.041.",
+     "speak": "Delta is how much the option gains when the stock rises a dollar, about nought point two seven here. Theta is how much it loses each day just from time passing, about nought point nought four one.",
+     "do": [
+      {
+       "box": "dl",
+       "x": 60,
+       "y": 240,
+       "w": 330,
+       "h": 76,
+       "text": "delta ≈ 0.27",
+       "sub": "gain per $1 in the stock",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "th",
+       "x": 410,
+       "y": 240,
+       "w": 330,
+       "h": 76,
+       "text": "theta ≈ 0.041",
+       "sub": "loss per day of time",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So the spread alone is 4.44 percent of the mid price. The stock would need to rise about 24 cents just to pay the round trip back. And the 5-cent spread equals 1.23 days of time decay, paid on day one.",
+     "speak": "So the spread alone is four point four four percent of the mid price. The stock would need to rise about 24 cents just to pay the round trip back. And the 5-cent spread equals one point two three days of time decay, paid on day one.",
+     "do": [
+      {
+       "note": "y1",
+       "x": 400,
+       "y": 350,
+       "text": "spread = 4.44% of mid · stock must rise $0.24 to recoup",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "y2",
+       "x": 400,
+       "y": 390,
+       "text": "5 cents = 1.23 days of decay, paid on day one",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A thin contract",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a thin option, quoted 0.90 bid, 1.30 ask, on a 1.10 mid. Here's a self-test question. What does buying one contract and selling it straight back cost, before fees? Pause and decide.",
+     "speak": "Now a thin option, quoted nought point nine oh bid, one point three oh ask, on a one point one oh mid. Here's a self-test question. What does buying one contract and selling it straight back cost, before fees? Pause and decide.",
+     "ask": {
+      "q": "Bid 0.90, ask 1.30. One contract in and straight out, before fees: what does it cost?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "tb",
+       "x": 60,
+       "y": 60,
+       "w": 320,
+       "h": 86,
+       "text": "bid 0.90",
+       "sub": "thin contract",
+       "tone": "green"
+      },
+      {
+       "box": "ta",
+       "x": 420,
+       "y": 60,
+       "w": 320,
+       "h": 86,
+       "text": "ask 1.30",
+       "sub": "mid 1.10",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The spread is 40 cents, so one contract costs $40 to round-trip: 36 percent of the mid. At a delta near 0.27, the stock would have to rise about $1.55 to get back to even. And 40 cents is about 9.8 days of time decay, paid before your view has had any chance to be right.",
+     "speak": "The spread is 40 cents, so one contract costs forty dollars to round-trip: 36 percent of the mid. At a delta near nought point two seven, the stock would have to rise about one dollar fifty five to get back to even. And 40 cents is about nine point eight days of time decay, paid before your view has had any chance to be right.",
+     "do": [
+      {
+       "note": "t1",
+       "x": 400,
+       "y": 180,
+       "text": "0.40 × 100 = $40 · 36% of the mid",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 215,
+       "text": "stock must rise $1.55 · 9.8 days of decay",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now the same five contracts as before. On the busy contract the round trip was $32.",
+     "speak": "Now the same five contracts as before. On the busy contract the round trip was thirty two dollars.",
+     "do": [
+      {
+       "hide": "t1"
+      },
+      {
+       "hide": "t2"
+      },
+      {
+       "chart": "c",
+       "x": 150,
+       "y": 165,
+       "w": 500,
+       "h": 260,
+       "title": "round trip, 5 contracts with fees",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        250
+       ],
+       "yt": [
+        [
+         0,
+         "$0"
+        ],
+        [
+         100,
+         "$100"
+        ],
+        [
+         200,
+         "$200"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "busy 1.10 / 1.15"
+        ],
+        [
+         2,
+         "thin 0.90 / 1.30"
+        ]
+       ],
+       "pl": 52
+      },
+      {
+       "bars": "b1",
+       "chart": "c",
+       "bw": 90,
+       "data": [
+        [
+         1,
+         32,
+         "$32 · 5.5%",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the thin one, it's $207: 31.7 percent of the money laid out, before the stock has moved at all. That trader isn't paying for a worse view. They're paying for a worse market.",
+     "speak": "On the thin one, it's two hundred and seven dollars: thirty one point seven percent of the money laid out, before the stock has moved at all. That trader isn't paying for a worse view. They're paying for a worse market.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "c",
+       "bw": 90,
+       "data": [
+        [
+         2,
+         207,
+         "$207 · 31.7%",
+         "red"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why option spreads are wide",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Option spreads are often wider than the stock's own, in percentage terms. The lesson gives three reasons.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 40,
+       "text": "why option spreads are wide",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Every strike and expiry is a separate market, so trading is spread thin. Market makers must hedge each position, and charge for that risk. And cheap options have a minimum price step that's large next to their value.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 25,
+       "y": 70,
+       "w": 245,
+       "h": 110,
+       "text": "many markets",
+       "sub": "each strike, each expiry",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "w2",
+       "x": 278,
+       "y": 70,
+       "w": 245,
+       "h": 110,
+       "text": "dealers hedge",
+       "sub": "and charge for the risk",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "w3",
+       "x": 531,
+       "y": 70,
+       "w": 245,
+       "h": 110,
+       "text": "minimum step",
+       "sub": "large on cheap options",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Spreads are tighter on busy names, near the money and short expiries, and wider in thin names, far away, and in stress.",
+     "do": [
+      {
+       "box": "tg",
+       "x": 30,
+       "y": 200,
+       "w": 360,
+       "h": 90,
+       "text": "tighter",
+       "sub": "busy names · near the money · short",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "wd",
+       "x": 410,
+       "y": 200,
+       "w": 360,
+       "h": 90,
+       "text": "wider",
+       "sub": "thin names · far away · stress",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So check the spread as a percentage of the mid, the volume, and the open interest, the contracts outstanding. And use limit orders, not market orders. A wide spread is an invitation to be filled badly.",
+     "do": [
+      {
+       "box": "chk",
+       "x": 30,
+       "y": 310,
+       "w": 740,
+       "h": 90,
+       "text": "check: spread % of mid · volume · open interest",
+       "sub": "use limit orders, not market orders",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Exercise early? Usually not",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, how the contract ends, starting with the style. An American-style option can be used any day up to expiry. A European-style one, only at expiry.",
+     "do": [
+      {
+       "box": "am",
+       "x": 40,
+       "y": 60,
+       "w": 345,
+       "h": 80,
+       "text": "American style",
+       "sub": "any day up to expiry",
+       "tone": "blue"
+      },
+      {
+       "box": "eu",
+       "x": 415,
+       "y": 60,
+       "w": 345,
+       "h": 80,
+       "text": "European style",
+       "sub": "only at expiry",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Say the stock jumps to 108, with 30 days still left. Our 105 call is now worth about 4.89. A self-test question: should you exercise it, to take the 3.00 of intrinsic value? Pause and decide.",
+     "speak": "Say the stock jumps to 108, with 30 days still left. Our 105 call is now worth about four point eight nine. A self-test question: should you exercise it, to take the three dollars of intrinsic value? Pause and decide.",
+     "ask": {
+      "q": "Stock 108, your 105 call is worth 4.89. Exercise for the 3.00 of intrinsic value?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "set",
+       "x": 400,
+       "y": 175,
+       "text": "stock 108 · our 105 call worth 4.89 · 30 days left",
+       "size": 22
+      },
+      {
+       "box": "ex",
+       "x": 60,
+       "y": 205,
+       "w": 320,
+       "h": 80,
+       "text": "exercise",
+       "sub": "collect 3.00",
+       "tone": "blue"
+      },
+      {
+       "box": "sl",
+       "x": 420,
+       "y": 205,
+       "w": 320,
+       "h": 80,
+       "text": "sell the option",
+       "sub": "collect 4.89",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Usually not. Exercising collects only the intrinsic value, and throws away 1.89 of time value, $189 a contract. Selling the option collects both.",
+     "speak": "Usually not. Exercising collects only the intrinsic value, and throws away one point eight nine of time value, a hundred and eighty nine dollars a contract. Selling the option collects both.",
+     "do": [
+      {
+       "cross": "ex"
+      },
+      {
+       "sub": "sl",
+       "text": "collect 4.89 · better"
+      },
+      {
+       "pulse": "sl"
+      },
+      {
+       "note": "gv",
+       "x": 400,
+       "y": 315,
+       "text": "exercising throws away 1.89 = $189 a contract",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The exceptions: a call before a big dividend, and a deep in-the-money put. Robert Merton showed in 1973 that, with no dividends, an American call is never worth exercising early.",
+     "speak": "The exceptions: a call before a big dividend, and a deep in-the-money put. Robert Merton showed in nineteen seventy three that, with no dividends, an American call is never worth exercising early.",
+     "do": [
+      {
+       "box": "exc",
+       "x": 60,
+       "y": 345,
+       "w": 680,
+       "h": 76,
+       "text": "exceptions: big dividend (calls) · deep in-the-money puts",
+       "sub": "no dividends: never exercise a call early (Merton, 1973)",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three markets, three endings",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "When the ticket runs out: for shares, the box of 100 really arrives, and you pay the fixed price. For an index, you're just handed the difference in cash. For currencies, two people swap money.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 40,
+       "text": "how it ends depends on where it trades",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A US stock or ETF option covers 100 shares, is American style, and is physically settled. Exercise, and 100 shares a contract arrive, and you need the cash or margin to hold them. Monthlies expire on the third Friday.",
+     "speak": "A U S stock or E T F option covers 100 shares, is American style, and is physically settled. Exercise, and 100 shares a contract arrive, and you need the cash or margin to hold them. Monthlies expire on the third Friday.",
+     "do": [
+      {
+       "box": "us",
+       "x": 30,
+       "y": 130,
+       "w": 235,
+       "h": 200,
+       "text": "US stock / ETF\n100 shares\nAmerican\nends in shares\nmonthly: 3rd Friday",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "An SPX index option pays $100 per index point and is European style. It settles in cash, because nobody can deliver 500 stocks. So you're simply paid the difference.",
+     "speak": "An S P X index option pays a hundred dollars per index point and is European style. It settles in cash, because nobody can deliver 500 stocks. So you're simply paid the difference.",
+     "do": [
+      {
+       "box": "spx",
+       "x": 283,
+       "y": 130,
+       "w": 235,
+       "h": 200,
+       "text": "SPX index\n$100 per point\nEuropean\nends in cash\nlisted on Cboe",
+       "tone": "purple",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Currency options are private deals with a dealer, sized by an amount of currency, the notional. Most are European, and expire at 10 in the morning, New York time. The currencies are swapped two business days later, so expiry and delivery are different days.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 536,
+       "y": 130,
+       "w": 235,
+       "h": 200,
+       "text": "FX, private deal\nsized by notional\nmostly European\ncut 10:00 New York\nswapped 2 days later",
+       "tone": "amber",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The same move, three settlements",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Push each market 3 percent past its strike. The stock call, strike 105, with XYZ closing at 108.15. You buy 100 shares at 105, worth 10,815 dollars. That's a gain of $315, and you now own shares you must fund.",
+     "speak": "Push each market 3 percent past its strike. The stock call, strike 105, with X Y Z closing at a hundred and eight point one five. You buy 100 shares at 105, worth ten thousand, eight hundred and fifteen dollars. That's a gain of three hundred and fifteen dollars, and you now own shares you must fund.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 40,
+       "text": "every final price 3% above its strike",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 90,
+       "text": "stock call: buy 100 shares at 105, worth $10,815",
+       "sub": "gain $315, settled in shares you must fund",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The SPX call, strike 5,000, with the index settling at 5,150. That's 150 points times $100: 15,000 dollars credited in cash. No shares move.",
+     "speak": "The S P X call, strike five thousand, with the index settling at five thousand one hundred and fifty. That's 150 points times a hundred dollars: fifteen thousand dollars credited in cash. No shares move.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 40,
+       "y": 185,
+       "w": 720,
+       "h": 90,
+       "text": "SPX call: (5,150 − 5,000) × $100 = $15,000",
+       "sub": "cash credited, no shares move",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The euro call on one million euros, strike 1.0800, with the 10 o'clock New York fixing at 1.1124. The right to buy at 1.0800 is worth 32,400 dollars, and the currencies are delivered two business days later. Same move, three different mechanics.",
+     "speak": "The euro call on one million euros, strike one point oh eight oh oh, with the 10 o'clock New York fixing at one point one one two four. The right to buy at one point oh eight oh oh is worth thirty two thousand, four hundred dollars, and the currencies are delivered two business days later. Same move, three different mechanics.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 40,
+       "y": 295,
+       "w": 720,
+       "h": 90,
+       "text": "EUR/USD call, EUR 1m at 1.0800, cut 1.1124: USD 32,400",
+       "sub": "currencies delivered two business days later",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Listed or over the counter",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A listed option has fixed strikes and expiry dates, a visible order book, and a clearing house between buyer and seller. In the US that's the Options Clearing Corporation, so you carry no credit risk to the other side.",
+     "speak": "A listed option has fixed strikes and expiry dates, a visible order book, and a clearing house between buyer and seller. In the U S that's the Options Clearing Corporation, so you carry no credit risk to the other side.",
+     "do": [
+      {
+       "box": "ls",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 150,
+       "text": "listed\nfixed terms · order book",
+       "sub": "clearing house in the middle",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "An over-the-counter option, typically FX, is written to order: any strike, any expiry, any size. You carry the dealer's credit risk unless collateral is posted, and with no central order book, the spread depends on your dealer and your size.",
+     "do": [
+      {
+       "box": "ot",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 150,
+       "text": "over the counter\nany strike · any date",
+       "sub": "you carry the dealer's credit risk",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One FX surprise: the same premium can be stated several ways. On one million euros at a spot of 1.0800, a premium of 9,720 dollars is also 9,000 euros, or 0.90 percent of the euro notional, or 97.2 dollar pips per euro.",
+     "speak": "One F X surprise: the same premium can be stated several ways. On one million euros at a spot of one point oh eight oh oh, a premium of nine thousand, seven hundred and twenty dollars is also nine thousand euros, or nought point nine percent of the euro notional, or ninety seven point two dollar pips per euro.",
+     "do": [
+      {
+       "eq": "fx",
+       "x": 400,
+       "y": 255,
+       "size": 26,
+       "parts": [
+        [
+         "USD 9,720",
+         "a",
+         "amber"
+        ],
+        [
+         " = EUR 9,000",
+         "b",
+         null
+        ],
+        [
+         " = 0.90%",
+         "c",
+         null
+        ],
+        [
+         " = 97.2 pips",
+         "d",
+         null
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So agree the quote basis and the premium currency before you deal.",
+     "do": [
+      {
+       "box": "ag",
+       "x": 100,
+       "y": 310,
+       "w": 600,
+       "h": 76,
+       "text": "agree the quote basis and the premium currency first",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The SPX settlement trap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "SPX has a trap of its own. The standard monthly SPX option expires on the third Friday, but its last trading day is the Thursday before.",
+     "speak": "S P X has a trap of its own. The standard monthly S P X option expires on the third Friday, but its last trading day is the Thursday before.",
+     "do": [
+      {
+       "box": "thu",
+       "x": 40,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "Thursday",
+       "sub": "last day you can trade",
+       "tone": "blue"
+      },
+      {
+       "box": "fri",
+       "x": 460,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "Friday",
+       "sub": "settles on opening prices",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It settles on a value computed from the opening prices of the index's stocks on Friday. So for a day you hold a position you can no longer trade, while the final settlement price is still unknown.",
+     "do": [
+      {
+       "arrow": [
+        "thu",
+        "fri"
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "gap",
+       "x": 150,
+       "y": 200,
+       "w": 500,
+       "h": 76,
+       "text": "a day you hold it but can't trade it",
+       "sub": "and the final price is still unknown",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The weekly and daily SPX options settle on the Friday close instead. So always check the contract specification for the exact series. And cash settlement has one upside: there's no early assignment risk on SPX.",
+     "speak": "The weekly and daily S P X options settle on the Friday close instead. So always check the contract specification for the exact series. And cash settlement has one upside: there's no early assignment risk on S P X.",
+     "do": [
+      {
+       "box": "wk",
+       "x": 60,
+       "y": 330,
+       "w": 680,
+       "h": 80,
+       "text": "weeklies and dailies: settle on the Friday close",
+       "sub": "cash settlement: no early assignment on SPX",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Expiry day and pin risk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now expiry day for US stock options. Trading stops at 4 in the afternoon, New York time, on the third Friday. Then the clearing house exercises every option that's in the money by one cent or more, unless the holder says otherwise.",
+     "speak": "Now expiry day for U S stock options. Trading stops at 4 in the afternoon, New York time, on the third Friday. Then the clearing house exercises every option that's in the money by one cent or more, unless the holder says otherwise.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 70,
+       "text": "4:00 New York: trading stops · 1 cent in the money = exercised",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Holders have until about 5:30 to decide. Sellers are picked at random, like names out of a hat, sometimes even before expiry. An assigned short call leaves you short 100 shares a contract; a short put leaves you long 100 shares.",
+     "speak": "Holders have until about five thirty to decide. Sellers are picked at random, like names out of a hat, sometimes even before expiry. An assigned short call leaves you short 100 shares a contract; a short put leaves you long 100 shares.",
+     "do": [
+      {
+       "icon": "hat",
+       "name": "dice",
+       "x": 50,
+       "y": 145,
+       "s": 0.8,
+       "tone": "amber",
+       "label": "picked at random"
+      },
+      {
+       "box": "e2",
+       "x": 180,
+       "y": 150,
+       "w": 580,
+       "h": 90,
+       "text": "assigned short call: short 100 shares",
+       "sub": "assigned short put: long 100 shares",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. You're short a US stock call that finishes expiry day 5 cents in the money. What happens, and why is I'll just see what happens a poor plan? Pause and decide.",
+     "speak": "A self-test question. You're short a U S stock call that finishes expiry day 5 cents in the money. What happens, and why is I'll just see what happens a poor plan? Pause and decide.",
+     "ask": {
+      "q": "Your short call closes expiry day 5 cents in the money. What happens?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "q6",
+       "x": 400,
+       "y": 290,
+       "text": "short a call, 5 cents in the money at the close: then what?",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Holders decide after the close, with after-hours prices in front of them. You won't know until the market has shut whether you're now short 100 shares a contract over the weekend. That uncertainty you can't hedge is pin risk. Buying the contract back before the close removes it.",
+     "do": [
+      {
+       "hide": "q6"
+      },
+      {
+       "icon": "pin",
+       "name": "warn",
+       "x": 60,
+       "y": 262,
+       "s": 0.7,
+       "tone": "red",
+       "label": "pin risk"
+      },
+      {
+       "box": "pr",
+       "x": 180,
+       "y": 265,
+       "w": 580,
+       "h": 70,
+       "text": "don't be short near the strike at the close",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In the lesson's drill, buying back five calls at 0.15 costs about $75 plus fees, for a known position. And for buyers: an exercised call brings shares you must pay for, or the broker may close it.",
+     "speak": "In the lesson's drill, buying back five calls at nought point one five costs about seventy five dollars plus fees, for a known position. And for buyers: an exercised call brings shares you must pay for, or the broker may close it.",
+     "do": [
+      {
+       "note": "dr",
+       "x": 400,
+       "y": 370,
+       "text": "drill: buy back 5 at 0.15 = $75, a known position",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "fd",
+       "x": 400,
+       "y": 410,
+       "text": "can't fund the shares? the broker may close it",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Margin basics",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A bought option is paid for in full, with no margin calls: the most you can lose is the premium. A sold option is an obligation, so the broker asks for a deposit, called the margin.",
+     "do": [
+      {
+       "box": "lg",
+       "x": 40,
+       "y": 60,
+       "w": 345,
+       "h": 90,
+       "text": "bought option",
+       "sub": "paid in full · no margin calls",
+       "tone": "green"
+      },
+      {
+       "box": "sh",
+       "x": 415,
+       "y": 60,
+       "w": 345,
+       "h": 90,
+       "text": "sold option",
+       "sub": "a deposit: the margin",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For a defined-risk position, the margin is normally the worst case. Sell the 105 call and buy the 110 call, a call spread, for a credit of about 0.79. The most you can lose is the 5-dollar gap between strikes, less the credit, times 100: about $421 a contract.",
+     "speak": "For a defined-risk position, the margin is normally the worst case. Sell the 105 call and buy the 110 call, a call spread, for a credit of about nought point seven nine. The most you can lose is the 5-dollar gap between strikes, less the credit, times 100: about four hundred and twenty one dollars a contract.",
+     "do": [
+      {
+       "eq": "mg",
+       "x": 400,
+       "y": 200,
+       "size": 30,
+       "parts": [
+        [
+         "worst case = ",
+         "a"
+        ],
+        [
+         "(5.00",
+         "g",
+         "blue",
+         true
+        ],
+        [
+         " − 0.79)",
+         "c",
+         "green",
+         true
+        ],
+        [
+         " × 100 ≈ $421",
+         "t",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "mg",
+       "part": [
+        "g",
+        "c",
+        "t"
+       ]
+      },
+      {
+       "hl": "mg",
+       "part": "t",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For a naked short, with no protection bought, the broker uses a formula, and can raise it when markets move.",
+     "do": [
+      {
+       "hl": "mg"
+      },
+      {
+       "note": "nk",
+       "x": 400,
+       "y": 260,
+       "text": "naked short: a formula, and it can rise",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Margin is a lender's minimum, not a measure of your loss. And the biggest losses on short options arrive just when margin requirements are rising. Sizing short premium by what the broker will allow is a recipe for trouble.",
+     "do": [
+      {
+       "box": "mr",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "margin is a lender's minimum, not your risk",
+       "sub": "don't size short premium by what the broker allows",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: Cboe, 1973",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before 1973, US options were mostly one-off private deals, hard to sell before they ended. Like a hand-written IOU: nobody else wanted it, because they'd have to read all the small print.",
+     "speak": "Before nineteen seventy three, U S options were mostly one-off private deals, hard to sell before they ended. Like a hand-written I O U: nobody else wanted it, because they'd have to read all the small print.",
+     "do": [
+      {
+       "box": "old",
+       "x": 40,
+       "y": 60,
+       "w": 340,
+       "h": 100,
+       "text": "before 1973",
+       "sub": "one-off private deals",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On the 26th of April 1973, the Chicago Board Options Exchange opened. It fixed the strikes, expiry dates and contract size, and put a clearing house in the middle, so any buyer and seller could be matched without trusting each other.",
+     "speak": "On the twenty sixth of April, nineteen seventy three, the Chicago Board Options Exchange opened. It fixed the strikes, expiry dates and contract size, and put a clearing house in the middle, so any buyer and seller could be matched without trusting each other.",
+     "do": [
+      {
+       "box": "new",
+       "x": 420,
+       "y": 60,
+       "w": 340,
+       "h": 100,
+       "text": "26 April 1973",
+       "sub": "Cboe opens: standard terms",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "old",
+        "new"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "According to Cboe, 911 contracts traded on 16 listings that first day, calls only. Puts followed in 1977.",
+     "speak": "According to Cboe, nine hundred and eleven contracts traded on 16 listings that first day, calls only. Puts followed in nineteen seventy seven.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 120,
+       "y": 190,
+       "w": 560,
+       "h": 76,
+       "text": "day one: 911 contracts, 16 listings, calls only",
+       "sub": "puts followed in 1977",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The standard voucher explains this lesson's plumbing: fixed terms, one multiplier, and sellers assigned at random under the same rules for everyone.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 100,
+       "text": "a standard contract made it tradable",
+       "sub": "and a visible bid and ask, with a cost to cross it",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use this",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Professionals run the contract terms as a checklist, before any view: underlying, strike, exact expiry and series, multiplier, style, settlement, and quote basis.",
+     "do": [
+      {
+       "box": "ck",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 100,
+       "text": "checklist: underlying · strike · expiry and series\nmultiplier · style · settlement · quote basis",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Market makers earn the spread, so a retail trader should assume paying about half of it each way.",
+     "do": [
+      {
+       "box": "mm",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 70,
+       "text": "assume you pay about half the spread each way",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "FX dealers quote in volatility and turn it into a premium. Companies that hedge choose the cut and delivery date to match their cash flow.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 40,
+       "y": 270,
+       "w": 350,
+       "h": 140,
+       "text": "FX: quoted in vol\nfirms match cut\nto cash flow",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And funds check dividend dates on every short American-style position, and close or roll near-the-money shorts before expiry rather than wait to be assigned.",
+     "do": [
+      {
+       "box": "fd",
+       "x": 410,
+       "y": 270,
+       "w": 350,
+       "h": 140,
+       "text": "short American-style:\ncheck dividend dates\nclose or roll early",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One: reading the quote as the cash cost. A quote of 2.40 is $240 a contract, and an SPX contract at 5,000, with its $100 multiplier, is $500,000 of exposure.",
+     "speak": "One: reading the quote as the cash cost. A quote of two point four oh is two hundred and forty dollars a contract, and an S P X contract at five thousand, with its hundred-dollar multiplier, is five hundred thousand dollars of exposure.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 40,
+       "text": "where the mechanics quietly cost money",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 65,
+       "w": 740,
+       "h": 46,
+       "text": "quote ≠ cash: 2.40 is $240 · SPX 5,000 × $100 = $500,000",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Two: buying the cheapest strike. Quoted 0.05 bid, 0.15 ask, the spread is 100 percent of the mid: buy and sell back, and two thirds of the money is gone. Three: market orders, which fill at the ask or worse.",
+     "speak": "Two: buying the cheapest strike. Quoted nought point nought five bid, nought point one five ask, the spread is 100 percent of the mid: buy and sell back, and two thirds of the money is gone. Three: market orders, which fill at the ask or worse.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 30,
+       "y": 120,
+       "w": 740,
+       "h": 46,
+       "text": "cheapest strike: 0.05 / 0.15 = 100% spread, 2/3 gone",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "p3",
+       "x": 30,
+       "y": 175,
+       "w": 740,
+       "h": 46,
+       "text": "market orders: filled at the ask, or worse",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Four: exercising early to capture intrinsic value, which throws the time value away. Five: forgetting that the short side can be forced, early before dividends, and at expiry without notice.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 30,
+       "y": 230,
+       "w": 740,
+       "h": 46,
+       "text": "exercising early: throws away time value",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "p5",
+       "x": 30,
+       "y": 285,
+       "w": 740,
+       "h": 46,
+       "text": "shorts can be assigned: early, and at expiry",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Six: assuming listed means liquid. Listed means standard and cleared, not busy. Seven: adjusted contracts. After a split, a merger or a special dividend, a contract can deliver a different number of shares, or shares plus cash.",
+     "do": [
+      {
+       "box": "p6",
+       "x": 30,
+       "y": 340,
+       "w": 740,
+       "h": 46,
+       "text": "listed ≠ liquid: standard and cleared, not busy",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "p7",
+       "x": 30,
+       "y": 395,
+       "w": 740,
+       "h": 46,
+       "text": "adjusted contracts: check what is delivered",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This lesson is a concept, not a trading signal, so there's no desk test here.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 120,
+       "y": 60,
+       "w": 560,
+       "h": 76,
+       "text": "a concept, not a trading signal",
+       "sub": "no desk test in this lesson",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "But it's why so much options pain has nothing to do with having the wrong view. It comes from reading 1.15 as $1.15, from paying a third of the premium in spread, or from an assignment nobody saw coming.",
+     "speak": "But it's why so much options pain has nothing to do with having the wrong view. It comes from reading one point one five as one dollar fifteen, from paying a third of the premium in spread, or from an assignment nobody saw coming.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 50,
+       "text": "reading 1.15 as $1.15 (it's $115)",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "w2",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 50,
+       "text": "paying a third of the premium in spread",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "w3",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 50,
+       "text": "being assigned, or handed shares, unexpectedly",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The one-line version: know what the contract says, what it costs you to get in and out, and how it ends, before you ask whether your view is any good.",
+     "do": [
+      {
+       "note": "one",
+       "x": 400,
+       "y": 375,
+       "text": "terms · cost in and out · how it ends · then the view",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Quotes are per share, but trades are per contract: multiply by 100 and by the number of contracts.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "Quote × 100 × contracts = what you pay",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The premium is intrinsic value plus time value, and only time value melts. Getting in and out costs the whole spread plus fees both ways, before the stock moves.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "Premium = intrinsic + time · the spread is a cost",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And know how it ends before you buy: American or European, shares or cash, listed or private, and whether you can be assigned.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "Know how it ends: style, settlement, assignment",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a calculator to price a round trip, practice rounds, and the expiry-day drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: a round-trip calculator and the expiry-day drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

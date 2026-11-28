@@ -1,0 +1,6107 @@
+{
+ "slug": "primer-correlation-regression",
+ "title": "Correlation and regression, from scratch",
+ "lesson": "lessons/primer-correlation-regression.html",
+ "minutes": 22,
+ "blurb": "Two friends' moods first: covariance, correlation, the best straight line, R squared, and what none of them can tell you. No maths background needed.",
+ "sources": [
+  "lessons/primer-correlation-regression.html"
+ ],
+ "scenes": [
+  {
+   "title": "Did it do anything special?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a puzzle to start. A stock rose 12% this year. In the same year, the whole market rose 10%. Did the stock do anything special?",
+     "speak": "Here's a puzzle to start. A stock rose 12 percent this year. In the same year, the whole market rose 10 percent. Did the stock do anything special?",
+     "do": [
+      {
+       "chart": "pz",
+       "x": 50,
+       "y": 70,
+       "w": 330,
+       "h": 330,
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        14
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         5,
+         "5%"
+        ],
+        [
+         10,
+         "10%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "stock"
+        ],
+        [
+         2,
+         "market"
+        ]
+       ],
+       "title": "this year",
+       "pl": 46
+      },
+      {
+       "bars": "pzb",
+       "chart": "pz",
+       "data": [
+        [
+         1,
+         12,
+         "+12%",
+         "green"
+        ],
+        [
+         2,
+         10,
+         "+10%",
+         "blue"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Maybe not. Maybe it simply moves with the market, a little more than one for one. To find out, you need two tools.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "do they move together?",
+       "sub": "correlation",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The first tool measures whether two things move together. That's correlation. The second draws the single best straight line through the relationship. That's regression.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "the best straight line",
+       "sub": "regression",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Later lessons, like cointegration and the Kalman filter, lean on both without explaining them again. So we build them here, from the ground up.",
+     "do": [
+      {
+       "note": "t3",
+       "x": 590,
+       "y": 340,
+       "text": "used by: cointegration,\nKalman filter, PCA",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two friends' moods",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's begin with something everyday. Two friends. Every day, give each friend's mood a score. Then put one dot on a chart for each day: across for the first friend, up for the second. That picture is called a scatter plot.",
+     "do": [
+      {
+       "note": "ax",
+       "x": 400,
+       "y": 50,
+       "text": "one dot per day: across = friend A's mood, up = friend B's mood",
+       "size": 20
+      },
+      {
+       "note": "il",
+       "x": 400,
+       "y": 100,
+       "text": "(made-up moods, for the picture)",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "If they're usually happy on the same days, and grumpy on the same days, the dots climb from bottom left to top right. They move together.",
+     "do": [
+      {
+       "chart": "m0",
+       "x": 40,
+       "y": 150,
+       "w": 230,
+       "h": 230,
+       "xd": [
+        -2.6,
+        2.6
+       ],
+       "yd": [
+        -2.6,
+        2.6
+       ],
+       "pl": 16,
+       "pr": 10,
+       "pt": 34,
+       "pb": 14,
+       "title": "together",
+       "size": 19
+      },
+      {
+       "line": "ma0",
+       "points": [
+        [
+         159.3,
+         282.6
+        ],
+        [
+         159.70000000000002,
+         282.6
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma1",
+       "points": [
+        [
+         211.3,
+         256.5
+        ],
+        [
+         211.70000000000002,
+         256.5
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma2",
+       "points": [
+        [
+         206.0,
+         266.1
+        ],
+        [
+         206.4,
+         266.1
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma3",
+       "points": [
+        [
+         138.0,
+         289.5
+        ],
+        [
+         138.4,
+         289.5
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma4",
+       "points": [
+        [
+         146.3,
+         267.3
+        ],
+        [
+         146.70000000000002,
+         267.3
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma5",
+       "points": [
+        [
+         137.3,
+         295.0
+        ],
+        [
+         137.70000000000002,
+         295.0
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma6",
+       "points": [
+        [
+         180.4,
+         271.8
+        ],
+        [
+         180.8,
+         271.8
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma7",
+       "points": [
+        [
+         155.8,
+         269.6
+        ],
+        [
+         156.20000000000002,
+         269.6
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma8",
+       "points": [
+        [
+         187.3,
+         239.6
+        ],
+        [
+         187.70000000000002,
+         239.6
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma9",
+       "points": [
+        [
+         85.5,
+         335.5
+        ],
+        [
+         85.9,
+         335.5
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma10",
+       "points": [
+        [
+         219.5,
+         218.4
+        ],
+        [
+         219.9,
+         218.4
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma11",
+       "points": [
+        [
+         154.2,
+         258.6
+        ],
+        [
+         154.6,
+         258.6
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma12",
+       "points": [
+        [
+         184.7,
+         258.6
+        ],
+        [
+         185.1,
+         258.6
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma13",
+       "points": [
+        [
+         152.6,
+         294.1
+        ],
+        [
+         153.0,
+         294.1
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma14",
+       "points": [
+        [
+         143.1,
+         279.9
+        ],
+        [
+         143.5,
+         279.9
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma15",
+       "points": [
+        [
+         176.2,
+         256.7
+        ],
+        [
+         176.6,
+         256.7
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma16",
+       "points": [
+        [
+         190.3,
+         230.2
+        ],
+        [
+         190.70000000000002,
+         230.2
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma17",
+       "points": [
+        [
+         150.1,
+         304.7
+        ],
+        [
+         150.5,
+         304.7
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma18",
+       "points": [
+        [
+         152.0,
+         291.7
+        ],
+        [
+         152.4,
+         291.7
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma19",
+       "points": [
+        [
+         184.9,
+         270.1
+        ],
+        [
+         185.3,
+         270.1
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma20",
+       "points": [
+        [
+         123.9,
+         332.9
+        ],
+        [
+         124.30000000000001,
+         332.9
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma21",
+       "points": [
+        [
+         98.6,
+         317.7
+        ],
+        [
+         99.0,
+         317.7
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma22",
+       "points": [
+        [
+         173.5,
+         253.5
+        ],
+        [
+         173.9,
+         253.5
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma23",
+       "points": [
+        [
+         131.7,
+         308.6
+        ],
+        [
+         132.1,
+         308.6
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma24",
+       "points": [
+        [
+         82.7,
+         306.6
+        ],
+        [
+         83.10000000000001,
+         306.6
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "ma25",
+       "points": [
+        [
+         126.1,
+         284.1
+        ],
+        [
+         126.5,
+         284.1
+        ]
+       ],
+       "tone": "green",
+       "width": 9,
+       "ms": 40
+      }
+     ]
+    },
+    {
+     "say": "If one is happy exactly when the other is grumpy, the dots fall from top left to bottom right. They move in opposite directions.",
+     "do": [
+      {
+       "chart": "m1",
+       "x": 285,
+       "y": 150,
+       "w": 230,
+       "h": 230,
+       "xd": [
+        -2.6,
+        2.6
+       ],
+       "yd": [
+        -2.6,
+        2.6
+       ],
+       "pl": 16,
+       "pr": 10,
+       "pt": 34,
+       "pb": 14,
+       "title": "opposite",
+       "size": 19
+      },
+      {
+       "line": "mb0",
+       "points": [
+        [
+         402.7,
+         280.0
+        ],
+        [
+         403.09999999999997,
+         280.0
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb1",
+       "points": [
+        [
+         444.0,
+         319.6
+        ],
+        [
+         444.4,
+         319.6
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb2",
+       "points": [
+        [
+         432.1,
+         282.9
+        ],
+        [
+         432.5,
+         282.9
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb3",
+       "points": [
+        [
+         431.4,
+         326.0
+        ],
+        [
+         431.79999999999995,
+         326.0
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb4",
+       "points": [
+        [
+         466.5,
+         308.0
+        ],
+        [
+         466.9,
+         308.0
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb5",
+       "points": [
+        [
+         355.7,
+         250.7
+        ],
+        [
+         356.09999999999997,
+         250.7
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb6",
+       "points": [
+        [
+         378.4,
+         266.4
+        ],
+        [
+         378.79999999999995,
+         266.4
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb7",
+       "points": [
+        [
+         351.2,
+         260.6
+        ],
+        [
+         351.59999999999997,
+         260.6
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb8",
+       "points": [
+        [
+         398.8,
+         274.5
+        ],
+        [
+         399.2,
+         274.5
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb9",
+       "points": [
+        [
+         442.2,
+         309.3
+        ],
+        [
+         442.59999999999997,
+         309.3
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb10",
+       "points": [
+        [
+         402.1,
+         270.8
+        ],
+        [
+         402.5,
+         270.8
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb11",
+       "points": [
+        [
+         422.5,
+         299.6
+        ],
+        [
+         422.9,
+         299.6
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb12",
+       "points": [
+        [
+         328.0,
+         216.4
+        ],
+        [
+         328.4,
+         216.4
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb13",
+       "points": [
+        [
+         408.8,
+         245.8
+        ],
+        [
+         409.2,
+         245.8
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb14",
+       "points": [
+        [
+         367.4,
+         240.5
+        ],
+        [
+         367.79999999999995,
+         240.5
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb15",
+       "points": [
+        [
+         472.6,
+         338.4
+        ],
+        [
+         473.0,
+         338.4
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb16",
+       "points": [
+        [
+         437.8,
+         283.8
+        ],
+        [
+         438.2,
+         283.8
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb17",
+       "points": [
+        [
+         440.2,
+         305.6
+        ],
+        [
+         440.59999999999997,
+         305.6
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb18",
+       "points": [
+        [
+         400.7,
+         262.3
+        ],
+        [
+         401.09999999999997,
+         262.3
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb19",
+       "points": [
+        [
+         427.0,
+         281.9
+        ],
+        [
+         427.4,
+         281.9
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb20",
+       "points": [
+        [
+         428.8,
+         301.8
+        ],
+        [
+         429.2,
+         301.8
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb21",
+       "points": [
+        [
+         389.5,
+         300.3
+        ],
+        [
+         389.9,
+         300.3
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb22",
+       "points": [
+        [
+         383.5,
+         266.6
+        ],
+        [
+         383.9,
+         266.6
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb23",
+       "points": [
+        [
+         398.5,
+         261.4
+        ],
+        [
+         398.9,
+         261.4
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb24",
+       "points": [
+        [
+         379.2,
+         264.0
+        ],
+        [
+         379.59999999999997,
+         264.0
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mb25",
+       "points": [
+        [
+         379.7,
+         249.2
+        ],
+        [
+         380.09999999999997,
+         249.2
+        ]
+       ],
+       "tone": "red",
+       "width": 9,
+       "ms": 40
+      }
+     ]
+    },
+    {
+     "say": "And if one friend's mood tells you nothing about the other's, you just get a shapeless blob.",
+     "do": [
+      {
+       "chart": "m2",
+       "x": 530,
+       "y": 150,
+       "w": 230,
+       "h": 230,
+       "xd": [
+        -2.6,
+        2.6
+       ],
+       "yd": [
+        -2.6,
+        2.6
+       ],
+       "pl": 16,
+       "pr": 10,
+       "pt": 34,
+       "pb": 14,
+       "title": "no pattern",
+       "size": 19
+      },
+      {
+       "line": "mc0",
+       "points": [
+        [
+         719.7,
+         308.3
+        ],
+        [
+         720.1,
+         308.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc1",
+       "points": [
+        [
+         557.8,
+         230.9
+        ],
+        [
+         558.1999999999999,
+         230.9
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc2",
+       "points": [
+        [
+         685.6,
+         326.8
+        ],
+        [
+         686.0,
+         326.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc3",
+       "points": [
+        [
+         650.7,
+         263.0
+        ],
+        [
+         651.1,
+         263.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc4",
+       "points": [
+        [
+         699.7,
+         237.7
+        ],
+        [
+         700.1,
+         237.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc5",
+       "points": [
+        [
+         663.1,
+         267.2
+        ],
+        [
+         663.5,
+         267.2
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc6",
+       "points": [
+        [
+         719.7,
+         287.8
+        ],
+        [
+         720.1,
+         287.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc7",
+       "points": [
+        [
+         649.2,
+         303.2
+        ],
+        [
+         649.6,
+         303.2
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc8",
+       "points": [
+        [
+         627.7,
+         287.0
+        ],
+        [
+         628.1,
+         287.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc9",
+       "points": [
+        [
+         670.8,
+         238.2
+        ],
+        [
+         671.1999999999999,
+         238.2
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc10",
+       "points": [
+        [
+         665.0,
+         243.8
+        ],
+        [
+         665.4,
+         243.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc11",
+       "points": [
+        [
+         634.0,
+         284.2
+        ],
+        [
+         634.4,
+         284.2
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc12",
+       "points": [
+        [
+         638.3,
+         318.6
+        ],
+        [
+         638.6999999999999,
+         318.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc13",
+       "points": [
+        [
+         676.2,
+         251.4
+        ],
+        [
+         676.6,
+         251.4
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc14",
+       "points": [
+        [
+         675.6,
+         325.7
+        ],
+        [
+         676.0,
+         325.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc15",
+       "points": [
+        [
+         628.6,
+         293.6
+        ],
+        [
+         629.0,
+         293.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc16",
+       "points": [
+        [
+         633.6,
+         300.7
+        ],
+        [
+         634.0,
+         300.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc17",
+       "points": [
+        [
+         577.1,
+         249.0
+        ],
+        [
+         577.5,
+         249.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc18",
+       "points": [
+        [
+         713.9,
+         266.7
+        ],
+        [
+         714.3,
+         266.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc19",
+       "points": [
+        [
+         639.2,
+         258.8
+        ],
+        [
+         639.6,
+         258.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc20",
+       "points": [
+        [
+         700.5,
+         265.5
+        ],
+        [
+         700.9,
+         265.5
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc21",
+       "points": [
+        [
+         664.4,
+         298.7
+        ],
+        [
+         664.8,
+         298.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc22",
+       "points": [
+        [
+         724.3,
+         256.3
+        ],
+        [
+         724.6999999999999,
+         256.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc23",
+       "points": [
+        [
+         708.3,
+         225.6
+        ],
+        [
+         708.6999999999999,
+         225.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc24",
+       "points": [
+        [
+         660.5,
+         276.3
+        ],
+        [
+         660.9,
+         276.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      },
+      {
+       "line": "mc25",
+       "points": [
+        [
+         706.1,
+         252.8
+        ],
+        [
+         706.5,
+         252.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 9,
+       "ms": 40
+      }
+     ]
+    },
+    {
+     "say": "Covariance and correlation turn each picture into a single number. Let's build it.",
+     "do": [
+      {
+       "note": "ms",
+       "x": 400,
+       "y": 415,
+       "text": "next: turn each picture into one number",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How far from average?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now some real numbers, the ones the lesson uses. Five pairs. x is 1, 2, 3, 4 and 5. y is 2.1, 3.9, 6.2, 7.8 and 10.1. They roughly follow y equals two times x, plus a little noise.",
+     "speak": "Now some real numbers, the ones the lesson uses. Five pairs. x is 1, 2, 3, 4 and 5. y is 2 point one, 3 point nine, 6 point two, 7 point eight and 10 point one. They roughly follow y equals two times x, plus a little noise.",
+     "do": [
+      {
+       "chart": "we",
+       "x": 30,
+       "y": 60,
+       "w": 400,
+       "h": 370,
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        0,
+        12
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         12,
+         "12"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "title": "the five points",
+       "pl": 40
+      },
+      {
+       "dot": "p0",
+       "chart": "we",
+       "at": [
+        1.0,
+        2.1
+       ],
+       "tone": "amber",
+       "r": 7
+      },
+      {
+       "dot": "p1",
+       "chart": "we",
+       "at": [
+        2.0,
+        3.9
+       ],
+       "tone": "amber",
+       "r": 7
+      },
+      {
+       "dot": "p2",
+       "chart": "we",
+       "at": [
+        3.0,
+        6.2
+       ],
+       "tone": "amber",
+       "r": 7
+      },
+      {
+       "dot": "p3",
+       "chart": "we",
+       "at": [
+        4.0,
+        7.8
+       ],
+       "tone": "amber",
+       "r": 7
+      },
+      {
+       "dot": "p4",
+       "chart": "we",
+       "at": [
+        5.0,
+        10.1
+       ],
+       "tone": "amber",
+       "r": 7
+      }
+     ]
+    },
+    {
+     "say": "First, find each one's average. The average of x is 3. The average of y is 30.1 divided by 5, which is 6.02.",
+     "speak": "First, find each one's average. The average of x is 3. The average of y is 30 point one divided by 5, which is 6 point nought two.",
+     "do": [
+      {
+       "series": "vx",
+       "chart": "we",
+       "pts": [
+        [
+         3,
+         0
+        ],
+        [
+         3,
+         12
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "series": "hy",
+       "chart": "we",
+       "pts": [
+        [
+         0,
+         6.02
+        ],
+        [
+         6,
+         6.02
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "box": "avg",
+       "x": 460,
+       "y": 70,
+       "w": 310,
+       "h": 80,
+       "text": "average x = 3",
+       "sub": "average y = 6.02",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Next, for every point, ask how far it sits from its own average. That gap is called a deviation. For x, the deviations are minus 2, minus 1, 0, 1 and 2.",
+     "do": [
+      {
+       "box": "dvx",
+       "x": 460,
+       "y": 170,
+       "w": 310,
+       "h": 76,
+       "text": "x gaps",
+       "sub": "−2, −1, 0, 1, 2",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "For y, they're minus 3.92, minus 2.12, 0.18, 1.78 and 4.08.",
+     "speak": "For y, they're minus 3 point nine two, minus 2 point one two, nought point one eight, 1 point seven eight and 4 point nought eight.",
+     "do": [
+      {
+       "box": "dvy",
+       "x": 460,
+       "y": 262,
+       "w": 310,
+       "h": 76,
+       "text": "y gaps",
+       "sub": "−3.92, −2.12, 0.18, 1.78, 4.08",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "The two average lines cut the chart into four corners. Top right means above average on both. Bottom left means below average on both. And all five points sit in those two corners.",
+     "do": [
+      {
+       "note": "q1",
+       "chart": "we",
+       "at": [
+        4.6,
+        11
+       ],
+       "text": "both above",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "note": "q2",
+       "chart": "we",
+       "at": [
+        1.3,
+        1.2
+       ],
+       "text": "both below",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "note": "q3",
+       "x": 615,
+       "y": 375,
+       "text": "same side of average\n= moving together",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Multiply the gaps: covariance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the trick. For each point, multiply its two deviations together.",
+     "do": [
+      {
+       "eq": "cv",
+       "x": 400,
+       "y": 50,
+       "size": 34,
+       "parts": [
+        [
+         "Cov = ",
+         "l",
+         null,
+         true
+        ],
+        [
+         "(1/n) Σ ",
+         "avg",
+         null,
+         true
+        ],
+        [
+         "(x − x̄)(y − ȳ)",
+         "pd",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "pdn",
+       "x": 520,
+       "y": 96,
+       "text": "x gap × y gap",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Take the first point. It's 2 below average on x, and 3.92 below on y. Minus 2 times minus 3.92 is plus 7.84. Two minuses make a plus. Same side of average gives a positive product.",
+     "speak": "Take the first point. It's 2 below average on x, and 3 point nine two below on y. Minus 2 times minus 3 point nine two is plus 7 point eight four. Two minuses make a plus. Same side of average gives a positive product.",
+     "do": [
+      {
+       "box": "fp",
+       "x": 470,
+       "y": 180,
+       "w": 300,
+       "h": 80,
+       "text": "(−2) × (−3.92)",
+       "sub": "= +7.84",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Do all five: 7.84, 2.12, 0, 1.78 and 8.16. None of them is negative, because every point sits in a same-side corner.",
+     "speak": "Do all five: 7 point eight four, 2 point one two, 0, 1 point seven eight and 8 point one six. None of them is negative, because every point sits in a same-side corner.",
+     "do": [
+      {
+       "chart": "pr",
+       "x": 40,
+       "y": 170,
+       "w": 400,
+       "h": 250,
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        9.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "pt 1"
+        ],
+        [
+         2,
+         "pt 2"
+        ],
+        [
+         3,
+         "pt 3"
+        ],
+        [
+         4,
+         "pt 4"
+        ],
+        [
+         5,
+         "pt 5"
+        ]
+       ],
+       "title": "the five products",
+       "pl": 40
+      },
+      {
+       "bars": "prb",
+       "chart": "pr",
+       "data": [
+        [
+         1,
+         7.84,
+         "7.84",
+         "green"
+        ],
+        [
+         2,
+         2.12,
+         "2.12",
+         "green"
+        ],
+        [
+         3,
+         0.0,
+         "0",
+         "green"
+        ],
+        [
+         4,
+         1.78,
+         "1.78",
+         "green"
+        ],
+        [
+         5,
+         8.16,
+         "8.16",
+         "green"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Add them up: 19.9. Divide by 5, the number of points: 3.98. That average product is the covariance.",
+     "speak": "Add them up: 19 point nine. Divide by 5, the number of points: 3 point nine eight. That average product is the covariance.",
+     "do": [
+      {
+       "reveal": "cv",
+       "part": [
+        "l",
+        "avg"
+       ]
+      },
+      {
+       "hl": "cv",
+       "part": "avg",
+       "tone": "amber"
+      },
+      {
+       "hide": "pdn"
+      },
+      {
+       "note": "sm",
+       "x": 520,
+       "y": 96,
+       "text": "add them, then average",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "cvb",
+       "x": 470,
+       "y": 290,
+       "w": 300,
+       "h": 90,
+       "text": "19.9 ÷ 5",
+       "sub": "Cov = 3.98",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Positive covariance means the two tend to sit on the same side of their averages together. Negative means opposite sides. Zero means no straight-line tendency either way.",
+     "do": [
+      {
+       "hl": "cv"
+      },
+      {
+       "note": "sg",
+       "x": 620,
+       "y": 410,
+       "text": "+ together · − opposite · 0 neither",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two notes, and a units problem",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two quick notes. First, variance, from the last primer, is just covariance of a thing with itself. Multiply x's gap by x's gap, and you get the gap squared.",
+     "do": [
+      {
+       "eq": "vv",
+       "x": 400,
+       "y": 50,
+       "size": 30,
+       "parts": [
+        [
+         "Var(x) = Cov(x, x) = ",
+         "a"
+        ],
+        [
+         "average of (x − x̄)²",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For our x: 4, plus 1, plus 0, plus 1, plus 4, is 10. Divided by 5, the variance of x is 2.",
+     "do": [
+      {
+       "box": "vx",
+       "x": 60,
+       "y": 90,
+       "w": 330,
+       "h": 80,
+       "text": "(4+1+0+1+4) ÷ 5",
+       "sub": "Var(x) = 2",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, some software divides by n minus 1 instead of n. That's called Bessel's correction. It matters for small samples, not for the idea, and it cancels out of every ratio we build next.",
+     "do": [
+      {
+       "box": "bs",
+       "x": 410,
+       "y": 90,
+       "w": 330,
+       "h": 80,
+       "text": "÷ n or ÷ (n − 1)?",
+       "sub": "same idea",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now the problem. The sign of covariance means something. Its size doesn't. Measure the same two things in different units, and the covariance changes, even though nothing real has changed.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 60,
+       "y": 210,
+       "w": 330,
+       "h": 96,
+       "text": "covariance 4.0",
+       "sub": "in one unit",
+       "tone": "red"
+      },
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 210,
+       "w": 330,
+       "h": 96,
+       "text": "covariance 0.0004",
+       "sub": "same thing, other unit",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For returns, percent or basis points give wildly different numbers for the same relationship. We need to take the units out.",
+     "do": [
+      {
+       "note": "uf",
+       "x": 400,
+       "y": 355,
+       "text": "same relationship, different numbers",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "uf2",
+       "x": 400,
+       "y": 395,
+       "text": "fix: take the units out",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Correlation: a ruler from −1 to +1",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the fix. Divide the covariance by each variable's standard deviation, its typical spread. The units cancel out completely. The result is the correlation, r.",
+     "do": [
+      {
+       "eq": "rr",
+       "x": 400,
+       "y": 50,
+       "size": 36,
+       "parts": [
+        [
+         "r = ",
+         "l"
+        ],
+        [
+         "Cov(x, y)",
+         "c",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "(σx × σy)",
+         "s",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For x, the standard deviation is the square root of 2, about 1.4142. For y, the variance is 7.9416, so its standard deviation is about 2.8181.",
+     "speak": "For x, the standard deviation is the square root of 2, about 1 point four one four two. For y, the variance is 7 point nine four one six, so its standard deviation is about 2 point eight one eight one.",
+     "do": [
+      {
+       "hl": "rr",
+       "part": "s",
+       "tone": "blue"
+      },
+      {
+       "box": "sx",
+       "x": 60,
+       "y": 95,
+       "w": 330,
+       "h": 80,
+       "text": "σx = √2 ≈ 1.4142",
+       "tone": "blue"
+      },
+      {
+       "box": "sy",
+       "x": 410,
+       "y": 95,
+       "w": 330,
+       "h": 80,
+       "text": "σy = √7.9416 ≈ 2.8181",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Multiply them: 3.9854. And 3.98 divided by 3.9854 is about 0.9986. Very close to 1.",
+     "speak": "Multiply them: 3 point nine eight five four. And 3 point nine eight divided by 3 point nine eight five four is about nought point nine nine eight six. Very close to 1.",
+     "do": [
+      {
+       "hl": "rr"
+      },
+      {
+       "box": "rv",
+       "x": 200,
+       "y": 195,
+       "w": 400,
+       "h": 80,
+       "text": "3.98 ÷ 3.9854 ≈ 0.9986",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Correlation always lives on a ruler from minus 1 to plus 1. Plus 1 means perfectly together in a straight line. Minus 1 means perfectly opposite. Zero means no straight-line pattern at all.",
+     "do": [
+      {
+       "line": "rul",
+       "points": [
+        [
+         90,
+         340
+        ],
+        [
+         710,
+         340
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "line": "tk0",
+       "points": [
+        [
+         90,
+         330
+        ],
+        [
+         90,
+         350
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "line": "tk1",
+       "points": [
+        [
+         400,
+         330
+        ],
+        [
+         400,
+         350
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "line": "tk2",
+       "points": [
+        [
+         710,
+         330
+        ],
+        [
+         710,
+         350
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "rl0",
+       "x": 90,
+       "y": 375,
+       "text": "−1\nopposite",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "rl1",
+       "x": 400,
+       "y": 375,
+       "text": "0\nno straight line",
+       "size": 19
+      },
+      {
+       "note": "rl2",
+       "x": 710,
+       "y": 375,
+       "text": "+1\ntogether",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "chip": "us",
+       "x": 690,
+       "y": 305,
+       "text": "ours: 0.9986",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It can never go past either end. That's a mathematical fact, from something called the Cauchy-Schwarz inequality, not just a rare event. This exact recipe is due to Karl Pearson, in the 1890s, so it's called the Pearson correlation.",
+     "speak": "It can never go past either end. That's a mathematical fact, from something called the Koshee Shwarts inequality, not just a rare event. This exact recipe is due to Karl Pearson, in the eighteen nineties, so it's called the Pearson correlation.",
+     "do": [
+      {
+       "note": "pe",
+       "x": 400,
+       "y": 430,
+       "text": "Pearson, 1890s: unitless, and always between −1 and +1",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Regression: the best straight-line guess",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Correlation says how tightly two things move together. Regression goes one step further. If I know X today, what's my single best straight-line guess for Y?",
+     "do": [
+      {
+       "eq": "md",
+       "x": 400,
+       "y": 50,
+       "size": 38,
+       "parts": [
+        [
+         "Y = ",
+         "l"
+        ],
+        [
+         "α",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "β X",
+         "b",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p2",
+         null,
+         true
+        ],
+        [
+         "ε",
+         "e",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The model has three pieces. Alpha is the intercept: the predicted Y when X is zero. Beta is the slope: how much Y changes for each one-unit step in X.",
+     "do": [
+      {
+       "reveal": "md",
+       "part": [
+        "a",
+        "p1",
+        "b"
+       ]
+      },
+      {
+       "hl": "md",
+       "part": [
+        "a",
+        "b"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "mdn",
+       "x": 400,
+       "y": 96,
+       "text": "α = where it starts · β = how steep",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And epsilon is the error: everything about Y this straight line doesn't capture.",
+     "do": [
+      {
+       "reveal": "md",
+       "part": [
+        "p2",
+        "e"
+       ]
+      },
+      {
+       "hl": "md",
+       "part": "e",
+       "tone": "red"
+      },
+      {
+       "hide": "mdn"
+      },
+      {
+       "note": "mdn2",
+       "x": 400,
+       "y": 96,
+       "text": "ε = everything the line misses",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now pick any line through a cloud of points. Each point has a vertical gap to the line: the actual value, minus the line's prediction. That gap is called the residual.",
+     "do": [
+      {
+       "hl": "md"
+      },
+      {
+       "chart": "rs",
+       "x": 30,
+       "y": 150,
+       "w": 440,
+       "h": 285,
+       "xd": [
+        0,
+        6.2
+       ],
+       "yd": [
+        0,
+        11
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "title": "made-up points, a guessed line",
+       "pl": 38
+      },
+      {
+       "dot": "rp0",
+       "chart": "rs",
+       "at": [
+        0.6,
+        1.545168582554773
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "rp1",
+       "chart": "rs",
+       "at": [
+        1.2,
+        3.0503063735173024
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "rp2",
+       "chart": "rs",
+       "at": [
+        1.9,
+        4.337841095675125
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "rp3",
+       "chart": "rs",
+       "at": [
+        2.5,
+        3.3806242203000774
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "rp4",
+       "chart": "rs",
+       "at": [
+        3.1,
+        6.074430678453882
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "rp5",
+       "chart": "rs",
+       "at": [
+        3.8,
+        6.420563933951773
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "rp6",
+       "chart": "rs",
+       "at": [
+        4.3,
+        7.651277857693099
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "rp7",
+       "chart": "rs",
+       "at": [
+        5.0,
+        7.999660057479605
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "rp8",
+       "chart": "rs",
+       "at": [
+        5.6,
+        9.758208938083623
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "series": "gl",
+       "chart": "rs",
+       "pts": [
+        [
+         0.2,
+         2.649
+        ],
+        [
+         6.0,
+         9.073
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6
+      },
+      {
+       "series": "rg0",
+       "chart": "rs",
+       "pts": [
+        [
+         0.6,
+         1.545168582554773
+        ],
+        [
+         0.6,
+         3.091811826730537
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.2
+      },
+      {
+       "series": "rg1",
+       "chart": "rs",
+       "pts": [
+        [
+         1.2,
+         3.0503063735173024
+        ],
+        [
+         1.2,
+         3.7563722328491496
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.2
+      },
+      {
+       "series": "rg2",
+       "chart": "rs",
+       "pts": [
+        [
+         1.9,
+         4.337841095675125
+        ],
+        [
+         1.9,
+         4.531692706654198
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.2
+      },
+      {
+       "series": "rg3",
+       "chart": "rs",
+       "pts": [
+        [
+         2.5,
+         3.3806242203000774
+        ],
+        [
+         2.5,
+         5.196253112772812
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.2
+      },
+      {
+       "series": "rg4",
+       "chart": "rs",
+       "pts": [
+        [
+         3.1,
+         6.074430678453882
+        ],
+        [
+         3.1,
+         5.860813518891424
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.2
+      },
+      {
+       "series": "rg5",
+       "chart": "rs",
+       "pts": [
+        [
+         3.8,
+         6.420563933951773
+        ],
+        [
+         3.8,
+         6.6361339926964735
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.2
+      },
+      {
+       "series": "rg6",
+       "chart": "rs",
+       "pts": [
+        [
+         4.3,
+         7.651277857693099
+        ],
+        [
+         4.3,
+         7.189934331128651
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.2
+      },
+      {
+       "series": "rg7",
+       "chart": "rs",
+       "pts": [
+        [
+         5.0,
+         7.999660057479605
+        ],
+        [
+         5.0,
+         7.9652548049337
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.2
+      },
+      {
+       "series": "rg8",
+       "chart": "rs",
+       "pts": [
+        [
+         5.6,
+         9.758208938083623
+        ],
+        [
+         5.6,
+         8.629815211052312
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.2
+      },
+      {
+       "eq": "rsd",
+       "x": 630,
+       "y": 230,
+       "size": 28,
+       "parts": [
+        [
+         "e = y − ŷ",
+         "a",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "rsn",
+       "x": 630,
+       "y": 275,
+       "text": "residual = actual − line",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The best line is the one whose residuals are, in some sense, smallest. But we need a rule for what smallest means.",
+     "do": [
+      {
+       "note": "rsq",
+       "x": 630,
+       "y": 345,
+       "text": "which line is best?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why square the gaps?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Idea one: just add up the gaps. That fails. A big gap above and a big gap below cancel each other, so a terrible line could score as perfect.",
+     "do": [
+      {
+       "box": "i1",
+       "x": 40,
+       "y": 76,
+       "w": 400,
+       "h": 90,
+       "text": "idea 1: add the gaps",
+       "sub": "+5 and −5 → 0, 'perfect'?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Idea two: square each gap first, then add. A square is never negative, so nothing cancels. That total is called the sum of squared residuals, SSR.",
+     "speak": "Idea two: square each gap first, then add. A square is never negative, so nothing cancels. That total is called the sum of squared residuals, S S R.",
+     "do": [
+      {
+       "cross": "i1"
+      },
+      {
+       "eq": "ss",
+       "x": 240,
+       "y": 210,
+       "size": 34,
+       "parts": [
+        [
+         "SSR = ",
+         "l"
+        ],
+        [
+         "Σ e²",
+         "s",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "ssn",
+       "x": 240,
+       "y": 252,
+       "text": "add up every squared gap",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Squaring has two other effects. It's smooth, so calculus can find the answer exactly. Plain distances have a sharp kink at zero, which makes that much harder.",
+     "do": [
+      {
+       "box": "i2",
+       "x": 40,
+       "y": 290,
+       "w": 400,
+       "h": 60,
+       "text": "smooth → calculus works",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And it punishes big misses hard. A gap twice as large costs four times as much. So the line avoids being far off any one point. The price is that one wild point can pull it a long way. That's a real trade-off, not a free lunch.",
+     "do": [
+      {
+       "chart": "sq",
+       "x": 470,
+       "y": 150,
+       "w": 300,
+       "h": 270,
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        10
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         9,
+         "9"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "gap 1"
+        ],
+        [
+         2,
+         "gap 2"
+        ],
+        [
+         3,
+         "gap 3"
+        ]
+       ],
+       "title": "cost of a gap",
+       "pl": 34
+      },
+      {
+       "bars": "sqb",
+       "chart": "sq",
+       "data": [
+        [
+         1,
+         1,
+         "1"
+        ],
+        [
+         2,
+         4,
+         "4",
+         "amber"
+        ],
+        [
+         3,
+         9,
+         "9",
+         "red"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "box": "i3",
+       "x": 40,
+       "y": 362,
+       "w": 400,
+       "h": 60,
+       "text": "2× the gap = 4× the cost",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Ordinary least squares, or OLS, simply means this: choose the line with the smallest SSR.",
+     "speak": "Ordinary least squares, or O L S, simply means this: choose the line with the smallest S S R.",
+     "do": [
+      {
+       "note": "ols",
+       "x": 400,
+       "y": 34,
+       "text": "OLS = the line with the smallest SSR",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Finding the bottom of the bowl",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do we find that line? Picture the score as a bowl. Every possible line gives a height, its SSR. We want the very bottom.",
+     "speak": "How do we find that line? Picture the score as a bowl. Every possible line gives a height, its S S R. We want the very bottom.",
+     "do": [
+      {
+       "chart": "bw",
+       "x": 30,
+       "y": 140,
+       "w": 380,
+       "h": 290,
+       "xd": [
+        1.2,
+        2.8
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1.5,
+         "1.5"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         2.5,
+         "2.5"
+        ]
+       ],
+       "title": "SSR for each slope (our 5 points)",
+       "pl": 36,
+       "size": 17
+      },
+      {
+       "series": "bwl",
+       "chart": "bw",
+       "pts": [
+        [
+         1.25,
+         5.583
+        ],
+        [
+         1.3,
+         4.868
+        ],
+        [
+         1.35,
+         4.203
+        ],
+        [
+         1.4,
+         3.588
+        ],
+        [
+         1.45,
+         3.023
+        ],
+        [
+         1.5,
+         2.508
+        ],
+        [
+         1.55,
+         2.043
+        ],
+        [
+         1.6,
+         1.628
+        ],
+        [
+         1.65,
+         1.263
+        ],
+        [
+         1.7,
+         0.948
+        ],
+        [
+         1.75,
+         0.683
+        ],
+        [
+         1.8,
+         0.468
+        ],
+        [
+         1.85,
+         0.303
+        ],
+        [
+         1.9,
+         0.188
+        ],
+        [
+         1.95,
+         0.123
+        ],
+        [
+         2.0,
+         0.108
+        ],
+        [
+         2.05,
+         0.143
+        ],
+        [
+         2.1,
+         0.228
+        ],
+        [
+         2.15,
+         0.363
+        ],
+        [
+         2.2,
+         0.548
+        ],
+        [
+         2.25,
+         0.783
+        ],
+        [
+         2.3,
+         1.068
+        ],
+        [
+         2.35,
+         1.403
+        ],
+        [
+         2.4,
+         1.788
+        ],
+        [
+         2.45,
+         2.223
+        ],
+        [
+         2.5,
+         2.708
+        ],
+        [
+         2.55,
+         3.243
+        ],
+        [
+         2.6,
+         3.828
+        ],
+        [
+         2.65,
+         4.463
+        ],
+        [
+         2.7,
+         5.148
+        ],
+        [
+         2.75,
+         5.883
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "For our five points, the bottom sits at a slope of 1.99. At the bottom, the bowl is flat. In calculus, flat means the derivative, the slope of the bowl, is zero. So we set two derivatives to zero: one for the intercept, one for the slope.",
+     "speak": "For our five points, the bottom sits at a slope of 1 point nine nine. At the bottom, the bowl is flat. In calculus, flat means the derivative, the slope of the bowl, is zero. So we set two derivatives to zero: one for the intercept, one for the slope.",
+     "do": [
+      {
+       "dot": "bmin",
+       "chart": "bw",
+       "at": [
+        1.99,
+        0.107
+       ],
+       "text": "bottom: 1.99",
+       "dy": -22,
+       "tone": "amber",
+       "r": 8,
+       "size": 19
+      },
+      {
+       "eq": "da",
+       "x": 610,
+       "y": 70,
+       "size": 26,
+       "parts": [
+        [
+         "∂SSR/∂α = −2 ",
+         "a"
+        ],
+        [
+         "Σ e",
+         "s",
+         "amber"
+        ],
+        [
+         " = 0",
+         "z"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. Setting the intercept's derivative to zero says something simple about the residuals. Suppose the gaps above the line added up to more than the gaps below. Could you improve the line? Pause and decide.",
+     "ask": {
+      "q": "Why must the residuals add up to exactly zero at the best intercept?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Yes. Shift the whole line up a little, and the total squared error falls. So at the best line, that trick can't work any more. The gaps above and below must balance exactly. The residuals add up to zero.",
+     "do": [
+      {
+       "box": "z0",
+       "x": 450,
+       "y": 120,
+       "w": 320,
+       "h": 80,
+       "text": "Σ e = 0",
+       "sub": "gaps above = gaps below",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Rearranged, that gives the intercept: alpha equals the average of y, minus the slope times the average of x. In plain words, the best line always runs through the point of averages, the centre of the data.",
+     "do": [
+      {
+       "eq": "ai",
+       "x": 610,
+       "y": 250,
+       "size": 28,
+       "parts": [
+        [
+         "α̂ = ȳ − β̂ x̄",
+         "a",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "ain",
+       "x": 610,
+       "y": 295,
+       "text": "the line passes through (x̄, ȳ)",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The slope is covariance over variance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The slope's condition takes a little more algebra. Regroup everything into gaps from the averages, and it collapses to something beautifully simple.",
+     "do": [
+      {
+       "eq": "bt",
+       "x": 400,
+       "y": 50,
+       "size": 36,
+       "parts": [
+        [
+         "β̂ = ",
+         "l"
+        ],
+        [
+         "Cov(x, y)",
+         "c",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "Var(x)",
+         "v",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The best slope is the covariance, divided by the variance of x alone. Compare correlation: the same covariance on top, but divided by both spreads.",
+     "do": [
+      {
+       "hl": "bt",
+       "part": "v",
+       "tone": "blue"
+      },
+      {
+       "box": "cmp1",
+       "x": 60,
+       "y": 90,
+       "w": 330,
+       "h": 80,
+       "text": "slope: Cov ÷ Var(x)",
+       "sub": "x's spread only",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "cmp2",
+       "x": 410,
+       "y": 90,
+       "w": 330,
+       "h": 80,
+       "text": "r: Cov ÷ (σx σy)",
+       "sub": "both spreads",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "With our numbers: 3.98 divided by 2 is 1.99. Then the intercept: 6.02 minus 1.99 times 3, which is 0.05.",
+     "speak": "With our numbers: 3 point nine eight divided by 2 is 1 point nine nine. Then the intercept: 6 point nought two minus 1 point nine nine times 3, which is nought point nought five.",
+     "do": [
+      {
+       "hl": "bt"
+      },
+      {
+       "box": "num",
+       "x": 440,
+       "y": 200,
+       "w": 330,
+       "h": 96,
+       "text": "β̂ = 3.98 ÷ 2 = 1.99",
+       "sub": "α̂ = 6.02 − 1.99 × 3 = 0.05",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So the best line is y-hat equals 0.05 plus 1.99 times x. Very close to the y equals two x the data was built around. And it runs right through the centre point, 3 and 6.02.",
+     "speak": "So the best line is y hat equals nought point nought five plus 1 point nine nine times x. Very close to the y equals two x the data was built around. And it runs right through the centre point, 3 and 6 point nought two.",
+     "do": [
+      {
+       "chart": "fl",
+       "x": 30,
+       "y": 200,
+       "w": 380,
+       "h": 235,
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        0,
+        12
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         12,
+         "12"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "title": "the best line",
+       "pl": 36
+      },
+      {
+       "dot": "fp0",
+       "chart": "fl",
+       "at": [
+        1.0,
+        2.1
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "fp1",
+       "chart": "fl",
+       "at": [
+        2.0,
+        3.9
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "fp2",
+       "chart": "fl",
+       "at": [
+        3.0,
+        6.2
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "fp3",
+       "chart": "fl",
+       "at": [
+        4.0,
+        7.8
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "fp4",
+       "chart": "fl",
+       "at": [
+        5.0,
+        10.1
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "series": "fit",
+       "chart": "fl",
+       "pts": [
+        [
+         0.2,
+         0.448
+        ],
+        [
+         5.8,
+         11.592
+        ]
+       ],
+       "tone": "green",
+       "width": 3
+      },
+      {
+       "dot": "ctr",
+       "chart": "fl",
+       "at": [
+        3,
+        6.02
+       ],
+       "tone": "blue",
+       "r": 8,
+       "text": "centre (3, 6.02)",
+       "dx": 14,
+       "dy": 14,
+       "anchor": "start",
+       "size": 17
+      },
+      {
+       "eq": "yh",
+       "x": 605,
+       "y": 335,
+       "size": 30,
+       "parts": [
+        [
+         "ŷ = 0.05 + 1.99x",
+         "a",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This is the exact formula this project's own regression code uses. There, x is just the bar number, 0, 1, 2 and so on, so the slope is a trend per bar.",
+     "do": [
+      {
+       "note": "cd",
+       "x": 605,
+       "y": 395,
+       "text": "the site's code: x = bar number\n→ slope = trend per bar",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Checking the leftovers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's check the fit. The line's predictions for our five points are 2.04, 4.03, 6.02, 8.01 and 10.00.",
+     "speak": "Let's check the fit. The line's predictions for our five points are 2 point nought four, 4 point nought three, 6 point nought two, 8 point nought one and 10 point nought nought.",
+     "do": [
+      {
+       "box": "fv",
+       "x": 40,
+       "y": 50,
+       "w": 720,
+       "h": 80,
+       "text": "predictions: 2.04, 4.03, 6.02, 8.01, 10.00",
+       "sub": "actual: 2.1, 3.9, 6.2, 7.8, 10.1",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Subtract the predictions from the actual values, and the residuals are 0.06, minus 0.13, 0.18, minus 0.21 and 0.10.",
+     "speak": "Subtract the predictions from the actual values, and the residuals are nought point nought six, minus nought point one three, nought point one eight, minus nought point two one and nought point one nought.",
+     "do": [
+      {
+       "chart": "rb",
+       "x": 40,
+       "y": 150,
+       "w": 440,
+       "h": 270,
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        -0.3,
+        0.3
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.2,
+         "−0.2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "+0.2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "pt 1"
+        ],
+        [
+         2,
+         "pt 2"
+        ],
+        [
+         3,
+         "pt 3"
+        ],
+        [
+         4,
+         "pt 4"
+        ],
+        [
+         5,
+         "pt 5"
+        ]
+       ],
+       "title": "residuals: actual − line",
+       "pl": 48
+      },
+      {
+       "bars": "rsb",
+       "chart": "rb",
+       "data": [
+        [
+         1,
+         0.06,
+         "+0.06",
+         "green"
+        ],
+        [
+         2,
+         -0.13,
+         "−0.13",
+         "red"
+        ],
+        [
+         3,
+         0.18,
+         "+0.18",
+         "green"
+        ],
+        [
+         4,
+         -0.21,
+         "−0.21",
+         "red"
+        ],
+        [
+         5,
+         0.1,
+         "+0.10",
+         "green"
+        ]
+       ],
+       "bw": 44
+      }
+     ]
+    },
+    {
+     "say": "They add up to zero, just as the intercept condition promised. Some above, some below, perfectly balanced.",
+     "do": [
+      {
+       "box": "s0",
+       "x": 510,
+       "y": 160,
+       "w": 250,
+       "h": 80,
+       "text": "sum = 0.00",
+       "sub": "balanced",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Square them and add: 0.0036, plus 0.0169, and so on, gives an SSR of 0.107. That's the smallest score any straight line can get on these points.",
+     "speak": "Square them and add: nought point nought nought three six, plus nought point nought one six nine, and so on, gives an S S R of nought point one nought seven. That's the smallest score any straight line can get on these points.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 510,
+       "y": 260,
+       "w": 250,
+       "h": 96,
+       "text": "SSR = 0.107",
+       "sub": "the bowl's bottom",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "R squared: a report card",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How good is that line? Compare its leftover error with the total variation in y.",
+     "do": [
+      {
+       "eq": "r2",
+       "x": 400,
+       "y": 50,
+       "size": 36,
+       "parts": [
+        [
+         "R² = 1 − ",
+         "l"
+        ],
+        [
+         "SSR",
+         "a",
+         "red"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "SST",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "SST is the total sum of squares: each y's squared gap from its own average, added up. Here it's 39.708, which is 5 times the variance of y.",
+     "speak": "S S T is the total sum of squares: each y's squared gap from its own average, added up. Here it's 39 point seven nought eight, which is 5 times the variance of y.",
+     "do": [
+      {
+       "hl": "r2",
+       "part": "b",
+       "tone": "blue"
+      },
+      {
+       "box": "sst",
+       "x": 60,
+       "y": 95,
+       "w": 330,
+       "h": 80,
+       "text": "SST = 39.708",
+       "sub": "total variation in y",
+       "tone": "blue"
+      },
+      {
+       "box": "ssr",
+       "x": 410,
+       "y": 95,
+       "w": 330,
+       "h": 80,
+       "text": "SSR = 0.107",
+       "sub": "left over after the line",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So R squared is 1 minus 0.107 over 39.708, which is about 0.9973. The line explains about 99.7% of the variation in y. The remaining 0.3% is noise.",
+     "speak": "So R squared is 1 minus nought point one nought seven over 39 point seven nought eight, which is about nought point nine nine seven three. The line explains about 99 point seven percent of the variation in y. The remaining nought point three percent is noise.",
+     "do": [
+      {
+       "hl": "r2"
+      },
+      {
+       "box": "r2v",
+       "x": 160,
+       "y": 195,
+       "w": 480,
+       "h": 80,
+       "text": "1 − 0.107 ÷ 39.708 ≈ 0.9973",
+       "sub": "≈ 99.7% explained",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of R squared as a report card from 0 to 1. A score of 1 means the line hits every point exactly. A score of 0 means it's no better than always guessing the average of y, and ignoring x completely.",
+     "do": [
+      {
+       "box": "g0",
+       "x": 60,
+       "y": 295,
+       "w": 330,
+       "h": 64,
+       "text": "0: no better than the average",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "g1",
+       "x": 410,
+       "y": 295,
+       "w": 330,
+       "h": 64,
+       "text": "1: hits every point",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And a neat check. Square the correlation: 0.9986 squared is also about 0.9973. With one predictor, R squared equals r squared, exactly. Add a second predictor, and that link breaks.",
+     "speak": "And a neat check. Square the correlation: nought point nine nine eight six squared is also about nought point nine nine seven three. With one predictor, R squared equals r squared, exactly. Add a second predictor, and that link breaks.",
+     "do": [
+      {
+       "note": "id",
+       "x": 400,
+       "y": 400,
+       "text": "one predictor: R² = r² = 0.9973",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Double every y",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Time to predict, with a question from the lesson. Our slope is 1.99, and r is about 0.999. Now double every y value: 4.2, 7.8, 12.4, 15.6 and 20.2. What will the slope be? And will r change? Pause and decide.",
+     "speak": "Time to predict, with a question from the lesson. Our slope is 1 point nine nine, and r is about nought point nine nine nine. Now double every y value: 4 point two, 7 point eight, 12 point four, 15 point six and 20 point two. What will the slope be? And will r change? Pause and decide.",
+     "ask": {
+      "q": "Double every y value. What happens to the slope, and does r change?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "chart": "db",
+       "x": 30,
+       "y": 60,
+       "w": 470,
+       "h": 370,
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        0,
+        22
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "title": "original, doubled, one bad point",
+       "pl": 40
+      },
+      {
+       "dot": "o0",
+       "chart": "db",
+       "at": [
+        1.0,
+        2.1
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "o1",
+       "chart": "db",
+       "at": [
+        2.0,
+        3.9
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "o2",
+       "chart": "db",
+       "at": [
+        3.0,
+        6.2
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "o3",
+       "chart": "db",
+       "at": [
+        4.0,
+        7.8
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "o4",
+       "chart": "db",
+       "at": [
+        5.0,
+        10.1
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "series": "of",
+       "chart": "db",
+       "pts": [
+        [
+         0.2,
+         0.448
+        ],
+        [
+         5.8,
+         11.592
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.6
+      }
+     ]
+    },
+    {
+     "say": "The slope becomes 3.98, exactly twice 1.99. The covariance doubled, while the variance of x stayed at 2.",
+     "speak": "The slope becomes 3 point nine eight, exactly twice 1 point nine nine. The covariance doubled, while the variance of x stayed at 2.",
+     "do": [
+      {
+       "dot": "d0",
+       "chart": "db",
+       "at": [
+        1.0,
+        4.2
+       ],
+       "tone": "blue",
+       "r": 6
+      },
+      {
+       "dot": "d1",
+       "chart": "db",
+       "at": [
+        2.0,
+        7.8
+       ],
+       "tone": "blue",
+       "r": 6
+      },
+      {
+       "dot": "d2",
+       "chart": "db",
+       "at": [
+        3.0,
+        12.4
+       ],
+       "tone": "blue",
+       "r": 6
+      },
+      {
+       "dot": "d3",
+       "chart": "db",
+       "at": [
+        4.0,
+        15.6
+       ],
+       "tone": "blue",
+       "r": 6
+      },
+      {
+       "dot": "d4",
+       "chart": "db",
+       "at": [
+        5.0,
+        20.2
+       ],
+       "tone": "blue",
+       "r": 6
+      },
+      {
+       "series": "df",
+       "chart": "db",
+       "pts": [
+        [
+         0.2,
+         0.896
+        ],
+        [
+         5.4,
+         21.592
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6
+      },
+      {
+       "box": "dbs",
+       "x": 520,
+       "y": 70,
+       "w": 250,
+       "h": 80,
+       "text": "slope 1.99 → 3.98",
+       "sub": "it doubles",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But r stays at 0.999. Correlation also divides by the spread of y, and that doubled too. The slope carries units. Correlation doesn't.",
+     "speak": "But r stays at nought point nine nine nine. Correlation also divides by the spread of y, and that doubled too. The slope carries units. Correlation doesn't.",
+     "do": [
+      {
+       "box": "dbr",
+       "x": 520,
+       "y": 170,
+       "w": 250,
+       "h": 80,
+       "text": "r stays 0.999",
+       "sub": "no units",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now go back to the original numbers and change just one. Set y at x equals 5 to 4, instead of 10.1. Watch one bad point drag the whole line down.",
+     "speak": "Now go back to the original numbers and change just one. Set y at x equals 5 to 4, instead of 10 point one. Watch one bad point drag the whole line down.",
+     "do": [
+      {
+       "hide": "df"
+      },
+      {
+       "dim": "d0"
+      },
+      {
+       "dim": "d1"
+      },
+      {
+       "dim": "d2"
+      },
+      {
+       "dim": "d3"
+      },
+      {
+       "dim": "d4"
+      },
+      {
+       "dot": "bad",
+       "chart": "db",
+       "at": [
+        5,
+        4
+       ],
+       "tone": "red",
+       "r": 8,
+       "text": "4",
+       "dx": 16,
+       "dy": 0,
+       "anchor": "start",
+       "size": 19
+      },
+      {
+       "series": "bf",
+       "chart": "db",
+       "pts": [
+        [
+         0.2,
+         2.644
+        ],
+        [
+         5.8,
+         6.956
+        ]
+       ],
+       "tone": "red",
+       "width": 2.6,
+       "dash": true
+      },
+      {
+       "box": "dbb",
+       "x": 520,
+       "y": 270,
+       "w": 250,
+       "h": 96,
+       "text": "one bad point",
+       "sub": "pulls the line",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "That's the price of squaring the gaps: the far-off point costs so much that the line tilts towards it.",
+     "do": [
+      {
+       "note": "dbn",
+       "x": 645,
+       "y": 400,
+       "text": "big gaps cost a lot",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "More scatter, weaker fit",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has a slider that adds scatter around the same true line. Here are three made-up clouds. Underneath, all three have the same true slope of 2.",
+     "do": [
+      {
+       "note": "nh",
+       "x": 400,
+       "y": 50,
+       "text": "same true slope, more and more scatter (made-up points)",
+       "size": 20
+      },
+      {
+       "chart": "n0",
+       "x": 30,
+       "y": 110,
+       "w": 236,
+       "h": 260,
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        -6,
+        20
+       ],
+       "pl": 14,
+       "pr": 8,
+       "pt": 34,
+       "pb": 14,
+       "title": "a little noise",
+       "size": 18
+      },
+      {
+       "line": "na0",
+       "points": [
+        [
+         56.8,
+         292.9
+        ],
+        [
+         57.199999999999996,
+         292.9
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na1",
+       "points": [
+        [
+         67.9,
+         284.9
+        ],
+        [
+         68.30000000000001,
+         284.9
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na2",
+       "points": [
+        [
+         79.0,
+         291.4
+        ],
+        [
+         79.4,
+         291.4
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na3",
+       "points": [
+        [
+         90.1,
+         275.9
+        ],
+        [
+         90.5,
+         275.9
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na4",
+       "points": [
+        [
+         101.2,
+         277.3
+        ],
+        [
+         101.60000000000001,
+         277.3
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na5",
+       "points": [
+        [
+         112.2,
+         275.5
+        ],
+        [
+         112.60000000000001,
+         275.5
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na6",
+       "points": [
+        [
+         123.3,
+         271.3
+        ],
+        [
+         123.7,
+         271.3
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na7",
+       "points": [
+        [
+         134.4,
+         268.0
+        ],
+        [
+         134.8,
+         268.0
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na8",
+       "points": [
+        [
+         145.5,
+         261.0
+        ],
+        [
+         145.9,
+         261.0
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na9",
+       "points": [
+        [
+         156.5,
+         253.3
+        ],
+        [
+         156.9,
+         253.3
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na10",
+       "points": [
+        [
+         167.6,
+         249.9
+        ],
+        [
+         168.0,
+         249.9
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na11",
+       "points": [
+        [
+         178.7,
+         245.5
+        ],
+        [
+         179.1,
+         245.5
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na12",
+       "points": [
+        [
+         189.8,
+         248.9
+        ],
+        [
+         190.20000000000002,
+         248.9
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na13",
+       "points": [
+        [
+         200.8,
+         244.3
+        ],
+        [
+         201.20000000000002,
+         244.3
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na14",
+       "points": [
+        [
+         211.9,
+         229.9
+        ],
+        [
+         212.3,
+         229.9
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na15",
+       "points": [
+        [
+         223.0,
+         227.6
+        ],
+        [
+         223.4,
+         227.6
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na16",
+       "points": [
+        [
+         234.1,
+         219.4
+        ],
+        [
+         234.5,
+         219.4
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "na17",
+       "points": [
+        [
+         245.2,
+         218.3
+        ],
+        [
+         245.6,
+         218.3
+        ]
+       ],
+       "tone": "green",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "series": "nfa",
+       "chart": "n0",
+       "pts": [
+        [
+         0.1,
+         1.078
+        ],
+        [
+         4.9,
+         11.078
+        ]
+       ],
+       "tone": "green",
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "Add more scatter, and the points spread away from the line.",
+     "do": [
+      {
+       "chart": "n1",
+       "x": 282,
+       "y": 110,
+       "w": 236,
+       "h": 260,
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        -6,
+        20
+       ],
+       "pl": 14,
+       "pr": 8,
+       "pt": 34,
+       "pb": 14,
+       "title": "more noise",
+       "size": 18
+      },
+      {
+       "line": "nb0",
+       "points": [
+        [
+         308.8,
+         289.4
+        ],
+        [
+         309.2,
+         289.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb1",
+       "points": [
+        [
+         319.9,
+         270.1
+        ],
+        [
+         320.29999999999995,
+         270.1
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb2",
+       "points": [
+        [
+         331.0,
+         308.9
+        ],
+        [
+         331.4,
+         308.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb3",
+       "points": [
+        [
+         342.1,
+         259.4
+        ],
+        [
+         342.5,
+         259.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb4",
+       "points": [
+        [
+         353.2,
+         277.8
+        ],
+        [
+         353.59999999999997,
+         277.8
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb5",
+       "points": [
+        [
+         364.2,
+         283.4
+        ],
+        [
+         364.59999999999997,
+         283.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb6",
+       "points": [
+        [
+         375.3,
+         279.2
+        ],
+        [
+         375.7,
+         279.2
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb7",
+       "points": [
+        [
+         386.4,
+         278.6
+        ],
+        [
+         386.79999999999995,
+         278.6
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb8",
+       "points": [
+        [
+         397.5,
+         263.2
+        ],
+        [
+         397.9,
+         263.2
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb9",
+       "points": [
+        [
+         408.5,
+         245.2
+        ],
+        [
+         408.9,
+         245.2
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb10",
+       "points": [
+        [
+         419.6,
+         244.2
+        ],
+        [
+         420.0,
+         244.2
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb11",
+       "points": [
+        [
+         430.7,
+         239.3
+        ],
+        [
+         431.09999999999997,
+         239.3
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb12",
+       "points": [
+        [
+         441.8,
+         265.5
+        ],
+        [
+         442.2,
+         265.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb13",
+       "points": [
+        [
+         452.8,
+         259.7
+        ],
+        [
+         453.2,
+         259.7
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb14",
+       "points": [
+        [
+         463.9,
+         214.7
+        ],
+        [
+         464.29999999999995,
+         214.7
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb15",
+       "points": [
+        [
+         475.0,
+         218.1
+        ],
+        [
+         475.4,
+         218.1
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb16",
+       "points": [
+        [
+         486.1,
+         198.0
+        ],
+        [
+         486.5,
+         198.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nb17",
+       "points": [
+        [
+         497.2,
+         206.5
+        ],
+        [
+         497.59999999999997,
+         206.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "series": "nfb",
+       "chart": "n1",
+       "pts": [
+        [
+         0.1,
+         0.714
+        ],
+        [
+         4.9,
+         11.912
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "Add lots, and the line is still there, but much harder to see.",
+     "do": [
+      {
+       "chart": "n2",
+       "x": 534,
+       "y": 110,
+       "w": 236,
+       "h": 260,
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        -6,
+        20
+       ],
+       "pl": 14,
+       "pr": 8,
+       "pt": 34,
+       "pb": 14,
+       "title": "lots of noise",
+       "size": 18
+      },
+      {
+       "line": "nc0",
+       "points": [
+        [
+         560.8,
+         282.3
+        ],
+        [
+         561.1999999999999,
+         282.3
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc1",
+       "points": [
+        [
+         571.9,
+         240.5
+        ],
+        [
+         572.3,
+         240.5
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc2",
+       "points": [
+        [
+         583.0,
+         343.9
+        ],
+        [
+         583.4,
+         343.9
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc3",
+       "points": [
+        [
+         594.1,
+         226.4
+        ],
+        [
+         594.5,
+         226.4
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc4",
+       "points": [
+        [
+         605.2,
+         278.7
+        ],
+        [
+         605.6,
+         278.7
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc5",
+       "points": [
+        [
+         616.2,
+         299.0
+        ],
+        [
+         616.6,
+         299.0
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc6",
+       "points": [
+        [
+         627.3,
+         294.9
+        ],
+        [
+         627.6999999999999,
+         294.9
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc7",
+       "points": [
+        [
+         638.4,
+         299.8
+        ],
+        [
+         638.8,
+         299.8
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc8",
+       "points": [
+        [
+         649.5,
+         267.6
+        ],
+        [
+         649.9,
+         267.6
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc9",
+       "points": [
+        [
+         660.5,
+         228.8
+        ],
+        [
+         660.9,
+         228.8
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc10",
+       "points": [
+        [
+         671.6,
+         232.8
+        ],
+        [
+         672.0,
+         232.8
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc11",
+       "points": [
+        [
+         682.7,
+         226.8
+        ],
+        [
+         683.1,
+         226.8
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc12",
+       "points": [
+        [
+         693.8,
+         298.7
+        ],
+        [
+         694.1999999999999,
+         298.7
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc13",
+       "points": [
+        [
+         704.8,
+         290.4
+        ],
+        [
+         705.1999999999999,
+         290.4
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc14",
+       "points": [
+        [
+         715.9,
+         184.3
+        ],
+        [
+         716.3,
+         184.3
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc15",
+       "points": [
+        [
+         727.0,
+         199.1
+        ],
+        [
+         727.4,
+         199.1
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc16",
+       "points": [
+        [
+         738.1,
+         155.3
+        ],
+        [
+         738.5,
+         155.3
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "line": "nc17",
+       "points": [
+        [
+         749.2,
+         182.8
+        ],
+        [
+         749.6,
+         182.8
+        ]
+       ],
+       "tone": "red",
+       "width": 8,
+       "ms": 40
+      },
+      {
+       "series": "nfc",
+       "chart": "n2",
+       "pts": [
+        [
+         0.1,
+         -0.016
+        ],
+        [
+         4.9,
+         13.58
+        ]
+       ],
+       "tone": "red",
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "Watch the correlation as the scatter grows. It falls, and R squared falls even faster, because it's r squared. The true relationship never changed. Only the noise around it did.",
+     "do": [
+      {
+       "note": "nr0",
+       "x": 148,
+       "y": 395,
+       "text": "r ≈ 0.99, R² ≈ 0.97",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "nr1",
+       "x": 400,
+       "y": 395,
+       "text": "r ≈ 0.86, R² ≈ 0.73",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "note": "nr2",
+       "x": 652,
+       "y": 395,
+       "text": "r ≈ 0.63, R² ≈ 0.39",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Perfectly linked, yet r is zero",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the mistakes people make. The first one, as a question from the lesson. Can you think of two things that are perfectly linked, yet have a correlation of zero? Pause and think.",
+     "ask": {
+      "q": "Give an example of two things with a strong, exact link but a correlation near zero.",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "pt",
+       "x": 400,
+       "y": 45,
+       "text": "pitfall 1: correlation only sees straight lines",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's the classic answer. Let x run from minus 5 to 5, and set y to x squared. Every y is completely fixed by x. There's no noise at all.",
+     "do": [
+      {
+       "chart": "xq",
+       "x": 40,
+       "y": 120,
+       "w": 440,
+       "h": 305,
+       "xd": [
+        -5.6,
+        5.6
+       ],
+       "yd": [
+        -2,
+        27
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         25,
+         "25"
+        ]
+       ],
+       "xt": [
+        [
+         -5,
+         "−5"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "title": "y = x², for x from −5 to 5",
+       "pl": 40
+      },
+      {
+       "dot": "q0",
+       "chart": "xq",
+       "at": [
+        -5.0,
+        25.0
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "q1",
+       "chart": "xq",
+       "at": [
+        -4.0,
+        16.0
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "q2",
+       "chart": "xq",
+       "at": [
+        -3.0,
+        9.0
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "q3",
+       "chart": "xq",
+       "at": [
+        -2.0,
+        4.0
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "q4",
+       "chart": "xq",
+       "at": [
+        -1.0,
+        1.0
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "q5",
+       "chart": "xq",
+       "at": [
+        0.0,
+        0.0
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "q6",
+       "chart": "xq",
+       "at": [
+        1.0,
+        1.0
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "q7",
+       "chart": "xq",
+       "at": [
+        2.0,
+        4.0
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "q8",
+       "chart": "xq",
+       "at": [
+        3.0,
+        9.0
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "q9",
+       "chart": "xq",
+       "at": [
+        4.0,
+        16.0
+       ],
+       "tone": "amber",
+       "r": 6
+      },
+      {
+       "dot": "q10",
+       "chart": "xq",
+       "at": [
+        5.0,
+        25.0
+       ],
+       "tone": "amber",
+       "r": 6
+      }
+     ]
+    },
+    {
+     "say": "But on the left, y falls as x rises. On the right, y rises. The positive and negative products cancel, and r comes out at exactly zero. The best straight line is flat.",
+     "do": [
+      {
+       "series": "qf",
+       "chart": "xq",
+       "pts": [
+        [
+         -5.4,
+         10
+        ],
+        [
+         5.4,
+         10
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "dash": true
+      },
+      {
+       "box": "qr",
+       "x": 510,
+       "y": 130,
+       "w": 250,
+       "h": 96,
+       "text": "r = 0",
+       "sub": "best line: flat",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "So r equal to zero means no straight-line tendency. It does not mean no relationship.",
+     "do": [
+      {
+       "box": "qm",
+       "x": 510,
+       "y": 245,
+       "w": 250,
+       "h": 96,
+       "text": "r = 0 ≠\nno relationship",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Francis Anscombe made this point famous in 1973, with four data sets that share the same summary numbers but look completely different. Always look at the scatter plot, not just the number.",
+     "do": [
+      {
+       "note": "an",
+       "x": 635,
+       "y": 385,
+       "text": "always look\nat the scatter",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Correlation is not causation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Pitfall two. Across cities and months, ice cream sales and drownings rise and fall together. Strongly. Does ice cream cause drowning?",
+     "do": [
+      {
+       "note": "pt",
+       "x": 400,
+       "y": 40,
+       "text": "pitfall 2: moving together is not causing",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "icon": "ic",
+       "name": "ice",
+       "x": 90,
+       "y": 230,
+       "s": 0.95,
+       "label": "ice cream sales",
+       "tone": "blue"
+      },
+      {
+       "icon": "dr",
+       "name": "warn",
+       "x": 610,
+       "y": 230,
+       "s": 0.95,
+       "label": "drownings",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "ic",
+        "dr"
+       ],
+       "label": "cause?",
+       "tone": "red",
+       "dash": true,
+       "id": "q?"
+      }
+     ]
+    },
+    {
+     "say": "No. And drowning doesn't cause ice cream sales either. Both follow a third thing: warm weather. More people swim, and more people buy ice cream.",
+     "do": [
+      {
+       "icon": "wx",
+       "name": "thermo",
+       "x": 350,
+       "y": 70,
+       "s": 0.85,
+       "label": "warm weather",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "wx",
+        "ic"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "wx",
+        "dr"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's called confounding: a shared driver behind both. It's the first explanation to rule out, not a rare exception.",
+     "do": [
+      {
+       "dim": "q?"
+      },
+      {
+       "note": "cf",
+       "x": 400,
+       "y": 395,
+       "text": "confounding: a hidden third driver",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In markets, two currencies can move together because one drives the other, because both follow the same thing, like broad dollar strength or global risk mood, or by pure chance in the window you looked at. The correlation can't tell you which. Treating a high r as proof of a link is the most common misuse of this tool.",
+     "do": [
+      {
+       "note": "fx",
+       "x": 400,
+       "y": 430,
+       "text": "one drives the other? a shared driver? luck? r can't say",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "R squared only goes up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Pitfall three, as a question from the lesson. Add more predictors to a regression, even ones that are pure noise. What happens to R squared? Can it ever go down? Pause and decide.",
+     "ask": {
+      "q": "Add useless, pure-noise predictors to a regression. Can R squared go down?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "pt",
+       "x": 400,
+       "y": 45,
+       "text": "pitfall 3: add predictors, R² never falls",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It can never go down. The fitting is free to set a useless predictor's weight to exactly zero, which gives back the old fit. So the score can only stay the same, or creep up by finding chance patterns in the noise.",
+     "do": [
+      {
+       "chart": "ru",
+       "x": 40,
+       "y": 120,
+       "w": 480,
+       "h": 305,
+       "xd": [
+        0,
+        20
+       ],
+       "yd": [
+        -0.3,
+        0.9
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.8,
+         "0.8"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "title": "30 points: 1 real predictor + k junk ones",
+       "pl": 44,
+       "size": 17
+      },
+      {
+       "series": "r2u",
+       "chart": "ru",
+       "pts": [
+        [
+         0,
+         0.2713
+        ],
+        [
+         1,
+         0.2983
+        ],
+        [
+         2,
+         0.3683
+        ],
+        [
+         3,
+         0.3686
+        ],
+        [
+         4,
+         0.3755
+        ],
+        [
+         5,
+         0.3768
+        ],
+        [
+         6,
+         0.422
+        ],
+        [
+         7,
+         0.4299
+        ],
+        [
+         8,
+         0.4314
+        ],
+        [
+         9,
+         0.4637
+        ],
+        [
+         10,
+         0.4674
+        ],
+        [
+         11,
+         0.5937
+        ],
+        [
+         12,
+         0.5958
+        ],
+        [
+         13,
+         0.5976
+        ],
+        [
+         14,
+         0.6122
+        ],
+        [
+         15,
+         0.6134
+        ],
+        [
+         16,
+         0.6137
+        ],
+        [
+         17,
+         0.6151
+        ],
+        [
+         18,
+         0.6287
+        ],
+        [
+         19,
+         0.6618
+        ],
+        [
+         20,
+         0.6941
+        ]
+       ],
+       "tone": "red",
+       "ms": 1600,
+       "label": "R²",
+       "lat": [
+        17,
+        0.6151
+       ],
+       "ldy": -16
+      },
+      {
+       "note": "xl",
+       "chart": "ru",
+       "at": [
+        10,
+        -0.22
+       ],
+       "text": "junk predictors added →",
+       "size": 16
+      }
+     ]
+    },
+    {
+     "say": "Here's a made-up run. Thirty observations, one real predictor, then twenty columns of random numbers added one at a time. R squared never falls, it keeps climbing, and none of the junk explains anything.",
+     "do": [
+      {
+       "box": "rv",
+       "x": 545,
+       "y": 120,
+       "w": 225,
+       "h": 96,
+       "text": "R²: 0.27 → 0.69",
+       "sub": "the rise: pure junk",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So a suspiciously high R squared should raise questions, not confidence. Check how many predictors there are compared to the data. Use an adjusted R squared, which charges a penalty for each predictor. Or better, test on data the model has never seen.",
+     "do": [
+      {
+       "series": "adj",
+       "chart": "ru",
+       "pts": [
+        [
+         0,
+         0.2452
+        ],
+        [
+         1,
+         0.2464
+        ],
+        [
+         2,
+         0.2954
+        ],
+        [
+         3,
+         0.2675
+        ],
+        [
+         4,
+         0.2454
+        ],
+        [
+         5,
+         0.2143
+        ],
+        [
+         6,
+         0.2381
+        ],
+        [
+         7,
+         0.2127
+        ],
+        [
+         8,
+         0.1756
+        ],
+        [
+         9,
+         0.1815
+        ],
+        [
+         10,
+         0.1419
+        ],
+        [
+         11,
+         0.307
+        ],
+        [
+         12,
+         0.2673
+        ],
+        [
+         13,
+         0.222
+        ],
+        [
+         14,
+         0.1966
+        ],
+        [
+         15,
+         0.1376
+        ],
+        [
+         16,
+         0.0665
+        ],
+        [
+         17,
+         -0.0147
+        ],
+        [
+         18,
+         -0.0768
+        ],
+        [
+         19,
+         -0.0899
+        ],
+        [
+         20,
+         -0.109
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "adjusted R²",
+       "lat": [
+        5,
+        0.2143
+       ],
+       "ldy": 18
+      },
+      {
+       "box": "fx",
+       "x": 545,
+       "y": 236,
+       "w": 225,
+       "h": 120,
+       "text": "check:\nadjusted R²,\nunseen data",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Trusting the confidence numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Pitfall four. Alongside the slope, regression software reports how confident to be in it: standard errors, t-statistics and p-values.",
+     "do": [
+      {
+       "note": "pt",
+       "x": 400,
+       "y": 45,
+       "text": "pitfall 4: the confidence numbers need tidy errors",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "box": "sw",
+       "x": 200,
+       "y": 80,
+       "w": 400,
+       "h": 80,
+       "text": "slope + how sure we are",
+       "sub": "standard errors, p-values",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Those formulas assume two things about the residuals. Their spread stays constant across the sample. And one period's residual doesn't help predict the next.",
+     "do": [
+      {
+       "box": "as1",
+       "x": 60,
+       "y": 190,
+       "w": 330,
+       "h": 90,
+       "text": "constant spread",
+       "sub": "homoskedastic",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "as2",
+       "x": 410,
+       "y": 190,
+       "w": 330,
+       "h": 90,
+       "text": "no echo, day to day",
+       "sub": "no autocorrelation",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Market returns routinely break both. Volatility comes in clusters, calm stretches and wild ones. And a poorly specified model leaves residuals that trend for a while.",
+     "do": [
+      {
+       "cross": "as1"
+      },
+      {
+       "cross": "as2"
+      }
+     ]
+    },
+    {
+     "say": "When that happens, the reported confidence is wrong, usually too confident, so a relationship looks more significant than it is. The slope itself can still be a fair estimate. The fix is to check first, with tests like Durbin-Watson for autocorrelation and Breusch-Pagan for changing spread.",
+     "speak": "When that happens, the reported confidence is wrong, usually too confident, so a relationship looks more significant than it is. The slope itself can still be a fair estimate. The fix is to check first, with tests like Durbin Watson for autocorrelation and Broysh Pagan for changing spread.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 130,
+       "y": 310,
+       "w": 540,
+       "h": 96,
+       "text": "check before trusting a p-value",
+       "sub": "Durbin-Watson · Breusch-Pagan",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How traders use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our puzzle stock. Regress its returns on the market's returns, and the slope is its beta: for every 1% the market moves, the stock tends to move beta percent. William Sharpe made this the measure of market risk, in 1963 to 64, with what became the Capital Asset Pricing Model, CAPM.",
+     "speak": "Back to our puzzle stock. Regress its returns on the market's returns, and the slope is its beta: for every 1 percent the market moves, the stock tends to move beta percent. William Sharpe made this the measure of market risk, in nineteen sixty three and sixty four, with what became the Capital Asset Pricing Model, cap M.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 100,
+       "text": "beta",
+       "sub": "slope vs the market",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Hedge ratios. To hedge one instrument with a correlated one, the regression slope tells you how many units to use. In 1979, Louis Ederington used exactly this slope to hedge the new financial futures. It's also step one of the Engle-Granger cointegration test, and the Kalman filter tracks the same slope as it drifts.",
+     "speak": "Hedge ratios. To hedge one instrument with a correlated one, the regression slope tells you how many units to use. In 1979, Louis Ederington used exactly this slope to hedge the new financial futures. It's also step one of the Engle Granger cointegration test, and the Kalman filter tracks the same slope as it drifts.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 100,
+       "text": "hedge ratio",
+       "sub": "units of the hedge",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Splitting performance. Regress a strategy's returns on known factors, like value, momentum or carry. What the factors explain is exposure. What's left is the residual, sometimes optimistically called alpha.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 180,
+       "w": 350,
+       "h": 100,
+       "text": "factors + alpha",
+       "sub": "explained vs left over",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Screening. A rolling correlation table across many markets is the cheap first pass for finding pairs worth a closer look. Cheap and fast, and for that reason easy to over-trust.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 180,
+       "w": 350,
+       "h": 100,
+       "text": "screening",
+       "sub": "rolling correlations",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The word regression comes from Francis Galton, who found that tall parents' children tend to be shorter than their parents, regressing towards the average. On this site, the Correlation Lab shows pair correlations and betas moving from one window to the next.",
+     "do": [
+      {
+       "note": "hi",
+       "x": 400,
+       "y": 320,
+       "text": "Galton (1880s): 'regression' to the average",
+       "size": 21
+      },
+      {
+       "note": "hi2",
+       "x": 400,
+       "y": 360,
+       "text": "Pearson 1890s · Sharpe 1963–64 · Ederington 1979",
+       "size": 21
+      },
+      {
+       "note": "cl",
+       "x": 400,
+       "y": 405,
+       "text": "on the desk: Correlation Lab",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: the Swiss franc",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a real case from the lesson. In September 2011, the Swiss National Bank, the SNB, set a floor: the euro would not trade below 1.20 Swiss francs.",
+     "speak": "Here's a real case from the lesson. In September 2011, the Swiss National Bank, the S N B, set a floor: the euro would not trade below 1 point two nought Swiss francs.",
+     "do": [
+      {
+       "icon": "snb",
+       "name": "bank",
+       "x": 40,
+       "y": 60,
+       "s": 0.85,
+       "label": "Swiss National Bank",
+       "tone": "blue",
+       "sym": "₣"
+      },
+      {
+       "box": "fl",
+       "x": 200,
+       "y": 70,
+       "w": 560,
+       "h": 80,
+       "text": "Sep 2011: EUR/CHF floor at 1.20",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Because the franc was tied to the euro, USD/CHF and EUR/USD moved almost exactly opposite each other for three years. A regression hedge between them fitted beautifully. The correlation was close to minus 1.",
+     "speak": "Because the franc was tied to the euro, dollar Swiss franc and euro dollar moved almost exactly opposite each other for three years. A regression hedge between them fitted beautifully. The correlation was close to minus 1.",
+     "do": [
+      {
+       "box": "hg",
+       "x": 200,
+       "y": 170,
+       "w": 560,
+       "h": 80,
+       "text": "3 years: r close to −1",
+       "sub": "a near-perfect hedge, on paper",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So what does that regression tell you about tomorrow? Only that the lockstep held in that window. It existed because of a policy, the floor, not because of anything permanent in the two currencies.",
+     "do": [
+      {
+       "note": "w",
+       "x": 480,
+       "y": 278,
+       "text": "the cause was a policy, not nature",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On the 15th of January 2015, the SNB scrapped the floor without warning. Within minutes the franc surged against both the euro and the dollar. One account has EUR/CHF falling from 1.201 to 0.895 in about 24 minutes.",
+     "speak": "On the 15th of January 2015, the S N B scrapped the floor without warning. Within minutes the franc surged against both the euro and the dollar. One account has euro Swiss franc falling from 1 point two nought one to nought point eight nine five in about 24 minutes.",
+     "do": [
+      {
+       "icon": "bk",
+       "name": "bolt",
+       "x": 40,
+       "y": 300,
+       "s": 0.85,
+       "label": "15 Jan 2015",
+       "tone": "red"
+      },
+      {
+       "box": "br",
+       "x": 200,
+       "y": 310,
+       "w": 560,
+       "h": 80,
+       "text": "floor scrapped: 1.201 → 0.895",
+       "sub": "in about 24 minutes",
+       "tone": "red"
+      },
+      {
+       "cross": "hg"
+      }
+     ]
+    },
+    {
+     "say": "Three years of lockstep broke in a morning. A slope fitted over a window describes that window. It is not a law. So ask what causes a correlation, and what happens if that cause goes away.",
+     "do": [
+      {
+       "note": "ls",
+       "x": 400,
+       "y": 425,
+       "text": "a fitted slope describes its window, not the future",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This lesson has no desk test of its own. It's the toolkit underneath many others.",
+     "do": [
+      {
+       "note": "wt",
+       "x": 400,
+       "y": 40,
+       "text": "the tool under every beta and hedge",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Every beta, hedge ratio and alpha you'll meet is a regression slope, or what's left after one. And correlations feed every portfolio risk number.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "betas",
+       "sub": "slopes",
+       "tone": "blue"
+      },
+      {
+       "box": "w2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "hedge ratios",
+       "sub": "slopes",
+       "tone": "blue"
+      },
+      {
+       "box": "w3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "alpha",
+       "sub": "what's left",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Knowing what a correlation cannot tell you keeps you out of hedges that break. It doesn't say why. It doesn't say it will last. And it only sees straight lines.",
+     "do": [
+      {
+       "box": "w4",
+       "x": 100,
+       "y": 210,
+       "w": 600,
+       "h": 110,
+       "text": "not why · not how long · only straight lines",
+       "sub": "what r can't tell you",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "It's maths, not a trading signal: a description of the past, not advice. But now, when a later lesson regresses one price on another, you know exactly what's being computed.",
+     "do": [
+      {
+       "note": "wn",
+       "x": 400,
+       "y": 380,
+       "text": "description, not advice",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Covariance multiplies each pair of gaps from the averages, and averages them. Correlation divides by both spreads, which puts it on a ruler from minus 1 to plus 1, with no units.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "Cov = average of gap × gap · r = Cov ÷ (σx σy)",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The best straight line minimises the squared gaps. Its slope is the covariance over the variance of x: 3.98 over 2, or 1.99. And R squared is the share of the variation it explains.",
+     "speak": "The best straight line minimises the squared gaps. Its slope is the covariance over the variance of x: 3 point nine eight over 2, or 1 point nine nine. And R squared is the share of the variation it explains.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "slope = Cov ÷ Var(x) · R² = share explained",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the limits. Zero correlation isn't no relationship. Correlation isn't causation. More predictors always lift R squared. And a slope describes its window, not the future.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "straight lines only · not cause · not forever",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the worked example to edit live, a noise slider, and practice rounds on new data. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: live worked example, noise slider, practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

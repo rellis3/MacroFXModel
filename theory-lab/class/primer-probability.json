@@ -1,0 +1,7375 @@
+{
+ "slug": "primer-probability",
+ "title": "Probability and random variables, from scratch",
+ "lesson": "lessons/primer-probability.html",
+ "minutes": 19,
+ "blurb": "Dice, coins and weather first: expectation, variance, independence, and why averages turn into bell curves. No maths background needed.",
+ "sources": [
+  "lessons/primer-probability.html"
+ ],
+ "scenes": [
+  {
+   "title": "A number you don't know yet",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before you roll a die, you don't know what number will come up. But you already know a lot about it.",
+     "do": [
+      {
+       "icon": "die",
+       "name": "dice",
+       "x": 70,
+       "y": 80,
+       "s": 1.2,
+       "label": "one roll",
+       "tone": "amber"
+      },
+      {
+       "box": "rules",
+       "x": 300,
+       "y": 80,
+       "w": 440,
+       "h": 90,
+       "text": "it will be 1, 2, 3, 4, 5 or 6",
+       "sub": "each face equally likely",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A number you don't know yet, with rules you do know. That is exactly what mathematicians call a random variable.",
+     "do": [
+      {
+       "box": "rv",
+       "x": 300,
+       "y": 200,
+       "w": 440,
+       "h": 90,
+       "text": "unknown value + known rules",
+       "sub": "= a random variable",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "rules",
+        "rv"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Tomorrow's weather is the same kind of thing. So is tomorrow's move in the euro against the dollar. You can't know the exact value today. But you can describe its rules: usually small, centred near zero, now and then large.",
+     "do": [
+      {
+       "icon": "wx",
+       "name": "umbrella",
+       "x": 90,
+       "y": 320,
+       "s": 0.7,
+       "label": "tomorrow's weather",
+       "tone": "blue"
+      },
+      {
+       "icon": "fx",
+       "name": "up",
+       "x": 365,
+       "y": 320,
+       "s": 0.7,
+       "label": "tomorrow's return",
+       "tone": "green"
+      },
+      {
+       "note": "rl",
+       "x": 620,
+       "y": 360,
+       "text": "small, near zero,\nsometimes large",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In this class we'll build five ideas on top of that: expectation, variance, independence, the law of large numbers, and the central limit theorem. No maths background needed.",
+     "do": [
+      {
+       "note": "five",
+       "x": 400,
+       "y": 36,
+       "text": "expectation · variance · independence · large numbers · central limit",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Outcomes, events, and three rules",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start at the ground floor. The sample space is the list of every possible outcome. It's written with the Greek letter omega.",
+     "do": [
+      {
+       "eq": "om",
+       "x": 230,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "Ω = {1, 2, 3, 4, 5, 6}",
+         "a",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "om2",
+       "x": 590,
+       "y": 60,
+       "size": 28,
+       "parts": [
+        [
+         "Ω = {heads, tails}",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "o1",
+       "x": 230,
+       "y": 98,
+       "text": "one die roll",
+       "size": 18
+      },
+      {
+       "note": "o2",
+       "x": 590,
+       "y": 98,
+       "text": "one coin flip",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "An event is any group of outcomes you care about. The die shows an even number is the event two, four, six.",
+     "do": [
+      {
+       "box": "ev",
+       "x": 200,
+       "y": 125,
+       "w": 400,
+       "h": 70,
+       "text": "event “even” = {2, 4, 6}",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A probability gives every event a number between 0 and 1. 0 means it can't happen, and 1 means it is certain. The even event covers three faces out of six, so its probability is one half.",
+     "do": [
+      {
+       "line": "sc",
+       "points": [
+        [
+         110,
+         250
+        ],
+        [
+         690,
+         250
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "note": "s0",
+       "x": 110,
+       "y": 278,
+       "text": "0  impossible",
+       "size": 19
+      },
+      {
+       "note": "s1",
+       "x": 690,
+       "y": 278,
+       "text": "1  certain",
+       "size": 19
+      },
+      {
+       "chip": "half",
+       "x": 400,
+       "y": 250,
+       "text": "even: 3 of 6 = ½",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And every probability follows just three rules. It is never negative. The whole sample space has probability 1, because something always happens. And for two events that can't overlap, you add their chances. Everything else in probability is built from these three rules.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 320,
+       "w": 230,
+       "h": 80,
+       "text": "never negative",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 285,
+       "y": 320,
+       "w": 230,
+       "h": 80,
+       "text": "everything = 1",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "k3",
+       "x": 530,
+       "y": 320,
+       "w": 230,
+       "h": 80,
+       "text": "no overlap → add",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "kol",
+       "x": 400,
+       "y": 425,
+       "text": "Kolmogorov's three rules (1933)",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A random variable is a rule",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A random variable takes each outcome and gives it a number. We write it with a capital letter, like X.",
+     "do": [
+      {
+       "box": "out",
+       "x": 50,
+       "y": 70,
+       "w": 220,
+       "h": 80,
+       "text": "an outcome",
+       "sub": "what happens",
+       "tone": "blue"
+      },
+      {
+       "box": "num",
+       "x": 530,
+       "y": 70,
+       "w": 220,
+       "h": 80,
+       "text": "a number",
+       "sub": "you can add up",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "out",
+        "num"
+       ],
+       "label": "the rule X",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The simplest one just reads the face: roll a four, and X is four. But X could just as well be 1 if the roll is even and 0 if it's odd.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 50,
+       "y": 180,
+       "w": 340,
+       "h": 80,
+       "text": "X = the face",
+       "sub": "roll 4 → X = 4",
+       "size": 21
+      },
+      {
+       "box": "x2",
+       "x": 410,
+       "y": 180,
+       "w": 340,
+       "h": 80,
+       "text": "X = 1 if even, else 0",
+       "sub": "roll 4 → X = 1",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Or, in a market, X could be tomorrow's percentage return of the euro against the dollar. The random variable is the bridge from something that happens in the world to a number you can do arithmetic on.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 50,
+       "y": 280,
+       "w": 700,
+       "h": 64,
+       "text": "X = tomorrow's % return of EUR/USD",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "They come in two flavours. Discrete ones have a list of values, like a die face, or win and lose. Continuous ones can take any value in a range, like a return. This class sticks to the discrete kind, because the sums are easy to see.",
+     "do": [
+      {
+       "note": "fl",
+       "x": 400,
+       "y": 380,
+       "text": "discrete: a list of values  ·  continuous: any value in a range",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. Is the outcome of a die roll itself the random variable? Or is something missing? Pause and decide.",
+     "ask": {
+      "q": "Is “the outcome of a die roll” the random variable itself, or is something missing?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Something's missing: the rule. The outcome is the event in the world, which face lands up. The random variable is the rule that turns it into a number. For a plain die they look the same, but the even-or-odd rule shows they are different things.",
+     "do": [
+      {
+       "pulse": "out>num"
+      },
+      {
+       "pulse": "x2"
+      },
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 420,
+       "text": "outcome ≠ random variable: the rule is the extra piece",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Expectation: a weighted average",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The first summary number is the expectation, also called the expected value, or the mean. It answers one question. If I could repeat this a huge number of times, what would the average be?",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 80,
+       "size": 40,
+       "parts": [
+        [
+         "E[X]",
+         "res",
+         "amber"
+        ],
+        [
+         " = ",
+         "eqs"
+        ],
+        [
+         "Σ ",
+         "sum",
+         null,
+         true
+        ],
+        [
+         "xᵢ",
+         "val",
+         null,
+         true
+        ],
+        [
+         " · P(X = xᵢ)",
+         "w",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's how it's built, one piece at a time. Start with each possible value. Call one of them x i.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "val"
+      },
+      {
+       "hl": "e",
+       "part": "val",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 150,
+       "text": "xᵢ : each possible value",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Multiply each value by its probability. That probability is the value's weight.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "w"
+      },
+      {
+       "hl": "e",
+       "part": "w",
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 190,
+       "text": "P(X = xᵢ) : how likely it is, its weight",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then add all those products up. The big Greek S, sigma, just means add them all.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "sum"
+      },
+      {
+       "hl": "e",
+       "part": "sum",
+       "tone": "amber"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 230,
+       "text": "Σ : add them all up",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So it's a weighted average, like a grade average where some courses count more than others. Here the weights are probabilities, and the rules make sure they add up to exactly 1. And when every outcome is equally likely, it's just the ordinary average you already know.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "g1",
+       "x": 60,
+       "y": 290,
+       "w": 320,
+       "h": 100,
+       "text": "grade average",
+       "sub": "weights = course credits",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "g2",
+       "x": 420,
+       "y": 290,
+       "w": 320,
+       "h": 100,
+       "text": "expectation",
+       "sub": "weights = probabilities",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The die's expectation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's use it on a fair die. Each face has probability one sixth. Here they are as six equal bars.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 40,
+       "y": 70,
+       "w": 430,
+       "h": 340,
+       "title": "one roll: chance of each face",
+       "xd": [
+        0.3,
+        6.7
+       ],
+       "yd": [
+        0,
+        0.3
+       ],
+       "yt": [
+        [
+         0.16666666666666666,
+         "1/6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "db",
+       "chart": "d",
+       "data": [
+        [
+         1,
+         0.16666666666666666,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         0.16666666666666666,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         0.16666666666666666,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.16666666666666666,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.16666666666666666,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.16666666666666666,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Multiply each face by one sixth and add. That's 1 plus 2 plus 3, all the way to 6, which makes 21. Divided by 6, that's 3.5.",
+     "speak": "Multiply each face by one sixth and add. That's 1 plus 2 plus 3, all the way to 6, which makes 21. Divided by 6, that's 3 point five.",
+     "do": [
+      {
+       "eq": "c1",
+       "x": 630,
+       "y": 120,
+       "size": 25,
+       "parts": [
+        [
+         "(1+2+3+4+5+6) ÷ 6",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "c2",
+       "x": 630,
+       "y": 175,
+       "size": 30,
+       "parts": [
+        [
+         "= 21 ÷ 6 = ",
+         "a"
+        ],
+        [
+         "3.5",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Notice that you can never actually roll a 3.5. The expectation is the long-run average, not the most likely single result. Think of it as the balance point of the bars.",
+     "speak": "Notice that you can never actually roll a 3 point five. The expectation is the long-run average, not the most likely single result. Think of it as the balance point of the bars.",
+     "do": [
+      {
+       "dot": "bal",
+       "chart": "d",
+       "at": [
+        3.5,
+        0
+       ],
+       "text": "balance point 3.5",
+       "dy": -24,
+       "r": 8,
+       "size": 19
+      },
+      {
+       "note": "nr",
+       "x": 630,
+       "y": 240,
+       "text": "you can't roll 3.5:",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "nr2",
+       "x": 630,
+       "y": 268,
+       "text": "it's the long-run average",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the even-or-odd random variable from before? It's 1 half of the time and 0 the other half. So its expectation is one half, which is simply the chance of rolling an even number.",
+     "do": [
+      {
+       "box": "evx",
+       "x": 495,
+       "y": 310,
+       "w": 270,
+       "h": 90,
+       "text": "X = 1 if even",
+       "sub": "E[X] = ½",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Variance: how far things wander",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The expectation tells you where the middle is. Variance answers a different question: how far do things usually wander from the middle? A die that always landed on the same face would have zero variance.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 50,
+       "size": 34,
+       "parts": [
+        [
+         "Var(X) = ",
+         "l",
+         "amber"
+        ],
+        [
+         "E[ ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "(X − E[X])",
+         "d",
+         null,
+         true
+        ],
+        [
+         "²",
+         "s",
+         null,
+         true
+        ],
+        [
+         " ]",
+         "e2",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's the recipe. Take each value's distance from the mean.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "d"
+      },
+      {
+       "hl": "v",
+       "part": "d",
+       "tone": "blue"
+      },
+      {
+       "note": "vn1",
+       "x": 615,
+       "y": 120,
+       "text": "1  distance from the mean",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Square it, so that distances below and above both count as positive.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "s"
+      },
+      {
+       "hl": "v",
+       "part": "s",
+       "tone": "red"
+      },
+      {
+       "note": "vn2",
+       "x": 615,
+       "y": 155,
+       "text": "2  square it",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then take the probability-weighted average of those squares, with the same E as before.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": [
+        "e",
+        "e2"
+       ]
+      },
+      {
+       "hl": "v",
+       "part": [
+        "e",
+        "e2"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "vn3",
+       "x": 615,
+       "y": 190,
+       "text": "3  weighted average",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For the die, face 1 sits 2.5 below the mean, and 2.5 squared is 6.25. Face 3 is only 0.5 away, so its square is just 0.25. The far faces count much more.",
+     "speak": "For the die, face 1 sits 2 point five below the mean, and 2 point five squared is 6 point two five. Face 3 is only nought point five away, so its square is just nought point two five. The far faces count much more.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "chart": "q",
+       "x": 40,
+       "y": 95,
+       "w": 440,
+       "h": 320,
+       "title": "squared distance from 3.5",
+       "xd": [
+        0.3,
+        6.7
+       ],
+       "yd": [
+        0,
+        8
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "qb",
+       "chart": "q",
+       "data": [
+        [
+         1,
+         6.25,
+         "6.25",
+         "red"
+        ],
+        [
+         2,
+         2.25,
+         "2.25",
+         "amber"
+        ],
+        [
+         3,
+         0.25,
+         "0.25",
+         "blue"
+        ],
+        [
+         4,
+         0.25,
+         "0.25",
+         "blue"
+        ],
+        [
+         5,
+         2.25,
+         "2.25",
+         "amber"
+        ],
+        [
+         6,
+         6.25,
+         "6.25",
+         "red"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Each face has weight one sixth, so add the six squares and divide by 6. That's 17.5 divided by 6, about 2.92.",
+     "speak": "Each face has weight one sixth, so add the six squares and divide by 6. That's 17 point five divided by 6, about 2 point nine two.",
+     "do": [
+      {
+       "box": "vr",
+       "x": 500,
+       "y": 240,
+       "w": 270,
+       "h": 90,
+       "text": "17.5 ÷ 6",
+       "sub": "Var(X) ≈ 2.92",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's the same idea as the sample variance in the statistics primer. That one is computed from data you've seen. This one is the true fact about the random variable that the data is trying to estimate.",
+     "do": [
+      {
+       "note": "sv",
+       "x": 635,
+       "y": 370,
+       "text": "sample variance estimates it",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A faster way, and sigma",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a shortcut that gives the same answer. The expectation of the square, minus the square of the expectation.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 50,
+       "size": 36,
+       "parts": [
+        [
+         "Var(X) = ",
+         "l"
+        ],
+        [
+         "E[X²]",
+         "a",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "(E[X])²",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First square every face: 1, 4, 9, 16, 25 and 36. Average them: 91 divided by 6, which is about 15.17.",
+     "speak": "First square every face: 1, 4, 9, 16, 25 and 36. Average them: 91 divided by 6, which is about 15 point one seven.",
+     "do": [
+      {
+       "hl": "s",
+       "part": "a",
+       "tone": "blue"
+      },
+      {
+       "box": "s1",
+       "x": 50,
+       "y": 100,
+       "w": 700,
+       "h": 64,
+       "text": "E[X²] = (1+4+9+16+25+36) ÷ 6 = 91 ÷ 6 ≈ 15.17",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then subtract 3.5 squared, which is 12.25. That leaves about 2.92 again. Same answer, fewer steps.",
+     "speak": "Then subtract 3 point five squared, which is 12 point two five. That leaves about 2 point nine two again. Same answer, fewer steps.",
+     "do": [
+      {
+       "hl": "s",
+       "part": "b",
+       "tone": "green"
+      },
+      {
+       "box": "s2",
+       "x": 50,
+       "y": 180,
+       "w": 700,
+       "h": 64,
+       "text": "Var(X) ≈ 15.17 − 12.25 ≈ 2.92",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Why does the shortcut work? Expand the square in the first formula and tidy up, and you get this one, so they always agree. It only needs two averages, of X and of X squared, instead of going back through every distance.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "note": "why",
+       "x": 400,
+       "y": 272,
+       "text": "same formula, expanded: two averages instead of six distances",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Variance comes in awkward units, die faces squared. So take its square root, and you're back in ordinary units. That's the standard deviation, sigma: about 1.71. One roll typically lands about 1.71 away from 3.5.",
+     "speak": "Variance comes in awkward units, die faces squared. So take its square root, and you're back in ordinary units. That's the standard deviation, sigma: about 1 point seven one. One roll typically lands about 1 point seven one away from 3 point five.",
+     "do": [
+      {
+       "box": "sg",
+       "x": 170,
+       "y": 305,
+       "w": 460,
+       "h": 96,
+       "text": "σ = √2.92 ≈ 1.71",
+       "sub": "typical distance from 3.5",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Independence",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next idea. Two events are independent when knowing about one tells you nothing new about the other. Flip a coin twice. The first landing heads doesn't make the second any more or less likely to be heads.",
+     "do": [
+      {
+       "icon": "c1",
+       "name": "coin",
+       "x": 60,
+       "y": 70,
+       "s": 0.8,
+       "label": "flip 1",
+       "tone": "amber",
+       "sym": "H"
+      },
+      {
+       "icon": "c2",
+       "name": "coin",
+       "x": 200,
+       "y": 70,
+       "s": 0.8,
+       "label": "flip 2",
+       "tone": "amber",
+       "sym": "?"
+      }
+     ]
+    },
+    {
+     "say": "Formally, the chance that both happen equals their two chances multiplied together.",
+     "do": [
+      {
+       "eq": "i",
+       "x": 560,
+       "y": 105,
+       "size": 34,
+       "parts": [
+        [
+         "P(A and B)",
+         "ab",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "P(A) · P(B)",
+         "pp",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For two heads, that's one half times one half: one quarter. You can check it. The four outcomes are equally likely, and two heads is one of them.",
+     "do": [
+      {
+       "box": "hh",
+       "x": 60,
+       "y": 200,
+       "w": 140,
+       "h": 70,
+       "text": "H H",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "ht",
+       "x": 215,
+       "y": 200,
+       "w": 140,
+       "h": 70,
+       "text": "H T",
+       "size": 26
+      },
+      {
+       "box": "th",
+       "x": 60,
+       "y": 285,
+       "w": 140,
+       "h": 70,
+       "text": "T H",
+       "size": 26
+      },
+      {
+       "box": "tt",
+       "x": 215,
+       "y": 285,
+       "w": 140,
+       "h": 70,
+       "text": "T T",
+       "size": 26
+      },
+      {
+       "note": "q",
+       "x": 560,
+       "y": 170,
+       "text": "½ × ½ = ¼  (1 of 4 boxes)",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Another way to say it: once you know B happened, your chance for A doesn't move at all.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 560,
+       "y": 245,
+       "size": 30,
+       "parts": [
+        [
+         "P(A, given B) = P(A)",
+         "a",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now the weather. A hot, sunny day today does make tomorrow more likely to be hot and sunny too. So weather days are not independent.",
+     "do": [
+      {
+       "icon": "sun",
+       "name": "fire",
+       "x": 470,
+       "y": 290,
+       "s": 0.7,
+       "label": "hot today",
+       "tone": "red"
+      },
+      {
+       "icon": "sun2",
+       "name": "fire",
+       "x": 640,
+       "y": 290,
+       "s": 0.7,
+       "label": "hot tomorrow?",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "sun",
+        "sun2"
+       ],
+       "label": "more likely",
+       "tone": "red",
+       "bend": -25
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Are market days independent?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's another question from the lesson. What's a concrete example of market data breaking independence, the way the weather does? Pause and think.",
+     "ask": {
+      "q": "What's a concrete example of market data breaking independence, the way the weather does?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "qq",
+       "x": 400,
+       "y": 40,
+       "text": "coin flips: independent.   weather: not.   market days: ?",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The answer is volatility clustering. A big move today makes a big move tomorrow more likely. And calm periods tend to be followed by more calm.",
+     "do": [
+      {
+       "chart": "a",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 165,
+       "title": "independent days (each a fresh draw)",
+       "xd": [
+        0,
+        250
+       ],
+       "yd": [
+        -2.6,
+        2.6
+       ],
+       "zero": true,
+       "yt": [],
+       "xt": [],
+       "pl": 20
+      },
+      {
+       "series": "as",
+       "chart": "a",
+       "pts": [
+        [
+         0,
+         -0.979
+        ],
+        [
+         1,
+         -0.753
+        ],
+        [
+         2,
+         -0.766
+        ],
+        [
+         3,
+         -0.198
+        ],
+        [
+         4,
+         -1.302
+        ],
+        [
+         5,
+         -0.106
+        ],
+        [
+         6,
+         -0.539
+        ],
+        [
+         7,
+         0.503
+        ],
+        [
+         8,
+         0.539
+        ],
+        [
+         9,
+         0.784
+        ],
+        [
+         10,
+         0.432
+        ],
+        [
+         11,
+         -0.03
+        ],
+        [
+         12,
+         0.484
+        ],
+        [
+         13,
+         0.848
+        ],
+        [
+         14,
+         -0.368
+        ],
+        [
+         15,
+         0.344
+        ],
+        [
+         16,
+         -0.024
+        ],
+        [
+         17,
+         0.811
+        ],
+        [
+         18,
+         -0.471
+        ],
+        [
+         19,
+         -0.17
+        ],
+        [
+         20,
+         0.204
+        ],
+        [
+         21,
+         0.145
+        ],
+        [
+         22,
+         -0.923
+        ],
+        [
+         23,
+         0.203
+        ],
+        [
+         24,
+         -0.067
+        ],
+        [
+         25,
+         -0.135
+        ],
+        [
+         26,
+         -0.087
+        ],
+        [
+         27,
+         0.123
+        ],
+        [
+         28,
+         -1.023
+        ],
+        [
+         29,
+         0.874
+        ],
+        [
+         30,
+         -0.485
+        ],
+        [
+         31,
+         -1.262
+        ],
+        [
+         32,
+         -0.046
+        ],
+        [
+         33,
+         0.821
+        ],
+        [
+         34,
+         -0.292
+        ],
+        [
+         35,
+         0.874
+        ],
+        [
+         36,
+         0.877
+        ],
+        [
+         37,
+         -0.486
+        ],
+        [
+         38,
+         -1.388
+        ],
+        [
+         39,
+         -0.696
+        ],
+        [
+         40,
+         0.669
+        ],
+        [
+         41,
+         -0.46
+        ],
+        [
+         42,
+         -0.851
+        ],
+        [
+         43,
+         -0.753
+        ],
+        [
+         44,
+         0.0
+        ],
+        [
+         45,
+         -0.015
+        ],
+        [
+         46,
+         0.491
+        ],
+        [
+         47,
+         0.557
+        ],
+        [
+         48,
+         -0.525
+        ],
+        [
+         49,
+         -0.088
+        ],
+        [
+         50,
+         -0.639
+        ],
+        [
+         51,
+         0.04
+        ],
+        [
+         52,
+         -0.648
+        ],
+        [
+         53,
+         -0.676
+        ],
+        [
+         54,
+         1.196
+        ],
+        [
+         55,
+         0.018
+        ],
+        [
+         56,
+         0.362
+        ],
+        [
+         57,
+         1.429
+        ],
+        [
+         58,
+         0.443
+        ],
+        [
+         59,
+         -0.064
+        ],
+        [
+         60,
+         0.031
+        ],
+        [
+         61,
+         -0.419
+        ],
+        [
+         62,
+         0.616
+        ],
+        [
+         63,
+         -0.186
+        ],
+        [
+         64,
+         0.993
+        ],
+        [
+         65,
+         -0.194
+        ],
+        [
+         66,
+         -0.199
+        ],
+        [
+         67,
+         -0.236
+        ],
+        [
+         68,
+         0.352
+        ],
+        [
+         69,
+         0.105
+        ],
+        [
+         70,
+         0.772
+        ],
+        [
+         71,
+         -0.312
+        ],
+        [
+         72,
+         0.163
+        ],
+        [
+         73,
+         1.091
+        ],
+        [
+         74,
+         -0.135
+        ],
+        [
+         75,
+         0.3
+        ],
+        [
+         76,
+         0.885
+        ],
+        [
+         77,
+         0.312
+        ],
+        [
+         78,
+         -0.357
+        ],
+        [
+         79,
+         -1.161
+        ],
+        [
+         80,
+         1.348
+        ],
+        [
+         81,
+         0.242
+        ],
+        [
+         82,
+         0.71
+        ],
+        [
+         83,
+         -0.268
+        ],
+        [
+         84,
+         1.024
+        ],
+        [
+         85,
+         0.293
+        ],
+        [
+         86,
+         0.028
+        ],
+        [
+         87,
+         -0.508
+        ],
+        [
+         88,
+         0.207
+        ],
+        [
+         89,
+         -0.274
+        ],
+        [
+         90,
+         -0.125
+        ],
+        [
+         91,
+         -0.914
+        ],
+        [
+         92,
+         -0.276
+        ],
+        [
+         93,
+         0.09
+        ],
+        [
+         94,
+         -0.704
+        ],
+        [
+         95,
+         0.042
+        ],
+        [
+         96,
+         0.374
+        ],
+        [
+         97,
+         -0.173
+        ],
+        [
+         98,
+         -0.35
+        ],
+        [
+         99,
+         -0.349
+        ],
+        [
+         100,
+         0.53
+        ],
+        [
+         101,
+         -0.864
+        ],
+        [
+         102,
+         -0.169
+        ],
+        [
+         103,
+         -0.236
+        ],
+        [
+         104,
+         0.081
+        ],
+        [
+         105,
+         -0.039
+        ],
+        [
+         106,
+         -0.624
+        ],
+        [
+         107,
+         1.149
+        ],
+        [
+         108,
+         0.1
+        ],
+        [
+         109,
+         -0.756
+        ],
+        [
+         110,
+         -0.502
+        ],
+        [
+         111,
+         0.055
+        ],
+        [
+         112,
+         0.345
+        ],
+        [
+         113,
+         -0.756
+        ],
+        [
+         114,
+         0.401
+        ],
+        [
+         115,
+         -0.773
+        ],
+        [
+         116,
+         -0.447
+        ],
+        [
+         117,
+         0.48
+        ],
+        [
+         118,
+         0.958
+        ],
+        [
+         119,
+         -0.048
+        ],
+        [
+         120,
+         -0.174
+        ],
+        [
+         121,
+         0.714
+        ],
+        [
+         122,
+         -0.604
+        ],
+        [
+         123,
+         0.157
+        ],
+        [
+         124,
+         0.131
+        ],
+        [
+         125,
+         0.568
+        ],
+        [
+         126,
+         0.168
+        ],
+        [
+         127,
+         -0.15
+        ],
+        [
+         128,
+         0.346
+        ],
+        [
+         129,
+         -0.634
+        ],
+        [
+         130,
+         0.458
+        ],
+        [
+         131,
+         -0.379
+        ],
+        [
+         132,
+         -0.513
+        ],
+        [
+         133,
+         -0.207
+        ],
+        [
+         134,
+         0.026
+        ],
+        [
+         135,
+         0.4
+        ],
+        [
+         136,
+         -0.12
+        ],
+        [
+         137,
+         0.414
+        ],
+        [
+         138,
+         0.549
+        ],
+        [
+         139,
+         -0.06
+        ],
+        [
+         140,
+         -0.553
+        ],
+        [
+         141,
+         0.518
+        ],
+        [
+         142,
+         0.155
+        ],
+        [
+         143,
+         -1.191
+        ],
+        [
+         144,
+         -0.557
+        ],
+        [
+         145,
+         0.081
+        ],
+        [
+         146,
+         -0.773
+        ],
+        [
+         147,
+         -0.384
+        ],
+        [
+         148,
+         -0.965
+        ],
+        [
+         149,
+         0.227
+        ],
+        [
+         150,
+         0.136
+        ],
+        [
+         151,
+         0.099
+        ],
+        [
+         152,
+         0.815
+        ],
+        [
+         153,
+         -0.199
+        ],
+        [
+         154,
+         -0.163
+        ],
+        [
+         155,
+         1.137
+        ],
+        [
+         156,
+         -0.733
+        ],
+        [
+         157,
+         0.411
+        ],
+        [
+         158,
+         -0.741
+        ],
+        [
+         159,
+         0.133
+        ],
+        [
+         160,
+         1.191
+        ],
+        [
+         161,
+         0.153
+        ],
+        [
+         162,
+         -0.435
+        ],
+        [
+         163,
+         1.343
+        ],
+        [
+         164,
+         -0.306
+        ],
+        [
+         165,
+         -0.116
+        ],
+        [
+         166,
+         0.171
+        ],
+        [
+         167,
+         -0.756
+        ],
+        [
+         168,
+         0.628
+        ],
+        [
+         169,
+         0.912
+        ],
+        [
+         170,
+         0.427
+        ],
+        [
+         171,
+         0.186
+        ],
+        [
+         172,
+         -0.084
+        ],
+        [
+         173,
+         0.499
+        ],
+        [
+         174,
+         -1.774
+        ],
+        [
+         175,
+         -0.07
+        ],
+        [
+         176,
+         0.144
+        ],
+        [
+         177,
+         -1.118
+        ],
+        [
+         178,
+         0.24
+        ],
+        [
+         179,
+         -0.072
+        ],
+        [
+         180,
+         -0.019
+        ],
+        [
+         181,
+         0.057
+        ],
+        [
+         182,
+         0.324
+        ],
+        [
+         183,
+         0.258
+        ],
+        [
+         184,
+         -0.584
+        ],
+        [
+         185,
+         -0.066
+        ],
+        [
+         186,
+         -0.103
+        ],
+        [
+         187,
+         0.022
+        ],
+        [
+         188,
+         -0.333
+        ],
+        [
+         189,
+         0.546
+        ],
+        [
+         190,
+         0.735
+        ],
+        [
+         191,
+         0.857
+        ],
+        [
+         192,
+         1.073
+        ],
+        [
+         193,
+         0.841
+        ],
+        [
+         194,
+         -0.259
+        ],
+        [
+         195,
+         -0.346
+        ],
+        [
+         196,
+         -0.224
+        ],
+        [
+         197,
+         0.314
+        ],
+        [
+         198,
+         -0.073
+        ],
+        [
+         199,
+         0.558
+        ],
+        [
+         200,
+         0.929
+        ],
+        [
+         201,
+         -0.242
+        ],
+        [
+         202,
+         0.552
+        ],
+        [
+         203,
+         -0.221
+        ],
+        [
+         204,
+         -0.713
+        ],
+        [
+         205,
+         -0.715
+        ],
+        [
+         206,
+         -0.18
+        ],
+        [
+         207,
+         -1.069
+        ],
+        [
+         208,
+         0.281
+        ],
+        [
+         209,
+         0.851
+        ],
+        [
+         210,
+         -0.656
+        ],
+        [
+         211,
+         -0.188
+        ],
+        [
+         212,
+         0.869
+        ],
+        [
+         213,
+         0.196
+        ],
+        [
+         214,
+         0.11
+        ],
+        [
+         215,
+         -0.147
+        ],
+        [
+         216,
+         0.574
+        ],
+        [
+         217,
+         0.185
+        ],
+        [
+         218,
+         -0.611
+        ],
+        [
+         219,
+         -1.37
+        ],
+        [
+         220,
+         -1.51
+        ],
+        [
+         221,
+         0.37
+        ],
+        [
+         222,
+         -0.15
+        ],
+        [
+         223,
+         0.815
+        ],
+        [
+         224,
+         0.287
+        ],
+        [
+         225,
+         -0.716
+        ],
+        [
+         226,
+         0.164
+        ],
+        [
+         227,
+         0.671
+        ],
+        [
+         228,
+         -0.508
+        ],
+        [
+         229,
+         -0.286
+        ],
+        [
+         230,
+         0.98
+        ],
+        [
+         231,
+         -0.983
+        ],
+        [
+         232,
+         -0.614
+        ],
+        [
+         233,
+         0.591
+        ],
+        [
+         234,
+         0.112
+        ],
+        [
+         235,
+         -0.643
+        ],
+        [
+         236,
+         -0.82
+        ],
+        [
+         237,
+         0.261
+        ],
+        [
+         238,
+         0.684
+        ],
+        [
+         239,
+         0.465
+        ],
+        [
+         240,
+         0.232
+        ],
+        [
+         241,
+         0.842
+        ],
+        [
+         242,
+         0.175
+        ],
+        [
+         243,
+         -0.469
+        ],
+        [
+         244,
+         1.144
+        ],
+        [
+         245,
+         -0.695
+        ],
+        [
+         246,
+         -0.076
+        ],
+        [
+         247,
+         -0.041
+        ],
+        [
+         248,
+         0.806
+        ],
+        [
+         249,
+         -0.43
+        ]
+       ],
+       "tone": "blue",
+       "width": 1.6,
+       "ms": 1500
+      },
+      {
+       "chart": "b",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 165,
+       "title": "clustered days (big moves come in bunches)",
+       "xd": [
+        0,
+        250
+       ],
+       "yd": [
+        -2.6,
+        2.6
+       ],
+       "zero": true,
+       "yt": [],
+       "xt": [],
+       "pl": 20
+      },
+      {
+       "series": "bs",
+       "chart": "b",
+       "pts": [
+        [
+         0,
+         -0.344
+        ],
+        [
+         1,
+         -0.586
+        ],
+        [
+         2,
+         -0.113
+        ],
+        [
+         3,
+         -0.367
+        ],
+        [
+         4,
+         0.176
+        ],
+        [
+         5,
+         0.368
+        ],
+        [
+         6,
+         -0.06
+        ],
+        [
+         7,
+         -0.762
+        ],
+        [
+         8,
+         -0.743
+        ],
+        [
+         9,
+         0.045
+        ],
+        [
+         10,
+         0.644
+        ],
+        [
+         11,
+         0.003
+        ],
+        [
+         12,
+         -0.027
+        ],
+        [
+         13,
+         0.57
+        ],
+        [
+         14,
+         0.201
+        ],
+        [
+         15,
+         0.188
+        ],
+        [
+         16,
+         -0.08
+        ],
+        [
+         17,
+         0.331
+        ],
+        [
+         18,
+         0.461
+        ],
+        [
+         19,
+         -0.216
+        ],
+        [
+         20,
+         0.195
+        ],
+        [
+         21,
+         0.15
+        ],
+        [
+         22,
+         -0.22
+        ],
+        [
+         23,
+         -0.273
+        ],
+        [
+         24,
+         0.045
+        ],
+        [
+         25,
+         -0.092
+        ],
+        [
+         26,
+         -0.029
+        ],
+        [
+         27,
+         0.066
+        ],
+        [
+         28,
+         0.176
+        ],
+        [
+         29,
+         -0.587
+        ],
+        [
+         30,
+         0.144
+        ],
+        [
+         31,
+         -0.13
+        ],
+        [
+         32,
+         -0.055
+        ],
+        [
+         33,
+         0.033
+        ],
+        [
+         34,
+         -0.134
+        ],
+        [
+         35,
+         0.136
+        ],
+        [
+         36,
+         -0.165
+        ],
+        [
+         37,
+         0.073
+        ],
+        [
+         38,
+         0.039
+        ],
+        [
+         39,
+         -0.284
+        ],
+        [
+         40,
+         0.184
+        ],
+        [
+         41,
+         -0.175
+        ],
+        [
+         42,
+         -0.146
+        ],
+        [
+         43,
+         -0.071
+        ],
+        [
+         44,
+         0.014
+        ],
+        [
+         45,
+         0.227
+        ],
+        [
+         46,
+         0.088
+        ],
+        [
+         47,
+         0.059
+        ],
+        [
+         48,
+         0.089
+        ],
+        [
+         49,
+         -0.217
+        ],
+        [
+         50,
+         -0.193
+        ],
+        [
+         51,
+         0.173
+        ],
+        [
+         52,
+         -0.02
+        ],
+        [
+         53,
+         0.009
+        ],
+        [
+         54,
+         0.167
+        ],
+        [
+         55,
+         0.291
+        ],
+        [
+         56,
+         -0.266
+        ],
+        [
+         57,
+         0.015
+        ],
+        [
+         58,
+         -0.168
+        ],
+        [
+         59,
+         0.099
+        ],
+        [
+         60,
+         -0.046
+        ],
+        [
+         61,
+         0.139
+        ],
+        [
+         62,
+         -0.067
+        ],
+        [
+         63,
+         -0.042
+        ],
+        [
+         64,
+         -0.086
+        ],
+        [
+         65,
+         0.003
+        ],
+        [
+         66,
+         -0.064
+        ],
+        [
+         67,
+         0.025
+        ],
+        [
+         68,
+         -0.133
+        ],
+        [
+         69,
+         0.174
+        ],
+        [
+         70,
+         0.036
+        ],
+        [
+         71,
+         0.069
+        ],
+        [
+         72,
+         0.08
+        ],
+        [
+         73,
+         0.129
+        ],
+        [
+         74,
+         -0.069
+        ],
+        [
+         75,
+         0.058
+        ],
+        [
+         76,
+         0.299
+        ],
+        [
+         77,
+         -0.011
+        ],
+        [
+         78,
+         0.102
+        ],
+        [
+         79,
+         -0.041
+        ],
+        [
+         80,
+         0.008
+        ],
+        [
+         81,
+         -0.139
+        ],
+        [
+         82,
+         -0.1
+        ],
+        [
+         83,
+         0.092
+        ],
+        [
+         84,
+         0.296
+        ],
+        [
+         85,
+         0.082
+        ],
+        [
+         86,
+         -0.181
+        ],
+        [
+         87,
+         -0.055
+        ],
+        [
+         88,
+         0.117
+        ],
+        [
+         89,
+         -0.022
+        ],
+        [
+         90,
+         -0.126
+        ],
+        [
+         91,
+         -0.026
+        ],
+        [
+         92,
+         0.072
+        ],
+        [
+         93,
+         0.042
+        ],
+        [
+         94,
+         0.225
+        ],
+        [
+         95,
+         0.314
+        ],
+        [
+         96,
+         0.535
+        ],
+        [
+         97,
+         0.517
+        ],
+        [
+         98,
+         0.052
+        ],
+        [
+         99,
+         0.186
+        ],
+        [
+         100,
+         0.491
+        ],
+        [
+         101,
+         0.539
+        ],
+        [
+         102,
+         0.641
+        ],
+        [
+         103,
+         0.757
+        ],
+        [
+         104,
+         -1.037
+        ],
+        [
+         105,
+         0.641
+        ],
+        [
+         106,
+         0.43
+        ],
+        [
+         107,
+         -0.019
+        ],
+        [
+         108,
+         0.302
+        ],
+        [
+         109,
+         -0.221
+        ],
+        [
+         110,
+         -0.336
+        ],
+        [
+         111,
+         0.191
+        ],
+        [
+         112,
+         -0.534
+        ],
+        [
+         113,
+         0.182
+        ],
+        [
+         114,
+         0.091
+        ],
+        [
+         115,
+         0.325
+        ],
+        [
+         116,
+         0.074
+        ],
+        [
+         117,
+         -0.335
+        ],
+        [
+         118,
+         0.553
+        ],
+        [
+         119,
+         -0.218
+        ],
+        [
+         120,
+         0.033
+        ],
+        [
+         121,
+         -0.236
+        ],
+        [
+         122,
+         0.022
+        ],
+        [
+         123,
+         0.224
+        ],
+        [
+         124,
+         0.084
+        ],
+        [
+         125,
+         0.111
+        ],
+        [
+         126,
+         -0.603
+        ],
+        [
+         127,
+         0.511
+        ],
+        [
+         128,
+         -0.045
+        ],
+        [
+         129,
+         0.037
+        ],
+        [
+         130,
+         0.551
+        ],
+        [
+         131,
+         -0.777
+        ],
+        [
+         132,
+         -0.136
+        ],
+        [
+         133,
+         0.079
+        ],
+        [
+         134,
+         -0.157
+        ],
+        [
+         135,
+         -0.13
+        ],
+        [
+         136,
+         0.388
+        ],
+        [
+         137,
+         -0.687
+        ],
+        [
+         138,
+         0.985
+        ],
+        [
+         139,
+         -0.337
+        ],
+        [
+         140,
+         0.153
+        ],
+        [
+         141,
+         -0.428
+        ],
+        [
+         142,
+         0.071
+        ],
+        [
+         143,
+         0.499
+        ],
+        [
+         144,
+         -0.246
+        ],
+        [
+         145,
+         0.285
+        ],
+        [
+         146,
+         -0.722
+        ],
+        [
+         147,
+         -0.818
+        ],
+        [
+         148,
+         0.053
+        ],
+        [
+         149,
+         1.239
+        ],
+        [
+         150,
+         -0.412
+        ],
+        [
+         151,
+         -0.66
+        ],
+        [
+         152,
+         -0.489
+        ],
+        [
+         153,
+         -0.902
+        ],
+        [
+         154,
+         0.376
+        ],
+        [
+         155,
+         -1.089
+        ],
+        [
+         156,
+         1.041
+        ],
+        [
+         157,
+         0.058
+        ],
+        [
+         158,
+         -0.265
+        ],
+        [
+         159,
+         0.701
+        ],
+        [
+         160,
+         -0.897
+        ],
+        [
+         161,
+         0.801
+        ],
+        [
+         162,
+         0.668
+        ],
+        [
+         163,
+         -0.33
+        ],
+        [
+         164,
+         1.199
+        ],
+        [
+         165,
+         -0.909
+        ],
+        [
+         166,
+         -0.54
+        ],
+        [
+         167,
+         0.026
+        ],
+        [
+         168,
+         -0.745
+        ],
+        [
+         169,
+         2.251
+        ],
+        [
+         170,
+         2.066
+        ],
+        [
+         171,
+         0.992
+        ],
+        [
+         172,
+         1.357
+        ],
+        [
+         173,
+         -1.859
+        ],
+        [
+         174,
+         -0.129
+        ],
+        [
+         175,
+         -0.541
+        ],
+        [
+         176,
+         -2.187
+        ],
+        [
+         177,
+         -0.647
+        ],
+        [
+         178,
+         -1.398
+        ],
+        [
+         179,
+         -0.594
+        ],
+        [
+         180,
+         2.349
+        ],
+        [
+         181,
+         -2.057
+        ],
+        [
+         182,
+         -0.045
+        ],
+        [
+         183,
+         0.631
+        ],
+        [
+         184,
+         0.341
+        ],
+        [
+         185,
+         1.911
+        ],
+        [
+         186,
+         -1.27
+        ],
+        [
+         187,
+         0.806
+        ],
+        [
+         188,
+         1.648
+        ],
+        [
+         189,
+         -0.96
+        ],
+        [
+         190,
+         -0.256
+        ],
+        [
+         191,
+         0.963
+        ],
+        [
+         192,
+         -0.705
+        ],
+        [
+         193,
+         0.432
+        ],
+        [
+         194,
+         0.28
+        ],
+        [
+         195,
+         0.588
+        ],
+        [
+         196,
+         0.781
+        ],
+        [
+         197,
+         0.869
+        ],
+        [
+         198,
+         -0.379
+        ],
+        [
+         199,
+         -0.107
+        ],
+        [
+         200,
+         -1.121
+        ],
+        [
+         201,
+         1.142
+        ],
+        [
+         202,
+         -0.343
+        ],
+        [
+         203,
+         -0.385
+        ],
+        [
+         204,
+         0.292
+        ],
+        [
+         205,
+         0.758
+        ],
+        [
+         206,
+         1.45
+        ],
+        [
+         207,
+         -0.762
+        ],
+        [
+         208,
+         0.778
+        ],
+        [
+         209,
+         0.471
+        ],
+        [
+         210,
+         -0.443
+        ],
+        [
+         211,
+         -0.441
+        ],
+        [
+         212,
+         0.171
+        ],
+        [
+         213,
+         0.598
+        ],
+        [
+         214,
+         -0.471
+        ],
+        [
+         215,
+         0.096
+        ],
+        [
+         216,
+         0.012
+        ],
+        [
+         217,
+         0.429
+        ],
+        [
+         218,
+         -0.062
+        ],
+        [
+         219,
+         -0.677
+        ],
+        [
+         220,
+         0.786
+        ],
+        [
+         221,
+         0.643
+        ],
+        [
+         222,
+         0.334
+        ],
+        [
+         223,
+         0.16
+        ],
+        [
+         224,
+         1.065
+        ],
+        [
+         225,
+         0.424
+        ],
+        [
+         226,
+         -0.707
+        ],
+        [
+         227,
+         -0.851
+        ],
+        [
+         228,
+         0.155
+        ],
+        [
+         229,
+         0.685
+        ],
+        [
+         230,
+         -0.541
+        ],
+        [
+         231,
+         -0.144
+        ],
+        [
+         232,
+         -0.455
+        ],
+        [
+         233,
+         0.06
+        ],
+        [
+         234,
+         -0.074
+        ],
+        [
+         235,
+         -0.305
+        ],
+        [
+         236,
+         0.054
+        ],
+        [
+         237,
+         -0.138
+        ],
+        [
+         238,
+         0.26
+        ],
+        [
+         239,
+         -0.358
+        ],
+        [
+         240,
+         -0.03
+        ],
+        [
+         241,
+         0.241
+        ],
+        [
+         242,
+         0.538
+        ],
+        [
+         243,
+         0.191
+        ],
+        [
+         244,
+         0.544
+        ],
+        [
+         245,
+         0.14
+        ],
+        [
+         246,
+         -1.319
+        ],
+        [
+         247,
+         0.065
+        ],
+        [
+         248,
+         0.777
+        ],
+        [
+         249,
+         0.656
+        ]
+       ],
+       "tone": "red",
+       "width": 1.6,
+       "ms": 1500
+      }
+     ]
+    },
+    {
+     "say": "These two are simulated, just to show the look. The top one is fair coin-flip style: every day a fresh draw. The bottom one has quiet stretches and wild bunches, like real returns.",
+     "do": [
+      {
+       "note": "sim",
+       "x": 400,
+       "y": 436,
+       "text": "simulated daily moves, for illustration only",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "This matters because the next two big ideas, the law of large numbers and the central limit theorem, both quietly assume independence. And with market data, that assumption breaks down worst during the volatility spikes, exactly when getting it right matters most.",
+     "do": [
+      {
+       "hide": "qq"
+      },
+      {
+       "note": "trap",
+       "x": 400,
+       "y": 40,
+       "text": "the trap: the next two ideas assume independence",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The law of large numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why is a casino calm about any single hand of cards? Because it knows that over enough hands, the average result gets closer and closer to the true expected average. Any one game is pure luck, but the long run is not.",
+     "do": [
+      {
+       "icon": "cas",
+       "name": "dice",
+       "x": 50,
+       "y": 90,
+       "s": 0.85,
+       "label": "one hand",
+       "tone": "amber"
+      },
+      {
+       "icon": "hse",
+       "name": "bank",
+       "x": 50,
+       "y": 250,
+       "s": 0.85,
+       "label": "the house",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's the law of large numbers. Take n independent draws and average them, and call that X bar n. As n grows without limit, X bar n heads to the true expectation.",
+     "do": [
+      {
+       "eq": "l",
+       "x": 470,
+       "y": 60,
+       "size": 34,
+       "parts": [
+        [
+         "X̄ₙ",
+         "x",
+         "blue"
+        ],
+        [
+         "  →  ",
+         "a"
+        ],
+        [
+         "E[X]",
+         "e",
+         "amber"
+        ],
+        [
+         "   as n → ∞",
+         "n"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's one person rolling a die a thousand times, keeping a running average. After ten rolls it's way off. Then it settles down onto 3.5.",
+     "speak": "Here's one person rolling a die a thousand times, keeping a running average. After ten rolls it's way off. Then it settles down onto 3 point five.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 190,
+       "y": 100,
+       "w": 580,
+       "h": 320,
+       "title": "running average of one die, roll after roll",
+       "xd": [
+        0,
+        1000
+       ],
+       "yd": [
+        1,
+        6
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         3.5,
+         "3.5"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1000 rolls"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "rt",
+       "chart": "r",
+       "pts": [
+        [
+         0,
+         3.5
+        ],
+        [
+         1000,
+         3.5
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "true mean 3.5",
+       "lat": [
+        800,
+        3.5
+       ],
+       "ldy": 18
+      },
+      {
+       "series": "rp",
+       "chart": "r",
+       "pts": [
+        [
+         1,
+         6.0
+        ],
+        [
+         2,
+         5.0
+        ],
+        [
+         3,
+         5.0
+        ],
+        [
+         4,
+         4.75
+        ],
+        [
+         5,
+         4.6
+        ],
+        [
+         6,
+         4.667
+        ],
+        [
+         7,
+         4.714
+        ],
+        [
+         8,
+         4.75
+        ],
+        [
+         9,
+         4.667
+        ],
+        [
+         10,
+         4.6
+        ],
+        [
+         11,
+         4.455
+        ],
+        [
+         12,
+         4.5
+        ],
+        [
+         13,
+         4.462
+        ],
+        [
+         14,
+         4.5
+        ],
+        [
+         15,
+         4.533
+        ],
+        [
+         16,
+         4.5
+        ],
+        [
+         17,
+         4.353
+        ],
+        [
+         18,
+         4.278
+        ],
+        [
+         19,
+         4.263
+        ],
+        [
+         20,
+         4.3
+        ],
+        [
+         21,
+         4.286
+        ],
+        [
+         22,
+         4.273
+        ],
+        [
+         23,
+         4.304
+        ],
+        [
+         24,
+         4.375
+        ],
+        [
+         25,
+         4.24
+        ],
+        [
+         26,
+         4.269
+        ],
+        [
+         27,
+         4.333
+        ],
+        [
+         28,
+         4.321
+        ],
+        [
+         29,
+         4.31
+        ],
+        [
+         30,
+         4.367
+        ],
+        [
+         31,
+         4.323
+        ],
+        [
+         32,
+         4.281
+        ],
+        [
+         33,
+         4.242
+        ],
+        [
+         34,
+         4.265
+        ],
+        [
+         35,
+         4.286
+        ],
+        [
+         36,
+         4.333
+        ],
+        [
+         37,
+         4.297
+        ],
+        [
+         38,
+         4.289
+        ],
+        [
+         39,
+         4.333
+        ],
+        [
+         40,
+         4.25
+        ],
+        [
+         41,
+         4.22
+        ],
+        [
+         42,
+         4.143
+        ],
+        [
+         43,
+         4.093
+        ],
+        [
+         44,
+         4.023
+        ],
+        [
+         45,
+         4.0
+        ],
+        [
+         46,
+         4.022
+        ],
+        [
+         47,
+         4.0
+        ],
+        [
+         48,
+         3.938
+        ],
+        [
+         49,
+         3.918
+        ],
+        [
+         50,
+         3.94
+        ],
+        [
+         51,
+         3.961
+        ],
+        [
+         54,
+         3.963
+        ],
+        [
+         57,
+         3.86
+        ],
+        [
+         60,
+         3.733
+        ],
+        [
+         63,
+         3.762
+        ],
+        [
+         66,
+         3.727
+        ],
+        [
+         69,
+         3.71
+        ],
+        [
+         72,
+         3.778
+        ],
+        [
+         75,
+         3.76
+        ],
+        [
+         78,
+         3.679
+        ],
+        [
+         81,
+         3.617
+        ],
+        [
+         84,
+         3.595
+        ],
+        [
+         87,
+         3.644
+        ],
+        [
+         90,
+         3.667
+        ],
+        [
+         93,
+         3.645
+        ],
+        [
+         96,
+         3.708
+        ],
+        [
+         99,
+         3.758
+        ],
+        [
+         102,
+         3.755
+        ],
+        [
+         105,
+         3.781
+        ],
+        [
+         108,
+         3.806
+        ],
+        [
+         111,
+         3.775
+        ],
+        [
+         114,
+         3.772
+        ],
+        [
+         117,
+         3.803
+        ],
+        [
+         120,
+         3.792
+        ],
+        [
+         123,
+         3.772
+        ],
+        [
+         126,
+         3.77
+        ],
+        [
+         129,
+         3.767
+        ],
+        [
+         132,
+         3.75
+        ],
+        [
+         135,
+         3.756
+        ],
+        [
+         138,
+         3.732
+        ],
+        [
+         141,
+         3.702
+        ],
+        [
+         144,
+         3.681
+        ],
+        [
+         147,
+         3.68
+        ],
+        [
+         150,
+         3.647
+        ],
+        [
+         153,
+         3.654
+        ],
+        [
+         156,
+         3.66
+        ],
+        [
+         159,
+         3.642
+        ],
+        [
+         162,
+         3.66
+        ],
+        [
+         165,
+         3.667
+        ],
+        [
+         168,
+         3.631
+        ],
+        [
+         171,
+         3.655
+        ],
+        [
+         174,
+         3.649
+        ],
+        [
+         177,
+         3.638
+        ],
+        [
+         180,
+         3.611
+        ],
+        [
+         183,
+         3.612
+        ],
+        [
+         186,
+         3.602
+        ],
+        [
+         189,
+         3.614
+        ],
+        [
+         192,
+         3.589
+        ],
+        [
+         195,
+         3.559
+        ],
+        [
+         198,
+         3.576
+        ],
+        [
+         201,
+         3.562
+        ],
+        [
+         211,
+         3.55
+        ],
+        [
+         221,
+         3.52
+        ],
+        [
+         231,
+         3.506
+        ],
+        [
+         241,
+         3.515
+        ],
+        [
+         251,
+         3.502
+        ],
+        [
+         261,
+         3.51
+        ],
+        [
+         271,
+         3.535
+        ],
+        [
+         281,
+         3.527
+        ],
+        [
+         291,
+         3.522
+        ],
+        [
+         301,
+         3.495
+        ],
+        [
+         311,
+         3.537
+        ],
+        [
+         321,
+         3.555
+        ],
+        [
+         331,
+         3.568
+        ],
+        [
+         341,
+         3.581
+        ],
+        [
+         351,
+         3.581
+        ],
+        [
+         361,
+         3.596
+        ],
+        [
+         371,
+         3.62
+        ],
+        [
+         381,
+         3.601
+        ],
+        [
+         391,
+         3.616
+        ],
+        [
+         401,
+         3.608
+        ],
+        [
+         411,
+         3.601
+        ],
+        [
+         421,
+         3.594
+        ],
+        [
+         431,
+         3.587
+        ],
+        [
+         441,
+         3.605
+        ],
+        [
+         451,
+         3.594
+        ],
+        [
+         461,
+         3.605
+        ],
+        [
+         471,
+         3.588
+        ],
+        [
+         481,
+         3.578
+        ],
+        [
+         491,
+         3.574
+        ],
+        [
+         501,
+         3.591
+        ],
+        [
+         511,
+         3.564
+        ],
+        [
+         521,
+         3.572
+        ],
+        [
+         531,
+         3.563
+        ],
+        [
+         541,
+         3.56
+        ],
+        [
+         551,
+         3.55
+        ],
+        [
+         561,
+         3.542
+        ],
+        [
+         571,
+         3.545
+        ],
+        [
+         581,
+         3.54
+        ],
+        [
+         591,
+         3.555
+        ],
+        [
+         601,
+         3.564
+        ],
+        [
+         611,
+         3.553
+        ],
+        [
+         621,
+         3.546
+        ],
+        [
+         631,
+         3.531
+        ],
+        [
+         641,
+         3.534
+        ],
+        [
+         651,
+         3.521
+        ],
+        [
+         661,
+         3.517
+        ],
+        [
+         671,
+         3.496
+        ],
+        [
+         681,
+         3.501
+        ],
+        [
+         691,
+         3.493
+        ],
+        [
+         701,
+         3.498
+        ],
+        [
+         711,
+         3.489
+        ],
+        [
+         721,
+         3.481
+        ],
+        [
+         731,
+         3.491
+        ],
+        [
+         741,
+         3.487
+        ],
+        [
+         751,
+         3.483
+        ],
+        [
+         761,
+         3.478
+        ],
+        [
+         771,
+         3.488
+        ],
+        [
+         781,
+         3.494
+        ],
+        [
+         791,
+         3.485
+        ],
+        [
+         801,
+         3.481
+        ],
+        [
+         811,
+         3.48
+        ],
+        [
+         821,
+         3.501
+        ],
+        [
+         831,
+         3.49
+        ],
+        [
+         841,
+         3.502
+        ],
+        [
+         851,
+         3.491
+        ],
+        [
+         861,
+         3.49
+        ],
+        [
+         871,
+         3.493
+        ],
+        [
+         881,
+         3.503
+        ],
+        [
+         891,
+         3.507
+        ],
+        [
+         901,
+         3.499
+        ],
+        [
+         911,
+         3.486
+        ],
+        [
+         921,
+         3.489
+        ],
+        [
+         931,
+         3.48
+        ],
+        [
+         941,
+         3.487
+        ],
+        [
+         951,
+         3.482
+        ],
+        [
+         961,
+         3.491
+        ],
+        [
+         971,
+         3.497
+        ],
+        [
+         981,
+         3.505
+        ],
+        [
+         991,
+         3.511
+        ],
+        [
+         1000,
+         3.517
+        ]
+       ],
+       "tone": "blue",
+       "ms": 2600,
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "The gap shrinks reliably, not just hopefully. That's the formal reason the house always wins in the long run.",
+     "do": [
+      {
+       "dot": "r10",
+       "chart": "r",
+       "at": [
+        10,
+        4.6
+       ],
+       "text": "after 10: 4.60",
+       "dx": 14,
+       "anchor": "start",
+       "dy": -4,
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "But not at small numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "But read the promise carefully. It says the average gets there eventually. It says nothing about how close you are after five rolls, or after twenty trades.",
+     "do": [
+      {
+       "chart": "p",
+       "x": 40,
+       "y": 70,
+       "w": 460,
+       "h": 350,
+       "title": "eight people, thirty rolls each",
+       "xd": [
+        1,
+        30
+       ],
+       "yd": [
+        1,
+        6
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         3.5,
+         "3.5"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "pm",
+       "chart": "p",
+       "pts": [
+        [
+         1,
+         3.5
+        ],
+        [
+         30,
+         3.5
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Here are eight people, each rolling thirty times. After five rolls their averages are all over the place.",
+     "do": [
+      {
+       "series": "pp0",
+       "chart": "p",
+       "pts": [
+        [
+         1,
+         5.0
+        ],
+        [
+         2,
+         5.5
+        ],
+        [
+         3,
+         4.0
+        ],
+        [
+         4,
+         4.0
+        ],
+        [
+         5,
+         3.4
+        ],
+        [
+         6,
+         3.167
+        ],
+        [
+         7,
+         3.143
+        ],
+        [
+         8,
+         2.875
+        ],
+        [
+         9,
+         3.0
+        ],
+        [
+         10,
+         3.3
+        ],
+        [
+         11,
+         3.545
+        ],
+        [
+         12,
+         3.583
+        ],
+        [
+         13,
+         3.538
+        ],
+        [
+         14,
+         3.643
+        ],
+        [
+         15,
+         3.8
+        ],
+        [
+         16,
+         3.938
+        ],
+        [
+         17,
+         3.765
+        ],
+        [
+         18,
+         3.833
+        ],
+        [
+         19,
+         3.895
+        ],
+        [
+         20,
+         3.8
+        ],
+        [
+         21,
+         3.81
+        ],
+        [
+         22,
+         3.909
+        ],
+        [
+         23,
+         3.957
+        ],
+        [
+         24,
+         3.875
+        ],
+        [
+         25,
+         3.8
+        ],
+        [
+         26,
+         3.808
+        ],
+        [
+         27,
+         3.704
+        ],
+        [
+         28,
+         3.714
+        ],
+        [
+         29,
+         3.724
+        ],
+        [
+         30,
+         3.733
+        ]
+       ],
+       "tone": "blue",
+       "width": 1.8,
+       "ms": 500
+      },
+      {
+       "series": "pp1",
+       "chart": "p",
+       "pts": [
+        [
+         1,
+         2.0
+        ],
+        [
+         2,
+         4.0
+        ],
+        [
+         3,
+         4.333
+        ],
+        [
+         4,
+         4.0
+        ],
+        [
+         5,
+         3.4
+        ],
+        [
+         6,
+         3.667
+        ],
+        [
+         7,
+         3.571
+        ],
+        [
+         8,
+         3.625
+        ],
+        [
+         9,
+         3.667
+        ],
+        [
+         10,
+         3.5
+        ],
+        [
+         11,
+         3.455
+        ],
+        [
+         12,
+         3.667
+        ],
+        [
+         13,
+         3.769
+        ],
+        [
+         14,
+         3.929
+        ],
+        [
+         15,
+         3.733
+        ],
+        [
+         16,
+         3.688
+        ],
+        [
+         17,
+         3.529
+        ],
+        [
+         18,
+         3.667
+        ],
+        [
+         19,
+         3.684
+        ],
+        [
+         20,
+         3.6
+        ],
+        [
+         21,
+         3.667
+        ],
+        [
+         22,
+         3.727
+        ],
+        [
+         23,
+         3.652
+        ],
+        [
+         24,
+         3.708
+        ],
+        [
+         25,
+         3.6
+        ],
+        [
+         26,
+         3.577
+        ],
+        [
+         27,
+         3.593
+        ],
+        [
+         28,
+         3.5
+        ],
+        [
+         29,
+         3.552
+        ],
+        [
+         30,
+         3.633
+        ]
+       ],
+       "tone": "green",
+       "width": 1.8,
+       "ms": 500
+      },
+      {
+       "series": "pp2",
+       "chart": "p",
+       "pts": [
+        [
+         1,
+         3.0
+        ],
+        [
+         2,
+         2.0
+        ],
+        [
+         3,
+         2.667
+        ],
+        [
+         4,
+         3.0
+        ],
+        [
+         5,
+         2.8
+        ],
+        [
+         6,
+         3.167
+        ],
+        [
+         7,
+         3.0
+        ],
+        [
+         8,
+         2.875
+        ],
+        [
+         9,
+         2.667
+        ],
+        [
+         10,
+         2.9
+        ],
+        [
+         11,
+         3.0
+        ],
+        [
+         12,
+         3.0
+        ],
+        [
+         13,
+         3.0
+        ],
+        [
+         14,
+         3.214
+        ],
+        [
+         15,
+         3.333
+        ],
+        [
+         16,
+         3.375
+        ],
+        [
+         17,
+         3.412
+        ],
+        [
+         18,
+         3.556
+        ],
+        [
+         19,
+         3.421
+        ],
+        [
+         20,
+         3.35
+        ],
+        [
+         21,
+         3.238
+        ],
+        [
+         22,
+         3.136
+        ],
+        [
+         23,
+         3.13
+        ],
+        [
+         24,
+         3.125
+        ],
+        [
+         25,
+         3.24
+        ],
+        [
+         26,
+         3.308
+        ],
+        [
+         27,
+         3.407
+        ],
+        [
+         28,
+         3.429
+        ],
+        [
+         29,
+         3.414
+        ],
+        [
+         30,
+         3.5
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.8,
+       "ms": 500
+      },
+      {
+       "series": "pp3",
+       "chart": "p",
+       "pts": [
+        [
+         1,
+         4.0
+        ],
+        [
+         2,
+         3.0
+        ],
+        [
+         3,
+         2.333
+        ],
+        [
+         4,
+         2.25
+        ],
+        [
+         5,
+         2.8
+        ],
+        [
+         6,
+         2.667
+        ],
+        [
+         7,
+         2.857
+        ],
+        [
+         8,
+         3.25
+        ],
+        [
+         9,
+         3.333
+        ],
+        [
+         10,
+         3.6
+        ],
+        [
+         11,
+         3.455
+        ],
+        [
+         12,
+         3.25
+        ],
+        [
+         13,
+         3.077
+        ],
+        [
+         14,
+         3.0
+        ],
+        [
+         15,
+         3.067
+        ],
+        [
+         16,
+         3.125
+        ],
+        [
+         17,
+         3.176
+        ],
+        [
+         18,
+         3.278
+        ],
+        [
+         19,
+         3.368
+        ],
+        [
+         20,
+         3.35
+        ],
+        [
+         21,
+         3.238
+        ],
+        [
+         22,
+         3.227
+        ],
+        [
+         23,
+         3.261
+        ],
+        [
+         24,
+         3.333
+        ],
+        [
+         25,
+         3.24
+        ],
+        [
+         26,
+         3.231
+        ],
+        [
+         27,
+         3.148
+        ],
+        [
+         28,
+         3.25
+        ],
+        [
+         29,
+         3.345
+        ],
+        [
+         30,
+         3.3
+        ]
+       ],
+       "tone": "red",
+       "width": 1.8,
+       "ms": 500
+      },
+      {
+       "series": "pp4",
+       "chart": "p",
+       "pts": [
+        [
+         1,
+         5.0
+        ],
+        [
+         2,
+         5.5
+        ],
+        [
+         3,
+         4.667
+        ],
+        [
+         4,
+         4.75
+        ],
+        [
+         5,
+         4.2
+        ],
+        [
+         6,
+         3.833
+        ],
+        [
+         7,
+         3.571
+        ],
+        [
+         8,
+         3.25
+        ],
+        [
+         9,
+         3.333
+        ],
+        [
+         10,
+         3.3
+        ],
+        [
+         11,
+         3.182
+        ],
+        [
+         12,
+         3.333
+        ],
+        [
+         13,
+         3.231
+        ],
+        [
+         14,
+         3.357
+        ],
+        [
+         15,
+         3.333
+        ],
+        [
+         16,
+         3.312
+        ],
+        [
+         17,
+         3.471
+        ],
+        [
+         18,
+         3.5
+        ],
+        [
+         19,
+         3.421
+        ],
+        [
+         20,
+         3.5
+        ],
+        [
+         21,
+         3.476
+        ],
+        [
+         22,
+         3.364
+        ],
+        [
+         23,
+         3.348
+        ],
+        [
+         24,
+         3.375
+        ],
+        [
+         25,
+         3.44
+        ],
+        [
+         26,
+         3.5
+        ],
+        [
+         27,
+         3.593
+        ],
+        [
+         28,
+         3.643
+        ],
+        [
+         29,
+         3.69
+        ],
+        [
+         30,
+         3.633
+        ]
+       ],
+       "tone": "chalk",
+       "width": 1.8,
+       "ms": 500
+      },
+      {
+       "series": "pp5",
+       "chart": "p",
+       "pts": [
+        [
+         1,
+         2.0
+        ],
+        [
+         2,
+         3.0
+        ],
+        [
+         3,
+         4.0
+        ],
+        [
+         4,
+         4.5
+        ],
+        [
+         5,
+         4.6
+        ],
+        [
+         6,
+         4.0
+        ],
+        [
+         7,
+         4.0
+        ],
+        [
+         8,
+         4.0
+        ],
+        [
+         9,
+         3.889
+        ],
+        [
+         10,
+         3.8
+        ],
+        [
+         11,
+         3.636
+        ],
+        [
+         12,
+         3.5
+        ],
+        [
+         13,
+         3.615
+        ],
+        [
+         14,
+         3.786
+        ],
+        [
+         15,
+         3.6
+        ],
+        [
+         16,
+         3.625
+        ],
+        [
+         17,
+         3.647
+        ],
+        [
+         18,
+         3.667
+        ],
+        [
+         19,
+         3.579
+        ],
+        [
+         20,
+         3.5
+        ],
+        [
+         21,
+         3.476
+        ],
+        [
+         22,
+         3.5
+        ],
+        [
+         23,
+         3.609
+        ],
+        [
+         24,
+         3.667
+        ],
+        [
+         25,
+         3.6
+        ],
+        [
+         26,
+         3.538
+        ],
+        [
+         27,
+         3.481
+        ],
+        [
+         28,
+         3.429
+        ],
+        [
+         29,
+         3.483
+        ],
+        [
+         30,
+         3.433
+        ]
+       ],
+       "tone": "blue",
+       "width": 1.8,
+       "ms": 500
+      },
+      {
+       "series": "pp6",
+       "chart": "p",
+       "pts": [
+        [
+         1,
+         4.0
+        ],
+        [
+         2,
+         5.0
+        ],
+        [
+         3,
+         4.333
+        ],
+        [
+         4,
+         3.5
+        ],
+        [
+         5,
+         3.2
+        ],
+        [
+         6,
+         2.833
+        ],
+        [
+         7,
+         3.143
+        ],
+        [
+         8,
+         3.125
+        ],
+        [
+         9,
+         3.0
+        ],
+        [
+         10,
+         3.3
+        ],
+        [
+         11,
+         3.182
+        ],
+        [
+         12,
+         3.0
+        ],
+        [
+         13,
+         2.846
+        ],
+        [
+         14,
+         2.786
+        ],
+        [
+         15,
+         2.733
+        ],
+        [
+         16,
+         2.688
+        ],
+        [
+         17,
+         2.824
+        ],
+        [
+         18,
+         2.778
+        ],
+        [
+         19,
+         2.895
+        ],
+        [
+         20,
+         2.8
+        ],
+        [
+         21,
+         2.952
+        ],
+        [
+         22,
+         3.0
+        ],
+        [
+         23,
+         2.957
+        ],
+        [
+         24,
+         2.875
+        ],
+        [
+         25,
+         2.84
+        ],
+        [
+         26,
+         2.962
+        ],
+        [
+         27,
+         2.926
+        ],
+        [
+         28,
+         2.857
+        ],
+        [
+         29,
+         2.828
+        ],
+        [
+         30,
+         2.8
+        ]
+       ],
+       "tone": "green",
+       "width": 1.8,
+       "ms": 500
+      },
+      {
+       "series": "pp7",
+       "chart": "p",
+       "pts": [
+        [
+         1,
+         1.0
+        ],
+        [
+         2,
+         2.5
+        ],
+        [
+         3,
+         3.667
+        ],
+        [
+         4,
+         3.5
+        ],
+        [
+         5,
+         3.8
+        ],
+        [
+         6,
+         3.833
+        ],
+        [
+         7,
+         3.571
+        ],
+        [
+         8,
+         3.75
+        ],
+        [
+         9,
+         3.778
+        ],
+        [
+         10,
+         3.7
+        ],
+        [
+         11,
+         3.636
+        ],
+        [
+         12,
+         3.417
+        ],
+        [
+         13,
+         3.231
+        ],
+        [
+         14,
+         3.214
+        ],
+        [
+         15,
+         3.067
+        ],
+        [
+         16,
+         3.25
+        ],
+        [
+         17,
+         3.412
+        ],
+        [
+         18,
+         3.333
+        ],
+        [
+         19,
+         3.316
+        ],
+        [
+         20,
+         3.4
+        ],
+        [
+         21,
+         3.333
+        ],
+        [
+         22,
+         3.273
+        ],
+        [
+         23,
+         3.261
+        ],
+        [
+         24,
+         3.208
+        ],
+        [
+         25,
+         3.28
+        ],
+        [
+         26,
+         3.192
+        ],
+        [
+         27,
+         3.259
+        ],
+        [
+         28,
+         3.179
+        ],
+        [
+         29,
+         3.276
+        ],
+        [
+         30,
+         3.333
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.8,
+       "ms": 500
+      }
+     ]
+    },
+    {
+     "say": "The spread of an average does shrink as n grows. Its variance is one die's variance divided by n. For thirty rolls, 2.92 divided by 30 is about 0.097.",
+     "speak": "The spread of an average does shrink as n grows. Its variance is one die's variance divided by n. For thirty rolls, 2 point nine two divided by 30 is about nought point nought nine seven.",
+     "do": [
+      {
+       "gap": "pb",
+       "chart": "p",
+       "top": [
+        [
+         1,
+         5.208
+        ],
+        [
+         2,
+         4.708
+        ],
+        [
+         3,
+         4.486
+        ],
+        [
+         4,
+         4.354
+        ],
+        [
+         5,
+         4.264
+        ],
+        [
+         6,
+         4.197
+        ],
+        [
+         7,
+         4.145
+        ],
+        [
+         8,
+         4.104
+        ],
+        [
+         9,
+         4.069
+        ],
+        [
+         10,
+         4.04
+        ],
+        [
+         11,
+         4.015
+        ],
+        [
+         12,
+         3.993
+        ],
+        [
+         13,
+         3.974
+        ],
+        [
+         14,
+         3.956
+        ],
+        [
+         15,
+         3.941
+        ],
+        [
+         16,
+         3.927
+        ],
+        [
+         17,
+         3.914
+        ],
+        [
+         18,
+         3.903
+        ],
+        [
+         19,
+         3.892
+        ],
+        [
+         20,
+         3.882
+        ],
+        [
+         21,
+         3.873
+        ],
+        [
+         22,
+         3.864
+        ],
+        [
+         23,
+         3.856
+        ],
+        [
+         24,
+         3.849
+        ],
+        [
+         25,
+         3.842
+        ],
+        [
+         26,
+         3.835
+        ],
+        [
+         27,
+         3.829
+        ],
+        [
+         28,
+         3.823
+        ],
+        [
+         29,
+         3.817
+        ],
+        [
+         30,
+         3.812
+        ]
+       ],
+       "bot": [
+        [
+         1,
+         1.792
+        ],
+        [
+         2,
+         2.292
+        ],
+        [
+         3,
+         2.514
+        ],
+        [
+         4,
+         2.646
+        ],
+        [
+         5,
+         2.736
+        ],
+        [
+         6,
+         2.803
+        ],
+        [
+         7,
+         2.855
+        ],
+        [
+         8,
+         2.896
+        ],
+        [
+         9,
+         2.931
+        ],
+        [
+         10,
+         2.96
+        ],
+        [
+         11,
+         2.985
+        ],
+        [
+         12,
+         3.007
+        ],
+        [
+         13,
+         3.026
+        ],
+        [
+         14,
+         3.044
+        ],
+        [
+         15,
+         3.059
+        ],
+        [
+         16,
+         3.073
+        ],
+        [
+         17,
+         3.086
+        ],
+        [
+         18,
+         3.097
+        ],
+        [
+         19,
+         3.108
+        ],
+        [
+         20,
+         3.118
+        ],
+        [
+         21,
+         3.127
+        ],
+        [
+         22,
+         3.136
+        ],
+        [
+         23,
+         3.144
+        ],
+        [
+         24,
+         3.151
+        ],
+        [
+         25,
+         3.158
+        ],
+        [
+         26,
+         3.165
+        ],
+        [
+         27,
+         3.171
+        ],
+        [
+         28,
+         3.177
+        ],
+        [
+         29,
+         3.183
+        ],
+        [
+         30,
+         3.188
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.2
+      },
+      {
+       "eq": "vn",
+       "x": 650,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "Var(X̄ₙ) = ",
+         "l"
+        ],
+        [
+         "Var(X)",
+         "v",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "n",
+         "n",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "vn30",
+       "x": 650,
+       "y": 160,
+       "text": "n = 30: 2.92 ÷ 30 ≈ 0.097",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So a twenty-trade backtest can easily sit far from a strategy's true average. That's why this site asks for at least thirty out-of-sample trades before trusting a result. Thirty isn't magic. It's a practical floor, so that a handful of lucky or unlucky trades can't dominate.",
+     "do": [
+      {
+       "box": "bt",
+       "x": 520,
+       "y": 210,
+       "w": 250,
+       "h": 90,
+       "text": "20 trades",
+       "sub": "can be miles off",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "fl",
+       "x": 520,
+       "y": 320,
+       "w": 250,
+       "h": 90,
+       "text": "≥ 30 trades",
+       "sub": "a floor, not magic",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four times the draws",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put numbers on the spread. The standard deviation of an average is sigma divided by the square root of n. With 5 rolls, that's 1.71 divided by the square root of 5, about 0.76.",
+     "speak": "Let's put numbers on the spread. The standard deviation of an average is sigma divided by the square root of n. With 5 rolls, that's 1 point seven one divided by the square root of 5, about nought point seven six.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 50,
+       "size": 34,
+       "parts": [
+        [
+         "σ(average) = ",
+         "l"
+        ],
+        [
+         "σ",
+         "s",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "√n",
+         "n",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 90,
+       "w": 680,
+       "h": 330,
+       "title": "spread of the average of n rolls",
+       "xd": [
+        0,
+        100
+       ],
+       "yd": [
+        0,
+        1.9
+       ],
+       "yt": [
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1.0"
+        ],
+        [
+         1.71,
+         "1.71"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         80,
+         "80"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "cs",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.7078
+        ],
+        [
+         1.5,
+         1.3944
+        ],
+        [
+         2,
+         1.2076
+        ],
+        [
+         3,
+         0.986
+        ],
+        [
+         4,
+         0.8539
+        ],
+        [
+         5,
+         0.7638
+        ],
+        [
+         6,
+         0.6972
+        ],
+        [
+         8,
+         0.6038
+        ],
+        [
+         10,
+         0.5401
+        ],
+        [
+         13,
+         0.4737
+        ],
+        [
+         16,
+         0.427
+        ],
+        [
+         20,
+         0.3819
+        ],
+        [
+         25,
+         0.3416
+        ],
+        [
+         30,
+         0.3118
+        ],
+        [
+         40,
+         0.27
+        ],
+        [
+         50,
+         0.2415
+        ],
+        [
+         60,
+         0.2205
+        ],
+        [
+         70,
+         0.2041
+        ],
+        [
+         80,
+         0.1909
+        ],
+        [
+         90,
+         0.18
+        ],
+        [
+         100,
+         0.1708
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1600
+      },
+      {
+       "dot": "c5",
+       "chart": "c",
+       "at": [
+        5,
+        0.764
+       ],
+       "text": "5 rolls: 0.76",
+       "dx": 14,
+       "dy": -6,
+       "anchor": "start",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Now average four times as many rolls, 20 instead of 5. What does that spread become? Pause and lock in a guess.",
+     "ask": {
+      "q": "With 5 rolls the average has σ ≈ 0.76. Average 20 rolls instead. What does σ become?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "About 0.38. Four times the draws only halves the spread, because of the square root. To halve it again, you'd need 80 draws.",
+     "speak": "About nought point three eight. Four times the draws only halves the spread, because of the square root. To halve it again, you'd need 80 draws.",
+     "do": [
+      {
+       "dot": "c20",
+       "chart": "c",
+       "at": [
+        20,
+        0.382
+       ],
+       "text": "20 rolls: 0.38",
+       "dx": 12,
+       "dy": -18,
+       "anchor": "start",
+       "size": 19
+      },
+      {
+       "dot": "c80",
+       "chart": "c",
+       "at": [
+        80,
+        0.191
+       ],
+       "text": "80 rolls: 0.19",
+       "dy": -22,
+       "size": 19
+      },
+      {
+       "note": "x4",
+       "x": 520,
+       "y": 200,
+       "text": "4× the draws → ½ the spread",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The central limit theorem",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a stranger fact. The law of large numbers tells you where the average ends up. The central limit theorem tells you the shape of the average along the way.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 360,
+       "title": "how likely each value of the average is",
+       "xd": [
+        0.5,
+        6.5
+       ],
+       "yd": [
+        0,
+        1.45
+       ],
+       "yt": [],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         3.5,
+         "3.5"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 24
+      }
+     ]
+    },
+    {
+     "say": "Start with one roll. It's flat: every face is equally likely. Nothing like a bell.",
+     "do": [
+      {
+       "series": "k1",
+       "chart": "k",
+       "pts": [
+        [
+         0.5,
+         0
+        ],
+        [
+         0.5,
+         0.1667
+        ],
+        [
+         6.5,
+         0.1667
+        ],
+        [
+         6.5,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "label": "1 roll: flat",
+       "lat": [
+        1.5,
+        0.16666666666666666
+       ],
+       "ldy": -16,
+       "ms": 1100
+      }
+     ]
+    },
+    {
+     "say": "Average five rolls, and the shape already bends into a hump in the middle.",
+     "do": [
+      {
+       "series": "k5",
+       "chart": "k",
+       "pts": [
+        [
+         1.0,
+         0.0006
+        ],
+        [
+         1.2,
+         0.0032
+        ],
+        [
+         1.4,
+         0.0096
+        ],
+        [
+         1.6,
+         0.0225
+        ],
+        [
+         1.8,
+         0.045
+        ],
+        [
+         2.0,
+         0.081
+        ],
+        [
+         2.2,
+         0.1318
+        ],
+        [
+         2.4,
+         0.1961
+        ],
+        [
+         2.6,
+         0.2701
+        ],
+        [
+         2.8,
+         0.3472
+        ],
+        [
+         3.0,
+         0.4186
+        ],
+        [
+         3.2,
+         0.4726
+        ],
+        [
+         3.4,
+         0.5015
+        ],
+        [
+         3.6,
+         0.5015
+        ],
+        [
+         3.8,
+         0.4726
+        ],
+        [
+         4.0,
+         0.4186
+        ],
+        [
+         4.2,
+         0.3472
+        ],
+        [
+         4.4,
+         0.2701
+        ],
+        [
+         4.6,
+         0.1961
+        ],
+        [
+         4.8,
+         0.1318
+        ],
+        [
+         5.0,
+         0.081
+        ],
+        [
+         5.2,
+         0.045
+        ],
+        [
+         5.4,
+         0.0225
+        ],
+        [
+         5.6,
+         0.0096
+        ],
+        [
+         5.8,
+         0.0032
+        ],
+        [
+         6.0,
+         0.0006
+        ]
+       ],
+       "tone": "green",
+       "label": "average of 5",
+       "lat": [
+        5.15,
+        0.22
+       ],
+       "ldx": 30,
+       "lanchor": "start",
+       "ms": 1300
+      }
+     ]
+    },
+    {
+     "say": "Average thirty, and it's a tall, narrow bell centred on 3.5. These curves are computed exactly from the die, not sketched.",
+     "speak": "Average thirty, and it's a tall, narrow bell centred on 3 point five. These curves are computed exactly from the die, not sketched.",
+     "do": [
+      {
+       "series": "k30",
+       "chart": "k",
+       "pts": [
+        [
+         1.9,
+         0.0
+        ],
+        [
+         1.9333,
+         0.0
+        ],
+        [
+         1.9667,
+         0.0
+        ],
+        [
+         2.0,
+         0.0
+        ],
+        [
+         2.0333,
+         0.0
+        ],
+        [
+         2.0667,
+         0.0
+        ],
+        [
+         2.1,
+         0.0
+        ],
+        [
+         2.1333,
+         0.0001
+        ],
+        [
+         2.1667,
+         0.0001
+        ],
+        [
+         2.2,
+         0.0001
+        ],
+        [
+         2.2333,
+         0.0002
+        ],
+        [
+         2.2667,
+         0.0004
+        ],
+        [
+         2.3,
+         0.0006
+        ],
+        [
+         2.3333,
+         0.0009
+        ],
+        [
+         2.3667,
+         0.0014
+        ],
+        [
+         2.4,
+         0.0022
+        ],
+        [
+         2.4333,
+         0.0032
+        ],
+        [
+         2.4667,
+         0.0047
+        ],
+        [
+         2.5,
+         0.0068
+        ],
+        [
+         2.5333,
+         0.0097
+        ],
+        [
+         2.5667,
+         0.0137
+        ],
+        [
+         2.6,
+         0.019
+        ],
+        [
+         2.6333,
+         0.0261
+        ],
+        [
+         2.6667,
+         0.0352
+        ],
+        [
+         2.7,
+         0.047
+        ],
+        [
+         2.7333,
+         0.0619
+        ],
+        [
+         2.7667,
+         0.0805
+        ],
+        [
+         2.8,
+         0.1033
+        ],
+        [
+         2.8333,
+         0.131
+        ],
+        [
+         2.8667,
+         0.164
+        ],
+        [
+         2.9,
+         0.2029
+        ],
+        [
+         2.9333,
+         0.248
+        ],
+        [
+         2.9667,
+         0.2995
+        ],
+        [
+         3.0,
+         0.3574
+        ],
+        [
+         3.0333,
+         0.4215
+        ],
+        [
+         3.0667,
+         0.4913
+        ],
+        [
+         3.1,
+         0.5661
+        ],
+        [
+         3.1333,
+         0.6447
+        ],
+        [
+         3.1667,
+         0.7258
+        ],
+        [
+         3.2,
+         0.8078
+        ],
+        [
+         3.2333,
+         0.8889
+        ],
+        [
+         3.2667,
+         0.967
+        ],
+        [
+         3.3,
+         1.0402
+        ],
+        [
+         3.3333,
+         1.1064
+        ],
+        [
+         3.3667,
+         1.1637
+        ],
+        [
+         3.4,
+         1.2102
+        ],
+        [
+         3.4333,
+         1.2445
+        ],
+        [
+         3.4667,
+         1.2656
+        ],
+        [
+         3.5,
+         1.2727
+        ],
+        [
+         3.5333,
+         1.2656
+        ],
+        [
+         3.5667,
+         1.2445
+        ],
+        [
+         3.6,
+         1.2102
+        ],
+        [
+         3.6333,
+         1.1637
+        ],
+        [
+         3.6667,
+         1.1064
+        ],
+        [
+         3.7,
+         1.0402
+        ],
+        [
+         3.7333,
+         0.967
+        ],
+        [
+         3.7667,
+         0.8889
+        ],
+        [
+         3.8,
+         0.8078
+        ],
+        [
+         3.8333,
+         0.7258
+        ],
+        [
+         3.8667,
+         0.6447
+        ],
+        [
+         3.9,
+         0.5661
+        ],
+        [
+         3.9333,
+         0.4913
+        ],
+        [
+         3.9667,
+         0.4215
+        ],
+        [
+         4.0,
+         0.3574
+        ],
+        [
+         4.0333,
+         0.2995
+        ],
+        [
+         4.0667,
+         0.248
+        ],
+        [
+         4.1,
+         0.2029
+        ],
+        [
+         4.1333,
+         0.164
+        ],
+        [
+         4.1667,
+         0.131
+        ],
+        [
+         4.2,
+         0.1033
+        ],
+        [
+         4.2333,
+         0.0805
+        ],
+        [
+         4.2667,
+         0.0619
+        ],
+        [
+         4.3,
+         0.047
+        ],
+        [
+         4.3333,
+         0.0352
+        ],
+        [
+         4.3667,
+         0.0261
+        ],
+        [
+         4.4,
+         0.019
+        ],
+        [
+         4.4333,
+         0.0137
+        ],
+        [
+         4.4667,
+         0.0097
+        ],
+        [
+         4.5,
+         0.0068
+        ],
+        [
+         4.5333,
+         0.0047
+        ],
+        [
+         4.5667,
+         0.0032
+        ],
+        [
+         4.6,
+         0.0022
+        ],
+        [
+         4.6333,
+         0.0014
+        ],
+        [
+         4.6667,
+         0.0009
+        ],
+        [
+         4.7,
+         0.0006
+        ],
+        [
+         4.7333,
+         0.0004
+        ],
+        [
+         4.7667,
+         0.0002
+        ],
+        [
+         4.8,
+         0.0001
+        ],
+        [
+         4.8333,
+         0.0001
+        ],
+        [
+         4.8667,
+         0.0001
+        ],
+        [
+         4.9,
+         0.0
+        ],
+        [
+         4.9333,
+         0.0
+        ],
+        [
+         4.9667,
+         0.0
+        ],
+        [
+         5.0,
+         0.0
+        ],
+        [
+         5.0333,
+         0.0
+        ],
+        [
+         5.0667,
+         0.0
+        ],
+        [
+         5.1,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "label": "average of 30: a bell",
+       "lat": [
+        4.15,
+        1.12
+       ],
+       "lanchor": "start",
+       "ldx": 8,
+       "ms": 1500
+      }
+     ]
+    },
+    {
+     "say": "It's like mixing paints. However odd each colour is on its own, mix enough of them together and you tend to get the same smooth grey.",
+     "do": [
+      {
+       "note": "paint",
+       "x": 210,
+       "y": 150,
+       "text": "mix enough →\nthe same smooth bell",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The bell's recipe",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the theorem written down. For large n, the average is roughly a normal distribution. N stands for normal, the bell curve.",
+     "do": [
+      {
+       "eq": "n",
+       "x": 400,
+       "y": 60,
+       "size": 38,
+       "parts": [
+        [
+         "X̄ₙ ≈ ",
+         "l"
+        ],
+        [
+         "N",
+         "N",
+         "green"
+        ],
+        [
+         " ( ",
+         "o"
+        ],
+        [
+         "E[X]",
+         "c",
+         null,
+         true
+        ],
+        [
+         " ,  ",
+         "cm",
+         null,
+         true
+        ],
+        [
+         "Var(X) ÷ n",
+         "w",
+         null,
+         true
+        ],
+        [
+         " )",
+         "cl"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Its centre is the expectation, the same 3.5 as one roll.",
+     "speak": "Its centre is the expectation, the same 3 point five as one roll.",
+     "do": [
+      {
+       "reveal": "n",
+       "part": [
+        "c",
+        "cm"
+       ]
+      },
+      {
+       "hl": "n",
+       "part": "c",
+       "tone": "amber"
+      },
+      {
+       "box": "nc",
+       "x": 60,
+       "y": 110,
+       "w": 320,
+       "h": 80,
+       "text": "centre: E[X] = 3.5",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Its variance is one roll's variance divided by n, so the bell gets narrower as n grows. For 5 rolls, that's 2.92 divided by 5, about 0.583. For 30 rolls, about 0.097.",
+     "speak": "Its variance is one roll's variance divided by n, so the bell gets narrower as n grows. For 5 rolls, that's 2 point nine two divided by 5, about nought point five eight three. For 30 rolls, about nought point nought nine seven.",
+     "do": [
+      {
+       "reveal": "n",
+       "part": "w"
+      },
+      {
+       "hl": "n",
+       "part": "w",
+       "tone": "blue"
+      },
+      {
+       "box": "nw",
+       "x": 420,
+       "y": 110,
+       "w": 320,
+       "h": 80,
+       "text": "width: Var(X) ÷ n",
+       "sub": "n=5: 0.583 · n=30: 0.097",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the shape of one draw doesn't matter. It can be flat, lopsided, or lumpy. It just needs a finite mean, a finite variance, and draws that are independent.",
+     "do": [
+      {
+       "hl": "n"
+      },
+      {
+       "note": "cond",
+       "x": 400,
+       "y": 222,
+       "text": "any shape · finite mean and variance · independent draws",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A question from the lesson. What's the difference between the law of large numbers and the central limit theorem? What does each one actually promise? Pause and decide.",
+     "ask": {
+      "q": "Law of large numbers vs central limit theorem: what does each one promise?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "The law of large numbers is about where the average ends up: one number, the true expectation. The central limit theorem is about the shape of the uncertainty that's left on the way: a bell, centred on the expectation, with variance shrinking as one over n. Neither one promises how close you are at a small n.",
+     "do": [
+      {
+       "box": "lln",
+       "x": 60,
+       "y": 260,
+       "w": 320,
+       "h": 100,
+       "text": "large numbers",
+       "sub": "where: → E[X]",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "clt",
+       "x": 420,
+       "y": 260,
+       "w": 320,
+       "h": 100,
+       "text": "central limit",
+       "sub": "shape: a bell, Var ÷ n",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "nei",
+       "x": 400,
+       "y": 395,
+       "text": "neither promises anything at small n",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why bells show up everywhere",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's why this matters even if you never add anything up yourself. A day's return is built from lots of small trades added together. A portfolio's return is many positions added together.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 70,
+       "w": 330,
+       "h": 80,
+       "text": "a day's return",
+       "sub": "= many small trades",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "t2",
+       "x": 430,
+       "y": 70,
+       "w": 330,
+       "h": 80,
+       "text": "a portfolio's return",
+       "sub": "= many positions",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The adding already happened, before you ever see the number. That's why so many things in nature and markets look roughly bell-shaped. It's not that every ingredient is secretly normal.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 160,
+       "y": 185,
+       "w": 480,
+       "h": 80,
+       "text": "sums of many pieces → roughly a bell",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "t1",
+        "t3"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "t2",
+        "t3"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And that's the trap to avoid. The average of many die rolls looks normal, but one roll is flat. The theorem is about sums and averages. It says nothing about the pieces themselves being normal.",
+     "do": [
+      {
+       "box": "t4",
+       "x": 160,
+       "y": 300,
+       "w": 480,
+       "h": 90,
+       "text": "the average looks normal",
+       "sub": "≠ the pieces are normal",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who uses this",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "These ideas aren't just for traders. The same maths runs four quite different jobs.",
+     "do": [
+      {
+       "note": "w0",
+       "x": 400,
+       "y": 40,
+       "text": "one toolkit, four jobs",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Insurers price a policy near the expected payout, plus a margin. Across thousands of independent customers, the law of large numbers makes the average payout predictable, even though one customer isn't.",
+     "do": [
+      {
+       "icon": "ins",
+       "name": "shield",
+       "x": 40,
+       "y": 75,
+       "s": 0.75,
+       "label": "insurance",
+       "tone": "blue"
+      },
+      {
+       "note": "insn",
+       "x": 77,
+       "y": 195,
+       "text": "expected payout",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Factories measure a sample of parts and treat the average as roughly normal. That's what makes a rule like flag anything more than 3 standard deviations from target meaningful.",
+     "do": [
+      {
+       "icon": "fac",
+       "name": "factory",
+       "x": 230,
+       "y": 75,
+       "s": 0.75,
+       "label": "quality control",
+       "tone": "green"
+      },
+      {
+       "note": "facn",
+       "x": 267,
+       "y": 195,
+       "text": "CLT: 3σ alarm",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A poll's margin of error comes from the same theorem. Each person answers yes or no, a 0 or a 1, and the poll is the average of all of them.",
+     "do": [
+      {
+       "icon": "pol",
+       "name": "crowd",
+       "x": 420,
+       "y": 75,
+       "s": 0.75,
+       "label": "polling",
+       "tone": "purple"
+      },
+      {
+       "note": "poln",
+       "x": 457,
+       "y": 195,
+       "text": "average of 0s, 1s",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And in finance, expectation and variance are the two inputs to building a portfolio. The central limit theorem is the reason to start by treating a combined return as roughly normal, and then correct it, for fat tails, skew, and clustering.",
+     "do": [
+      {
+       "icon": "fin",
+       "name": "up",
+       "x": 610,
+       "y": 75,
+       "s": 0.75,
+       "label": "finance",
+       "tone": "amber"
+      },
+      {
+       "note": "finn",
+       "x": 647,
+       "y": 195,
+       "text": "mean + variance",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "box": "corr",
+       "x": 120,
+       "y": 300,
+       "w": 560,
+       "h": 90,
+       "text": "start roughly normal → then correct",
+       "sub": "fat tails, skew, clustering (GARCH)",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every trade is a bet on something that hasn't happened yet. Without probability, you could list scenarios, but you couldn't put one number on a position. Expectation itself began in 1654, with Pascal and Fermat splitting the stakes of an unfinished game.",
+     "do": [
+      {
+       "line": "tl",
+       "points": [
+        [
+         60,
+         200
+        ],
+        [
+         740,
+         200
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "note": "y0",
+       "x": 110,
+       "y": 175,
+       "text": "1654",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "d0",
+       "x": 110,
+       "y": 240,
+       "text": "Pascal & Fermat:\nexpectation",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "In 1900, Louis Bachelier priced options on French government bonds as an expected payoff.",
+     "speak": "In 1900, Louis Bashelyay priced options on French government bonds as an expected payoff.",
+     "do": [
+      {
+       "note": "y1",
+       "x": 300,
+       "y": 175,
+       "text": "1900",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "d1",
+       "x": 300,
+       "y": 240,
+       "text": "Bachelier: options\nas expected payoffs",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "In 1978, Breeden and Litzenberger showed the reverse: option prices reveal the probabilities the market implies.",
+     "do": [
+      {
+       "note": "y2",
+       "x": 500,
+       "y": 175,
+       "text": "1978",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "d2",
+       "x": 500,
+       "y": 240,
+       "text": "Breeden & Litzenberger:\nprices reveal odds",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "And between 1979 and 1981, Harrison and Kreps, then Harrison and Pliska, proved that if there's no free lunch, every derivative price is a discounted expectation. That's how derivatives are still priced today.",
+     "do": [
+      {
+       "note": "y3",
+       "x": 690,
+       "y": 175,
+       "text": "1979–81",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "d3",
+       "x": 690,
+       "y": 240,
+       "text": "Harrison, Kreps\n& Pliska",
+       "size": 17
+      },
+      {
+       "box": "px",
+       "x": 150,
+       "y": 320,
+       "w": 500,
+       "h": 80,
+       "text": "a price = a discounted expectation",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: August 2007",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine you run a quant fund. For several days running, your daily loss has been many standard deviations. Your risk model treats each day as an independent draw from a bell curve. On that model, even one such day should essentially never happen.",
+     "do": [
+      {
+       "icon": "w1",
+       "name": "down",
+       "x": 40,
+       "y": 70,
+       "s": 0.7,
+       "label": "day 1",
+       "tone": "red"
+      },
+      {
+       "icon": "w2",
+       "name": "down",
+       "x": 170,
+       "y": 70,
+       "s": 0.7,
+       "label": "day 2",
+       "tone": "red"
+      },
+      {
+       "icon": "w3",
+       "name": "down",
+       "x": 300,
+       "y": 70,
+       "s": 0.7,
+       "label": "day 3",
+       "tone": "red"
+      },
+      {
+       "icon": "w4",
+       "name": "warn",
+       "x": 450,
+       "y": 70,
+       "s": 0.7,
+       "label": "Monday?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A colleague says: a streak like this is so unlikely it can't go on, so today has to be calm. What do you conclude? Pause and decide.",
+     "ask": {
+      "q": "After several 'impossible' loss days in a row, is a calm day due?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "col",
+       "x": 400,
+       "y": 215,
+       "text": "“a calm day is due”: right or wrong?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Nothing is due. If the days really were independent, the past would say nothing about today. And they aren't independent: big days come in bunches. So the safer reading of a streak is that it may carry on. Expect more turbulence, and cut size until volatility settles.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 60,
+       "y": 245,
+       "w": 680,
+       "h": 80,
+       "text": "big days cluster → the streak may continue",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's what happened in August 2007, in what was later called the quant quake. Goldman Sachs's finance chief, David Viniar, was reported as saying they were seeing 25-standard deviation moves, several days in a row. On independent bell-curve days that is essentially impossible. A run of them is the signature of dependence between days, and fatter tails than the bell allows.",
+     "speak": "That's what happened in August 2007, in what was later called the quant quake. Goldman Sachs's finance chief, David Vinnyar, was reported as saying they were seeing 25-standard deviation moves, several days in a row. On independent bell-curve days that is essentially impossible. A run of them is the signature of dependence between days, and fatter tails than the bell allows.",
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 340,
+       "w": 680,
+       "h": 84,
+       "text": "“25-standard deviation moves, several days in a row”",
+       "sub": "quant quake, August 2007",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four common mistakes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's gather the mistakes people make with these ideas. Number one: assuming returns are independent because the theorem needs it. Volatility clustering breaks that, worst in a crisis.",
+     "do": [
+      {
+       "note": "pt",
+       "x": 400,
+       "y": 40,
+       "text": "where these ideas get misused",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "1  assuming\nindependence",
+       "sub": "clustering breaks it",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Number two: thinking the average looks normal, so the pieces must be normal. One die roll is flat.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "2  average normal\n= pieces normal",
+       "sub": "one roll is flat",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Number three: expecting the law of large numbers to work at a small n. Twenty trades can sit far from the truth.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "3  trusting\na small n",
+       "sub": "20 trades can mislead",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Number four: treating variance as the whole of risk. Variance punishes moves up and down equally. For a lopsided strategy, like rare big losses, it can understate the risk that matters. That's what skew and fat-tail measures are for.",
+     "do": [
+      {
+       "box": "m4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "4  variance\n= all the risk",
+       "sub": "it hides skew",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This lesson has no desk test of its own. It's the vocabulary underneath almost everything else on this site.",
+     "do": [
+      {
+       "note": "wt",
+       "x": 400,
+       "y": 40,
+       "text": "the language under every number",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A backtest's expected profit and hit rate are expectations. The odds of a rate move, read off interest-rate futures, are probabilities. And the loss limits on a desk come from the chance of a loss.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "expected P&L",
+       "sub": "hit rates",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "u2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "policy odds",
+       "sub": "rate futures",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "u3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "risk limits",
+       "sub": "chance of a loss",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And knowing when independence fails tells you when those numbers will mislead you. A result built on twenty trades, or a model that assumes calm days are independent of wild ones, deserves suspicion.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 100,
+       "y": 220,
+       "w": 600,
+       "h": 90,
+       "text": "independence fails → numbers mislead",
+       "sub": "small samples, clustered days",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's maths, not a trading signal. But every later lesson that says assume normality, or the average converges, is now a claim you can check instead of a phrase you take on faith.",
+     "do": [
+      {
+       "note": "wn",
+       "x": 400,
+       "y": 370,
+       "text": "description, not advice: now you can check the claims",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A random variable is a rule that turns uncertain outcomes into numbers. Its expectation is the probability-weighted average, 3.5 for a die, and its variance is the weighted squared spread, about 2.92.",
+     "speak": "Let's recap. A random variable is a rule that turns uncertain outcomes into numbers. Its expectation is the probability-weighted average, 3 point five for a die, and its variance is the weighted squared spread, about 2 point nine two.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "E[X] = weighted average · Var = weighted squared spread",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Averaging many independent draws pulls you to the expectation, and the spread shrinks with the square root of n. The shape becomes a bell, whatever one draw looks like.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "average of n → E[X], spread ÷ √n, shape → a bell",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Both of those promises lean on independence, which markets break when it hurts most. So assume roughly normal, then correct.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "needs independence: markets break it in crises",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the worked example, a slider that grows the bell, and practice rounds with other dice. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the worked die, the bell slider and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

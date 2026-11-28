@@ -1,5 +1,6 @@
 {
   "slug": "vega-volatility-surface",
+  "voice": "bm_george",
   "title": "Vega and the volatility surface, explained",
   "lesson": "lessons/vega-volatility-surface.html",
   "minutes": 5,
@@ -70,8 +71,8 @@
       { "say": "On the first day the VIX rises above VIX3M, the next week has run wider than matched calm days: about three quarters of a normal day's range more on the S&P and Nasdaq, and less but still clear on gold and dollar-yen.",
         "speak": "On the first day the VIX rises above VIX three M, the next week has run wider than matched calm days: about three quarters of a normal day's range more on the S and P and Nasdaq, and less but still clear on gold and dollar yen.",
         "do": [ {"box":"w","x":60,"y":74,"w":680,"h":82,"text":"Curve inverts → a wider week","sub":"S&P +0.76 ATR · Nasdaq +0.82 · gold and USD/JPY about +0.4","tone":"green"} ] },
-      { "say": "A separate test found the next month runs wider too, and that held in both halves of the history.",
-        "do": [ {"box":"m","x":60,"y":174,"w":680,"h":82,"text":"…and a wider month","sub":"held in both halves of the history","tone":"green"} ] },
+      { "say": "A separate test suggested the next month runs wider too. But after a re-run it had too few cases to tell, so the week is the result to lean on.",
+        "do": [ {"box":"m","x":60,"y":174,"w":680,"h":82,"text":"…a wider month?","sub":"too few cases to tell after a re-run","tone":"amber"} ] },
       { "say": "What it doesn't tell you is direction. After an inversion, there was no reliable way the market went next. And the skew itself hasn't been tested as a signal here yet.",
         "do": [ {"box":"dir","x":60,"y":274,"w":680,"h":82,"text":"Direction · the skew as a signal","sub":"nothing found · not tested yet","tone":"red"}, {"cross":"dir"} ] },
       { "say": "So the practical read: if the VIX curve inverts, expect bigger ranges for a while, and size for it. Don't read it as a call on which way.",

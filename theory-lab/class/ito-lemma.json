@@ -1,5 +1,6 @@
 {
  "slug": "ito-lemma",
+  "voice": "bm_george",
  "title": "Brownian motion and Itô's lemma, from scratch",
  "lesson": "lessons/ito-lemma.html",
  "minutes": 7,

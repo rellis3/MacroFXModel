@@ -1,0 +1,2946 @@
+{
+ "slug": "delta-hedging-gamma-scalping",
+ "title": "Delta hedging and gamma scalping, from scratch",
+ "lesson": "lessons/delta-hedging-gamma-scalping.html",
+ "minutes": 18,
+ "blurb": "Hedge away direction and what's left is a race: gamma pays you for movement, theta charges rent. The equation, the breakeven move, the costs and 1987.",
+ "sources": [
+  "lessons/delta-hedging-gamma-scalping.html"
+ ],
+ "scenes": [
+  {
+   "title": "Four risks in one option",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An option carries several risks at once. Which way the stock goes. How much it moves. How fast time passes. And where implied volatility goes, the yearly move the option's price assumes.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 30,
+       "y": 70,
+       "w": 175,
+       "h": 84,
+       "text": "direction",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 218,
+       "y": 70,
+       "w": 175,
+       "h": 84,
+       "text": "how much\nit moves",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "r3",
+       "x": 406,
+       "y": 70,
+       "w": 175,
+       "h": 84,
+       "text": "time\npassing",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "r4",
+       "x": 594,
+       "y": 70,
+       "w": 175,
+       "h": 84,
+       "text": "implied\nvolatility",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A hedge is a way of choosing which of those you keep. A delta hedge removes the first one, direction, to a first approximation.",
+     "do": [
+      {
+       "cross": "r1"
+      },
+      {
+       "note": "h1",
+       "x": 117,
+       "y": 186,
+       "text": "delta hedge removes this",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What remains is a position on movement itself. If you bought the option, you're long gamma: paid when the stock moves a lot, charged when it doesn't. If you sold it, you're short gamma, and everything flips.",
+     "do": [
+      {
+       "box": "lg",
+       "x": 60,
+       "y": 230,
+       "w": 320,
+       "h": 90,
+       "text": "bought: long gamma",
+       "sub": "paid for big moves",
+       "tone": "green"
+      },
+      {
+       "box": "sg",
+       "x": 420,
+       "y": 230,
+       "w": 320,
+       "h": 90,
+       "text": "sold: short gamma",
+       "sub": "paid for quiet",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the question 'is this a good trade?' always comes down to one thing. Will the stock move more than the option's price assumed? This class is the accounting behind that sentence, not a strategy to copy.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 375,
+       "text": "will it move more than the price assumed?",
+       "size": 25,
+       "tone": "amber"
+      },
+      {
+       "note": "q2",
+       "x": 400,
+       "y": 415,
+       "text": "the accounting, not a strategy to copy",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cancel the direction",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's make it concrete. You buy a call on a stock trading at $100. A call is the right to buy at a fixed price, the strike, here also $100. With 21 trading days to go and 20 percent implied volatility, it costs $2.30.",
+     "speak": "Let's make it concrete. You buy a call on a stock trading at a hundred dollars. A call is the right to buy at a fixed price, the strike, here also a hundred dollars. With 21 trading days to go and 20 percent implied volatility, it costs two dollars thirty.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 70,
+       "w": 300,
+       "h": 90,
+       "text": "1 call, strike $100",
+       "sub": "costs $2.30",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "To start with, the call gains about 51 cents for every dollar the stock rises. That number, about a half, is the delta. So owning the call is a bit like owning 51 shares for every 100 the option covers.",
+     "do": [
+      {
+       "box": "dl",
+       "x": 40,
+       "y": 190,
+       "w": 300,
+       "h": 90,
+       "text": "delta ≈ 0.51",
+       "sub": "acts like 51 shares per 100",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now cancel it. Sell 51 shares short, a position that makes money when the stock falls. A small move up or down now barely changes your total.",
+     "do": [
+      {
+       "box": "sh",
+       "x": 470,
+       "w": 290,
+       "y": 70,
+       "h": 90,
+       "text": "short 51 shares",
+       "sub": "gains when it falls",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c1",
+        "sh"
+       ],
+       "label": "cancels",
+       "tone": "amber"
+      },
+      {
+       "icon": "bal",
+       "name": "scales",
+       "x": 540,
+       "y": 190,
+       "s": 1.1,
+       "label": "net direction ≈ 0",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "You've hedged the direction away. So what's left? Two things that pull against each other.",
+     "do": [
+      {
+       "note": "left",
+       "x": 400,
+       "y": 400,
+       "text": "what's left: two forces pulling against each other",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sell high, buy low: gamma",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the first one. Delta doesn't stay put. Suppose the stock rises to $101.30.",
+     "speak": "Here's the first one. Delta doesn't stay put. Suppose the stock rises to a hundred and one dollars thirty.",
+     "do": [
+      {
+       "chart": "p",
+       "x": 30,
+       "y": 60,
+       "w": 480,
+       "h": 340,
+       "title": "the stock price",
+       "xd": [
+        -0.3,
+        2.3
+       ],
+       "yd": [
+        99.3,
+        102.0
+       ],
+       "yt": [
+        [
+         100,
+         "$100"
+        ],
+        [
+         101.3,
+         "$101.30"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         1,
+         "next"
+        ],
+        [
+         2,
+         "after"
+        ]
+       ],
+       "pl": 70
+      },
+      {
+       "series": "p1",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         1,
+         101.3
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      },
+      {
+       "box": "hg",
+       "x": 540,
+       "y": 70,
+       "w": 230,
+       "h": 90,
+       "text": "your hedge",
+       "sub": "short 51",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now the call acts like about 60 shares, not 51. Your hedge is too small, so the rule says sell nine more shares, at the higher price.",
+     "do": [
+      {
+       "dot": "d1",
+       "chart": "p",
+       "at": [
+        1,
+        101.3
+       ],
+       "text": "sell 9 more",
+       "tone": "amber",
+       "dy": -16
+      },
+      {
+       "sub": "hg",
+       "text": "short 60"
+      }
+     ]
+    },
+    {
+     "say": "Then the stock falls back to $100. Now you're over-hedged, so you buy those nine back, cheaper.",
+     "speak": "Then the stock falls back to a hundred dollars. Now you're over-hedged, so you buy those nine back, cheaper.",
+     "do": [
+      {
+       "series": "p2",
+       "chart": "p",
+       "pts": [
+        [
+         1,
+         101.3
+        ],
+        [
+         2,
+         100
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      },
+      {
+       "dot": "d2",
+       "chart": "p",
+       "at": [
+        2,
+        100
+       ],
+       "text": "buy 9 back",
+       "tone": "green",
+       "dy": 28,
+       "anchor": "end"
+      },
+      {
+       "sub": "hg",
+       "text": "short 51 again"
+      }
+     ]
+    },
+    {
+     "say": "You did nothing clever. The rule forced you to sell into strength and buy into weakness, and each round trip leaves a little profit. How fast delta changes is called gamma, and it pays you for movement.",
+     "do": [
+      {
+       "box": "sb",
+       "x": 540,
+       "y": 200,
+       "w": 230,
+       "h": 100,
+       "text": "sell high,\nbuy low",
+       "sub": "forced by the rule",
+       "tone": "green"
+      },
+      {
+       "note": "gm",
+       "x": 655,
+       "y": 345,
+       "text": "gamma: how fast",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "gm2",
+       "x": 655,
+       "y": 372,
+       "text": "delta changes",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The rent: theta",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the catch. Picture renting a swing set by the day. You pay a fixed fee every day, even if the swing doesn't move.",
+     "do": [
+      {
+       "icon": "fee",
+       "name": "clock",
+       "x": 90,
+       "y": 70,
+       "s": 1.1,
+       "label": "a fee, every day",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In return, every time it swings far you collect a prize, and the further it swings, the bigger the prize. If it swings less than the fee was set for, you lose. If it swings more, you win.",
+     "do": [
+      {
+       "icon": "prize",
+       "name": "gold",
+       "x": 600,
+       "y": 70,
+       "s": 1.1,
+       "label": "a prize for big swings",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "fee",
+        "prize"
+       ],
+       "label": "a race",
+       "tone": "amber",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "The fee is theta, the prize is gamma, and how far it was expected to swing is the implied volatility. For our call, the rent is about five and a half cents a day if the stock sits still.",
+     "do": [
+      {
+       "box": "th",
+       "x": 140,
+       "y": 250,
+       "w": 520,
+       "h": 90,
+       "text": "theta ≈ −$0.055 a day",
+       "sub": "the rent for owning gamma",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the real question is a race. Do the small profits from the stock's wiggles add up to more than the daily rent?",
+     "do": [
+      {
+       "note": "race",
+       "x": 400,
+       "y": 395,
+       "text": "wiggle profits  vs  daily rent",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The maths, step 1: what you hold",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build the one equation behind all this, a piece at a time. Start with what you hold.",
+     "speak": "Now let's build the one equation behind all this, a piece at a time. Start with what you hold.",
+     "do": [
+      {
+       "eq": "pi",
+       "x": 400,
+       "y": 80,
+       "size": 44,
+       "parts": [
+        [
+         "Π",
+         "p",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "C",
+         "c",
+         null,
+         true
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "ΔS",
+         "ds",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Call the whole position Pi. It's one call, worth C.",
+     "speak": "Call the whole position Pi. It's one call, worth C.",
+     "do": [
+      {
+       "reveal": "pi",
+       "part": "c"
+      },
+      {
+       "hl": "pi",
+       "part": "c",
+       "tone": "blue"
+      },
+      {
+       "box": "bp",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 80,
+       "text": "Π: the hedged position",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "bc",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 80,
+       "text": "C: the call's price",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Minus delta shares of the stock, at price S. Delta is the call's sensitivity to the stock, so the short shares offset it.",
+     "do": [
+      {
+       "reveal": "pi",
+       "part": [
+        "m",
+        "ds"
+       ]
+      },
+      {
+       "hl": "pi",
+       "part": "ds",
+       "tone": "red"
+      },
+      {
+       "box": "bd",
+       "x": 40,
+       "y": 275,
+       "w": 340,
+       "h": 90,
+       "text": "Δ: delta",
+       "sub": "change in C per $1 stock move",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "bs",
+       "x": 420,
+       "y": 275,
+       "w": 340,
+       "h": 90,
+       "text": "S: the stock price",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For a call, delta sits between zero and one. Ours is about 0.51.",
+     "speak": "For a call, delta sits between zero and one. Ours is about nought point five one.",
+     "do": [
+      {
+       "hl": "pi"
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 410,
+       "text": "call delta: between 0 and 1 · ours ≈ 0.51",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 2: one small step in time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a short time passes, called d t, and the stock moves by d S. The call's price changes in three pieces.",
+     "speak": "Now a short time passes, called d t, and the stock moves by d S. The call's price changes in three pieces.",
+     "do": [
+      {
+       "eq": "dc",
+       "x": 400,
+       "y": 60,
+       "size": 36,
+       "parts": [
+        [
+         "dC = ",
+         "l"
+        ],
+        [
+         "Δ dS",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "½Γ dS²",
+         "b",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p2",
+         null,
+         true
+        ],
+        [
+         "Θ dt",
+         "c",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, delta times the move. That's the straight-line part.",
+     "do": [
+      {
+       "reveal": "dc",
+       "part": "a"
+      },
+      {
+       "hl": "dc",
+       "part": "a",
+       "tone": "blue"
+      },
+      {
+       "box": "ka",
+       "x": 30,
+       "y": 120,
+       "w": 235,
+       "h": 84,
+       "text": "Δ dS",
+       "sub": "the straight line",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, half of gamma times the move squared. That's the curvature: the call gains more from a rise than it loses from an equal fall.",
+     "do": [
+      {
+       "reveal": "dc",
+       "part": [
+        "p1",
+        "b"
+       ]
+      },
+      {
+       "hl": "dc",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "box": "kb",
+       "x": 282,
+       "y": 120,
+       "w": 235,
+       "h": 84,
+       "text": "½Γ dS²",
+       "sub": "the bend",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third, theta times the time step: the value lost to time. This is an approximation, and it leaves out bigger-power terms and any change in implied volatility, which come back later.",
+     "do": [
+      {
+       "reveal": "dc",
+       "part": [
+        "p2",
+        "c"
+       ]
+      },
+      {
+       "hl": "dc",
+       "part": "c",
+       "tone": "red"
+      },
+      {
+       "box": "kc",
+       "x": 535,
+       "y": 120,
+       "w": 235,
+       "h": 84,
+       "text": "Θ dt",
+       "sub": "time decay",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Your short shares lose delta times d S exactly. Subtract it, and the delta terms cancel. What survives is time decay plus curvature.",
+     "speak": "Your short shares lose delta times d S exactly. Subtract it, and the delta terms cancel. What survives is time decay plus curvature.",
+     "do": [
+      {
+       "hl": "dc"
+      },
+      {
+       "cross": "ka"
+      },
+      {
+       "eq": "dp",
+       "x": 400,
+       "y": 260,
+       "size": 38,
+       "parts": [
+        [
+         "dΠ = ",
+         "l",
+         "amber"
+        ],
+        [
+         "Θ dt",
+         "c",
+         "red"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "½Γ dS²",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A question from the lesson's self-test. This position is called direction-neutral. So why does it still make money when the stock falls sharply? Pause and decide.",
+     "ask": {
+      "q": "A delta-hedged long call is 'direction-neutral'. Why does it still make money when the stock falls sharply?",
+      "wait": 8
+     },
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Step 3: theta pays for gamma",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Because the move enters only as d S squared, and a square is positive either way. A big fall earns the same gamma gain as an equal rise. You see it as shares bought back cheaper after the fall.",
+     "speak": "Because the move enters only as d S squared, and a square is positive either way. A big fall earns the same gamma gain as an equal rise. You see it as shares bought back cheaper after the fall.",
+     "do": [
+      {
+       "note": "sq",
+       "x": 400,
+       "y": 45,
+       "text": "(−2)² = (+2)² : up and down pay the same",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now one fact from the Black-Scholes equation, with a zero interest rate. Theta is fixed by gamma and by the implied volatility, sigma, the option was priced with. It's minus a half, sigma squared, S squared, gamma.",
+     "speak": "Now one fact from the Black Scholes equation, with a zero interest rate. Theta is fixed by gamma and by the implied volatility, sigma, the option was priced with. It's minus a half, sigma squared, S squared, gamma.",
+     "do": [
+      {
+       "eq": "th",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "Θ = ",
+         "l",
+         "red"
+        ],
+        [
+         "−½ σ² S² Γ",
+         "r",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "thn",
+       "x": 400,
+       "y": 150,
+       "text": "the rent is set by the volatility in the price",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Put that in, and you get the headline identity. Your day equals half of gamma, times a gap.",
+     "speak": "Put that in, and you get the headline identity. Your day equals half of gamma, times a gap.",
+     "do": [
+      {
+       "eq": "id",
+       "x": 400,
+       "y": 215,
+       "size": 40,
+       "parts": [
+        [
+         "dΠ = ",
+         "l",
+         "amber"
+        ],
+        [
+         "½Γ",
+         "g"
+        ],
+        [
+         " ( ",
+         "o",
+         null,
+         true
+        ],
+        [
+         "dS²",
+         "a",
+         null,
+         true
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "σ²S²dt",
+         "b",
+         null,
+         true
+        ],
+        [
+         " )",
+         "c",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "id",
+       "part": "g",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In the gap, first, d S squared: the stock's actual squared move. Realised movement.",
+     "speak": "In the gap, first, d S squared: the stock's actual squared move. Realised movement.",
+     "do": [
+      {
+       "reveal": "id",
+       "part": [
+        "o",
+        "a"
+       ]
+      },
+      {
+       "hl": "id",
+       "part": "a",
+       "tone": "green"
+      },
+      {
+       "box": "ba",
+       "x": 40,
+       "y": 275,
+       "w": 340,
+       "h": 84,
+       "text": "dS²: what it really did",
+       "sub": "realised movement",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Minus sigma squared, S squared, d t: the squared move the option's price assumed. Implied movement. Zero when they match, positive when the stock moves more, negative when it moves less.",
+     "speak": "Minus sigma squared, S squared, d t: the squared move the option's price assumed. Implied movement. Zero when they match, positive when the stock moves more, negative when it moves less.",
+     "do": [
+      {
+       "reveal": "id",
+       "part": [
+        "m",
+        "b",
+        "c"
+       ]
+      },
+      {
+       "hl": "id",
+       "part": "b",
+       "tone": "red"
+      },
+      {
+       "box": "bb",
+       "x": 420,
+       "y": 275,
+       "w": 340,
+       "h": 84,
+       "text": "σ²S²dt: what was priced",
+       "sub": "implied movement",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "hl": "id"
+      },
+      {
+       "note": "fin",
+       "x": 400,
+       "y": 400,
+       "text": "your day = realised movement − implied movement",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The breakeven move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how big a move breaks even? Write the move as a percentage, r. The gap is zero when r is sigma times the square root of d t.",
+     "speak": "So how big a move breaks even? Write the move as a percentage, r. The gap is zero when r is sigma times the square root of d t.",
+     "do": [
+      {
+       "eq": "be",
+       "x": 400,
+       "y": 70,
+       "size": 32,
+       "parts": [
+        [
+         "breakeven = ",
+         "l"
+        ],
+        [
+         "σ",
+         "s",
+         "amber"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "√dt",
+         "d",
+         "blue"
+        ],
+        [
+         "  =  0.20 ÷ √252  =  1.26%",
+         "n",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One trading day is one 252nd of a year. The square root of 252 is about 16. So at 20 percent implied, the breakeven is 20 divided by about 16: 1.26 percent a day.",
+     "speak": "One trading day is one two hundred and fifty second of a year. The square root of two hundred and fifty two is about sixteen. So at 20 percent implied, the breakeven is 20 divided by about sixteen: one point two six percent a day.",
+     "do": [
+      {
+       "reveal": "be",
+       "part": "n"
+      },
+      {
+       "hl": "be",
+       "part": "n",
+       "tone": "green"
+      },
+      {
+       "box": "b1",
+       "x": 200,
+       "y": 130,
+       "w": 400,
+       "h": 80,
+       "text": "1.26% a day",
+       "sub": "the move the price implies",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Another self-test question. Implied volatility is 30 percent. Roughly how big a daily move does a hedged long option need to break even that day? Pause and work it out.",
+     "speak": "Another self-test question. Implied volatility is 30 percent. Roughly how big a daily move does a hedged long option need to break even that day? Pause and work it out.",
+     "ask": {
+      "q": "Implied vol is 30%. Roughly what daily move does a delta-hedged long option need to break even?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "be"
+      }
+     ]
+    },
+    {
+     "say": "About 1.89 percent: 0.30 divided by the square root of 252. At 40 percent it doubles to 2.52 percent.",
+     "speak": "About one point eight nine percent: nought point three nought divided by the square root of two hundred and fifty two. At 40 percent it doubles to two point five two percent.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 60,
+       "y": 245,
+       "w": 320,
+       "h": 80,
+       "text": "30% → 1.89% a day",
+       "tone": "amber"
+      },
+      {
+       "box": "b3",
+       "x": 420,
+       "y": 245,
+       "w": 320,
+       "h": 80,
+       "text": "40% → 2.52% a day",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Notice it doesn't depend on the strike, on gamma, or on the days left. Those scale the size of the profit and loss, not the breakeven.",
+     "do": [
+      {
+       "note": "nd",
+       "x": 400,
+       "y": 380,
+       "text": "breakeven: only implied vol and the time step",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "nd2",
+       "x": 400,
+       "y": 412,
+       "text": "gamma and days left set the size, not the line",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: one day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real numbers for our call. Black-Scholes gives a price of 2.303, delta 0.5115, gamma 0.0691, theta minus 0.0548 a day, and vega 0.1151 per volatility point.",
+     "speak": "Now the real numbers for our call. Black Scholes gives a price of two point three nought three, delta nought point five one one five, gamma nought point nought six nine one, theta minus nought point nought five four eight a day, and vega nought point one one five one per volatility point.",
+     "do": [
+      {
+       "box": "gk",
+       "x": 30,
+       "y": 60,
+       "w": 260,
+       "h": 150,
+       "text": "C = $2.303\nΔ = 0.5115\nΓ = 0.0691\nΘ = −$0.0548 a day\nν = $0.1151 per point",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The stock closes up 2 percent. Half of gamma times S squared is 345.4. The squared move is 0.0004, the priced-in squared move is 0.000159, and the gap times 345.4 gives plus 8.33 cents.",
+     "speak": "The stock closes up 2 percent. Half of gamma times S squared is three hundred and forty five point four. The squared move is nought point nought nought nought four, the priced-in squared move is nought point nought nought nought one five nine, and the gap times three hundred and forty five point four gives plus eight point three three cents.",
+     "do": [
+      {
+       "box": "calc",
+       "x": 30,
+       "y": 230,
+       "w": 260,
+       "h": 150,
+       "text": "½ΓS² = 345.4\n× (0.0004 − 0.000159)\n= +$0.0833",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Repricing the option in full gives 8.27 cents, a hair lower, because the identity is an approximation. Here's the whole curve for one day.",
+     "speak": "Repricing the option in full gives eight point two seven cents, a hair lower, because the identity is an approximation. Here's the whole curve for one day.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 315,
+       "y": 60,
+       "w": 465,
+       "h": 345,
+       "title": "one hedged day: P&L per share vs the move",
+       "xd": [
+        -3.5,
+        3.5
+       ],
+       "yd": [
+        -0.09,
+        0.3
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.05,
+         "−5¢"
+        ],
+        [
+         0.1,
+         "+10¢"
+        ],
+        [
+         0.2,
+         "+20¢"
+        ]
+       ],
+       "xt": [
+        [
+         -3,
+         "−3%"
+        ],
+        [
+         -1.26,
+         "−1.26"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1.26,
+         "+1.26"
+        ],
+        [
+         3,
+         "+3%"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "cv",
+       "chart": "d",
+       "pts": [
+        [
+         -3.1,
+         0.2772
+        ],
+        [
+         -3.0,
+         0.2561
+        ],
+        [
+         -2.9,
+         0.2357
+        ],
+        [
+         -2.8,
+         0.216
+        ],
+        [
+         -2.7,
+         0.197
+        ],
+        [
+         -2.6,
+         0.1787
+        ],
+        [
+         -2.5,
+         0.1611
+        ],
+        [
+         -2.4,
+         0.1442
+        ],
+        [
+         -2.3,
+         0.1279
+        ],
+        [
+         -2.2,
+         0.1124
+        ],
+        [
+         -2.1,
+         0.0975
+        ],
+        [
+         -2.0,
+         0.0834
+        ],
+        [
+         -1.9,
+         0.0699
+        ],
+        [
+         -1.8,
+         0.0571
+        ],
+        [
+         -1.7,
+         0.045
+        ],
+        [
+         -1.6,
+         0.0336
+        ],
+        [
+         -1.5,
+         0.0229
+        ],
+        [
+         -1.4,
+         0.0129
+        ],
+        [
+         -1.3,
+         0.0035
+        ],
+        [
+         -1.2,
+         -0.0051
+        ],
+        [
+         -1.1,
+         -0.013
+        ],
+        [
+         -1.0,
+         -0.0203
+        ],
+        [
+         -0.9,
+         -0.0269
+        ],
+        [
+         -0.8,
+         -0.0327
+        ],
+        [
+         -0.7,
+         -0.0379
+        ],
+        [
+         -0.6,
+         -0.0424
+        ],
+        [
+         -0.5,
+         -0.0462
+        ],
+        [
+         -0.4,
+         -0.0493
+        ],
+        [
+         -0.3,
+         -0.0517
+        ],
+        [
+         -0.2,
+         -0.0535
+        ],
+        [
+         -0.1,
+         -0.0545
+        ],
+        [
+         0.0,
+         -0.0548
+        ],
+        [
+         0.1,
+         -0.0545
+        ],
+        [
+         0.2,
+         -0.0535
+        ],
+        [
+         0.3,
+         -0.0517
+        ],
+        [
+         0.4,
+         -0.0493
+        ],
+        [
+         0.5,
+         -0.0462
+        ],
+        [
+         0.6,
+         -0.0424
+        ],
+        [
+         0.7,
+         -0.0379
+        ],
+        [
+         0.8,
+         -0.0327
+        ],
+        [
+         0.9,
+         -0.0269
+        ],
+        [
+         1.0,
+         -0.0203
+        ],
+        [
+         1.1,
+         -0.013
+        ],
+        [
+         1.2,
+         -0.0051
+        ],
+        [
+         1.3,
+         0.0035
+        ],
+        [
+         1.4,
+         0.0129
+        ],
+        [
+         1.5,
+         0.0229
+        ],
+        [
+         1.6,
+         0.0336
+        ],
+        [
+         1.7,
+         0.045
+        ],
+        [
+         1.8,
+         0.0571
+        ],
+        [
+         1.9,
+         0.0699
+        ],
+        [
+         2.0,
+         0.0834
+        ],
+        [
+         2.1,
+         0.0975
+        ],
+        [
+         2.2,
+         0.1124
+        ],
+        [
+         2.3,
+         0.1279
+        ],
+        [
+         2.4,
+         0.1442
+        ],
+        [
+         2.5,
+         0.1611
+        ],
+        [
+         2.6,
+         0.1787
+        ],
+        [
+         2.7,
+         0.197
+        ],
+        [
+         2.8,
+         0.216
+        ],
+        [
+         2.9,
+         0.2357
+        ],
+        [
+         3.0,
+         0.2561
+        ],
+        [
+         3.1,
+         0.2772
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1800,
+       "width": 2.6
+      },
+      {
+       "dot": "p2",
+       "chart": "d",
+       "at": [
+        2,
+        0.0834
+       ],
+       "text": "+2%: +8¢",
+       "tone": "green",
+       "dx": -10,
+       "dy": -12,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "A flat day costs the rent, 5.48 cents. A 1 percent day still loses, about 2 cents. A 3 percent day makes 25.6 cents.",
+     "speak": "A flat day costs the rent, five point four eight cents. A 1 percent day still loses, about 2 cents. A 3 percent day makes twenty five point six cents.",
+     "do": [
+      {
+       "dot": "p0",
+       "chart": "d",
+       "at": [
+        0,
+        -0.0548
+       ],
+       "text": "flat: −5.5¢",
+       "tone": "red",
+       "dx": -14,
+       "dy": 6,
+       "anchor": "end"
+      },
+      {
+       "dot": "p3",
+       "chart": "d",
+       "at": [
+        3,
+        0.2561
+       ],
+       "text": "+3%: +26¢",
+       "tone": "green",
+       "dx": -10,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "The gain grows with the square of the move. So it's the average squared move that matters, not the typical day. One 5 percent day can pay for a lot of half-percent days.",
+     "do": [
+      {
+       "note": "sqn",
+       "x": 160,
+       "y": 418,
+       "text": "big days pay for quiet ones",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Over the option's whole life",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now add up every day until expiry. If you re-hedge continuously and implied volatility stays put, the total looks like this.",
+     "speak": "Now add up every day until expiry. If you re-hedge continuously and implied volatility stays put, the total looks like this.",
+     "do": [
+      {
+       "eq": "lf",
+       "x": 400,
+       "y": 70,
+       "size": 32,
+       "parts": [
+        [
+         "P&L = ",
+         "l"
+        ],
+        [
+         "½ ∫",
+         "i",
+         null,
+         true
+        ],
+        [
+         "  ΓS²  ",
+         "g",
+         null,
+         true
+        ],
+        [
+         "× (realised² − implied²)",
+         "v",
+         null,
+         true
+        ],
+        [
+         "  dt",
+         "d",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The long S sign means add up over every instant until expiry.",
+     "speak": "The long S sign means add up over every instant until expiry.",
+     "do": [
+      {
+       "reveal": "lf",
+       "part": [
+        "i",
+        "d"
+       ]
+      },
+      {
+       "hl": "lf",
+       "part": [
+        "i",
+        "d"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Inside, you're paid on the gap between realised and implied variance, the squared volatilities.",
+     "do": [
+      {
+       "reveal": "lf",
+       "part": "v"
+      },
+      {
+       "hl": "lf",
+       "part": "v",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And it's weighted by gamma times S squared, called dollar gamma: how much convexity you hold at each moment. Dollar gamma is largest when the stock sits near the strike with little time left. So the rent you pay depends on the path the stock takes.",
+     "do": [
+      {
+       "reveal": "lf",
+       "part": "g"
+      },
+      {
+       "hl": "lf",
+       "part": "g",
+       "tone": "amber"
+      },
+      {
+       "box": "dg",
+       "x": 80,
+       "y": 130,
+       "w": 640,
+       "h": 90,
+       "text": "ΓS² = dollar gamma",
+       "sub": "biggest near the strike, late on: rent follows the path",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's a published result, from El Karoui, Jeanblanc-Picqué and Shreve, in 1998. And there's a rule of thumb. For an at-the-money option, it's close to vega times the gap in volatility.",
+     "speak": "That's a published result, from El Karoui, Jeanblanc Picque and Shreve, in 1998. And there's a rule of thumb. For an at-the-money option, it's close to vega times the gap in volatility.",
+     "do": [
+      {
+       "hl": "lf"
+      },
+      {
+       "eq": "rt",
+       "x": 400,
+       "y": 290,
+       "size": 40,
+       "parts": [
+        [
+         "P&L ≈ ",
+         "l"
+        ],
+        [
+         "ν",
+         "n",
+         "amber"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "(σreal − σimp)",
+         "g",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Vega here is 11.5 cents per point. So each point of realised volatility above 20 percent is worth about 11.5 cents a share, on average. It holds closely when you buy at the money, and gets rougher when the stock drifts far from the strike.",
+     "speak": "Vega here is eleven and a half cents per point. So each point of realised volatility above 20 percent is worth about eleven and a half cents a share, on average. It holds closely when you buy at the money, and gets rougher when the stock drifts far from the strike.",
+     "do": [
+      {
+       "note": "vn",
+       "x": 400,
+       "y": 360,
+       "text": "ν = $0.115 per vol point",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "vn2",
+       "x": 400,
+       "y": 400,
+       "text": "rougher when the stock drifts far from the strike",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: one month",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Does the rule of thumb hold? The lesson checks it with 4,000 simulated months, hedged once a day, at different realised volatilities.",
+     "speak": "Does the rule of thumb hold? The lesson checks it with four thousand simulated months, hedged once a day, at different realised volatilities.",
+     "do": [
+      {
+       "chart": "m",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 330,
+       "title": "average hedged result over the month, $ per share",
+       "xd": [
+        7,
+        33
+       ],
+       "yd": [
+        -2.1,
+        2.1
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−$2"
+        ],
+        [
+         -1,
+         "−$1"
+        ],
+        [
+         1,
+         "+$1"
+        ],
+        [
+         2,
+         "+$2"
+        ]
+       ],
+       "xt": [
+        [
+         10,
+         "10%"
+        ],
+        [
+         15,
+         "15%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         30,
+         "30%"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "note": "mx",
+       "x": 400,
+       "y": 420,
+       "text": "realised volatility (implied is 20%)",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "It does. At 25 percent realised, the average is plus 58 cents, a 25 percent return on the $2.30 premium. At 15 percent, minus 58 cents.",
+     "speak": "It does. At 25 percent realised, the average is plus 58 cents, a 25 percent return on the two dollars thirty premium. At 15 percent, minus 58 cents.",
+     "do": [
+      {
+       "bars": "mb",
+       "chart": "m",
+       "data": [
+        [
+         10,
+         -1.15,
+         "−$1.15",
+         "red"
+        ],
+        [
+         15,
+         -0.58,
+         "−$0.58",
+         "red"
+        ],
+        [
+         20,
+         0.0,
+         "$0",
+         null
+        ],
+        [
+         25,
+         0.58,
+         "+$0.58",
+         "green"
+        ],
+        [
+         30,
+         1.16,
+         "+$1.16",
+         "green"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "But look at the spread of single months. At 25 percent, the standard deviation is 57 cents, about as big as the average. Even when realised equals implied, discrete hedging alone swings you about 42 cents either way.",
+     "do": [
+      {
+       "series": "w10",
+       "chart": "m",
+       "pts": [
+        [
+         11.5,
+         -1.51
+        ],
+        [
+         11.5,
+         -0.79
+        ]
+       ],
+       "tone": "purple",
+       "width": 3
+      },
+      {
+       "series": "w15",
+       "chart": "m",
+       "pts": [
+        [
+         16.5,
+         -0.95
+        ],
+        [
+         16.5,
+         -0.21
+        ]
+       ],
+       "tone": "purple",
+       "width": 3
+      },
+      {
+       "series": "w20",
+       "chart": "m",
+       "pts": [
+        [
+         21.5,
+         -0.42
+        ],
+        [
+         21.5,
+         0.42
+        ]
+       ],
+       "tone": "purple",
+       "width": 3
+      },
+      {
+       "series": "w25",
+       "chart": "m",
+       "pts": [
+        [
+         26.5,
+         0.01
+        ],
+        [
+         26.5,
+         1.15
+        ]
+       ],
+       "tone": "purple",
+       "width": 3
+      },
+      {
+       "series": "w30",
+       "chart": "m",
+       "pts": [
+        [
+         31.5,
+         0.35
+        ],
+        [
+         31.5,
+         1.97
+        ]
+       ],
+       "tone": "purple",
+       "width": 3
+      },
+      {
+       "note": "wn",
+       "chart": "m",
+       "at": [
+        8.5,
+        1.7
+       ],
+       "text": "purple: ± one month's std dev",
+       "size": 18,
+       "tone": "purple",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Self-test time. You hold this option, hedged daily, and realised volatility over the month comes in at 18 percent, against 20 implied. Roughly what do you expect, and how sure are you? Pause and decide.",
+     "ask": {
+      "q": "Realised vol is 18% against 20% implied, hedged daily. Roughly what do you expect, and how sure are you?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "About vega times minus 2 points: minus 23 cents, around 10 percent of the premium. But with a spread of about 40 cents, a single month at 18 percent could easily finish positive. The average is a guide, not a forecast for one month.",
+     "speak": "About vega times minus 2 points: minus 23 cents, around 10 percent of the premium. But with a spread of about 40 cents, a single month at 18 percent could easily finish positive. The average is a guide, not a forecast for one month.",
+     "do": [
+      {
+       "box": "an",
+       "x": 470,
+       "y": 242,
+       "w": 262,
+       "h": 78,
+       "text": "18%: about −$0.23",
+       "sub": "but ±$0.4 in one month",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How often to hedge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That noise comes from hedging at fixed times instead of continuously. So why not hedge more often? Here's the noise, with realised equal to implied, as the number of hedges in the month rises.",
+     "do": [
+      {
+       "chart": "f1",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 310,
+       "title": "noise: std dev, $ per share",
+       "xd": [
+        0.4,
+        7.6
+       ],
+       "yd": [
+        0,
+        2
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "$1"
+        ],
+        [
+         2,
+         "$2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "3"
+        ],
+        [
+         3,
+         "7"
+        ],
+        [
+         4,
+         "21"
+        ],
+        [
+         5,
+         "42"
+        ],
+        [
+         6,
+         "84"
+        ],
+        [
+         7,
+         "168"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "fb1",
+       "chart": "f1",
+       "data": [
+        [
+         1,
+         1.745,
+         "1.75",
+         "purple"
+        ],
+        [
+         2,
+         1.089,
+         "1.09",
+         "purple"
+        ],
+        [
+         3,
+         0.718,
+         ".72",
+         "purple"
+        ],
+        [
+         4,
+         0.417,
+         ".42",
+         "purple"
+        ],
+        [
+         5,
+         0.297,
+         ".30",
+         "purple"
+        ],
+        [
+         6,
+         0.217,
+         ".22",
+         "purple"
+        ],
+        [
+         7,
+         0.155,
+         ".15",
+         "purple"
+        ]
+       ],
+       "bw": 30
+      },
+      {
+       "note": "fx",
+       "x": 400,
+       "y": 405,
+       "text": "hedges over the 21-day life: once → 8 a day",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "More hedges cut the noise, but slowly, like one over the square root of the number of hedges. Daily is about 42 cents. Eight times a day is about 16 cents, a factor of 2.7, close to the square root of 8.",
+     "speak": "More hedges cut the noise, but slowly, like one over the square root of the number of hedges. Daily is about 42 cents. Eight times a day is about 16 cents, a factor of two point seven, close to the square root of 8.",
+     "do": [
+      {
+       "note": "fn",
+       "chart": "f1",
+       "at": [
+        3.2,
+        1.75
+       ],
+       "text": "falls like 1/√n",
+       "size": 19,
+       "tone": "purple",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "But every hedge is a trade, and every trade crosses a spread, the gap between the buying and the selling price. The shares you trade rise with the same square root: about 2 per option share daily, over 4 and a half at eight a day.",
+     "do": [
+      {
+       "chart": "f2",
+       "x": 420,
+       "y": 60,
+       "w": 360,
+       "h": 310,
+       "title": "cost: shares traded per option share",
+       "xd": [
+        0.4,
+        7.6
+       ],
+       "yd": [
+        0,
+        5.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "3"
+        ],
+        [
+         3,
+         "7"
+        ],
+        [
+         4,
+         "21"
+        ],
+        [
+         5,
+         "42"
+        ],
+        [
+         6,
+         "84"
+        ],
+        [
+         7,
+         "168"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "bars": "fb2",
+       "chart": "f2",
+       "data": [
+        [
+         1,
+         0.51,
+         "0.5",
+         "red"
+        ],
+        [
+         2,
+         0.91,
+         "0.9",
+         "red"
+        ],
+        [
+         3,
+         1.27,
+         "1.3",
+         "red"
+        ],
+        [
+         4,
+         1.93,
+         "1.9",
+         "red"
+        ],
+        [
+         5,
+         2.55,
+         "2.5",
+         "red"
+        ],
+        [
+         6,
+         3.41,
+         "3.4",
+         "red"
+        ],
+        [
+         7,
+         4.63,
+         "4.6",
+         "red"
+        ]
+       ],
+       "bw": 30
+      }
+     ]
+    },
+    {
+     "say": "At a couple of cents a share, that cost is small beside the noise. At 10 to 20 cents, it isn't. And the option's own spread is separate, and usually larger.",
+     "do": []
+    },
+    {
+     "say": "So there's no free setting. This is the one over root n law of Boyle and Emanuel, from 1980.",
+     "speak": "So there's no free setting. This is the one over root n law of Boyle and Emanuel, from 1980.",
+     "do": [
+      {
+       "hide": "fx"
+      },
+      {
+       "note": "nf",
+       "x": 400,
+       "y": 435,
+       "text": "no free setting: noise ↓ like 1/√n, cost ↑ like √n",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A week of scalping",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's watch a made-up week, day by day. You buy the call for $2.30, short 51 shares, and re-hedge at every close, with implied volatility unchanged. Every number was computed by repricing the option each day.",
+     "speak": "Let's watch a made-up week, day by day. You buy the call for two dollars thirty, short 51 shares, and re-hedge at every close, with implied volatility unchanged. Every number was computed by repricing the option each day.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 60,
+       "w": 470,
+       "h": 340,
+       "title": "each day's net hedged P&L, cents per share",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        -0.045,
+        0.09
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.03,
+         "−3¢"
+        ],
+        [
+         0.03,
+         "+3¢"
+        ],
+        [
+         0.06,
+         "+6¢"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "+1.30%"
+        ],
+        [
+         2,
+         "-1.68%"
+        ],
+        [
+         3,
+         "+1.20%"
+        ],
+        [
+         4,
+         "-1.88%"
+        ],
+        [
+         5,
+         "+0.91%"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "Under each bar is that day's move. The option and the hedge almost cancel, and the net is the small residue that gamma leaves.",
+     "do": [
+      {
+       "bars": "kb",
+       "chart": "k",
+       "data": [
+        [
+         1,
+         0.003,
+         "+0.3",
+         "green"
+        ],
+        [
+         2,
+         0.043,
+         "+4.3",
+         "green"
+        ],
+        [
+         3,
+         -0.006,
+         "-0.6",
+         "red"
+        ],
+        [
+         4,
+         0.075,
+         "+7.5",
+         "green"
+        ],
+        [
+         5,
+         -0.031,
+         "-3.1",
+         "red"
+        ]
+       ],
+       "bw": 44
+      }
+     ]
+    },
+    {
+     "say": "Now check the breakeven rule. The two days below 1.26 percent, the 0.91 and the 1.20, are the ones that lost. The 1.88 and 1.68 percent days earned most of the profit.",
+     "speak": "Now check the breakeven rule. The two days below one point two six percent, the nought point nine one and the one point two nought, are the ones that lost. The one point eight eight and one point six eight percent days earned most of the profit.",
+     "do": [
+      {
+       "box": "kr",
+       "x": 528,
+       "y": 70,
+       "w": 252,
+       "h": 100,
+       "text": "below 1.26%:\nlost",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "kg",
+       "x": 528,
+       "y": 185,
+       "w": 252,
+       "h": 100,
+       "text": "big days:\nmost of the profit",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The week's moves average about 1.4 percent a day, a realised volatility near 23 percent. Gamma earned 37.1 cents, theta cost 28.5. The total: plus 8.6 cents a share, about $8.60 on a contract, under 4 percent of the premium.",
+     "speak": "The week's moves average about one point four percent a day, a realised volatility near 23 percent. Gamma earned thirty seven point one cents, theta cost twenty eight point five. The total: plus eight point six cents a share, about eight dollars sixty on a contract, under 4 percent of the premium.",
+     "do": [
+      {
+       "box": "kt",
+       "x": 528,
+       "y": 300,
+       "w": 252,
+       "h": 100,
+       "text": "week: +$0.086",
+       "sub": "gamma .371 − theta .285",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The hedges traded about 95 shares. At a cent a share that's about 95 cents on the contract, small beside the result. The bigger risk is that implied volatility moves, and the identity says nothing about that.",
+     "do": [
+      {
+       "note": "kn",
+       "x": 400,
+       "y": 432,
+       "text": "trading cost small · the real risk: implied vol moving",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: October 1987",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Everything so far was from the buyer's side, long gamma. The damage in public has come from the other side. In the early 1980s, Hayne Leland and Mark Rubinstein showed how to give a stock portfolio the payoff of a put option without buying one.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 30,
+       "y": 60,
+       "w": 230,
+       "h": 100,
+       "text": "the rule",
+       "sub": "copy a put by trading",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Hold less stock as prices fall, more as they rise. That's delta hedging, used to manufacture an option. It was called portfolio insurance, and many insurers did it in index futures, because it was cheaper than selling the stocks.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 285,
+       "y": 60,
+       "w": 230,
+       "h": 100,
+       "text": "sell as it falls",
+       "sub": "in index futures",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "e1",
+        "e2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Those are the same trades as a dealer hedging a put he has sold: a short-gamma hedger. A gamma scalper does the opposite, and buys dips.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 540,
+       "y": 60,
+       "w": 230,
+       "h": 100,
+       "text": "= short gamma",
+       "sub": "trades with the move",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "e2",
+        "e3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On Monday the 19th of October 1987, the Dow fell 508 points, 22.6 percent. The S&P 500 fell about 20 percent. Insurers ran their models periodically and traded in batches. Per the official Brady Commission, as summarised by a Federal Reserve staff paper, they made about 40 percent of futures sales by non-market-makers that day.",
+     "speak": "On Monday the 19th of October 1987, the Dow fell 508 points, twenty two point six percent. The S and P 500 fell about 20 percent. Insurers ran their models periodically and traded in batches. Per the official Brady Commission, as summarised by a Federal Reserve staff paper, they made about 40 percent of futures sales by non-market-makers that day.",
+     "do": [
+      {
+       "box": "e4",
+       "x": 100,
+       "y": 200,
+       "w": 600,
+       "h": 100,
+       "text": "19 Oct 1987: Dow −22.6%",
+       "sub": "insurers ≈ 40% of non-market-maker futures sales",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Futures fell to a discount to the cash index, and the usual link between them broke in places. The Chicago Mercantile Exchange's inquiry said portfolio insurance contributed significantly, but didn't by itself explain the crash.",
+     "do": [
+      {
+       "note": "e5",
+       "x": 400,
+       "y": 340,
+       "text": "a contributor, not the whole cause",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Like a safety plan: sell a bit more every time prices drop. When lots of people make the same promise, a drop makes them all sell at once, and the safety plan turns into a slide.",
+     "do": [
+      {
+       "note": "e6",
+       "x": 400,
+       "y": 400,
+       "text": "a rule followed by enough people becomes part of the price",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Long gamma steadies, short gamma chases",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So the sign of gamma decides what kind of trader a hedger is. If you own the option and hedge it, price falls, delta falls, you buy shares back. You trade against the move and steady the price.",
+     "do": [
+      {
+       "box": "lg",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 130,
+       "text": "long gamma: steadies",
+       "sub": "buys dips, sells rises",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If you sold the option, or you're copying someone who did, price falls and you sell more. You trade with the move, and your hedging adds to it.",
+     "do": [
+      {
+       "box": "sg",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 130,
+       "text": "short gamma: adds",
+       "sub": "sells falls, buys rises",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The textbook assumed continuous trading, no cost, constant volatility, and that your own hedging doesn't move the price. In 1987 none of that held at once. The dealer side of this story has its own class, on gamma exposure.",
+     "do": [
+      {
+       "box": "ta",
+       "x": 100,
+       "y": 250,
+       "w": 600,
+       "h": 110,
+       "text": "the identity assumes you can trade\nat the price on your screen",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "gx",
+       "x": 400,
+       "y": 405,
+       "text": "dealer view: the gamma exposure class",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Option market makers hedge almost continuously, because every unhedged delta is a direction bet they didn't choose. But they rarely hedge to exactly zero.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 105,
+       "text": "market makers",
+       "sub": "hedge almost continuously",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A common approach is a band. Leave a small net delta alone until it passes a threshold, then trade it back. That cuts the number of trades at the cost of some noise. The theory of the best band is in the Leland and Whalley-Wilmott papers.",
+     "speak": "A common approach is a band. Leave a small net delta alone until it passes a threshold, then trade it back. That cuts the number of trades at the cost of some noise. The theory of the best band is in the Leland and Whalley Wilmott papers.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 105,
+       "text": "a delta band",
+       "sub": "trade only past a threshold",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "They hedge with the cheapest liquid instrument: index options with index futures, single-stock options with the stock. In currencies, the hedge is spot or a forward. The delta convention has to match the ticket, and the interest-rate gap between the two currencies adds a carry term to theta.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 30,
+       "y": 185,
+       "w": 360,
+       "h": 105,
+       "text": "hedge with the cheapest",
+       "sub": "futures · stock · FX forward",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Volatility traders go long gamma on purpose when they think realised volatility will beat implied, often around scheduled events, or when implied looks cheap against a forecast. They size the position to the rent they can afford.",
+     "do": [
+      {
+       "box": "q4",
+       "x": 410,
+       "y": 185,
+       "w": 360,
+       "h": 105,
+       "text": "vol traders",
+       "sub": "long gamma, sized to the rent",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For a small retail account the arithmetic is harsh. Whole-share lots, spreads on the option and the hedge, and watching delta in real time all eat into an edge that's usually only a few volatility points.",
+     "do": [
+      {
+       "box": "q5",
+       "x": 120,
+       "y": 315,
+       "w": 560,
+       "h": 95,
+       "text": "retail: lots, spreads, monitoring",
+       "sub": "vs an edge of a few vol points",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where a hedged long-gamma book quietly loses",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the pitfalls. Here's the last self-test question. Implied volatility falls 3 points the day after you buy and hedge the option. Does the delta hedge protect you? Pause and decide.",
+     "ask": {
+      "q": "Implied vol falls 3 points the day after you buy and hedge. Does the delta hedge protect you?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "No. The hedge neutralises small stock moves, not implied volatility. Three points times 11.5 cents is about 35 cents, about the same as all the gamma gains in that whole week, and 60 percent of the 58 cent edge from earlier.",
+     "speak": "No. The hedge neutralises small stock moves, not implied volatility. Three points times eleven and a half cents is about 35 cents, about the same as all the gamma gains in that whole week, and 60 percent of the 58 cent edge from earlier.",
+     "do": [
+      {
+       "box": "z1",
+       "x": 30,
+       "y": 55,
+       "w": 360,
+       "h": 100,
+       "text": "implied vol −3 points",
+       "sub": "≈ −$0.35: vega stays in place",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, comparing the wrong volatilities. What counts is realised volatility over the path you actually hedge, at the frequency you hedge. A month of one-way moves and a zig-zag month can have the same realised volatility, but different results, because the gamma you hold depends on where the stock is.",
+     "do": [
+      {
+       "box": "z2",
+       "x": 410,
+       "y": 55,
+       "w": 360,
+       "h": 100,
+       "text": "the wrong two vols",
+       "sub": "realised on your own path",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third, delta is a model output. With a smile in implied volatility, two reasonable models give two different hedge ratios, and the difference shows up in your profit and loss.",
+     "do": [
+      {
+       "box": "z3",
+       "x": 30,
+       "y": 175,
+       "w": 360,
+       "h": 100,
+       "text": "delta is a model output",
+       "sub": "two models, two hedges",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, the cost is mostly not the hedge. It's buying the option at the offer and later selling at the bid. One volatility point of option spread here is 11.5 cents, about 5 percent of the premium.",
+     "speak": "Fourth, the cost is mostly not the hedge. It's buying the option at the offer and later selling at the bid. One volatility point of option spread here is eleven and a half cents, about 5 percent of the premium.",
+     "do": [
+      {
+       "box": "z4",
+       "x": 410,
+       "y": 175,
+       "w": 360,
+       "h": 100,
+       "text": "the option's own spread",
+       "sub": "1 vol point ≈ 5% of premium",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And gaps and pins. If the stock jumps overnight, the long-gamma holder benefits, but a short-gamma seller takes the full jump, and the seller's loss isn't limited. Near expiry at the strike, gamma gets huge and delta flips between zero and one on a small move.",
+     "do": [
+      {
+       "box": "z5",
+       "x": 30,
+       "y": 295,
+       "w": 360,
+       "h": 100,
+       "text": "gaps hit the seller",
+       "sub": "short gamma takes the full jump",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "z6",
+       "x": 410,
+       "y": 295,
+       "w": 360,
+       "h": 100,
+       "text": "pins at expiry",
+       "sub": "delta flips 0 ↔ 1",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: five quiet days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A made-up drill from the lesson. You bought our call at 20 percent implied because you expect bigger moves. For five days the stock has moved only 0.4 percent a day. You're down about 26 cents a share, and implied has slipped to 18 percent, costing about another 20 cents.",
+     "speak": "A made-up drill from the lesson. You bought our call at 20 percent implied because you expect bigger moves. For five days the stock has moved only nought point four percent a day. You're down about 26 cents a share, and implied has slipped to 18 percent, costing about another 20 cents.",
+     "do": [
+      {
+       "box": "dr",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 90,
+       "text": "5 quiet days: −$0.26 · implied 20% → 18%: about −$0.20",
+       "sub": "16 trading days left",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Sixteen trading days remain. Double up, stop hedging, keep hedging and judge it on your forecast, or close it now? Which would you pick?",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 70,
+       "text": "A: double the position",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 70,
+       "text": "B: stop hedging",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 255,
+       "w": 340,
+       "h": 70,
+       "text": "C: keep hedging, judge\non the forecast",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "o4",
+       "x": 420,
+       "y": 255,
+       "w": 340,
+       "h": 70,
+       "text": "D: close it now",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Doubling doubles the rent as well as the gamma. Stopping the hedge leaves a direction bet you never meant to hold, and gives up the very trades that make this work.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o2"
+      }
+     ]
+    },
+    {
+     "say": "The best answer is C. The five quiet days are sunk. If you still expect realised volatility above what the option now prices, 18 percent, hold. If your forecast has changed, close it. Five quiet days alone are well within the normal spread of a single month.",
+     "do": [
+      {
+       "pulse": "o3"
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 380,
+       "text": "decide from the forecast, not from the bleed",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "note": "dn2",
+       "x": 400,
+       "y": 415,
+       "text": "D is defensible only if your forecast came down",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Whether you buy options or sell them, you pay or collect this rent. And the question that decides your result is the one this class isolates: does the stock move more than the price said?",
+     "do": [
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 90,
+       "text": "buyer or seller: you pay or collect the rent",
+       "sub": "the result hinges on realised vs implied movement",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On the site, the Expected Moves page shows the desk's own forecast range for each market. You can set a one-day range there against the breakeven move from this class.",
+     "speak": "On the site, the Expected Moves page shows the desk's own forecast range for each market. You can set a one-day range there against the breakeven move from this class.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 60,
+       "y": 175,
+       "w": 680,
+       "h": 90,
+       "text": "Expected Moves page: forecast range",
+       "sub": "compare it with the breakeven σ√dt",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every number here came from a model and simulations, not a track record, and this lesson hasn't been put through a desk test. Treat it as a description of how the hedge works and what it costs, not advice.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 90,
+       "text": "model numbers, not a track record",
+       "sub": "description, not advice",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A delta hedge removes direction, not risk. What's left is gamma paying you for movement, theta charging rent, and vega exposure to implied volatility.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 84,
+       "text": "Hedge delta → left with gamma vs theta (and vega)",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each day you earn half gamma times realised minus implied movement. Breakeven is implied volatility over the square root of 252: 1.26 percent a day at 20 percent.",
+     "speak": "Each day you earn half gamma times realised minus implied movement. Breakeven is implied volatility over the square root of two hundred and fifty two: one point two six percent a day at 20 percent.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 84,
+       "text": "Day = ½Γ(dS² − σ²S²dt) · breakeven 1.26% at 20%",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Over a month, it's about vega times the volatility gap, with wide noise around it. Hedging more often trades noise for cost, and a fall in implied volatility can wipe out the edge.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 285,
+       "w": 680,
+       "h": 84,
+       "text": "Month ≈ vega × (realised − implied), noisy",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the calculators, the hedging-frequency slider and the full self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 410,
+       "text": "full lesson: calculators, the frequency slider, the self-test",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

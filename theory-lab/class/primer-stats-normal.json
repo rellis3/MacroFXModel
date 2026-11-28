@@ -1,0 +1,11287 @@
+{
+ "slug": "primer-stats-normal",
+ "title": "Mean, spread and the bell curve, from scratch",
+ "lesson": "lessons/primer-stats-normal.html",
+ "minutes": 17,
+ "blurb": "What the mean and standard deviation really measure, why we square and divide by n minus 1, z-scores, the 68/95/99.7 rule, and where the bell curve breaks. No maths background needed.",
+ "sources": [
+  "lessons/primer-stats-normal.html"
+ ],
+ "scenes": [
+  {
+   "title": "Calm week, wild week",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every lesson after this one uses sigma, variance and standard deviations as if you already know them. This class builds them from nothing.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "same average, very different experience",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Picture two buses, both five minutes late on average. One is always four to six minutes late. The other is anywhere from on time to a quarter of an hour late.",
+     "do": [
+      {
+       "icon": "c1",
+       "name": "clock",
+       "x": 40,
+       "y": 62,
+       "s": 0.62,
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 120,
+       "y": 66,
+       "w": 260,
+       "h": 76,
+       "text": "Bus A: 5 min late",
+       "sub": "always 4 to 6 minutes",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "icon": "c2",
+       "name": "clock",
+       "x": 420,
+       "y": 62,
+       "s": 0.62,
+       "tone": "red"
+      },
+      {
+       "box": "b2",
+       "x": 500,
+       "y": 66,
+       "w": 260,
+       "h": 76,
+       "text": "Bus B: 5 min late",
+       "sub": "0 to 15 minutes",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Markets are the same. Here are two weeks of a currency pair's daily moves. The calm week is five days of about plus 0.1 percent each.",
+     "speak": "Markets are the same. Here are two weeks of a currency pair's daily moves. The calm week is five days of about plus nought point one percent each.",
+     "do": [
+      {
+       "chart": "wk",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 260,
+       "title": "daily moves, % (each dot is one day)",
+       "xd": [
+        -5,
+        6
+       ],
+       "yd": [
+        0.4,
+        2.6
+       ],
+       "yt": [
+        [
+         1,
+         "wild"
+        ],
+        [
+         2,
+         "calm"
+        ]
+       ],
+       "xt": [
+        [
+         -4,
+         "−4%"
+        ],
+        [
+         -2,
+         "−2%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2%"
+        ],
+        [
+         4,
+         "+4%"
+        ],
+        [
+         6,
+         "+6%"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "dot": "cd0",
+       "chart": "wk",
+       "at": [
+        0.05,
+        2
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "cd1",
+       "chart": "wk",
+       "at": [
+        0.15,
+        2
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "cd2",
+       "chart": "wk",
+       "at": [
+        0.0,
+        2
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "cd3",
+       "chart": "wk",
+       "at": [
+        0.2,
+        2
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "cd4",
+       "chart": "wk",
+       "at": [
+        0.1,
+        2
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The wild week goes plus 5, minus 4, plus 3, minus 3, and minus a half. Both weeks average the same, about plus 0.1 percent.",
+     "speak": "The wild week goes plus 5, minus 4, plus 3, minus 3, and minus a half. Both weeks average the same, about plus nought point one percent.",
+     "do": [
+      {
+       "dot": "wd0",
+       "chart": "wk",
+       "at": [
+        5,
+        1
+       ],
+       "tone": "red"
+      },
+      {
+       "dot": "wd1",
+       "chart": "wk",
+       "at": [
+        -4,
+        1
+       ],
+       "tone": "red"
+      },
+      {
+       "dot": "wd2",
+       "chart": "wk",
+       "at": [
+        3,
+        1
+       ],
+       "tone": "red"
+      },
+      {
+       "dot": "wd3",
+       "chart": "wk",
+       "at": [
+        -3,
+        1
+       ],
+       "tone": "red"
+      },
+      {
+       "dot": "wd4",
+       "chart": "wk",
+       "at": [
+        -0.5,
+        1
+       ],
+       "tone": "red"
+      },
+      {
+       "series": "mn",
+       "chart": "wk",
+       "pts": [
+        [
+         0.1,
+         0.55
+        ],
+        [
+         0.1,
+         2.45
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "mean ≈ 0.1%",
+       "lat": [
+        0.1,
+        2.45
+       ],
+       "ldy": -10
+      }
+     ]
+    },
+    {
+     "say": "So the average, which we call the mean, can't tell them apart. We need a second number for spread: how far a typical day strays from the centre. That's the standard deviation, written with the Greek letter sigma: about 0.08 percent for the calm week, and about 3.8 for the wild one.",
+     "speak": "So the average, which we call the mean, can't tell them apart. We need a second number for spread: how far a typical day strays from the centre. That's the standard deviation, written with the Greek letter sigma: about nought point nought eight percent for the calm week, and about 3 point eight for the wild one.",
+     "do": [
+      {
+       "note": "sc",
+       "chart": "wk",
+       "at": [
+        4,
+        2
+       ],
+       "text": "σ ≈ 0.08%",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "note": "sw",
+       "chart": "wk",
+       "at": [
+        -1.5,
+        1.42
+       ],
+       "text": "σ ≈ 3.8%",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why do traders need this? To say whether today's move is ordinary or extreme, and how much a position could lose on a bad day. Both need a picture of how price changes are spread out.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 60,
+       "y": 60,
+       "w": 320,
+       "h": 76,
+       "text": "ordinary or extreme?",
+       "sub": "today's move",
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 420,
+       "y": 60,
+       "w": 320,
+       "h": 76,
+       "text": "how big a bad day?",
+       "sub": "a position's loss",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 1900, Louis Bachelier modelled the price changes of French government bonds in Paris as following the bell curve, and used that to price options on them. It was the start of mathematical finance.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 60,
+       "y": 170,
+       "w": 210,
+       "h": 110,
+       "text": "1900\nBachelier",
+       "sub": "prices on a bell",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In 1963, Benoit Mandelbrot showed that cotton prices had far fatter tails than the bell allows. Extreme moves came far too often.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 295,
+       "y": 170,
+       "w": 210,
+       "h": 110,
+       "text": "1963\nMandelbrot",
+       "sub": "tails too fat",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And in 1994, JP Morgan's RiskMetrics made bell-curve value-at-risk an industry standard. So the bell is the baseline, and the fat-tail fixes start from it.",
+     "speak": "And in 1994, JP Morgan's Risk Metrics made bell-curve value-at-risk an industry standard. So the bell is the baseline, and the fat-tail fixes start from it.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 530,
+       "y": 170,
+       "w": 210,
+       "h": 110,
+       "text": "1994\nRiskMetrics",
+       "sub": "value-at-risk",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "h2",
+        "h3"
+       ]
+      },
+      {
+       "note": "hb",
+       "x": 400,
+       "y": 330,
+       "text": "the bell is the baseline; fat-tail fixes start from it",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The mean: the centre",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with the centre. Here are six days of returns for a currency pair, in percent. Plus 1, plus 2, minus 1, plus 3, zero, and plus 1.",
+     "do": [
+      {
+       "chart": "d6",
+       "x": 30,
+       "y": 60,
+       "w": 450,
+       "h": 360,
+       "title": "six daily returns, %",
+       "xd": [
+        0.4,
+        6.6
+       ],
+       "yd": [
+        -2,
+        4
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         1,
+         "+1"
+        ],
+        [
+         2,
+         "+2"
+        ],
+        [
+         3,
+         "+3"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         2,
+         "day 2"
+        ],
+        [
+         3,
+         "day 3"
+        ],
+        [
+         4,
+         "day 4"
+        ],
+        [
+         5,
+         "day 5"
+        ],
+        [
+         6,
+         "day 6"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "b6",
+       "chart": "d6",
+       "data": [
+        [
+         1,
+         1,
+         "+1"
+        ],
+        [
+         2,
+         2,
+         "+2"
+        ],
+        [
+         3,
+         -1,
+         "−1"
+        ],
+        [
+         4,
+         3,
+         "+3"
+        ],
+        [
+         5,
+         0,
+         "0"
+        ],
+        [
+         6,
+         1,
+         "+1"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "The mean is just the ordinary average. Add them up, and you get 6. Divide by the six days, and the mean is 1 percent.",
+     "do": [
+      {
+       "series": "m6",
+       "chart": "d6",
+       "pts": [
+        [
+         0.5,
+         1
+        ],
+        [
+         6.5,
+         1
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "mean = 1%",
+       "lat": [
+        5.5,
+        1
+       ],
+       "ldy": -14
+      },
+      {
+       "note": "ar",
+       "x": 630,
+       "y": 90,
+       "text": "6 ÷ 6 days = 1%",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In symbols it looks like this. The x with a bar on top is the mean. Each little x with an i is one day's number.",
+     "do": [
+      {
+       "eq": "mf",
+       "x": 630,
+       "y": 170,
+       "size": 36,
+       "parts": [
+        [
+         "x̄",
+         "xb",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "1/n",
+         "n",
+         null,
+         true
+        ],
+        [
+         " Σ ",
+         "S",
+         null,
+         true
+        ],
+        [
+         "xᵢ",
+         "xi"
+        ]
+       ]
+      },
+      {
+       "note": "l1",
+       "x": 630,
+       "y": 225,
+       "text": "x̄ : the mean",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "l2",
+       "x": 630,
+       "y": 255,
+       "text": "xᵢ : each day's number",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The zigzag is a capital Greek sigma, and it just means add up every one. Don't confuse it with the small sigma we'll meet soon. And one over n means divide by how many numbers there are.",
+     "do": [
+      {
+       "reveal": "mf",
+       "part": [
+        "S",
+        "n"
+       ]
+      },
+      {
+       "hl": "mf",
+       "part": [
+        "S",
+        "n"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "l3",
+       "x": 630,
+       "y": 285,
+       "text": "Σ : add them all up",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "l4",
+       "x": 630,
+       "y": 315,
+       "text": "1/n : divide by how many",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The mean is one number for the typical day. But on its own, it says nothing about how much the days vary around it. That's the gap the rest of this class fills.",
+     "do": [
+      {
+       "hl": "mf"
+      },
+      {
+       "note": "l5",
+       "x": 630,
+       "y": 380,
+       "text": "centre, yes. spread? no.",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Distances that cancel",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A natural first guess at spread is to measure how far each day sits from the mean. So take 1 percent away from each day.",
+     "do": [
+      {
+       "chart": "dv",
+       "x": 30,
+       "y": 60,
+       "w": 470,
+       "h": 360,
+       "title": "each day minus the mean (1%)",
+       "xd": [
+        0.4,
+        6.6
+       ],
+       "yd": [
+        -3,
+        3
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         1,
+         "+1"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         2,
+         "day 2"
+        ],
+        [
+         3,
+         "day 3"
+        ],
+        [
+         4,
+         "day 4"
+        ],
+        [
+         5,
+         "day 5"
+        ],
+        [
+         6,
+         "day 6"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "That gives zero, plus 1, minus 2, plus 2, minus 1, and zero. These are called deviations: one day's distance from the mean, with its sign.",
+     "do": [
+      {
+       "bars": "bd",
+       "chart": "dv",
+       "data": [
+        [
+         1,
+         0.0,
+         "0"
+        ],
+        [
+         2,
+         1.0,
+         "+1"
+        ],
+        [
+         3,
+         -2.0,
+         "−2"
+        ],
+        [
+         4,
+         2.0,
+         "+2"
+        ],
+        [
+         5,
+         -1.0,
+         "−1"
+        ],
+        [
+         6,
+         0.0,
+         "0"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Now average them. Add them up, and you get zero. The ups and downs cancel exactly.",
+     "do": [
+      {
+       "box": "sm",
+       "x": 520,
+       "y": 70,
+       "w": 250,
+       "h": 84,
+       "text": "add them up",
+       "sub": "0+1−2+2−1+0 = 0",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And that isn't luck. It happens for every dataset, because the mean is the balance point, like the middle of a seesaw. So the plain average distance is useless: it's always zero.",
+     "do": [
+      {
+       "eq": "z0",
+       "x": 645,
+       "y": 200,
+       "size": 30,
+       "parts": [
+        [
+         "Σ(xᵢ − x̄) = 0",
+         "a",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "al",
+       "x": 645,
+       "y": 238,
+       "text": "always, for any data",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 600,
+       "y": 270,
+       "s": 0.85,
+       "label": "the mean = the balance point",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two ways to fix it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There are two fixes. Fix one: ignore the sign, and count every distance as positive. That's called the absolute value. Averaging those gives a real statistic, the mean absolute deviation.",
+     "do": [
+      {
+       "chart": "fx",
+       "x": 30,
+       "y": 60,
+       "w": 430,
+       "h": 350,
+       "title": "how much a distance counts",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        9.5
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "xt": [
+        [
+         -3,
+         "−3"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "series": "ab",
+       "chart": "fx",
+       "pts": [
+        [
+         -3,
+         3
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         3,
+         3
+        ]
+       ],
+       "tone": "blue",
+       "label": "ignore the sign",
+       "lat": [
+        -1.9,
+        1.9
+       ],
+       "ldy": -26,
+       "ms": 900
+      },
+      {
+       "box": "f1",
+       "x": 480,
+       "y": 70,
+       "w": 290,
+       "h": 80,
+       "text": "Fix 1: ignore the sign",
+       "sub": "mean absolute deviation",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Fix two: square each distance. Minus 2 squared is plus 4. Squares are never negative either. Averaging the squares gives the variance, the standard choice.",
+     "do": [
+      {
+       "series": "sq",
+       "chart": "fx",
+       "pts": [
+        [
+         -3.0,
+         9.0
+        ],
+        [
+         -2.85,
+         8.123
+        ],
+        [
+         -2.7,
+         7.29
+        ],
+        [
+         -2.55,
+         6.502
+        ],
+        [
+         -2.4,
+         5.76
+        ],
+        [
+         -2.25,
+         5.062
+        ],
+        [
+         -2.1,
+         4.41
+        ],
+        [
+         -1.95,
+         3.802
+        ],
+        [
+         -1.8,
+         3.24
+        ],
+        [
+         -1.65,
+         2.723
+        ],
+        [
+         -1.5,
+         2.25
+        ],
+        [
+         -1.35,
+         1.823
+        ],
+        [
+         -1.2,
+         1.44
+        ],
+        [
+         -1.05,
+         1.103
+        ],
+        [
+         -0.9,
+         0.81
+        ],
+        [
+         -0.75,
+         0.562
+        ],
+        [
+         -0.6,
+         0.36
+        ],
+        [
+         -0.45,
+         0.203
+        ],
+        [
+         -0.3,
+         0.09
+        ],
+        [
+         -0.15,
+         0.022
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.15,
+         0.022
+        ],
+        [
+         0.3,
+         0.09
+        ],
+        [
+         0.45,
+         0.202
+        ],
+        [
+         0.6,
+         0.36
+        ],
+        [
+         0.75,
+         0.562
+        ],
+        [
+         0.9,
+         0.81
+        ],
+        [
+         1.05,
+         1.102
+        ],
+        [
+         1.2,
+         1.44
+        ],
+        [
+         1.35,
+         1.822
+        ],
+        [
+         1.5,
+         2.25
+        ],
+        [
+         1.65,
+         2.722
+        ],
+        [
+         1.8,
+         3.24
+        ],
+        [
+         1.95,
+         3.803
+        ],
+        [
+         2.1,
+         4.41
+        ],
+        [
+         2.25,
+         5.062
+        ],
+        [
+         2.4,
+         5.76
+        ],
+        [
+         2.55,
+         6.502
+        ],
+        [
+         2.7,
+         7.29
+        ],
+        [
+         2.85,
+         8.122
+        ],
+        [
+         3.0,
+         9.0
+        ]
+       ],
+       "tone": "amber",
+       "label": "square it",
+       "lat": [
+        2.1,
+        4.41
+       ],
+       "ldx": -44,
+       "ldy": -4,
+       "ms": 1100
+      },
+      {
+       "box": "f2",
+       "x": 480,
+       "y": 170,
+       "w": 290,
+       "h": 80,
+       "text": "Fix 2: square it",
+       "sub": "variance",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question from the lesson. Both fixes make every term positive. So why square, instead of just ignoring the sign? Think about one big loss, and the shapes of the two lines. Pause and decide.",
+     "ask": {
+      "q": "Why square the deviations instead of just averaging their absolute values?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "Two reasons. Squaring makes big misses count far more than small ones, which suits risk. And the square curve is smooth, while ignoring the sign leaves a sharp corner at zero, awkward for the calculus behind most models. That's one reason the mean absolute deviation lost out.",
+     "do": [
+      {
+       "dot": "cn",
+       "chart": "fx",
+       "at": [
+        0,
+        0
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "cnl",
+       "chart": "fx",
+       "at": [
+        2.2,
+        0.5
+       ],
+       "text": "← corner at 0",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "f3",
+       "x": 480,
+       "y": 275,
+       "w": 290,
+       "h": 110,
+       "text": "why squares win:\nbig misses weigh more\nno sharp corner",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Big misses count more",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's picture. A class guesses an answer, some too high, some too low. Added up as they are, the misses cancel, as if nobody was wrong. So everyone squares their miss first, and a wild guess counts far more than a tiny one.",
+     "do": [
+      {
+       "box": "e5",
+       "x": 50,
+       "y": 54,
+       "w": 700,
+       "h": 56,
+       "text": "missing by 10 feels way worse than missing by 2",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Look at the numbers. A miss of 1 counts 1. A miss of 2 counts 4. A miss of 5 counts 25.",
+     "do": [
+      {
+       "chart": "sw",
+       "x": 40,
+       "y": 125,
+       "w": 450,
+       "h": 295,
+       "title": "the miss (blue) and its square (amber)",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        28
+       ],
+       "yt": [
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         25,
+         "25"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "miss 1"
+        ],
+        [
+         2,
+         "miss 2"
+        ],
+        [
+         3,
+         "miss 5"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "bars": "bp",
+       "chart": "sw",
+       "data": [
+        [
+         0.82,
+         1,
+         "1",
+         "blue"
+        ],
+        [
+         1.82,
+         2,
+         "2",
+         "blue"
+        ],
+        [
+         2.82,
+         5,
+         "5",
+         "blue"
+        ]
+       ],
+       "bw": 34
+      },
+      {
+       "bars": "bs",
+       "chart": "sw",
+       "data": [
+        [
+         1.18,
+         1,
+         "1",
+         "amber"
+        ],
+        [
+         2.18,
+         4,
+         "4",
+         "amber"
+        ],
+        [
+         3.18,
+         25,
+         "25",
+         "amber"
+        ]
+       ],
+       "bw": 34
+      }
+     ]
+    },
+    {
+     "say": "So twice the distance means four times the weight. Five times the distance means twenty-five times the weight. That makes variance very sensitive to big moves.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 515,
+       "y": 135,
+       "w": 255,
+       "h": 80,
+       "text": "2× the miss",
+       "sub": "4× the weight",
+       "tone": "blue"
+      },
+      {
+       "box": "w2",
+       "x": 515,
+       "y": 232,
+       "w": 255,
+       "h": 80,
+       "text": "5× the miss",
+       "sub": "25× the weight",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For risk, that's a feature. A strategy cares far more about one day that moved 5 percent against you than about five separate 1 percent days. One large loss can be catastrophic in a way small ones aren't.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 515,
+       "y": 330,
+       "w": 255,
+       "h": 80,
+       "text": "one 5% day: 25",
+       "sub": "five 1% days: 5",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Population or sample?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our six days. Square each deviation and add them: zero, 1, 4, 4, 1 and zero make 10. You'd expect to divide by six to get an average. For a sample, we divide by five. Here's why.",
+     "do": [
+      {
+       "eq": "sq",
+       "x": 400,
+       "y": 50,
+       "size": 32,
+       "parts": [
+        [
+         "Σ(xᵢ − x̄)² = 0+1+4+4+1+0 = 10",
+         "a"
+        ],
+        [
+         "   ÷ 6 or ÷ 5 ?",
+         "q",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "There are two versions of variance. The population version needs every value there will ever be, and the true mean, written mu. That's impossible in practice. It divides by n.",
+     "do": [
+      {
+       "box": "pp",
+       "x": 40,
+       "y": 95,
+       "w": 345,
+       "h": 100,
+       "text": "Population: σ²",
+       "sub": "every value, true mean μ",
+       "tone": "blue"
+      },
+      {
+       "note": "pn",
+       "x": 212,
+       "y": 212,
+       "text": "÷ n   (impossible in practice)",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The sample version is what you really have: a slice, like the last 100 trading days, with a mean worked out from that same slice. That's nearly always the finance case.",
+     "do": [
+      {
+       "box": "ss",
+       "x": 415,
+       "y": 95,
+       "w": 345,
+       "h": 100,
+       "text": "Sample: s²",
+       "sub": "a slice, and its own mean x̄",
+       "tone": "amber"
+      },
+      {
+       "note": "sn",
+       "x": 588,
+       "y": 212,
+       "text": "÷ (n − 1)   the finance case",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Picture seeing 5 children from a class of 30, and guessing everyone's average height. Your average was built from those same 5, so it's a little too cosy with them. Dividing by one less corrects for peeking at the same kids twice.",
+     "do": [
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 40,
+       "y": 238,
+       "s": 0.8,
+       "label": "a class of 30",
+       "tone": "blue"
+      },
+      {
+       "box": "k1",
+       "x": 180,
+       "y": 250,
+       "w": 270,
+       "h": 80,
+       "text": "peek at 5 kids",
+       "sub": "guess the average",
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 495,
+       "y": 250,
+       "w": 265,
+       "h": 80,
+       "text": "a bit too cosy",
+       "sub": "so divide by one less",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "k1",
+        "k2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the sample variance, written s squared, divides by n minus 1. This is called Bessel's correction. For us, 10 divided by 5 is 2.",
+     "do": [
+      {
+       "eq": "s2",
+       "x": 400,
+       "y": 392,
+       "size": 32,
+       "tone": "amber",
+       "parts": [
+        [
+         "s² = 10 ÷ (6 − 1) = 2.0 (%)²",
+         "a"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why one less?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does measuring around our own mean understate the spread? Here is the total of squared distances, measured from different centres. Measured from our mean, 1 percent, it's 10.",
+     "do": [
+      {
+       "chart": "sd",
+       "x": 30,
+       "y": 60,
+       "w": 480,
+       "h": 360,
+       "title": "total of squared distances from a centre",
+       "xd": [
+        -0.4,
+        2.4
+       ],
+       "yd": [
+        0,
+        30
+       ],
+       "yt": [
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         0.5,
+         "0.5%"
+        ],
+        [
+         1,
+         "1%"
+        ],
+        [
+         1.5,
+         "1.5%"
+        ],
+        [
+         2,
+         "2%"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "series": "sc",
+       "chart": "sd",
+       "pts": [
+        [
+         -0.4,
+         21.76
+        ],
+        [
+         -0.35,
+         20.94
+        ],
+        [
+         -0.3,
+         20.14
+        ],
+        [
+         -0.25,
+         19.38
+        ],
+        [
+         -0.2,
+         18.64
+        ],
+        [
+         -0.15,
+         17.94
+        ],
+        [
+         -0.1,
+         17.26
+        ],
+        [
+         -0.05,
+         16.61
+        ],
+        [
+         -0.0,
+         16.0
+        ],
+        [
+         0.05,
+         15.42
+        ],
+        [
+         0.1,
+         14.86
+        ],
+        [
+         0.15,
+         14.34
+        ],
+        [
+         0.2,
+         13.84
+        ],
+        [
+         0.25,
+         13.38
+        ],
+        [
+         0.3,
+         12.94
+        ],
+        [
+         0.35,
+         12.54
+        ],
+        [
+         0.4,
+         12.16
+        ],
+        [
+         0.45,
+         11.82
+        ],
+        [
+         0.5,
+         11.5
+        ],
+        [
+         0.55,
+         11.22
+        ],
+        [
+         0.6,
+         10.96
+        ],
+        [
+         0.65,
+         10.74
+        ],
+        [
+         0.7,
+         10.54
+        ],
+        [
+         0.75,
+         10.38
+        ],
+        [
+         0.8,
+         10.24
+        ],
+        [
+         0.85,
+         10.14
+        ],
+        [
+         0.9,
+         10.06
+        ],
+        [
+         0.95,
+         10.01
+        ],
+        [
+         1.0,
+         10.0
+        ],
+        [
+         1.05,
+         10.01
+        ],
+        [
+         1.1,
+         10.06
+        ],
+        [
+         1.15,
+         10.13
+        ],
+        [
+         1.2,
+         10.24
+        ],
+        [
+         1.25,
+         10.38
+        ],
+        [
+         1.3,
+         10.54
+        ],
+        [
+         1.35,
+         10.73
+        ],
+        [
+         1.4,
+         10.96
+        ],
+        [
+         1.45,
+         11.21
+        ],
+        [
+         1.5,
+         11.5
+        ],
+        [
+         1.55,
+         11.81
+        ],
+        [
+         1.6,
+         12.16
+        ],
+        [
+         1.65,
+         12.54
+        ],
+        [
+         1.7,
+         12.94
+        ],
+        [
+         1.75,
+         13.38
+        ],
+        [
+         1.8,
+         13.84
+        ],
+        [
+         1.85,
+         14.34
+        ],
+        [
+         1.9,
+         14.86
+        ],
+        [
+         1.95,
+         15.41
+        ],
+        [
+         2.0,
+         16.0
+        ],
+        [
+         2.05,
+         16.61
+        ],
+        [
+         2.1,
+         17.26
+        ],
+        [
+         2.15,
+         17.93
+        ],
+        [
+         2.2,
+         18.64
+        ],
+        [
+         2.25,
+         19.38
+        ],
+        [
+         2.3,
+         20.14
+        ],
+        [
+         2.35,
+         20.93
+        ],
+        [
+         2.4,
+         21.76
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200
+      },
+      {
+       "dot": "d1",
+       "chart": "sd",
+       "at": [
+        1,
+        10
+       ],
+       "text": "our mean: 10",
+       "dy": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Every other centre gives more. By construction, the sample mean is the centre that makes this total as small as possible. Suppose the true average were really 0.5 percent. Measured from there, the total would be 11.5.",
+     "speak": "Every other centre gives more. By construction, the sample mean is the centre that makes this total as small as possible. Suppose the true average were really nought point five percent. Measured from there, the total would be 11 point five.",
+     "do": [
+      {
+       "dot": "d2",
+       "chart": "sd",
+       "at": [
+        0.5,
+        11.5
+       ],
+       "text": "true mean 0.5%?\ntotal 11.5",
+       "dx": -6,
+       "dy": -44,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So measuring around our own self-chosen centre always comes out a little small. Dividing by n minus 1, a smaller number, inflates the result just enough to cancel that, on average across many samples.",
+     "do": [
+      {
+       "box": "sm",
+       "x": 530,
+       "y": 70,
+       "w": 240,
+       "h": 90,
+       "text": "our own centre\n→ a bit too small",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "fx",
+       "x": 530,
+       "y": 175,
+       "w": 240,
+       "h": 70,
+       "text": "÷ (n − 1) fixes it",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Another way to see it. The deviations must add to zero, so once you know five of them, the sixth is forced. Only five are free. Working out the mean used up one piece of information, called a degree of freedom.",
+     "do": [
+      {
+       "box": "df",
+       "x": 530,
+       "y": 262,
+       "w": 240,
+       "h": 76,
+       "text": "0, 1, −2, 2, −1, ?",
+       "sub": "the sixth is forced: 0",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "d5",
+       "x": 530,
+       "y": 350,
+       "w": 240,
+       "h": 66,
+       "text": "5 free, 1 used up",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Small samples matter most",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another self-test question. A dataset has just four observations. Roughly how different is dividing by 4 from dividing by 3? And why does the sample size matter? Pause and decide.",
+     "ask": {
+      "q": "With n = 4, how different are ÷4 and ÷3? Why does the sample size matter?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "chart": "bg",
+       "x": 50,
+       "y": 60,
+       "w": 700,
+       "h": 360,
+       "title": "how much bigger ÷(n−1) is than ÷n",
+       "xd": [
+        0.47712125471966244,
+        3
+       ],
+       "yd": [
+        0,
+        55
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ]
+       ],
+       "xt": [
+        [
+         0.477,
+         "3"
+        ],
+        [
+         0.602,
+         "4"
+        ],
+        [
+         0.699,
+         "5"
+        ],
+        [
+         1.0,
+         "10"
+        ],
+        [
+         1.301,
+         "20"
+        ],
+        [
+         2.0,
+         "100"
+        ],
+        [
+         3.0,
+         "1000"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "Dividing by 3 instead of 4 makes the answer four thirds as big: about 33 percent larger. That's a big difference.",
+     "do": [
+      {
+       "series": "bc",
+       "chart": "bg",
+       "pts": [
+        [
+         0.477,
+         50.0
+        ],
+        [
+         0.602,
+         33.33
+        ],
+        [
+         0.699,
+         25.0
+        ],
+        [
+         0.778,
+         20.0
+        ],
+        [
+         0.845,
+         16.67
+        ],
+        [
+         0.903,
+         14.29
+        ],
+        [
+         0.954,
+         12.5
+        ],
+        [
+         1.0,
+         11.11
+        ],
+        [
+         1.041,
+         10.0
+        ],
+        [
+         1.079,
+         9.09
+        ],
+        [
+         1.114,
+         8.33
+        ],
+        [
+         1.146,
+         7.69
+        ],
+        [
+         1.204,
+         6.67
+        ],
+        [
+         1.255,
+         5.88
+        ],
+        [
+         1.279,
+         5.56
+        ],
+        [
+         1.322,
+         5.0
+        ],
+        [
+         1.38,
+         4.35
+        ],
+        [
+         1.415,
+         4.0
+        ],
+        [
+         1.462,
+         3.57
+        ],
+        [
+         1.505,
+         3.23
+        ],
+        [
+         1.544,
+         2.94
+        ],
+        [
+         1.591,
+         2.63
+        ],
+        [
+         1.633,
+         2.38
+        ],
+        [
+         1.672,
+         2.17
+        ],
+        [
+         1.716,
+         1.96
+        ],
+        [
+         1.763,
+         1.75
+        ],
+        [
+         1.799,
+         1.61
+        ],
+        [
+         1.845,
+         1.45
+        ],
+        [
+         1.886,
+         1.32
+        ],
+        [
+         1.929,
+         1.19
+        ],
+        [
+         1.973,
+         1.08
+        ],
+        [
+         2.017,
+         0.97
+        ],
+        [
+         2.061,
+         0.88
+        ],
+        [
+         2.1,
+         0.8
+        ],
+        [
+         2.146,
+         0.72
+        ],
+        [
+         2.188,
+         0.65
+        ],
+        [
+         2.23,
+         0.59
+        ],
+        [
+         2.274,
+         0.53
+        ],
+        [
+         2.316,
+         0.49
+        ],
+        [
+         2.358,
+         0.44
+        ],
+        [
+         2.401,
+         0.4
+        ],
+        [
+         2.444,
+         0.36
+        ],
+        [
+         2.487,
+         0.33
+        ],
+        [
+         2.53,
+         0.3
+        ],
+        [
+         2.573,
+         0.27
+        ],
+        [
+         2.615,
+         0.24
+        ],
+        [
+         2.658,
+         0.22
+        ],
+        [
+         2.701,
+         0.2
+        ],
+        [
+         2.744,
+         0.18
+        ],
+        [
+         2.786,
+         0.16
+        ],
+        [
+         2.829,
+         0.15
+        ],
+        [
+         2.872,
+         0.13
+        ],
+        [
+         2.914,
+         0.12
+        ],
+        [
+         2.957,
+         0.11
+        ],
+        [
+         3.0,
+         0.1
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400
+      },
+      {
+       "dot": "n4",
+       "chart": "bg",
+       "at": [
+        0.602,
+        33.33
+       ],
+       "text": "n = 4: +33%",
+       "dx": 52,
+       "dy": -6,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But the gap shrinks fast as the sample grows. At 5 observations it's 25 percent. At 100, dividing by 99 changes it by only about 1 percent. At 1000, it's a rounding error.",
+     "do": [
+      {
+       "dot": "n5",
+       "chart": "bg",
+       "at": [
+        0.699,
+        25
+       ],
+       "text": "n = 5: +25%",
+       "dx": 14,
+       "dy": -4,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "dot": "n100",
+       "chart": "bg",
+       "at": [
+        2,
+        1.01
+       ],
+       "text": "n = 100: +1%",
+       "dy": -18,
+       "tone": "green"
+      },
+      {
+       "dot": "n1k",
+       "chart": "bg",
+       "at": [
+        2.999,
+        0.1
+       ],
+       "text": "n = 1000: ~0",
+       "dx": -6,
+       "dy": -18,
+       "anchor": "end",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So Bessel's correction matters most when data is scarce, like short backtests and thin trade counts.",
+     "do": [
+      {
+       "box": "sc",
+       "x": 430,
+       "y": 120,
+       "w": 300,
+       "h": 84,
+       "text": "matters most\nwhen data is scarce",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Standard deviation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Variance is in squared units. Our returns are in percent, so the variance is 2 percent squared, and nobody can picture a percent squared. It's like measuring a room in square feet, when what you want is how wide it is.",
+     "do": [
+      {
+       "box": "vu",
+       "x": 40,
+       "y": 60,
+       "w": 340,
+       "h": 80,
+       "text": "variance: 2 (%)²",
+       "sub": "what is a percent squared?",
+       "tone": "red"
+      },
+      {
+       "box": "ft",
+       "x": 420,
+       "y": 60,
+       "w": 340,
+       "h": 80,
+       "text": "square feet → width",
+       "sub": "a square root undoes it",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the standard deviation is the square root of the variance. The square root of 2 is about 1.414. Our sigma is about 1.41 percent per day, back in the same units as the data.",
+     "speak": "So the standard deviation is the square root of the variance. The square root of 2 is about 1 point four one four. Our sigma is about 1 point four one percent per day, back in the same units as the data.",
+     "do": [
+      {
+       "eq": "sr",
+       "x": 400,
+       "y": 210,
+       "size": 40,
+       "parts": [
+        [
+         "s = ",
+         "a"
+        ],
+        [
+         "√s²",
+         "b"
+        ],
+        [
+         " = √2.0 ",
+         "c"
+        ],
+        [
+         "≈ 1.414%",
+         "d",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This is the sigma used everywhere else in the series. Strictly, sigma is the population version and s the sample one, but in practice people saying sigma mean this sample number.",
+     "do": [
+      {
+       "note": "sg",
+       "x": 400,
+       "y": 300,
+       "text": "in practice, \"σ\" means this sample number s",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now you have a two-number summary: the mean for the centre, and sigma for the spread. Here's another self-test question, answered. Two datasets share a mean, but have different sigmas.",
+     "do": [
+      {
+       "hide": "vu"
+      },
+      {
+       "hide": "ft"
+      },
+      {
+       "hide": "sr"
+      },
+      {
+       "hide": "sg"
+      },
+      {
+       "chart": "tw",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 360,
+       "title": "same mean, different σ",
+       "xd": [
+        -6,
+        6
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "mean"
+        ],
+        [
+         2,
+         "+2"
+        ],
+        [
+         4,
+         "+4"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "n1",
+       "chart": "tw",
+       "pts": [
+        [
+         -6.0,
+         0.0
+        ],
+        [
+         -5.875,
+         0.0
+        ],
+        [
+         -5.75,
+         0.0
+        ],
+        [
+         -5.625,
+         0.0
+        ],
+        [
+         -5.5,
+         0.0
+        ],
+        [
+         -5.375,
+         0.0
+        ],
+        [
+         -5.25,
+         0.0
+        ],
+        [
+         -5.125,
+         0.0
+        ],
+        [
+         -5.0,
+         0.0
+        ],
+        [
+         -4.875,
+         0.0
+        ],
+        [
+         -4.75,
+         0.0
+        ],
+        [
+         -4.625,
+         0.0
+        ],
+        [
+         -4.5,
+         0.0
+        ],
+        [
+         -4.375,
+         0.0
+        ],
+        [
+         -4.25,
+         0.0
+        ],
+        [
+         -4.125,
+         0.0001
+        ],
+        [
+         -4.0,
+         0.0001
+        ],
+        [
+         -3.875,
+         0.0002
+        ],
+        [
+         -3.75,
+         0.0004
+        ],
+        [
+         -3.625,
+         0.0006
+        ],
+        [
+         -3.5,
+         0.0009
+        ],
+        [
+         -3.375,
+         0.0013
+        ],
+        [
+         -3.25,
+         0.002
+        ],
+        [
+         -3.125,
+         0.003
+        ],
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.875,
+         0.0064
+        ],
+        [
+         -2.75,
+         0.0091
+        ],
+        [
+         -2.625,
+         0.0127
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.375,
+         0.0238
+        ],
+        [
+         -2.25,
+         0.0317
+        ],
+        [
+         -2.125,
+         0.0417
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.875,
+         0.0688
+        ],
+        [
+         -1.75,
+         0.0863
+        ],
+        [
+         -1.625,
+         0.1065
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.375,
+         0.155
+        ],
+        [
+         -1.25,
+         0.1826
+        ],
+        [
+         -1.125,
+         0.2119
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.875,
+         0.2721
+        ],
+        [
+         -0.75,
+         0.3011
+        ],
+        [
+         -0.625,
+         0.3282
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.375,
+         0.3719
+        ],
+        [
+         -0.25,
+         0.3867
+        ],
+        [
+         -0.125,
+         0.3958
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.125,
+         0.3958
+        ],
+        [
+         0.25,
+         0.3867
+        ],
+        [
+         0.375,
+         0.3719
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.625,
+         0.3282
+        ],
+        [
+         0.75,
+         0.3011
+        ],
+        [
+         0.875,
+         0.2721
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.125,
+         0.2119
+        ],
+        [
+         1.25,
+         0.1826
+        ],
+        [
+         1.375,
+         0.155
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.625,
+         0.1065
+        ],
+        [
+         1.75,
+         0.0863
+        ],
+        [
+         1.875,
+         0.0688
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.125,
+         0.0417
+        ],
+        [
+         2.25,
+         0.0317
+        ],
+        [
+         2.375,
+         0.0238
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.625,
+         0.0127
+        ],
+        [
+         2.75,
+         0.0091
+        ],
+        [
+         2.875,
+         0.0064
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.125,
+         0.003
+        ],
+        [
+         3.25,
+         0.002
+        ],
+        [
+         3.375,
+         0.0013
+        ],
+        [
+         3.5,
+         0.0009
+        ],
+        [
+         3.625,
+         0.0006
+        ],
+        [
+         3.75,
+         0.0004
+        ],
+        [
+         3.875,
+         0.0002
+        ],
+        [
+         4.0,
+         0.0001
+        ],
+        [
+         4.125,
+         0.0001
+        ],
+        [
+         4.25,
+         0.0
+        ],
+        [
+         4.375,
+         0.0
+        ],
+        [
+         4.5,
+         0.0
+        ],
+        [
+         4.625,
+         0.0
+        ],
+        [
+         4.75,
+         0.0
+        ],
+        [
+         4.875,
+         0.0
+        ],
+        [
+         5.0,
+         0.0
+        ],
+        [
+         5.125,
+         0.0
+        ],
+        [
+         5.25,
+         0.0
+        ],
+        [
+         5.375,
+         0.0
+        ],
+        [
+         5.5,
+         0.0
+        ],
+        [
+         5.625,
+         0.0
+        ],
+        [
+         5.75,
+         0.0
+        ],
+        [
+         5.875,
+         0.0
+        ],
+        [
+         6.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "label": "σ = 1",
+       "lat": [
+        0,
+        0.399
+       ],
+       "ldx": 44,
+       "ldy": -2
+      },
+      {
+       "series": "n2",
+       "chart": "tw",
+       "pts": [
+        [
+         -6.0,
+         0.0022
+        ],
+        [
+         -5.875,
+         0.0027
+        ],
+        [
+         -5.75,
+         0.0032
+        ],
+        [
+         -5.625,
+         0.0038
+        ],
+        [
+         -5.5,
+         0.0045
+        ],
+        [
+         -5.375,
+         0.0054
+        ],
+        [
+         -5.25,
+         0.0064
+        ],
+        [
+         -5.125,
+         0.0075
+        ],
+        [
+         -5.0,
+         0.0088
+        ],
+        [
+         -4.875,
+         0.0102
+        ],
+        [
+         -4.75,
+         0.0119
+        ],
+        [
+         -4.625,
+         0.0138
+        ],
+        [
+         -4.5,
+         0.0159
+        ],
+        [
+         -4.375,
+         0.0182
+        ],
+        [
+         -4.25,
+         0.0209
+        ],
+        [
+         -4.125,
+         0.0238
+        ],
+        [
+         -4.0,
+         0.027
+        ],
+        [
+         -3.875,
+         0.0305
+        ],
+        [
+         -3.75,
+         0.0344
+        ],
+        [
+         -3.625,
+         0.0386
+        ],
+        [
+         -3.5,
+         0.0431
+        ],
+        [
+         -3.375,
+         0.048
+        ],
+        [
+         -3.25,
+         0.0533
+        ],
+        [
+         -3.125,
+         0.0588
+        ],
+        [
+         -3.0,
+         0.0648
+        ],
+        [
+         -2.875,
+         0.071
+        ],
+        [
+         -2.75,
+         0.0775
+        ],
+        [
+         -2.625,
+         0.0843
+        ],
+        [
+         -2.5,
+         0.0913
+        ],
+        [
+         -2.375,
+         0.0986
+        ],
+        [
+         -2.25,
+         0.1059
+        ],
+        [
+         -2.125,
+         0.1134
+        ],
+        [
+         -2.0,
+         0.121
+        ],
+        [
+         -1.875,
+         0.1285
+        ],
+        [
+         -1.75,
+         0.136
+        ],
+        [
+         -1.625,
+         0.1434
+        ],
+        [
+         -1.5,
+         0.1506
+        ],
+        [
+         -1.375,
+         0.1575
+        ],
+        [
+         -1.25,
+         0.1641
+        ],
+        [
+         -1.125,
+         0.1703
+        ],
+        [
+         -1.0,
+         0.176
+        ],
+        [
+         -0.875,
+         0.1813
+        ],
+        [
+         -0.75,
+         0.1859
+        ],
+        [
+         -0.625,
+         0.19
+        ],
+        [
+         -0.5,
+         0.1933
+        ],
+        [
+         -0.375,
+         0.196
+        ],
+        [
+         -0.25,
+         0.1979
+        ],
+        [
+         -0.125,
+         0.1991
+        ],
+        [
+         0.0,
+         0.1995
+        ],
+        [
+         0.125,
+         0.1991
+        ],
+        [
+         0.25,
+         0.1979
+        ],
+        [
+         0.375,
+         0.196
+        ],
+        [
+         0.5,
+         0.1933
+        ],
+        [
+         0.625,
+         0.19
+        ],
+        [
+         0.75,
+         0.1859
+        ],
+        [
+         0.875,
+         0.1813
+        ],
+        [
+         1.0,
+         0.176
+        ],
+        [
+         1.125,
+         0.1703
+        ],
+        [
+         1.25,
+         0.1641
+        ],
+        [
+         1.375,
+         0.1575
+        ],
+        [
+         1.5,
+         0.1506
+        ],
+        [
+         1.625,
+         0.1434
+        ],
+        [
+         1.75,
+         0.136
+        ],
+        [
+         1.875,
+         0.1285
+        ],
+        [
+         2.0,
+         0.121
+        ],
+        [
+         2.125,
+         0.1134
+        ],
+        [
+         2.25,
+         0.1059
+        ],
+        [
+         2.375,
+         0.0986
+        ],
+        [
+         2.5,
+         0.0913
+        ],
+        [
+         2.625,
+         0.0843
+        ],
+        [
+         2.75,
+         0.0775
+        ],
+        [
+         2.875,
+         0.071
+        ],
+        [
+         3.0,
+         0.0648
+        ],
+        [
+         3.125,
+         0.0588
+        ],
+        [
+         3.25,
+         0.0533
+        ],
+        [
+         3.375,
+         0.048
+        ],
+        [
+         3.5,
+         0.0431
+        ],
+        [
+         3.625,
+         0.0386
+        ],
+        [
+         3.75,
+         0.0344
+        ],
+        [
+         3.875,
+         0.0305
+        ],
+        [
+         4.0,
+         0.027
+        ],
+        [
+         4.125,
+         0.0238
+        ],
+        [
+         4.25,
+         0.0209
+        ],
+        [
+         4.375,
+         0.0182
+        ],
+        [
+         4.5,
+         0.0159
+        ],
+        [
+         4.625,
+         0.0138
+        ],
+        [
+         4.75,
+         0.0119
+        ],
+        [
+         4.875,
+         0.0102
+        ],
+        [
+         5.0,
+         0.0088
+        ],
+        [
+         5.125,
+         0.0075
+        ],
+        [
+         5.25,
+         0.0064
+        ],
+        [
+         5.375,
+         0.0054
+        ],
+        [
+         5.5,
+         0.0045
+        ],
+        [
+         5.625,
+         0.0038
+        ],
+        [
+         5.75,
+         0.0032
+        ],
+        [
+         5.875,
+         0.0027
+        ],
+        [
+         6.0,
+         0.0022
+        ]
+       ],
+       "tone": "blue",
+       "label": "σ = 2",
+       "lat": [
+        2.4,
+        0.097
+       ],
+       "ldx": 26,
+       "ldy": -18
+      }
+     ]
+    },
+    {
+     "say": "The one with the bigger sigma swings further from the centre: more volatile, less predictable. The smaller sigma hugs the mean. That's the calm week against the wild week.",
+     "do": [
+      {
+       "note": "nn",
+       "chart": "tw",
+       "at": [
+        -3.6,
+        0.36
+       ],
+       "text": "small σ: hugs the mean",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "nw",
+       "chart": "tw",
+       "at": [
+        -3.6,
+        0.31
+       ],
+       "text": "big σ: swings wide",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What the two numbers don't tell you is the shape: lopsided or symmetric, normal or fat-tailed. Nor which dataset is better, or whether the two move together. They're a summary, not the full picture.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 548,
+       "y": 100,
+       "w": 205,
+       "h": 116,
+       "text": "doesn't tell you:\nshape or tails,\nbetter or worse",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the bell comes from",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the bell curve. Think of the heights of the children in a class. Lots of average-height kids, a few quite tall or quite short, and almost nobody who's a giant or a tiny mouse.",
+     "do": [
+      {
+       "note": "ht",
+       "x": 400,
+       "y": 40,
+       "text": "most land near the middle, fewer and fewer at the edges",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's another way to get that shape. Flip a coin 20 times and count the heads. Ten is the most likely. Five or fifteen are much rarer. Zero or twenty almost never happens.",
+     "do": [
+      {
+       "chart": "bn",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 350,
+       "title": "heads in 20 coin flips (exact odds)",
+       "xd": [
+        -0.5,
+        20.5
+       ],
+       "yd": [
+        0,
+        0.2
+       ],
+       "yt": [
+        [
+         0.05,
+         "5%"
+        ],
+        [
+         0.1,
+         "10%"
+        ],
+        [
+         0.15,
+         "15%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         15,
+         "15"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "bb",
+       "chart": "bn",
+       "data": [
+        [
+         0,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         1,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         0.0002,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         0.0011,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.0046,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.0148,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.037,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.0739,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.1201,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         0.1602,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.1762,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         0.1602,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         0.1201,
+         "",
+         "blue"
+        ],
+        [
+         13,
+         0.0739,
+         "",
+         "blue"
+        ],
+        [
+         14,
+         0.037,
+         "",
+         "blue"
+        ],
+        [
+         15,
+         0.0148,
+         "",
+         "blue"
+        ],
+        [
+         16,
+         0.0046,
+         "",
+         "blue"
+        ],
+        [
+         17,
+         0.0011,
+         "",
+         "blue"
+        ],
+        [
+         18,
+         0.0002,
+         "",
+         "blue"
+        ],
+        [
+         19,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         20,
+         0.0,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 22
+      }
+     ]
+    },
+    {
+     "say": "Abraham de Moivre found the smooth curve that fits this in 1733. Gauss later used it for errors in astronomy, which is why it's also called the Gaussian.",
+     "do": [
+      {
+       "series": "bf",
+       "chart": "bn",
+       "pts": [
+        [
+         -0.5,
+         0.0
+        ],
+        [
+         -0.25,
+         0.0
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.25,
+         0.0
+        ],
+        [
+         0.5,
+         0.0
+        ],
+        [
+         0.75,
+         0.0
+        ],
+        [
+         1.0,
+         0.0001
+        ],
+        [
+         1.25,
+         0.0001
+        ],
+        [
+         1.5,
+         0.0001
+        ],
+        [
+         1.75,
+         0.0002
+        ],
+        [
+         2.0,
+         0.0003
+        ],
+        [
+         2.25,
+         0.0004
+        ],
+        [
+         2.5,
+         0.0006
+        ],
+        [
+         2.75,
+         0.0009
+        ],
+        [
+         3.0,
+         0.0013
+        ],
+        [
+         3.25,
+         0.0019
+        ],
+        [
+         3.5,
+         0.0026
+        ],
+        [
+         3.75,
+         0.0036
+        ],
+        [
+         4.0,
+         0.0049
+        ],
+        [
+         4.25,
+         0.0065
+        ],
+        [
+         4.5,
+         0.0087
+        ],
+        [
+         4.75,
+         0.0113
+        ],
+        [
+         5.0,
+         0.0146
+        ],
+        [
+         5.25,
+         0.0187
+        ],
+        [
+         5.5,
+         0.0235
+        ],
+        [
+         5.75,
+         0.0293
+        ],
+        [
+         6.0,
+         0.036
+        ],
+        [
+         6.25,
+         0.0437
+        ],
+        [
+         6.5,
+         0.0524
+        ],
+        [
+         6.75,
+         0.062
+        ],
+        [
+         7.0,
+         0.0725
+        ],
+        [
+         7.25,
+         0.0838
+        ],
+        [
+         7.5,
+         0.0955
+        ],
+        [
+         7.75,
+         0.1075
+        ],
+        [
+         8.0,
+         0.1196
+        ],
+        [
+         8.25,
+         0.1313
+        ],
+        [
+         8.5,
+         0.1425
+        ],
+        [
+         8.75,
+         0.1526
+        ],
+        [
+         9.0,
+         0.1614
+        ],
+        [
+         9.25,
+         0.1687
+        ],
+        [
+         9.5,
+         0.174
+        ],
+        [
+         9.75,
+         0.1773
+        ],
+        [
+         10.0,
+         0.1784
+        ],
+        [
+         10.25,
+         0.1773
+        ],
+        [
+         10.5,
+         0.174
+        ],
+        [
+         10.75,
+         0.1687
+        ],
+        [
+         11.0,
+         0.1614
+        ],
+        [
+         11.25,
+         0.1526
+        ],
+        [
+         11.5,
+         0.1425
+        ],
+        [
+         11.75,
+         0.1313
+        ],
+        [
+         12.0,
+         0.1196
+        ],
+        [
+         12.25,
+         0.1075
+        ],
+        [
+         12.5,
+         0.0955
+        ],
+        [
+         12.75,
+         0.0838
+        ],
+        [
+         13.0,
+         0.0725
+        ],
+        [
+         13.25,
+         0.062
+        ],
+        [
+         13.5,
+         0.0524
+        ],
+        [
+         13.75,
+         0.0437
+        ],
+        [
+         14.0,
+         0.036
+        ],
+        [
+         14.25,
+         0.0293
+        ],
+        [
+         14.5,
+         0.0235
+        ],
+        [
+         14.75,
+         0.0187
+        ],
+        [
+         15.0,
+         0.0146
+        ],
+        [
+         15.25,
+         0.0113
+        ],
+        [
+         15.5,
+         0.0087
+        ],
+        [
+         15.75,
+         0.0065
+        ],
+        [
+         16.0,
+         0.0049
+        ],
+        [
+         16.25,
+         0.0036
+        ],
+        [
+         16.5,
+         0.0026
+        ],
+        [
+         16.75,
+         0.0019
+        ],
+        [
+         17.0,
+         0.0013
+        ],
+        [
+         17.25,
+         0.0009
+        ],
+        [
+         17.5,
+         0.0006
+        ],
+        [
+         17.75,
+         0.0004
+        ],
+        [
+         18.0,
+         0.0003
+        ],
+        [
+         18.25,
+         0.0002
+        ],
+        [
+         18.5,
+         0.0001
+        ],
+        [
+         18.75,
+         0.0001
+        ],
+        [
+         19.0,
+         0.0001
+        ],
+        [
+         19.25,
+         0.0
+        ],
+        [
+         19.5,
+         0.0
+        ],
+        [
+         19.75,
+         0.0
+        ],
+        [
+         20.0,
+         0.0
+        ],
+        [
+         20.25,
+         0.0
+        ],
+        [
+         20.5,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1300
+      },
+      {
+       "box": "dm",
+       "x": 560,
+       "y": 120,
+       "w": 190,
+       "h": 80,
+       "text": "de Moivre 1733",
+       "sub": "Gauss 1809",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The deep reason is the Central Limit Theorem: add up many small, independent random effects, and the total tends to look like a bell. For now, treat the bell as the reference shape for well-behaved random noise.",
+     "do": [
+      {
+       "box": "cl",
+       "x": 100,
+       "y": 120,
+       "w": 230,
+       "h": 80,
+       "text": "many small effects",
+       "sub": "add up → a bell",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The bell's recipe",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The normal distribution is set entirely by two numbers: the mean, mu, where the peak sits, and sigma, how wide the bell is. Its formula looks scary. You only need to know what its two pieces do.",
+     "do": [
+      {
+       "eq": "pdf",
+       "x": 400,
+       "y": 50,
+       "size": 32,
+       "parts": [
+        [
+         "f(x) = ",
+         "f"
+        ],
+        [
+         "1 / (σ√2π)",
+         "k"
+        ],
+        [
+         "  ·  ",
+         "m"
+        ],
+        [
+         "e^( −(x − μ)² / 2σ² )",
+         "ex"
+        ]
+       ]
+      },
+      {
+       "chart": "nb",
+       "x": 60,
+       "y": 90,
+       "w": 680,
+       "h": 330,
+       "title": "the normal curve, mean 0, σ 1",
+       "xd": [
+        -4,
+        4
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.3,
+         "0.3"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         -3,
+         "−3σ"
+        ],
+        [
+         -2,
+         "−2σ"
+        ],
+        [
+         -1,
+         "−1σ"
+        ],
+        [
+         0,
+         "μ"
+        ],
+        [
+         1,
+         "+1σ"
+        ],
+        [
+         2,
+         "+2σ"
+        ],
+        [
+         3,
+         "+3σ"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "nc",
+       "chart": "nb",
+       "pts": [
+        [
+         -4.0,
+         0.0001
+        ],
+        [
+         -3.917,
+         0.0002
+        ],
+        [
+         -3.833,
+         0.0003
+        ],
+        [
+         -3.75,
+         0.0004
+        ],
+        [
+         -3.667,
+         0.0005
+        ],
+        [
+         -3.583,
+         0.0006
+        ],
+        [
+         -3.5,
+         0.0009
+        ],
+        [
+         -3.417,
+         0.0012
+        ],
+        [
+         -3.333,
+         0.0015
+        ],
+        [
+         -3.25,
+         0.002
+        ],
+        [
+         -3.167,
+         0.0027
+        ],
+        [
+         -3.083,
+         0.0034
+        ],
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.917,
+         0.0057
+        ],
+        [
+         -2.833,
+         0.0072
+        ],
+        [
+         -2.75,
+         0.0091
+        ],
+        [
+         -2.667,
+         0.0114
+        ],
+        [
+         -2.583,
+         0.0142
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.417,
+         0.0215
+        ],
+        [
+         -2.333,
+         0.0262
+        ],
+        [
+         -2.25,
+         0.0317
+        ],
+        [
+         -2.167,
+         0.0382
+        ],
+        [
+         -2.083,
+         0.0455
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.917,
+         0.0636
+        ],
+        [
+         -1.833,
+         0.0743
+        ],
+        [
+         -1.75,
+         0.0863
+        ],
+        [
+         -1.667,
+         0.0995
+        ],
+        [
+         -1.583,
+         0.1139
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.417,
+         0.1463
+        ],
+        [
+         -1.333,
+         0.164
+        ],
+        [
+         -1.25,
+         0.1826
+        ],
+        [
+         -1.167,
+         0.202
+        ],
+        [
+         -1.083,
+         0.2219
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.917,
+         0.2621
+        ],
+        [
+         -0.833,
+         0.2819
+        ],
+        [
+         -0.75,
+         0.3011
+        ],
+        [
+         -0.667,
+         0.3194
+        ],
+        [
+         -0.583,
+         0.3365
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.417,
+         0.3658
+        ],
+        [
+         -0.333,
+         0.3774
+        ],
+        [
+         -0.25,
+         0.3867
+        ],
+        [
+         -0.167,
+         0.3934
+        ],
+        [
+         -0.083,
+         0.3976
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.083,
+         0.3976
+        ],
+        [
+         0.167,
+         0.3934
+        ],
+        [
+         0.25,
+         0.3867
+        ],
+        [
+         0.333,
+         0.3774
+        ],
+        [
+         0.417,
+         0.3658
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.583,
+         0.3365
+        ],
+        [
+         0.667,
+         0.3194
+        ],
+        [
+         0.75,
+         0.3011
+        ],
+        [
+         0.833,
+         0.2819
+        ],
+        [
+         0.917,
+         0.2621
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.083,
+         0.2219
+        ],
+        [
+         1.167,
+         0.202
+        ],
+        [
+         1.25,
+         0.1826
+        ],
+        [
+         1.333,
+         0.164
+        ],
+        [
+         1.417,
+         0.1463
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.583,
+         0.1139
+        ],
+        [
+         1.667,
+         0.0995
+        ],
+        [
+         1.75,
+         0.0863
+        ],
+        [
+         1.833,
+         0.0743
+        ],
+        [
+         1.917,
+         0.0636
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.083,
+         0.0455
+        ],
+        [
+         2.167,
+         0.0382
+        ],
+        [
+         2.25,
+         0.0317
+        ],
+        [
+         2.333,
+         0.0262
+        ],
+        [
+         2.417,
+         0.0215
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.583,
+         0.0142
+        ],
+        [
+         2.667,
+         0.0114
+        ],
+        [
+         2.75,
+         0.0091
+        ],
+        [
+         2.833,
+         0.0072
+        ],
+        [
+         2.917,
+         0.0057
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.083,
+         0.0034
+        ],
+        [
+         3.167,
+         0.0027
+        ],
+        [
+         3.25,
+         0.002
+        ],
+        [
+         3.333,
+         0.0015
+        ],
+        [
+         3.417,
+         0.0012
+        ],
+        [
+         3.5,
+         0.0009
+        ],
+        [
+         3.583,
+         0.0006
+        ],
+        [
+         3.667,
+         0.0005
+        ],
+        [
+         3.75,
+         0.0004
+        ],
+        [
+         3.833,
+         0.0003
+        ],
+        [
+         3.917,
+         0.0002
+        ],
+        [
+         4.0,
+         0.0001
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200
+      }
+     ]
+    },
+    {
+     "say": "This exponential piece makes the bell. At the mean, x minus mu is zero, so the whole exponent is zero. And e to the power zero is 1: that's the peak.",
+     "do": [
+      {
+       "hl": "pdf",
+       "part": "ex",
+       "tone": "amber"
+      },
+      {
+       "dot": "pk",
+       "chart": "nb",
+       "at": [
+        0,
+        0.3989
+       ],
+       "text": "peak: e⁰ = 1",
+       "dx": 70,
+       "dy": 0,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Move away from the mean either way and the squared distance grows, so the bell is symmetric. The exponent goes more negative, and the curve drops towards zero fast. That's why the tails thin out so quickly.",
+     "do": [
+      {
+       "dot": "t1",
+       "chart": "nb",
+       "at": [
+        -2,
+        0.054
+       ],
+       "text": "falls fast",
+       "dy": -18,
+       "tone": "red"
+      },
+      {
+       "dot": "t2",
+       "chart": "nb",
+       "at": [
+        2,
+        0.054
+       ],
+       "text": "falls fast",
+       "dy": -18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fraction in front doesn't change the shape at all. It's a scaling number, chosen so the total area under the curve is exactly 1. The chance of landing somewhere has to be 100 percent.",
+     "do": [
+      {
+       "hl": "pdf",
+       "part": "k",
+       "tone": "green"
+      },
+      {
+       "gap": "ar",
+       "chart": "nb",
+       "top": [
+        [
+         -4.0,
+         0.0001
+        ],
+        [
+         -3.917,
+         0.0002
+        ],
+        [
+         -3.833,
+         0.0003
+        ],
+        [
+         -3.75,
+         0.0004
+        ],
+        [
+         -3.667,
+         0.0005
+        ],
+        [
+         -3.583,
+         0.0006
+        ],
+        [
+         -3.5,
+         0.0009
+        ],
+        [
+         -3.417,
+         0.0012
+        ],
+        [
+         -3.333,
+         0.0015
+        ],
+        [
+         -3.25,
+         0.002
+        ],
+        [
+         -3.167,
+         0.0027
+        ],
+        [
+         -3.083,
+         0.0034
+        ],
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.917,
+         0.0057
+        ],
+        [
+         -2.833,
+         0.0072
+        ],
+        [
+         -2.75,
+         0.0091
+        ],
+        [
+         -2.667,
+         0.0114
+        ],
+        [
+         -2.583,
+         0.0142
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.417,
+         0.0215
+        ],
+        [
+         -2.333,
+         0.0262
+        ],
+        [
+         -2.25,
+         0.0317
+        ],
+        [
+         -2.167,
+         0.0382
+        ],
+        [
+         -2.083,
+         0.0455
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.917,
+         0.0636
+        ],
+        [
+         -1.833,
+         0.0743
+        ],
+        [
+         -1.75,
+         0.0863
+        ],
+        [
+         -1.667,
+         0.0995
+        ],
+        [
+         -1.583,
+         0.1139
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.417,
+         0.1463
+        ],
+        [
+         -1.333,
+         0.164
+        ],
+        [
+         -1.25,
+         0.1826
+        ],
+        [
+         -1.167,
+         0.202
+        ],
+        [
+         -1.083,
+         0.2219
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.917,
+         0.2621
+        ],
+        [
+         -0.833,
+         0.2819
+        ],
+        [
+         -0.75,
+         0.3011
+        ],
+        [
+         -0.667,
+         0.3194
+        ],
+        [
+         -0.583,
+         0.3365
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.417,
+         0.3658
+        ],
+        [
+         -0.333,
+         0.3774
+        ],
+        [
+         -0.25,
+         0.3867
+        ],
+        [
+         -0.167,
+         0.3934
+        ],
+        [
+         -0.083,
+         0.3976
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.083,
+         0.3976
+        ],
+        [
+         0.167,
+         0.3934
+        ],
+        [
+         0.25,
+         0.3867
+        ],
+        [
+         0.333,
+         0.3774
+        ],
+        [
+         0.417,
+         0.3658
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.583,
+         0.3365
+        ],
+        [
+         0.667,
+         0.3194
+        ],
+        [
+         0.75,
+         0.3011
+        ],
+        [
+         0.833,
+         0.2819
+        ],
+        [
+         0.917,
+         0.2621
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.083,
+         0.2219
+        ],
+        [
+         1.167,
+         0.202
+        ],
+        [
+         1.25,
+         0.1826
+        ],
+        [
+         1.333,
+         0.164
+        ],
+        [
+         1.417,
+         0.1463
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.583,
+         0.1139
+        ],
+        [
+         1.667,
+         0.0995
+        ],
+        [
+         1.75,
+         0.0863
+        ],
+        [
+         1.833,
+         0.0743
+        ],
+        [
+         1.917,
+         0.0636
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.083,
+         0.0455
+        ],
+        [
+         2.167,
+         0.0382
+        ],
+        [
+         2.25,
+         0.0317
+        ],
+        [
+         2.333,
+         0.0262
+        ],
+        [
+         2.417,
+         0.0215
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.583,
+         0.0142
+        ],
+        [
+         2.667,
+         0.0114
+        ],
+        [
+         2.75,
+         0.0091
+        ],
+        [
+         2.833,
+         0.0072
+        ],
+        [
+         2.917,
+         0.0057
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.083,
+         0.0034
+        ],
+        [
+         3.167,
+         0.0027
+        ],
+        [
+         3.25,
+         0.002
+        ],
+        [
+         3.333,
+         0.0015
+        ],
+        [
+         3.417,
+         0.0012
+        ],
+        [
+         3.5,
+         0.0009
+        ],
+        [
+         3.583,
+         0.0006
+        ],
+        [
+         3.667,
+         0.0005
+        ],
+        [
+         3.75,
+         0.0004
+        ],
+        [
+         3.833,
+         0.0003
+        ],
+        [
+         3.917,
+         0.0002
+        ],
+        [
+         4.0,
+         0.0001
+        ]
+       ],
+       "bot": [
+        [
+         -4,
+         0
+        ],
+        [
+         4,
+         0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.18
+      },
+      {
+       "note": "a1",
+       "chart": "nb",
+       "at": [
+        0,
+        0.13
+       ],
+       "text": "total area = 1",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One more thing. The curve's height is not itself a probability. Probabilities are areas under it.",
+     "do": [
+      {
+       "hl": "pdf"
+      },
+      {
+       "note": "a2",
+       "chart": "nb",
+       "at": [
+        2.7,
+        0.33
+       ],
+       "text": "height ≠ probability;\nareas are",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Z-scores: one ruler",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Is a 1.4 percent move big? On its own, you can't tell. It depends on how much that market normally moves.",
+     "speak": "Is a 1 point four percent move big? On its own, you can't tell. It depends on how much that market normally moves.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 50,
+       "text": "is a 1.4% move big?",
+       "size": 30,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The z-score answers the right question: how many standard deviations from the mean is this value? Take the distance from the mean, in percent. Then divide by sigma, also in percent.",
+     "do": [
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 120,
+       "size": 42,
+       "parts": [
+        [
+         "z = ",
+         "z"
+        ],
+        [
+         "(x − μ)",
+         "d",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "o"
+        ],
+        [
+         "σ",
+         "s",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "zd",
+       "x": 300,
+       "y": 170,
+       "text": "distance from the mean",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "zs",
+       "x": 560,
+       "y": 170,
+       "text": "the yardstick",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The units cancel, so z is a pure number: how many sigmas away. Zero means exactly average. Plus 1 means one sigma above. Minus 2 means two sigmas below.",
+     "do": [
+      {
+       "chip": "c0",
+       "x": 230,
+       "y": 218,
+       "text": "z = 0: average"
+      },
+      {
+       "chip": "c1",
+       "x": 400,
+       "y": 218,
+       "text": "z = +1: 1σ above"
+      },
+      {
+       "chip": "c2",
+       "x": 580,
+       "y": 218,
+       "text": "z = −2: 2σ below"
+      }
+     ]
+    },
+    {
+     "say": "Back to the two weeks. In the calm week, a 1.4 percent day is about 16 sigmas out: extraordinary. In the wild week, the same day is about a third of a sigma: nothing at all.",
+     "speak": "Back to the two weeks. In the calm week, a 1 point four percent day is about 16 sigmas out: extraordinary. In the wild week, the same day is about a third of a sigma: nothing at all.",
+     "do": [
+      {
+       "box": "cw",
+       "x": 50,
+       "y": 262,
+       "w": 340,
+       "h": 84,
+       "text": "calm week: σ ≈ 0.08%",
+       "sub": "1.4% day ≈ 16σ: extraordinary",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "ww",
+       "x": 410,
+       "y": 262,
+       "w": 340,
+       "h": 84,
+       "text": "wild week: σ ≈ 3.8%",
+       "sub": "1.4% day ≈ 0.3σ: nothing",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So a z-score counts your usual wobbles away from normal, and puts any market, or any timeframe, on the same ruler.",
+     "do": [
+      {
+       "note": "zr",
+       "x": 400,
+       "y": 392,
+       "text": "no units → every market on one ruler",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "68, 95, 99.7",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For a bell-shaped curve there's a fixed pattern, the single most useful fact on this page. About 68 percent of values land within one sigma of the mean.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 360,
+       "title": "the normal curve in sigmas",
+       "xd": [
+        -4,
+        4
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.3,
+         "0.3"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         -3,
+         "−3σ"
+        ],
+        [
+         -2,
+         "−2σ"
+        ],
+        [
+         -1,
+         "−1σ"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1σ"
+        ],
+        [
+         2,
+         "+2σ"
+        ],
+        [
+         3,
+         "+3σ"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "rc",
+       "chart": "r",
+       "pts": [
+        [
+         -4.0,
+         0.0001
+        ],
+        [
+         -3.917,
+         0.0002
+        ],
+        [
+         -3.833,
+         0.0003
+        ],
+        [
+         -3.75,
+         0.0004
+        ],
+        [
+         -3.667,
+         0.0005
+        ],
+        [
+         -3.583,
+         0.0006
+        ],
+        [
+         -3.5,
+         0.0009
+        ],
+        [
+         -3.417,
+         0.0012
+        ],
+        [
+         -3.333,
+         0.0015
+        ],
+        [
+         -3.25,
+         0.002
+        ],
+        [
+         -3.167,
+         0.0027
+        ],
+        [
+         -3.083,
+         0.0034
+        ],
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.917,
+         0.0057
+        ],
+        [
+         -2.833,
+         0.0072
+        ],
+        [
+         -2.75,
+         0.0091
+        ],
+        [
+         -2.667,
+         0.0114
+        ],
+        [
+         -2.583,
+         0.0142
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.417,
+         0.0215
+        ],
+        [
+         -2.333,
+         0.0262
+        ],
+        [
+         -2.25,
+         0.0317
+        ],
+        [
+         -2.167,
+         0.0382
+        ],
+        [
+         -2.083,
+         0.0455
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.917,
+         0.0636
+        ],
+        [
+         -1.833,
+         0.0743
+        ],
+        [
+         -1.75,
+         0.0863
+        ],
+        [
+         -1.667,
+         0.0995
+        ],
+        [
+         -1.583,
+         0.1139
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.417,
+         0.1463
+        ],
+        [
+         -1.333,
+         0.164
+        ],
+        [
+         -1.25,
+         0.1826
+        ],
+        [
+         -1.167,
+         0.202
+        ],
+        [
+         -1.083,
+         0.2219
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.917,
+         0.2621
+        ],
+        [
+         -0.833,
+         0.2819
+        ],
+        [
+         -0.75,
+         0.3011
+        ],
+        [
+         -0.667,
+         0.3194
+        ],
+        [
+         -0.583,
+         0.3365
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.417,
+         0.3658
+        ],
+        [
+         -0.333,
+         0.3774
+        ],
+        [
+         -0.25,
+         0.3867
+        ],
+        [
+         -0.167,
+         0.3934
+        ],
+        [
+         -0.083,
+         0.3976
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.083,
+         0.3976
+        ],
+        [
+         0.167,
+         0.3934
+        ],
+        [
+         0.25,
+         0.3867
+        ],
+        [
+         0.333,
+         0.3774
+        ],
+        [
+         0.417,
+         0.3658
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.583,
+         0.3365
+        ],
+        [
+         0.667,
+         0.3194
+        ],
+        [
+         0.75,
+         0.3011
+        ],
+        [
+         0.833,
+         0.2819
+        ],
+        [
+         0.917,
+         0.2621
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.083,
+         0.2219
+        ],
+        [
+         1.167,
+         0.202
+        ],
+        [
+         1.25,
+         0.1826
+        ],
+        [
+         1.333,
+         0.164
+        ],
+        [
+         1.417,
+         0.1463
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.583,
+         0.1139
+        ],
+        [
+         1.667,
+         0.0995
+        ],
+        [
+         1.75,
+         0.0863
+        ],
+        [
+         1.833,
+         0.0743
+        ],
+        [
+         1.917,
+         0.0636
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.083,
+         0.0455
+        ],
+        [
+         2.167,
+         0.0382
+        ],
+        [
+         2.25,
+         0.0317
+        ],
+        [
+         2.333,
+         0.0262
+        ],
+        [
+         2.417,
+         0.0215
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.583,
+         0.0142
+        ],
+        [
+         2.667,
+         0.0114
+        ],
+        [
+         2.75,
+         0.0091
+        ],
+        [
+         2.833,
+         0.0072
+        ],
+        [
+         2.917,
+         0.0057
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.083,
+         0.0034
+        ],
+        [
+         3.167,
+         0.0027
+        ],
+        [
+         3.25,
+         0.002
+        ],
+        [
+         3.333,
+         0.0015
+        ],
+        [
+         3.417,
+         0.0012
+        ],
+        [
+         3.5,
+         0.0009
+        ],
+        [
+         3.583,
+         0.0006
+        ],
+        [
+         3.667,
+         0.0005
+        ],
+        [
+         3.75,
+         0.0004
+        ],
+        [
+         3.833,
+         0.0003
+        ],
+        [
+         3.917,
+         0.0002
+        ],
+        [
+         4.0,
+         0.0001
+        ]
+       ],
+       "tone": "chalk",
+       "ms": 900
+      },
+      {
+       "gap": "g1",
+       "chart": "r",
+       "top": [
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.95,
+         0.2541
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.85,
+         0.278
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.75,
+         0.3011
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.65,
+         0.323
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.55,
+         0.3429
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.45,
+         0.3605
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.35,
+         0.3752
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.25,
+         0.3867
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.15,
+         0.3945
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         -0.05,
+         0.3984
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.05,
+         0.3984
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.15,
+         0.3945
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.25,
+         0.3867
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.35,
+         0.3752
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.45,
+         0.3605
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.55,
+         0.3429
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.65,
+         0.323
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.75,
+         0.3011
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.85,
+         0.278
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         0.95,
+         0.2541
+        ],
+        [
+         1.0,
+         0.242
+        ]
+       ],
+       "bot": [
+        [
+         -1,
+         0
+        ],
+        [
+         1,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.38
+      },
+      {
+       "note": "p68",
+       "chart": "r",
+       "at": [
+        0,
+        0.15
+       ],
+       "text": "68%",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "note": "k1",
+       "chart": "r",
+       "at": [
+        2.85,
+        0.39
+       ],
+       "text": "±1σ: 68%",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "About 95 percent land within two sigma. So a day beyond two sigma is roughly a one-in-20 day, worth a second look.",
+     "do": [
+      {
+       "gap": "g2",
+       "chart": "r",
+       "top": [
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ]
+       ],
+       "bot": [
+        [
+         -2,
+         0
+        ],
+        [
+         2,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.2
+      },
+      {
+       "note": "k2",
+       "chart": "r",
+       "at": [
+        2.85,
+        0.34
+       ],
+       "text": "±2σ: 95%, 1 in 20 outside",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And 99.7 percent land within three. Beyond three sigma should be about one day in 370: a genuine tail event.",
+     "speak": "And 99 point seven percent land within three. Beyond three sigma should be about one day in 370: a genuine tail event.",
+     "do": [
+      {
+       "gap": "g3",
+       "chart": "r",
+       "top": [
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.85,
+         0.0069
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.55,
+         0.0154
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.25,
+         0.0317
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -1.95,
+         0.0596
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.65,
+         0.1023
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.35,
+         0.1604
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.05,
+         0.2299
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.75,
+         0.3011
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.45,
+         0.3605
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.15,
+         0.3945
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.15,
+         0.3945
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.45,
+         0.3605
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.75,
+         0.3011
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.05,
+         0.2299
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.35,
+         0.1604
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.65,
+         0.1023
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.95,
+         0.0596
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.25,
+         0.0317
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.55,
+         0.0154
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.85,
+         0.0069
+        ],
+        [
+         3.0,
+         0.0044
+        ]
+       ],
+       "bot": [
+        [
+         -3,
+         0
+        ],
+        [
+         3,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.12
+      },
+      {
+       "note": "k3",
+       "chart": "r",
+       "at": [
+        2.85,
+        0.29
+       ],
+       "text": "±3σ: 99.7%, 1 in 370 outside",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Self-test. An observation has a z-score of 2.5. What does that tell you about it? Pause and decide.",
+     "speak": "Self-test. An observation has a z-score of 2 point five. What does that tell you about it? Pause and decide.",
+     "ask": {
+      "q": "What does a z-score of 2.5 tell you about an observation?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "dot": "z25",
+       "chart": "r",
+       "at": [
+        2.5,
+        0.0175
+       ],
+       "text": "z = 2.5",
+       "dy": -20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It sits two and a half sigmas above its mean: beyond the 95 percent band, inside the 99.7. Unusual, roughly the outer 0.6 percent on that side. But real returns have fatter tails, so it can happen more often than the bell suggests.",
+     "speak": "It sits two and a half sigmas above its mean: beyond the 95 percent band, inside the 99 point seven. Unusual, roughly the outer nought point six percent on that side. But real returns have fatter tails, so it can happen more often than the bell suggests.",
+     "do": [
+      {
+       "note": "zz",
+       "chart": "r",
+       "at": [
+        -2.4,
+        0.36
+       ],
+       "text": "2.5σ: rare, not impossible",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Real data is lumpy",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Real samples never look this smooth. Here are 300 days drawn from a perfectly normal source, with the matching bell on top. The bars are lumpy: some a little too tall, some too short.",
+     "do": [
+      {
+       "chart": "h1",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 310,
+       "title": "300 days",
+       "xd": [
+        -3.2,
+        3.2
+       ],
+       "yd": [
+        0,
+        0.5
+       ],
+       "yt": [
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2σ"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2σ"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "hb1",
+       "chart": "h1",
+       "data": [
+        [
+         -2.75,
+         0.013,
+         "",
+         "blue"
+        ],
+        [
+         -2.25,
+         0.027,
+         "",
+         "blue"
+        ],
+        [
+         -1.75,
+         0.107,
+         "",
+         "blue"
+        ],
+        [
+         -1.25,
+         0.193,
+         "",
+         "blue"
+        ],
+        [
+         -0.75,
+         0.3,
+         "",
+         "blue"
+        ],
+        [
+         -0.25,
+         0.48,
+         "",
+         "blue"
+        ],
+        [
+         0.25,
+         0.373,
+         "",
+         "blue"
+        ],
+        [
+         0.75,
+         0.287,
+         "",
+         "blue"
+        ],
+        [
+         1.25,
+         0.147,
+         "",
+         "blue"
+        ],
+        [
+         1.75,
+         0.047,
+         "",
+         "blue"
+        ],
+        [
+         2.25,
+         0.02,
+         "",
+         "blue"
+        ],
+        [
+         2.75,
+         0.0,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 21
+      },
+      {
+       "series": "hc1",
+       "chart": "h1",
+       "pts": [
+        [
+         -3.2,
+         0.0024
+        ],
+        [
+         -3.1,
+         0.0033
+        ],
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.8,
+         0.0079
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.6,
+         0.0136
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.3,
+         0.0283
+        ],
+        [
+         -2.2,
+         0.0355
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.1,
+         0.0033
+        ],
+        [
+         3.2,
+         0.0024
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1000
+      }
+     ]
+    },
+    {
+     "say": "That's ordinary sampling noise, not proof the data isn't normal. With 20,000 days from the same source, the bars settle onto the curve.",
+     "do": [
+      {
+       "chart": "h2",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 310,
+       "title": "20,000 days",
+       "xd": [
+        -3.2,
+        3.2
+       ],
+       "yd": [
+        0,
+        0.5
+       ],
+       "yt": [
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2σ"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2σ"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "hb2",
+       "chart": "h2",
+       "data": [
+        [
+         -2.75,
+         0.009,
+         "",
+         "blue"
+        ],
+        [
+         -2.25,
+         0.031,
+         "",
+         "blue"
+        ],
+        [
+         -1.75,
+         0.084,
+         "",
+         "blue"
+        ],
+        [
+         -1.25,
+         0.182,
+         "",
+         "blue"
+        ],
+        [
+         -0.75,
+         0.304,
+         "",
+         "blue"
+        ],
+        [
+         -0.25,
+         0.383,
+         "",
+         "blue"
+        ],
+        [
+         0.25,
+         0.387,
+         "",
+         "blue"
+        ],
+        [
+         0.75,
+         0.298,
+         "",
+         "blue"
+        ],
+        [
+         1.25,
+         0.186,
+         "",
+         "blue"
+        ],
+        [
+         1.75,
+         0.087,
+         "",
+         "blue"
+        ],
+        [
+         2.25,
+         0.032,
+         "",
+         "blue"
+        ],
+        [
+         2.75,
+         0.009,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 21
+      },
+      {
+       "series": "hc2",
+       "chart": "h2",
+       "pts": [
+        [
+         -3.2,
+         0.0024
+        ],
+        [
+         -3.1,
+         0.0033
+        ],
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.8,
+         0.0079
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.6,
+         0.0136
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.3,
+         0.0283
+        ],
+        [
+         -2.2,
+         0.0355
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.1,
+         0.0033
+        ],
+        [
+         3.2,
+         0.0024
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1000
+      }
+     ]
+    },
+    {
+     "say": "So you can't judge normality by eye from one modest histogram. You need a much bigger sample, or a formal test, such as the Jarque-Bera test.",
+     "speak": "So you can't judge normality by eye from one modest histogram. You need a much bigger sample, or a formal test, such as the Jarkay Bera test.",
+     "do": [
+      {
+       "note": "jb",
+       "x": 400,
+       "y": 405,
+       "text": "lumpy ≠ not normal: use more data or a formal test",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The worked example",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run the whole chain on our six days. The mean is 1 percent. The deviations add to zero, as they must. The squared deviations add to 10.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 56,
+       "w": 136,
+       "h": 72,
+       "text": "mean",
+       "sub": "1%",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "w2",
+       "x": 186,
+       "y": 56,
+       "w": 136,
+       "h": 72,
+       "text": "deviations",
+       "sub": "sum to 0",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "w3",
+       "x": 332,
+       "y": 56,
+       "w": 136,
+       "h": 72,
+       "text": "squares",
+       "sub": "sum to 10",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The variance is 10 over 5, which is 2. Dividing by 6 would give about 1.667, the understatement Bessel's correction fixes. Sigma is about 1.414 percent.",
+     "speak": "The variance is 10 over 5, which is 2. Dividing by 6 would give about 1 point six six seven, the understatement Bessel's correction fixes. Sigma is about 1 point four one four percent.",
+     "do": [
+      {
+       "box": "w4",
+       "x": 478,
+       "y": 56,
+       "w": 136,
+       "h": 72,
+       "text": "variance",
+       "sub": "10 ÷ 5 = 2",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "w5",
+       "x": 624,
+       "y": 56,
+       "w": 136,
+       "h": 72,
+       "text": "sigma",
+       "sub": "≈ 1.414%",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "w6",
+       "x": 546,
+       "y": 146,
+       "text": "÷ 6 would give 1.667: too small",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now the best day, plus 3 percent. Its z-score is 3 minus 1, divided by 1.414. That's about 1.41.",
+     "speak": "Now the best day, plus 3 percent. Its z-score is 3 minus 1, divided by 1 point four one four. That's about 1 point four one.",
+     "do": [
+      {
+       "note": "zb",
+       "x": 220,
+       "y": 146,
+       "text": "best day: z = (3 − 1) ÷ 1.414 ≈ 1.41",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two numbers, a mean of 1 and a sigma of 1.41, are enough to draw the whole bell. The best day sits between the one and two sigma marks: above average, not a tail event.",
+     "speak": "Two numbers, a mean of 1 and a sigma of 1 point four one, are enough to draw the whole bell. The best day sits between the one and two sigma marks: above average, not a tail event.",
+     "do": [
+      {
+       "chart": "we",
+       "x": 40,
+       "y": 168,
+       "w": 720,
+       "h": 252,
+       "title": "mean 1.0%, σ ≈ 1.41%",
+       "xd": [
+        -3.4,
+        5.4
+       ],
+       "yd": [
+        0,
+        0.3
+       ],
+       "yt": [
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ]
+       ],
+       "xt": [
+        [
+         -3.24,
+         "−3.2%"
+        ],
+        [
+         -1.83,
+         "−1.8%"
+        ],
+        [
+         -0.41,
+         "−0.4%"
+        ],
+        [
+         1.0,
+         "1.0%"
+        ],
+        [
+         2.41,
+         "+2.4%"
+        ],
+        [
+         3.83,
+         "+3.8%"
+        ],
+        [
+         5.24,
+         "+5.2%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "gap": "e2",
+       "chart": "we",
+       "top": [
+        [
+         -1.828,
+         0.0382
+        ],
+        [
+         -1.687,
+         0.0464
+        ],
+        [
+         -1.546,
+         0.0558
+        ],
+        [
+         -1.404,
+         0.0665
+        ],
+        [
+         -1.263,
+         0.0784
+        ],
+        [
+         -1.121,
+         0.0916
+        ],
+        [
+         -0.98,
+         0.1059
+        ],
+        [
+         -0.838,
+         0.1212
+        ],
+        [
+         -0.697,
+         0.1373
+        ],
+        [
+         -0.556,
+         0.154
+        ],
+        [
+         -0.414,
+         0.1711
+        ],
+        [
+         -0.273,
+         0.1882
+        ],
+        [
+         -0.131,
+         0.2048
+        ],
+        [
+         0.01,
+         0.2208
+        ],
+        [
+         0.151,
+         0.2356
+        ],
+        [
+         0.293,
+         0.2489
+        ],
+        [
+         0.434,
+         0.2604
+        ],
+        [
+         0.576,
+         0.2697
+        ],
+        [
+         0.717,
+         0.2765
+        ],
+        [
+         0.859,
+         0.2807
+        ],
+        [
+         1.0,
+         0.2821
+        ],
+        [
+         1.141,
+         0.2807
+        ],
+        [
+         1.283,
+         0.2765
+        ],
+        [
+         1.424,
+         0.2697
+        ],
+        [
+         1.566,
+         0.2604
+        ],
+        [
+         1.707,
+         0.2489
+        ],
+        [
+         1.849,
+         0.2356
+        ],
+        [
+         1.99,
+         0.2208
+        ],
+        [
+         2.131,
+         0.2048
+        ],
+        [
+         2.273,
+         0.1882
+        ],
+        [
+         2.414,
+         0.1711
+        ],
+        [
+         2.556,
+         0.154
+        ],
+        [
+         2.697,
+         0.1373
+        ],
+        [
+         2.838,
+         0.1212
+        ],
+        [
+         2.98,
+         0.1059
+        ],
+        [
+         3.121,
+         0.0916
+        ],
+        [
+         3.263,
+         0.0784
+        ],
+        [
+         3.404,
+         0.0665
+        ],
+        [
+         3.546,
+         0.0558
+        ],
+        [
+         3.687,
+         0.0464
+        ],
+        [
+         3.828,
+         0.0382
+        ]
+       ],
+       "bot": [
+        [
+         -1.8284271247461903,
+         0
+        ],
+        [
+         3.8284271247461903,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.14
+      },
+      {
+       "gap": "e1",
+       "chart": "we",
+       "top": [
+        [
+         -0.414,
+         0.1711
+        ],
+        [
+         -0.344,
+         0.1796
+        ],
+        [
+         -0.273,
+         0.1882
+        ],
+        [
+         -0.202,
+         0.1966
+        ],
+        [
+         -0.131,
+         0.2048
+        ],
+        [
+         -0.061,
+         0.2129
+        ],
+        [
+         0.01,
+         0.2208
+        ],
+        [
+         0.081,
+         0.2284
+        ],
+        [
+         0.151,
+         0.2356
+        ],
+        [
+         0.222,
+         0.2425
+        ],
+        [
+         0.293,
+         0.2489
+        ],
+        [
+         0.364,
+         0.2549
+        ],
+        [
+         0.434,
+         0.2604
+        ],
+        [
+         0.505,
+         0.2653
+        ],
+        [
+         0.576,
+         0.2697
+        ],
+        [
+         0.646,
+         0.2734
+        ],
+        [
+         0.717,
+         0.2765
+        ],
+        [
+         0.788,
+         0.2789
+        ],
+        [
+         0.859,
+         0.2807
+        ],
+        [
+         0.929,
+         0.2817
+        ],
+        [
+         1.0,
+         0.2821
+        ],
+        [
+         1.071,
+         0.2817
+        ],
+        [
+         1.141,
+         0.2807
+        ],
+        [
+         1.212,
+         0.2789
+        ],
+        [
+         1.283,
+         0.2765
+        ],
+        [
+         1.354,
+         0.2734
+        ],
+        [
+         1.424,
+         0.2697
+        ],
+        [
+         1.495,
+         0.2653
+        ],
+        [
+         1.566,
+         0.2604
+        ],
+        [
+         1.636,
+         0.2549
+        ],
+        [
+         1.707,
+         0.2489
+        ],
+        [
+         1.778,
+         0.2425
+        ],
+        [
+         1.849,
+         0.2356
+        ],
+        [
+         1.919,
+         0.2284
+        ],
+        [
+         1.99,
+         0.2208
+        ],
+        [
+         2.061,
+         0.2129
+        ],
+        [
+         2.131,
+         0.2048
+        ],
+        [
+         2.202,
+         0.1966
+        ],
+        [
+         2.273,
+         0.1882
+        ],
+        [
+         2.344,
+         0.1796
+        ],
+        [
+         2.414,
+         0.1711
+        ]
+       ],
+       "bot": [
+        [
+         -0.41421356237309515,
+         0
+        ],
+        [
+         2.414213562373095,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.3
+      },
+      {
+       "series": "ec",
+       "chart": "we",
+       "pts": [
+        [
+         -3.4,
+         0.0022
+        ],
+        [
+         -3.3,
+         0.0028
+        ],
+        [
+         -3.2,
+         0.0034
+        ],
+        [
+         -3.1,
+         0.0042
+        ],
+        [
+         -3.0,
+         0.0052
+        ],
+        [
+         -2.9,
+         0.0063
+        ],
+        [
+         -2.8,
+         0.0076
+        ],
+        [
+         -2.7,
+         0.0092
+        ],
+        [
+         -2.6,
+         0.011
+        ],
+        [
+         -2.5,
+         0.0132
+        ],
+        [
+         -2.4,
+         0.0157
+        ],
+        [
+         -2.3,
+         0.0185
+        ],
+        [
+         -2.2,
+         0.0218
+        ],
+        [
+         -2.1,
+         0.0255
+        ],
+        [
+         -2.0,
+         0.0297
+        ],
+        [
+         -1.9,
+         0.0345
+        ],
+        [
+         -1.8,
+         0.0397
+        ],
+        [
+         -1.7,
+         0.0456
+        ],
+        [
+         -1.6,
+         0.0521
+        ],
+        [
+         -1.5,
+         0.0591
+        ],
+        [
+         -1.4,
+         0.0668
+        ],
+        [
+         -1.3,
+         0.0752
+        ],
+        [
+         -1.2,
+         0.0841
+        ],
+        [
+         -1.1,
+         0.0937
+        ],
+        [
+         -1.0,
+         0.1038
+        ],
+        [
+         -0.9,
+         0.1144
+        ],
+        [
+         -0.8,
+         0.1255
+        ],
+        [
+         -0.7,
+         0.137
+        ],
+        [
+         -0.6,
+         0.1487
+        ],
+        [
+         -0.5,
+         0.1607
+        ],
+        [
+         -0.4,
+         0.1728
+        ],
+        [
+         -0.3,
+         0.1849
+        ],
+        [
+         -0.2,
+         0.1968
+        ],
+        [
+         -0.1,
+         0.2085
+        ],
+        [
+         0.0,
+         0.2197
+        ],
+        [
+         0.1,
+         0.2304
+        ],
+        [
+         0.2,
+         0.2404
+        ],
+        [
+         0.3,
+         0.2496
+        ],
+        [
+         0.4,
+         0.2578
+        ],
+        [
+         0.5,
+         0.265
+        ],
+        [
+         0.6,
+         0.271
+        ],
+        [
+         0.7,
+         0.2758
+        ],
+        [
+         0.8,
+         0.2793
+        ],
+        [
+         0.9,
+         0.2814
+        ],
+        [
+         1.0,
+         0.2821
+        ],
+        [
+         1.1,
+         0.2814
+        ],
+        [
+         1.2,
+         0.2793
+        ],
+        [
+         1.3,
+         0.2758
+        ],
+        [
+         1.4,
+         0.271
+        ],
+        [
+         1.5,
+         0.265
+        ],
+        [
+         1.6,
+         0.2578
+        ],
+        [
+         1.7,
+         0.2496
+        ],
+        [
+         1.8,
+         0.2404
+        ],
+        [
+         1.9,
+         0.2304
+        ],
+        [
+         2.0,
+         0.2197
+        ],
+        [
+         2.1,
+         0.2085
+        ],
+        [
+         2.2,
+         0.1968
+        ],
+        [
+         2.3,
+         0.1849
+        ],
+        [
+         2.4,
+         0.1728
+        ],
+        [
+         2.5,
+         0.1607
+        ],
+        [
+         2.6,
+         0.1487
+        ],
+        [
+         2.7,
+         0.137
+        ],
+        [
+         2.8,
+         0.1255
+        ],
+        [
+         2.9,
+         0.1144
+        ],
+        [
+         3.0,
+         0.1038
+        ],
+        [
+         3.1,
+         0.0937
+        ],
+        [
+         3.2,
+         0.0841
+        ],
+        [
+         3.3,
+         0.0752
+        ],
+        [
+         3.4,
+         0.0668
+        ],
+        [
+         3.5,
+         0.0591
+        ],
+        [
+         3.6,
+         0.0521
+        ],
+        [
+         3.7,
+         0.0456
+        ],
+        [
+         3.8,
+         0.0397
+        ],
+        [
+         3.9,
+         0.0345
+        ],
+        [
+         4.0,
+         0.0297
+        ],
+        [
+         4.1,
+         0.0255
+        ],
+        [
+         4.2,
+         0.0218
+        ],
+        [
+         4.3,
+         0.0185
+        ],
+        [
+         4.4,
+         0.0157
+        ],
+        [
+         4.5,
+         0.0132
+        ],
+        [
+         4.6,
+         0.011
+        ],
+        [
+         4.7,
+         0.0092
+        ],
+        [
+         4.8,
+         0.0076
+        ],
+        [
+         4.9,
+         0.0063
+        ],
+        [
+         5.0,
+         0.0052
+        ],
+        [
+         5.1,
+         0.0042
+        ],
+        [
+         5.2,
+         0.0034
+        ],
+        [
+         5.3,
+         0.0028
+        ],
+        [
+         5.4,
+         0.0022
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1000
+      },
+      {
+       "dot": "ed0",
+       "chart": "we",
+       "at": [
+        1,
+        0.012
+       ],
+       "tone": "blue",
+       "r": 5
+      },
+      {
+       "dot": "ed1",
+       "chart": "we",
+       "at": [
+        2,
+        0.012
+       ],
+       "tone": "blue",
+       "r": 5
+      },
+      {
+       "dot": "ed2",
+       "chart": "we",
+       "at": [
+        -1,
+        0.012
+       ],
+       "tone": "blue",
+       "r": 5
+      },
+      {
+       "dot": "ed4",
+       "chart": "we",
+       "at": [
+        0,
+        0.012
+       ],
+       "tone": "blue",
+       "r": 5
+      },
+      {
+       "dot": "ed5",
+       "chart": "we",
+       "at": [
+        1,
+        0.034
+       ],
+       "tone": "blue",
+       "r": 5
+      },
+      {
+       "dot": "best",
+       "chart": "we",
+       "at": [
+        3,
+        0.012
+       ],
+       "text": "best day: z ≈ 1.41",
+       "dx": 4,
+       "dy": -60,
+       "tone": "amber",
+       "r": 6
+      }
+     ]
+    },
+    {
+     "say": "With only six days, this is a toy example, not a real volatility estimate. A real gate uses a much longer window.",
+     "do": [
+      {
+       "note": "toy",
+       "chart": "we",
+       "at": [
+        -2.1,
+        0.22
+       ],
+       "text": "6 days = a toy example",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One big day stretches the ruler",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a prediction from the lesson. The best day, plus 3, scored about 1.41. Suppose that day had been plus 6 instead, twice as big a move. What z-score would it get? Pause and lock in a guess.",
+     "speak": "Now a prediction from the lesson. The best day, plus 3, scored about 1 point four one. Suppose that day had been plus 6 instead, twice as big a move. What z-score would it get? Pause and lock in a guess.",
+     "ask": {
+      "q": "The +3% day scores z ≈ 1.41. If it had been +6%, what z-score would it get?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "chart": "zs",
+       "x": 50,
+       "y": 60,
+       "w": 700,
+       "h": 360,
+       "title": "z-score of day 4, as its size changes (other five days fixed)",
+       "xd": [
+        1,
+        12
+       ],
+       "yd": [
+        0,
+        4.5
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         3,
+         "+3%"
+        ],
+        [
+         6,
+         "+6%"
+        ],
+        [
+         10,
+         "+10%"
+        ],
+        [
+         12,
+         "+12%"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "dot": "z3",
+       "chart": "zs",
+       "at": [
+        3,
+        1.414
+       ],
+       "text": "+3%: z ≈ 1.41",
+       "dx": 10,
+       "dy": 22,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "About 1.85, not the 3.5 or so most people guess. The big day is part of the sample it's measured against. The mean rises to 1.5 percent, and sigma jumps from 1.41 to 2.43.",
+     "speak": "About 1 point eight five, not the 3 point five or so most people guess. The big day is part of the sample it's measured against. The mean rises to 1 point five percent, and sigma jumps from 1 point four one to 2 point four three.",
+     "do": [
+      {
+       "series": "zn",
+       "chart": "zs",
+       "pts": [
+        [
+         1.0,
+         0.0
+        ],
+        [
+         1.33,
+         0.232
+        ],
+        [
+         1.66,
+         0.463
+        ],
+        [
+         1.98,
+         0.695
+        ],
+        [
+         2.31,
+         0.926
+        ],
+        [
+         2.64,
+         1.158
+        ],
+        [
+         2.97,
+         1.389
+        ],
+        [
+         3.29,
+         1.621
+        ],
+        [
+         3.62,
+         1.853
+        ],
+        [
+         3.95,
+         2.084
+        ],
+        [
+         4.28,
+         2.316
+        ],
+        [
+         4.6,
+         2.547
+        ],
+        [
+         4.93,
+         2.779
+        ],
+        [
+         5.26,
+         3.011
+        ],
+        [
+         5.59,
+         3.242
+        ],
+        [
+         5.91,
+         3.474
+        ],
+        [
+         6.24,
+         3.705
+        ],
+        [
+         6.57,
+         3.937
+        ],
+        [
+         6.9,
+         4.168
+        ],
+        [
+         7.22,
+         4.4
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "if the yardstick stayed 1.41",
+       "lat": [
+        5.2,
+        3.0
+       ],
+       "ldx": -112,
+       "ldy": -6
+      },
+      {
+       "series": "zr",
+       "chart": "zs",
+       "pts": [
+        [
+         1.0,
+         0.323
+        ],
+        [
+         1.25,
+         0.514
+        ],
+        [
+         1.5,
+         0.692
+        ],
+        [
+         1.75,
+         0.854
+        ],
+        [
+         2.0,
+         0.998
+        ],
+        [
+         2.25,
+         1.125
+        ],
+        [
+         2.5,
+         1.236
+        ],
+        [
+         2.75,
+         1.332
+        ],
+        [
+         3.0,
+         1.414
+        ],
+        [
+         3.25,
+         1.485
+        ],
+        [
+         3.5,
+         1.547
+        ],
+        [
+         3.75,
+         1.599
+        ],
+        [
+         4.0,
+         1.645
+        ],
+        [
+         4.25,
+         1.685
+        ],
+        [
+         4.5,
+         1.719
+        ],
+        [
+         4.75,
+         1.749
+        ],
+        [
+         5.0,
+         1.775
+        ],
+        [
+         5.25,
+         1.798
+        ],
+        [
+         5.5,
+         1.819
+        ],
+        [
+         5.75,
+         1.837
+        ],
+        [
+         6.0,
+         1.853
+        ],
+        [
+         6.25,
+         1.867
+        ],
+        [
+         6.5,
+         1.88
+        ],
+        [
+         6.75,
+         1.891
+        ],
+        [
+         7.0,
+         1.902
+        ],
+        [
+         7.25,
+         1.911
+        ],
+        [
+         7.5,
+         1.919
+        ],
+        [
+         7.75,
+         1.927
+        ],
+        [
+         8.0,
+         1.934
+        ],
+        [
+         8.25,
+         1.94
+        ],
+        [
+         8.5,
+         1.946
+        ],
+        [
+         8.75,
+         1.952
+        ],
+        [
+         9.0,
+         1.957
+        ],
+        [
+         9.25,
+         1.961
+        ],
+        [
+         9.5,
+         1.965
+        ],
+        [
+         9.75,
+         1.969
+        ],
+        [
+         10.0,
+         1.973
+        ],
+        [
+         10.25,
+         1.976
+        ],
+        [
+         10.5,
+         1.979
+        ],
+        [
+         10.75,
+         1.982
+        ],
+        [
+         11.0,
+         1.985
+        ],
+        [
+         11.25,
+         1.987
+        ],
+        [
+         11.5,
+         1.99
+        ],
+        [
+         11.75,
+         1.992
+        ],
+        [
+         12.0,
+         1.994
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1300
+      },
+      {
+       "dot": "z6",
+       "chart": "zs",
+       "at": [
+        6,
+        1.853
+       ],
+       "text": "+6%: z ≈ 1.85",
+       "dy": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Make it plus 10, and z barely moves, only to about 2. With only six days, one big move stretches its own yardstick. That's why real z-score gates use a much longer window.",
+     "do": [
+      {
+       "dot": "z10",
+       "chart": "zs",
+       "at": [
+        10,
+        1.973
+       ],
+       "text": "+10%: z ≈ 1.97",
+       "dy": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On desks, the z-score answers one question: is this value unusual compared with its own recent history? That's a rolling z-score, in four steps.",
+     "do": [
+      {
+       "note": "rz",
+       "x": 400,
+       "y": 36,
+       "text": "the rolling z-score",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Pick a window, say the last 20 or 100 observations. Work out the mean and sigma over it, sliding forward one observation at a time. Then score the newest value against them.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 60,
+       "w": 170,
+       "h": 76,
+       "text": "1. pick a window",
+       "sub": "last 20 or 100",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 225,
+       "y": 60,
+       "w": 170,
+       "h": 76,
+       "text": "2. mean and σ",
+       "sub": "slide it along",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "r3",
+       "x": 410,
+       "y": 60,
+       "w": 170,
+       "h": 76,
+       "text": "3. score newest",
+       "sub": "z = (x − x̄) ÷ s",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then use one consistent threshold, such as only paying attention when z is beyond plus or minus 2. Unlike a fixed price cutoff, that adapts as volatility changes.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 595,
+       "y": 60,
+       "w": 170,
+       "h": 76,
+       "text": "4. one threshold",
+       "sub": "|z| beyond 2",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Draw that gate on a price chart and you get Bollinger Bands: lines two sigmas above and below a moving average.",
+     "do": [
+      {
+       "chart": "bb",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 270,
+       "title": "Bollinger Bands: 20-day average ± 2σ (simulated prices)",
+       "xd": [
+        19,
+        159
+       ],
+       "yd": [
+        98,
+        107
+       ],
+       "yt": [
+        [
+         99,
+         "99"
+        ],
+        [
+         101,
+         "101"
+        ],
+        [
+         103,
+         "103"
+        ],
+        [
+         105,
+         "105"
+        ]
+       ],
+       "xt": [
+        [
+         40,
+         "day 40"
+        ],
+        [
+         80,
+         "day 80"
+        ],
+        [
+         120,
+         "day 120"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "gap": "bg",
+       "chart": "bb",
+       "top": [
+        [
+         19,
+         102.88
+        ],
+        [
+         20,
+         102.89
+        ],
+        [
+         21,
+         102.91
+        ],
+        [
+         22,
+         102.85
+        ],
+        [
+         23,
+         102.85
+        ],
+        [
+         24,
+         102.74
+        ],
+        [
+         25,
+         102.7
+        ],
+        [
+         26,
+         102.75
+        ],
+        [
+         27,
+         102.75
+        ],
+        [
+         28,
+         102.64
+        ],
+        [
+         29,
+         102.77
+        ],
+        [
+         30,
+         102.79
+        ],
+        [
+         31,
+         102.8
+        ],
+        [
+         32,
+         103.28
+        ],
+        [
+         33,
+         103.77
+        ],
+        [
+         34,
+         104.4
+        ],
+        [
+         35,
+         104.66
+        ],
+        [
+         36,
+         104.73
+        ],
+        [
+         37,
+         104.77
+        ],
+        [
+         38,
+         104.75
+        ],
+        [
+         39,
+         104.75
+        ],
+        [
+         40,
+         104.71
+        ],
+        [
+         41,
+         104.73
+        ],
+        [
+         42,
+         104.78
+        ],
+        [
+         43,
+         104.9
+        ],
+        [
+         44,
+         104.89
+        ],
+        [
+         45,
+         104.89
+        ],
+        [
+         46,
+         104.91
+        ],
+        [
+         47,
+         104.92
+        ],
+        [
+         48,
+         104.92
+        ],
+        [
+         49,
+         104.89
+        ],
+        [
+         50,
+         104.88
+        ],
+        [
+         51,
+         104.82
+        ],
+        [
+         52,
+         104.55
+        ],
+        [
+         53,
+         104.14
+        ],
+        [
+         54,
+         103.37
+        ],
+        [
+         55,
+         102.84
+        ],
+        [
+         56,
+         102.55
+        ],
+        [
+         57,
+         102.36
+        ],
+        [
+         58,
+         102.37
+        ],
+        [
+         59,
+         102.38
+        ],
+        [
+         60,
+         102.41
+        ],
+        [
+         61,
+         102.38
+        ],
+        [
+         62,
+         102.38
+        ],
+        [
+         63,
+         102.38
+        ],
+        [
+         64,
+         102.35
+        ],
+        [
+         65,
+         102.28
+        ],
+        [
+         66,
+         102.29
+        ],
+        [
+         67,
+         102.26
+        ],
+        [
+         68,
+         102.26
+        ],
+        [
+         69,
+         102.29
+        ],
+        [
+         70,
+         102.29
+        ],
+        [
+         71,
+         102.3
+        ],
+        [
+         72,
+         102.24
+        ],
+        [
+         73,
+         102.11
+        ],
+        [
+         74,
+         102.08
+        ],
+        [
+         75,
+         101.85
+        ],
+        [
+         76,
+         101.77
+        ],
+        [
+         77,
+         101.83
+        ],
+        [
+         78,
+         101.99
+        ],
+        [
+         79,
+         102.21
+        ],
+        [
+         80,
+         102.47
+        ],
+        [
+         81,
+         102.59
+        ],
+        [
+         82,
+         102.71
+        ],
+        [
+         83,
+         102.78
+        ],
+        [
+         84,
+         102.94
+        ],
+        [
+         85,
+         103.39
+        ],
+        [
+         86,
+         104.18
+        ],
+        [
+         87,
+         104.58
+        ],
+        [
+         88,
+         104.74
+        ],
+        [
+         89,
+         104.86
+        ],
+        [
+         90,
+         104.94
+        ],
+        [
+         91,
+         104.97
+        ],
+        [
+         92,
+         104.98
+        ],
+        [
+         93,
+         104.9
+        ],
+        [
+         94,
+         104.88
+        ],
+        [
+         95,
+         104.76
+        ],
+        [
+         96,
+         104.65
+        ],
+        [
+         97,
+         104.65
+        ],
+        [
+         98,
+         104.68
+        ],
+        [
+         99,
+         104.74
+        ],
+        [
+         100,
+         104.86
+        ],
+        [
+         101,
+         104.95
+        ],
+        [
+         102,
+         104.96
+        ],
+        [
+         103,
+         104.95
+        ],
+        [
+         104,
+         104.96
+        ],
+        [
+         105,
+         104.89
+        ],
+        [
+         106,
+         104.49
+        ],
+        [
+         107,
+         104.26
+        ],
+        [
+         108,
+         104.19
+        ],
+        [
+         109,
+         104.19
+        ],
+        [
+         110,
+         104.16
+        ],
+        [
+         111,
+         104.18
+        ],
+        [
+         112,
+         104.26
+        ],
+        [
+         113,
+         104.31
+        ],
+        [
+         114,
+         104.29
+        ],
+        [
+         115,
+         104.34
+        ],
+        [
+         116,
+         104.36
+        ],
+        [
+         117,
+         104.31
+        ],
+        [
+         118,
+         104.26
+        ],
+        [
+         119,
+         104.17
+        ],
+        [
+         120,
+         103.99
+        ],
+        [
+         121,
+         103.91
+        ],
+        [
+         122,
+         103.83
+        ],
+        [
+         123,
+         103.72
+        ],
+        [
+         124,
+         103.79
+        ],
+        [
+         125,
+         104.0
+        ],
+        [
+         126,
+         104.17
+        ],
+        [
+         127,
+         104.37
+        ],
+        [
+         128,
+         104.53
+        ],
+        [
+         129,
+         104.78
+        ],
+        [
+         130,
+         104.91
+        ],
+        [
+         131,
+         104.92
+        ],
+        [
+         132,
+         104.85
+        ],
+        [
+         133,
+         104.72
+        ],
+        [
+         134,
+         104.81
+        ],
+        [
+         135,
+         104.82
+        ],
+        [
+         136,
+         104.84
+        ],
+        [
+         137,
+         104.86
+        ],
+        [
+         138,
+         104.85
+        ],
+        [
+         139,
+         104.78
+        ],
+        [
+         140,
+         104.85
+        ],
+        [
+         141,
+         104.86
+        ],
+        [
+         142,
+         104.9
+        ],
+        [
+         143,
+         104.89
+        ],
+        [
+         144,
+         104.88
+        ],
+        [
+         145,
+         104.8
+        ],
+        [
+         146,
+         105.02
+        ],
+        [
+         147,
+         105.03
+        ],
+        [
+         148,
+         104.9
+        ],
+        [
+         149,
+         104.62
+        ],
+        [
+         150,
+         104.41
+        ],
+        [
+         151,
+         104.29
+        ],
+        [
+         152,
+         104.11
+        ],
+        [
+         153,
+         103.92
+        ],
+        [
+         154,
+         103.61
+        ],
+        [
+         155,
+         103.65
+        ],
+        [
+         156,
+         104.41
+        ],
+        [
+         157,
+         104.79
+        ],
+        [
+         158,
+         104.94
+        ],
+        [
+         159,
+         105.09
+        ]
+       ],
+       "bot": [
+        [
+         19,
+         99.2
+        ],
+        [
+         20,
+         99.26
+        ],
+        [
+         21,
+         99.39
+        ],
+        [
+         22,
+         99.58
+        ],
+        [
+         23,
+         99.78
+        ],
+        [
+         24,
+         100.02
+        ],
+        [
+         25,
+         100.28
+        ],
+        [
+         26,
+         100.37
+        ],
+        [
+         27,
+         100.5
+        ],
+        [
+         28,
+         100.84
+        ],
+        [
+         29,
+         100.83
+        ],
+        [
+         30,
+         100.85
+        ],
+        [
+         31,
+         100.85
+        ],
+        [
+         32,
+         100.58
+        ],
+        [
+         33,
+         100.3
+        ],
+        [
+         34,
+         99.98
+        ],
+        [
+         35,
+         99.97
+        ],
+        [
+         36,
+         100.01
+        ],
+        [
+         37,
+         100.08
+        ],
+        [
+         38,
+         100.18
+        ],
+        [
+         39,
+         100.19
+        ],
+        [
+         40,
+         100.29
+        ],
+        [
+         41,
+         100.23
+        ],
+        [
+         42,
+         100.14
+        ],
+        [
+         43,
+         99.85
+        ],
+        [
+         44,
+         99.87
+        ],
+        [
+         45,
+         99.81
+        ],
+        [
+         46,
+         99.66
+        ],
+        [
+         47,
+         99.56
+        ],
+        [
+         48,
+         99.39
+        ],
+        [
+         49,
+         99.22
+        ],
+        [
+         50,
+         99.16
+        ],
+        [
+         51,
+         99.13
+        ],
+        [
+         52,
+         99.16
+        ],
+        [
+         53,
+         99.31
+        ],
+        [
+         54,
+         99.71
+        ],
+        [
+         55,
+         100.03
+        ],
+        [
+         56,
+         100.16
+        ],
+        [
+         57,
+         100.05
+        ],
+        [
+         58,
+         99.8
+        ],
+        [
+         59,
+         99.64
+        ],
+        [
+         60,
+         99.38
+        ],
+        [
+         61,
+         99.34
+        ],
+        [
+         62,
+         99.36
+        ],
+        [
+         63,
+         99.39
+        ],
+        [
+         64,
+         99.3
+        ],
+        [
+         65,
+         99.27
+        ],
+        [
+         66,
+         99.28
+        ],
+        [
+         67,
+         99.26
+        ],
+        [
+         68,
+         99.27
+        ],
+        [
+         69,
+         99.28
+        ],
+        [
+         70,
+         99.28
+        ],
+        [
+         71,
+         99.28
+        ],
+        [
+         72,
+         99.29
+        ],
+        [
+         73,
+         99.3
+        ],
+        [
+         74,
+         99.31
+        ],
+        [
+         75,
+         99.38
+        ],
+        [
+         76,
+         99.4
+        ],
+        [
+         77,
+         99.48
+        ],
+        [
+         78,
+         99.56
+        ],
+        [
+         79,
+         99.57
+        ],
+        [
+         80,
+         99.66
+        ],
+        [
+         81,
+         99.7
+        ],
+        [
+         82,
+         99.71
+        ],
+        [
+         83,
+         99.8
+        ],
+        [
+         84,
+         99.91
+        ],
+        [
+         85,
+         99.79
+        ],
+        [
+         86,
+         99.42
+        ],
+        [
+         87,
+         99.41
+        ],
+        [
+         88,
+         99.52
+        ],
+        [
+         89,
+         99.62
+        ],
+        [
+         90,
+         99.74
+        ],
+        [
+         91,
+         99.78
+        ],
+        [
+         92,
+         99.93
+        ],
+        [
+         93,
+         100.17
+        ],
+        [
+         94,
+         100.24
+        ],
+        [
+         95,
+         100.52
+        ],
+        [
+         96,
+         100.75
+        ],
+        [
+         97,
+         100.95
+        ],
+        [
+         98,
+         101.04
+        ],
+        [
+         99,
+         101.1
+        ],
+        [
+         100,
+         101.1
+        ],
+        [
+         101,
+         101.19
+        ],
+        [
+         102,
+         101.31
+        ],
+        [
+         103,
+         101.45
+        ],
+        [
+         104,
+         101.48
+        ],
+        [
+         105,
+         101.44
+        ],
+        [
+         106,
+         101.59
+        ],
+        [
+         107,
+         101.67
+        ],
+        [
+         108,
+         101.62
+        ],
+        [
+         109,
+         101.46
+        ],
+        [
+         110,
+         101.39
+        ],
+        [
+         111,
+         101.3
+        ],
+        [
+         112,
+         101.07
+        ],
+        [
+         113,
+         100.93
+        ],
+        [
+         114,
+         101.06
+        ],
+        [
+         115,
+         101.12
+        ],
+        [
+         116,
+         101.21
+        ],
+        [
+         117,
+         101.17
+        ],
+        [
+         118,
+         101.13
+        ],
+        [
+         119,
+         101.08
+        ],
+        [
+         120,
+         101.15
+        ],
+        [
+         121,
+         101.2
+        ],
+        [
+         122,
+         101.22
+        ],
+        [
+         123,
+         101.23
+        ],
+        [
+         124,
+         101.2
+        ],
+        [
+         125,
+         101.11
+        ],
+        [
+         126,
+         101.05
+        ],
+        [
+         127,
+         100.98
+        ],
+        [
+         128,
+         100.97
+        ],
+        [
+         129,
+         101.0
+        ],
+        [
+         130,
+         101.06
+        ],
+        [
+         131,
+         101.2
+        ],
+        [
+         132,
+         101.52
+        ],
+        [
+         133,
+         101.88
+        ],
+        [
+         134,
+         101.95
+        ],
+        [
+         135,
+         101.96
+        ],
+        [
+         136,
+         101.88
+        ],
+        [
+         137,
+         101.85
+        ],
+        [
+         138,
+         101.87
+        ],
+        [
+         139,
+         102.01
+        ],
+        [
+         140,
+         101.84
+        ],
+        [
+         141,
+         101.69
+        ],
+        [
+         142,
+         101.59
+        ],
+        [
+         143,
+         101.66
+        ],
+        [
+         144,
+         101.56
+        ],
+        [
+         145,
+         101.48
+        ],
+        [
+         146,
+         100.91
+        ],
+        [
+         147,
+         100.54
+        ],
+        [
+         148,
+         100.44
+        ],
+        [
+         149,
+         100.39
+        ],
+        [
+         150,
+         100.41
+        ],
+        [
+         151,
+         100.41
+        ],
+        [
+         152,
+         100.44
+        ],
+        [
+         153,
+         100.48
+        ],
+        [
+         154,
+         100.65
+        ],
+        [
+         155,
+         100.62
+        ],
+        [
+         156,
+         100.16
+        ],
+        [
+         157,
+         100.03
+        ],
+        [
+         158,
+         100.02
+        ],
+        [
+         159,
+         99.99
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.16
+      },
+      {
+       "series": "bm",
+       "chart": "bb",
+       "pts": [
+        [
+         19,
+         101.04
+        ],
+        [
+         20,
+         101.07
+        ],
+        [
+         21,
+         101.15
+        ],
+        [
+         22,
+         101.22
+        ],
+        [
+         23,
+         101.31
+        ],
+        [
+         24,
+         101.38
+        ],
+        [
+         25,
+         101.49
+        ],
+        [
+         26,
+         101.56
+        ],
+        [
+         27,
+         101.63
+        ],
+        [
+         28,
+         101.74
+        ],
+        [
+         29,
+         101.8
+        ],
+        [
+         30,
+         101.82
+        ],
+        [
+         31,
+         101.82
+        ],
+        [
+         32,
+         101.93
+        ],
+        [
+         33,
+         102.03
+        ],
+        [
+         34,
+         102.19
+        ],
+        [
+         35,
+         102.31
+        ],
+        [
+         36,
+         102.37
+        ],
+        [
+         37,
+         102.43
+        ],
+        [
+         38,
+         102.46
+        ],
+        [
+         39,
+         102.47
+        ],
+        [
+         40,
+         102.5
+        ],
+        [
+         41,
+         102.48
+        ],
+        [
+         42,
+         102.46
+        ],
+        [
+         43,
+         102.38
+        ],
+        [
+         44,
+         102.38
+        ],
+        [
+         45,
+         102.35
+        ],
+        [
+         46,
+         102.29
+        ],
+        [
+         47,
+         102.24
+        ],
+        [
+         48,
+         102.15
+        ],
+        [
+         49,
+         102.06
+        ],
+        [
+         50,
+         102.02
+        ],
+        [
+         51,
+         101.97
+        ],
+        [
+         52,
+         101.86
+        ],
+        [
+         53,
+         101.72
+        ],
+        [
+         54,
+         101.54
+        ],
+        [
+         55,
+         101.44
+        ],
+        [
+         56,
+         101.35
+        ],
+        [
+         57,
+         101.21
+        ],
+        [
+         58,
+         101.09
+        ],
+        [
+         59,
+         101.01
+        ],
+        [
+         60,
+         100.89
+        ],
+        [
+         61,
+         100.86
+        ],
+        [
+         62,
+         100.87
+        ],
+        [
+         63,
+         100.88
+        ],
+        [
+         64,
+         100.82
+        ],
+        [
+         65,
+         100.78
+        ],
+        [
+         66,
+         100.78
+        ],
+        [
+         67,
+         100.76
+        ],
+        [
+         68,
+         100.76
+        ],
+        [
+         69,
+         100.79
+        ],
+        [
+         70,
+         100.78
+        ],
+        [
+         71,
+         100.79
+        ],
+        [
+         72,
+         100.77
+        ],
+        [
+         73,
+         100.71
+        ],
+        [
+         74,
+         100.69
+        ],
+        [
+         75,
+         100.62
+        ],
+        [
+         76,
+         100.58
+        ],
+        [
+         77,
+         100.66
+        ],
+        [
+         78,
+         100.77
+        ],
+        [
+         79,
+         100.89
+        ],
+        [
+         80,
+         101.06
+        ],
+        [
+         81,
+         101.14
+        ],
+        [
+         82,
+         101.21
+        ],
+        [
+         83,
+         101.29
+        ],
+        [
+         84,
+         101.42
+        ],
+        [
+         85,
+         101.59
+        ],
+        [
+         86,
+         101.8
+        ],
+        [
+         87,
+         101.99
+        ],
+        [
+         88,
+         102.13
+        ],
+        [
+         89,
+         102.24
+        ],
+        [
+         90,
+         102.34
+        ],
+        [
+         91,
+         102.38
+        ],
+        [
+         92,
+         102.45
+        ],
+        [
+         93,
+         102.54
+        ],
+        [
+         94,
+         102.56
+        ],
+        [
+         95,
+         102.64
+        ],
+        [
+         96,
+         102.7
+        ],
+        [
+         97,
+         102.8
+        ],
+        [
+         98,
+         102.86
+        ],
+        [
+         99,
+         102.92
+        ],
+        [
+         100,
+         102.98
+        ],
+        [
+         101,
+         103.07
+        ],
+        [
+         102,
+         103.13
+        ],
+        [
+         103,
+         103.2
+        ],
+        [
+         104,
+         103.22
+        ],
+        [
+         105,
+         103.16
+        ],
+        [
+         106,
+         103.04
+        ],
+        [
+         107,
+         102.96
+        ],
+        [
+         108,
+         102.9
+        ],
+        [
+         109,
+         102.82
+        ],
+        [
+         110,
+         102.78
+        ],
+        [
+         111,
+         102.74
+        ],
+        [
+         112,
+         102.67
+        ],
+        [
+         113,
+         102.62
+        ],
+        [
+         114,
+         102.67
+        ],
+        [
+         115,
+         102.73
+        ],
+        [
+         116,
+         102.79
+        ],
+        [
+         117,
+         102.74
+        ],
+        [
+         118,
+         102.7
+        ],
+        [
+         119,
+         102.62
+        ],
+        [
+         120,
+         102.57
+        ],
+        [
+         121,
+         102.56
+        ],
+        [
+         122,
+         102.52
+        ],
+        [
+         123,
+         102.48
+        ],
+        [
+         124,
+         102.49
+        ],
+        [
+         125,
+         102.55
+        ],
+        [
+         126,
+         102.61
+        ],
+        [
+         127,
+         102.67
+        ],
+        [
+         128,
+         102.75
+        ],
+        [
+         129,
+         102.89
+        ],
+        [
+         130,
+         102.98
+        ],
+        [
+         131,
+         103.06
+        ],
+        [
+         132,
+         103.19
+        ],
+        [
+         133,
+         103.3
+        ],
+        [
+         134,
+         103.38
+        ],
+        [
+         135,
+         103.39
+        ],
+        [
+         136,
+         103.36
+        ],
+        [
+         137,
+         103.36
+        ],
+        [
+         138,
+         103.36
+        ],
+        [
+         139,
+         103.4
+        ],
+        [
+         140,
+         103.35
+        ],
+        [
+         141,
+         103.28
+        ],
+        [
+         142,
+         103.25
+        ],
+        [
+         143,
+         103.27
+        ],
+        [
+         144,
+         103.22
+        ],
+        [
+         145,
+         103.14
+        ],
+        [
+         146,
+         102.96
+        ],
+        [
+         147,
+         102.78
+        ],
+        [
+         148,
+         102.67
+        ],
+        [
+         149,
+         102.51
+        ],
+        [
+         150,
+         102.41
+        ],
+        [
+         151,
+         102.35
+        ],
+        [
+         152,
+         102.28
+        ],
+        [
+         153,
+         102.2
+        ],
+        [
+         154,
+         102.13
+        ],
+        [
+         155,
+         102.14
+        ],
+        [
+         156,
+         102.29
+        ],
+        [
+         157,
+         102.41
+        ],
+        [
+         158,
+         102.48
+        ],
+        [
+         159,
+         102.54
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "series": "bp",
+       "chart": "bb",
+       "pts": [
+        [
+         19,
+         101.43
+        ],
+        [
+         20,
+         100.99
+        ],
+        [
+         21,
+         101.57
+        ],
+        [
+         22,
+         101.05
+        ],
+        [
+         23,
+         101.87
+        ],
+        [
+         24,
+         101.09
+        ],
+        [
+         25,
+         102.11
+        ],
+        [
+         26,
+         102.12
+        ],
+        [
+         27,
+         102.05
+        ],
+        [
+         28,
+         102.36
+        ],
+        [
+         29,
+         102.62
+        ],
+        [
+         30,
+         102.03
+        ],
+        [
+         31,
+         102.64
+        ],
+        [
+         32,
+         103.92
+        ],
+        [
+         33,
+         104.38
+        ],
+        [
+         34,
+         105.09
+        ],
+        [
+         35,
+         104.09
+        ],
+        [
+         36,
+         103.02
+        ],
+        [
+         37,
+         102.82
+        ],
+        [
+         38,
+         102.03
+        ],
+        [
+         39,
+         101.52
+        ],
+        [
+         40,
+         101.65
+        ],
+        [
+         41,
+         101.17
+        ],
+        [
+         42,
+         100.61
+        ],
+        [
+         43,
+         100.18
+        ],
+        [
+         44,
+         101.22
+        ],
+        [
+         45,
+         101.45
+        ],
+        [
+         46,
+         100.88
+        ],
+        [
+         47,
+         101.09
+        ],
+        [
+         48,
+         100.68
+        ],
+        [
+         49,
+         100.66
+        ],
+        [
+         50,
+         101.27
+        ],
+        [
+         51,
+         101.73
+        ],
+        [
+         52,
+         101.59
+        ],
+        [
+         53,
+         101.71
+        ],
+        [
+         54,
+         101.42
+        ],
+        [
+         55,
+         102.02
+        ],
+        [
+         56,
+         101.39
+        ],
+        [
+         57,
+         99.86
+        ],
+        [
+         58,
+         99.65
+        ],
+        [
+         59,
+         99.91
+        ],
+        [
+         60,
+         99.39
+        ],
+        [
+         61,
+         100.51
+        ],
+        [
+         62,
+         100.81
+        ],
+        [
+         63,
+         100.37
+        ],
+        [
+         64,
+         100.09
+        ],
+        [
+         65,
+         100.51
+        ],
+        [
+         66,
+         100.97
+        ],
+        [
+         67,
+         100.64
+        ],
+        [
+         68,
+         100.8
+        ],
+        [
+         69,
+         101.13
+        ],
+        [
+         70,
+         101.2
+        ],
+        [
+         71,
+         101.82
+        ],
+        [
+         72,
+         101.12
+        ],
+        [
+         73,
+         100.54
+        ],
+        [
+         74,
+         101.14
+        ],
+        [
+         75,
+         100.49
+        ],
+        [
+         76,
+         100.72
+        ],
+        [
+         77,
+         101.32
+        ],
+        [
+         78,
+         101.96
+        ],
+        [
+         79,
+         102.28
+        ],
+        [
+         80,
+         102.88
+        ],
+        [
+         81,
+         102.08
+        ],
+        [
+         82,
+         102.12
+        ],
+        [
+         83,
+         102.03
+        ],
+        [
+         84,
+         102.74
+        ],
+        [
+         85,
+         103.87
+        ],
+        [
+         86,
+         105.16
+        ],
+        [
+         87,
+         104.45
+        ],
+        [
+         88,
+         103.56
+        ],
+        [
+         89,
+         103.34
+        ],
+        [
+         90,
+         103.13
+        ],
+        [
+         91,
+         102.62
+        ],
+        [
+         92,
+         102.67
+        ],
+        [
+         93,
+         102.21
+        ],
+        [
+         94,
+         101.56
+        ],
+        [
+         95,
+         102.12
+        ],
+        [
+         96,
+         101.94
+        ],
+        [
+         97,
+         103.3
+        ],
+        [
+         98,
+         103.15
+        ],
+        [
+         99,
+         103.53
+        ],
+        [
+         100,
+         103.98
+        ],
+        [
+         101,
+         103.95
+        ],
+        [
+         102,
+         103.37
+        ],
+        [
+         103,
+         103.36
+        ],
+        [
+         104,
+         103.13
+        ],
+        [
+         105,
+         102.73
+        ],
+        [
+         106,
+         102.74
+        ],
+        [
+         107,
+         102.85
+        ],
+        [
+         108,
+         102.39
+        ],
+        [
+         109,
+         101.78
+        ],
+        [
+         110,
+         102.16
+        ],
+        [
+         111,
+         101.87
+        ],
+        [
+         112,
+         101.23
+        ],
+        [
+         113,
+         101.33
+        ],
+        [
+         114,
+         102.58
+        ],
+        [
+         115,
+         103.22
+        ],
+        [
+         116,
+         103.1
+        ],
+        [
+         117,
+         102.32
+        ],
+        [
+         118,
+         102.32
+        ],
+        [
+         119,
+         102.03
+        ],
+        [
+         120,
+         102.99
+        ],
+        [
+         121,
+         103.62
+        ],
+        [
+         122,
+         102.68
+        ],
+        [
+         123,
+         102.44
+        ],
+        [
+         124,
+         103.5
+        ],
+        [
+         125,
+         103.94
+        ],
+        [
+         126,
+         103.88
+        ],
+        [
+         127,
+         104.09
+        ],
+        [
+         128,
+         103.94
+        ],
+        [
+         129,
+         104.56
+        ],
+        [
+         130,
+         104.02
+        ],
+        [
+         131,
+         103.43
+        ],
+        [
+         132,
+         103.7
+        ],
+        [
+         133,
+         103.62
+        ],
+        [
+         134,
+         104.16
+        ],
+        [
+         135,
+         103.5
+        ],
+        [
+         136,
+         102.47
+        ],
+        [
+         137,
+         102.21
+        ],
+        [
+         138,
+         102.41
+        ],
+        [
+         139,
+         102.74
+        ],
+        [
+         140,
+         102.02
+        ],
+        [
+         141,
+         102.18
+        ],
+        [
+         142,
+         102.1
+        ],
+        [
+         143,
+         103.01
+        ],
+        [
+         144,
+         102.38
+        ],
+        [
+         145,
+         102.38
+        ],
+        [
+         146,
+         100.3
+        ],
+        [
+         147,
+         100.56
+        ],
+        [
+         148,
+         101.64
+        ],
+        [
+         149,
+         101.34
+        ],
+        [
+         150,
+         102.08
+        ],
+        [
+         151,
+         102.24
+        ],
+        [
+         152,
+         102.18
+        ],
+        [
+         153,
+         102.1
+        ],
+        [
+         154,
+         102.7
+        ],
+        [
+         155,
+         103.67
+        ],
+        [
+         156,
+         105.47
+        ],
+        [
+         157,
+         104.67
+        ],
+        [
+         158,
+         103.82
+        ],
+        [
+         159,
+         103.96
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1800,
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "The same idea sits under simple mean-reversion filters and value-at-risk. A two-sigma daily loss is shorthand for roughly a one-in-40 day, if returns were normal. That if matters.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Where it goes wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common pitfalls. First, standard deviation is not standard error. Standard deviation is the spread in the data. Standard error is the uncertainty in an estimate like the mean, and it shrinks as the sample grows. More data doesn't make the data calmer.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 120,
+       "text": "standard deviation\n≠ standard error",
+       "sub": "SE = σ ÷ √n shrinks",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, assuming real returns are normal. Real FX and stock returns have fat tails, so a three-sigma move that should come 0.3 percent of the time comes noticeably more often.",
+     "speak": "Second, assuming real returns are normal. Real F X and stock returns have fat tails, so a three-sigma move that should come nought point three percent of the time comes noticeably more often.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 120,
+       "text": "real returns\naren't normal",
+       "sub": "fat tails: more big days",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, forgetting Bessel's correction on small samples, where the gap between dividing by n and by n minus 1 is biggest.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 220,
+       "w": 350,
+       "h": 120,
+       "text": "skipping n − 1\non small samples",
+       "sub": "the gap is biggest there",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, treating a z threshold as a promise. Beyond two sigma about 5 percent of the time describes an imaginary normal curve, not the real future. Use it as a filter, not a forecast.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 220,
+       "w": 350,
+       "h": 120,
+       "text": "a z threshold\nis not a promise",
+       "sub": "a filter, not a forecast",
+       "tone": "amber"
+      },
+      {
+       "note": "pf",
+       "x": 400,
+       "y": 385,
+       "text": "the bell is a ruler, not a guarantee",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It happened: October 1987",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a day the bell says can't happen. On Monday, 19 October 1987, the Dow Jones index fell 22.6 percent in a single day.",
+     "speak": "Here's a day the bell says can't happen. On Monday, 19 October 1987, the Dow Jones index fell 22 point six percent in a single day.",
+     "do": [
+      {
+       "chart": "cr",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 300,
+       "title": "a normal curve in sigmas, and one day",
+       "xd": [
+        -25,
+        5
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         -20,
+         "−20σ"
+        ],
+        [
+         -10,
+         "−10σ"
+        ],
+        [
+         -3,
+         "−3σ"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "+3σ"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "cb",
+       "chart": "cr",
+       "pts": [
+        [
+         -5.0,
+         0.0
+        ],
+        [
+         -4.875,
+         0.0
+        ],
+        [
+         -4.75,
+         0.0
+        ],
+        [
+         -4.625,
+         0.0
+        ],
+        [
+         -4.5,
+         0.0
+        ],
+        [
+         -4.375,
+         0.0
+        ],
+        [
+         -4.25,
+         0.0
+        ],
+        [
+         -4.125,
+         0.0001
+        ],
+        [
+         -4.0,
+         0.0001
+        ],
+        [
+         -3.875,
+         0.0002
+        ],
+        [
+         -3.75,
+         0.0004
+        ],
+        [
+         -3.625,
+         0.0006
+        ],
+        [
+         -3.5,
+         0.0009
+        ],
+        [
+         -3.375,
+         0.0013
+        ],
+        [
+         -3.25,
+         0.002
+        ],
+        [
+         -3.125,
+         0.003
+        ],
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.875,
+         0.0064
+        ],
+        [
+         -2.75,
+         0.0091
+        ],
+        [
+         -2.625,
+         0.0127
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.375,
+         0.0238
+        ],
+        [
+         -2.25,
+         0.0317
+        ],
+        [
+         -2.125,
+         0.0417
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.875,
+         0.0688
+        ],
+        [
+         -1.75,
+         0.0863
+        ],
+        [
+         -1.625,
+         0.1065
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.375,
+         0.155
+        ],
+        [
+         -1.25,
+         0.1826
+        ],
+        [
+         -1.125,
+         0.2119
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.875,
+         0.2721
+        ],
+        [
+         -0.75,
+         0.3011
+        ],
+        [
+         -0.625,
+         0.3282
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.375,
+         0.3719
+        ],
+        [
+         -0.25,
+         0.3867
+        ],
+        [
+         -0.125,
+         0.3958
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.125,
+         0.3958
+        ],
+        [
+         0.25,
+         0.3867
+        ],
+        [
+         0.375,
+         0.3719
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.625,
+         0.3282
+        ],
+        [
+         0.75,
+         0.3011
+        ],
+        [
+         0.875,
+         0.2721
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.125,
+         0.2119
+        ],
+        [
+         1.25,
+         0.1826
+        ],
+        [
+         1.375,
+         0.155
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.625,
+         0.1065
+        ],
+        [
+         1.75,
+         0.0863
+        ],
+        [
+         1.875,
+         0.0688
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.125,
+         0.0417
+        ],
+        [
+         2.25,
+         0.0317
+        ],
+        [
+         2.375,
+         0.0238
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.625,
+         0.0127
+        ],
+        [
+         2.75,
+         0.0091
+        ],
+        [
+         2.875,
+         0.0064
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.125,
+         0.003
+        ],
+        [
+         3.25,
+         0.002
+        ],
+        [
+         3.375,
+         0.0013
+        ],
+        [
+         3.5,
+         0.0009
+        ],
+        [
+         3.625,
+         0.0006
+        ],
+        [
+         3.75,
+         0.0004
+        ],
+        [
+         3.875,
+         0.0002
+        ],
+        [
+         4.0,
+         0.0001
+        ],
+        [
+         4.125,
+         0.0001
+        ],
+        [
+         4.25,
+         0.0
+        ],
+        [
+         4.375,
+         0.0
+        ],
+        [
+         4.5,
+         0.0
+        ],
+        [
+         4.625,
+         0.0
+        ],
+        [
+         4.75,
+         0.0
+        ],
+        [
+         4.875,
+         0.0
+        ],
+        [
+         5.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      },
+      {
+       "dot": "cd",
+       "chart": "cr",
+       "at": [
+        -22.6,
+        0.0
+       ],
+       "text": "19 Oct 1987\n−22.6%",
+       "dy": -44,
+       "tone": "red",
+       "r": 7
+      }
+     ]
+    },
+    {
+     "say": "Suppose your model put the daily sigma at about 1 percent, an assumption for the drill, and treated returns as normal. Then today is more than 20 sigma, when even 3 sigma should come only once in 370 days.",
+     "do": [
+      {
+       "note": "as",
+       "chart": "cr",
+       "at": [
+        -12,
+        0.33
+       ],
+       "text": "if daily σ ≈ 1% (assumed): more than 20σ",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So what do you conclude? Is the price data wrong? Was it a once-in-forever event that won't happen again? Or is something else going on? Pause and decide.",
+     "ask": {
+      "q": "A move of more than 20σ on a normal curve. What do you conclude?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "The data was right. The curve was the problem: the normal curve understates the tails. Keep z-scores as a ruler, but size and stress-test for moves far beyond 3 sigma.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 100,
+       "y": 372,
+       "w": 600,
+       "h": 48,
+       "text": "data right, curve wrong: the tails are fatter",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Recomputing sigma with the crash included isn't enough either. A bigger sigma in a normal curve still has thin tails: it fixes the scale, not the shape. Mandelbrot had shown fat tails in 1963, and after 1987 that was impossible to ignore.",
+     "do": [
+      {
+       "note": "sh",
+       "chart": "cr",
+       "at": [
+        -12,
+        0.24
+       ],
+       "text": "a bigger σ fixes the scale, not the shape",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This lesson isn't a strategy and claims no edge, so there's no desk test to report. It's the vocabulary underneath everything else.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 76,
+       "text": "not a strategy: the vocabulary underneath",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every volatility figure, every z-score gate and every value-at-risk number you'll meet is built from this lesson's mean and sigma.",
+     "do": [
+      {
+       "box": "y2",
+       "x": 60,
+       "y": 156,
+       "w": 680,
+       "h": 76,
+       "text": "volatility, z-gates, value-at-risk",
+       "sub": "all built from the mean and σ",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Later lessons build on it. GARCH forecasts sigma one day at a time, and extreme value theory handles the fat tails.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 60,
+       "y": 252,
+       "w": 330,
+       "h": 76,
+       "text": "GARCH",
+       "sub": "forecasts σ day by day",
+       "tone": "green"
+      },
+      {
+       "box": "y4",
+       "x": 410,
+       "y": 252,
+       "w": 330,
+       "h": 76,
+       "text": "Extreme Value Theory",
+       "sub": "where the bell breaks",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Knowing what these numbers do promise, and what they don't, is the first risk skill.",
+     "do": [
+      {
+       "note": "y5",
+       "x": 400,
+       "y": 380,
+       "text": "know what σ promises, and what it doesn't",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Spread is measured by squaring the distances from the mean, dividing by n minus 1 for a sample, and taking the square root. That's sigma.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 84,
+       "text": "square, ÷ (n − 1), square root = σ",
+       "sub": "the typical distance from the mean",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A z-score measures any move in sigmas, so every market shares one ruler.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 84,
+       "text": "z = (x − μ) ÷ σ",
+       "sub": "every move on one ruler",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On a bell, 68, 95 and 99.7 percent land within one, two and three sigma. But real markets have fatter tails than the bell admits.",
+     "speak": "On a bell, 68, 95 and 99 point seven percent land within one, two and three sigma. But real markets have fatter tails than the bell admits.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 84,
+       "text": "68 / 95 / 99.7 within 1, 2, 3 σ",
+       "sub": "but real tails are fatter",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator and practice rounds to try. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: a live calculator and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
