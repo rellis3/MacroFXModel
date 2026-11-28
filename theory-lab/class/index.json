@@ -78,6 +78,13 @@
    "lesson": "lessons/four-markets-four-questions.html"
   },
   {
+   "slug": "fx-options-quoting-rr-bf",
+   "title": "FX options quoting, from scratch",
+   "minutes": 19,
+   "blurb": "Why an FX options screen shows vols instead of prices and deltas instead of strikes, and how three numbers rebuild a whole smile.",
+   "lesson": "lessons/fx-options-quoting-rr-bf.html"
+  },
+  {
    "slug": "gamma-exposure-dealer-hedging",
    "title": "Gamma exposure, explained",
    "minutes": 6,
