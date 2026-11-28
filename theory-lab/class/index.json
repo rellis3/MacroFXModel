@@ -73,7 +73,7 @@
   {
    "slug": "event-trading-playbook",
    "title": "The event-trading playbook, from scratch",
-   "minutes": 19,
+   "minutes": 20,
    "blurb": "Payrolls, CPI and central banks: how the options market prices the size of a release before it lands, why price moves on the surprise and not the number, and how to size for the gap, not the stop.",
    "lesson": "lessons/event-trading-playbook.html"
   },
@@ -216,6 +216,13 @@
    "minutes": 18,
    "blurb": "A ball on a rubber band, the equation behind 'mean-reverting', and how a regression on daily closes becomes a half-life in days. No maths background needed.",
    "lesson": "lessons/ou-mean-reversion.html"
+  },
+  {
+   "slug": "overconfidence-overtrading",
+   "title": "Overconfidence and overtrading, from scratch",
+   "minutes": 20,
+   "blurb": "A toy swap, six honest guesses and 66,465 brokerage accounts: how feeling sure turns into turnover, and how a small fee on every trade compounds into a large hole. No background needed.",
+   "lesson": "lessons/overconfidence-overtrading.html"
   },
   {
    "slug": "payoff-shape-vs-greek-signs",
