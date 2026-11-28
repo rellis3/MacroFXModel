@@ -27,7 +27,8 @@
     for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return ('0000000' + h.toString(16)).slice(-8);
   }
-  function sayText(c) { return c.scenes.map(function (s) { return s.steps.map(function (t) { return t.speak || t.say; }).join('\n'); }).join('\n\n'); }
+  function askKey(t) { return t.ask ? '\n?' + t.ask.q + '|' + (t.ask.wait == null ? 6 : t.ask.wait) : ''; }
+  function sayText(c) { return c.scenes.map(function (s) { return s.steps.map(function (t) { return (t.speak || t.say) + askKey(t); }).join('\n'); }).join('\n\n'); }
   function getJSON(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
 
@@ -65,7 +66,7 @@
       js.textContent = JSON.stringify({ w: sc.w || 800, h: sc.h || 450, steps: sc.steps.map(function (t) { return { cap: t.say, do: t.do || [] }; }) });
       root.appendChild(js); host.appendChild(root);
       boards.push(new window.TLWhiteboard.Board(root));
-      sc.steps.forEach(function (t, k) { steps.push({ scene: si, k: k, say: t.say, speak: t.speak || t.say }); });
+      sc.steps.forEach(function (t, k) { steps.push({ scene: si, k: k, say: t.say, speak: t.speak || t.say, ask: t.ask || null }); });
     });
     // scene chips
     var chips = $('#cl-scenes');
@@ -93,6 +94,9 @@
       cur = j;
     }
     function setSub(t) { if (sub.textContent !== t) sub.textContent = t; }
+    var askBox = $('#cl-ask'), askQ = $('#cl-ask-q'), askN = $('#cl-ask-n'), askGo = $('#cl-ask-go');
+    function showAsk(q, n) { askQ.textContent = q; askN.textContent = n == null ? '' : n; askBox.hidden = false; }
+    function hideAsk() { askBox.hidden = true; }
 
     var seekStep = function () {};
     if (TM) audioMode(); else voiceMode();
@@ -100,6 +104,8 @@
     // ── narration from the rendered audio file, or the recorder's virtual clock ─────────────────────────────
     function audioMode() {
       var A = $('#cl-audio'), total = TM.duration, t0 = null, vplay = false;
+      var asked = [], waiting = null;
+      askGo.addEventListener('click', function () { if (!waiting) return; A.currentTime = waiting.at + waiting.wait; waiting = null; hideAsk(); play(); });
       A.src = 'class/audio/' + SLUG + '.m4a';
       function now() { return VIDEO ? (vplay ? (performance.now() - t0) / 1000 : 0) : A.currentTime; }
       function stepAt(t) { var j = -1; for (var i = 0; i < TM.steps.length; i++) if (t >= TM.steps[i].start) j = i; return j; }
@@ -113,12 +119,16 @@
         var t = now();
         card.hidden = !(t < TM.steps[0].start - 0.05 || t > total - 0.4);
         var j = stepAt(t); if (j !== cur) enter(j, true);
+        var ak = null; for (var i2 = 0; i2 < TM.steps.length; i2++) { var a2 = TM.steps[i2].ask; if (a2 && t >= a2.at - 0.02 && t < a2.at + a2.wait) ak = a2; }
+        if (ak && VIDEO) showAsk(ak.q, Math.max(1, Math.ceil(ak.at + ak.wait - t)));
+        else if (ak && !VIDEO && !A.paused && asked.indexOf(ak.at) < 0) { asked.push(ak.at); A.pause(); A.currentTime = ak.at; waiting = ak; showAsk(ak.q, null); }
+        else if (!ak && !waiting) hideAsk();
         setSub(subAt(t));
         bar.style.width = (100 * Math.min(1, t / total)) + '%';
         clock.textContent = mmss(t) + ' / ' + mmss(total);
         requestAnimationFrame(tick);
       })();
-      seekStep = function (j) { if (j < 0) return; cur = -2; A.currentTime = TM.steps[j].start + 0.01; enter(j, false); cur = j; if (A.paused) play(); };
+      seekStep = function (j) { if (j < 0) return; waiting = null; hideAsk(); asked = asked.filter(function (x) { return x < TM.steps[j].start; }); cur = -2; A.currentTime = TM.steps[j].start + 0.01; enter(j, false); cur = j; if (A.paused) play(); };
       function play() { A.play().catch(function () {}); }
       var pb = $('#cl-play');
       function sync() { pb.textContent = A.paused ? '▶' : '❚❚'; pb.setAttribute('aria-label', A.paused ? 'Play' : 'Pause'); }
@@ -146,7 +156,10 @@
         $('#cl-time').textContent = 'step ' + (j + 1) + ' / ' + steps.length;
         (function next() {
           if (my !== tok || !playing) return;
-          if (i >= parts.length) { setTimeout(function () { if (my === tok && playing) run(j + 1); }, 700); return; }
+          if (i >= parts.length) {
+            if (steps[j].ask) { showAsk(steps[j].ask.q, null); askGo.onclick = function () { hideAsk(); askGo.onclick = null; if (my === tok && playing) run(j + 1); }; return; }
+            setTimeout(function () { if (my === tok && playing) run(j + 1); }, 700); return;
+          }
           var txt = parts[i++].trim(); setSub(txt);
           if (!syn) { setTimeout(next, Math.max(1500, txt.split(/\s+/).length * 330)); return; }
           var u = new SpeechSynthesisUtterance(txt); u.lang = 'en-GB'; u.rate = 0.98; u.onend = next; u.onerror = next; syn.speak(u);

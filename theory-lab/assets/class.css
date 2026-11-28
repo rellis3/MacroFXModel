@@ -39,3 +39,11 @@
 .cl-video .cl-crumb,.cl-video .cl-head,.cl-video .cl-bar,.cl-video .cl-scenes,.cl-video .cl-list{display:none!important}
 .cl-video .cl-stage{width:1067px;height:600px;margin:0 auto;border:0;border-radius:0}
 .cl-video .cl-sub{height:120px;min-height:0;padding:10px 60px 0;font-size:27px;line-height:1.4;color:#e8eaf2;background:#0c0f16;display:flex;align-items:center;justify-content:center}
+.cl-ask{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,640px);padding:22px 26px;border-radius:16px;background:rgba(17,20,28,.96);border:2px solid var(--amber-bd);box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center;color:#e8eaf2;z-index:2}
+.cl-ask[hidden]{display:none}
+.cl-ask-k{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+.cl-ask-q{font-family:'Kalam','Segoe Print',cursive;font-size:clamp(20px,3.4vw,30px);line-height:1.3}
+.cl-ask-n{font-family:'DM Mono',monospace;font-size:34px;color:var(--amber);margin-top:8px}
+.cl-ask-n:empty{display:none}
+.cl-ask-go{margin-top:16px;min-height:44px;padding:0 20px;border-radius:24px;border:1.5px solid var(--amber-bd);background:var(--amber-bg);color:var(--amber);font-weight:600;font-size:15px;cursor:pointer}
+.cl-video .cl-ask-go{display:none}

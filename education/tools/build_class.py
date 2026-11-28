@@ -34,8 +34,13 @@ def fnv1a(text):
     return '%08x' % h
 
 
+def ask_key(t):
+    a = t.get('ask')
+    return f"\n?{a['q']}|{a.get('wait', 6):g}" if a else ''
+
+
 def say_text(c):
-    return '\n\n'.join('\n'.join(t.get('speak') or t['say'] for t in s['steps']) for s in c['scenes'])
+    return '\n\n'.join('\n'.join((t.get('speak') or t['say']) + ask_key(t) for t in s['steps']) for s in c['scenes'])
 
 
 def sentences(text):
@@ -74,6 +79,10 @@ def build(slug, kokoro, force=False):
                 row['sents'].append([round(t, 3), round(t + len(a) / SR, 3), sub])
                 chunks.append(a); t += len(a) / SR
             row['end'] = round(t, 3)
+            if st.get('ask'):                       # pause-and-predict: silence that the video counts down over
+                w = float(st['ask'].get('wait', 6))
+                row['ask'] = {'q': st['ask']['q'], 'at': round(t, 3), 'wait': w}
+                chunks.append(np.zeros(int(w * SR), np.float32)); t += w
             steps.append(row)
         print(f'{slug}: scene {si + 1}/{len(c["scenes"])} rendered ({t:.0f} s)', flush=True)
     chunks.append(np.zeros(int(TAIL * SR), np.float32)); t += TAIL

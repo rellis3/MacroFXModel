@@ -8,6 +8,13 @@
    "lesson": "lessons/gamma-exposure-dealer-hedging.html"
   },
   {
+   "slug": "ito-lemma",
+   "title": "Brownian motion and Itô's lemma, from scratch",
+   "minutes": 10,
+   "blurb": "A coin-flip walk, the square-root rule, and the one extra term that random paths add to calculus. No maths background needed.",
+   "lesson": "lessons/ito-lemma.html"
+  },
+  {
    "slug": "primer-returns-compounding",
    "title": "Returns and compounding, explained",
    "minutes": 6,
