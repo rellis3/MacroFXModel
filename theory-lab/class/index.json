@@ -218,6 +218,13 @@
    "lesson": "lessons/sharpe-family-deflated.html"
   },
   {
+   "slug": "taylor-rule",
+   "title": "The Taylor Rule, from scratch",
+   "minutes": 19,
+   "blurb": "A thermostat with two dials: how one simple formula turns inflation and the economy into a 'should-be' interest rate, and why traders watch the gap.",
+   "lesson": "lessons/taylor-rule.html"
+  },
+  {
    "slug": "theta-decay",
    "title": "Theta decay, from scratch",
    "minutes": 18,

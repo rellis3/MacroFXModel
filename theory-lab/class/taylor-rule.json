@@ -1,0 +1,3717 @@
+{
+ "slug": "taylor-rule",
+ "title": "The Taylor Rule, from scratch",
+ "lesson": "lessons/taylor-rule.html",
+ "minutes": 19,
+ "blurb": "A thermostat with two dials: how one simple formula turns inflation and the economy into a 'should-be' interest rate, and why traders watch the gap.",
+ "sources": [
+  "lessons/taylor-rule.html",
+  "js/deskEvidence.js: yields-to-fx-direction"
+ ],
+ "scenes": [
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Almost every story about interest rates moving currencies rests on one assumption. A central bank sets its interest rate in response to inflation, and to how the economy is doing.",
+     "do": [
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 60,
+       "y": 70,
+       "s": 1.0,
+       "label": "inflation",
+       "tone": "red"
+      },
+      {
+       "icon": "fa",
+       "name": "factory",
+       "x": 60,
+       "y": 250,
+       "s": 1.0,
+       "label": "the economy",
+       "tone": "blue"
+      },
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 560,
+       "y": 150,
+       "s": 1.2,
+       "label": "central bank",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "th",
+        "bk"
+       ],
+       "tone": "red",
+       "bend": -20
+      },
+      {
+       "arrow": [
+        "fa",
+        "bk"
+       ],
+       "tone": "blue",
+       "bend": 20
+      }
+     ]
+    },
+    {
+     "say": "In 1993, the Stanford economist John Taylor wrote that response down as one simple formula. Today it's called the Taylor Rule.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 470,
+       "y": 315,
+       "w": 280,
+       "h": 84,
+       "text": "the Taylor Rule",
+       "sub": "John Taylor, 1993",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "No central bank is bound by it. But it's close enough to how real committees think that the Fed publishes versions of it, and trading desks recompute it the moment an inflation or growth number lands.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 40,
+       "text": "not a law · but close to how committees think",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If you're new to policy rates, the central bank class covers them. For now you only need this: the policy rate is the short-term interest rate the bank sets. It's the lever it pulls.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 425,
+       "text": "policy rate = the short-term rate the bank sets (see the central bank class)",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A thermostat with two sensors",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture to keep in your head. Think of the central bank as running a thermostat, but one with two sensors instead of one.",
+     "do": [
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 345,
+       "y": 60,
+       "s": 1.1,
+       "label": "the thermostat",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Sensor one reads the room temperature. That's today's inflation, compared with the target the bank has promised. For the Fed, the ECB and the Bank of England, the target is 2%.",
+     "speak": "Sensor one reads the room temperature. That's today's inflation, compared with the target the bank has promised. For the Fed, the E C B and the Bank of England, the target is 2 percent.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 30,
+       "y": 230,
+       "w": 340,
+       "h": 96,
+       "text": "sensor 1: inflation",
+       "sub": "vs the target (2%)",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "s1",
+        "th"
+       ],
+       "tone": "red",
+       "bend": 20
+      }
+     ]
+    },
+    {
+     "say": "Sensor two reads how hard the economy is already working, compared with what it can comfortably sustain. Economists call that the output gap.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 430,
+       "y": 230,
+       "w": 340,
+       "h": 96,
+       "text": "sensor 2: output gap",
+       "sub": "how hard the economy works",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "s2",
+        "th"
+       ],
+       "tone": "blue",
+       "bend": -20
+      }
+     ]
+    },
+    {
+     "say": "Room too hot, or the economy straining? The thermostat calls for cooling: raise the rate. Too cold, or lots of slack? It cuts the rate.",
+     "do": [
+      {
+       "note": "lv",
+       "x": 400,
+       "y": 380,
+       "text": "too hot → raise the rate · too cold → cut it",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The Taylor Rule is just that thermostat written down as an equation. Two dials, one for each sensor, and one lever, the policy rate.",
+     "do": [
+      {
+       "note": "lv2",
+       "x": 400,
+       "y": 420,
+       "text": "two dials, one lever",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The starting point: r-star",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build the rule one piece at a time. On the left is i, the policy rate the rule prescribes. It's the rule's single output.",
+     "do": [
+      {
+       "eq": "R",
+       "x": 400,
+       "y": 58,
+       "size": 36,
+       "parts": [
+        [
+         "i",
+         "i"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "r*",
+         "rs"
+        ],
+        [
+         " + π",
+         "pi",
+         null,
+         true
+        ],
+        [
+         " + a(π − π*)",
+         "ad",
+         null,
+         true
+        ],
+        [
+         " + b(y − y*)",
+         "bd",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "R",
+       "part": "i",
+       "tone": "green"
+      },
+      {
+       "note": "ni",
+       "x": 400,
+       "y": 115,
+       "text": "i = the rate the rule says the bank should set",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The first piece is r-star, the neutral real rate. A real rate is an interest rate with inflation taken out. The neutral one is the rate that neither speeds the economy up nor slows it down.",
+     "speak": "The first piece is r star, the neutral real rate. A real rate is an interest rate with inflation taken out. The neutral one is the rate that neither speeds the economy up nor slows it down.",
+     "do": [
+      {
+       "hl": "R",
+       "part": "rs",
+       "tone": "amber"
+      },
+      {
+       "hide": "ni"
+      },
+      {
+       "box": "rs",
+       "x": 40,
+       "y": 160,
+       "w": 470,
+       "h": 100,
+       "text": "r* = the neutral real rate",
+       "sub": "neither speeds up nor slows down",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Nobody can observe it directly. It's estimated with models, and it drifts slowly over the years. Taylor simply assumed 2%.",
+     "speak": "Nobody can observe it directly. It's estimated with models, and it drifts slowly over the years. Taylor simply assumed 2 percent.",
+     "do": [
+      {
+       "box": "rs2",
+       "x": 40,
+       "y": 290,
+       "w": 470,
+       "h": 100,
+       "text": "estimated, never observed",
+       "sub": "Taylor assumed 2%",
+       "tone": "blue"
+      },
+      {
+       "box": "tot",
+       "x": 560,
+       "y": 300,
+       "w": 200,
+       "h": 96,
+       "text": "the rule so far",
+       "sub": "2%",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Add today's inflation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The rates you see quoted are nominal. They include inflation. So the rule adds today's inflation, called pi, to turn the real rate into a nominal one.",
+     "do": [
+      {
+       "eq": "R",
+       "x": 400,
+       "y": 58,
+       "size": 36,
+       "parts": [
+        [
+         "i",
+         "i"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "r*",
+         "rs"
+        ],
+        [
+         " + π",
+         "pi"
+        ],
+        [
+         " + a(π − π*)",
+         "ad",
+         null,
+         true
+        ],
+        [
+         " + b(y − y*)",
+         "bd",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "R",
+       "part": "pi",
+       "tone": "amber"
+      },
+      {
+       "box": "tot",
+       "x": 560,
+       "y": 300,
+       "w": 200,
+       "h": 96,
+       "text": "the rule so far",
+       "sub": "2%",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "pb",
+       "x": 40,
+       "y": 140,
+       "w": 470,
+       "h": 100,
+       "text": "π = today's inflation",
+       "sub": "nominal = real + inflation",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Economists call this the Fisher relation. Taylor measured inflation with a broad price index over the past year. Modern trackers often use consumer price inflation instead.",
+     "do": [
+      {
+       "note": "fi",
+       "x": 275,
+       "y": 280,
+       "text": "the Fisher relation",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Say inflation is 3%. Two plus three: the baseline is now 5%.",
+     "speak": "Say inflation is 3 percent. Two plus three: the baseline is now 5 percent.",
+     "do": [
+      {
+       "count": "tot",
+       "from": 2,
+       "to": 5,
+       "dp": 0,
+       "suf": "%"
+      },
+      {
+       "pulse": "tot"
+      },
+      {
+       "note": "ar",
+       "x": 275,
+       "y": 350,
+       "text": "2 + 3 = 5%",
+       "size": 30,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The inflation dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next comes the inflation dial: a, times pi minus pi-star. Pi-star is the inflation target, 2%. So pi minus pi-star is the inflation gap: how far inflation sits from target.",
+     "speak": "Next comes the inflation dial: a, times pi minus pi star. Pi-star is the inflation target, 2 percent. So pi minus pi star is the inflation gap: how far inflation sits from target.",
+     "do": [
+      {
+       "eq": "R",
+       "x": 400,
+       "y": 58,
+       "size": 36,
+       "parts": [
+        [
+         "i",
+         "i"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "r*",
+         "rs"
+        ],
+        [
+         " + π",
+         "pi"
+        ],
+        [
+         " + a(π − π*)",
+         "ad"
+        ],
+        [
+         " + b(y − y*)",
+         "bd",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "R",
+       "part": "ad",
+       "tone": "red"
+      },
+      {
+       "box": "tot",
+       "x": 560,
+       "y": 300,
+       "w": 200,
+       "h": 96,
+       "text": "the rule so far",
+       "sub": "5%",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "g1",
+       "x": 40,
+       "y": 120,
+       "w": 470,
+       "h": 90,
+       "text": "π − π* = the inflation gap",
+       "sub": "π* = the target, 2%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The letter a is a response coefficient. It says how hard the rule reacts. Taylor set it at 0.5, so each point of inflation above target adds half a point to the rate.",
+     "speak": "The letter a is a response coefficient. It says how hard the rule reacts. Taylor set it at nought point five, so each point of inflation above target adds half a point to the rate.",
+     "do": [
+      {
+       "box": "g2",
+       "x": 40,
+       "y": 225,
+       "w": 470,
+       "h": 90,
+       "text": "a = 0.5",
+       "sub": "half a point per point of gap",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Inflation is 3 and the target is 2, so the gap is 1 point. Half of 1 is 0.5. The rule is now 5.5%.",
+     "speak": "Inflation is 3 and the target is 2, so the gap is 1 point. Half of 1 is nought point five. The rule is now 5 point five percent.",
+     "do": [
+      {
+       "count": "tot",
+       "from": 5,
+       "to": 5.5,
+       "dp": 1,
+       "suf": "%"
+      },
+      {
+       "pulse": "tot"
+      },
+      {
+       "note": "ar",
+       "x": 275,
+       "y": 360,
+       "text": "0.5 × (3 − 2) = +0.5",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If inflation runs below target, the gap turns negative and the dial subtracts, calling for easier policy. Why the gap, not inflation itself? Inflation already counts once, in the baseline, so the dial only switches on when inflation strays from target.",
+     "do": [
+      {
+       "note": "neg",
+       "x": 275,
+       "y": 410,
+       "text": "below target → negative gap → the dial subtracts",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The output-gap dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The last piece is the output-gap dial: b, times y minus y-star. y is what the economy actually produces, its real GDP. y-star is its potential: what it can produce without straining.",
+     "speak": "The last piece is the output-gap dial: b, times y minus y star. y is what the economy actually produces, its real G D P. y star is its potential: what it can produce without straining.",
+     "do": [
+      {
+       "eq": "R",
+       "x": 400,
+       "y": 58,
+       "size": 36,
+       "parts": [
+        [
+         "i",
+         "i"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "r*",
+         "rs"
+        ],
+        [
+         " + π",
+         "pi"
+        ],
+        [
+         " + a(π − π*)",
+         "ad"
+        ],
+        [
+         " + b(y − y*)",
+         "bd",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "R",
+       "part": "bd"
+      },
+      {
+       "hl": "R",
+       "part": "bd",
+       "tone": "blue"
+      },
+      {
+       "box": "tot",
+       "x": 560,
+       "y": 300,
+       "w": 200,
+       "h": 96,
+       "text": "the rule so far",
+       "sub": "5.5%",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 120,
+       "w": 470,
+       "h": 90,
+       "text": "y − y* = the output gap",
+       "sub": "actual output vs potential, in %",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Positive means the economy is running hotter than it can sustain. Negative means there's slack: idle workers and idle factories.",
+     "do": [
+      {
+       "box": "o2",
+       "x": 40,
+       "y": 225,
+       "w": 225,
+       "h": 80,
+       "text": "+ overheating",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "o3",
+       "x": 285,
+       "y": 225,
+       "w": 225,
+       "h": 80,
+       "text": "− slack",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. Inflation already has its own dial. So why should the rule also react to a positive output gap? Pause and decide.",
+     "ask": {
+      "q": "Inflation has its own dial. Why does the rule also react to a positive output gap?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because an overheating economy builds inflation pressure before it shows up in the inflation number. Tight labour markets and stretched capacity push up wages and prices. So the rule leans against it early, without waiting for the print to confirm it.",
+     "do": [
+      {
+       "note": "pre",
+       "x": 275,
+       "y": 345,
+       "text": "leans against overheating early",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Taylor set b at 0.5 as well. Our economy runs 1% above potential, so this dial adds another half point. The rule says 6%.",
+     "speak": "Taylor set b at nought point five as well. Our economy runs 1 percent above potential, so this dial adds another half point. The rule says 6 percent.",
+     "do": [
+      {
+       "sub": "tot",
+       "text": "6%"
+      },
+      {
+       "pulse": "tot"
+      },
+      {
+       "hl": "R"
+      },
+      {
+       "note": "ar",
+       "x": 275,
+       "y": 400,
+       "text": "0.5 × (+1) = +0.5",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The neutral case",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What if nothing is out of line? Inflation sits exactly on target, and output sits exactly at potential.",
+     "do": [
+      {
+       "eq": "N0",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "π = π*",
+         "a",
+         "red"
+        ],
+        [
+         "     and     ",
+         "m"
+        ],
+        [
+         "y = y*",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then both gaps are zero, so both dials vanish. And today's inflation is the target. The rule collapses to r-star plus pi-star.",
+     "speak": "Then both gaps are zero, so both dials vanish. And today's inflation is the target. The rule collapses to r star plus pi star.",
+     "do": [
+      {
+       "eq": "N",
+       "x": 400,
+       "y": 170,
+       "size": 44,
+       "tone": "amber",
+       "parts": [
+        [
+         "i = r* + π*",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With Taylor's numbers, that's 2 plus 2: 4%. This is the neutral nominal rate, the everything's-fine setting on the thermostat.",
+     "speak": "With Taylor's numbers, that's 2 plus 2: 4 percent. This is the neutral nominal rate, the everything's-fine setting on the thermostat.",
+     "do": [
+      {
+       "box": "nb",
+       "x": 200,
+       "y": 230,
+       "w": 400,
+       "h": 96,
+       "text": "2 + 2 = 4%",
+       "sub": "the neutral nominal rate",
+       "tone": "green",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "It's a handy anchor. Any rate the rule gives can be read as neutral, plus whatever the two gaps are adding or subtracting. And the rule never looks at anything else, which is why anyone with a spreadsheet can rebuild it.",
+     "do": [
+      {
+       "note": "an",
+       "x": 400,
+       "y": 380,
+       "text": "rule = neutral 4% ± what the two gaps add",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The worked example on one chart",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put the whole worked example on one chart. Neutral real rate 2, inflation 3, target 2, output gap plus 1, and both dials at 0.5.",
+     "speak": "Let's put the whole worked example on one chart. Neutral real rate 2, inflation 3, target 2, output gap plus 1, and both dials at nought point five.",
+     "do": [
+      {
+       "eq": "W",
+       "x": 400,
+       "y": 46,
+       "size": 32,
+       "parts": [
+        [
+         "i = ",
+         "l"
+        ],
+        [
+         "2",
+         "a",
+         "blue"
+        ],
+        [
+         " + 3",
+         "b",
+         "red"
+        ],
+        [
+         " + 0.5(1)",
+         "c",
+         "red"
+        ],
+        [
+         " + 0.5(1)",
+         "d",
+         "blue"
+        ],
+        [
+         " = 6%",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "chart": "wk",
+       "x": 70,
+       "y": 80,
+       "w": 660,
+       "h": 330,
+       "title": "the rule, adding one piece at a time",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        7
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2%"
+        ],
+        [
+         4,
+         "4%"
+        ],
+        [
+         6,
+         "6%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "r*"
+        ],
+        [
+         2,
+         "+ π"
+        ],
+        [
+         3,
+         "+ infl. dial"
+        ],
+        [
+         4,
+         "+ output dial"
+        ]
+       ],
+       "pl": 48
+      }
+     ]
+    },
+    {
+     "say": "Start with r-star at 2. Add inflation at 3, and the baseline climbs to 5.",
+     "speak": "Start with r star at 2. Add inflation at 3, and the baseline climbs to 5.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "wk",
+       "data": [
+        [
+         1,
+         2,
+         "2%",
+         "blue"
+        ],
+        [
+         2,
+         5,
+         "5%",
+         "red"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "The inflation dial adds half a point, to 5.5. The output dial adds another half, to 6.",
+     "speak": "The inflation dial adds half a point, to 5 point five. The output dial adds another half, to 6.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "wk",
+       "data": [
+        [
+         3,
+         5.5,
+         "5.5%",
+         "red"
+        ],
+        [
+         4,
+         6,
+         "6%",
+         "amber"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Now compare with neutral, 4%. The rule sits 2 points higher. Half a point comes from each dial. The other point is there because the baseline carries 3% inflation, not the 2% target.",
+     "speak": "Now compare with neutral, 4 percent. The rule sits 2 points higher. Half a point comes from each dial. The other point is there because the baseline carries 3 percent inflation, not the 2 percent target.",
+     "do": [
+      {
+       "series": "nl",
+       "chart": "wk",
+       "pts": [
+        [
+         0.4,
+         4
+        ],
+        [
+         4.6,
+         4
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "neutral 4%",
+       "lat": [
+        0.85,
+        4
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "Each of those additions does separate, identifiable work. None of it is a fudge factor.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "When the dials disagree",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Same numbers, but inflation cools to 1.5%. The output gap is still plus 1. What does the rule say now? Pause and work it out.",
+     "speak": "Your turn. Same numbers, but inflation cools to 1 point five percent. The output gap is still plus 1. What does the rule say now? Pause and work it out.",
+     "ask": {
+      "q": "Inflation cools to 1.5%, the output gap stays +1. What rate does the rule give?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 40,
+       "text": "r* = 2 · π* = 2 · a = b = 0.5 · gap = +1 · now π = 1.5",
+       "size": 22
+      },
+      {
+       "eq": "D",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "i = 2 + 1.5",
+         "a"
+        ],
+        [
+         " + 0.5(1.5 − 2)",
+         "b",
+         null,
+         true
+        ],
+        [
+         " + 0.5(1)",
+         "c",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Two plus 1.5 is 3.5. Inflation is now half a point below target, so the inflation dial subtracts a quarter point. The output dial still adds half a point. The answer is 3.75%.",
+     "speak": "Two plus 1 point five is 3 point five. Inflation is now half a point below target, so the inflation dial subtracts a quarter point. The output dial still adds half a point. The answer is 3 point seven five percent.",
+     "do": [
+      {
+       "reveal": "D",
+       "part": [
+        "b",
+        "c"
+       ]
+      },
+      {
+       "hl": "D",
+       "part": "b",
+       "tone": "red"
+      },
+      {
+       "eq": "D2",
+       "x": 400,
+       "y": 175,
+       "size": 32,
+       "parts": [
+        [
+         "= 2 + 1.5 ",
+         "a"
+        ],
+        [
+         "− 0.25",
+         "b",
+         "red"
+        ],
+        [
+         " + 0.5",
+         "c",
+         "blue"
+        ],
+        [
+         " = 3.75%",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The two dials pulled in opposite directions and partly cancelled. Picture two warning lights on a dashboard: one for prices, one for an overworked economy.",
+     "do": [
+      {
+       "hl": "D"
+      },
+      {
+       "box": "l1",
+       "x": 60,
+       "y": 240,
+       "w": 320,
+       "h": 80,
+       "text": "prices light: off",
+       "sub": "pulls the rate down",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "l2",
+       "x": 420,
+       "y": 240,
+       "w": 320,
+       "h": 80,
+       "text": "economy light: on",
+       "sub": "pushes the rate up",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Both can be on at once, pushing the rate up together, like our 6% example. Or one can be on while the other is off, partly cancelling, like this one. The rule just adds up which lights are lit, and by how much.",
+     "speak": "Both can be on at once, pushing the rate up together, like our 6 percent example. Or one can be on while the other is off, partly cancelling, like this one. The rule just adds up which lights are lit, and by how much.",
+     "do": [
+      {
+       "note": "lw",
+       "x": 400,
+       "y": 380,
+       "text": "the dials can reinforce, or partly cancel",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Early 2022 on the same dials",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real-world test. In early 2022, a key US inflation measure was running above 5%. Keep the lesson's dials, and generously set the output gap to zero. Inflation at 5: what rate does the rule prescribe? Pause and decide.",
+     "speak": "Now a real-world test. In early 2022, a key U S inflation measure was running above 5 percent. Keep the lesson's dials, and generously set the output gap to zero. Inflation at 5: what rate does the rule prescribe? Pause and decide.",
+     "ask": {
+      "q": "Early 2022: inflation 5%, output gap 0, same dials. What rate does the rule give?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 40,
+       "text": "r* = 2 · π* = 2 · a = b = 0.5 · gap = 0 · π = 5",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Two plus 5 is 7. Inflation is 3 points over target, so the dial adds 1.5. That's 8.5%.",
+     "speak": "Two plus 5 is 7. Inflation is 3 points over target, so the dial adds 1 point five. That's 8 point five percent.",
+     "do": [
+      {
+       "eq": "E",
+       "x": 400,
+       "y": 92,
+       "size": 32,
+       "parts": [
+        [
+         "i = 2 + 5",
+         "a"
+        ],
+        [
+         " + 0.5(5 − 2)",
+         "b",
+         "red"
+        ],
+        [
+         " + 0.5(0)",
+         "c"
+        ],
+        [
+         " = 8.5%",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "chart": "e2",
+       "x": 150,
+       "y": 120,
+       "w": 500,
+       "h": 280,
+       "title": "",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        10
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4%"
+        ],
+        [
+         8,
+         "8%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "rule"
+        ],
+        [
+         2,
+         "rule, r* = 0.5"
+        ],
+        [
+         3,
+         "actual Fed"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "e1",
+       "chart": "e2",
+       "data": [
+        [
+         1,
+         8.5,
+         "8.5%",
+         "amber"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Notice that inflation counts twice: once in the baseline, and again through the dial. So each extra point of inflation lifts the rule by 1.5 points.",
+     "speak": "Notice that inflation counts twice: once in the baseline, and again through the dial. So each extra point of inflation lifts the rule by 1 point five points.",
+     "do": [
+      {
+       "hl": "E",
+       "part": [
+        "a",
+        "b"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Even if you cut r-star to 0.5%, the rule still says 7%. And the actual Fed rate at the time? Zero to a quarter percent.",
+     "speak": "Even if you cut r star to nought point five percent, the rule still says 7 percent. And the actual Fed rate at the time? Zero to a quarter percent.",
+     "do": [
+      {
+       "hl": "E"
+      },
+      {
+       "bars": "e3",
+       "chart": "e2",
+       "data": [
+        [
+         2,
+         7,
+         "7%",
+         "amber"
+        ],
+        [
+         3,
+         0.15,
+         "0–0.25%",
+         "blue"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "That's an illustration with the lesson's inputs, not an official Fed figure. But every reasonable version of the rule put the gap at several points.",
+     "do": [
+      {
+       "note": "il",
+       "x": 400,
+       "y": 428,
+       "text": "illustration with the lesson's inputs, not an official Fed figure",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The gap is what moves markets",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So does anyone trade the 6%, or the 8.5%? No. Nobody trades the rule's level on its own. What desks watch is the gap: the rule's rate minus the rate the bank actually has.",
+     "speak": "So does anyone trade the 6 percent, or the 8 point five percent? No. Nobody trades the rule's level on its own. What desks watch is the gap: the rule's rate minus the rate the bank actually has.",
+     "do": [
+      {
+       "eq": "G",
+       "x": 400,
+       "y": 56,
+       "size": 34,
+       "parts": [
+        [
+         "Taylor gap = ",
+         "l"
+        ],
+        [
+         "i implied",
+         "a",
+         "amber"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "i actual",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Picture a cinema. A formula says a ticket should cost $15, given how popular the film is. But the cinema charges $12.",
+     "speak": "Picture a cinema. A formula says a ticket should cost 15 dollars, given how popular the film is. But the cinema charges 12 dollars.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 110,
+       "w": 300,
+       "h": 90,
+       "text": "formula: $15",
+       "sub": "what it 'should' cost",
+       "tone": "amber"
+      },
+      {
+       "box": "c2",
+       "x": 440,
+       "y": 110,
+       "w": 300,
+       "h": 90,
+       "text": "cinema: $12",
+       "sub": "what it charges",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That gap doesn't mean the price changes today. It means pressure is building toward a rise, sooner or later.",
+     "do": [
+      {
+       "arrow": [
+        "c2",
+        "c1"
+       ],
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "note": "pb",
+       "x": 400,
+       "y": 222,
+       "text": "pressure builds toward the formula",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Real central banks routinely sit away from the rule. They weigh other mandates, financial stability, promises already made to markets, and a floor near zero that the rule knows nothing about.",
+     "do": [
+      {
+       "box": "rs",
+       "x": 60,
+       "y": 240,
+       "w": 680,
+       "h": 80,
+       "text": "other mandates · stability · promises · a floor near zero",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But history shows those gaps tend to get corrected as the data force the committee's hand, even if it takes months. So the gap measures unresolved pressure, not next week's meeting.",
+     "do": [
+      {
+       "note": "pr",
+       "x": 400,
+       "y": 375,
+       "text": "the gap = unresolved pressure, not a date",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Behind or ahead of the curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two names describe the two directions. Here's a stylised cycle, not fitted to any real economy. Amber is the rule's rate, blue is what the bank actually sets.",
+     "do": [
+      {
+       "chart": "cy",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 350,
+       "title": "stylised cycle: rule vs actual (illustration)",
+       "xd": [
+        0,
+        20
+       ],
+       "yd": [
+        0,
+        7.5
+       ],
+       "yt": [
+        [
+         2,
+         "2%"
+        ],
+        [
+         4,
+         "4%"
+        ],
+        [
+         6,
+         "6%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20 quarters"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "nn",
+       "chart": "cy",
+       "pts": [
+        [
+         0,
+         4
+        ],
+        [
+         20,
+         4
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "neutral 4%",
+       "lat": [
+        18.6,
+        4
+       ],
+       "ldy": 16
+      },
+      {
+       "series": "im",
+       "chart": "cy",
+       "pts": [
+        [
+         0.0,
+         4.0
+        ],
+        [
+         0.25,
+         4.21
+        ],
+        [
+         0.5,
+         4.42
+        ],
+        [
+         0.75,
+         4.62
+        ],
+        [
+         1.0,
+         4.82
+        ],
+        [
+         1.25,
+         5.01
+        ],
+        [
+         1.5,
+         5.19
+        ],
+        [
+         1.75,
+         5.36
+        ],
+        [
+         2.0,
+         5.52
+        ],
+        [
+         2.25,
+         5.67
+        ],
+        [
+         2.5,
+         5.81
+        ],
+        [
+         2.75,
+         5.94
+        ],
+        [
+         3.0,
+         6.05
+        ],
+        [
+         3.25,
+         6.16
+        ],
+        [
+         3.5,
+         6.25
+        ],
+        [
+         3.75,
+         6.32
+        ],
+        [
+         4.0,
+         6.39
+        ],
+        [
+         4.25,
+         6.44
+        ],
+        [
+         4.5,
+         6.48
+        ],
+        [
+         4.75,
+         6.5
+        ],
+        [
+         5.0,
+         6.51
+        ],
+        [
+         5.25,
+         6.51
+        ],
+        [
+         5.5,
+         6.5
+        ],
+        [
+         5.75,
+         6.47
+        ],
+        [
+         6.0,
+         6.43
+        ],
+        [
+         6.25,
+         6.38
+        ],
+        [
+         6.5,
+         6.32
+        ],
+        [
+         6.75,
+         6.24
+        ],
+        [
+         7.0,
+         6.16
+        ],
+        [
+         7.25,
+         6.07
+        ],
+        [
+         7.5,
+         5.97
+        ],
+        [
+         7.75,
+         5.85
+        ],
+        [
+         8.0,
+         5.74
+        ],
+        [
+         8.25,
+         5.61
+        ],
+        [
+         8.5,
+         5.48
+        ],
+        [
+         8.75,
+         5.34
+        ],
+        [
+         9.0,
+         5.2
+        ],
+        [
+         9.25,
+         5.06
+        ],
+        [
+         9.5,
+         4.91
+        ],
+        [
+         9.75,
+         4.76
+        ],
+        [
+         10.0,
+         4.61
+        ],
+        [
+         10.25,
+         4.45
+        ],
+        [
+         10.5,
+         4.3
+        ],
+        [
+         10.75,
+         4.15
+        ],
+        [
+         11.0,
+         4.0
+        ],
+        [
+         11.25,
+         3.85
+        ],
+        [
+         11.5,
+         3.71
+        ],
+        [
+         11.75,
+         3.57
+        ],
+        [
+         12.0,
+         3.43
+        ],
+        [
+         12.25,
+         3.3
+        ],
+        [
+         12.5,
+         3.18
+        ],
+        [
+         12.75,
+         3.06
+        ],
+        [
+         13.0,
+         2.95
+        ],
+        [
+         13.25,
+         2.84
+        ],
+        [
+         13.5,
+         2.75
+        ],
+        [
+         13.75,
+         2.66
+        ],
+        [
+         14.0,
+         2.58
+        ],
+        [
+         14.25,
+         2.51
+        ],
+        [
+         14.5,
+         2.44
+        ],
+        [
+         14.75,
+         2.39
+        ],
+        [
+         15.0,
+         2.34
+        ],
+        [
+         15.25,
+         2.31
+        ],
+        [
+         15.5,
+         2.28
+        ],
+        [
+         15.75,
+         2.27
+        ],
+        [
+         16.0,
+         2.26
+        ],
+        [
+         16.25,
+         2.26
+        ],
+        [
+         16.5,
+         2.27
+        ],
+        [
+         16.75,
+         2.29
+        ],
+        [
+         17.0,
+         2.32
+        ],
+        [
+         17.25,
+         2.35
+        ],
+        [
+         17.5,
+         2.39
+        ],
+        [
+         17.75,
+         2.44
+        ],
+        [
+         18.0,
+         2.5
+        ],
+        [
+         18.25,
+         2.57
+        ],
+        [
+         18.5,
+         2.64
+        ],
+        [
+         18.75,
+         2.71
+        ],
+        [
+         19.0,
+         2.8
+        ],
+        [
+         19.25,
+         2.88
+        ],
+        [
+         19.5,
+         2.97
+        ],
+        [
+         19.75,
+         3.07
+        ],
+        [
+         20.0,
+         3.17
+        ]
+       ],
+       "tone": "amber",
+       "label": "rule",
+       "lat": [
+        5.2,
+        6.45
+       ],
+       "ldy": -18,
+       "ms": 1600
+      },
+      {
+       "series": "ac",
+       "chart": "cy",
+       "pts": [
+        [
+         0.0,
+         4.0
+        ],
+        [
+         0.25,
+         4.0
+        ],
+        [
+         0.5,
+         4.0
+        ],
+        [
+         0.75,
+         4.0
+        ],
+        [
+         1.0,
+         4.0
+        ],
+        [
+         1.25,
+         4.0
+        ],
+        [
+         1.5,
+         4.0
+        ],
+        [
+         1.75,
+         4.0
+        ],
+        [
+         2.0,
+         4.0
+        ],
+        [
+         2.25,
+         4.0
+        ],
+        [
+         2.5,
+         4.0
+        ],
+        [
+         2.75,
+         4.0
+        ],
+        [
+         3.0,
+         4.0
+        ],
+        [
+         3.25,
+         4.03
+        ],
+        [
+         3.5,
+         4.18
+        ],
+        [
+         3.75,
+         4.33
+        ],
+        [
+         4.0,
+         4.48
+        ],
+        [
+         4.25,
+         4.62
+        ],
+        [
+         4.5,
+         4.75
+        ],
+        [
+         4.75,
+         4.88
+        ],
+        [
+         5.0,
+         5.0
+        ],
+        [
+         5.25,
+         5.11
+        ],
+        [
+         5.5,
+         5.22
+        ],
+        [
+         5.75,
+         5.32
+        ],
+        [
+         6.0,
+         5.41
+        ],
+        [
+         6.25,
+         5.49
+        ],
+        [
+         6.5,
+         5.56
+        ],
+        [
+         6.75,
+         5.63
+        ],
+        [
+         7.0,
+         5.68
+        ],
+        [
+         7.25,
+         5.73
+        ],
+        [
+         7.5,
+         5.76
+        ],
+        [
+         7.75,
+         5.79
+        ],
+        [
+         8.0,
+         5.8
+        ],
+        [
+         8.25,
+         5.81
+        ],
+        [
+         8.5,
+         5.8
+        ],
+        [
+         8.75,
+         5.79
+        ],
+        [
+         9.0,
+         5.77
+        ],
+        [
+         9.25,
+         5.74
+        ],
+        [
+         9.5,
+         5.7
+        ],
+        [
+         9.75,
+         5.66
+        ],
+        [
+         10.0,
+         5.6
+        ],
+        [
+         10.25,
+         5.54
+        ],
+        [
+         10.5,
+         5.47
+        ],
+        [
+         10.75,
+         5.4
+        ],
+        [
+         11.0,
+         5.32
+        ],
+        [
+         11.25,
+         5.23
+        ],
+        [
+         11.5,
+         5.14
+        ],
+        [
+         11.75,
+         5.04
+        ],
+        [
+         12.0,
+         4.95
+        ],
+        [
+         12.25,
+         4.84
+        ],
+        [
+         12.5,
+         4.74
+        ],
+        [
+         12.75,
+         4.63
+        ],
+        [
+         13.0,
+         4.52
+        ],
+        [
+         13.25,
+         4.41
+        ],
+        [
+         13.5,
+         4.3
+        ],
+        [
+         13.75,
+         4.19
+        ],
+        [
+         14.0,
+         4.09
+        ],
+        [
+         14.25,
+         3.98
+        ],
+        [
+         14.5,
+         3.87
+        ],
+        [
+         14.75,
+         3.77
+        ],
+        [
+         15.0,
+         3.67
+        ],
+        [
+         15.25,
+         3.57
+        ],
+        [
+         15.5,
+         3.48
+        ],
+        [
+         15.75,
+         3.39
+        ],
+        [
+         16.0,
+         3.31
+        ],
+        [
+         16.25,
+         3.23
+        ],
+        [
+         16.5,
+         3.15
+        ],
+        [
+         16.75,
+         3.09
+        ],
+        [
+         17.0,
+         3.02
+        ],
+        [
+         17.25,
+         2.97
+        ],
+        [
+         17.5,
+         2.92
+        ],
+        [
+         17.75,
+         2.87
+        ],
+        [
+         18.0,
+         2.84
+        ],
+        [
+         18.25,
+         2.8
+        ],
+        [
+         18.5,
+         2.78
+        ],
+        [
+         18.75,
+         2.76
+        ],
+        [
+         19.0,
+         2.75
+        ],
+        [
+         19.25,
+         2.75
+        ],
+        [
+         19.5,
+         2.75
+        ],
+        [
+         19.75,
+         2.76
+        ],
+        [
+         20.0,
+         2.77
+        ]
+       ],
+       "tone": "blue",
+       "label": "actual",
+       "lat": [
+        13.5,
+        5.0
+       ],
+       "ldy": -18,
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "Behind the curve: the actual rate sits below the rule. Policy is looser than the data justify. Markets read it as more tightening still to come.",
+     "do": [
+      {
+       "gap": "g0",
+       "chart": "cy",
+       "top": [
+        [
+         0.0,
+         4.0
+        ],
+        [
+         0.25,
+         4.21
+        ],
+        [
+         0.5,
+         4.42
+        ],
+        [
+         0.75,
+         4.62
+        ],
+        [
+         1.0,
+         4.82
+        ],
+        [
+         1.25,
+         5.01
+        ],
+        [
+         1.5,
+         5.19
+        ],
+        [
+         1.75,
+         5.36
+        ],
+        [
+         2.0,
+         5.52
+        ],
+        [
+         2.25,
+         5.67
+        ],
+        [
+         2.5,
+         5.81
+        ],
+        [
+         2.75,
+         5.94
+        ],
+        [
+         3.0,
+         6.05
+        ],
+        [
+         3.25,
+         6.16
+        ],
+        [
+         3.5,
+         6.25
+        ],
+        [
+         3.75,
+         6.32
+        ],
+        [
+         4.0,
+         6.39
+        ],
+        [
+         4.25,
+         6.44
+        ],
+        [
+         4.5,
+         6.48
+        ],
+        [
+         4.75,
+         6.5
+        ],
+        [
+         5.0,
+         6.51
+        ],
+        [
+         5.25,
+         6.51
+        ],
+        [
+         5.5,
+         6.5
+        ],
+        [
+         5.75,
+         6.47
+        ],
+        [
+         6.0,
+         6.43
+        ],
+        [
+         6.25,
+         6.38
+        ],
+        [
+         6.5,
+         6.32
+        ],
+        [
+         6.75,
+         6.24
+        ],
+        [
+         7.0,
+         6.16
+        ],
+        [
+         7.25,
+         6.07
+        ],
+        [
+         7.5,
+         5.97
+        ],
+        [
+         7.75,
+         5.85
+        ]
+       ],
+       "bot": [
+        [
+         0.0,
+         4.0
+        ],
+        [
+         0.25,
+         4.0
+        ],
+        [
+         0.5,
+         4.0
+        ],
+        [
+         0.75,
+         4.0
+        ],
+        [
+         1.0,
+         4.0
+        ],
+        [
+         1.25,
+         4.0
+        ],
+        [
+         1.5,
+         4.0
+        ],
+        [
+         1.75,
+         4.0
+        ],
+        [
+         2.0,
+         4.0
+        ],
+        [
+         2.25,
+         4.0
+        ],
+        [
+         2.5,
+         4.0
+        ],
+        [
+         2.75,
+         4.0
+        ],
+        [
+         3.0,
+         4.0
+        ],
+        [
+         3.25,
+         4.03
+        ],
+        [
+         3.5,
+         4.18
+        ],
+        [
+         3.75,
+         4.33
+        ],
+        [
+         4.0,
+         4.48
+        ],
+        [
+         4.25,
+         4.62
+        ],
+        [
+         4.5,
+         4.75
+        ],
+        [
+         4.75,
+         4.88
+        ],
+        [
+         5.0,
+         5.0
+        ],
+        [
+         5.25,
+         5.11
+        ],
+        [
+         5.5,
+         5.22
+        ],
+        [
+         5.75,
+         5.32
+        ],
+        [
+         6.0,
+         5.41
+        ],
+        [
+         6.25,
+         5.49
+        ],
+        [
+         6.5,
+         5.56
+        ],
+        [
+         6.75,
+         5.63
+        ],
+        [
+         7.0,
+         5.68
+        ],
+        [
+         7.25,
+         5.73
+        ],
+        [
+         7.5,
+         5.76
+        ],
+        [
+         7.75,
+         5.79
+        ]
+       ],
+       "tone": "red",
+       "op": 0.25
+      },
+      {
+       "gap": "g2",
+       "chart": "cy",
+       "top": [
+        [
+         18.75,
+         2.71
+        ],
+        [
+         19.0,
+         2.8
+        ],
+        [
+         19.25,
+         2.88
+        ],
+        [
+         19.5,
+         2.97
+        ],
+        [
+         19.75,
+         3.07
+        ],
+        [
+         20.0,
+         3.17
+        ]
+       ],
+       "bot": [
+        [
+         18.75,
+         2.76
+        ],
+        [
+         19.0,
+         2.75
+        ],
+        [
+         19.25,
+         2.75
+        ],
+        [
+         19.5,
+         2.75
+        ],
+        [
+         19.75,
+         2.76
+        ],
+        [
+         20.0,
+         2.77
+        ]
+       ],
+       "tone": "red",
+       "op": 0.25
+      },
+      {
+       "note": "bh",
+       "chart": "cy",
+       "at": [
+        4.5,
+        2.6
+       ],
+       "text": "BEHIND the curve",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now the other side, where the actual rate sits above the rule. What does that tell you, and which way does the textbook say it leans for the currency? Pause and decide.",
+     "ask": {
+      "q": "The actual rate sits ABOVE the rule. What does that mean, and which way does it lean for the currency?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "gap": "g1",
+       "chart": "cy",
+       "top": [
+        [
+         7.75,
+         5.79
+        ],
+        [
+         8.0,
+         5.8
+        ],
+        [
+         8.25,
+         5.81
+        ],
+        [
+         8.5,
+         5.8
+        ],
+        [
+         8.75,
+         5.79
+        ],
+        [
+         9.0,
+         5.77
+        ],
+        [
+         9.25,
+         5.74
+        ],
+        [
+         9.5,
+         5.7
+        ],
+        [
+         9.75,
+         5.66
+        ],
+        [
+         10.0,
+         5.6
+        ],
+        [
+         10.25,
+         5.54
+        ],
+        [
+         10.5,
+         5.47
+        ],
+        [
+         10.75,
+         5.4
+        ],
+        [
+         11.0,
+         5.32
+        ],
+        [
+         11.25,
+         5.23
+        ],
+        [
+         11.5,
+         5.14
+        ],
+        [
+         11.75,
+         5.04
+        ],
+        [
+         12.0,
+         4.95
+        ],
+        [
+         12.25,
+         4.84
+        ],
+        [
+         12.5,
+         4.74
+        ],
+        [
+         12.75,
+         4.63
+        ],
+        [
+         13.0,
+         4.52
+        ],
+        [
+         13.25,
+         4.41
+        ],
+        [
+         13.5,
+         4.3
+        ],
+        [
+         13.75,
+         4.19
+        ],
+        [
+         14.0,
+         4.09
+        ],
+        [
+         14.25,
+         3.98
+        ],
+        [
+         14.5,
+         3.87
+        ],
+        [
+         14.75,
+         3.77
+        ],
+        [
+         15.0,
+         3.67
+        ],
+        [
+         15.25,
+         3.57
+        ],
+        [
+         15.5,
+         3.48
+        ],
+        [
+         15.75,
+         3.39
+        ],
+        [
+         16.0,
+         3.31
+        ],
+        [
+         16.25,
+         3.23
+        ],
+        [
+         16.5,
+         3.15
+        ],
+        [
+         16.75,
+         3.09
+        ],
+        [
+         17.0,
+         3.02
+        ],
+        [
+         17.25,
+         2.97
+        ],
+        [
+         17.5,
+         2.92
+        ],
+        [
+         17.75,
+         2.87
+        ],
+        [
+         18.0,
+         2.84
+        ],
+        [
+         18.25,
+         2.8
+        ],
+        [
+         18.5,
+         2.78
+        ],
+        [
+         18.75,
+         2.76
+        ]
+       ],
+       "bot": [
+        [
+         7.75,
+         5.85
+        ],
+        [
+         8.0,
+         5.74
+        ],
+        [
+         8.25,
+         5.61
+        ],
+        [
+         8.5,
+         5.48
+        ],
+        [
+         8.75,
+         5.34
+        ],
+        [
+         9.0,
+         5.2
+        ],
+        [
+         9.25,
+         5.06
+        ],
+        [
+         9.5,
+         4.91
+        ],
+        [
+         9.75,
+         4.76
+        ],
+        [
+         10.0,
+         4.61
+        ],
+        [
+         10.25,
+         4.45
+        ],
+        [
+         10.5,
+         4.3
+        ],
+        [
+         10.75,
+         4.15
+        ],
+        [
+         11.0,
+         4.0
+        ],
+        [
+         11.25,
+         3.85
+        ],
+        [
+         11.5,
+         3.71
+        ],
+        [
+         11.75,
+         3.57
+        ],
+        [
+         12.0,
+         3.43
+        ],
+        [
+         12.25,
+         3.3
+        ],
+        [
+         12.5,
+         3.18
+        ],
+        [
+         12.75,
+         3.06
+        ],
+        [
+         13.0,
+         2.95
+        ],
+        [
+         13.25,
+         2.84
+        ],
+        [
+         13.5,
+         2.75
+        ],
+        [
+         13.75,
+         2.66
+        ],
+        [
+         14.0,
+         2.58
+        ],
+        [
+         14.25,
+         2.51
+        ],
+        [
+         14.5,
+         2.44
+        ],
+        [
+         14.75,
+         2.39
+        ],
+        [
+         15.0,
+         2.34
+        ],
+        [
+         15.25,
+         2.31
+        ],
+        [
+         15.5,
+         2.28
+        ],
+        [
+         15.75,
+         2.27
+        ],
+        [
+         16.0,
+         2.26
+        ],
+        [
+         16.25,
+         2.26
+        ],
+        [
+         16.5,
+         2.27
+        ],
+        [
+         16.75,
+         2.29
+        ],
+        [
+         17.0,
+         2.32
+        ],
+        [
+         17.25,
+         2.35
+        ],
+        [
+         17.5,
+         2.39
+        ],
+        [
+         17.75,
+         2.44
+        ],
+        [
+         18.0,
+         2.5
+        ],
+        [
+         18.25,
+         2.57
+        ],
+        [
+         18.5,
+         2.64
+        ],
+        [
+         18.75,
+         2.71
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.25
+      }
+     ]
+    },
+    {
+     "say": "That's ahead of the curve. Policy is already tighter than the data justify, which often happens late in a hiking cycle, when inflation cools faster than rates are cut. The risk leans toward cuts. In the textbook that's a drag on the currency, while behind the curve tends to support it.",
+     "do": [
+      {
+       "note": "ah",
+       "chart": "cy",
+       "at": [
+        14.5,
+        1.2
+       ],
+       "text": "AHEAD of the curve",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Behind and ahead aren't permanent states. They're a gap that opens and closes as the data move. Taylor himself argued the Fed sat well below his rule from about 2003 to 2005.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Because the rule is so simple, anyone with an inflation print, an output-gap estimate and a calculator can rebuild it in real time. Regional Fed banks and bank economists keep running trackers.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a family of rules, not one",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The Fed's own report to Congress shows several versions side by side. There's Taylor's classic rule, with both dials at 0.5.",
+     "speak": "The Fed's own report to Congress shows several versions side by side. There's Taylor's classic rule, with both dials at nought point five.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 80,
+       "w": 236,
+       "h": 110,
+       "text": "classic",
+       "sub": "a = b = 0.5",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "There are first-difference and inertial rules. They anchor on the previous rate, moving it only part of the way, to avoid sudden jumps from meeting to meeting.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 282,
+       "y": 80,
+       "w": 236,
+       "h": 110,
+       "text": "first-difference\n/ inertial",
+       "sub": "anchor on last rate",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And there's the balanced-approach rule, which doubles the output dial to 1. It leans harder on slack in the labour market.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 534,
+       "y": 80,
+       "w": 236,
+       "h": 110,
+       "text": "balanced\napproach",
+       "sub": "b = 1",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The Fed showing several rules, rather than one, is the practitioner's central caveat. There's no single correct Taylor Rule. So always ask which inflation measure, which output-gap estimate and which coefficients a number uses.",
+     "do": [
+      {
+       "box": "ask",
+       "x": 60,
+       "y": 225,
+       "w": 680,
+       "h": 80,
+       "text": "always ask: which inflation? which gap? which a and b?",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "On a desk, the rule is most useful for two economies at once, say the US and the euro area. If one country's gap widens against the other's, that's a candidate reason the yield spread between them might be about to move. Candidate, not tested.",
+     "speak": "On a desk, the rule is most useful for two economies at once, say the U S and the euro area. If one country's gap widens against the other's, that's a candidate reason the yield spread between them might be about to move. Candidate, not tested.",
+     "do": [
+      {
+       "note": "two",
+       "x": 400,
+       "y": 360,
+       "text": "US gap vs euro-area gap → a candidate yield-spread story",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "two2",
+       "x": 400,
+       "y": 400,
+       "text": "(the theory behind the yield-spread notes)",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A hot inflation print",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's watch it work on a desk. Back to the worked example: the rule says 6%. The bank's actual rate is 4.5%.",
+     "speak": "Let's watch it work on a desk. Back to the worked example: the rule says 6 percent. The bank's actual rate is 4 point five percent.",
+     "do": [
+      {
+       "box": "rl",
+       "x": 30,
+       "y": 70,
+       "w": 230,
+       "h": 96,
+       "text": "the rule",
+       "sub": "6%",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "box": "bk",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 96,
+       "text": "bank's rate",
+       "sub": "4.5%",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "And the front end of the curve, the short-dated contracts where markets bet on rates, prices a peak of about 4.75%. The market expects one more quarter-point move, then a pause.",
+     "speak": "And the front end of the curve, the short-dated contracts where markets bet on rates, prices a peak of about 4 point seven five percent. The market expects one more quarter-point move, then a pause.",
+     "do": [
+      {
+       "box": "mk",
+       "x": 540,
+       "y": 70,
+       "w": 230,
+       "h": 96,
+       "text": "market prices",
+       "sub": "4.75%",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "So before any news, there's already a gap: 6 minus 4.75, which is 1.25 points of tightening the market isn't pricing. Note that we compare with what's priced, not only with today's rate.",
+     "speak": "So before any news, there's already a gap: 6 minus 4 point seven five, which is 1 point two five points of tightening the market isn't pricing. Note that we compare with what's priced, not only with today's rate.",
+     "do": [
+      {
+       "box": "gp",
+       "x": 200,
+       "y": 190,
+       "w": 400,
+       "h": 90,
+       "text": "rule − priced",
+       "sub": "1.25 points",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Now an inflation print lands hot. Inflation jumps from 3 to 4%, and the output gap stays at plus 1. Recompute, don't re-guess. Two plus 4, plus a full point from the inflation dial, plus half a point from output: 7.5%.",
+     "speak": "Now an inflation print lands hot. Inflation jumps from 3 to 4 percent, and the output gap stays at plus 1. Recompute, don't re-guess. Two plus 4, plus a full point from the inflation dial, plus half a point from output: 7 point five percent.",
+     "do": [
+      {
+       "eq": "C",
+       "x": 400,
+       "y": 330,
+       "size": 32,
+       "parts": [
+        [
+         "i = 2 + 4",
+         "a"
+        ],
+        [
+         " + 0.5(2)",
+         "b",
+         "red"
+        ],
+        [
+         " + 0.5(1)",
+         "c"
+        ],
+        [
+         " = 7.5%",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "count": "rl",
+       "from": 6,
+       "to": 7.5,
+       "dp": 1,
+       "suf": "%"
+      },
+      {
+       "pulse": "rl"
+      }
+     ]
+    },
+    {
+     "say": "The market still says 4.75. So the gap has more than doubled, from 1.25 to 2.75 points, in the seconds after the print.",
+     "speak": "The market still says 4 point seven five. So the gap has more than doubled, from 1 point two five to 2 point seven five points, in the seconds after the print.",
+     "do": [
+      {
+       "count": "gp",
+       "from": 1.25,
+       "to": 2.75,
+       "dp": 2,
+       "suf": " points"
+      },
+      {
+       "pulse": "gp"
+      },
+      {
+       "note": "dbl",
+       "x": 400,
+       "y": 400,
+       "text": "the gap more than doubled",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading that gap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Read the gap as a signal of pressure, not a forecast of the next meeting. The bank now looks more behind the curve than the market reflects.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 120,
+       "y": 60,
+       "w": 560,
+       "h": 80,
+       "text": "gap 2.75 points: more behind than priced",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So the risk to the front end leans toward a hawkish repricing: the market catching up to the 7.5% the trader just computed.",
+     "speak": "So the risk to the front end leans toward a hawkish repricing: the market catching up to the 7 point five percent the trader just computed.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 120,
+       "y": 175,
+       "w": 560,
+       "h": 80,
+       "text": "front end: risk of a hawkish repricing",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "r1",
+        "r2"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's last step links this to the currency. Money tends to flow toward higher expected yields, so in the scenario a trader leans toward the currency, or expresses the view through short-dated rate futures instead.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 120,
+       "y": 290,
+       "w": 560,
+       "h": 80,
+       "text": "currency: the step our tests looked at",
+       "tone": "purple",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "r2",
+        "r3"
+       ],
+       "tone": "purple",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Nothing here says the bank hikes at the next meeting, or that the currency rallies at once. Repricing can take hours for fast money, and months for reserve managers. Keep that last link in mind. It's the one our tests checked.",
+     "do": [
+      {
+       "note": "tm",
+       "x": 400,
+       "y": 412,
+       "text": "hours (fast money) to months (reserve managers)",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways the rule gets over-trusted. First, r-star and the output gap aren't facts you can read off a thermometer. They're estimates, more like a doctor's guess at your ideal resting heart rate. Different estimates can move the rule by a full point or more, from the same inflation print.",
+     "speak": "Five ways the rule gets over-trusted. First, r star and the output gap aren't facts you can read off a thermometer. They're estimates, more like a doctor's guess at your ideal resting heart rate. Different estimates can move the rule by a full point or more, from the same inflation print.",
+     "do": [
+      {
+       "box": "p0",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 66,
+       "text": "r* and the output gap are estimates",
+       "sub": "different proxies shift the rule a full point or more",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, GDP gets revised after the fact. The economist Athanasios Orphanides showed the same episode can look very different with the data as known at the time.",
+     "speak": "Second, G D P gets revised after the fact. The economist Athanasios Orphanides showed the same episode can look very different with the data as known at the time.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 108,
+       "w": 720,
+       "h": 66,
+       "text": "data gets revised",
+       "sub": "real-time vs revised data tell different stories",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third, the rule isn't binding. Mandates, financial stability, the floor near zero and promises to markets all cause deliberate departures from it.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 186,
+       "w": 720,
+       "h": 66,
+       "text": "the rule is not binding",
+       "sub": "mandates, stability, the floor, promises",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Fourth, Taylor's 0.5 dials described one era of Fed behaviour. They're not a law, and the answer changes with the weights you pick.",
+     "speak": "Fourth, Taylor's nought point five dials described one era of Fed behaviour. They're not a law, and the answer changes with the weights you pick.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 264,
+       "w": 720,
+       "h": 66,
+       "text": "a = b = 0.5 is not universal",
+       "sub": "state the coefficients before quoting a number",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And fifth, a wide gap is not a sign that a move is imminent. It says pressure is building and unresolved. It doesn't say when.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 342,
+       "w": 720,
+       "h": 66,
+       "text": "a wide gap is not a date",
+       "sub": "pressure is building, not a dated forecast",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 2021",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the clearest modern case of a gap opening wide. Through 2021, US inflation climbed as economies reopened into jammed supply chains.",
+     "speak": "Now the clearest modern case of a gap opening wide. Through 2021, U S inflation climbed as economies reopened into jammed supply chains.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "2021: the widest gap in a generation",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "a1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 110,
+       "text": "2021\ninflation climbs",
+       "sub": "reopening shock",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The Fed described the rise as largely transitory. Its rate stayed at 0–0.25%, and it was still buying bonds every month. Its own guidance said the buying had to wind down before rates could rise.",
+     "speak": "The Fed described the rise as largely transitory. Its rate stayed at zero to nought point two five percent, and it was still buying bonds every month. Its own guidance said the buying had to wind down before rates could rise.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 110,
+       "text": "Fed: 'transitory'\nrate 0–0.25%",
+       "sub": "still buying bonds",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "a1",
+        "a2"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "Tapering began in November 2021. On 30 November, Chair Powell told the Senate it was probably time to retire the word transitory.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 110,
+       "text": "30 Nov 2021\nretire 'transitory'",
+       "sub": "tapering underway",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "a2",
+        "a3"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "Meanwhile the rule, on this lesson's dials, said about 8.5%. Every reasonable version put the gap at several points, and John Taylor was among those saying so publicly.",
+     "speak": "Meanwhile the rule, on this lesson's dials, said about 8 point five percent. Every reasonable version put the gap at several points, and John Taylor was among those saying so publicly.",
+     "do": [
+      {
+       "box": "a4",
+       "x": 120,
+       "y": 240,
+       "w": 560,
+       "h": 100,
+       "text": "rule ≈ 8.5%   vs   actual 0–0.25%",
+       "sub": "far behind the curve",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "That gap was visible to anyone with a calculator, for most of a year before the first hike.",
+     "do": [
+      {
+       "note": "vis",
+       "x": 400,
+       "y": 390,
+       "text": "visible for most of a year",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The gap closes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The Fed raised rates on 16 March 2022, by a quarter point.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 30,
+       "y": 70,
+       "w": 350,
+       "h": 100,
+       "text": "16 Mar 2022",
+       "sub": "first hike, a quarter point",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Inflation didn't fade. It broadened. US CPI inflation peaked at 9.1% in June 2022. That month the Fed raised by 75bp, its largest single move since 1994. Three more 75s followed.",
+     "speak": "Inflation didn't fade. It broadened. U S C P I inflation peaked at 9 point one percent in June 2022. That month the Fed raised by 75 basis points, its largest single move since 1994. Three more 75 basis point moves followed.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 70,
+       "w": 350,
+       "h": 100,
+       "text": "Jun 2022: CPI 9.1%",
+       "sub": "+75bp, then three more 75s",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "By July 2023 the range was 5.25–5.50%. That's more than five points in about sixteen months.",
+     "speak": "By July 2023 the range was 5 point two five to 5 point five percent. That's more than five points in about sixteen months.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 420,
+       "y": 210,
+       "w": 350,
+       "h": 100,
+       "text": "Jul 2023: 5.25–5.50%",
+       "sub": "5+ points in ~16 months",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "b2",
+        "b3"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "And the currency side looked like the lesson's scenario at scale. EUR/USD fell below parity in July 2022, for the first time in about twenty years, and the dollar index hit a twenty-year high that September.",
+     "speak": "And the currency side looked like the lesson's scenario at scale. euro dollar fell below parity in July 2022, for the first time in about twenty years, and the dollar index hit a twenty-year high that September.",
+     "do": [
+      {
+       "box": "b4",
+       "x": 30,
+       "y": 210,
+       "w": 350,
+       "h": 100,
+       "text": "the dollar",
+       "sub": "EUR/USD < 1 · 20-year high",
+       "tone": "green"
+      },
+      {
+       "note": "one",
+       "x": 400,
+       "y": 380,
+       "text": "one episode: a story, not a test",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The rule reacts mechanically to today's numbers. In 2021 the committee reacted to its forecast, that inflation would fade.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 30,
+       "y": 70,
+       "w": 350,
+       "h": 100,
+       "text": "the rule",
+       "sub": "reacts to today's numbers",
+       "tone": "amber"
+      },
+      {
+       "box": "x2",
+       "x": 420,
+       "y": 70,
+       "w": 350,
+       "h": 100,
+       "text": "the Fed, 2021",
+       "sub": "reacted to its forecast",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It was also bound by its own promise about the order of things: finish buying bonds, then hike. And after the pandemic, the output gap and r-star were unusually hard to estimate. None of that is in the formula.",
+     "speak": "It was also bound by its own promise about the order of things: finish buying bonds, then hike. And after the pandemic, the output gap and r star were unusually hard to estimate. None of that is in the formula.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 80,
+       "text": "not in the formula: guidance, sequencing, hard estimates",
+       "tone": "purple",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So the rule was right about the direction, and silent on the timing. The lesson's drill makes the point: betting on a hike at the very next meeting reads the clock wrong. A view on this gap has to be sized to sit through a long wait.",
+     "do": [
+      {
+       "box": "x4",
+       "x": 120,
+       "y": 310,
+       "w": 560,
+       "h": 96,
+       "text": "right about direction",
+       "sub": "silent on timing",
+       "tone": "green",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk actually tested? First, there's no Taylor Rule calculator built here yet. This lesson is the theory behind the yield-spread notes, not a shipped tool.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28
+      },
+      {
+       "box": "e0",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 70,
+       "text": "no Taylor Rule calculator built yet",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, the Taylor gap itself, as a currency signal, hasn't been tested here. And 2021 to 2022 is a single episode. On its own, it proves nothing.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 80,
+       "text": "Taylor gap as an FX signal",
+       "sub": "not tested here · one episode proves nothing",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "What has been tested is the last link of the chain: does a move in yields tell you where a currency pair goes next? Re-run in November 2026, the answer was no. Fewer forward links passed than luck alone would produce.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "do yield moves lead FX?  nothing found",
+       "sub": "forward link below chance (re-run Nov 2026)",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Rates and currencies do move together in the same bar. That part is real. But on this desk's data, one doesn't lead the other. So never read a yield move, or a wide gap, as a forecast of where a pair goes next.",
+     "do": [
+      {
+       "note": "sb",
+       "x": 400,
+       "y": 375,
+       "text": "together in the same bar: real · one leading the other: not found",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The lesson sets out a fair test: build the gap monthly from first-print data for the US and the euro area, fix the rule in advance, and see if it beats the plain 2-year yield spread. Until then, it's a way to describe pressure, not a signal.",
+     "speak": "The lesson sets out a fair test: build the gap monthly from first-print data for the U S and the euro area, fix the rule in advance, and see if it beats the plain 2-year yield spread. Until then, it's a way to describe pressure, not a signal.",
+     "do": [
+      {
+       "note": "ft",
+       "x": 400,
+       "y": 420,
+       "text": "a fair test: must beat the plain 2-year spread",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The Taylor Rule is a neutral baseline plus two dials: one for the inflation gap, one for the output gap. With Taylor's numbers, it gives 6% in the worked example.",
+     "speak": "Let's recap. The Taylor Rule is a neutral baseline plus two dials: one for the inflation gap, one for the output gap. With Taylor's numbers, it gives 6 percent in the worked example.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "i = r* + π + a(π − π*) + b(y − y*)",
+       "sub": "a baseline plus two dials",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What markets watch is the gap between the rule and the actual rate. Below the rule is behind the curve. Above it is ahead of the curve.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "watch the gap, not the level",
+       "sub": "behind the curve · ahead of the curve",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The gap shows which way the pressure runs, not when it's released. As an FX signal it hasn't been tested here, and our tests found that yield moves don't lead currencies.",
+     "speak": "The gap shows which way the pressure runs, not when it's released. As an F X signal it hasn't been tested here, and our tests found that yield moves don't lead currencies.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "direction, not timing",
+       "sub": "Taylor gap untested · yields don't lead FX here",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: a live calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
