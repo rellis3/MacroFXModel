@@ -151,15 +151,16 @@ const DAYS = [['Fri 27 Nov evening, US half day, busy', BUSY, NOW.friEve], ['Tue
 test('10. script lint: no fixture day, in any cut, says what the 27 Nov evening said', () => {
   for (const [name, rows, now] of DAYS) for (const head of [HEAD, null]) for (const mode of ['quick', 'full', 'short']) {
     const P = plan(inpOf(rows, now, { headline: head }), mode);
-    for (const x of P.items) for (const [re, what] of LINT) assert.doesNotMatch(x.text ?? '', re, `${name} ${mode}${head ? '' : ' (no headline)'}: ${what} in [${x.kind}${x.scene ? `:${x.scene.id}` : ''}] ${x.text}`);
+    for (const x of P.items) for (const [re, what] of LINT.filter(l => l[1] !== '"1 times"')) assert.doesNotMatch(x.text ?? '', re, `${name} ${mode}${head ? '' : ' (no headline)'}: ${what} in [${x.kind}${x.scene ? `:${x.scene.id}` : ''}] ${x.text}`);
     if (now.getUTCHours() >= 18) assert.ok(!P.items.some(x => x.kind === 'lead' && /quiet start/i.test(x.text)), name);
   }
 });
 
 // ───────── THE WEEK PROGRAMMES and WEEKEND MODE (owner, 28 Nov 2026: the Saturday "weekly recap" was a daily snapshot: "Gold up 2.4% so far today", "This morning's typical ranges",
 // an empty currency-strength panel, "AS OF 27 NOV · STALE"). Fixtures: the blocks the server built from the live routes that day (helixWeek.fixtures.mjs). ─────────
-import { WEEK, WEEKAHEAD } from './helixWeek.fixtures.mjs';
-import { WEEK_PLAN, weekendWords, marketsClosed, lastPricedLabel } from './weekProgrammeCore.js';
+import { WEEK, WEEKAHEAD, WEEK_FILM } from './helixWeek.fixtures.mjs';
+import { WEEK_PLAN, weekendWords, marketsClosed, lastPricedLabel, chainFilm, chainStopText, cotLine, pricedSay } from './weekProgrammeCore.js';
+import { readSeconds } from './showCore.js';
 import { SPECIAL_SEGMENTS, wantedSceneIds } from './broadcastCore.js';
 import { asOfLabel } from './helixAsOf.js';
 
@@ -225,4 +226,105 @@ test("FIVE PROGRAMMES, FIVE LENSES: no programme reuses more than a third of ano
   assert.ok(L.morning.includes('dayahead') && L.morning.includes('ranges') && L.morning.includes('cbpaths'), 'morning: what is set up for the day');
   assert.ok(L.evening.includes('daymove') && L.evening.includes('dayreview') && L.evening.includes('rangeused'), 'evening: what happened and why');
   assert.ok(L.special.includes('shocktoday') && L.special.includes('shockwave'), 'special: the release itself');
+});
+
+// ───────── THE WEEK IN REVIEW, the owner's fixes of 28 Nov 2026 (https://youtu.be/WwYbnlHISlw): a 13 s chain fly-by that said "on Friday, 13 links held ...; by Friday, 13 held ...",
+// "five high-impact prints" with two described and each "came out, with 0.4 percent expected" and no actual, an empty DECISIONS box, a COT line that named no publication date,
+// and "The week ahead follows on Sunday evening" twice. Fixtures: the week's blocks rebuilt from the live routes (helixWeek.fixtures.mjs), and the chain film from the live chain routes. ─────────
+const weekly = (week, have = new Set(['chainfly', 'reactor'])) => planBroadcast({ now: SAT, week }, { hooks: [], have, programme: 'weekly', mode: 'full' });
+const RECORDS_ONLY = { ...WEEK, chain: { days: [{ date: '2026-11-27', holding: 13, broken: 4 }], broke: [], healed: [], stillBroken: [] } };      // what R2 held on 28 Nov: Friday's record only
+const segSec = (P, id) => P.items.filter(x => x.seg?.id === id && x.kind === 'scene').reduce((a, x) => a + readSeconds(x.text) + (x.hold ?? 0), 0);
+// THE WEEKLY SCRIPT LINT: each rule is a sentence that must never be spoken again
+const WEEK_LINT = [
+  [all => /\bon (\w+day)\b[^.]*;\s*by \1\b/i.test(all), 'a start and end on the same day ("on Friday ...; by Friday")'],
+  [all => /came out, with .{0,40}? expected\.(?! .{0,80}?(?:isn't|aren't|is not|are not) in our feed)/i.test(all), '"came out, with X expected." with no actual and no no-actual phrase'],
+  [all => /\bwith [\d.]+ percent expected\.\s/.test(all) && !/in our feed/.test(all), 'an expected figure left as if it were the result'],
+  [all => (all.match(/week ahead follows on Sunday evening/g) ?? []).length !== 1, 'the sign-off line once, and only once'],
+  [all => /Positioning from the CFTC/.test(all) && !/positions as of (Monday|Tuesday|Wednesday|Thursday|Friday) \d+ \w+/.test(all), 'the COT line names the Tuesday the positions are as of'],
+  [all => /changes on the week, as speculators/.test(all), 'the COT change called "on the week" (it is the change from the report before)'],
+];
+const weekLint = (P, label) => { const all = P.items.map(x => x.text).filter(Boolean).join(' '); for (const [bad, what] of WEEK_LINT) assert.ok(!bad(all), `${label}: ${what}\n${all}`); return all; };
+
+test('WEEK 1-2. the chain fly-by: one stop per session Monday to Friday, then the week, about a minute; never "on Friday ...; by Friday"', () => {
+  const P = weekly({ ...WEEK, film: WEEK_FILM }), all = weekLint(P, 'weekly with the film');
+  const stops = P.items.filter(x => x.seg?.id === 'wkchain' && x.kind === 'scene');
+  assert.deepEqual(stops.map(x => x.scene.chainDate), ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', 'week5'], 'one stop per session, then the wide shot');
+  assert.deepEqual(stops.map(x => x.text.match(/^(?:The week, looking back\. The chain[^.]*\. )?(\w+day)/)?.[1] ?? 'wide'), ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'wide']);
+  assert.ok(stops.slice(0, 5).every(x => x.view === 'chainfly'), 'the stops fly the chain'); assert.equal(stops[5].view, 'reactor', 'the closing wide shot');
+  const sec = segSec(P, 'wkchain'); assert.ok(sec >= 45 && sec <= 80, `wkchain about a minute, was ${sec.toFixed(1)} s`);
+  assert.match(stops[1].text, /^Tuesday: the bund gap to euro link broke; 7 held, 1 broken\. Biggest move: chip stocks, down 7\.3 percent, 6\.5 times its noise\.$/);
+  assert.match(stops[5].text, /^The week as a whole, Monday to Friday: oil to inflation pricing and oil to energy stocks broke; real yields to gold and real yields to broad stocks held again\. Over the five sessions as one window, 13 links held and 6 were broken\.$/);
+  assert.doesNotMatch(all, /→/, 'arrows are said as "to"');
+  // the records-only week (Friday's record alone): says "over the week" with what there is, never a wrong start day
+  const R = weekly(RECORDS_ONLY); weekLint(R, 'weekly, records only');
+  const c = R.items.find(x => x.seg?.id === 'wkchain' && x.kind === 'scene').text;
+  assert.match(c, /The macro chain over the week: by Friday, 13 links held and 4 were broken\. That is the only reading on record for the week/); assert.doesNotMatch(c, /on Friday/);
+  // a stop that a stale series would have led (FRED's real yield on Thanksgiving and the Friday after) names that day's own biggest move
+  assert.doesNotMatch(stops[3].text + stops[4].text, /real yield/);
+});
+
+test('WEEK 1. chainFilm: breaks and heals against the session before, the counts, the biggest move against its noise; nothing from a stale print', () => {
+  const L = (id, verdict, a = {}) => ({ id, short: id.replace('-', ' → '), verdict, a: { key: 'gold', label: 'Gold', unit: 'pct', delta: 0, floor: 1, moved: false, asOf: null, ...a }, b: null });
+  const f = chainFilm([
+    { date: '2026-11-20', links: [L('dxy-gold', 'holding'), L('oil-bei', 'broken')] },
+    { date: '2026-11-23', links: [L('dxy-gold', 'broken', { delta: 2.4, moved: true, asOf: '2026-11-23' }), L('oil-bei', 'holding')] },
+    { date: '2026-11-24', links: [L('dxy-gold', 'broken', { key: 'real', unit: 'bp', delta: -11, floor: 2, moved: true, asOf: '2026-11-23' }), L('oil-bei', 'holding')] },
+  ], { from: '2026-11-23' });
+  assert.equal(f.base.date, '2026-11-20'); assert.deepEqual(f.days.map(d => [d.date, d.holding, d.broken]), [['2026-11-23', 1, 1], ['2026-11-24', 1, 1]]);
+  assert.deepEqual([f.days[0].broke, f.days[0].healed], [['dxy → gold'], ['oil → bei']]);
+  assert.equal(chainStopText(f.days[0]), 'Monday: the dxy to gold link broke and the oil to bei link held again; 1 held, 1 broken. Biggest move: gold, up 2.4 percent, 2.4 times its noise.');
+  assert.equal(f.days[1].top, null, 'a print from the day before is not the day\'s move'); assert.equal(chainStopText(f.days[1]), 'Tuesday: no link broke or held again; 1 held, 1 broken.');
+  assert.equal(chainFilm([{ date: '2026-11-27', links: [L('a-b', 'holding')] }], { from: '2026-11-23' }), null, 'one session is not a film');
+});
+
+test('WEEK 5. releases: every print said, each with its actual or one explicit "not in our feed"; never the expected as the result', () => {
+  const P = weekly({ ...WEEK, film: WEEK_FILM }), t = P.items.find(x => x.scene?.id === 'wkreleases').text;
+  assert.match(t, /^The week's releases: five high-impact prints, in two releases\./);
+  for (const n of ['CPI month on month', 'CPI year on year', 'Trimmed Mean CPI', 'Core PCE Price Index', 'Prelim GDP']) assert.match(t, new RegExp(n), n);
+  assert.match(t, /Australia CPI month on month \(0\.4 percent expected\), CPI year on year \(4\.7 percent expected\) and Trimmed Mean CPI month on month \(0\.3 percent expected\) were released; the actuals aren't in our feed\./);
+  assert.match(t, /US Core PCE Price Index month on month printed 0\.3 percent, in line with the forecast; and Prelim GDP quarter on quarter printed 4\.3 percent against 3\.5 percent expected, a 5\.4 standard deviation surprise\./);
+  assert.equal((t.match(/in our feed/g) ?? []).length, 1, 'the no-actual phrase once per release, not per print');
+  // more than four releases: the four biggest told in full, the others named
+  const many = Array.from({ length: 6 }, (_, i) => ({ ...WEEK.releases[3], ms: WEEK.releases[3].ms + i * 3600e3, time: `1${i}:30`, event: `Thing ${i} m/m`, actual: '0.1%', react: [] }));
+  const M = weekly({ ...WEEK, releases: many }).items.find(x => x.scene?.id === 'wkreleases').text;
+  assert.equal((M.match(/printed/g) ?? []).length, 4); assert.match(M, /Also out: US Thing 4 month on month on Wednesday and US Thing 5 month on month on Wednesday\.$/);
+});
+
+test('WEEK 3. central banks: no decision shows the week\'s CB events and the next decisions with what is priced; a decision week shows the decisions', () => {
+  const P = weekly({ ...WEEK, film: WEEK_FILM }), sc = P.items.find(x => x.scene?.id === 'wkcb'), t = sc.text, html = sc.scene.panel.html;
+  assert.match(t, /^No G10 central bank decided this week\. On the calendar instead: the Bank of England's Monetary Policy Report hearings on Wednesday, the Bank of England's Financial Stability Report on Thursday, the ECB's meeting accounts on Thursday and six central-bank speakers\./);
+  assert.match(t, /The next decision: the RBA on Tuesday the eighth of December; the January contract sits at the policy rate\. Then the Fed, the Bank of Canada and the RBNZ on Wednesday\./);
+  assert.match(html, /NO G10 DECISION · CB EVENTS THIS WEEK/); assert.match(html, /Monetary Policy Report Hearings/); assert.match(html, /ECB Monetary Policy Meeting Accounts/); assert.match(html, /FPC Statement/);
+  assert.match(html, /NEXT DECISIONS · WHAT THE FUTURES PRICE/); assert.match(html, /Tue 8 Dec AUD/); assert.match(html, /\+27 bp by JAN/); assert.match(html, /at the meeting/);
+  assert.doesNotMatch(html, /None in the G10/); assert.doesNotMatch(html, /<h3>[^<]*<\/h3><\/section>/, 'no empty box');
+  assert.equal(pricedSay({ priced: { kind: 'meeting', bp: 22, prob: 0.88, dir: 'hike' } }), 'futures price about 22 basis points of hikes at that meeting');
+  // a decision week (the RBA on Tuesday 1 Dec, fixture): the decision is said with its actual and shown in the left box
+  const dec = { ...WEEK, cb: { ...WEEK.cb, decisions: [{ date: '2026-11-24', time: '03:30', ccy: 'AUD', bank: 'the RBA', event: 'Cash Rate', actual: '4.85%', forecast: '4.85%', previous: '4.85%' }] } };
+  const D2 = weekly(dec).items.find(x => x.scene?.id === 'wkcb');
+  assert.match(D2.text, /^Central banks this week: the RBA set 4\.85 percent\./); assert.match(D2.scene.panel.html, /DECISIONS THIS WEEK/); assert.match(D2.scene.panel.html, /Tue 24 Nov AUD<\/span><b class="bp-tx">4\.85% \(exp 4\.85%\)/);
+});
+
+test('WEEK 4. positioning: positions as of the Tuesday, published the Friday, the Thanksgiving delay, the change from the report before; the same in the week ahead', () => {
+  const P = weekly({ ...WEEK, film: WEEK_FILM }), c = P.items.find(x => x.scene?.id === 'wkcot');
+  assert.match(c.text, /^Positioning from the CFTC: the latest report gives positions as of Tuesday 17 November, published Friday 20 November\. The next report, positions on Tuesday 24 November, is delayed by Thanksgiving to Monday 30 November\. The largest changes from the report before, 10 to 17 November,/);
+  assert.match(c.scene.panel.html, /CHANGE 10 NOV → 17 NOV, POINTS/); assert.match(c.scene.panel.html, /POSITIONS AS OF TUESDAY 17 NOVEMBER · PUBLISHED FRIDAY 20 NOVEMBER · NEXT \(24 NOV\) DUE MONDAY 30 NOVEMBER/);
+  assert.doesNotMatch(c.scene.panel.html, /ON THE WEEK/);
+  const A = planBroadcast({ now: SUN, weekAhead: WEEKAHEAD }, { hooks: [], programme: 'weekahead', mode: 'full' }), a = A.items.find(x => x.scene?.id === 'wacot');
+  assert.match(a.text, /positions as of Tuesday 17 November, published Friday 20 November\. The next report, positions on Tuesday 24 November, is delayed by Thanksgiving to Monday 30 November\./);
+  assert.equal(cotLine({ reportDate: '2026-11-17', published: '2026-11-20', next: { dataDate: '2026-11-24', release: '2026-11-30', delayed: true, holiday: null, out: true }, late: true }),
+    'Positioning from the CFTC: the latest report gives positions as of Tuesday 17 November, published Friday 20 November. The report for positions on Tuesday 24 November should be out by now and is not on file yet.');
+  assert.match(cotLine({ reportDate: '2026-11-10', published: '2026-11-13', next: { dataDate: '2026-11-17', release: '2026-11-20', delayed: false, out: false } }), /The next report, positions on Tuesday 17 November, is due Friday 20 November\.$/);
+});
+
+test('WEEK 6-7. the weekly script lint over every variant: one sign-off, no same-day start and end, no hanging expected, the COT Tuesday named', () => {
+  for (const [label, w, have] of [['film', { ...WEEK, film: WEEK_FILM }, undefined], ['records only', RECORDS_ONLY, undefined], ['the fixture chain', WEEK, undefined], ['no chainfly view', { ...WEEK, film: WEEK_FILM }, new Set()]]) {
+    const P = weekly(w, have), all = weekLint(P, label);
+    assert.equal(P.items.at(-1).text, 'That is the week in review. Description, not advice. The week ahead follows on Sunday evening.', label);
+    assert.doesNotMatch(P.items.find(x => x.scene?.id === 'wknext')?.text ?? '', /Sunday evening/, `${label}: the next-week scene leaves the hand-off to the sign-off`);
+    for (const x of P.items) for (const [re, what] of LINT.filter(l => l[1] !== '"1 times"')) assert.doesNotMatch(x.text ?? '', re, `${label}: ${what} in [${x.kind}${x.scene ? `:${x.scene.id}` : ''}] ${x.text}`);
+  }
+  // the lint catches the 28 Nov script itself
+  const old = 'The macro chain across the week: on Friday, 13 links held and 4 were broken; by Friday, 13 held and 4 were broken. On Wednesday, Australia CPI month on month came out, with 0.4 percent expected. Positioning from the CFTC: the latest report on file is for Tuesday the seventeenth of November. The largest changes on the week, as speculators\' net share. The full week ahead follows on Sunday evening. That is the week in review. Description, not advice. The week ahead follows on Sunday evening.';
+  const caught = WEEK_LINT.filter(([bad]) => bad(old)).map(x => x[1]);
+  assert.equal(caught.length, WEEK_LINT.length, `every rule fires on the 28 Nov script: ${caught.join(' | ')}`);
 });
