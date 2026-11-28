@@ -211,6 +211,13 @@
    "lesson": "lessons/options-four-positions.html"
   },
   {
+   "slug": "options-trade-selection",
+   "title": "From view to trade: choosing the expiry and strike",
+   "minutes": 20,
+   "blurb": "Why being right on direction isn't enough: read the market's expected move, score strikes by breakeven, let the expiry outlast your window, and check volatility and costs.",
+   "lesson": "lessons/options-trade-selection.html"
+  },
+  {
    "slug": "options-trading-styles",
    "title": "Five ways to trade options, from scratch",
    "minutes": 18,

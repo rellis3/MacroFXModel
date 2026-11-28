@@ -1,0 +1,2661 @@
+{
+ "slug": "options-trade-selection",
+ "title": "From view to trade: choosing the expiry and strike",
+ "lesson": "lessons/options-trade-selection.html",
+ "minutes": 20,
+ "blurb": "Why being right on direction isn't enough: read the market's expected move, score strikes by breakeven, let the expiry outlast your window, and check volatility and costs.",
+ "sources": [
+  "lessons/options-trade-selection.html"
+ ],
+ "scenes": [
+  {
+   "title": "Right way, still lost",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a story that happens to almost every beginner. You think a stock will go up, so you buy a call, the right to buy it at a fixed price. The stock does go up. And you still lose money.",
+     "do": [
+      {
+       "icon": "you",
+       "name": "person",
+       "x": 80,
+       "y": 45,
+       "s": 1.0,
+       "label": "you: bullish",
+       "tone": "blue"
+      },
+      {
+       "box": "st",
+       "x": 300,
+       "y": 50,
+       "w": 420,
+       "h": 62,
+       "text": "the stock: went up  ✓",
+       "tone": "green"
+      },
+      {
+       "box": "cl",
+       "x": 300,
+       "y": 125,
+       "w": 420,
+       "h": 62,
+       "text": "your call: lost money  ✗",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Nothing was broken. It was a bet on direction, size and timing at once, and its price already assumed the last two. So write your view in four parts: direction, size, window, and confidence, especially about timing.",
+     "do": [
+      {
+       "box": "v0",
+       "x": 40,
+       "y": 220,
+       "w": 165,
+       "h": 90,
+       "text": "direction",
+       "sub": "?",
+       "tone": "blue"
+      },
+      {
+       "box": "v1",
+       "x": 225,
+       "y": 220,
+       "w": 165,
+       "h": 90,
+       "text": "size",
+       "sub": "?",
+       "tone": "blue"
+      },
+      {
+       "box": "v2",
+       "x": 410,
+       "y": 220,
+       "w": 165,
+       "h": 90,
+       "text": "window",
+       "sub": "?",
+       "tone": "blue"
+      },
+      {
+       "box": "v3",
+       "x": 595,
+       "y": 220,
+       "w": 165,
+       "h": 90,
+       "text": "confidence",
+       "sub": "?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Our running example: a stock at 100, and you think it reaches 104, up 4 percent, in about 28 days. You're moderately confident, so the timing could slip.",
+     "do": [
+      {
+       "sub": "v0",
+       "text": "up"
+      },
+      {
+       "sub": "v1",
+       "text": "+4% → 104"
+      },
+      {
+       "sub": "v2",
+       "text": "28 days"
+      },
+      {
+       "sub": "v3",
+       "text": "moderate"
+      }
+     ]
+    },
+    {
+     "say": "The option price already holds the market's own guess at the size and the timing. So direction alone is not an edge. Only the gap between your answers and the market's can be. This is education, not advice, and every number is illustrative.",
+     "do": [
+      {
+       "pulse": "v1"
+      },
+      {
+       "pulse": "v2"
+      },
+      {
+       "note": "edge",
+       "x": 400,
+       "y": 360,
+       "text": "size and timing are already priced",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "note": "edge2",
+       "x": 400,
+       "y": 405,
+       "text": "edge = the gap between your numbers and the market's",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The bookmaker's quote",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a bookmaker offering odds on this: the stock ends the month above 104. Those odds weren't picked at random. They encode how far the bookmaker thinks the price will move.",
+     "do": [
+      {
+       "icon": "bk",
+       "name": "scroll",
+       "x": 80,
+       "y": 70,
+       "s": 1.1,
+       "label": "the bookmaker's odds",
+       "tone": "amber"
+      },
+      {
+       "box": "bet",
+       "x": 300,
+       "y": 90,
+       "w": 440,
+       "h": 80,
+       "text": "\"ends the month above 104\"",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "You don't win by agreeing with the bookmaker. You only win if your own estimate is better than theirs, by more than their margin.",
+     "do": [
+      {
+       "box": "win",
+       "x": 300,
+       "y": 190,
+       "w": 440,
+       "h": 80,
+       "text": "win only if yours beats theirs",
+       "sub": "by more than the margin",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "An option's premium, the price you pay for it, is the market's quote in just the same way. So choosing a trade is two steps. First, read what the quote assumes. Second, compare it with your own numbers.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 300,
+       "w": 320,
+       "h": 70,
+       "text": "1. read the quote",
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 420,
+       "y": 300,
+       "w": 320,
+       "h": 70,
+       "text": "2. compare with yours",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And if your numbers aren't different enough to cover the margin, the right trade is no trade.",
+     "do": [
+      {
+       "note": "nt",
+       "x": 400,
+       "y": 410,
+       "text": "not different enough?  no trade",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The market's typical move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what does the market think? Options are priced from a volatility number. Implied volatility is the size of moves baked into the option's price, quoted per year. Here it's 22 percent.",
+     "do": [
+      {
+       "box": "iv",
+       "x": 230,
+       "y": 60,
+       "w": 340,
+       "h": 80,
+       "text": "implied volatility 22%",
+       "sub": "per year, from the price",
+       "tone": "blue"
+      },
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 200,
+       "size": 46,
+       "parts": [
+        [
+         "M₁ = ",
+         "l",
+         "amber"
+        ],
+        [
+         "S",
+         "s",
+         null,
+         true
+        ],
+        [
+         " × σ",
+         "sg",
+         null,
+         true
+        ],
+        [
+         " × √τ",
+         "t",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "We turn it into dollars over the option's life with one number, M one. Start with S, today's price: 100.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "s"
+      },
+      {
+       "hl": "m",
+       "part": "s",
+       "tone": "amber"
+      },
+      {
+       "note": "ns",
+       "x": 160,
+       "y": 290,
+       "text": "S = 100",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Times sigma, the implied volatility, written as a decimal: 0.22.",
+     "speak": "Times sigma, the implied volatility, written as a decimal: nought point two two.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "sg"
+      },
+      {
+       "hl": "m",
+       "part": "sg",
+       "tone": "amber"
+      },
+      {
+       "note": "nsg",
+       "x": 400,
+       "y": 290,
+       "text": "σ = 0.22",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Times the square root of tau, the time left in years. Twenty-eight days is 28 over 365 of a year, and its square root is 0.277. Square roots matter: four times the time only doubles the move.",
+     "speak": "Times the square root of tau, the time left in years. Twenty-eight days is 28 over 365 of a year, and its square root is nought point two seven seven. Square roots matter: four times the time only doubles the move.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "t"
+      },
+      {
+       "hl": "m",
+       "part": "t",
+       "tone": "amber"
+      },
+      {
+       "note": "nt",
+       "x": 640,
+       "y": 290,
+       "text": "√(28/365) = 0.277",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Multiply: 100 times 0.22 times 0.277 is 6.09 dollars. That's one standard deviation, 6.1 percent of the price. Roughly two thirds of outcomes are expected inside plus or minus that, and one third outside.",
+     "speak": "Multiply: 100 times nought point two two times nought point two seven seven is six dollars nine. That's one standard deviation, six point one percent of the price. Roughly two thirds of outcomes are expected inside plus or minus that, and one third outside.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "box": "res",
+       "x": 170,
+       "y": 330,
+       "w": 460,
+       "h": 90,
+       "text": "M₁ = $6.09  (6.1% of spot)",
+       "sub": "about 2 in 3 outcomes inside ± M₁",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The funnel",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Draw that over time and you get a funnel. The middle line is today's price, 100. The shaded band is the market's typical range, plus or minus one standard deviation, widening as time passes.",
+     "do": [
+      {
+       "chart": "f",
+       "x": 40,
+       "y": 50,
+       "w": 720,
+       "h": 380,
+       "title": "the market's typical range (±1σ, 22% implied)",
+       "xd": [
+        0,
+        56
+       ],
+       "yd": [
+        89,
+        111
+       ],
+       "yt": [
+        [
+         90,
+         "90"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         110,
+         "110"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "today"
+        ],
+        [
+         28,
+         "day 28"
+        ],
+        [
+         56,
+         "day 56"
+        ]
+       ],
+       "pl": 46,
+       "pr": 34
+      },
+      {
+       "gap": "band",
+       "chart": "f",
+       "top": [
+        [
+         0,
+         100.0
+        ],
+        [
+         0.25,
+         100.58
+        ],
+        [
+         0.5,
+         100.81
+        ],
+        [
+         1,
+         101.15
+        ],
+        [
+         1.5,
+         101.41
+        ],
+        [
+         2,
+         101.63
+        ],
+        [
+         3,
+         101.99
+        ],
+        [
+         4,
+         102.3
+        ],
+        [
+         6,
+         102.82
+        ],
+        [
+         8,
+         103.26
+        ],
+        [
+         10,
+         103.64
+        ],
+        [
+         12,
+         103.99
+        ],
+        [
+         14,
+         104.31
+        ],
+        [
+         16,
+         104.61
+        ],
+        [
+         18,
+         104.89
+        ],
+        [
+         20,
+         105.15
+        ],
+        [
+         22,
+         105.4
+        ],
+        [
+         24,
+         105.64
+        ],
+        [
+         26,
+         105.87
+        ],
+        [
+         28,
+         106.09
+        ],
+        [
+         30,
+         106.31
+        ],
+        [
+         32,
+         106.51
+        ],
+        [
+         34,
+         106.71
+        ],
+        [
+         36,
+         106.91
+        ],
+        [
+         38,
+         107.1
+        ],
+        [
+         40,
+         107.28
+        ],
+        [
+         42,
+         107.46
+        ],
+        [
+         44,
+         107.64
+        ],
+        [
+         46,
+         107.81
+        ],
+        [
+         48,
+         107.98
+        ],
+        [
+         50,
+         108.14
+        ],
+        [
+         52,
+         108.3
+        ],
+        [
+         54,
+         108.46
+        ],
+        [
+         56,
+         108.62
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         100.0
+        ],
+        [
+         0.25,
+         99.42
+        ],
+        [
+         0.5,
+         99.19
+        ],
+        [
+         1,
+         98.85
+        ],
+        [
+         1.5,
+         98.59
+        ],
+        [
+         2,
+         98.37
+        ],
+        [
+         3,
+         98.01
+        ],
+        [
+         4,
+         97.7
+        ],
+        [
+         6,
+         97.18
+        ],
+        [
+         8,
+         96.74
+        ],
+        [
+         10,
+         96.36
+        ],
+        [
+         12,
+         96.01
+        ],
+        [
+         14,
+         95.69
+        ],
+        [
+         16,
+         95.39
+        ],
+        [
+         18,
+         95.11
+        ],
+        [
+         20,
+         94.85
+        ],
+        [
+         22,
+         94.6
+        ],
+        [
+         24,
+         94.36
+        ],
+        [
+         26,
+         94.13
+        ],
+        [
+         28,
+         93.91
+        ],
+        [
+         30,
+         93.69
+        ],
+        [
+         32,
+         93.49
+        ],
+        [
+         34,
+         93.29
+        ],
+        [
+         36,
+         93.09
+        ],
+        [
+         38,
+         92.9
+        ],
+        [
+         40,
+         92.72
+        ],
+        [
+         42,
+         92.54
+        ],
+        [
+         44,
+         92.36
+        ],
+        [
+         46,
+         92.19
+        ],
+        [
+         48,
+         92.02
+        ],
+        [
+         50,
+         91.86
+        ],
+        [
+         52,
+         91.7
+        ],
+        [
+         54,
+         91.54
+        ],
+        [
+         56,
+         91.38
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "series": "mid",
+       "chart": "f",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         56,
+         100
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Now mark your view: 104 on day 28. Notice where it sits. Inside the funnel. The market already expects more wobble than your target.",
+     "do": [
+      {
+       "dot": "tg",
+       "chart": "f",
+       "at": [
+        28,
+        104
+       ],
+       "text": "your target: 104 on day 28",
+       "dx": 10,
+       "dy": -16,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So you aren't paying for a surprise. You're paying for the centre to sit higher than the market thinks. That's the real bet.",
+     "do": [
+      {
+       "note": "cn",
+       "chart": "f",
+       "at": [
+        3,
+        108.6
+       ],
+       "text": "the bet: the centre sits higher",
+       "size": 21,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The straddle: how far, either way",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a second way to read the quote. A straddle is a call plus a put, at the same strike. It pays the size of the move, whichever way it goes.",
+     "do": [
+      {
+       "box": "sd",
+       "x": 200,
+       "y": 50,
+       "w": 400,
+       "h": 80,
+       "text": "straddle = call + put",
+       "sub": "pays the move's size, either way",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For a bell-shaped move, the average size, ignoring the sign, is the square root of two over pi, times one standard deviation. That's 0.798, so about 0.8.",
+     "speak": "For a bell-shaped move, the average size, ignoring the sign, is the square root of two over pi, times one standard deviation. That's nought point seven nine eight, so about nought point eight.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 190,
+       "size": 36,
+       "parts": [
+        [
+         "average |move|  ≈  ",
+         "l"
+        ],
+        [
+         "√(2/π)",
+         "k",
+         "amber"
+        ],
+        [
+         " × M₁",
+         "m"
+        ],
+        [
+         "  ≈  0.8 M₁",
+         "r",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "a",
+       "part": "r"
+      },
+      {
+       "hl": "a",
+       "part": "k",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "With our numbers, 0.798 times 6.09 is 4.86 dollars. And the full Black-Scholes model, with a 2 percent interest rate, gives the same 4.86. That's why traders read the implied move straight off the straddle.",
+     "speak": "With our numbers, nought point seven nine eight times six dollars nine is four dollars eighty six. And the full Black Scholes model, with a 2 percent interest rate, gives the same four eighty six. That's why traders read the implied move straight off the straddle.",
+     "do": [
+      {
+       "hl": "a"
+      },
+      {
+       "box": "n",
+       "x": 140,
+       "y": 240,
+       "w": 520,
+       "h": 70,
+       "text": "0.798 × 6.09 = $4.86  (Black-Scholes: $4.86)",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "In plain words, the straddle is what the market charges for: it will move, I don't know which way. If your idea is that it only goes up 4 dollars, the market has already priced a bigger jump than your idea.",
+     "do": [
+      {
+       "note": "el",
+       "x": 400,
+       "y": 345,
+       "text": "your +$4 is smaller than the market's $4.86",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One more handy fact. Half the straddle, about 0.4 of M one, is roughly the price of an at-the-money call or put. At the money means the strike sits right at today's price.",
+     "speak": "One more handy fact. Half the straddle, about nought point four of M one, is roughly the price of an at-the-money call or put. At the money means the strike sits right at today's price.",
+     "do": [
+      {
+       "note": "hf",
+       "x": 400,
+       "y": 400,
+       "text": "at-the-money call ≈ half the straddle ≈ 0.4 M₁",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Breakeven and R",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now your trade. A bought call only breaks even at expiry once the price has climbed past the strike, K, by the whole premium, C. That point is the breakeven, B. For a put, it's the strike minus the premium.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 220,
+       "y": 70,
+       "size": 40,
+       "parts": [
+        [
+         "B = ",
+         "l"
+        ],
+        [
+         "K",
+         "k",
+         "blue"
+        ],
+        [
+         " + C",
+         "c",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "bp",
+       "x": 220,
+       "y": 125,
+       "text": "(a put: B = K − P)",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "The move you need is the breakeven minus today's price. Call it m. It has two parts: how far the strike is from the price, and how much you paid.",
+     "do": [
+      {
+       "eq": "mm",
+       "x": 590,
+       "y": 70,
+       "size": 40,
+       "parts": [
+        [
+         "m = ",
+         "l"
+        ],
+        [
+         "B − S",
+         "bs",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "mp",
+       "x": 590,
+       "y": 125,
+       "text": "strike distance + premium",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Now divide the move you need by the market's typical move. That ratio is R: your breakeven, measured in implied moves.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 205,
+       "size": 44,
+       "parts": [
+        [
+         "R = ",
+         "l",
+         "green"
+        ],
+        [
+         "m",
+         "m",
+         "amber"
+        ],
+        [
+         " / ",
+         "sl"
+        ],
+        [
+         "M₁",
+         "m1",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 0.4 means a normal wobble gets you there. Above 1 means you need the market to be surprised.",
+     "speak": "About nought point four means a normal wobble gets you there. Above 1 means you need the market to be surprised.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 70,
+       "y": 260,
+       "w": 310,
+       "h": 75,
+       "text": "R ≈ 0.4",
+       "sub": "a normal wobble",
+       "tone": "green"
+      },
+      {
+       "box": "r1",
+       "x": 420,
+       "y": 260,
+       "w": 310,
+       "h": 75,
+       "text": "R > 1",
+       "sub": "needs a surprise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "At the money, the strike is today's price and the premium is about 0.4 of M one. So R is about 0.4 at every expiry. The 28-day call scores 0.41, and the 56-day call 0.42.",
+     "speak": "At the money, the strike is today's price and the premium is about nought point four of M one. So R is about nought point four at every expiry. The 28-day call scores nought point four one, and the 56-day call nought point four two.",
+     "do": [
+      {
+       "note": "at",
+       "x": 400,
+       "y": 385,
+       "text": "at the money: R ≈ 0.4 whatever the expiry  (28d 0.41 · 56d 0.42)",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Scoring strikes by R",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's score six strikes on the same 56-day call. A lower strike costs more and breaks even sooner. A higher strike costs less, and needs more. For a call, a strike above today's price is called out of the money.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 50,
+       "w": 470,
+       "h": 380,
+       "title": "R by strike (56-day call)",
+       "xd": [
+        86,
+        119
+       ],
+       "yd": [
+        0,
+        2.1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         90,
+         "90"
+        ],
+        [
+         95,
+         "95"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         105,
+         "105"
+        ],
+        [
+         110,
+         "110"
+        ],
+        [
+         115,
+         "115"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "kb",
+       "chart": "k",
+       "bw": 40,
+       "data": [
+        [
+         90,
+         0.08,
+         "0.08",
+         "green"
+        ],
+        [
+         95,
+         0.19,
+         "0.19",
+         "green"
+        ],
+        [
+         100,
+         0.42,
+         "0.42",
+         "green"
+        ],
+        [
+         105,
+         0.77,
+         "0.77",
+         "amber"
+        ],
+        [
+         110,
+         1.24,
+         "1.24",
+         "red"
+        ],
+        [
+         115,
+         1.77,
+         "1.77",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read it left to right. The 90 strike needs only 0.08 of a typical move. At the money, 0.42. Five percent out of the money, at 105, needs 0.77. And the 115 strike needs 1.77, almost two typical moves.",
+     "speak": "Read it left to right. The 90 strike needs only nought point nought eight of a typical move. At the money, nought point four two. Five percent out of the money, at 105, needs nought point seven seven. And the 115 strike needs one point seven seven, almost two typical moves.",
+     "do": [
+      {
+       "series": "one",
+       "chart": "k",
+       "pts": [
+        [
+         86,
+         1
+        ],
+        [
+         119,
+         1
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "The 115 call costs just 22 cents. The 100 call costs 3.59. So is the 115 call the cheap one? Pause and decide.",
+     "speak": "The 115 call costs just 22 cents. The 100 call costs three dollars fifty nine. So is the 115 call the cheap one? Pause and decide.",
+     "ask": {
+      "q": "The 115 call costs 22¢, the 100 call $3.59. Is the 115 call really 'cheap'?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "p1",
+       "x": 540,
+       "y": 70,
+       "w": 230,
+       "h": 80,
+       "text": "115 call",
+       "sub": "costs $0.22",
+       "tone": "amber"
+      },
+      {
+       "box": "p2",
+       "x": 540,
+       "y": 170,
+       "w": 230,
+       "h": 80,
+       "text": "100 call",
+       "sub": "costs $3.59",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Not really. Its price is low because its chance is low. The model's own chance of finishing past breakeven is about 4.9 percent, against 33.9 percent at the money. Cheap is not the same as good value.",
+     "speak": "Not really. Its price is low because its chance is low. The model's own chance of finishing past breakeven is about four point nine percent, against thirty three point nine percent at the money. Cheap is not the same as good value.",
+     "do": [
+      {
+       "sub": "p1",
+       "text": "model chance 4.9%"
+      },
+      {
+       "sub": "p2",
+       "text": "model chance 33.9%"
+      },
+      {
+       "box": "cv",
+       "x": 540,
+       "y": 280,
+       "w": 230,
+       "h": 110,
+       "text": "cheap ≠\ngood value",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Never strike at the target",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the classic strike error, in a currency. EUR/USD is at 1.0800. You expect a fall of about 100 pips, to 1.0700, over roughly three weeks. A pip is the fourth decimal place.",
+     "speak": "Here's the classic strike error, in a currency. Euro dollar is at one point oh eight hundred. You expect a fall of about 100 pips, to one point oh seven hundred, over roughly three weeks. A pip is the fourth decimal place.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 60,
+       "y": 55,
+       "w": 680,
+       "h": 75,
+       "text": "EUR/USD 1.0800 → view: 1.0700 in ~3 weeks",
+       "sub": "a fall of about 100 pips",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One-month implied volatility is 7.5 percent. That makes the typical move 232 pips, and the straddle about 185. Your 100 pips is well inside that, the same shape as the stock.",
+     "speak": "One-month implied volatility is seven point five percent. That makes the typical move 232 pips, and the straddle about 185. Your 100 pips is well inside that, the same shape as the stock.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 165,
+       "text": "M₁ = 232 pips · straddle ≈ 185 pips · your view 100",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "An at-the-money put costs about 93 pips and breaks even at 1.0707. So it needs the fall you expect, with R about 0.40.",
+     "speak": "An at-the-money put costs about 93 pips and breaks even at one point oh seven oh seven. So it needs the fall you expect, with R about nought point four.",
+     "do": [
+      {
+       "box": "atm",
+       "x": 60,
+       "y": 200,
+       "w": 330,
+       "h": 90,
+       "text": "put at 1.0800",
+       "sub": "93 pips · breakeven 1.0707",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The tempting cheaper trade is a put struck right at your target, 1.0700, for about 51 pips. Now suppose the pair goes exactly to your target at expiry. What does that put pay? Pause and decide.",
+     "speak": "The tempting cheaper trade is a put struck right at your target, one point oh seven hundred, for about 51 pips. Now suppose the pair goes exactly to your target at expiry. What does that put pay? Pause and decide.",
+     "ask": {
+      "q": "A put struck AT your target 1.0700 costs 51 pips. The pair ends exactly at 1.0700. What does it pay?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "tg",
+       "x": 410,
+       "y": 200,
+       "w": 330,
+       "h": 90,
+       "text": "put at 1.0700",
+       "sub": "51 pips · pays … ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Nothing. It finishes exactly on its strike, so it's worth zero, and you lose the whole 51 pips while being exactly right. Its breakeven is 1.0649, a 151-pip fall, R about 0.65. Put the breakeven inside the move you expect, not the strike.",
+     "speak": "Nothing. It finishes exactly on its strike, so it's worth zero, and you lose the whole 51 pips while being exactly right. Its breakeven is one point oh six four nine, a 151 pip fall, R about nought point six five. Put the breakeven inside the move you expect, not the strike.",
+     "do": [
+      {
+       "sub": "tg",
+       "text": "pays 0 · breakeven 1.0649"
+      },
+      {
+       "cross": "tg"
+      },
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 360,
+       "text": "exactly right, and you still lose the premium",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "note": "rule2",
+       "x": 400,
+       "y": 405,
+       "text": "breakeven inside your move, never the strike at the target",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The daily cost of waiting",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, the expiry. Every day, an option loses some value just from time passing. That's theta, the rent you pay for waiting.",
+     "do": [
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 60,
+       "y": 50,
+       "s": 0.9,
+       "label": "theta: rent for waiting",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "What matters for choosing an expiry is theta as a share of what you paid. Call it d: the daily decay, divided by the premium.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 480,
+       "y": 100,
+       "size": 44,
+       "parts": [
+        [
+         "d = ",
+         "l"
+        ],
+        [
+         "|Θ|",
+         "th",
+         "red"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "C",
+         "c",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The 28-day at-the-money call costs 2.51 and loses 1.84 percent a day. The 56-day call costs 3.59 and loses only 0.93 percent a day. Half as much.",
+     "speak": "The 28-day at-the-money call costs two dollars fifty one and loses one point eight four percent a day. The 56-day call costs three dollars fifty nine and loses only nought point nine three percent a day. Half as much.",
+     "do": [
+      {
+       "box": "c28",
+       "x": 60,
+       "y": 200,
+       "w": 320,
+       "h": 90,
+       "text": "28-day: $2.51",
+       "sub": "loses 1.84% a day",
+       "tone": "red"
+      },
+      {
+       "box": "c56",
+       "x": 420,
+       "y": 200,
+       "w": 320,
+       "h": 90,
+       "text": "56-day: $3.59",
+       "sub": "loses 0.93% a day",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So the short option isn't cheaper to hold. Per dollar, it's more expensive. And if the stock goes nowhere for 28 days, the 28-day call ends worth zero. The 56-day call still has 2.51 left to sell. You've lost 1.08.",
+     "speak": "So the short option isn't cheaper to hold. Per dollar, it's more expensive. And if the stock goes nowhere for 28 days, the 28-day call ends worth zero. The 56-day call still has two dollars fifty one left to sell. You've lost one dollar eight.",
+     "do": [
+      {
+       "sub": "c28",
+       "text": "flat for 28 days: worth $0"
+      },
+      {
+       "sub": "c56",
+       "text": "flat for 28 days: $2.51 left"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "the short option is the dearest to hold, per dollar",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Outlast the window",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now say you're right. The stock rises 5 percent, and the move arrives on day 20. Here's what each at-the-money call makes, as a share of its premium.",
+     "do": [
+      {
+       "chart": "w",
+       "x": 40,
+       "y": 50,
+       "w": 480,
+       "h": 380,
+       "title": "a +5% move: P&L as % of premium",
+       "xd": [
+        -0.6,
+        4.6
+       ],
+       "yd": [
+        -130,
+        130
+       ],
+       "yt": [
+        [
+         -100,
+         "−100%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         100,
+         "+100%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "7d"
+        ],
+        [
+         1,
+         "14d"
+        ],
+        [
+         2,
+         "28d"
+        ],
+        [
+         3,
+         "56d"
+        ],
+        [
+         4,
+         "90d"
+        ]
+       ],
+       "pl": 56,
+       "zero": true
+      },
+      {
+       "bars": "on",
+       "chart": "w",
+       "bw": 44,
+       "data": [
+        [
+         0,
+         -100,
+         "-100%",
+         "red"
+        ],
+        [
+         1,
+         -100,
+         "-100%",
+         "red"
+        ],
+        [
+         2,
+         105,
+         "+105%",
+         "green"
+        ],
+        [
+         3,
+         71,
+         "+71%",
+         "green"
+        ],
+        [
+         4,
+         57,
+         "+57%",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The 7 and 14-day options expired first and lost everything. The 28-day call made 105 percent, the 56-day 71, the 90-day 57. Similar dollars, but the longer ones earn less on each dollar.",
+     "do": [
+      {
+       "box": "on1",
+       "x": 545,
+       "y": 70,
+       "w": 225,
+       "h": 110,
+       "text": "on time:\nall similar $",
+       "sub": "longer: less per $",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now the move is late. It arrives after day 28. What happens to the 28-day call? Pause and decide.",
+     "ask": {
+      "q": "The +5% move arrives after day 28. What happens to the 28-day call?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "lt",
+       "x": 545,
+       "y": 200,
+       "w": 225,
+       "h": 80,
+       "text": "late move",
+       "sub": "28-day call … ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's already dead. It expired with the stock still at 100, so it loses its whole premium. Only the longer options survive.",
+     "do": [
+      {
+       "hide": "on"
+      },
+      {
+       "bars": "lb",
+       "chart": "w",
+       "bw": 44,
+       "data": [
+        [
+         0,
+         -100,
+         "-100%",
+         "red"
+        ],
+        [
+         1,
+         -100,
+         "-100%",
+         "red"
+        ],
+        [
+         2,
+         -100,
+         "-100%",
+         "red"
+        ],
+        [
+         3,
+         56,
+         "+56%",
+         "green"
+        ],
+        [
+         4,
+         47,
+         "+47%",
+         "green"
+        ]
+       ]
+      },
+      {
+       "sub": "lt",
+       "text": "28-day: −100%"
+      }
+     ]
+    },
+    {
+     "say": "So let the expiry outlast your window, with room to spare. Twice as far out is a rule of thumb, not a law. The extra cost is insurance against your own timing error.",
+     "do": [
+      {
+       "box": "rl",
+       "x": 545,
+       "y": 300,
+       "w": 225,
+       "h": 110,
+       "text": "outlast the\nwindow",
+       "sub": "timing insurance",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your own expected value",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The only reason to buy an option is that your numbers differ from the market's. Say you forecast the drift, mu, the stock's yearly trend. And the realised volatility, sigma r, how much it will actually move.",
+     "do": [
+      {
+       "box": "mu",
+       "x": 70,
+       "y": 50,
+       "w": 310,
+       "h": 80,
+       "text": "μ: your drift",
+       "sub": "set by your target",
+       "tone": "blue"
+      },
+      {
+       "box": "sr",
+       "x": 420,
+       "y": 50,
+       "w": 310,
+       "h": 80,
+       "text": "σᵣ: your volatility",
+       "sub": "what you think it'll move",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then your expected payoff at expiry is Black-Scholes again, with the market's inputs swapped for yours, and no discounting. N is the bell curve's running total, a probability.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 190,
+       "size": 32,
+       "parts": [
+        [
+         "E[payoff] = ",
+         "l"
+        ],
+        [
+         "S e^(μτ) N(d₁*)",
+         "a",
+         "amber"
+        ],
+        [
+         "  −  K N(d₂*)",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 240,
+       "text": "d₁*, d₂*: the usual d-terms, built from your μ and σᵣ",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Your edge is that expected payoff, minus the premium, minus the spread.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "ed",
+       "x": 400,
+       "y": 290,
+       "text": "edge = expected payoff − premium − spread",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now put the market's own numbers in. The edge falls to roughly minus the spread, about minus 4 cents a share for the 56-day call. Every dollar of expected profit has to come from a difference between your numbers and the market's.",
+     "do": [
+      {
+       "box": "ck",
+       "x": 110,
+       "y": 330,
+       "w": 580,
+       "h": 85,
+       "text": "your numbers = market's  →  edge ≈ −$0.04",
+       "sub": "profit only comes from a difference",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The volatility you pay for",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Implied volatility is the one input you don't control. An option is a bet that the realised movement will be big enough to cover the implied level.",
+     "do": [
+      {
+       "box": "iv",
+       "x": 70,
+       "y": 50,
+       "w": 310,
+       "h": 80,
+       "text": "you pay: 22%",
+       "sub": "implied",
+       "tone": "red"
+      },
+      {
+       "box": "rv",
+       "x": 420,
+       "y": 50,
+       "w": 310,
+       "h": 80,
+       "text": "you expect: 18%",
+       "sub": "your forecast",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For a rough size of the overpayment, use vega: how much the price changes per point of volatility.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 180,
+       "size": 28,
+       "parts": [
+        [
+         "C(implied) − C(yours)  ≈  ",
+         "l"
+        ],
+        [
+         "ν",
+         "nu",
+         "amber"
+        ],
+        [
+         " × (implied − yours)",
+         "g",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The 56-day call has a vega of 15.6 cents per point. Paying 22 when you expect 18 is a four-point gap: about 62 cents by this rule. The full repricing gives 3.59 against 2.96. You pay 21 percent more than the call is worth at your volatility.",
+     "speak": "The 56-day call has a vega of fifteen point six cents per point. Paying 22 when you expect 18 is a four-point gap: about 62 cents by this rule. The full repricing gives three fifty nine against two ninety six. You pay 21 percent more than the call is worth at your volatility.",
+     "do": [
+      {
+       "hl": "v",
+       "part": [
+        "nu",
+        "g"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "w",
+       "x": 110,
+       "y": 230,
+       "w": 580,
+       "h": 85,
+       "text": "0.156 × 4 ≈ $0.62 · full: $3.59 vs $2.96",
+       "sub": "you pay 21% more",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Against the 15 percent it recently realised, the gap is 44 percent. And on average, index implied volatility has tended to sit above what was realised afterwards: a headwind for buyers, but not a prediction for any one trade.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 360,
+       "text": "vs recent 15%: you pay 44% more",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "note": "vrp",
+       "x": 400,
+       "y": 405,
+       "text": "on average implied sat above realised: a headwind, not a forecast",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The volatility crush",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A stock is at 100 the day before it reports earnings. The 30-day at-the-money call costs 5.79, with implied volatility at 50 percent, because the report sits inside the option's life.",
+     "speak": "A stock is at 100 the day before it reports earnings. The 30-day at-the-money call costs five dollars seventy nine, with implied volatility at 50 percent, because the report sits inside the option's life.",
+     "do": [
+      {
+       "box": "b4",
+       "x": 60,
+       "y": 55,
+       "w": 320,
+       "h": 90,
+       "text": "before: call $5.79",
+       "sub": "implied vol 50%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The company reports. The stock rises 5 percent. The uncertainty is gone, so implied volatility drops to 30 percent.",
+     "do": [
+      {
+       "box": "af",
+       "x": 420,
+       "y": 55,
+       "w": 320,
+       "h": 90,
+       "text": "after: stock +5%",
+       "sub": "implied vol drops to 30%",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "b4",
+        "af"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "You were right on direction. Roughly how much do you think the call gained? Pause and decide.",
+     "ask": {
+      "q": "Stock +5% after earnings, implied vol 50% → 30%. How much did the $5.79 call gain?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 190,
+       "text": "gain on the call … ?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Only 84 cents, or 14 percent. It's now worth 6.63. Had volatility stayed at 50, it would be worth 8.70. That 2.07 gap is the volatility crush.",
+     "speak": "Only 84 cents, or 14 percent. It's now worth six dollars sixty three. Had volatility stayed at 50, it would be worth eight dollars seventy. That two dollars seven gap is the volatility crush.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "g1",
+       "x": 60,
+       "y": 180,
+       "w": 320,
+       "h": 90,
+       "text": "worth $6.63",
+       "sub": "+$0.84, only +14%",
+       "tone": "green"
+      },
+      {
+       "box": "g2",
+       "x": 420,
+       "y": 180,
+       "w": 320,
+       "h": 90,
+       "text": "had vol stayed: $8.70",
+       "sub": "crush cost $2.07",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And if the stock had simply stayed at 100, the same crush takes the call to 3.45: a 40 percent loss, though nothing bad happened. So for an event, compare the straddle price with your own estimate of the move.",
+     "speak": "And if the stock had simply stayed at 100, the same crush takes the call to three dollars forty five: a 40 percent loss, though nothing bad happened. So for an event, compare the straddle price with your own estimate of the move.",
+     "do": [
+      {
+       "box": "g3",
+       "x": 160,
+       "y": 300,
+       "w": 480,
+       "h": 90,
+       "text": "stock flat: $3.45",
+       "sub": "−40%, and nothing bad happened",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The spread bites cheap options",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Last check: costs. The spread is the gap between the price you can buy at and the price you can sell at. You pay about half of it to get in, and half to get out.",
+     "do": [
+      {
+       "chip": "bid",
+       "x": 220,
+       "y": 70,
+       "text": "sell at: bid",
+       "tone": "red"
+      },
+      {
+       "chip": "ask",
+       "x": 480,
+       "y": 70,
+       "text": "buy at: ask",
+       "tone": "green"
+      },
+      {
+       "note": "sp",
+       "x": 400,
+       "y": 130,
+       "text": "the gap between them = the spread",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "In dollars it's the same on a cheap option and a dear one. As a share of the premium, it's brutal on cheap ones. Five cents is 1.4 percent of a 3.59 option, and 22.6 percent of a 22-cent one.",
+     "speak": "In dollars it's the same on a cheap option and a dear one. As a share of the premium, it's brutal on cheap ones. Five cents is one point four percent of a three fifty nine option, and twenty two point six percent of a 22 cent one.",
+     "do": [
+      {
+       "box": "dear",
+       "x": 70,
+       "y": 170,
+       "w": 310,
+       "h": 90,
+       "text": "5¢ on $3.59",
+       "sub": "1.4% of premium",
+       "tone": "green"
+      },
+      {
+       "box": "chp",
+       "x": 420,
+       "y": 170,
+       "w": 310,
+       "h": 90,
+       "text": "5¢ on $0.22",
+       "sub": "22.6% of premium",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So check the spread, open interest and volume first. As a working rule for this lesson, not a market standard, a spread above about 5 percent of the premium needs a reason. Wide spreads also make the mid-price a guess, so use a limit order.",
+     "do": [
+      {
+       "box": "rule",
+       "x": 110,
+       "y": 300,
+       "w": 580,
+       "h": 90,
+       "text": "spread above ~5% of premium?",
+       "sub": "a cost that needs a reason · use a limit order",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "End to end: choosing",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put it all together. An ETF called XYZ trades at 100. You expect it near 104 in 28 days, with realised volatility around 18 percent. The options show 22 percent implied. Your risk budget is 500 dollars.",
+     "speak": "Let's put it all together. An E T F called X Y Z trades at 100. You expect it near 104 in 28 days, with realised volatility around 18 percent. The options show 22 percent implied. Your risk budget is 500 dollars.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 40,
+       "text": "XYZ at $100 · view 104 in 28 days · your vol 18% · implied 22% · budget $500",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step one, the view: up, 4 percent, 28 days, moderate confidence. Step two, the quote: M one is 6.09, the straddle 4.86. Your 4 percent is smaller than the typical move of 6.1, and about the size of the average move, 4.9. So your edge is that the centre sits higher.",
+     "speak": "Step one, the view: up, 4 percent, 28 days, moderate confidence. Step two, the quote: M one is six dollars nine, the straddle four eighty six. Your 4 percent is smaller than the typical move of six point one, and about the size of the average move, four point nine. So your edge is that the centre sits higher.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "1. view: up 4%, 28 days",
+       "sub": "moderate confidence",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "2. quote: M₁ 6.1%",
+       "sub": "average move 4.9%",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Step three, the expiry. A 28-day option ends with your window, so choose 56 days. The at-the-money call is 3.59.",
+     "speak": "Step three, the expiry. A 28-day option ends with your window, so choose 56 days. The at-the-money call is three dollars fifty nine.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "3. expiry: 56 days",
+       "sub": "ATM call $3.59",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Step four, the strike. At 100 the breakeven is 103.59, R 0.42. The 105 strike is cheaper at 1.66, but breaks even at 106.66, above your target. The 95 strike costs 6.64 and ties up much more money. And on your exit day, day 28, the 100 call's breakeven is only 101.86.",
+     "speak": "Step four, the strike. At 100 the breakeven is one oh three fifty nine, R nought point four two. The 105 strike is cheaper at one sixty six, but breaks even at one oh six sixty six, above your target. The 95 strike costs six sixty four and ties up much more money. And on your exit day, day 28, the 100 call's breakeven is only one oh one eighty six.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "4. strike: 100",
+       "sub": "breakeven 103.59 · R 0.42",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "k105",
+       "x": 40,
+       "y": 300,
+       "w": 350,
+       "h": 90,
+       "text": "105: $1.66",
+       "sub": "breakeven 106.66: past target",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "k95",
+       "x": 410,
+       "y": 300,
+       "w": 350,
+       "h": 90,
+       "text": "95: $6.64",
+       "sub": "ties up much more money",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 420,
+       "text": "on day 28 the 100 call breaks even at only 101.86",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "End to end: checking and sizing",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step five, check both outcomes. If the stock is at 104 on day 28, the call is worth 5.09, a gain of 1.50 a share. If nothing happens, you lose 1.08 by day 28.",
+     "speak": "Step five, check both outcomes. If the stock is at 104 on day 28, the call is worth five dollars nine, a gain of one fifty a share. If nothing happens, you lose one dollar eight by day 28.",
+     "do": [
+      {
+       "box": "s5",
+       "x": 40,
+       "y": 50,
+       "w": 350,
+       "h": 100,
+       "text": "5. right: +$1.50",
+       "sub": "flat: −$1.08",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Step six, volatility and costs. At your 18 percent, the call is worth 2.96, so you pay 21 percent for the gap. The spread is 1.4 percent of the premium. Under your view, the chance of profit on day 28 is 65.5 percent, and the expected gain is 2.06 a share.",
+     "speak": "Step six, volatility and costs. At your 18 percent, the call is worth two ninety six, so you pay 21 percent for the gap. The spread is one point four percent of the premium. Under your view, the chance of profit on day 28 is sixty five point five percent, and the expected gain is two dollars six a share.",
+     "do": [
+      {
+       "box": "s6",
+       "x": 410,
+       "y": 50,
+       "w": 350,
+       "h": 100,
+       "text": "6. pay 21% for vol",
+       "sub": "your view: 65.5% · +$2.06",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Step seven, size by the worst case. You can lose the whole premium: 3.59 a share, or 358.68 dollars for one contract of 100 shares. Against a 500-dollar budget, that's one contract.",
+     "speak": "Step seven, size by the worst case. You can lose the whole premium: three fifty nine a share, or three hundred and fifty eight dollars sixty eight for one contract of 100 shares. Against a 500 dollar budget, that's one contract.",
+     "do": [
+      {
+       "box": "s7",
+       "x": 160,
+       "y": 170,
+       "w": 480,
+       "h": 90,
+       "text": "7. worst case: $358.68",
+       "sub": "one contract inside a $500 budget",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "If you'd thought the stock only reaches 101, the same trade expects just 13 cents a share, with a 42.6 percent chance of profit. A one-point edge barely covers the costs.",
+     "speak": "If you'd thought the stock only reaches 101, the same trade expects just 13 cents a share, with a forty two point six percent chance of profit. A one-point edge barely covers the costs.",
+     "do": [
+      {
+       "box": "t101",
+       "x": 110,
+       "y": 290,
+       "w": 580,
+       "h": 100,
+       "text": "view of only 101: +$0.13, 42.6%",
+       "sub": "a one-point edge barely covers costs",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Netflix: averages aren't ceilings",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real episode. Netflix reported results after the close on 19 April 2022. Instead of the roughly 2.5 million new subscribers it guided to, it reported a loss of about 200,000, its first fall in subscribers in more than a decade.",
+     "speak": "Now a real episode. Netflix reported results after the close on 19 April 2022. Instead of the roughly two and a half million new subscribers it guided to, it reported a loss of about 200,000, its first fall in subscribers in more than a decade.",
+     "do": [
+      {
+       "box": "rep",
+       "x": 40,
+       "y": 55,
+       "w": 350,
+       "h": 100,
+       "text": "19 Apr 2022 report",
+       "sub": "subscribers fell ~200,000",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The options analytics firm ORATS put the move the options were pricing at about 10 percent either way. That's one vendor's figure, so treat it as approximate.",
+     "speak": "The options analytics firm Orats put the move the options were pricing at about 10 percent either way. That's one vendor's figure, so treat it as approximate.",
+     "do": [
+      {
+       "box": "imp",
+       "x": 410,
+       "y": 55,
+       "w": 350,
+       "h": 100,
+       "text": "implied move ~±10%",
+       "sub": "ORATS, approximate",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The next day the shares closed down about 35 percent, at 226.19 dollars, taking roughly 54 billion dollars off the company's value. That's a little over three times the implied move.",
+     "speak": "The next day the shares closed down about 35 percent, at two hundred and twenty six dollars nineteen, taking roughly 54 billion dollars off the company's value. That's a little over three times the implied move.",
+     "do": [
+      {
+       "box": "fall",
+       "x": 160,
+       "y": 180,
+       "w": 480,
+       "h": 90,
+       "text": "20 Apr: shares about −35%",
+       "sub": "a little over 3× the implied move",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A trader who had sold a put 15 percent below the pre-report price of about 349, so near 296, was outside the expected move. Against a close of 226, it finished deep in the money. Outside the expected move did not mean safe.",
+     "speak": "A trader who had sold a put 15 percent below the pre-report price of about 349, so near 296, was outside the expected move. Against a close of 226, it finished deep in the money. Outside the expected move did not mean safe.",
+     "do": [
+      {
+       "box": "sp",
+       "x": 110,
+       "y": 295,
+       "w": 580,
+       "h": 90,
+       "text": "sold put near $296, close $226",
+       "sub": "outside the expected move ≠ safe",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Think of the expected move as a weather forecast: about 10 degrees warmer or colder than today. Most days it's right. But some days the weather does something far bigger, and if your plan only works inside the forecast, that day ruins it.",
+     "do": [
+      {
+       "note": "wx",
+       "x": 400,
+       "y": 420,
+       "text": "the expected move is a forecast, not a limit",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This also shows where our simple maths breaks. It priced every strike at one volatility, but real markets quote a different one for each strike.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 60,
+       "w": 330,
+       "h": 100,
+       "text": "one volatility",
+       "sub": "real: one per strike",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It assumed a smooth, roughly normal move. Real moves have fatter tails and gaps, as Netflix showed.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 410,
+       "y": 60,
+       "w": 330,
+       "h": 100,
+       "text": "a normal curve",
+       "sub": "real: fat tails and gaps",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Volatility moves after you buy. And equity options pay dividends and can be exercised early, which we ignored.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 60,
+       "y": 190,
+       "w": 330,
+       "h": 100,
+       "text": "volatility fixed",
+       "sub": "real: it moves after you buy",
+       "tone": "amber"
+      },
+      {
+       "box": "b4",
+       "x": 410,
+       "y": 190,
+       "w": 330,
+       "h": 100,
+       "text": "no dividends",
+       "sub": "real: early exercise",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So treat these numbers as the shape of the trade-offs, not as prices to trade at.",
+     "do": [
+      {
+       "note": "sh",
+       "x": 400,
+       "y": 360,
+       "text": "the shape of the trade-offs, not prices to trade at",
+       "size": 25,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners work",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Professionals rarely say: I'm bullish, I'll buy a call. They say how far and by when, then ask what the market charges for each piece.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 40,
+       "text": "not 'I'm bullish', but 'how far, by when, at what price?'",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "They think in Greeks, compare implied volatility with its history and with realised, check the calendar for events, and write down the maximum loss before they enter.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 80,
+       "text": "Greeks · implied vs realised · event calendar · max loss first",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The lesson's checklist has eight questions, answered in writing. The view in four parts. The market's quote. Does the expiry outlast the window? Is the breakeven inside your move?",
+     "do": [
+      {
+       "box": "c0",
+       "x": 40,
+       "y": 110,
+       "w": 350,
+       "h": 58,
+       "text": "1. the view, in four parts",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "c1",
+       "x": 410,
+       "y": 110,
+       "w": 350,
+       "h": 58,
+       "text": "2. the market's quote",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "c2",
+       "x": 40,
+       "y": 182,
+       "w": 350,
+       "h": 58,
+       "text": "3. expiry outlasts window?",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "c3",
+       "x": 410,
+       "y": 182,
+       "w": 350,
+       "h": 58,
+       "text": "4. breakeven inside move?",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "What volatility are you paying? What does it cost to get in and out? How big, by worst case? And the exit plan, including a time stop: if nothing has happened by day X, close it. None of that makes a trade right, only deliberate.",
+     "do": [
+      {
+       "box": "c4",
+       "x": 40,
+       "y": 254,
+       "w": 350,
+       "h": 58,
+       "text": "5. what vol are you paying?",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "c5",
+       "x": 410,
+       "y": 254,
+       "w": 350,
+       "h": 58,
+       "text": "6. cost in and out?",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "c6",
+       "x": 40,
+       "y": 326,
+       "w": 350,
+       "h": 58,
+       "text": "7. size by worst case",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "c7",
+       "x": 410,
+       "y": 326,
+       "w": 350,
+       "h": 58,
+       "text": "8. exit plan + time stop",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "note": "d",
+       "x": 400,
+       "y": 420,
+       "text": "not right, just deliberate",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are the traps that quietly go wrong. Putting the strike at the target. Buying the far strike because it's cheap. Matching the expiry to the window. And paying peak volatility into an event.",
+     "do": [
+      {
+       "box": "p0",
+       "x": 40,
+       "y": 50,
+       "w": 350,
+       "h": 100,
+       "text": "strike at the target",
+       "sub": "right, and still lose",
+       "tone": "red"
+      },
+      {
+       "box": "p1",
+       "x": 410,
+       "y": 50,
+       "w": 350,
+       "h": 100,
+       "text": "the cheap far strike",
+       "sub": "low price, low chance",
+       "tone": "red"
+      },
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 100,
+       "text": "expiry = window",
+       "sub": "a late move kills it",
+       "tone": "red"
+      },
+      {
+       "box": "p3",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 100,
+       "text": "peak vol into an event",
+       "sub": "the crush takes it back",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two more. Treating delta as a probability: a call with a delta of 0.30 is not a 30 percent chance of profit, because the breakeven sets that. And sizing by contracts: a cheap contract and a dear one carry very different risk. Size by the maximum loss you chose in advance.",
+     "speak": "Two more. Treating delta as a probability: a call with a delta of nought point three is not a 30 percent chance of profit, because the breakeven sets that. And sizing by contracts: a cheap contract and a dear one carry very different risk. Size by the maximum loss you chose in advance.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 290,
+       "w": 350,
+       "h": 100,
+       "text": "delta as probability",
+       "sub": "0.30 delta ≠ 30% chance",
+       "tone": "red"
+      },
+      {
+       "box": "p5",
+       "x": 410,
+       "y": 290,
+       "w": 350,
+       "h": 100,
+       "text": "sizing by contracts",
+       "sub": "size by max loss",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what have our own tests found? Honestly: nothing in this lesson has been tested as a trading rule on this desk.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 110,
+       "y": 70,
+       "w": 580,
+       "h": 100,
+       "text": "tested as a trading rule here?",
+       "sub": "no: not tested on this desk",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "These are tools for choosing between contracts, and for reading what the market is charging. They are not signals. On the desk, the Expected moves page shows a model-based cone you can set beside the options market's funnel.",
+     "do": [
+      {
+       "box": "tool",
+       "x": 110,
+       "y": 200,
+       "w": 580,
+       "h": 90,
+       "text": "a way to choose contracts",
+       "sub": "not a signal, not advice",
+       "tone": "blue"
+      },
+      {
+       "note": "em",
+       "x": 400,
+       "y": 345,
+       "text": "desk: Expected moves = your move vs the market's move",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Write your view in four parts, and read the market's quote first. The typical move is M one, and the straddle costs about 0.8 of it.",
+     "speak": "Let's recap. Write your view in four parts, and read the market's quote first. The typical move is M one, and the straddle costs about nought point eight of it.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 85,
+       "text": "Read the quote: M₁ = Sσ√τ, straddle ≈ 0.8 M₁",
+       "sub": "only the gap from your view can be an edge",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Score strikes by R, the breakeven in typical moves. About 0.4 at the money, higher further out. Never put the strike at your target.",
+     "speak": "Score strikes by R, the breakeven in typical moves. About nought point four at the money, higher further out. Never put the strike at your target.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 85,
+       "text": "Score strikes by R = (B − S) / M₁",
+       "sub": "cheap strikes need bigger moves",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Let the expiry outlast your window, check the volatility and the spread you're paying, and size by the worst case. The expected move is an average, not a ceiling.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 85,
+       "text": "Outlast the window · check vol and costs",
+       "sub": "size by the worst case",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the strike explorer and the five-contract calculator to try on your own view. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the strike explorer and contract calculator",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
