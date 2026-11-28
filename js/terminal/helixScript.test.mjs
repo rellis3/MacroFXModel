@@ -155,3 +155,74 @@ test('10. script lint: no fixture day, in any cut, says what the 27 Nov evening 
     if (now.getUTCHours() >= 18) assert.ok(!P.items.some(x => x.kind === 'lead' && /quiet start/i.test(x.text)), name);
   }
 });
+
+// ───────── THE WEEK PROGRAMMES and WEEKEND MODE (owner, 28 Nov 2026: the Saturday "weekly recap" was a daily snapshot: "Gold up 2.4% so far today", "This morning's typical ranges",
+// an empty currency-strength panel, "AS OF 27 NOV · STALE"). Fixtures: the blocks the server built from the live routes that day (helixWeek.fixtures.mjs). ─────────
+import { WEEK, WEEKAHEAD } from './helixWeek.fixtures.mjs';
+import { WEEK_PLAN, weekendWords, marketsClosed, lastPricedLabel } from './weekProgrammeCore.js';
+import { SPECIAL_SEGMENTS, wantedSceneIds } from './broadcastCore.js';
+import { asOfLabel } from './helixAsOf.js';
+
+const SAT = new Date('2026-11-28T09:00:00Z'), SUN = new Date('2026-11-29T18:00:00Z');
+const NEVER_ON_A_WEEKEND = [/so far today/i, /this morning/i, /\btoday's\b/i, /\btoday\b/i, /STALE/, /\bthe last hour\b(?! of)/i, /\bundefined\b/, /\bNaN\b/, /\bnull\b/];
+const EMPTY_PANEL = [/<h3>[^<]*<\/h3><\/section>/, /<div class="bp-box"><\/div>/, /<tbody><\/tbody>/, /class="wk-candles"><\/div>/];
+const lintWeekend = (P, label) => {
+  const all = P.items.map(x => [x.text, x.title, x.lead?.headline, x.lead?.sub, x.lead?.figLabel, x.scene?.panel?.kicker, x.scene?.panel?.title].filter(Boolean).join(' · ')).join('\n');
+  for (const re of NEVER_ON_A_WEEKEND) assert.doesNotMatch(all, re, `${label}: ${re}`);
+  for (const x of P.items) if (x.scene?.panel) for (const re of EMPTY_PANEL) assert.doesNotMatch(x.scene.panel.html, re, `${label} ${x.scene.id}: an empty panel`);
+  return all;
+};
+
+test('WEEK IN REVIEW (Saturday): every figure for the week to Friday, its own scenes, no live-session words, no empty panel', () => {
+  const P = planBroadcast({ now: SAT, week: WEEK }, { hooks: [], programme: 'weekly', mode: 'full' });
+  const all = lintWeekend(P, 'weekly');
+  assert.equal(P.weekLabel, 'WEEK TO FRI 27 NOV');
+  assert.equal(P.items[0].text, 'Good morning. This is Helix, with the week in review: the week to Friday the twenty-seventh of November.');
+  assert.deepEqual(P.segments.map(s => s.id), ['wkchain', 'wkcandles', 'wkheat', 'wkreleases', 'wkcb', 'wkrates', 'wkcot', 'wkscore', 'wknext']);
+  assert.match(all, /over the week/i); assert.match(all, /its usual weekly move/); assert.match(all, /Day by day\. Monday: /); assert.match(all, /In the half hour after/);
+  assert.match(all, /The VIX went from [\d.]+ to [\d.]+/); assert.match(all, /CFTC/); assert.match(all, /9 of 12 checked descriptions held/);
+  for (const x of P.items.filter(y => y.scene?.panel)) assert.equal(x.scene.panel.kicker, 'WEEK TO FRI 27 NOV', 'every panel is labelled with the week');
+  assert.equal(P.items.at(-1).text, 'That is the week in review. Description, not advice. The week ahead follows on Sunday evening.');
+  assert.equal(P.accent, 'var(--gold)'); assert.ok(P.ticker.length > 10 && P.ticker.every(t => /×$/.test(t.x)));
+  const fly = planBroadcast({ now: SAT, week: WEEK }, { hooks: [], have: new Set(['chainfly']), programme: 'weekly', mode: 'full' });
+  assert.equal(fly.items.find(x => x.kind === 'scene').view, 'chainfly', 'it opens on a fly-through of the macro chain across the week');
+});
+
+test('WEEK AHEAD (Sunday): the calendar ranked by impact, meetings with what is priced, the vol regime, validated base rates; no direction', () => {
+  const P = planBroadcast({ now: SUN, weekAhead: WEEKAHEAD }, { hooks: [], programme: 'weekahead', mode: 'full' });
+  const all = lintWeekend(P, 'weekahead');
+  assert.equal(P.weekLabel, 'WEEK AHEAD · 30 NOV–4 DEC');
+  assert.equal(P.items[0].text, 'Good evening. This is Helix, with the week ahead: Monday the thirtieth of November to Friday the fourth of December.');
+  assert.deepEqual(P.segments.map(s => s.id), ['walast', 'wacal', 'wacb', 'wacot', 'wavol', 'waevid']);
+  assert.match(all, /Nonfarm Payrolls/); assert.match(all, /the RBA/); assert.match(all, /futures price \d+ basis points/); assert.match(all, /The vol regime going in: the VIX/);
+  assert.match(all, /What the desk's tests say/); assert.doesNotMatch(all, /\b(buy|sell|bullish|bearish|will rise|will fall)\b/i, 'description and base rates only');
+  const last = P.items.find(x => x.scene?.id === 'walast'); assert.ok(last.text.split(/(?<=\.)\s+/).length <= 3, 'last week in at most two sentences (plus the hand-off)');
+  assert.equal(P.items.at(-1).text, 'That is the week ahead. Description, not advice. The morning briefing returns on Monday.');
+});
+
+test("WEEKEND MODE for the daily briefing: last priced at Friday's close, never today, never STALE", () => {
+  assert.equal(marketsClosed(+SAT), true); assert.equal(marketsClosed(+new Date('2026-11-27T21:30:00Z')), false); assert.equal(marketsClosed(+new Date('2026-11-29T22:15:00Z')), false);
+  const P = planBroadcast(inpOf(BUSY, SAT), { hooks: HOOKS, have: HAVE, mode: 'full' });
+  lintWeekend(P, 'saturday briefing');
+  assert.equal(P.weekLabel, 'WEEK TO FRI 27 NOV · LAST PRICED'); assert.equal(lastPricedLabel(+SUN), 'WEEK TO FRI 27 NOV · LAST PRICED');
+  assert.match(P.items[0].text, /every figure is last priced, at Friday's close\./);
+  assert.equal(weekendWords("Gold is up 2.4 percent so far today. This morning's typical ranges, against the day."), "Gold closed up 2.4 percent at Friday's close. Friday's typical ranges, against the day.");
+  globalThis.__helixAsOfOverride = P.weekLabel; try { assert.equal(asOfLabel({ asOf: Date.parse('2026-11-27T00:00:00Z'), stale: true }), 'WEEK TO FRI 27 NOV · LAST PRICED'); } finally { globalThis.__helixAsOfOverride = null; }
+  assert.equal(asOfLabel({ asOf: Date.parse('2026-11-27T00:00:00Z'), stale: true }), 'AS OF 27 NOV · STALE', 'outside a weekend programme the label is unchanged');
+});
+
+test("FIVE PROGRAMMES, FIVE LENSES: no programme reuses more than a third of another's scenes", () => {
+  // every scene the planner may ask for exists and has its view: a programme's scene list is what plays when every picture is available
+  const ids = wantedSceneIds(), every = ids.map(id => ({ id, build: () => ({ title: id, view: id, text: `The ${id} picture shows 3 of 9 things.` }) }));
+  const list = (now, programme = 'briefing') => [...new Set(planBroadcast({ ...inpOf(BUSY, now), events: [{ time: '13:30', ccy: 'USD', event: 'CPI m/m' }] }, { hooks: every, have: null, mode: 'full', programme }).segments.flatMap(s => s.scenes))];
+  const L = { morning: list(NOW.tueAm), evening: list(NOW.tueEve), special: list(NOW.tueEve, 'special'), weekly: WEEK_PLAN.weekly.map(x => x[0]), weekahead: WEEK_PLAN.weekahead.map(x => x[0]) };
+  assert.deepEqual(L.special, SPECIAL_SEGMENTS.map(s => s.tiers[0][0]));
+  const names = Object.keys(L);
+  for (const a of names) for (const b of names) {
+    if (a === b) continue; const shared = L[a].filter(x => L[b].includes(x));
+    assert.ok(shared.length <= L[b].length / 3 + 1e-9, `${a} reuses ${shared.length} of ${b}'s ${L[b].length} scenes: ${shared.join(', ')}`);
+  }
+  assert.ok(L.morning.includes('dayahead') && L.morning.includes('ranges') && L.morning.includes('cbpaths'), 'morning: what is set up for the day');
+  assert.ok(L.evening.includes('daymove') && L.evening.includes('dayreview') && L.evening.includes('rangeused'), 'evening: what happened and why');
+  assert.ok(L.special.includes('shocktoday') && L.special.includes('shockwave'), 'special: the release itself');
+});

@@ -66,7 +66,7 @@ export const lastPricedLabel = ms => `${weekToLabel(lastFridayIso(ms))} · LAST 
 export function weekendWords(t, day = 'Friday') {
   const up1 = (m, s) => (/^[A-Z]/.test(m) ? s[0].toUpperCase() + s.slice(1) : s);
   return String(t ?? '').replace(/\b(this morning|this afternoon|this evening|tonight|today)'s\b/gi, m => up1(m, `${day}'s`))
-    .replace(/\btoday (is|was)\b/gi, m => up1(m, `${day} was`)).replace(/\bso far today\b/gi, m => up1(m, `at ${day}'s close`)).replace(/\b(this morning|this afternoon|this evening|tonight)\b/gi, m => up1(m, `at ${day}'s close`))
+    .replace(/\btoday (is|was)\b/gi, m => up1(m, `${day} was`)).replace(/\b(for|of) today\b/gi, (m, w) => `${w} ${day}`).replace(/^Today as\b/, `${day} as`).replace(/\bso far today\b/gi, m => up1(m, `at ${day}'s close`)).replace(/\b(this morning|this afternoon|this evening|tonight)\b/gi, m => up1(m, `at ${day}'s close`))
     .replace(/\bby this hour of the day\b/gi, m => up1(m, 'by the close')).replace(/\bso far\b/gi, m => up1(m, 'by the close')).replace(/\btoday\b/gi, m => up1(m, `on ${day}`))
     .replace(/\bthe last hour\b/gi, m => up1(m, `the last hour of ${day}`)).replace(/\bis (up|down)\b/g, 'closed $1').replace(/\bare barely moving\b/g, 'closed little changed').replace(/\bbarely moving\b/g, 'little changed');
 }
@@ -171,7 +171,8 @@ export const WEEK_SCENES = {
     if (g && Math.abs(g.chgBp) >= 5) t.push(`Among the other G10 short yields, the largest move was the ${WHERE[g.ccy] ?? g.ccy} ${g.tenor === '5y' ? 'five' : 'two'}-year, ${chg(g.chgBp)}.`);
     const rows = [r.us2y && ['US 2Y', `${r.us2y.value.toFixed(2)}% · ${r.us2y.chgBp > 0 ? '+' : ''}${r.us2y.chgBp} bp`, tone(r.us2y.chgBp)], r.us10y && ['US 10Y', `${r.us10y.value.toFixed(2)}% · ${r.us10y.chgBp > 0 ? '+' : ''}${r.us10y.chgBp} bp`, tone(r.us10y.chgBp)],
       r.s2s10 && ['2S10S', `${r.s2s10.bp} bp · ${r.s2s10.chgBp > 0 ? '+' : ''}${r.s2s10.chgBp}`], r.hy && ['HY OAS', `${r.hy.bp} bp · ${r.hy.chgBp > 0 ? '+' : ''}${r.hy.chgBp}`], r.vix && fin(r.vix.start) && ['VIX', `${r.vix.start} → ${r.vix.value}`], r.curve && ['VIX / VIX3M', `${r.curve.vix} / ${r.curve.vix3m} · ${r.curve.inverted ? 'INVERTED' : 'UPWARD'}`]].filter(Boolean);
-    const html = `<div class="bp-grid bp-g2"><section class="bp-box"><h3>START → END OF THE WEEK</h3>${rowsHtml(rows)}</section><section class="bp-box"><h3>G10 SHORT YIELDS · CHANGE ON THE WEEK, BP</h3>${barsHtml((r.g10 ?? []).map(x => ({ k: x.ccy, v: x.chgBp })), v => `${v > 0 ? '+' : ''}${v}`, '')}</section></div>`;
+    const g10 = (r.g10 ?? []).length ? `<section class="bp-box"><h3>G10 SHORT YIELDS · CHANGE ON THE WEEK, BP</h3>${barsHtml(r.g10.map(x => ({ k: x.ccy, v: x.chgBp })), v => `${v > 0 ? '+' : ''}${v}`, '')}</section>` : '';
+    const html = `<div class="bp-grid ${g10 ? 'bp-g2' : ''}"><section class="bp-box"><h3>START → END OF THE WEEK</h3>${rowsHtml(rows)}</section>${g10}</div>`;
     return t.length ? SC('wkrates', 'Rates and credit', t.join(' '), panel('wkrates', w.label, 'Rates and credit, start to end', html), r.s2s10 ? { value: `${r.s2s10.bp} bp`, label: '2s10s' } : null) : null;
   },
   wkcot(w) { return cotScene('wkcot', w.cot, w.label, 'Positioning, week on week'); },
