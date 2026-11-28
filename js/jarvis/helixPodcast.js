@@ -6,6 +6,10 @@
 //        The FACT PACK is built from the public desk routes (js/jarvis/helixPodcastData.js) and the Helix scorecard in R2; ONE model call (task 'helix-podcast', routed by the
 //        owner's AI models page, DeepSeek by default) rewrites it as a two-voice dialogue; the FACT GATE (pure code) checks every number and phrase; one retry with the
 //        violations, then the template. A model failure goes straight to the template (paid-API rule). model=0 never calls a model. Cached per kind and London day.
+//        A WEEKLY also gets the "Last week we said…" look-back (js/jarvis/helixPodcastLookback.js): the last PUBLISHED weekly's forward items (R2 helix/podcast/forward/<id>.json,
+//        1-14 days back; Episode 1's bundled seed when R2 has none) checked against the same inputs, the running record (forward/_record.json) updated, and this episode's own
+//        forward items stored as forward/<today>-podcast-weekly.json (published: false until its MP3 is uploaded, js/jarvis/helixBroadcast.js). The reply carries them as `forward`.
+//   POST /api/helix/podcast/forward?id=<episodeId>   { episodeId, builtAt, items } -> R2 forward/<id>.json as published (the seed route: Episode 1's items, or a re-upload)
 //   GET  /api/helix/podcast/voice/info   which voices speak (Edge neural by default: en-GB-RyanNeural host, en-GB-LibbyNeural analyst; ElevenLabs when two voice ids are set)
 //   POST /api/helix/podcast/voice        { text, speaker: HOST|ANALYST, provider?: 'edge' } -> audio/mpeg, through the same voice code as /api/jarvis/voice (js/jarvis/jarvisVoice.js)
 //
@@ -16,6 +20,8 @@ import { gatherInputs, traderReadFrom } from './helixPodcastData.js';
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { cleanForSpeech, cacheKey, capCheck, AudioCache } from './voiceCore.js';
 import { pushOk } from './helixBroadcast.js';
+import { prepareWeekly, forwardItems, cleanForward, historyWanted, R2_FORWARD, RECORD_KEY } from './helixPodcastLookback.js';
+import { SEED_FORWARD } from './helixPodcastSeed.js';
 
 export const MODEL_DAY_CAP = 6;               // model calls a London day across every kind (a daily, a weekly, two flashes, each with its one retry)
 export const SCRIPT_TTL_MS = 3 * 3600e3;
@@ -44,6 +50,19 @@ export function releaseFromQuery(q = {}) {
   return { key: key || null, ccy: /^[A-Z]{3}$/.test(String(q.releaseCcy ?? '')) ? String(q.releaseCcy) : null, ms, name: String(q.releaseName ?? 'the release').replace(/[^\w\s/&().,'-]/g, ' ').slice(0, 80) };
 }
 
+const isoBack = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
+/** The last PUBLISHED weekly's forward items before `today` (London ISO): R2 forward/<day>-podcast-weekly.json 1-14 days back, else a bundled seed in that window. */
+export async function loadPrior(today, getJSON, seeds = SEED_FORWARD) {
+  for (let n = 1; n <= 14; n++) {
+    const id = `${isoBack(today, n)}-podcast-weekly`;
+    const j = getJSON ? await getJSON(`${R2_FORWARD}${id}.json`).catch(() => null) : null;
+    if (j?.published) { const c = cleanForward(j); if (c?.items?.length) return { ...c, source: 'r2' }; }
+  }
+  const s = (seeds ?? []).filter(x => x?.episodeId && x.episodeId.slice(0, 10) < today && x.episodeId.slice(0, 10) >= isoBack(today, 14)).sort((a, b) => (a.episodeId < b.episodeId ? 1 : -1))[0];
+  const c = s ? cleanForward(s) : null;
+  return c?.items?.length ? { ...c, source: 'seed' } : null;
+}
+
 export async function mount(app, deps) {
   const { express, ownerOnly, londonDate } = deps;
   const auth = (req, res, next) => (podAuthOk(req.get('X-Auth-Token')) ? next() : ownerOnly(req, res, next));
@@ -57,7 +76,19 @@ export async function mount(app, deps) {
     const { raw, errors } = await gatherInputs(p => deps.selfJson(p), { concurrency: 3 });
     const tr = traderReadFrom(raw, nowMs);
     const scorecard = deps.r2?.configured?.() ? await deps.r2.getJSON('helix/scores/_summary.json').catch(() => null) : null;
-    const pack = buildFactPack({ kind, nowMs, raw, tr, scorecard, evidence: DESK_EVIDENCE, release });
+    // the weekly look-back: last published weekly's items checked against today's inputs (a failure here leaves the episode without the segment, never without a script)
+    let wk = null; const episodeId = `${day()}-podcast-weekly`, r2 = deps.r2?.configured?.() ? deps.r2 : null;
+    if (kind === 'weekly') {
+      try {
+        const prior = await loadPrior(day(), r2 ? k => r2.getJSON(k) : null);
+        const record = r2 ? await r2.getJSON(RECORD_KEY).catch(() => null) : null, history = {};
+        for (const h of historyWanted(prior?.items, nowMs)) {
+          try { const j = await deps.selfJson(`/api/release-history?country=${encodeURIComponent(h.country)}&event=${encodeURIComponent(h.event)}&n=4`); if (j?.found && Array.isArray(j.rows)) history[`${h.country}|${h.event}`] = j.rows.slice(0, 4); } catch { /* not scored: could not check */ }
+        }
+        wk = { prior, ...prepareWeekly({ raw, tr, nowMs, prior, record, history, episodeId }) };
+      } catch (e) { console.warn('[helixPodcast] look-back', e?.message ?? e); wk = null; }
+    }
+    const pack = buildFactPack({ kind, nowMs, raw, tr, scorecard, evidence: DESK_EVIDENCE, release, lookback: wk?.lookback ?? null, weekRanges: wk?.ranges ?? null });
     pack.feedErrors = errors;
     const d = day(); if (calls.date !== d) calls = { date: d, n: 0 };
     const allowed = useModel && typeof deps.callModel === 'function' && calls.n + 2 <= MODEL_DAY_CAP;
@@ -66,6 +97,16 @@ export async function mount(app, deps) {
     const out = await scriptFor(pack, { callModel, parseJson: deps.parseModelJson, useModel: allowed });
     if (useModel && !allowed) out.model.reason = calls.n + 2 > MODEL_DAY_CAP ? `the podcast's model budget for today (${MODEL_DAY_CAP} calls) is used` : out.model.reason;
     out.words = wordCount(out.segments);
+    if (kind === 'weekly') {
+      out.forward = { episodeId, builtAt: pack.builtAt, kind: 'weekly', items: forwardItems(pack) };
+      out.lookback = { prior: wk?.prior?.episodeId ?? null, source: wk?.prior?.source ?? null, results: wk?.results ?? [], picks: wk?.lookback?.picks ?? [] };
+      if (r2) {
+        // this episode's items wait as unpublished until its MP3 is uploaded; a test build never becomes "last week" (loadPrior reads published files only)
+        const old = await r2.getJSON(`${R2_FORWARD}${episodeId}.json`).catch(() => null);
+        await r2.putJSON(`${R2_FORWARD}${episodeId}.json`, { ...out.forward, published: !!old?.published }).catch(e => console.warn('[helixPodcast] forward store', e?.message));
+        if (wk?.record && wk.results?.length) await r2.putJSON(RECORD_KEY, wk.record).catch(e => console.warn('[helixPodcast] record store', e?.message));
+      }
+    }
     return out;
   }
 
@@ -82,6 +123,16 @@ export async function mount(app, deps) {
       scripts.set(key, { at: Date.now(), out }); while (scripts.size > 8) scripts.delete(scripts.keys().next().value);
       res.json({ ok: true, cached: false, ...out });
     } catch (e) { res.status(500).json({ ok: false, error: String(e?.message ?? e).slice(0, 200) }); }
+  });
+
+  // the forward items of an episode, as PUBLISHED (the seed route: Episode 1's items from scripts/helix_podcast_forward_seed.mjs, or a re-upload). Push-auth or owner.
+  app.post('/api/helix/podcast/forward', auth, express.json({ limit: '64kb' }), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!deps.r2?.configured?.()) return res.status(503).json({ ok: false, error: 'R2 is not configured on the server' });
+    const fw = cleanForward({ ...(req.body ?? {}), episodeId: String(req.query.id ?? req.body?.episodeId ?? '') });
+    if (!fw || !fw.items.length) return res.status(400).json({ ok: false, error: 'needs ?id=<YYYY-MM-DD-podcast-...> and a body { builtAt, items: [...] } with known item kinds' });
+    try { await deps.r2.putJSON(`${R2_FORWARD}${fw.episodeId}.json`, { ...fw, published: true }); res.status(201).json({ ok: true, key: `${R2_FORWARD}${fw.episodeId}.json`, items: fw.items.length }); }
+    catch (e) { res.status(500).json({ ok: false, error: String(e?.message ?? e).slice(0, 200) }); }
   });
 
   // ── the two voices ──

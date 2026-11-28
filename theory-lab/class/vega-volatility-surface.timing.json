@@ -1,9 +1,9 @@
 {
  "slug": "vega-volatility-surface",
- "hash": "bab35c2b",
+ "hash": "e0939273",
  "voice": "bm_george",
  "speed": 0.96,
- "duration": 307.466,
+ "duration": 311.65,
  "steps": [
   {
    "start": 2.6,
@@ -319,117 +319,122 @@
    "sents": [
     [
      233.904,
-     240.347,
-     "A separate test found the next month runs wider too, and that held in both halves of the history."
+     238.149,
+     "A separate test suggested the next month runs wider too."
+    ],
+    [
+     238.429,
+     244.531,
+     "But after a re-run it had too few cases to tell, so the week is the result to lean on."
     ]
    ],
-   "end": 240.347
+   "end": 244.531
   },
   {
-   "start": 241.097,
+   "start": 245.281,
    "sents": [
     [
-     241.097,
-     243.593,
+     245.281,
+     247.777,
      "What it doesn't tell you is direction."
     ],
     [
-     243.873,
-     248.438,
+     248.057,
+     252.622,
      "After an inversion, there was no reliable way the market went next."
     ],
     [
-     248.718,
-     252.942,
+     252.902,
+     257.126,
      "And the skew itself hasn't been tested as a signal here yet."
     ]
    ],
-   "end": 252.942
+   "end": 257.126
   },
   {
-   "start": 253.692,
+   "start": 257.876,
    "sents": [
     [
-     253.692,
-     260.796,
+     257.876,
+     264.98,
      "So the practical read: if the VIX curve inverts, expect bigger ranges for a while, and size for it."
     ],
     [
-     261.076,
-     263.892,
+     265.26,
+     268.076,
      "Don't read it as a call on which way."
     ]
    ],
-   "end": 263.892
+   "end": 268.076
   },
   {
-   "start": 265.192,
+   "start": 269.376,
    "sents": [
     [
-     265.192,
-     266.387,
+     269.376,
+     270.571,
      "Let's recap."
     ],
     [
-     266.667,
-     272.405,
+     270.851,
+     276.589,
      "Every option is also a bet on volatility, and vega is the size of that bet."
     ],
     [
-     272.685,
-     275.608,
+     276.869,
+     279.792,
      "It grows with time and peaks at the money."
     ]
    ],
-   "end": 275.608
+   "end": 279.792
   },
   {
-   "start": 276.358,
+   "start": 280.542,
    "sents": [
     [
-     276.358,
-     283.291,
+     280.542,
+     287.475,
      "Vega can only be hedged with other options, and each strike and expiry has its own implied vol."
     ],
     [
-     283.571,
-     289.843,
+     287.755,
+     294.027,
      "Together they make the surface: the skew across strikes, and the term structure across expiries."
     ]
    ],
-   "end": 289.843
+   "end": 294.027
   },
   {
-   "start": 290.593,
+   "start": 294.777,
    "sents": [
     [
-     290.593,
-     295.905,
+     294.777,
+     300.089,
      "And on our data, an inverted VIX curve has meant bigger ranges ahead."
     ],
     [
-     296.185,
-     298.276,
+     300.369,
+     302.46,
      "Range, never direction."
     ]
    ],
-   "end": 298.276
+   "end": 302.46
   },
   {
-   "start": 299.026,
+   "start": 303.21,
    "sents": [
     [
-     299.026,
-     303.335,
+     303.21,
+     307.519,
      "The full lesson has the maths, the worked numbers and a self-test."
     ],
     [
-     303.615,
-     305.066,
+     307.799,
+     309.25,
      "Thanks for watching."
     ]
    ],
-   "end": 305.066
+   "end": 309.25
   }
  ]
 }

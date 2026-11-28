@@ -1,0 +1,7183 @@
+{
+ "slug": "merton-jump-diffusion",
+ "title": "Merton jump-diffusion, from scratch",
+ "lesson": "lessons/merton-jump-diffusion.html",
+ "minutes": 18,
+ "blurb": "Why prices sometimes tear instead of wiggle, Merton's jump term built piece by piece, fat tails, the smile, and the Swiss franc floor of 2015.",
+ "sources": [
+  "lessons/merton-jump-diffusion.html",
+  "js/deskEvidence.js: jump-diffusion"
+ ],
+ "scenes": [
+  {
+   "title": "Why this lesson matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the Black-Scholes class, prices moved as a smooth random wiggle. Zoom in as far as you like, and the path never breaks. Over a tiny slice of time, price can only move a tiny amount.",
+     "speak": "In the Black Scholes class, prices moved as a smooth random wiggle. Zoom in as far as you like, and the path never breaks. Over a tiny slice of time, price can only move a tiny amount.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 84,
+       "text": "Black-Scholes: the path never breaks",
+       "sub": "tiny time slice → only a tiny move",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now think about payrolls Friday. NFP, the US jobs report, lands at a time known to the second. In a few seconds a currency pair can move 50, 100, even 200 pips, with almost nothing trading in between.",
+     "speak": "Now think about payrolls Friday. N F P, the U S jobs report, lands at a time known to the second. In a few seconds a currency pair can move 50, 100, even 200 pips, with almost nothing trading in between.",
+     "do": [
+      {
+       "icon": "nfp",
+       "name": "bolt",
+       "x": 70,
+       "y": 160,
+       "s": 0.85,
+       "label": "NFP release",
+       "tone": "red"
+      },
+      {
+       "box": "b2",
+       "x": 230,
+       "y": 170,
+       "w": 510,
+       "h": 84,
+       "text": "50, 100, 200+ pips in seconds",
+       "sub": "almost nothing traded in between",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That isn't fast wiggling. It's a tear in the path, and Black-Scholes has no way to draw a tear. In 1976, Robert Merton kept the wiggle and added the tear. That's this lesson.",
+     "speak": "That isn't fast wiggling. It's a tear in the path, and Black Scholes has no way to draw a tear. In 1976, Robert Merton kept the wiggle and added the tear. That's this lesson.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 90,
+       "text": "Merton, 1976: smooth wiggle + rare jump",
+       "sub": "a model that admits the tear",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A calm river and a dam",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a river's water level. Most days it drifts up and down a little with rain and evaporation. Small, smooth changes, an unbroken wiggly line. That's the diffusion part.",
+     "do": [
+      {
+       "icon": "riv",
+       "name": "umbrella",
+       "x": 60,
+       "y": 50,
+       "s": 0.85,
+       "label": "rain: small, smooth",
+       "tone": "blue"
+      },
+      {
+       "box": "r1",
+       "x": 220,
+       "y": 60,
+       "w": 520,
+       "h": 84,
+       "text": "most days: a smooth wiggle",
+       "sub": "diffusion, the σ dW term",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now add a dam upstream. Every so often, rarely and without warning, the operators release a burst of water. The level doesn't drift up over an hour. It jumps.",
+     "do": [
+      {
+       "icon": "dam",
+       "name": "warn",
+       "x": 60,
+       "y": 185,
+       "s": 0.85,
+       "label": "the dam opens",
+       "tone": "red"
+      },
+      {
+       "box": "r2",
+       "x": 220,
+       "y": 195,
+       "w": 520,
+       "h": 84,
+       "text": "now and then: a sudden jump",
+       "sub": "the jump term",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A currency around a data release is that river. Between releases it diffuses. At the release, the dam opens. Merton doesn't replace the smooth story. He adds the flood story on top of it.",
+     "do": [
+      {
+       "note": "rn",
+       "x": 400,
+       "y": 360,
+       "text": "keep the wiggle, add the flood",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same start, one calendar shock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are two simulated prices from the same start, with the same random wiggles. Blue is pure diffusion, the Black-Scholes kind. The dashed line is a release.",
+     "speak": "Here are two simulated prices from the same start, with the same random wiggles. Blue is pure diffusion, the Black Scholes kind. The dashed line is a release.",
+     "do": [
+      {
+       "chart": "p",
+       "x": 30,
+       "y": 40,
+       "w": 520,
+       "h": 380,
+       "title": "two simulated paths, same wiggles",
+       "xd": [
+        0,
+        120
+       ],
+       "yd": [
+        88,
+        102
+       ],
+       "yt": [
+        [
+         90,
+         "90"
+        ],
+        [
+         95,
+         "95"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         70,
+         "release"
+        ],
+        [
+         120,
+         "later"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "rl",
+       "chart": "p",
+       "pts": [
+        [
+         70,
+         88
+        ],
+        [
+         70,
+         102
+        ]
+       ],
+       "dash": true,
+       "ms": 400
+      },
+      {
+       "series": "bl",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         100.0
+        ],
+        [
+         2,
+         100.12
+        ],
+        [
+         3,
+         100.01
+        ],
+        [
+         4,
+         99.65
+        ],
+        [
+         5,
+         99.47
+        ],
+        [
+         6,
+         99.08
+        ],
+        [
+         7,
+         99.1
+        ],
+        [
+         8,
+         99.64
+        ],
+        [
+         9,
+         99.44
+        ],
+        [
+         10,
+         99.19
+        ],
+        [
+         11,
+         99.39
+        ],
+        [
+         12,
+         99.53
+        ],
+        [
+         13,
+         99.57
+        ],
+        [
+         14,
+         99.2
+        ],
+        [
+         15,
+         99.19
+        ],
+        [
+         16,
+         99.47
+        ],
+        [
+         17,
+         98.93
+        ],
+        [
+         18,
+         98.75
+        ],
+        [
+         19,
+         98.0
+        ],
+        [
+         20,
+         97.5
+        ],
+        [
+         21,
+         96.78
+        ],
+        [
+         22,
+         96.69
+        ],
+        [
+         23,
+         96.2
+        ],
+        [
+         24,
+         96.31
+        ],
+        [
+         25,
+         96.37
+        ],
+        [
+         26,
+         96.3
+        ],
+        [
+         27,
+         95.33
+        ],
+        [
+         28,
+         95.13
+        ],
+        [
+         29,
+         95.11
+        ],
+        [
+         30,
+         95.15
+        ],
+        [
+         31,
+         94.57
+        ],
+        [
+         32,
+         94.39
+        ],
+        [
+         33,
+         94.02
+        ],
+        [
+         34,
+         93.72
+        ],
+        [
+         35,
+         94.12
+        ],
+        [
+         36,
+         93.81
+        ],
+        [
+         37,
+         93.8
+        ],
+        [
+         38,
+         94.13
+        ],
+        [
+         39,
+         93.91
+        ],
+        [
+         40,
+         93.87
+        ],
+        [
+         41,
+         93.91
+        ],
+        [
+         42,
+         93.94
+        ],
+        [
+         43,
+         93.48
+        ],
+        [
+         44,
+         93.51
+        ],
+        [
+         45,
+         94.02
+        ],
+        [
+         46,
+         93.44
+        ],
+        [
+         47,
+         93.76
+        ],
+        [
+         48,
+         93.8
+        ],
+        [
+         49,
+         93.56
+        ],
+        [
+         50,
+         94.31
+        ],
+        [
+         51,
+         94.6
+        ],
+        [
+         52,
+         94.15
+        ],
+        [
+         53,
+         94.18
+        ],
+        [
+         54,
+         94.4
+        ],
+        [
+         55,
+         94.32
+        ],
+        [
+         56,
+         94.58
+        ],
+        [
+         57,
+         94.56
+        ],
+        [
+         58,
+         94.81
+        ],
+        [
+         59,
+         95.36
+        ],
+        [
+         60,
+         95.1
+        ],
+        [
+         61,
+         95.18
+        ],
+        [
+         62,
+         95.0
+        ],
+        [
+         63,
+         95.05
+        ],
+        [
+         64,
+         94.6
+        ],
+        [
+         65,
+         94.38
+        ],
+        [
+         66,
+         94.31
+        ],
+        [
+         67,
+         94.65
+        ],
+        [
+         68,
+         95.08
+        ],
+        [
+         69,
+         94.58
+        ],
+        [
+         70,
+         94.28
+        ],
+        [
+         71,
+         94.52
+        ],
+        [
+         72,
+         93.77
+        ],
+        [
+         73,
+         93.6
+        ],
+        [
+         74,
+         93.56
+        ],
+        [
+         75,
+         94.03
+        ],
+        [
+         76,
+         94.29
+        ],
+        [
+         77,
+         94.17
+        ],
+        [
+         78,
+         94.03
+        ],
+        [
+         79,
+         93.94
+        ],
+        [
+         80,
+         94.51
+        ],
+        [
+         81,
+         94.35
+        ],
+        [
+         82,
+         94.24
+        ],
+        [
+         83,
+         94.37
+        ],
+        [
+         84,
+         94.32
+        ],
+        [
+         85,
+         94.25
+        ],
+        [
+         86,
+         93.83
+        ],
+        [
+         87,
+         93.82
+        ],
+        [
+         88,
+         93.66
+        ],
+        [
+         89,
+         94.1
+        ],
+        [
+         90,
+         94.34
+        ],
+        [
+         91,
+         94.33
+        ],
+        [
+         92,
+         94.59
+        ],
+        [
+         93,
+         94.46
+        ],
+        [
+         94,
+         94.86
+        ],
+        [
+         95,
+         94.85
+        ],
+        [
+         96,
+         95.08
+        ],
+        [
+         97,
+         94.59
+        ],
+        [
+         98,
+         94.72
+        ],
+        [
+         99,
+         94.08
+        ],
+        [
+         100,
+         93.32
+        ],
+        [
+         101,
+         93.2
+        ],
+        [
+         102,
+         92.87
+        ],
+        [
+         103,
+         92.93
+        ],
+        [
+         104,
+         93.77
+        ],
+        [
+         105,
+         93.46
+        ],
+        [
+         106,
+         93.22
+        ],
+        [
+         107,
+         93.3
+        ],
+        [
+         108,
+         93.48
+        ],
+        [
+         109,
+         93.42
+        ],
+        [
+         110,
+         93.34
+        ],
+        [
+         111,
+         93.6
+        ],
+        [
+         112,
+         93.8
+        ],
+        [
+         113,
+         93.41
+        ],
+        [
+         114,
+         93.38
+        ],
+        [
+         115,
+         93.39
+        ],
+        [
+         116,
+         93.0
+        ],
+        [
+         117,
+         93.1
+        ],
+        [
+         118,
+         92.78
+        ],
+        [
+         119,
+         93.14
+        ],
+        [
+         120,
+         93.21
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "Red is jump-diffusion. Before you see it, picture red at the release line. Between the last price before the jump and the first price after it, what does the red line do? Pause and predict.",
+     "ask": {
+      "q": "At the release, does the red line slope steeply, step straight down, or stay on top of blue?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 570,
+       "y": 120,
+       "w": 200,
+       "h": 110,
+       "text": "at the release,\nred does…?",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It steps straight down at one instant. Two prices at the same moment, and nothing between them. A stop-loss order resting inside that gap has no price to fill at.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "series": "rd",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         100.0
+        ],
+        [
+         2,
+         100.12
+        ],
+        [
+         3,
+         100.01
+        ],
+        [
+         4,
+         99.65
+        ],
+        [
+         5,
+         99.47
+        ],
+        [
+         6,
+         99.08
+        ],
+        [
+         7,
+         99.1
+        ],
+        [
+         8,
+         99.64
+        ],
+        [
+         9,
+         99.44
+        ],
+        [
+         10,
+         99.19
+        ],
+        [
+         11,
+         99.39
+        ],
+        [
+         12,
+         99.53
+        ],
+        [
+         13,
+         99.57
+        ],
+        [
+         14,
+         99.2
+        ],
+        [
+         15,
+         99.19
+        ],
+        [
+         16,
+         99.47
+        ],
+        [
+         17,
+         98.93
+        ],
+        [
+         18,
+         98.75
+        ],
+        [
+         19,
+         98.0
+        ],
+        [
+         20,
+         97.5
+        ],
+        [
+         21,
+         96.78
+        ],
+        [
+         22,
+         96.69
+        ],
+        [
+         23,
+         96.2
+        ],
+        [
+         24,
+         96.31
+        ],
+        [
+         25,
+         96.37
+        ],
+        [
+         26,
+         96.3
+        ],
+        [
+         27,
+         95.33
+        ],
+        [
+         28,
+         95.13
+        ],
+        [
+         29,
+         95.11
+        ],
+        [
+         30,
+         95.15
+        ],
+        [
+         31,
+         94.57
+        ],
+        [
+         32,
+         94.39
+        ],
+        [
+         33,
+         94.02
+        ],
+        [
+         34,
+         93.72
+        ],
+        [
+         35,
+         94.12
+        ],
+        [
+         36,
+         93.81
+        ],
+        [
+         37,
+         93.8
+        ],
+        [
+         38,
+         94.13
+        ],
+        [
+         39,
+         93.91
+        ],
+        [
+         40,
+         93.87
+        ],
+        [
+         41,
+         93.91
+        ],
+        [
+         42,
+         93.94
+        ],
+        [
+         43,
+         93.48
+        ],
+        [
+         44,
+         93.51
+        ],
+        [
+         45,
+         94.02
+        ],
+        [
+         46,
+         93.44
+        ],
+        [
+         47,
+         93.76
+        ],
+        [
+         48,
+         93.8
+        ],
+        [
+         49,
+         93.56
+        ],
+        [
+         50,
+         94.31
+        ],
+        [
+         51,
+         94.6
+        ],
+        [
+         52,
+         94.15
+        ],
+        [
+         53,
+         94.18
+        ],
+        [
+         54,
+         94.4
+        ],
+        [
+         55,
+         94.32
+        ],
+        [
+         56,
+         94.58
+        ],
+        [
+         57,
+         94.56
+        ],
+        [
+         58,
+         94.81
+        ],
+        [
+         59,
+         95.36
+        ],
+        [
+         60,
+         95.1
+        ],
+        [
+         61,
+         95.18
+        ],
+        [
+         62,
+         95.0
+        ],
+        [
+         63,
+         95.05
+        ],
+        [
+         64,
+         94.6
+        ],
+        [
+         65,
+         94.38
+        ],
+        [
+         66,
+         94.31
+        ],
+        [
+         67,
+         94.65
+        ],
+        [
+         68,
+         95.08
+        ],
+        [
+         69,
+         94.58
+        ],
+        [
+         70,
+         94.28
+        ],
+        [
+         70,
+         91.27
+        ],
+        [
+         71,
+         91.27
+        ],
+        [
+         72,
+         90.55
+        ],
+        [
+         73,
+         90.38
+        ],
+        [
+         74,
+         90.34
+        ],
+        [
+         75,
+         90.8
+        ],
+        [
+         76,
+         91.05
+        ],
+        [
+         77,
+         90.93
+        ],
+        [
+         78,
+         90.8
+        ],
+        [
+         79,
+         90.71
+        ],
+        [
+         80,
+         91.26
+        ],
+        [
+         81,
+         91.1
+        ],
+        [
+         82,
+         90.99
+        ],
+        [
+         83,
+         91.12
+        ],
+        [
+         84,
+         91.08
+        ],
+        [
+         85,
+         91.01
+        ],
+        [
+         86,
+         90.6
+        ],
+        [
+         87,
+         90.6
+        ],
+        [
+         88,
+         90.44
+        ],
+        [
+         89,
+         90.86
+        ],
+        [
+         90,
+         91.1
+        ],
+        [
+         91,
+         91.09
+        ],
+        [
+         92,
+         91.33
+        ],
+        [
+         93,
+         91.21
+        ],
+        [
+         94,
+         91.59
+        ],
+        [
+         95,
+         91.59
+        ],
+        [
+         96,
+         91.81
+        ],
+        [
+         97,
+         91.33
+        ],
+        [
+         98,
+         91.46
+        ],
+        [
+         99,
+         90.84
+        ],
+        [
+         100,
+         90.11
+        ],
+        [
+         101,
+         90.0
+        ],
+        [
+         102,
+         89.67
+        ],
+        [
+         103,
+         89.73
+        ],
+        [
+         104,
+         90.54
+        ],
+        [
+         105,
+         90.24
+        ],
+        [
+         106,
+         90.02
+        ],
+        [
+         107,
+         90.09
+        ],
+        [
+         108,
+         90.27
+        ],
+        [
+         109,
+         90.2
+        ],
+        [
+         110,
+         90.13
+        ],
+        [
+         111,
+         90.38
+        ],
+        [
+         112,
+         90.57
+        ],
+        [
+         113,
+         90.2
+        ],
+        [
+         114,
+         90.17
+        ],
+        [
+         115,
+         90.18
+        ],
+        [
+         116,
+         89.8
+        ],
+        [
+         117,
+         89.9
+        ],
+        [
+         118,
+         89.59
+        ],
+        [
+         119,
+         89.94
+        ],
+        [
+         120,
+         90.01
+        ]
+       ],
+       "tone": "red",
+       "ms": 1600
+      },
+      {
+       "box": "a",
+       "x": 570,
+       "y": 120,
+       "w": 200,
+       "h": 110,
+       "text": "a vertical step:\nno prices\nin between",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Before the release, the two paths are identical. Afterwards they keep wiggling the same way, just from a different level.",
+     "do": [
+      {
+       "note": "sm",
+       "x": 670,
+       "y": 290,
+       "text": "same wiggles,\nnew level",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the formula: the smooth part",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build Merton's equation one piece at a time. On the left, d S over S: the percentage return over the next tiny instant, d t.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 90,
+       "size": 44,
+       "parts": [
+        [
+         "dS/S",
+         "l",
+         null
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "μ dt",
+         "mu",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "σ dW",
+         "sw",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "l",
+       "tone": "purple"
+      },
+      {
+       "note": "nl",
+       "x": 400,
+       "y": 150,
+       "text": "the % return over a tiny instant dt",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "First, the drift. Mu times d t is the steady average direction. On its own, it's a straight, riskless line.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "mu"
+      },
+      {
+       "hl": "e",
+       "part": "mu",
+       "tone": "blue"
+      },
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 190,
+       "w": 320,
+       "h": 84,
+       "text": "μ dt: the drift",
+       "sub": "a straight line",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then the continuous noise. Sigma, the volatility, times d W, the Brownian wiggle from the Itô class. Mean zero, and its variance grows with d t.",
+     "speak": "Then the continuous noise. Sigma, the volatility, times d W, the Brownian wiggle from the Ito class. Mean zero, and its variance grows with d t.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "p1",
+        "sw"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "sw",
+       "tone": "amber"
+      },
+      {
+       "box": "k2",
+       "x": 420,
+       "y": 190,
+       "w": 320,
+       "h": 84,
+       "text": "σ dW: the wiggle",
+       "sub": "never breaks",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Together, that's geometric Brownian motion, the Black-Scholes world. The path wiggles but never breaks, so a big move in a short window is all but impossible.",
+     "speak": "Together, that's geometric Brownian motion, the Black Scholes world. The path wiggles but never breaks, so a big move in a short window is all but impossible.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "k3",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 84,
+       "text": "drift + wiggle = the Black-Scholes world",
+       "sub": "big move in a short window: all but impossible",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the formula: the jump term",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Merton adds one new term on the end: d J. It's zero on almost every instant, and a sudden jolt on the rare instant a jump lands.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 90,
+       "size": 42,
+       "parts": [
+        [
+         "dS/S(t−)",
+         "l",
+         null
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "μ dt + σ dW",
+         "bs",
+         null
+        ],
+        [
+         " + ",
+         "p2",
+         "amber"
+        ],
+        [
+         "dJ",
+         "dj",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "dj",
+       "tone": "amber"
+      },
+      {
+       "box": "j1",
+       "x": 420,
+       "y": 160,
+       "w": 330,
+       "h": 84,
+       "text": "dJ: the jump term",
+       "sub": "zero, then a rare jolt",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Notice the bottom of the left side has changed. S of t minus means the price just before the jump. At a jump, the price before and after differ, so the return is measured off the pre-jump level.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "l",
+       "tone": "purple"
+      },
+      {
+       "box": "j2",
+       "x": 50,
+       "y": 160,
+       "w": 340,
+       "h": 84,
+       "text": "S(t−): just before",
+       "sub": "the pre-jump price",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Everything before the plus is exactly what Black-Scholes already had. Everything new about the model lives inside d J.",
+     "speak": "Everything before the plus is exactly what Black Scholes already had. Everything new about the model lives inside d J.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "bs",
+       "tone": "blue"
+      },
+      {
+       "box": "j3",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 90,
+       "text": "μ dt + σ dW: unchanged from Black-Scholes",
+       "sub": "all the new power lives in dJ",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ingredient one: when jumps happen",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "d J is built from two random ingredients. The first decides when a jump fires. Think of an alarm clock that rings at random moments.",
+     "do": [
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 50,
+       "y": 40,
+       "s": 0.85,
+       "label": "a random alarm",
+       "tone": "amber"
+      },
+      {
+       "eq": "c",
+       "x": 470,
+       "y": 85,
+       "size": 34,
+       "parts": [
+        [
+         "P(jump in dt) = ",
+         "a"
+        ],
+        [
+         "λ dt",
+         "ld",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Its one dial is lambda, the jump intensity: the average number of jumps per unit of time. Over a tiny slice d t, the chance of one jump is lambda times d t. The chance of two is negligible.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "ld"
+      },
+      {
+       "box": "l1",
+       "x": 210,
+       "y": 140,
+       "w": 540,
+       "h": 76,
+       "text": "λ: how often jumps arrive",
+       "sub": "e.g. 0.05 jumps per trading day",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A counter called N of t keeps score. It's a Poisson process, a counter that ticks up by exactly one at each random jump arrival.",
+     "do": [
+      {
+       "chart": "nt",
+       "x": 60,
+       "y": 235,
+       "w": 680,
+       "h": 190,
+       "title": "N(t): jumps so far",
+       "xd": [
+        0,
+        252
+       ],
+       "yd": [
+        0,
+        6.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         252,
+         "1 year"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "nts",
+       "chart": "nt",
+       "tone": "purple",
+       "ms": 1400,
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         23,
+         0
+        ],
+        [
+         23,
+         1
+        ],
+        [
+         57,
+         1
+        ],
+        [
+         57,
+         2
+        ],
+        [
+         76,
+         2
+        ],
+        [
+         76,
+         3
+        ],
+        [
+         81,
+         3
+        ],
+        [
+         81,
+         4
+        ],
+        [
+         210,
+         4
+        ],
+        [
+         210,
+         5
+        ],
+        [
+         225,
+         5
+        ],
+        [
+         225,
+         6
+        ],
+        [
+         252,
+         6
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Bigger lambda, more ticks. Set lambda to zero, and the clock never rings.",
+     "do": [
+      {
+       "sub": "l1",
+       "text": "λ = 0 → the clock never rings"
+      },
+      {
+       "pulse": "l1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ingredient two: how big a jump is",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second ingredient decides how big a jump is, once the alarm rings. Y i is the percentage size of jump number i, drawn fresh each time.",
+     "do": [
+      {
+       "eq": "y",
+       "x": 400,
+       "y": 70,
+       "size": 40,
+       "parts": [
+        [
+         "ln(1 + Yᵢ) ~ N(",
+         "a"
+        ],
+        [
+         "μJ",
+         "mj",
+         null,
+         true
+        ],
+        [
+         ", ",
+         "c",
+         null,
+         true
+        ],
+        [
+         "σJ²",
+         "sj",
+         null,
+         true
+        ],
+        [
+         ")",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Merton's choice: the log of one plus the jump is a bell curve. So the jump size is lognormal, the same family Black-Scholes uses for the wiggle. Convenient, not forced. Later models swap in other shapes.",
+     "speak": "Merton's choice: the log of one plus the jump is a bell curve. So the jump size is lognormal, the same family Black Scholes uses for the wiggle. Convenient, not forced. Later models swap in other shapes.",
+     "do": [
+      {
+       "box": "y0",
+       "x": 60,
+       "y": 120,
+       "w": 680,
+       "h": 76,
+       "text": "log-size is a bell curve → size is lognormal",
+       "sub": "convenient, not forced",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Mu J is the average log-size. It sets whether jumps lean up or down, and roughly how large they are. Zero means a gap is as likely up as down. A currency that sells off harder on bad news could have it set negative.",
+     "do": [
+      {
+       "reveal": "y",
+       "part": [
+        "mj",
+        "c"
+       ]
+      },
+      {
+       "hl": "y",
+       "part": "mj",
+       "tone": "amber"
+      },
+      {
+       "box": "y1",
+       "x": 60,
+       "y": 215,
+       "w": 330,
+       "h": 96,
+       "text": "μJ: which way, how big",
+       "sub": "0 = up or down equally",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Sigma J is the spread of jump sizes. Small means every jump is about the same size. Large means some releases barely move price and others are violent. That matches payrolls: a print near forecast barely moves the pair, and a huge surprise moves it many times as far.",
+     "do": [
+      {
+       "reveal": "y",
+       "part": "sj"
+      },
+      {
+       "hl": "y",
+       "part": "sj",
+       "tone": "purple"
+      },
+      {
+       "box": "y2",
+       "x": 410,
+       "y": 215,
+       "w": 330,
+       "h": 96,
+       "text": "σJ: how varied",
+       "sub": "small = all jumps alike",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Because each event carries its own random size, d J is called a compound Poisson process.",
+     "do": [
+      {
+       "hl": "y"
+      },
+      {
+       "note": "cp",
+       "x": 400,
+       "y": 360,
+       "text": "random timing × random size = compound Poisson",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three dials on one path",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a simulated year with the jump dials turned on. Red is the jump-diffusion path. The big jumps show up as vertical steps.",
+     "do": [
+      {
+       "chart": "y",
+       "x": 30,
+       "y": 40,
+       "w": 530,
+       "h": 380,
+       "title": "a simulated year, jumps switched on",
+       "xd": [
+        0,
+        252
+       ],
+       "yd": [
+        92,
+        118
+       ],
+       "yt": [
+        [
+         94,
+         "94"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         116,
+         "116"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         252,
+         "1 year"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "yj",
+       "chart": "y",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         2,
+         101.12
+        ],
+        [
+         4,
+         101.7
+        ],
+        [
+         6,
+         101.03
+        ],
+        [
+         8,
+         101.45
+        ],
+        [
+         10,
+         100.56
+        ],
+        [
+         12,
+         101.75
+        ],
+        [
+         14,
+         102.19
+        ],
+        [
+         16,
+         102.26
+        ],
+        [
+         18,
+         102.77
+        ],
+        [
+         20,
+         103.21
+        ],
+        [
+         22,
+         101.26
+        ],
+        [
+         23,
+         101.58
+        ],
+        [
+         23,
+         102.27
+        ],
+        [
+         24,
+         102.27
+        ],
+        [
+         26,
+         100.05
+        ],
+        [
+         28,
+         98.73
+        ],
+        [
+         30,
+         97.59
+        ],
+        [
+         32,
+         98.11
+        ],
+        [
+         34,
+         97.83
+        ],
+        [
+         36,
+         98.15
+        ],
+        [
+         38,
+         99.41
+        ],
+        [
+         40,
+         98.6
+        ],
+        [
+         42,
+         99.07
+        ],
+        [
+         44,
+         98.92
+        ],
+        [
+         46,
+         97.74
+        ],
+        [
+         48,
+         96.5
+        ],
+        [
+         50,
+         96.33
+        ],
+        [
+         52,
+         98.05
+        ],
+        [
+         54,
+         98.86
+        ],
+        [
+         56,
+         98.56
+        ],
+        [
+         57,
+         99.05
+        ],
+        [
+         57,
+         96.15
+        ],
+        [
+         58,
+         96.15
+        ],
+        [
+         60,
+         95.06
+        ],
+        [
+         62,
+         95.47
+        ],
+        [
+         64,
+         95.12
+        ],
+        [
+         66,
+         94.71
+        ],
+        [
+         68,
+         95.09
+        ],
+        [
+         70,
+         95.07
+        ],
+        [
+         72,
+         96.36
+        ],
+        [
+         74,
+         96.71
+        ],
+        [
+         76,
+         99.1
+        ],
+        [
+         76,
+         101.45
+        ],
+        [
+         77,
+         101.45
+        ],
+        [
+         78,
+         102.17
+        ],
+        [
+         80,
+         102.47
+        ],
+        [
+         81,
+         101.65
+        ],
+        [
+         81,
+         108.63
+        ],
+        [
+         82,
+         108.63
+        ],
+        [
+         84,
+         108.03
+        ],
+        [
+         86,
+         107.77
+        ],
+        [
+         88,
+         106.39
+        ],
+        [
+         90,
+         107.9
+        ],
+        [
+         92,
+         108.11
+        ],
+        [
+         94,
+         108.22
+        ],
+        [
+         96,
+         109.97
+        ],
+        [
+         98,
+         109.57
+        ],
+        [
+         100,
+         109.38
+        ],
+        [
+         102,
+         109.08
+        ],
+        [
+         104,
+         109.27
+        ],
+        [
+         106,
+         107.96
+        ],
+        [
+         108,
+         108.58
+        ],
+        [
+         110,
+         107.17
+        ],
+        [
+         112,
+         108.78
+        ],
+        [
+         114,
+         110.69
+        ],
+        [
+         116,
+         109.01
+        ],
+        [
+         118,
+         112.46
+        ],
+        [
+         120,
+         111.15
+        ],
+        [
+         122,
+         110.94
+        ],
+        [
+         124,
+         110.39
+        ],
+        [
+         126,
+         111.53
+        ],
+        [
+         128,
+         112.38
+        ],
+        [
+         130,
+         112.29
+        ],
+        [
+         132,
+         109.12
+        ],
+        [
+         134,
+         109.3
+        ],
+        [
+         136,
+         110.28
+        ],
+        [
+         138,
+         112.18
+        ],
+        [
+         140,
+         113.0
+        ],
+        [
+         142,
+         111.71
+        ],
+        [
+         144,
+         110.27
+        ],
+        [
+         146,
+         109.71
+        ],
+        [
+         148,
+         109.63
+        ],
+        [
+         150,
+         107.9
+        ],
+        [
+         152,
+         109.03
+        ],
+        [
+         154,
+         108.98
+        ],
+        [
+         156,
+         110.1
+        ],
+        [
+         158,
+         112.41
+        ],
+        [
+         160,
+         113.59
+        ],
+        [
+         162,
+         114.36
+        ],
+        [
+         164,
+         115.37
+        ],
+        [
+         166,
+         115.72
+        ],
+        [
+         168,
+         114.19
+        ],
+        [
+         170,
+         113.62
+        ],
+        [
+         172,
+         113.76
+        ],
+        [
+         174,
+         114.79
+        ],
+        [
+         176,
+         115.17
+        ],
+        [
+         178,
+         114.6
+        ],
+        [
+         180,
+         114.51
+        ],
+        [
+         182,
+         115.05
+        ],
+        [
+         184,
+         114.65
+        ],
+        [
+         186,
+         113.28
+        ],
+        [
+         188,
+         112.59
+        ],
+        [
+         190,
+         112.34
+        ],
+        [
+         192,
+         110.63
+        ],
+        [
+         194,
+         111.84
+        ],
+        [
+         196,
+         110.81
+        ],
+        [
+         198,
+         111.01
+        ],
+        [
+         200,
+         110.09
+        ],
+        [
+         202,
+         109.29
+        ],
+        [
+         204,
+         110.43
+        ],
+        [
+         206,
+         111.08
+        ],
+        [
+         208,
+         112.07
+        ],
+        [
+         210,
+         112.26
+        ],
+        [
+         210,
+         111.92
+        ],
+        [
+         211,
+         111.92
+        ],
+        [
+         212,
+         111.08
+        ],
+        [
+         214,
+         111.33
+        ],
+        [
+         216,
+         110.69
+        ],
+        [
+         218,
+         113.06
+        ],
+        [
+         220,
+         113.23
+        ],
+        [
+         222,
+         112.71
+        ],
+        [
+         224,
+         110.71
+        ],
+        [
+         225,
+         110.88
+        ],
+        [
+         225,
+         104.29
+        ],
+        [
+         226,
+         104.29
+        ],
+        [
+         228,
+         102.5
+        ],
+        [
+         230,
+         100.5
+        ],
+        [
+         232,
+         102.52
+        ],
+        [
+         234,
+         103.4
+        ],
+        [
+         236,
+         101.62
+        ],
+        [
+         238,
+         102.1
+        ],
+        [
+         240,
+         102.0
+        ],
+        [
+         242,
+         101.76
+        ],
+        [
+         244,
+         100.39
+        ],
+        [
+         246,
+         99.94
+        ],
+        [
+         248,
+         102.13
+        ],
+        [
+         250,
+         102.36
+        ],
+        [
+         252,
+         103.72
+        ]
+       ],
+       "tone": "red",
+       "ms": 1800
+      }
+     ]
+    },
+    {
+     "say": "The dashed path uses the very same wiggles, with lambda set to zero. No jumps at all. That's plain Black-Scholes.",
+     "speak": "The dashed path uses the very same wiggles, with lambda set to zero. No jumps at all. That's plain Black Scholes.",
+     "do": [
+      {
+       "series": "y0",
+       "chart": "y",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         2,
+         101.12
+        ],
+        [
+         4,
+         101.7
+        ],
+        [
+         6,
+         101.03
+        ],
+        [
+         8,
+         101.45
+        ],
+        [
+         10,
+         100.56
+        ],
+        [
+         12,
+         101.75
+        ],
+        [
+         14,
+         102.19
+        ],
+        [
+         16,
+         102.26
+        ],
+        [
+         18,
+         102.77
+        ],
+        [
+         20,
+         103.21
+        ],
+        [
+         22,
+         101.26
+        ],
+        [
+         24,
+         101.04
+        ],
+        [
+         26,
+         98.85
+        ],
+        [
+         28,
+         97.55
+        ],
+        [
+         30,
+         96.42
+        ],
+        [
+         32,
+         96.93
+        ],
+        [
+         34,
+         96.65
+        ],
+        [
+         36,
+         96.98
+        ],
+        [
+         38,
+         98.21
+        ],
+        [
+         40,
+         97.42
+        ],
+        [
+         42,
+         97.88
+        ],
+        [
+         44,
+         97.74
+        ],
+        [
+         46,
+         96.57
+        ],
+        [
+         48,
+         95.34
+        ],
+        [
+         50,
+         95.18
+        ],
+        [
+         52,
+         96.87
+        ],
+        [
+         54,
+         97.67
+        ],
+        [
+         56,
+         97.38
+        ],
+        [
+         58,
+         98.33
+        ],
+        [
+         60,
+         97.22
+        ],
+        [
+         62,
+         97.63
+        ],
+        [
+         64,
+         97.28
+        ],
+        [
+         66,
+         96.86
+        ],
+        [
+         68,
+         97.25
+        ],
+        [
+         70,
+         97.22
+        ],
+        [
+         72,
+         98.55
+        ],
+        [
+         74,
+         98.91
+        ],
+        [
+         76,
+         101.35
+        ],
+        [
+         78,
+         100.79
+        ],
+        [
+         80,
+         101.09
+        ],
+        [
+         82,
+         101.29
+        ],
+        [
+         84,
+         100.73
+        ],
+        [
+         86,
+         100.49
+        ],
+        [
+         88,
+         99.21
+        ],
+        [
+         90,
+         100.61
+        ],
+        [
+         92,
+         100.81
+        ],
+        [
+         94,
+         100.91
+        ],
+        [
+         96,
+         102.54
+        ],
+        [
+         98,
+         102.17
+        ],
+        [
+         100,
+         101.99
+        ],
+        [
+         102,
+         101.71
+        ],
+        [
+         104,
+         101.88
+        ],
+        [
+         106,
+         100.66
+        ],
+        [
+         108,
+         101.25
+        ],
+        [
+         110,
+         99.93
+        ],
+        [
+         112,
+         101.44
+        ],
+        [
+         114,
+         103.21
+        ],
+        [
+         116,
+         101.65
+        ],
+        [
+         118,
+         104.86
+        ],
+        [
+         120,
+         103.64
+        ],
+        [
+         122,
+         103.45
+        ],
+        [
+         124,
+         102.93
+        ],
+        [
+         126,
+         104.0
+        ],
+        [
+         128,
+         104.78
+        ],
+        [
+         130,
+         104.71
+        ],
+        [
+         132,
+         101.74
+        ],
+        [
+         134,
+         101.91
+        ],
+        [
+         136,
+         102.83
+        ],
+        [
+         138,
+         104.6
+        ],
+        [
+         140,
+         105.36
+        ],
+        [
+         142,
+         104.16
+        ],
+        [
+         144,
+         102.82
+        ],
+        [
+         146,
+         102.3
+        ],
+        [
+         148,
+         102.23
+        ],
+        [
+         150,
+         100.61
+        ],
+        [
+         152,
+         101.67
+        ],
+        [
+         154,
+         101.62
+        ],
+        [
+         156,
+         102.67
+        ],
+        [
+         158,
+         104.81
+        ],
+        [
+         160,
+         105.92
+        ],
+        [
+         162,
+         106.64
+        ],
+        [
+         164,
+         107.58
+        ],
+        [
+         166,
+         107.91
+        ],
+        [
+         168,
+         106.47
+        ],
+        [
+         170,
+         105.95
+        ],
+        [
+         172,
+         106.07
+        ],
+        [
+         174,
+         107.04
+        ],
+        [
+         176,
+         107.39
+        ],
+        [
+         178,
+         106.86
+        ],
+        [
+         180,
+         106.77
+        ],
+        [
+         182,
+         107.28
+        ],
+        [
+         184,
+         106.9
+        ],
+        [
+         186,
+         105.63
+        ],
+        [
+         188,
+         104.99
+        ],
+        [
+         190,
+         104.75
+        ],
+        [
+         192,
+         103.16
+        ],
+        [
+         194,
+         104.28
+        ],
+        [
+         196,
+         103.32
+        ],
+        [
+         198,
+         103.51
+        ],
+        [
+         200,
+         102.65
+        ],
+        [
+         202,
+         101.91
+        ],
+        [
+         204,
+         102.97
+        ],
+        [
+         206,
+         103.58
+        ],
+        [
+         208,
+         104.5
+        ],
+        [
+         210,
+         104.68
+        ],
+        [
+         212,
+         104.42
+        ],
+        [
+         214,
+         104.66
+        ],
+        [
+         216,
+         104.05
+        ],
+        [
+         218,
+         106.28
+        ],
+        [
+         220,
+         106.44
+        ],
+        [
+         222,
+         105.95
+        ],
+        [
+         224,
+         104.08
+        ],
+        [
+         226,
+         103.38
+        ],
+        [
+         228,
+         101.6
+        ],
+        [
+         230,
+         99.62
+        ],
+        [
+         232,
+         101.63
+        ],
+        [
+         234,
+         102.5
+        ],
+        [
+         236,
+         100.73
+        ],
+        [
+         238,
+         101.21
+        ],
+        [
+         240,
+         101.11
+        ],
+        [
+         242,
+         100.87
+        ],
+        [
+         244,
+         99.51
+        ],
+        [
+         246,
+         99.06
+        ],
+        [
+         248,
+         101.24
+        ],
+        [
+         250,
+         101.47
+        ],
+        [
+         252,
+         102.82
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "ms": 1500
+      },
+      {
+       "box": "z",
+       "x": 575,
+       "y": 60,
+       "w": 200,
+       "h": 84,
+       "text": "dashed: λ = 0",
+       "sub": "Black-Scholes",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the full model stacks three independent sources of randomness. Whether a jump happens: lambda. How big it is: mu J and sigma J. And the ordinary wiggle, running all the time: sigma.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 575,
+       "y": 165,
+       "w": 200,
+       "h": 70,
+       "text": "λ: whether",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "d2",
+       "x": 575,
+       "y": 250,
+       "w": 200,
+       "h": 70,
+       "text": "μJ, σJ: how big",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "box": "d3",
+       "x": 575,
+       "y": 335,
+       "w": 200,
+       "h": 70,
+       "text": "σ: the wiggle",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A worked number: twice a year",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Give the dial a number. Say jumps arrive twice a year, so lambda is 2 per year. Over half a year, lambda times T is 1. You expect one jump.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 55,
+       "size": 34,
+       "parts": [
+        [
+         "λT = 2 a year × ½ year = ",
+         "a"
+        ],
+        [
+         "1",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here are the Poisson odds of zero, one, two or three jumps in that half year.",
+     "do": [
+      {
+       "chart": "pc",
+       "x": 60,
+       "y": 95,
+       "w": 420,
+       "h": 320,
+       "title": "chance of exactly n jumps, λT = 1",
+       "xd": [
+        -0.6,
+        3.6
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "20%"
+        ],
+        [
+         0.4,
+         "40%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3 jumps"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "pb",
+       "chart": "pc",
+       "data": [
+        [
+         0,
+         0.368,
+         "",
+         "red"
+        ],
+        [
+         1,
+         0.368,
+         "",
+         "amber"
+        ],
+        [
+         2,
+         0.184,
+         "",
+         "amber"
+        ],
+        [
+         3,
+         0.061,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 56
+      }
+     ]
+    },
+    {
+     "say": "Expecting one jump doesn't mean you get one. The chance of at least one is about 63%. So about one time in three, the half year passes with no jump at all.",
+     "speak": "Expecting one jump doesn't mean you get one. The chance of at least one is about 63 percent. So about one time in three, the half year passes with no jump at all.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 500,
+       "y": 130,
+       "w": 260,
+       "h": 84,
+       "text": "≥ 1 jump: ≈ 63%",
+       "sub": "the amber bars",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "w2",
+       "x": 500,
+       "y": 235,
+       "w": 260,
+       "h": 84,
+       "text": "no jump: ≈ 1 in 3",
+       "sub": "the red bar",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Hold on to that. A quiet half year is perfectly normal, even when the jump risk is real.",
+     "do": [
+      {
+       "note": "q",
+       "x": 630,
+       "y": 370,
+       "text": "quiet ≠ no jump risk",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why jumps make fat tails",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What do jumps do to the spread of daily returns? Under Black-Scholes, returns over a fixed time are exactly a bell curve, the normal distribution. Its tails are thin: a huge move is astronomically rare.",
+     "speak": "What do jumps do to the spread of daily returns? Under Black Scholes, returns over a fixed time are exactly a bell curve, the normal distribution. Its tails are thin: a huge move is astronomically rare.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 30,
+       "y": 40,
+       "w": 440,
+       "h": 380,
+       "title": "daily returns, same overall variance",
+       "xd": [
+        -5,
+        5
+       ],
+       "yd": [
+        0,
+        0.56
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.25,
+         ".25"
+        ],
+        [
+         0.5,
+         ".5"
+        ]
+       ],
+       "xt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "+4 sd"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "dn",
+       "chart": "d",
+       "pts": [
+        [
+         -5.0,
+         0.0
+        ],
+        [
+         -4.9,
+         0.0
+        ],
+        [
+         -4.8,
+         0.0
+        ],
+        [
+         -4.7,
+         0.0
+        ],
+        [
+         -4.6,
+         0.0
+        ],
+        [
+         -4.5,
+         0.0
+        ],
+        [
+         -4.4,
+         0.0
+        ],
+        [
+         -4.3,
+         0.0
+        ],
+        [
+         -4.2,
+         0.0001
+        ],
+        [
+         -4.1,
+         0.0001
+        ],
+        [
+         -4.0,
+         0.0001
+        ],
+        [
+         -3.9,
+         0.0002
+        ],
+        [
+         -3.8,
+         0.0003
+        ],
+        [
+         -3.7,
+         0.0004
+        ],
+        [
+         -3.6,
+         0.0006
+        ],
+        [
+         -3.5,
+         0.0009
+        ],
+        [
+         -3.4,
+         0.0012
+        ],
+        [
+         -3.3,
+         0.0017
+        ],
+        [
+         -3.2,
+         0.0024
+        ],
+        [
+         -3.1,
+         0.0033
+        ],
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.8,
+         0.0079
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.6,
+         0.0136
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.3,
+         0.0283
+        ],
+        [
+         -2.2,
+         0.0355
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.1,
+         0.0033
+        ],
+        [
+         3.2,
+         0.0024
+        ],
+        [
+         3.3,
+         0.0017
+        ],
+        [
+         3.4,
+         0.0012
+        ],
+        [
+         3.5,
+         0.0009
+        ],
+        [
+         3.6,
+         0.0006
+        ],
+        [
+         3.7,
+         0.0004
+        ],
+        [
+         3.8,
+         0.0003
+        ],
+        [
+         3.9,
+         0.0002
+        ],
+        [
+         4.0,
+         0.0001
+        ],
+        [
+         4.1,
+         0.0001
+        ],
+        [
+         4.2,
+         0.0001
+        ],
+        [
+         4.3,
+         0.0
+        ],
+        [
+         4.4,
+         0.0
+        ],
+        [
+         4.5,
+         0.0
+        ],
+        [
+         4.6,
+         0.0
+        ],
+        [
+         4.7,
+         0.0
+        ],
+        [
+         4.8,
+         0.0
+        ],
+        [
+         4.9,
+         0.0
+        ],
+        [
+         5.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1300,
+       "label": "bell curve",
+       "lat": [
+        1.5,
+        0.36
+       ],
+       "lanchor": "start",
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "Add jumps. Now each day is a mixture. Most days, with chance about one minus lambda times the interval, there's no jump, and you get a narrow bell. On the rare jump day, you get the bell plus a jump, a much wider outcome.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 490,
+       "y": 50,
+       "w": 280,
+       "h": 84,
+       "text": "most days: no jump",
+       "sub": "a narrow bell",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "m2",
+       "x": 490,
+       "y": 150,
+       "w": 280,
+       "h": 84,
+       "text": "rare days: a jump",
+       "sub": "a much wider bell",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson's self-test. Why does that mixture give fat tails, instead of just a wider bell curve? Pause and think.",
+     "ask": {
+      "q": "Why does mixing in rare jumps give fat tails, not just a wider normal curve?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because the two groups pull in opposite directions. The many no-jump days bunch tighter around zero, so the middle gets taller and narrower. The rare jump days land far out, so the tails get fatter.",
+     "do": [
+      {
+       "series": "dm",
+       "chart": "d",
+       "pts": [
+        [
+         -5.0,
+         0.0017
+        ],
+        [
+         -4.9,
+         0.0018
+        ],
+        [
+         -4.8,
+         0.0019
+        ],
+        [
+         -4.7,
+         0.002
+        ],
+        [
+         -4.6,
+         0.0021
+        ],
+        [
+         -4.5,
+         0.0022
+        ],
+        [
+         -4.4,
+         0.0023
+        ],
+        [
+         -4.3,
+         0.0024
+        ],
+        [
+         -4.2,
+         0.0026
+        ],
+        [
+         -4.1,
+         0.0027
+        ],
+        [
+         -4.0,
+         0.0028
+        ],
+        [
+         -3.9,
+         0.0029
+        ],
+        [
+         -3.8,
+         0.003
+        ],
+        [
+         -3.7,
+         0.0031
+        ],
+        [
+         -3.6,
+         0.0033
+        ],
+        [
+         -3.5,
+         0.0034
+        ],
+        [
+         -3.4,
+         0.0035
+        ],
+        [
+         -3.3,
+         0.0037
+        ],
+        [
+         -3.2,
+         0.0038
+        ],
+        [
+         -3.1,
+         0.004
+        ],
+        [
+         -3.0,
+         0.0042
+        ],
+        [
+         -2.9,
+         0.0044
+        ],
+        [
+         -2.8,
+         0.0047
+        ],
+        [
+         -2.7,
+         0.0051
+        ],
+        [
+         -2.6,
+         0.0057
+        ],
+        [
+         -2.5,
+         0.0065
+        ],
+        [
+         -2.4,
+         0.0076
+        ],
+        [
+         -2.3,
+         0.0093
+        ],
+        [
+         -2.2,
+         0.0115
+        ],
+        [
+         -2.1,
+         0.0147
+        ],
+        [
+         -2.0,
+         0.0191
+        ],
+        [
+         -1.9,
+         0.0251
+        ],
+        [
+         -1.8,
+         0.033
+        ],
+        [
+         -1.7,
+         0.0433
+        ],
+        [
+         -1.6,
+         0.0564
+        ],
+        [
+         -1.5,
+         0.0729
+        ],
+        [
+         -1.4,
+         0.093
+        ],
+        [
+         -1.3,
+         0.117
+        ],
+        [
+         -1.2,
+         0.1451
+        ],
+        [
+         -1.1,
+         0.1772
+        ],
+        [
+         -1.0,
+         0.2129
+        ],
+        [
+         -0.9,
+         0.2515
+        ],
+        [
+         -0.8,
+         0.2921
+        ],
+        [
+         -0.7,
+         0.3335
+        ],
+        [
+         -0.6,
+         0.3741
+        ],
+        [
+         -0.5,
+         0.4124
+        ],
+        [
+         -0.4,
+         0.4467
+        ],
+        [
+         -0.3,
+         0.4754
+        ],
+        [
+         -0.2,
+         0.497
+        ],
+        [
+         -0.1,
+         0.5104
+        ],
+        [
+         0.0,
+         0.515
+        ],
+        [
+         0.1,
+         0.5104
+        ],
+        [
+         0.2,
+         0.497
+        ],
+        [
+         0.3,
+         0.4754
+        ],
+        [
+         0.4,
+         0.4467
+        ],
+        [
+         0.5,
+         0.4124
+        ],
+        [
+         0.6,
+         0.3741
+        ],
+        [
+         0.7,
+         0.3335
+        ],
+        [
+         0.8,
+         0.2921
+        ],
+        [
+         0.9,
+         0.2515
+        ],
+        [
+         1.0,
+         0.2129
+        ],
+        [
+         1.1,
+         0.1772
+        ],
+        [
+         1.2,
+         0.1451
+        ],
+        [
+         1.3,
+         0.117
+        ],
+        [
+         1.4,
+         0.093
+        ],
+        [
+         1.5,
+         0.0729
+        ],
+        [
+         1.6,
+         0.0564
+        ],
+        [
+         1.7,
+         0.0433
+        ],
+        [
+         1.8,
+         0.033
+        ],
+        [
+         1.9,
+         0.0251
+        ],
+        [
+         2.0,
+         0.0191
+        ],
+        [
+         2.1,
+         0.0147
+        ],
+        [
+         2.2,
+         0.0115
+        ],
+        [
+         2.3,
+         0.0093
+        ],
+        [
+         2.4,
+         0.0076
+        ],
+        [
+         2.5,
+         0.0065
+        ],
+        [
+         2.6,
+         0.0057
+        ],
+        [
+         2.7,
+         0.0051
+        ],
+        [
+         2.8,
+         0.0047
+        ],
+        [
+         2.9,
+         0.0044
+        ],
+        [
+         3.0,
+         0.0042
+        ],
+        [
+         3.1,
+         0.004
+        ],
+        [
+         3.2,
+         0.0038
+        ],
+        [
+         3.3,
+         0.0037
+        ],
+        [
+         3.4,
+         0.0035
+        ],
+        [
+         3.5,
+         0.0034
+        ],
+        [
+         3.6,
+         0.0033
+        ],
+        [
+         3.7,
+         0.0031
+        ],
+        [
+         3.8,
+         0.003
+        ],
+        [
+         3.9,
+         0.0029
+        ],
+        [
+         4.0,
+         0.0028
+        ],
+        [
+         4.1,
+         0.0027
+        ],
+        [
+         4.2,
+         0.0026
+        ],
+        [
+         4.3,
+         0.0024
+        ],
+        [
+         4.4,
+         0.0023
+        ],
+        [
+         4.5,
+         0.0022
+        ],
+        [
+         4.6,
+         0.0021
+        ],
+        [
+         4.7,
+         0.002
+        ],
+        [
+         4.8,
+         0.0019
+        ],
+        [
+         4.9,
+         0.0018
+        ],
+        [
+         5.0,
+         0.0017
+        ]
+       ],
+       "tone": "red",
+       "ms": 1300,
+       "label": "with jumps",
+       "lat": [
+        0.45,
+        0.53
+       ],
+       "lanchor": "start",
+       "ldy": 0
+      },
+      {
+       "box": "m3",
+       "x": 490,
+       "y": 255,
+       "w": 280,
+       "h": 84,
+       "text": "taller, narrower middle",
+       "sub": "+ fatter tails",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Excess kurtosis",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The tails are too thin to see on that scale, so let's zoom in on the right-hand tail, far out past two and a half standard deviations.",
+     "do": [
+      {
+       "chart": "t",
+       "x": 30,
+       "y": 40,
+       "w": 470,
+       "h": 380,
+       "title": "the right tail, zoomed in",
+       "xd": [
+        2.5,
+        5
+       ],
+       "yd": [
+        0,
+        19.63136
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         2.5,
+         "2.5"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5 sd"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "tn",
+       "chart": "t",
+       "pts": [
+        [
+         2.5,
+         17.528
+        ],
+        [
+         2.55,
+         15.449
+        ],
+        [
+         2.6,
+         13.583
+        ],
+        [
+         2.65,
+         11.912
+        ],
+        [
+         2.7,
+         10.421
+        ],
+        [
+         2.75,
+         9.094
+        ],
+        [
+         2.8,
+         7.915
+        ],
+        [
+         2.85,
+         6.873
+        ],
+        [
+         2.9,
+         5.953
+        ],
+        [
+         2.95,
+         5.143
+        ],
+        [
+         3.0,
+         4.432
+        ],
+        [
+         3.05,
+         3.81
+        ],
+        [
+         3.1,
+         3.267
+        ],
+        [
+         3.15,
+         2.794
+        ],
+        [
+         3.2,
+         2.384
+        ],
+        [
+         3.25,
+         2.029
+        ],
+        [
+         3.3,
+         1.723
+        ],
+        [
+         3.35,
+         1.459
+        ],
+        [
+         3.4,
+         1.232
+        ],
+        [
+         3.45,
+         1.038
+        ],
+        [
+         3.5,
+         0.873
+        ],
+        [
+         3.55,
+         0.732
+        ],
+        [
+         3.6,
+         0.612
+        ],
+        [
+         3.65,
+         0.51
+        ],
+        [
+         3.7,
+         0.425
+        ],
+        [
+         3.75,
+         0.353
+        ],
+        [
+         3.8,
+         0.292
+        ],
+        [
+         3.85,
+         0.241
+        ],
+        [
+         3.9,
+         0.199
+        ],
+        [
+         3.95,
+         0.163
+        ],
+        [
+         4.0,
+         0.134
+        ],
+        [
+         4.05,
+         0.109
+        ],
+        [
+         4.1,
+         0.089
+        ],
+        [
+         4.15,
+         0.073
+        ],
+        [
+         4.2,
+         0.059
+        ],
+        [
+         4.25,
+         0.048
+        ],
+        [
+         4.3,
+         0.039
+        ],
+        [
+         4.35,
+         0.031
+        ],
+        [
+         4.4,
+         0.025
+        ],
+        [
+         4.45,
+         0.02
+        ],
+        [
+         4.5,
+         0.016
+        ],
+        [
+         4.55,
+         0.013
+        ],
+        [
+         4.6,
+         0.01
+        ],
+        [
+         4.65,
+         0.008
+        ],
+        [
+         4.7,
+         0.006
+        ],
+        [
+         4.75,
+         0.005
+        ],
+        [
+         4.8,
+         0.004
+        ],
+        [
+         4.85,
+         0.003
+        ],
+        [
+         4.9,
+         0.002
+        ],
+        [
+         4.95,
+         0.002
+        ],
+        [
+         5.0,
+         0.001
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200,
+       "label": "bell curve",
+       "lat": [
+        2.62,
+        13.583
+       ],
+       "lanchor": "start",
+       "ldx": 12,
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "Out here, the curve with jumps sits clearly above the bell. Those are the rare jump days. A four-sd day that the bell calls almost impossible is far more common.",
+     "do": [
+      {
+       "series": "tm",
+       "chart": "t",
+       "pts": [
+        [
+         2.5,
+         6.496
+        ],
+        [
+         2.55,
+         6.061
+        ],
+        [
+         2.6,
+         5.697
+        ],
+        [
+         2.65,
+         5.39
+        ],
+        [
+         2.7,
+         5.132
+        ],
+        [
+         2.75,
+         4.912
+        ],
+        [
+         2.8,
+         4.724
+        ],
+        [
+         2.85,
+         4.562
+        ],
+        [
+         2.9,
+         4.421
+        ],
+        [
+         2.95,
+         4.296
+        ],
+        [
+         3.0,
+         4.185
+        ],
+        [
+         3.05,
+         4.084
+        ],
+        [
+         3.1,
+         3.992
+        ],
+        [
+         3.15,
+         3.906
+        ],
+        [
+         3.2,
+         3.825
+        ],
+        [
+         3.25,
+         3.748
+        ],
+        [
+         3.3,
+         3.675
+        ],
+        [
+         3.35,
+         3.604
+        ],
+        [
+         3.4,
+         3.535
+        ],
+        [
+         3.45,
+         3.468
+        ],
+        [
+         3.5,
+         3.402
+        ],
+        [
+         3.55,
+         3.337
+        ],
+        [
+         3.6,
+         3.273
+        ],
+        [
+         3.65,
+         3.209
+        ],
+        [
+         3.7,
+         3.147
+        ],
+        [
+         3.75,
+         3.085
+        ],
+        [
+         3.8,
+         3.023
+        ],
+        [
+         3.85,
+         2.962
+        ],
+        [
+         3.9,
+         2.902
+        ],
+        [
+         3.95,
+         2.842
+        ],
+        [
+         4.0,
+         2.783
+        ],
+        [
+         4.05,
+         2.724
+        ],
+        [
+         4.1,
+         2.666
+        ],
+        [
+         4.15,
+         2.608
+        ],
+        [
+         4.2,
+         2.551
+        ],
+        [
+         4.25,
+         2.495
+        ],
+        [
+         4.3,
+         2.439
+        ],
+        [
+         4.35,
+         2.384
+        ],
+        [
+         4.4,
+         2.329
+        ],
+        [
+         4.45,
+         2.275
+        ],
+        [
+         4.5,
+         2.222
+        ],
+        [
+         4.55,
+         2.169
+        ],
+        [
+         4.6,
+         2.117
+        ],
+        [
+         4.65,
+         2.066
+        ],
+        [
+         4.7,
+         2.016
+        ],
+        [
+         4.75,
+         1.966
+        ],
+        [
+         4.8,
+         1.917
+        ],
+        [
+         4.85,
+         1.868
+        ],
+        [
+         4.9,
+         1.821
+        ],
+        [
+         4.95,
+         1.774
+        ],
+        [
+         5.0,
+         1.728
+        ]
+       ],
+       "tone": "red",
+       "ms": 1200,
+       "label": "with jumps",
+       "lat": [
+        4.2,
+        2.551
+       ],
+       "lanchor": "middle",
+       "ldx": 0,
+       "ldy": -18
+      }
+     ]
+    },
+    {
+     "say": "Tall middle plus fat tails has a name: excess kurtosis, also called leptokurtosis. A bell curve scores 3 on kurtosis, or 0 in excess form. Jump-diffusion scores above that. Pure Black-Scholes can't, by construction.",
+     "speak": "Tall middle plus fat tails has a name: excess kurtosis, also called leptokurtosis. A bell curve scores 3 on kurtosis, or 0 in excess form. Jump-diffusion scores above that. Pure Black Scholes can't, by construction.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 520,
+       "y": 60,
+       "w": 250,
+       "h": 96,
+       "text": "excess kurtosis",
+       "sub": "bell = 0 · jumps > 0",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Our own stats already measure this symptom. Skewness, excess kurtosis, and historical VaR and CVaR, measures of how bad the worst days are, are computed on every trade-return series, without fitting a jump model at all.",
+     "speak": "Our own stats already measure this symptom. Skewness, excess kurtosis, and historical value at risk and conditional value at risk, measures of how bad the worst days are, are computed on every trade-return series, without fitting a jump model at all.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 520,
+       "y": 180,
+       "w": 250,
+       "h": 140,
+       "text": "already built:\nskew, kurtosis,\nVaR, CVaR",
+       "sub": "no jump model fitted",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why jumps make the smile",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now options. In Black-Scholes there's one sigma for every strike. Take real option prices, back out the sigma that would produce each one, and you'd expect a flat line. That's implied volatility.",
+     "speak": "Now options. In Black Scholes there's one sigma for every strike. Take real option prices, back out the sigma that would produce each one, and you'd expect a flat line. That's implied volatility.",
+     "do": [
+      {
+       "chart": "s",
+       "x": 30,
+       "y": 40,
+       "w": 480,
+       "h": 380,
+       "title": "implied vol by strike (Merton prices)",
+       "xd": [
+        80,
+        120
+       ],
+       "yd": [
+        10,
+        20
+       ],
+       "yt": [
+        [
+         11,
+         "11%"
+        ],
+        [
+         19,
+         "19%"
+        ]
+       ],
+       "xt": [
+        [
+         80,
+         "80"
+        ],
+        [
+         100,
+         "spot 100"
+        ],
+        [
+         120,
+         "120"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "fl",
+       "chart": "s",
+       "pts": [
+        [
+         80,
+         11.22
+        ],
+        [
+         120,
+         11.22
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "ms": 700,
+       "label": "flat σ",
+       "lat": [
+        116,
+        11.22
+       ],
+       "lanchor": "end",
+       "ldy": 18
+      }
+     ]
+    },
+    {
+     "say": "Another self-test question. Why would plain Black-Scholes underprice deep out-of-the-money options, when the market has real jump risk? Pause and think.",
+     "speak": "Another self-test question. Why would plain Black Scholes underprice deep out-of-the-money options, when the market has real jump risk? Pause and think.",
+     "ask": {
+      "q": "Why does flat-σ Black-Scholes underprice deep out-of-the-money options when jumps are real?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "A deep out-of-the-money option only pays if a large, sudden move happens before expiry. It's a bet on a surprise. A smooth path makes that nearly impossible, so flat sigma prices it too cheap.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 525,
+       "y": 60,
+       "w": 250,
+       "h": 110,
+       "text": "far strikes =\nbets on a surprise",
+       "sub": "flat σ: too cheap",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here I priced options with Merton's formula, then backed out the flat sigma each price implies. The line bends up at the edges. That's the volatility smile, or the skew when it's lopsided.",
+     "do": [
+      {
+       "series": "sm",
+       "chart": "s",
+       "pts": [
+        [
+         80,
+         18.59
+        ],
+        [
+         82,
+         17.93
+        ],
+        [
+         84,
+         17.22
+        ],
+        [
+         86,
+         16.43
+        ],
+        [
+         88,
+         15.55
+        ],
+        [
+         90,
+         14.58
+        ],
+        [
+         92,
+         13.56
+        ],
+        [
+         94,
+         12.6
+        ],
+        [
+         96,
+         11.85
+        ],
+        [
+         98,
+         11.38
+        ],
+        [
+         100,
+         11.22
+        ],
+        [
+         102,
+         11.36
+        ],
+        [
+         104,
+         11.77
+        ],
+        [
+         106,
+         12.42
+        ],
+        [
+         108,
+         13.24
+        ],
+        [
+         110,
+         14.12
+        ],
+        [
+         112,
+         14.99
+        ],
+        [
+         114,
+         15.78
+        ],
+        [
+         116,
+         16.49
+        ],
+        [
+         118,
+         17.11
+        ],
+        [
+         120,
+         17.68
+        ]
+       ],
+       "tone": "red",
+       "ms": 1500,
+       "label": "the smile",
+       "lat": [
+        84,
+        17.22
+       ],
+       "lanchor": "start",
+       "ldx": 8,
+       "ldy": -10
+      },
+      {
+       "box": "s2",
+       "x": 525,
+       "y": 190,
+       "w": 250,
+       "h": 110,
+       "text": "the smile:\njumps, priced",
+       "sub": "through a flat-σ formula",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Jumps are one of the two classic explanations of the smile. The other is stochastic volatility, volatility that itself moves, which is the Heston lesson.",
+     "do": [
+      {
+       "note": "o",
+       "x": 650,
+       "y": 350,
+       "text": "other cause:\nmoving volatility",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The pricing formula, piece by piece",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Merton's price comes out as an average of Black-Scholes prices, one for each possible number of jumps before expiry. Let's build it.",
+     "speak": "Merton's price comes out as an average of Black Scholes prices, one for each possible number of jumps before expiry. Let's build it.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "C = ",
+         "c"
+        ],
+        [
+         "Σₙ",
+         "sum",
+         null,
+         true
+        ],
+        [
+         " ",
+         "s0",
+         null,
+         true
+        ],
+        [
+         "e^(−λ′T)(λ′T)ⁿ/n!",
+         "w",
+         null,
+         true
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "BS(σₙ, rₙ)",
+         "bs",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The weight is the Poisson chance of exactly n jumps over the option's life T. It's the same odds as our bar chart. Lambda prime is a small adjustment from Merton's derivation.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "w"
+      },
+      {
+       "hl": "m",
+       "part": "w",
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 50,
+       "y": 130,
+       "w": 330,
+       "h": 84,
+       "text": "weight: P(exactly n jumps)",
+       "sub": "λ′ = λ(1 + k)",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Times a plain Black-Scholes price, the same formula as last class, but at a volatility bumped up for those n jumps.",
+     "speak": "Times a plain Black Scholes price, the same formula as last class, but at a volatility bumped up for those n jumps.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "x",
+        "bs"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": "bs",
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 130,
+       "w": 330,
+       "h": 84,
+       "text": "Black-Scholes, if n jumps",
+       "sub": "at a bumped volatility σₙ",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The bump: each jump adds sigma J squared of variance, spread over the time T. And the rate is adjusted so the drift stays consistent with n jumps.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 270,
+       "size": 32,
+       "parts": [
+        [
+         "σₙ² = σ² + ",
+         "a"
+        ],
+        [
+         "nσJ²/T",
+         "b",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "note": "nv",
+       "x": 400,
+       "y": 315,
+       "text": "k = e^(μJ + σJ²/2) − 1, the mean % jump",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Finally, add up over every n: zero jumps, one, two, and so on. A probability-weighted average of what-if prices.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "sum",
+        "s0"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": "sum",
+       "tone": "green"
+      },
+      {
+       "note": "ns",
+       "x": 400,
+       "y": 370,
+       "text": "Σ: add every “what if n jumps” price, weighted by its odds",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Because it pays for jump scenarios the flat model ignores, Merton's price is always at least as expensive as the zero-jump Black-Scholes price with the same sigma, and the extra sits at the far strikes. That's the smile again, from another angle.",
+     "speak": "Because it pays for jump scenarios the flat model ignores, Merton's price is always at least as expensive as the zero-jump Black Scholes price with the same sigma, and the extra sits at the far strikes. That's the smile again, from another angle.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "note": "ge",
+       "x": 400,
+       "y": 415,
+       "text": "Merton price ≥ Black-Scholes price, extra at the far strikes",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "NFP Friday versus a quiet Tuesday",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's worked example. Take GBP/USD on an average Tuesday with no big release. Moves come from ordinary order flow. A fitted lambda for that day would be close to zero.",
+     "speak": "The lesson's worked example. Take sterling dollar on an average Tuesday with no big release. Moves come from ordinary order flow. A fitted lambda for that day would be close to zero.",
+     "do": [
+      {
+       "box": "tu",
+       "x": 40,
+       "y": 40,
+       "w": 340,
+       "h": 84,
+       "text": "quiet Tuesday",
+       "sub": "λ close to zero",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now the two minutes around 8:30am ET on NFP Friday. Everyone knows when the number lands. Nobody knows what it will be. A big share of the day's variance can land in that one window.",
+     "speak": "Now the two minutes around half past eight New York time on N F P Friday. Everyone knows when the number lands. Nobody knows what it will be. A big share of the day's variance can land in that one window.",
+     "do": [
+      {
+       "box": "fr",
+       "x": 420,
+       "y": 40,
+       "w": 340,
+       "h": 84,
+       "text": "NFP Friday, 8:30am ET",
+       "sub": "time known, number unknown",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Another self-test question. Should one flat lambda cover that whole Friday? Or should it change through the day? Pause and decide.",
+     "ask": {
+      "q": "Should λ be one flat number for NFP Friday, or vary through the day? Why?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "It should vary. An honest model lets lambda spike for the few minutes around the release, and sit near zero the rest of the day. One flat number would overstate the quiet hours and understate the release, describing neither.",
+     "do": [
+      {
+       "chart": "lt",
+       "x": 40,
+       "y": 140,
+       "w": 720,
+       "h": 280,
+       "title": "jump intensity through NFP Friday (schematic)",
+       "xd": [
+        6,
+        14
+       ],
+       "yd": [
+        0,
+        1.1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "high"
+        ]
+       ],
+       "xt": [
+        [
+         6,
+         "6am"
+        ],
+        [
+         8.5,
+         "8:30 ET"
+        ],
+        [
+         14,
+         "2pm"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "lts",
+       "chart": "lt",
+       "pts": [
+        [
+         6.0,
+         0.05
+        ],
+        [
+         6.05,
+         0.05
+        ],
+        [
+         6.1,
+         0.05
+        ],
+        [
+         6.15,
+         0.05
+        ],
+        [
+         6.2,
+         0.05
+        ],
+        [
+         6.25,
+         0.05
+        ],
+        [
+         6.3,
+         0.05
+        ],
+        [
+         6.35,
+         0.05
+        ],
+        [
+         6.4,
+         0.05
+        ],
+        [
+         6.45,
+         0.05
+        ],
+        [
+         6.5,
+         0.05
+        ],
+        [
+         6.55,
+         0.05
+        ],
+        [
+         6.6,
+         0.05
+        ],
+        [
+         6.65,
+         0.05
+        ],
+        [
+         6.7,
+         0.05
+        ],
+        [
+         6.75,
+         0.05
+        ],
+        [
+         6.8,
+         0.05
+        ],
+        [
+         6.85,
+         0.05
+        ],
+        [
+         6.9,
+         0.05
+        ],
+        [
+         6.95,
+         0.05
+        ],
+        [
+         7.0,
+         0.05
+        ],
+        [
+         7.05,
+         0.05
+        ],
+        [
+         7.1,
+         0.05
+        ],
+        [
+         7.15,
+         0.05
+        ],
+        [
+         7.2,
+         0.05
+        ],
+        [
+         7.25,
+         0.05
+        ],
+        [
+         7.3,
+         0.05
+        ],
+        [
+         7.35,
+         0.05
+        ],
+        [
+         7.4,
+         0.05
+        ],
+        [
+         7.45,
+         0.05
+        ],
+        [
+         7.5,
+         0.05
+        ],
+        [
+         7.55,
+         0.05
+        ],
+        [
+         7.6,
+         0.05
+        ],
+        [
+         7.65,
+         0.05
+        ],
+        [
+         7.7,
+         0.05
+        ],
+        [
+         7.75,
+         0.05
+        ],
+        [
+         7.8,
+         0.05
+        ],
+        [
+         7.85,
+         0.05
+        ],
+        [
+         7.9,
+         0.05
+        ],
+        [
+         7.95,
+         0.05
+        ],
+        [
+         8.0,
+         0.05
+        ],
+        [
+         8.05,
+         0.05
+        ],
+        [
+         8.1,
+         0.05
+        ],
+        [
+         8.15,
+         0.05
+        ],
+        [
+         8.2,
+         0.05
+        ],
+        [
+         8.25,
+         0.05
+        ],
+        [
+         8.3,
+         0.051
+        ],
+        [
+         8.35,
+         0.061
+        ],
+        [
+         8.4,
+         0.141
+        ],
+        [
+         8.45,
+         0.441
+        ],
+        [
+         8.5,
+         0.888
+        ],
+        [
+         8.55,
+         0.949
+        ],
+        [
+         8.6,
+         0.531
+        ],
+        [
+         8.65,
+         0.179
+        ],
+        [
+         8.7,
+         0.067
+        ],
+        [
+         8.75,
+         0.051
+        ],
+        [
+         8.8,
+         0.05
+        ],
+        [
+         8.85,
+         0.05
+        ],
+        [
+         8.9,
+         0.05
+        ],
+        [
+         8.95,
+         0.05
+        ],
+        [
+         9.0,
+         0.05
+        ],
+        [
+         9.05,
+         0.05
+        ],
+        [
+         9.1,
+         0.05
+        ],
+        [
+         9.15,
+         0.05
+        ],
+        [
+         9.2,
+         0.05
+        ],
+        [
+         9.25,
+         0.05
+        ],
+        [
+         9.3,
+         0.05
+        ],
+        [
+         9.35,
+         0.05
+        ],
+        [
+         9.4,
+         0.05
+        ],
+        [
+         9.45,
+         0.05
+        ],
+        [
+         9.5,
+         0.05
+        ],
+        [
+         9.55,
+         0.05
+        ],
+        [
+         9.6,
+         0.05
+        ],
+        [
+         9.65,
+         0.05
+        ],
+        [
+         9.7,
+         0.05
+        ],
+        [
+         9.75,
+         0.05
+        ],
+        [
+         9.8,
+         0.05
+        ],
+        [
+         9.85,
+         0.05
+        ],
+        [
+         9.9,
+         0.05
+        ],
+        [
+         9.95,
+         0.05
+        ],
+        [
+         10.0,
+         0.05
+        ],
+        [
+         10.05,
+         0.05
+        ],
+        [
+         10.1,
+         0.05
+        ],
+        [
+         10.15,
+         0.05
+        ],
+        [
+         10.2,
+         0.05
+        ],
+        [
+         10.25,
+         0.05
+        ],
+        [
+         10.3,
+         0.05
+        ],
+        [
+         10.35,
+         0.05
+        ],
+        [
+         10.4,
+         0.05
+        ],
+        [
+         10.45,
+         0.05
+        ],
+        [
+         10.5,
+         0.05
+        ],
+        [
+         10.55,
+         0.05
+        ],
+        [
+         10.6,
+         0.05
+        ],
+        [
+         10.65,
+         0.05
+        ],
+        [
+         10.7,
+         0.05
+        ],
+        [
+         10.75,
+         0.05
+        ],
+        [
+         10.8,
+         0.05
+        ],
+        [
+         10.85,
+         0.05
+        ],
+        [
+         10.9,
+         0.05
+        ],
+        [
+         10.95,
+         0.05
+        ],
+        [
+         11.0,
+         0.05
+        ],
+        [
+         11.05,
+         0.05
+        ],
+        [
+         11.1,
+         0.05
+        ],
+        [
+         11.15,
+         0.05
+        ],
+        [
+         11.2,
+         0.05
+        ],
+        [
+         11.25,
+         0.05
+        ],
+        [
+         11.3,
+         0.05
+        ],
+        [
+         11.35,
+         0.05
+        ],
+        [
+         11.4,
+         0.05
+        ],
+        [
+         11.45,
+         0.05
+        ],
+        [
+         11.5,
+         0.05
+        ],
+        [
+         11.55,
+         0.05
+        ],
+        [
+         11.6,
+         0.05
+        ],
+        [
+         11.65,
+         0.05
+        ],
+        [
+         11.7,
+         0.05
+        ],
+        [
+         11.75,
+         0.05
+        ],
+        [
+         11.8,
+         0.05
+        ],
+        [
+         11.85,
+         0.05
+        ],
+        [
+         11.9,
+         0.05
+        ],
+        [
+         11.95,
+         0.05
+        ],
+        [
+         12.0,
+         0.05
+        ],
+        [
+         12.05,
+         0.05
+        ],
+        [
+         12.1,
+         0.05
+        ],
+        [
+         12.15,
+         0.05
+        ],
+        [
+         12.2,
+         0.05
+        ],
+        [
+         12.25,
+         0.05
+        ],
+        [
+         12.3,
+         0.05
+        ],
+        [
+         12.35,
+         0.05
+        ],
+        [
+         12.4,
+         0.05
+        ],
+        [
+         12.45,
+         0.05
+        ],
+        [
+         12.5,
+         0.05
+        ],
+        [
+         12.55,
+         0.05
+        ],
+        [
+         12.6,
+         0.05
+        ],
+        [
+         12.65,
+         0.05
+        ],
+        [
+         12.7,
+         0.05
+        ],
+        [
+         12.75,
+         0.05
+        ],
+        [
+         12.8,
+         0.05
+        ],
+        [
+         12.85,
+         0.05
+        ],
+        [
+         12.9,
+         0.05
+        ],
+        [
+         12.95,
+         0.05
+        ],
+        [
+         13.0,
+         0.05
+        ],
+        [
+         13.05,
+         0.05
+        ],
+        [
+         13.1,
+         0.05
+        ],
+        [
+         13.15,
+         0.05
+        ],
+        [
+         13.2,
+         0.05
+        ],
+        [
+         13.25,
+         0.05
+        ],
+        [
+         13.3,
+         0.05
+        ],
+        [
+         13.35,
+         0.05
+        ],
+        [
+         13.4,
+         0.05
+        ],
+        [
+         13.45,
+         0.05
+        ],
+        [
+         13.5,
+         0.05
+        ],
+        [
+         13.55,
+         0.05
+        ],
+        [
+         13.6,
+         0.05
+        ],
+        [
+         13.65,
+         0.05
+        ],
+        [
+         13.7,
+         0.05
+        ],
+        [
+         13.75,
+         0.05
+        ],
+        [
+         13.8,
+         0.05
+        ],
+        [
+         13.85,
+         0.05
+        ],
+        [
+         13.9,
+         0.05
+        ],
+        [
+         13.95,
+         0.05
+        ],
+        [
+         14.0,
+         0.05
+        ]
+       ],
+       "tone": "red",
+       "ms": 1500
+      },
+      {
+       "series": "ltf",
+       "chart": "lt",
+       "pts": [
+        [
+         6,
+         0.12
+        ],
+        [
+         14,
+         0.12
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "ms": 600,
+       "label": "one flat λ",
+       "lat": [
+        12.6,
+        0.12
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "That's why desks price event vol. A one-week option that straddles a payrolls print trades at a higher implied vol than one over a quiet week. And after the print, implied vol drops sharply. That's vol crush: the event is over, so lambda falls back.",
+     "do": [
+      {
+       "note": "ev",
+       "x": 560,
+       "y": 230,
+       "text": "event vol before · vol crush after",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: the Swiss franc, 2015",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In September 2011, money was pouring into the Swiss franc as a safe haven. The Swiss National Bank, the SNB, set a floor: one euro would cost at least 1.20 francs, and it would buy currency in unlimited amounts to defend it.",
+     "speak": "In September 2011, money was pouring into the Swiss franc as a safe haven. The Swiss National Bank, the S N B, set a floor: one euro would cost at least one twenty francs, and it would buy currency in unlimited amounts to defend it.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 40,
+       "w": 500,
+       "h": 380,
+       "title": "EUR/CHF (approx. shape, not data)",
+       "xd": [
+        2011.6,
+        2015.5
+       ],
+       "yd": [
+        0.84,
+        1.28
+       ],
+       "yt": [
+        [
+         0.9,
+         "0.90"
+        ],
+        [
+         1.0,
+         "1.00"
+        ],
+        [
+         1.2,
+         "1.20"
+        ]
+       ],
+       "xt": [
+        [
+         2012,
+         "2012"
+        ],
+        [
+         2013,
+         "2013"
+        ],
+        [
+         2014,
+         "2014"
+        ],
+        [
+         2015,
+         "2015"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "fl",
+       "chart": "c",
+       "pts": [
+        [
+         2011.6,
+         1.2
+        ],
+        [
+         2015.5,
+         1.2
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "ms": 600,
+       "label": "floor 1.20",
+       "lat": [
+        2011.65,
+        1.2
+       ],
+       "lanchor": "start",
+       "ldy": 16
+      }
+     ]
+    },
+    {
+     "say": "The floor held for more than three years. EUR/CHF sat just above 1.20, and its day-to-day volatility shrank to almost nothing. Many traders ran leveraged long positions, with stop-losses just under the floor.",
+     "speak": "The floor held for more than three years. euro Swiss franc sat just above one twenty, and its day-to-day volatility shrank to almost nothing. Many traders ran leveraged long positions, with stop-losses just under the floor.",
+     "do": [
+      {
+       "series": "pre",
+       "chart": "c",
+       "pts": [
+        [
+         2011.7,
+         1.204
+        ],
+        [
+         2011.72,
+         1.201
+        ],
+        [
+         2011.74,
+         1.201
+        ],
+        [
+         2011.76,
+         1.201
+        ],
+        [
+         2011.78,
+         1.202
+        ],
+        [
+         2011.8,
+         1.202
+        ],
+        [
+         2011.82,
+         1.206
+        ],
+        [
+         2011.84,
+         1.206
+        ],
+        [
+         2011.86,
+         1.208
+        ],
+        [
+         2011.88,
+         1.202
+        ],
+        [
+         2011.9,
+         1.202
+        ],
+        [
+         2011.92,
+         1.202
+        ],
+        [
+         2011.94,
+         1.203
+        ],
+        [
+         2011.96,
+         1.204
+        ],
+        [
+         2011.98,
+         1.206
+        ],
+        [
+         2012.0,
+         1.207
+        ],
+        [
+         2012.02,
+         1.206
+        ],
+        [
+         2012.04,
+         1.206
+        ],
+        [
+         2012.06,
+         1.204
+        ],
+        [
+         2012.08,
+         1.205
+        ],
+        [
+         2012.1,
+         1.205
+        ],
+        [
+         2012.12,
+         1.202
+        ],
+        [
+         2012.14,
+         1.201
+        ],
+        [
+         2012.16,
+         1.202
+        ],
+        [
+         2012.18,
+         1.202
+        ],
+        [
+         2012.2,
+         1.201
+        ],
+        [
+         2012.22,
+         1.202
+        ],
+        [
+         2012.24,
+         1.202
+        ],
+        [
+         2012.26,
+         1.201
+        ],
+        [
+         2012.28,
+         1.203
+        ],
+        [
+         2012.3,
+         1.202
+        ],
+        [
+         2012.32,
+         1.201
+        ],
+        [
+         2012.34,
+         1.203
+        ],
+        [
+         2012.36,
+         1.204
+        ],
+        [
+         2012.38,
+         1.204
+        ],
+        [
+         2012.4,
+         1.205
+        ],
+        [
+         2012.42,
+         1.201
+        ],
+        [
+         2012.44,
+         1.202
+        ],
+        [
+         2012.46,
+         1.201
+        ],
+        [
+         2012.48,
+         1.203
+        ],
+        [
+         2012.5,
+         1.202
+        ],
+        [
+         2012.52,
+         1.201
+        ],
+        [
+         2012.54,
+         1.202
+        ],
+        [
+         2012.56,
+         1.204
+        ],
+        [
+         2012.58,
+         1.204
+        ],
+        [
+         2012.6,
+         1.204
+        ],
+        [
+         2012.62,
+         1.201
+        ],
+        [
+         2012.64,
+         1.201
+        ],
+        [
+         2012.66,
+         1.201
+        ],
+        [
+         2012.68,
+         1.202
+        ],
+        [
+         2012.7,
+         1.202
+        ],
+        [
+         2012.72,
+         1.201
+        ],
+        [
+         2012.74,
+         1.201
+        ],
+        [
+         2012.76,
+         1.202
+        ],
+        [
+         2012.78,
+         1.202
+        ],
+        [
+         2012.8,
+         1.201
+        ],
+        [
+         2012.82,
+         1.201
+        ],
+        [
+         2012.84,
+         1.204
+        ],
+        [
+         2012.86,
+         1.202
+        ],
+        [
+         2012.88,
+         1.201
+        ],
+        [
+         2012.9,
+         1.204
+        ],
+        [
+         2012.92,
+         1.204
+        ],
+        [
+         2012.94,
+         1.206
+        ],
+        [
+         2012.96,
+         1.205
+        ],
+        [
+         2012.98,
+         1.208
+        ],
+        [
+         2013.0,
+         1.21
+        ],
+        [
+         2013.02,
+         1.209
+        ],
+        [
+         2013.04,
+         1.207
+        ],
+        [
+         2013.06,
+         1.21
+        ],
+        [
+         2013.08,
+         1.211
+        ],
+        [
+         2013.1,
+         1.211
+        ],
+        [
+         2013.12,
+         1.212
+        ],
+        [
+         2013.14,
+         1.209
+        ],
+        [
+         2013.16,
+         1.211
+        ],
+        [
+         2013.18,
+         1.211
+        ],
+        [
+         2013.2,
+         1.212
+        ],
+        [
+         2013.22,
+         1.21
+        ],
+        [
+         2013.24,
+         1.21
+        ],
+        [
+         2013.26,
+         1.211
+        ],
+        [
+         2013.28,
+         1.214
+        ],
+        [
+         2013.3,
+         1.211
+        ],
+        [
+         2013.32,
+         1.209
+        ],
+        [
+         2013.34,
+         1.208
+        ],
+        [
+         2013.36,
+         1.206
+        ],
+        [
+         2013.38,
+         1.205
+        ],
+        [
+         2013.4,
+         1.206
+        ],
+        [
+         2013.42,
+         1.208
+        ],
+        [
+         2013.44,
+         1.209
+        ],
+        [
+         2013.46,
+         1.207
+        ],
+        [
+         2013.48,
+         1.209
+        ],
+        [
+         2013.5,
+         1.211
+        ],
+        [
+         2013.52,
+         1.211
+        ],
+        [
+         2013.54,
+         1.211
+        ],
+        [
+         2013.56,
+         1.21
+        ],
+        [
+         2013.58,
+         1.212
+        ],
+        [
+         2013.6,
+         1.215
+        ],
+        [
+         2013.62,
+         1.215
+        ],
+        [
+         2013.64,
+         1.213
+        ],
+        [
+         2013.66,
+         1.212
+        ],
+        [
+         2013.68,
+         1.211
+        ],
+        [
+         2013.7,
+         1.212
+        ],
+        [
+         2013.72,
+         1.211
+        ],
+        [
+         2013.74,
+         1.212
+        ],
+        [
+         2013.76,
+         1.21
+        ],
+        [
+         2013.78,
+         1.212
+        ],
+        [
+         2013.8,
+         1.211
+        ],
+        [
+         2013.82,
+         1.212
+        ],
+        [
+         2013.84,
+         1.211
+        ],
+        [
+         2013.86,
+         1.21
+        ],
+        [
+         2013.88,
+         1.206
+        ],
+        [
+         2013.9,
+         1.203
+        ],
+        [
+         2013.92,
+         1.201
+        ],
+        [
+         2013.94,
+         1.204
+        ],
+        [
+         2013.96,
+         1.204
+        ],
+        [
+         2013.98,
+         1.206
+        ],
+        [
+         2014.0,
+         1.205
+        ],
+        [
+         2014.02,
+         1.209
+        ],
+        [
+         2014.04,
+         1.207
+        ],
+        [
+         2014.06,
+         1.205
+        ],
+        [
+         2014.08,
+         1.207
+        ],
+        [
+         2014.1,
+         1.209
+        ],
+        [
+         2014.12,
+         1.21
+        ],
+        [
+         2014.14,
+         1.21
+        ],
+        [
+         2014.16,
+         1.209
+        ],
+        [
+         2014.18,
+         1.205
+        ],
+        [
+         2014.2,
+         1.206
+        ],
+        [
+         2014.22,
+         1.204
+        ],
+        [
+         2014.24,
+         1.204
+        ],
+        [
+         2014.26,
+         1.201
+        ],
+        [
+         2014.28,
+         1.201
+        ],
+        [
+         2014.3,
+         1.203
+        ],
+        [
+         2014.32,
+         1.201
+        ],
+        [
+         2014.34,
+         1.201
+        ],
+        [
+         2014.36,
+         1.201
+        ],
+        [
+         2014.38,
+         1.202
+        ],
+        [
+         2014.4,
+         1.203
+        ],
+        [
+         2014.42,
+         1.203
+        ],
+        [
+         2014.44,
+         1.202
+        ],
+        [
+         2014.46,
+         1.203
+        ],
+        [
+         2014.48,
+         1.201
+        ],
+        [
+         2014.5,
+         1.201
+        ],
+        [
+         2014.52,
+         1.201
+        ],
+        [
+         2014.54,
+         1.205
+        ],
+        [
+         2014.56,
+         1.205
+        ],
+        [
+         2014.58,
+         1.204
+        ],
+        [
+         2014.6,
+         1.201
+        ],
+        [
+         2014.62,
+         1.201
+        ],
+        [
+         2014.64,
+         1.201
+        ],
+        [
+         2014.66,
+         1.202
+        ],
+        [
+         2014.68,
+         1.202
+        ],
+        [
+         2014.7,
+         1.202
+        ],
+        [
+         2014.72,
+         1.202
+        ],
+        [
+         2014.74,
+         1.203
+        ],
+        [
+         2014.76,
+         1.201
+        ],
+        [
+         2014.78,
+         1.201
+        ],
+        [
+         2014.8,
+         1.201
+        ],
+        [
+         2014.82,
+         1.202
+        ],
+        [
+         2014.84,
+         1.203
+        ],
+        [
+         2014.86,
+         1.205
+        ],
+        [
+         2014.88,
+         1.205
+        ],
+        [
+         2014.9,
+         1.204
+        ],
+        [
+         2014.92,
+         1.204
+        ],
+        [
+         2014.94,
+         1.205
+        ],
+        [
+         2014.96,
+         1.203
+        ],
+        [
+         2014.98,
+         1.202
+        ],
+        [
+         2015.0,
+         1.201
+        ],
+        [
+         2015.02,
+         1.203
+        ],
+        [
+         2015.04,
+         1.201
+        ]
+       ],
+       "tone": "green",
+       "ms": 1500
+      },
+      {
+       "box": "c1",
+       "x": 545,
+       "y": 50,
+       "w": 230,
+       "h": 84,
+       "text": "3 years: tiny σ",
+       "sub": "stops just under 1.20",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On the morning of the 15th of January 2015, the SNB dropped the floor without warning, and cut its deposit rate to −0.75%. Within minutes, EUR/CHF fell below 0.90. It ended the day near parity, one to one.",
+     "speak": "On the morning of the 15th of January 2015, the S N B dropped the floor without warning, and cut its deposit rate to minus nought point seven five percent. Within minutes, euro Swiss franc fell below ninety centimes. It ended the day near parity, one to one.",
+     "do": [
+      {
+       "series": "jmp",
+       "chart": "c",
+       "pts": [
+        [
+         2015.04,
+         1.201
+        ],
+        [
+         2015.04,
+         0.88
+        ],
+        [
+         2015.06,
+         1.0
+        ],
+        [
+         2015.25,
+         1.02
+        ]
+       ],
+       "tone": "red",
+       "ms": 1000
+      },
+      {
+       "box": "c2",
+       "x": 545,
+       "y": 150,
+       "w": 230,
+       "h": 84,
+       "text": "15 Jan 2015",
+       "sub": "below 0.90 in minutes",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Very little traded on the way down. Quotes vanished. Stops under 1.20 were filled far below, because there was no price in between to fill them at.",
+     "speak": "Very little traded on the way down. Quotes vanished. Stops under one twenty were filled far below, because there was no price in between to fill them at.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 545,
+       "y": 250,
+       "w": 230,
+       "h": 84,
+       "text": "stops filled\nfar below",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Many retail clients lost more than their whole account. FXCM, a large US retail broker, needed an emergency $300 million loan. Alpari UK went insolvent.",
+     "speak": "Many retail clients lost more than their whole account. F X C M, a large U S retail broker, needed an emergency 300 million dollar loan. Alpari U K went insolvent.",
+     "do": [
+      {
+       "box": "c4",
+       "x": 545,
+       "y": 345,
+       "w": 230,
+       "h": 70,
+       "text": "FXCM rescued,\nAlpari UK failed",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading the franc through the model",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Read it in this lesson's notation. The floor years had a tiny sigma, because the central bank was holding it down. Nearly all the risk sat in lambda and mu J: a rare jump, of huge size, in a direction everyone could name.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 60,
+       "size": 40,
+       "parts": [
+        [
+         "μ dt + ",
+         "a"
+        ],
+        [
+         "σ dW",
+         "s",
+         "green"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "dJ",
+         "j",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "fs",
+       "x": 395,
+       "y": 112,
+       "text": "tiny: held down",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "fj",
+       "x": 555,
+       "y": 112,
+       "text": "all the risk",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fit a jump model to the 2012 to 2014 path alone, and it would put both near zero, because no jump happened in the sample.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 150,
+       "w": 680,
+       "h": 76,
+       "text": "fit on 2012–2014 alone → λ ≈ 0",
+       "sub": "no jump in the sample",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the stop-losses assumed something stronger still: a continuous path that would trade through their level. A stop is an order, not a guaranteed price.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 245,
+       "w": 680,
+       "h": 76,
+       "text": "a stop is an order, not a guaranteed price",
+       "sub": "it assumes a smooth path",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Calm is not the same as safe. On a pegged or floored rate, unusually quiet volatility is where the jump risk hides. The quiet years were what it looks like when someone is holding a door shut.",
+     "do": [
+      {
+       "note": "cs",
+       "x": 400,
+       "y": 375,
+       "text": "calm ≠ safe: quiet σ can hide jump risk",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where even Merton breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Even Merton's model assumed things the franc broke. It assumes jumps arrive at a constant rate, independent of everything else. Here, lambda was a policy decision.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 50,
+       "w": 720,
+       "h": 76,
+       "text": "assumed: a constant λ",
+       "sub": "here: λ was a policy decision",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It assumes a neat lognormal jump size. Here, the size was set by wherever buyers and sellers reappeared.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 76,
+       "text": "assumed: a lognormal size",
+       "sub": "here: wherever liquidity came back",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And its pricing formula assumes jump risk is diversifiable: different jumps cancel out in a big portfolio. Here, the loss hit everyone positioned for the floor at once.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 76,
+       "text": "assumed: jump risk diversifies away",
+       "sub": "here: it hit everyone at once",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The model is a better map than Black-Scholes, not a perfect one.",
+     "speak": "The model is a better map than Black Scholes, not a perfect one.",
+     "do": [
+      {
+       "note": "bm",
+       "x": 400,
+       "y": 385,
+       "text": "a better map, not a perfect one",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The full Merton formula shows up less in practice than the idea behind it. Three ways the idea is used.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 40,
+       "text": "the idea travels further than the formula",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "One: richer models, local and stochastic volatility, and Lévy models, a family that mixes smooth and jump parts. They're fitted straight to the observed smile. Merton's is one of the earliest and simplest of them.",
+     "speak": "One: richer models, local and stochastic volatility, and Levy models, a family that mixes smooth and jump parts. They're fitted straight to the observed smile. Merton's is one of the earliest and simplest of them.",
+     "do": [
+      {
+       "icon": "u1",
+       "name": "key",
+       "x": 50,
+       "y": 70,
+       "s": 0.75,
+       "tone": "purple"
+      },
+      {
+       "box": "u1b",
+       "x": 160,
+       "y": 75,
+       "w": 600,
+       "h": 76,
+       "text": "Lévy and stochastic-vol models",
+       "sub": "fitted to the smile; Merton is the simplest",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Two: just quote event vol. Desks mark a separate implied vol for the days around known releases. That respects jump risk without ever fitting lambda, mu J or sigma J.",
+     "do": [
+      {
+       "icon": "u2",
+       "name": "megaphone",
+       "x": 50,
+       "y": 180,
+       "s": 0.75,
+       "tone": "blue"
+      },
+      {
+       "box": "u2b",
+       "x": 160,
+       "y": 185,
+       "w": 600,
+       "h": 76,
+       "text": "quote “event vol” around releases",
+       "sub": "model-light, no λ fitted",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three: around known binary events in stocks, like earnings, drug-trial results or court rulings, a jump model separates ordinary daily variance from the event's own. Kou's 2002 model gives up-jumps and down-jumps separate dials, since crashes tend to be bigger than melt-ups.",
+     "do": [
+      {
+       "icon": "u3",
+       "name": "scales",
+       "x": 50,
+       "y": 290,
+       "s": 0.75,
+       "tone": "green"
+      },
+      {
+       "box": "u3b",
+       "x": 160,
+       "y": 295,
+       "w": 600,
+       "h": 76,
+       "text": "binary events; Kou (2002)",
+       "sub": "separate up-jump and down-jump dials",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "More broadly, the same framing, returns aren't normal and the excess sits in rare jumps, runs through VaR, stress tests and margin setting.",
+     "speak": "More broadly, the same framing, returns aren't normal and the excess sits in rare jumps, runs through value at risk, stress tests and margin setting.",
+     "do": [
+      {
+       "note": "tr",
+       "x": 400,
+       "y": 415,
+       "text": "also: VaR, stress tests, margins",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five common pitfalls. One: treating lambda as one flat constant. Averaging over a month blurs payrolls Friday and the quiet Tuesday into one number that describes neither. It's the most common misuse of the base model.",
+     "do": [
+      {
+       "box": "p0",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 68,
+       "text": "1 · one flat λ all month",
+       "sub": "blurs NFP Friday and quiet Tuesday into one number",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: trusting a single fit of the dials. Lots of small jumps, high diffusion volatility, or a few big jumps can look statistically alike on realistic samples. Check the fit is stable across sub-periods and methods.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 108,
+       "w": 720,
+       "h": 68,
+       "text": "2 · trusting one fit of the dials",
+       "sub": "many σ, λ, μJ, σJ mixes look alike; check sub-periods",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: the diversifiability assumption. A payrolls print doesn't move just one pair. It can move stock indices, rates and other pairs at the same moment, which is closer to market-wide than one-off.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 186,
+       "w": 720,
+       "h": 68,
+       "text": "3 · assuming FX event risk diversifies",
+       "sub": "one payrolls print moves FX, stocks and rates at once",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four: a discrete jump is still an approximation. Real releases are often a burst of very fast trading over a few seconds, so don't read a fitted jump as the exact price the market teleported to.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 264,
+       "w": 720,
+       "h": 68,
+       "text": "4 · reading a jump as an exact teleport",
+       "sub": "real releases are a blur of very fast trading",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Five: fat tails in a trade-return series confirm the symptom. They don't prove that building a jump model would improve anything out of sample. That would have to be tested, not assumed.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 342,
+       "w": 720,
+       "h": 68,
+       "text": "5 · fat tails ≠ a jump model will help",
+       "sub": "the symptom is not proof; it needs testing",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, what this project has and hasn't built. Nothing here fits a jump-diffusion model or prices options with one. This is a theory lesson.",
+     "do": [
+      {
+       "box": "n1",
+       "x": 40,
+       "y": 40,
+       "w": 720,
+       "h": 76,
+       "text": "not built here: no λ, μJ, σJ fit, no option pricer",
+       "sub": "concept only",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The tempting claim to test was this: split moves into a jump part and a diffusion part, and that split predicts what comes next.",
+     "do": [
+      {
+       "box": "cl",
+       "x": 40,
+       "y": 140,
+       "w": 720,
+       "h": 76,
+       "text": "claim: jump vs diffusion split → predicts the next move",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On our desk's data, the measurement held up. Jumps are real, and they can be picked out. But the forward payoff was null: no forecasting edge was shown.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 240,
+       "w": 350,
+       "h": 90,
+       "text": "measurement: held up",
+       "sub": "jumps are real, identifiable",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "no",
+       "x": 410,
+       "y": 240,
+       "w": 350,
+       "h": 90,
+       "text": "forward payoff: null",
+       "sub": "no edge was shown",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the verdict is context. Use the split to say what kind of move just happened, not to call the next one. A floor like 1.20 tells you a jump is possible. Nothing here dates it.",
+     "speak": "So the verdict is context. Use the split to say what kind of move just happened, not to call the next one. A floor like one twenty tells you a jump is possible. Nothing here dates it.",
+     "do": [
+      {
+       "note": "use",
+       "x": 400,
+       "y": 370,
+       "text": "describes what just happened; does not forecast",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "note": "use2",
+       "x": 400,
+       "y": 410,
+       "text": "desk ledger: jump-diffusion · context",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Merton adds a rare jump term, d J, to the smooth Black-Scholes wiggle, so prices can tear, like a payrolls gap.",
+     "speak": "Let's recap. Merton adds a rare jump term, d J, to the smooth Black Scholes wiggle, so prices can tear, like a payrolls gap.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "dS/S = μ dt + σ dW + dJ",
+       "sub": "smooth wiggle + rare jump",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three dials run the jump: lambda for how often, mu J and sigma J for how big. Set lambda to zero and you're back to Black-Scholes.",
+     "speak": "Three dials run the jump: lambda for how often, mu J and sigma J for how big. Set lambda to zero and you're back to Black Scholes.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "λ how often · μJ, σJ how big",
+       "sub": "λ = 0 → Black-Scholes",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Mixing in jumps gives a tall middle and fat tails, and options with a smile. And as the franc showed, calm is not safe. On our data, jumps can be measured, but the split doesn't forecast.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "fat tails and the smile; calm ≠ safe",
+       "sub": "measurable, not a forecast",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the jump simulator, the scenario drill and the full self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the simulator, the drill and the self-test",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
