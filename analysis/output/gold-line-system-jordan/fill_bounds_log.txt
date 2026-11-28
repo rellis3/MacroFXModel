@@ -1,0 +1,14 @@
+base  vwap- IS  n  333 R/trade -0.085 total    -28 w/o top1%    -77
+base  vwap- OOS n  749 R/trade +0.302 total   +226 w/o top1%   +104
+base  vwap2 IS  n  297 R/trade -0.001 total     -0 w/o top1%    -39
+base  vwap2 OOS n  629 R/trade +0.377 total   +237 w/o top1%   +127
+pess  vwap- IS  n  438 R/trade -0.388 total   -170 w/o top1%   -229
+pess  vwap- OOS n  940 R/trade -0.026 total    -25 w/o top1%   -169
+pess  vwap2 IS  n  396 R/trade -0.322 total   -128 w/o top1%   -176
+pess  vwap2 OOS n  800 R/trade +0.021 total    +17 w/o top1%   -106
+next  vwap- IS  n  311 R/trade -0.226 total    -70 w/o top1%   -115
+next  vwap- OOS n  730 R/trade +0.098 total    +71 w/o top1%    -34
+next  vwap2 IS  n  269 R/trade -0.182 total    -49 w/o top1%    -84
+next  vwap2 OOS n  597 R/trade +0.143 total    +85 w/o top1%     +2
+
+[exited with code 0]

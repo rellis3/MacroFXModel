@@ -90,3 +90,19 @@ costs; 100 shuffles of fake lines with the same permutations for all 4.
   Jordan trades, with tick data), but it can't be confirmed on M1 bars. **The tick-data check of the retouch now
   comes first**, before any forward record or the lockbox. The primary verdict (UNDERPOWERED) stands, with weight
   lowered.
+
+## A2. Same-minute fill bounds (POST-HOC, descriptive, 2026-11-28)
+
+The tested rule fills in the arming minute only when that minute **closes** back through the line. The close isn't
+known at the fill, so this picks the good same-minute retouches and drops the ones that came back and then ran on.
+That's the same family of lookahead as the atlas `prevOutcomeSameDay` bug (2026-09-29). The bounds
+(`scripts/gold-line-system-jordan/fill_bounds.py`, log `fill_bounds_log.txt`):
+
+| Arming-minute rule | IS R a trade (total) | OOS R a trade (total, w/o top 1%) | OOS with VWAP 2σ filter |
+|---|---|---|---|
+| Tested: fill only if the minute closes back through (optimistic, uses the close) | −0.085 (−28R) | +0.302 (+226R, +104R) | +0.377 (+237R, +127R) |
+| Never fill in the arming minute | −0.226 (−70R) | +0.098 (+71R, −34R) | +0.143 (+85R, +2R) |
+| Every arming minute fills at the line (pessimistic) | −0.388 (−170R) | −0.026 (−25R, −169R) | +0.021 (+17R, −106R) |
+
+**Reading:** the headline +0.30 is an upper bound. On honest fills the system is about breakeven to slightly positive
+OOS, negative IS, and depends on the best 1%. Until tick data settles the same-minute order, treat it as unproven.
