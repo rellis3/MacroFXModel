@@ -265,6 +265,13 @@
    "minutes": 17,
    "blurb": "Why shuffled tests cheat on price data, how walk-forward fixes it, and why the windows near a split still leak until you purge and embargo them. No statistics background needed.",
    "lesson": "lessons/walk-forward-purged-cv.html"
+  },
+  {
+   "slug": "yield-curve-growth-expectations",
+   "title": "The yield curve and growth, from scratch",
+   "minutes": 18,
+   "blurb": "What the yield curve is, how to read its shape and pull out the cuts it prices, and why an inversion measures expectations rather than timing a recession.",
+   "lesson": "lessons/yield-curve-growth-expectations.html"
   }
  ]
 }
