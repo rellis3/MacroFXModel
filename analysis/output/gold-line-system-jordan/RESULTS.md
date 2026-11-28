@@ -106,3 +106,22 @@ That's the same family of lookahead as the atlas `prevOutcomeSameDay` bug (2026-
 
 **Reading:** the headline +0.30 is an upper bound. On honest fills the system is about breakeven to slightly positive
 OOS, negative IS, and depends on the best 1%. Until tick data settles the same-minute order, treat it as unproven.
+
+## A3. Close-confirm entry (exploratory, owner's idea, 2026-11-28; no intrabar lookahead)
+
+After the poke arms the line, wait for a 1-minute close back inside the line (the arming minute included), then enter
+at the next minute's open. Stop and target as before, with the stop measured from the entry. Script
+`scripts/gold-line-system-jordan/close_confirm.py`, `close_confirm.json`, `close_confirm_log.txt`; 30 fake-line shuffles.
+
+| | IS R a trade (n) | OOS R a trade [90% CI] (n) | OOS total, w/o top 1% | Fake lines OOS mean (p95) |
+|---|---|---|---|---|
+| Close-confirm | −0.270 (307) | +0.089 [−0.070, +0.311] (694) | +62R, −40R | −0.149 (−0.057) |
+| Close-confirm + VWAP 2σ | −0.283 (258) | +0.072 [−0.103, +0.284] (550) | +40R, −36R | −0.139 (−0.033) |
+
+By year (close-confirm): 2021 −0.26, 2022 −0.28, 2023 +0.01, 2024 +0.01, 2025 +0.33, 2026 −0.05.
+
+**Reading:**
+- It beats fake lines by a wide margin (real above all 30 fakes), so the lines do mark something.
+- It isn't a system: IS loses, the OOS CI includes zero, the total without the best 1% is negative, and only 2025 is
+  clearly positive.
+- The VWAP filter doesn't help on this entry.
