@@ -99,6 +99,13 @@
    "lesson": "lessons/hurst-variance-ratio.html"
   },
   {
+   "slug": "interest-rate-parity",
+   "title": "Interest rate parity, from scratch",
+   "minutes": 19,
+   "blurb": "Why the forward exchange rate is pinned by two interest rates, why the same idea fails as a forecast, and what the carry trade is really paid for.",
+   "lesson": "lessons/interest-rate-parity.html"
+  },
+  {
    "slug": "ito-lemma",
    "title": "Brownian motion and Itô's lemma, from scratch",
    "minutes": 7,
