@@ -15,7 +15,7 @@ Generated 2026-11-28.
 | null | 263 |
 | underpowered | 225 |
 | context (base rates, descriptions: not counted as tests) | 90 |
-| pre-registrations with no banked verdict (below) | 91 |
+| pre-registrations with no banked verdict (below) | 92 |
 
 **What the count says (Lesson 02 §05).** If none of the 685 claims were real, tests at the usual 5% size would still pass
 about **34.3** of them by luck. 197 passed, so most passes are unlikely to be luck alone, but
@@ -869,6 +869,7 @@ These were designed as tests but never reached the Evidence Book. Each is either
 - `forge/REACTION_TRADES_PREREG.md`: Trading the reaction after the touch — pre-registration
 - `forge/REMAINING_TRAVEL_PREREG.md`: Layer 5 — REMAINING TRAVEL: from here, with the time left, how far can price still go?
 - `forge/REOPENED_AUDIT_RERUN_PREREG.md`: reopened-audit-rerun — do the 11 validated entries the 2026-10-31 code audit REOPENED stand once their specifi
+- `forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md`: residual-fx8-carry-forward — does the carry guard add to the FX8 residual book on new data?
 - `forge/RESIDUAL_FX8_FORWARD_PREREG.md`: residual-fx8-forward — does the frozen FX8 residual threshold book keep its edge on new data?
 - `forge/RESIDUAL_INTRADAY_PREREG.md`: Study 3 — intraday relative value: does a lagging market catch up? (pre-registration)
 - `forge/RUBBER_BAND_PREREG.md`: Study 2 — the rubber band: stretch from fair value at three speeds (pre-registration)
