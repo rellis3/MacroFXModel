@@ -10,18 +10,20 @@
 #   Helix Week Ahead       Sundays 18:00                         run_weekahead.bat      the week ahead, before the Asia open; window Sun 16:00-23:59
 #   Helix Release Special  weekdays 07:00, every 10 min to 22:30 run_special_check.bat  exits at once unless a rank-3 release printed 30-80 min ago has no special
 #   Helix Upload Retry     daily 08:15, every 2 h to 23:15       run_upload_retry.bat   retries failed uploads; exits at once when there are none
-# The Short and the podcast episode need no task: they are made by the morning / evening runs.
+#   Helix Podcast Daily    weekdays 07:50                        run_podcast.bat daily  the audio-first daily podcast (no browser); waits for a running recorder; window 07:30-12:00
+#   Helix Podcast Weekly   Sundays 18:50                         run_podcast.bat weekly the weekly deep dive (no browser), after the 18:00 week ahead; window Sun 18:30-23:59
+# The Short and the video's podcast episode need no task: they are made by the morning / evening runs. The release FLASH podcast needs none either: special_check.py builds it.
 param([switch]$WhatIf)
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $user = "$env:USERDOMAIN\$env:USERNAME"
 
-function Add-HelixTask([string]$Name, [string]$Bat, $Trigger, [bool]$Wake, [bool]$CatchUp, [TimeSpan]$Limit, [string]$What) {
+function Add-HelixTask([string]$Name, [string]$Bat, $Trigger, [bool]$Wake, [bool]$CatchUp, [TimeSpan]$Limit, [string]$What, [string]$Arg = '') {
   if (Get-ScheduledTask -TaskName $Name -ErrorAction SilentlyContinue) { Write-Host "exists, left as it is: $Name"; return }
   $path = Join-Path $here $Bat
   if (-not (Test-Path $path)) { throw "missing $path" }
-  if ($WhatIf) { Write-Host "would register: $Name -> $path  ($What)"; return }
-  $action = New-ScheduledTaskAction -Execute $path -WorkingDirectory $here
+  if ($WhatIf) { Write-Host "would register: $Name -> $path $Arg  ($What)"; return }
+  $action = if ($Arg) { New-ScheduledTaskAction -Execute $path -Argument $Arg -WorkingDirectory $here } else { New-ScheduledTaskAction -Execute $path -WorkingDirectory $here }
   $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit $Limit -MultipleInstances IgnoreNew
   $set.WakeToRun = $Wake
   $set.StartWhenAvailable = $CatchUp
@@ -55,3 +57,12 @@ Add-HelixTask 'Helix Release Special' 'run_special_check.bat' $special $false $f
 $retry = New-ScheduledTaskTrigger -Daily -At '08:15'
 $retry.Repetition = (New-ScheduledTaskTrigger -Once -At '08:15' -RepetitionInterval (New-TimeSpan -Hours 2) -RepetitionDuration (New-TimeSpan -Hours 15)).Repetition
 Add-HelixTask 'Helix Upload Retry' 'run_upload_retry.bat' $retry $false $true (New-TimeSpan -Minutes 45) 'H.E.L.I.X. upload retry queue: uploads a recorded video whose upload failed. Exits at once when the queue is empty.'
+
+# Weekdays 07:50: the audio-first daily podcast, after the 07:00 video. No browser (ffmpeg only); it waits behind a recorder that is still running (never ends it).
+# A missed start runs when the laptop is next on, inside 07:30-12:00 (podcast_build.py skips it after that).
+$podDaily = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Tuesday, Wednesday, Thursday, Friday -At '07:50'
+Add-HelixTask 'Helix Podcast Daily' 'run_podcast.bat' $podDaily $true $true (New-TimeSpan -Hours 2) 'H.E.L.I.X. daily podcast (audio only, two voices) to the private feed, weekdays after the 07:00 video. Telegram note from the server.' 'daily'
+
+# Sundays 18:50: the weekly deep dive, after the 18:00 week ahead video (window Sunday 18:30-23:59).
+$podWeekly = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At '18:50'
+Add-HelixTask 'Helix Podcast Weekly' 'run_podcast.bat' $podWeekly $true $true (New-TimeSpan -Hours 2) 'H.E.L.I.X. weekly podcast deep dive (audio only, two voices) to the private feed, Sunday evenings. Telegram note from the server.' 'weekly'

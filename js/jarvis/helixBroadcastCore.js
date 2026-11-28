@@ -63,6 +63,7 @@ export function publishedText(item) {
 
 /** The Telegram note for a failed run. */
 export function failedText(part, error) {
+  if (/^podcast-/.test(part)) return [`<b>H.E.L.I.X. · ${esc(PARTS[part])} FAILED</b>`, esc(error), 'Nothing new went to the podcast feed. The laptop log has the detail: jarvis_broadcast\\out\\podcast.log'].join('\n');
   return [`<b>H.E.L.I.X. · ${esc(PARTS[part] ?? 'Broadcast')} FAILED</b>`, esc(error), 'Nothing new went to YouTube. The laptop log has the detail: jarvis_broadcast\\out\\run.log'].join('\n');
 }
 

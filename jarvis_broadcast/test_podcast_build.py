@@ -1,0 +1,187 @@
+"""python -m pytest jarvis_broadcast/test_podcast_build.py. The H.E.L.I.X. podcast builder: episode ids and titles, windows, the running order and chapters, the ffmpeg
+command lines (no real ffmpeg except ONE tiny smoke test, skipped when ffmpeg is missing), the voice-provider choice, the server calls (fake network) and the flash hook."""
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import wave
+from datetime import date, datetime
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import helix_notify as hn  # noqa: E402
+import podcast_core as pc  # noqa: E402
+import special_check as sc  # noqa: E402
+
+
+def test_episode_ids_titles_and_parts():
+    assert pc.PARTS == {'daily': 'podcast-daily', 'weekly': 'podcast-weekly', 'flash': 'podcast-flash'}
+    assert pc.episode_id(date(2026, 11, 30), 'daily') == '2026-11-30-podcast-daily'
+    assert pc.episode_id(date(2026, 12, 4), 'flash', '2026-12-04|USD|13:30') == '2026-12-04-podcast-flash-2026-12-04-usd-13-30'
+    assert len(pc.episode_id(date(2026, 12, 4), 'flash', 'x' * 200)) == 64
+    assert pc.episode_title('daily', date(2026, 11, 30)) == 'H.E.L.I.X. Daily · Mon 30 Nov'
+    assert pc.episode_title('weekly', date(2026, 11, 29)) == 'H.E.L.I.X. Weekly · Sun 29 Nov'
+    assert pc.episode_title('flash', date(2026, 12, 4), 'US Non-farm payrolls').startswith('H.E.L.I.X. Release flash · US Non-farm payrolls')
+
+
+def test_windows():
+    assert pc.in_window('daily', datetime(2026, 11, 30, 7, 50))[0]
+    assert not pc.in_window('daily', datetime(2026, 11, 30, 7, 10))[0], 'never before the 07:00 video is done'
+    assert not pc.in_window('daily', datetime(2026, 11, 30, 13, 0))[0]
+    assert not pc.in_window('daily', datetime(2026, 11, 28, 8, 0))[0], 'weekdays only'
+    assert pc.in_window('weekly', datetime(2026, 11, 29, 18, 50))[0]
+    assert not pc.in_window('weekly', datetime(2026, 11, 29, 18, 10))[0], 'after the 18:00 week ahead'
+    assert not pc.in_window('weekly', datetime(2026, 11, 30, 19, 0))[0]
+    assert pc.in_window('flash', datetime(2026, 12, 4, 14, 20))[0]
+
+
+def test_timeline_puts_the_sting_first_a_stinger_between_chapters_and_marks_the_chapters():
+    plan = pc.timeline([2.0, 3.0, 1.5, 2.5], ['HOST', 'ANALYST', 'ANALYST', 'HOST'], ['Welcome', 'Welcome', 'The story', 'The story'])
+    kinds = [it['kind'] for it in plan['items']]
+    assert kinds == ['intro', 'line', 'line', 'sting', 'line', 'line']
+    l0, l1 = plan['items'][1], plan['items'][2]
+    assert l0['start'] == pc.INTRO_S and l0['pad'] == pc.TURN_S, 'a change of voice gets a longer gap'
+    assert l1['pad'] == round(pc.GAP_S + pc.CHAPTER_END_S, 3), 'same voice next, plus air before the stinger'
+    sting = plan['items'][3]
+    assert abs(sting['start'] - (l1['start'] + 3.0 + l1['pad'])) < 1e-6
+    ch = plan['chapters']
+    assert [c['title'] for c in ch] == ['Welcome', 'The story']
+    assert ch[0]['start'] == 0.0 and ch[0]['end'] == ch[1]['start'] == round(sting['start'] + pc.STING_S, 3)
+    assert ch[1]['end'] == plan['total'] and plan['total'] > plan['items'][-1]['start'] + 2.5
+
+
+def test_ffmetadata_chapters_in_milliseconds_and_escaped():
+    txt = pc.ffmetadata([{'title': 'The story; = #1', 'start': 0.0, 'end': 12.3456}, {'title': 'Sign-off', 'start': 12.3456, 'end': 20.0}], 'H.E.L.I.X. Daily · Mon 30 Nov')
+    assert txt.startswith(';FFMETADATA1\n')
+    assert 'START=0\nEND=12346\ntitle=The story\\; \\= \\#1' in txt and 'START=12346\nEND=20000\ntitle=Sign-off' in txt
+    assert txt.count('[CHAPTER]') == 2 and 'not a trade call' in txt
+
+
+def test_concat_order_and_list():
+    plan = pc.timeline([1.0, 1.0], ['HOST', 'ANALYST'], ['A', 'B'])
+    order, sil = pc.concat_order(plan, 'C:/w')
+    assert order[0] == 'C:/w/intro.wav' and 'C:/w/sting.wav' in order and order.count('C:/w/l_000.wav') == 1
+    assert sorted(sil) == sorted({round(it['pad'], 3) for it in plan['items'] if it['pad'] > 0})
+    assert pc.silence_name('C:/w', 0.42) == 'C:/w/sil_420.wav'
+    assert pc.concat_text(["C:\\a b\\it's.wav"]) == "file 'C:/a b/it'\\''s.wav'\n"
+
+
+def test_ffmpeg_commands_are_original_sound_ducked_loudnormed_with_chapters():
+    ff = 'ffmpeg'
+    for cmd in (pc.cmd_intro(ff, 'i.wav'), pc.cmd_sting(ff, 's.wav'), pc.cmd_bed(ff, 'b.wav', 600)):
+        ins = [cmd[i + 1] for i, a in enumerate(cmd) if a == '-i']
+        assert ins and all(x.startswith(('sine=', 'anoisesrc=')) for x in ins), 'generated tones and noise only: no audio file goes in'
+        assert '-f' in cmd and 'lavfi' in cmd
+    bed = ' '.join(pc.cmd_bed(ff, 'b.wav', 600))
+    assert 'duration=600' in bed and 'afade=t=out:st=597.00' in bed and f'volume={pc.BED_GAIN}' in bed
+    mix = ' '.join(pc.cmd_mix(ff, 'speech.wav', 'bed.wav', 'mixed.wav'))
+    assert 'sidechaincompress' in mix and '[b][k]sidechaincompress' in mix and 'amix=inputs=2:duration=first' in mix
+    assert pc.loud_first() == 'loudnorm=I=-16.0:TP=-1.0:LRA=11.0:print_format=json'
+    m = {'input_i': '-20.1', 'input_tp': '-3.2', 'input_lra': '6.0', 'input_thresh': '-30.5', 'target_offset': '0.2'}
+    fin = pc.cmd_final(ff, 'mixed.wav', 'ch.txt', 'o.mp3', m)
+    j = ' '.join(fin)
+    assert 'measured_I=-20.1' in j and 'linear=true' in j and '-map_chapters 1' in j and '-map_metadata 1' in j and 'libmp3lame' in j and '-id3v2_version 3' in j
+    assert 'measured_I' not in ' '.join(pc.cmd_final(ff, 'a', 'b', 'c', None)), 'one pass when the first gave nothing'
+    assert pc.cmd_line_wav(ff, 'l.mp3', 'l.wav')[-1] == 'l.wav' and '44100' in pc.cmd_line_wav(ff, 'l.mp3', 'l.wav')
+    assert pc.cmd_concat(ff, 'list.txt', 's.wav')[-3:] == ['-c', 'copy', 's.wav']
+
+
+def test_voice_provider_never_switches_mid_episode():
+    assert pc.voice_provider(None, 9000) is None
+    assert pc.voice_provider({'provider': 'edge'}, 9000) is None
+    assert pc.voice_provider({'provider': 'eleven', 'eleven': {'left': 20000}}, 9000) is None
+    assert pc.voice_provider({'provider': 'eleven', 'eleven': {'left': 5000}}, 9000) == 'edge', 'not enough budget: the whole episode on the free voice'
+
+
+class _Resp(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_script_call_is_never_retried_and_carries_the_release():
+    calls = []
+
+    def down(req, timeout):
+        calls.append(req)
+        raise urllib.error.URLError('down')
+    assert hn.podcast_script('https://h', 'daily', opener=down, sleep=lambda s: None, log=lambda m: None) is None
+    assert len(calls) == 1, 'one try: a retried POST could pay for a second model call'
+
+    def ok(req, timeout):
+        calls.append(req)
+        return _Resp(json.dumps({'ok': True, 'segments': []}).encode())
+    hn.podcast_script('https://h', 'flash', {'key': 'k', 'ccy': 'USD', 'ms': 1764855000000, 'name': 'NFP'}, model=False, opener=ok, log=lambda m: None)
+    u = calls[-1].full_url
+    assert u.startswith('https://h/api/helix/podcast/script?kind=flash') and 'model=0' in u and 'releaseMs=1764855000000' in u and 'releaseCcy=USD' in u
+    assert calls[-1].get_method() == 'POST'
+
+
+def test_voice_call_returns_bytes_and_does_not_retry_a_4xx():
+    seen = []
+
+    def ok(req, timeout):
+        seen.append(json.loads(req.data))
+        return _Resp(b'\xff\xfb' + b'\x00' * 2000)
+    buf = hn.podcast_voice('https://h', 'Hello.', 'ANALYST', 'edge', opener=ok, log=lambda m: None)
+    assert buf and len(buf) > 1000 and seen[-1] == {'text': 'Hello.', 'speaker': 'ANALYST', 'provider': 'edge'}
+    n = []
+
+    def refused(req, timeout):
+        n.append(1)
+        raise urllib.error.HTTPError(req.full_url, 403, 'no', {}, io.BytesIO(b'{}'))
+    assert hn.podcast_voice('https://h', 'x', 'HOST', opener=refused, sleep=lambda s: None, log=lambda m: None) is None and n == [1]
+    m = []
+
+    def flaky(req, timeout):
+        m.append(1)
+        raise urllib.error.HTTPError(req.full_url, 502, 'no', {}, io.BytesIO(b'{}'))
+    assert hn.podcast_voice('https://h', 'x', 'HOST', opener=flaky, sleep=lambda s: None, log=lambda m: None) is None and len(m) == 3
+
+
+def test_flash_hook_arguments():
+    a = sc.flash_args({'key': '2026-12-04|USD|13:30', 'ccy': 'USD', 'ms': 1764855000000, 'name': 'Non-Farm Employment Change'})
+    assert a[:2] == ['--kind', 'flash'] and a[a.index('--release-ms') + 1] == '1764855000000' and a[a.index('--release-ccy') + 1] == 'USD'
+
+
+def test_wait_for_recorder_queues_and_gives_up():
+    import podcast_build as pb
+    seq = iter([4242, 4242, 0])
+    assert pb.wait_for_recorder(Path(tempfile.gettempdir()), alive=lambda: next(seq), sleep=lambda s: None) is True
+    assert pb.wait_for_recorder(Path(tempfile.gettempdir()), limit_s=-1, alive=lambda: 4242, sleep=lambda s: None) is False
+
+
+def _ffmpeg():
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return None
+
+
+def test_smoke_assembles_a_tiny_episode_with_chapters():
+    """The ONE real ffmpeg run: two one-second tones as 'lines', the whole assembly, and the chapters read back from the MP3."""
+    ff = _ffmpeg()
+    if not ff:
+        return
+    import podcast_build as pb
+    with tempfile.TemporaryDirectory() as d:
+        w = Path(d)
+        clips = []
+        for i, f in enumerate((300, 500)):
+            p = w / f'src_{i}.mp3'
+            subprocess.run([ff, '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', f'sine=frequency={f}:duration=1', '-c:a', 'libmp3lame', str(p)], check=True)
+            clips.append(p)
+        segs = [{'speaker': 'HOST', 'text': 'a', 'chapter': 'Welcome'}, {'speaker': 'ANALYST', 'text': 'b', 'chapter': 'The story'}]
+        res = pb.assemble(ff, clips, segs, w, w / 'ep.mp3', 'Smoke')
+        assert (w / 'ep.mp3').stat().st_size > 5000
+        assert [c['title'] for c in res['chapters']] == ['Welcome', 'The story'] and res['seconds'] > pc.INTRO_S + 2
+        with wave.open(str(w / 'speech.wav'), 'rb') as sp:
+            assert sp.getframerate() == pc.SR and sp.getnchannels() == 1
+        probe = subprocess.run([ff, '-hide_banner', '-i', str(w / 'ep.mp3')], capture_output=True, text=True).stderr
+        assert 'Chapter #0:1' in probe and 'The story' in probe

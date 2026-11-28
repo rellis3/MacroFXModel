@@ -7,6 +7,9 @@ upload, the Telegram note (sent by the server) and the podcast episode, like eve
 
 Idempotent per release: the server drops a release once its special is published (its key is in the published list), and out/specials_done.json here stops a second
 start while one is recording or after two failed tries. A running recorder (the morning or evening briefing) is never interrupted: the check simply tries again in 10 minutes.
+
+After the special, the audio-first RELEASE FLASH (podcast_build.py --kind flash, 2-4 minutes, two voices) is built once per release, whether or not the video worked
+(its state is the 'flash' field of the release's row in out/specials_done.json). A running podcast build is waited out like a recorder: the check tries again later.
 """
 from __future__ import annotations
 
@@ -52,6 +55,12 @@ def release_args(d: dict) -> list[str]:
     return ['--part', 'special', '--release-key', d['key'], '--release-name', str(d.get('name') or 'the release')[:80], '--release-ccy', str(d.get('ccy') or ''), '--release-hm', hm, '--wait-busy']
 
 
+def flash_args(d: dict) -> list[str]:
+    """The release flash's arguments: the release as the server gave it (key, time, currency, name)."""
+    return ['--kind', 'flash', '--release-key', d['key'], '--release-ms', str(int(d.get('ms') or 0)), '--release-ccy', str(d.get('ccy') or ''),
+            '--release-name', str(d.get('name') or 'the release')[:80]]
+
+
 def main() -> int:
     due = helix_notify.special_due(BASE, log=lambda m: None)
     if not due:
@@ -64,9 +73,10 @@ def main() -> int:
     if not d:
         return 0
     import record_broadcast as rb
-    pid = rb.recorder_alive(OUT)
+    import podcast_build as pb
+    pid = rb.recorder_alive(OUT) or pb.podcast_alive(OUT)
     if pid:
-        log(f"special due for {d['key']} ({d.get('name')}), but a recorder (process {pid}) is running: trying again at the next check")
+        log(f"special due for {d['key']} ({d.get('name')}), but a recorder or podcast build (process {pid}) is running: trying again at the next check")
         return 0
     st = done.setdefault(d['key'], {'tries': 0})
     st['tries'] = int(st.get('tries', 0)) + 1
@@ -78,6 +88,13 @@ def main() -> int:
     st['ok'] = code == 0
     DONE.write_text(json.dumps(done, indent=2), encoding='utf-8')
     log(f"special for {d['key']}: {'done' if code == 0 else f'FAILED (exit {code})'}")
+    if st.get('flash') is None:
+        st['flash'] = 'started'
+        DONE.write_text(json.dumps(done, indent=2), encoding='utf-8')
+        fc = subprocess.run([sys.executable, str(HERE / 'podcast_build.py'), *flash_args(d)], cwd=str(HERE)).returncode
+        st['flash'] = 'ok' if fc == 0 else f'failed ({fc})'
+        DONE.write_text(json.dumps(done, indent=2), encoding='utf-8')
+        log(f"release flash for {d['key']}: {st['flash']}")
     return code
 
 

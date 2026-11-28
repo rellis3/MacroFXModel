@@ -4,6 +4,8 @@
   notify_failed(...)     POST /api/helix/broadcast-failed     {part, error}
   upload_podcast(...)    POST /api/helix/podcast/episode       (the MP3)
   special_due(...)       GET  /api/helix/special-due           (the release special launcher)
+  podcast_script(...)    POST /api/helix/podcast/script        (the audio-first podcast's two-voice script; podcast_build.py)
+  podcast_voice(...)     POST /api/helix/podcast/voice         (one line in the speaker's voice, MP3 bytes)
 
 Auth: the laptop-push convention of the site (/api/kv/set, the footprint pushes): header X-Auth-Token = KV_WRITE_SECRET, read from the environment, else from
 jarvis_broadcast/push_secret.txt (git-ignored). The server enforces it when it has the variable set.
@@ -109,3 +111,44 @@ def upload_podcast(base: str, mp3: Path, ep_id: str, title: str, part: str, seco
 def special_due(base: str, **kw) -> list:
     j = call(base, '/api/helix/special-due', retries=2, **kw)
     return list(j.get('due') or []) if j and j.get('ok') else []
+
+
+def podcast_script(base: str, kind: str, release: dict | None = None, model: bool = True, **kw) -> dict | None:
+    """The podcast's script (one model call at most on the server, cached per kind and London day). retries=1: a retried POST could pay for a second model call."""
+    from urllib.parse import urlencode
+    q = {'kind': kind, **({} if model else {'model': '0'})}
+    if release:
+        q.update({'releaseKey': release.get('key') or '', 'releaseCcy': release.get('ccy') or '', 'releaseMs': int(release.get('ms') or 0), 'releaseName': (release.get('name') or '')[:80]})
+    return call(base, f'/api/helix/podcast/script?{urlencode(q)}', data=b'{}', ctype='application/json', timeout=300, retries=kw.pop('retries', 1), **kw)
+
+
+def podcast_voice_info(base: str, **kw) -> dict | None:
+    return call(base, '/api/helix/podcast/voice/info', retries=2, **kw)
+
+
+def podcast_voice(base: str, text: str, speaker: str, provider: str | None = None, *, retries: int = 3, timeout: float = 90, opener=None, sleep=time.sleep, log=print) -> bytes | None:
+    """One line spoken by the server (free Edge voice unless ElevenLabs is configured): the MP3 bytes, or None. Network errors and 5xx are retried (2, 4 s); 4xx are not."""
+    opener = opener or _open
+    body = json.dumps({'text': text, 'speaker': speaker, **({'provider': provider} if provider else {})}).encode('utf-8')
+    headers = {'User-Agent': UA, 'Accept': 'audio/mpeg', 'Content-Type': 'application/json'}
+    sec = push_secret()
+    if sec:
+        headers['X-Auth-Token'] = sec
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(base.rstrip('/') + '/api/helix/podcast/voice', data=body, headers=headers, method='POST')
+            with opener(req, timeout) as r:
+                buf = r.read()
+                if buf and len(buf) > 500:
+                    return buf
+                log(f'podcast voice: a reply of {len(buf or b"")} bytes (attempt {attempt + 1} of {retries})')
+        except urllib.error.HTTPError as e:
+            if e.code < 500:
+                log(f'podcast voice: HTTP {e.code}')
+                return None
+            log(f'podcast voice: HTTP {e.code} (attempt {attempt + 1} of {retries})')
+        except Exception as e:
+            log(f'podcast voice: {e} (attempt {attempt + 1} of {retries})')
+        if attempt + 1 < retries:
+            sleep(2 ** (attempt + 1))
+    return None

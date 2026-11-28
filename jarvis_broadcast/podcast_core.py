@@ -1,0 +1,197 @@
+"""The pure half of the H.E.L.I.X. PODCAST builder (podcast_build.py): episode ids and titles, the time windows, the timeline and chapters, and every ffmpeg command line.
+No subprocess, no network, no files: tested in test_podcast_build.py.
+
+The sound is made here from scratch with ffmpeg's own generators (sine tones, pink noise): an intro sting, a short stinger between chapters and a quiet pad under the
+speech that ducks while anyone talks (sidechain compression). No copyrighted audio. The mix is loudness-normalised in two passes to -16 LUFS integrated, -1 dBTP
+(the podcast standard; the video soundtrack keeps -14 for YouTube) and written as a 96 kbit/s mono MP3 with ID3v2 chapters (CHAP frames from an ffmetadata file).
+"""
+from __future__ import annotations
+
+import re
+from datetime import date, datetime
+
+PARTS = {'daily': 'podcast-daily', 'weekly': 'podcast-weekly', 'flash': 'podcast-flash'}
+LABEL = {'daily': 'Daily', 'weekly': 'Weekly', 'flash': 'Release flash'}
+SR = 44100
+INTRO_S = 4.0                # the intro sting
+STING_S = 1.6                # the stinger between chapters
+GAP_S = 0.42                 # silence after a line
+TURN_S = 0.55                # after a line when the other voice speaks next
+CHAPTER_END_S = 0.6          # extra air before a stinger
+LOUD_I, LOUD_TP, LOUD_LRA = -16.0, -1.0, 11.0
+BED_GAIN = 0.16              # the pad's level before ducking (about -16 dB)
+LOW_PRIORITY = 0x00004000    # Windows BELOW_NORMAL_PRIORITY_CLASS: the laptop also records videos
+
+
+def episode_id(d: date, kind: str, release_key: str | None = None) -> str:
+    """'2026-11-28-podcast-daily' (a flash adds its release key), the same shape as broadcast_core.podcast_id."""
+    tail = f"-{re.sub(r'[^A-Za-z0-9]+', '-', release_key).strip('-').lower()}" if release_key else ''
+    return f'{d.isoformat()}-{PARTS[kind]}{tail}'[:64]
+
+
+def episode_title(kind: str, d: date, release_name: str | None = None) -> str:
+    day = f"{d.strftime('%a')} {d.day} {d.strftime('%b')}"
+    if kind == 'flash':
+        return f"H.E.L.I.X. Release flash · {(release_name or 'the release')[:60]} · {day}"
+    return f'H.E.L.I.X. {LABEL[kind]} · {day}'
+
+
+def in_window(kind: str, now: datetime) -> tuple[bool, str | None]:
+    """Is a scheduled run on time? daily: weekdays 07:30-12:00 (after the 07:00 video); weekly: Sundays 18:30-23:59 (after the 18:00 week ahead); flash: any time."""
+    m = now.hour * 60 + now.minute
+    if kind == 'daily':
+        if now.weekday() >= 5:
+            return False, 'the daily podcast is weekdays only'
+        return (7 * 60 + 30 <= m <= 12 * 60), None if 7 * 60 + 30 <= m <= 12 * 60 else 'outside 07:30-12:00'
+    if kind == 'weekly':
+        if now.weekday() != 6:
+            return False, 'the weekly podcast is Sundays only'
+        return (18 * 60 + 30 <= m), None if 18 * 60 + 30 <= m else 'before 18:30'
+    return True, None
+
+
+def timeline(durations: list[float], speakers: list[str], chapters: list[str]) -> dict:
+    """The running order: the intro sting, then each line with its gap, a stinger before every new chapter after the first.
+    Returns {'items': [{'kind': 'intro'|'sting'|'line', 'index'?, 'start', 'dur', 'pad'}], 'chapters': [{'title', 'start', 'end'}], 'total'}. Times in seconds."""
+    items, chs, t = [{'kind': 'intro', 'start': 0.0, 'dur': INTRO_S, 'pad': 0.0}], [], INTRO_S
+    for i, d in enumerate(durations):
+        ch = chapters[i] if i < len(chapters) else ''
+        if i == 0 or ch != chapters[i - 1]:
+            if i > 0:
+                items[-1]['pad'] += CHAPTER_END_S
+                t += CHAPTER_END_S
+                items.append({'kind': 'sting', 'start': round(t, 3), 'dur': STING_S, 'pad': 0.0})
+                t += STING_S
+            if chs:
+                chs[-1]['end'] = round(t, 3)
+            chs.append({'title': ch or 'Episode', 'start': round(0.0 if i == 0 else t, 3), 'end': None})
+        nxt = speakers[i + 1] if i + 1 < len(speakers) else None
+        pad = TURN_S if nxt and nxt != speakers[i] else GAP_S
+        items.append({'kind': 'line', 'index': i, 'start': round(t, 3), 'dur': round(float(d), 3), 'pad': pad})
+        t += float(d) + pad
+    t = round(t + 1.5, 3)                     # the bed's tail
+    if chs:
+        chs[-1]['end'] = t
+    return {'items': items, 'chapters': chs, 'total': t}
+
+
+def _meta_esc(s: str) -> str:
+    return re.sub(r'([=;#\\\n])', r'\\\1', str(s))
+
+
+def ffmetadata(chapters: list[dict], title: str, artist: str = 'H.E.L.I.X.') -> str:
+    """The ffmetadata file that carries the chapters into the MP3's ID3v2 tag (milliseconds)."""
+    out = [';FFMETADATA1', f'title={_meta_esc(title)}', f'artist={_meta_esc(artist)}', 'album=H.E.L.I.X. Podcast', 'genre=Podcast',
+           'comment=Description and education only. Not a forecast, not advice, not a trade call.']
+    for c in chapters:
+        out += ['[CHAPTER]', 'TIMEBASE=1/1000', f"START={int(round(c['start'] * 1000))}", f"END={int(round((c['end'] or c['start']) * 1000))}", f"title={_meta_esc(c['title'])}"]
+    return '\n'.join(out) + '\n'
+
+
+def concat_text(paths: list[str]) -> str:
+    """An ffmpeg concat-demuxer list (forward slashes, single quotes escaped)."""
+    return ''.join("file '" + str(p).replace('\\', '/').replace("'", "'\\''") + "'\n" for p in paths)
+
+
+def _tone(freq: float, dur: float) -> list[str]:
+    return ['-f', 'lavfi', '-i', f'sine=frequency={freq}:duration={dur}:sample_rate={SR}']
+
+
+def cmd_intro(ff: str, out: str) -> list[str]:
+    """An original four-note rising chord (A minor add 9 shape) with a soft echo, 4 s."""
+    notes = [(220.0, 0), (261.63, 280), (329.63, 560), (493.88, 840)]
+    args = [ff, '-y', '-loglevel', 'error']
+    for f, _ in notes:
+        args += _tone(f, INTRO_S)
+    parts = []
+    for i, (f, ms) in enumerate(notes):
+        st = ms / 1000
+        parts.append(f'[{i}:a]adelay={ms}:all=1,volume={0.30 - i * 0.04:.2f},afade=t=in:st={st:.2f}:d=0.03,afade=t=out:st={st + 0.6:.2f}:d={INTRO_S - st - 0.7:.2f}[n{i}]')
+    graph = ';'.join(parts) + f";{''.join(f'[n{i}]' for i in range(len(notes)))}amix=inputs={len(notes)}:normalize=0,aecho=0.8:0.6:140:0.25,atrim=0:{INTRO_S},aformat=sample_fmts=s16:sample_rates={SR}:channel_layouts=mono[o]"
+    return args + ['-filter_complex', graph, '-map', '[o]', out]
+
+
+def cmd_sting(ff: str, out: str) -> list[str]:
+    """Two quiet notes, a fifth apart, 1.6 s: the chapter stinger."""
+    args = [ff, '-y', '-loglevel', 'error'] + _tone(392.0, STING_S) + _tone(587.33, STING_S)
+    graph = (f'[0:a]volume=0.20,afade=t=in:d=0.02,afade=t=out:st=0.3:d=1.2[a];[1:a]adelay=180:all=1,volume=0.16,afade=t=in:st=0.18:d=0.02,afade=t=out:st=0.5:d=1.0[b];'
+             f'[a][b]amix=inputs=2:normalize=0,aecho=0.8:0.5:110:0.2,atrim=0:{STING_S},aformat=sample_fmts=s16:sample_rates={SR}:channel_layouts=mono[o]')
+    return args + ['-filter_complex', graph, '-map', '[o]', out]
+
+
+def cmd_bed(ff: str, out: str, seconds: float) -> list[str]:
+    """The music bed: a slow two-note pad (A2 and E3) with a breath of filtered pink noise, a gentle tremolo, faded in and out."""
+    s = max(5.0, float(seconds))
+    args = [ff, '-y', '-loglevel', 'error'] + _tone(110.0, s) + _tone(164.81, s) + ['-f', 'lavfi', '-i', f'anoisesrc=color=pink:amplitude=0.05:duration={s}:sample_rate={SR}']
+    graph = (f'[0:a]volume=0.5[a];[1:a]volume=0.35[b];[2:a]lowpass=f=500,volume=0.6[c];[a][b][c]amix=inputs=3:normalize=0,tremolo=f=0.12:d=0.35,'
+             f'afade=t=in:d=2.5,afade=t=out:st={s - 3:.2f}:d=3,volume={BED_GAIN},aformat=sample_fmts=s16:sample_rates={SR}:channel_layouts=mono[o]')
+    return args + ['-filter_complex', graph, '-map', '[o]', out]
+
+
+def cmd_line_wav(ff: str, src: str, dst: str) -> list[str]:
+    """One voiced line (Edge MP3, 24 kHz) as 44.1 kHz mono 16-bit WAV, so every piece of the concat has one format and its length can be read exactly."""
+    return [ff, '-y', '-loglevel', 'error', '-i', src, '-ar', str(SR), '-ac', '1', '-sample_fmt', 's16', dst]
+
+
+def cmd_silence(ff: str, dst: str, seconds: float) -> list[str]:
+    return [ff, '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=mono', '-t', f'{seconds:.3f}', '-sample_fmt', 's16', dst]
+
+
+def silence_name(work: str, seconds: float) -> str:
+    return f"{work.rstrip('/')}/sil_{int(round(seconds * 1000))}.wav"
+
+
+def concat_order(plan: dict, work: str) -> tuple[list[str], list[float]]:
+    """The files the speech track is joined from, in order (intro, stingers, lines, each followed by its silence), and the silence lengths to make."""
+    w, order, sil = work.rstrip('/'), [], []
+    for it in plan['items']:
+        order.append(f'{w}/intro.wav' if it['kind'] == 'intro' else f'{w}/sting.wav' if it['kind'] == 'sting' else f"{w}/l_{it['index']:03d}.wav")
+        if it['pad'] > 0:
+            order.append(silence_name(w, it['pad']))
+            if round(it['pad'], 3) not in sil:
+                sil.append(round(it['pad'], 3))
+    return order, sil
+
+
+def cmd_concat(ff: str, list_file: str, dst: str) -> list[str]:
+    return [ff, '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list_file, '-c', 'copy', dst]
+
+
+def cmd_mix(ff: str, speech: str, bed: str, dst: str) -> list[str]:
+    """The speech over the bed; the bed ducks under the voices (sidechain keyed on the speech) and comes back up in the gaps and stingers."""
+    graph = ('[0:a]asplit=2[s][k];[1:a]volume=1.0[b];[b][k]sidechaincompress=threshold=0.012:ratio=12:attack=20:release=650:makeup=1[bd];'
+             '[s][bd]amix=inputs=2:duration=first:normalize=0[o]')
+    return [ff, '-y', '-loglevel', 'error', '-i', speech, '-i', bed, '-filter_complex', graph, '-map', '[o]', '-ar', str(SR), '-ac', '1', dst]
+
+
+def loud_first() -> str:
+    return f'loudnorm=I={LOUD_I}:TP={LOUD_TP}:LRA={LOUD_LRA}:print_format=json'
+
+
+def loud_second(m: dict | None) -> str:
+    if not m:
+        return f'loudnorm=I={LOUD_I}:TP={LOUD_TP}:LRA={LOUD_LRA}'
+    return (f"loudnorm=I={LOUD_I}:TP={LOUD_TP}:LRA={LOUD_LRA}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+            f":measured_thresh={m['input_thresh']}:offset={m.get('target_offset', 0)}:linear=true")
+
+
+def cmd_measure(ff: str, src: str) -> list[str]:
+    return [ff, '-hide_banner', '-nostats', '-i', src, '-af', loud_first(), '-f', 'null', '-']
+
+
+def cmd_final(ff: str, src: str, meta: str, dst: str, measured: dict | None) -> list[str]:
+    """The second loudness pass, the chapters and the MP3 in one step."""
+    return [ff, '-y', '-loglevel', 'error', '-i', src, '-i', meta, '-map', '0:a', '-map_metadata', '1', '-map_chapters', '1', '-af', loud_second(measured),
+            '-ar', str(SR), '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '96k', '-id3v2_version', '3', '-write_xing', '1', dst]
+
+
+def wav_seconds(nframes: int, rate: int) -> float:
+    return round(nframes / float(rate or SR), 3)
+
+
+def voice_provider(info: dict | None, chars: int) -> str | None:
+    """Which provider to ask for the whole episode: 'edge' when ElevenLabs is on but its day budget cannot cover the script (never one voice switching mid-episode)."""
+    if not info or info.get('provider') != 'eleven':
+        return None
+    left = ((info.get('eleven') or {}).get('left')) or 0
+    return None if chars <= left else 'edge'
