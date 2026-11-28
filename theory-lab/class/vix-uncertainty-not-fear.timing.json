@@ -1,0 +1,2109 @@
+{
+ "slug": "vix-uncertainty-not-fear",
+ "hash": "bb436b55",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1204.871,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.163,
+     "Almost every market screen shows a number called the VIX."
+    ],
+    [
+     6.443,
+     9.877,
+     "And almost every headline calls it Wall Street's fear gauge."
+    ]
+   ],
+   "end": 9.877
+  },
+  {
+   "start": 10.627,
+   "sents": [
+    [
+     10.627,
+     12.27,
+     "The nickname is old."
+    ],
+    [
+     12.55,
+     17.009,
+     "It comes from an academic paper literally titled The Investor Fear Gauge."
+    ],
+    [
+     17.289,
+     21.385,
+     "It stuck because the VIX usually jumps on days when stocks fall."
+    ]
+   ],
+   "end": 21.385
+  },
+  {
+   "start": 22.135,
+   "sents": [
+    [
+     22.135,
+     25.676,
+     "But the nickname smuggles in a claim the number itself never makes."
+    ],
+    [
+     25.956,
+     29.412,
+     "That a high VIX means the market is about to go down."
+    ]
+   ],
+   "end": 29.412
+  },
+  {
+   "start": 30.162,
+   "sents": [
+    [
+     30.162,
+     32.957,
+     "In fact the VIX is a price for movement."
+    ],
+    [
+     33.237,
+     40.085,
+     "It tells you how big the next month's moves in the S&P 500 are expected to be, and nothing about which way."
+    ]
+   ],
+   "end": 40.085
+  },
+  {
+   "start": 41.385,
+   "sents": [
+    [
+     41.385,
+     43.625,
+     "Here's the picture to hold on to."
+    ],
+    [
+     43.905,
+     48.299,
+     "Think of the VIX as a weather forecast for wind speed over the next month."
+    ],
+    [
+     48.579,
+     50.201,
+     "Not wind direction."
+    ]
+   ],
+   "end": 50.201
+  },
+  {
+   "start": 50.951,
+   "sents": [
+    [
+     50.951,
+     53.745,
+     "A storm warning tells you to tie things down."
+    ],
+    [
+     54.025,
+     57.887,
+     "It doesn't tell you whether the gusts will come from the north or the south."
+    ]
+   ],
+   "end": 57.887
+  },
+  {
+   "start": 58.637,
+   "sents": [
+    [
+     58.637,
+     61.815,
+     "Options buyers pay for protection against big moves."
+    ],
+    [
+     62.095,
+     65.743,
+     "The more they pay, the stronger the wind the market is bracing for."
+    ]
+   ],
+   "end": 65.743
+  },
+  {
+   "start": 66.493,
+   "sents": [
+    [
+     66.493,
+     68.733,
+     "Or try the bouncy-castle shop."
+    ],
+    [
+     69.013,
+     75.093,
+     "When lots of people think tomorrow might be really bumpy, they rush to buy bouncy castles and the price goes up."
+    ]
+   ],
+   "end": 75.093
+  },
+  {
+   "start": 75.843,
+   "sents": [
+    [
+     75.843,
+     79.193,
+     "A high price tells you everyone expects a bumpy ride."
+    ],
+    [
+     79.473,
+     82.545,
+     "It doesn't tell you whether they'll bounce up or fall down."
+    ]
+   ],
+   "end": 82.545
+  },
+  {
+   "start": 83.845,
+   "sents": [
+    [
+     83.845,
+     86.575,
+     "So what is the VIX actually made of?"
+    ],
+    [
+     86.855,
+     88.263,
+     "Not one option."
+    ],
+    [
+     88.543,
+     93.621,
+     "It's built from a whole strip of S&P 500 index options, all out of the money."
+    ]
+   ],
+   "end": 93.621
+  },
+  {
+   "start": 94.371,
+   "sents": [
+    [
+     94.371,
+     98.488,
+     "Out of the money means an option that would pay nothing if it expired today."
+    ],
+    [
+     98.768,
+     104.613,
+     "Below the forward price, the expected index level, those are puts: they pay if the market falls a lot."
+    ]
+   ],
+   "end": 104.613
+  },
+  {
+   "start": 105.363,
+   "sents": [
+    [
+     105.363,
+     109.566,
+     "Above the forward price, they're calls: they pay if the market rises a lot."
+    ]
+   ],
+   "end": 109.566
+  },
+  {
+   "start": 110.316,
+   "sents": [
+    [
+     110.316,
+     114.135,
+     "Think of them as insurance tickets, for a big fall or a big rise."
+    ],
+    [
+     114.415,
+     119.94,
+     "Add up what they all cost, and the total tells you how wild everyone thinks the next month will be."
+    ]
+   ],
+   "end": 119.94
+  },
+  {
+   "start": 120.69,
+   "sents": [
+    [
+     120.69,
+     123.079,
+     "Both kinds of ticket go in the pile."
+    ],
+    [
+     123.359,
+     125.578,
+     "So the answer can't tell you which way."
+    ]
+   ],
+   "end": 125.578
+  },
+  {
+   "start": 126.878,
+   "sents": [
+    [
+     126.878,
+     129.694,
+     "Here's the published formula, for one expiry."
+    ],
+    [
+     129.974,
+     131.19,
+     "Don't panic."
+    ],
+    [
+     131.47,
+     133.667,
+     "We'll take it one piece at a time."
+    ]
+   ],
+   "end": 133.667
+  },
+  {
+   "start": 134.417,
+   "sents": [
+    [
+     134.417,
+     136.103,
+     "Start at the heart of it."
+    ],
+    [
+     136.383,
+     140.564,
+     "Q of K is the price of one out-of-the-money option at strike K."
+    ],
+    [
+     140.844,
+     143.319,
+     "A put below the forward, a call above it."
+    ]
+   ],
+   "end": 143.319
+  },
+  {
+   "start": 144.069,
+   "sents": [
+    [
+     144.069,
+     149.146,
+     "Each price gets a weight: the gap between neighbouring strikes, divided by the strike squared."
+    ],
+    [
+     149.426,
+     153.885,
+     "Dividing by the strike squared means low-strike puts count for more per dollar."
+    ]
+   ],
+   "end": 153.885
+  },
+  {
+   "start": 154.635,
+   "sents": [
+    [
+     154.635,
+     158.155,
+     "The sum adds up every option on the strip, on both sides."
+    ],
+    [
+     158.435,
+     164.835,
+     "Out in front, two over T, times e to the R T, scales the total to a yearly variance at the risk-free rate."
+    ]
+   ],
+   "end": 164.835
+  },
+  {
+   "start": 165.585,
+   "sents": [
+    [
+     165.585,
+     167.91,
+     "The last piece is a small correction."
+    ],
+    [
+     168.19,
+     174.462,
+     "K nought, the first strike below the forward, isn't exactly at the forward, so a tiny adjustment is taken off."
+    ]
+   ],
+   "end": 174.462
+  },
+  {
+   "start": 175.212,
+   "sents": [
+    [
+     175.212,
+     178.753,
+     "So the first term is just a weighted sum of option prices."
+    ],
+    [
+     179.033,
+     182.191,
+     "It's the same replication behind a variance swap."
+    ],
+    [
+     182.471,
+     185.905,
+     "The Breeden-Litzenberger lesson has the full derivation."
+    ]
+   ],
+   "end": 185.905
+  },
+  {
+   "start": 187.205,
+   "sents": [
+    [
+     187.205,
+     191.237,
+     "The VIX uses the two expiries either side of thirty days."
+    ],
+    [
+     191.517,
+     196.893,
+     "Each gets its own variance from that formula, and the two are blended to exactly thirty days."
+    ]
+   ],
+   "end": 196.893
+  },
+  {
+   "start": 197.643,
+   "sents": [
+    [
+     197.643,
+     201.27,
+     "Then one last line turns that into the number on your screen."
+    ]
+   ],
+   "end": 201.27
+  },
+  {
+   "start": 202.02,
+   "sents": [
+    [
+     202.02,
+     204.751,
+     "Sigma squared is the expected variance."
+    ],
+    [
+     205.031,
+     209.532,
+     "That's the market's price for the next thirty days of squared moves, quoted per year."
+    ]
+   ],
+   "end": 209.532
+  },
+  {
+   "start": 210.282,
+   "sents": [
+    [
+     210.282,
+     214.933,
+     "The square root turns variance back into volatility, a standard deviation."
+    ],
+    [
+     215.213,
+     217.602,
+     "That's the typical size of a move."
+    ]
+   ],
+   "end": 217.602
+  },
+  {
+   "start": 218.352,
+   "sents": [
+    [
+     218.352,
+     221.147,
+     "And times one hundred just quotes it in points."
+    ],
+    [
+     221.427,
+     225.736,
+     "A yearly volatility of 0.20 prints as VIX 20."
+    ]
+   ],
+   "end": 225.736
+  },
+  {
+   "start": 227.036,
+   "sents": [
+    [
+     227.036,
+     229.148,
+     "Now you've seen the whole recipe."
+    ],
+    [
+     229.428,
+     232.692,
+     "So here's the first question from the lesson's self-test."
+    ],
+    [
+     232.972,
+     236.3,
+     "Why is fear gauge a misleading name for the VIX?"
+    ],
+    [
+     236.58,
+     238.201,
+     "Pause and decide."
+    ]
+   ],
+   "end": 238.201,
+   "ask": {
+    "q": "Why is \"fear gauge\" a misleading name for the VIX?",
+    "at": 238.201,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 246.951,
+   "sents": [
+    [
+     246.951,
+     251.495,
+     "Because the recipe uses puts and calls, and it squares the moves it prices."
+    ],
+    [
+     251.775,
+     253.503,
+     "A put is in the sum."
+    ],
+    [
+     253.783,
+     255.17,
+     "So is a call."
+    ]
+   ],
+   "end": 255.17
+  },
+  {
+   "start": 255.92,
+   "sents": [
+    [
+     255.92,
+     257.605,
+     "Squaring is the key."
+    ],
+    [
+     257.885,
+     263.667,
+     "A move of plus 5 percent, squared, gives the same number as a move of minus 5 percent, squared."
+    ]
+   ],
+   "end": 263.667
+  },
+  {
+   "start": 264.417,
+   "sents": [
+    [
+     264.417,
+     269.131,
+     "So the VIX measures the expected size of moves in either direction."
+    ],
+    [
+     269.411,
+     274.553,
+     "It usually rises when stocks fall only because demand for crash protection dominates."
+    ],
+    [
+     274.833,
+     278.417,
+     "On its own, it says nothing about which way the market will go."
+    ]
+   ],
+   "end": 278.417
+  },
+  {
+   "start": 279.717,
+   "sents": [
+    [
+     279.717,
+     282.085,
+     "The VIX is a yearly number."
+    ],
+    [
+     282.365,
+     286.205,
+     "But you usually care about the next month, the next week, or tomorrow."
+    ],
+    [
+     286.485,
+     288.149,
+     "So how do you shrink it?"
+    ]
+   ],
+   "end": 288.149
+  },
+  {
+   "start": 288.899,
+   "sents": [
+    [
+     288.899,
+     293.443,
+     "With the square root of time, the same rule that drives every random-walk model."
+    ],
+    [
+     293.723,
+     299.013,
+     "Take the VIX, divide by one hundred, and multiply by the square root of the horizon."
+    ]
+   ],
+   "end": 299.013
+  },
+  {
+   "start": 299.763,
+   "sents": [
+    [
+     299.763,
+     305.374,
+     "Sigma h is the one-standard-deviation move over that horizon, in percent of the index."
+    ],
+    [
+     305.654,
+     308.769,
+     "And h is the horizon as a fraction of a year."
+    ]
+   ],
+   "end": 308.769
+  },
+  {
+   "start": 309.519,
+   "sents": [
+    [
+     309.519,
+     313.167,
+     "So for a month, divide the VIX by the square root of twelve."
+    ],
+    [
+     313.447,
+     315.623,
+     "For a week, by root fifty-two."
+    ],
+    [
+     315.903,
+     319.209,
+     "For one trading day, by root two hundred and fifty-two."
+    ]
+   ],
+   "end": 319.209
+  },
+  {
+   "start": 319.959,
+   "sents": [
+    [
+     319.959,
+     323.671,
+     "The square root of two hundred and fifty-two is about sixteen."
+    ],
+    [
+     323.951,
+     329.157,
+     "That's the trader's rule of sixteen: divide the VIX by sixteen for a one-day move."
+    ]
+   ],
+   "end": 329.157
+  },
+  {
+   "start": 330.457,
+   "sents": [
+    [
+     330.457,
+     332.761,
+     "Let's do the lesson's worked example."
+    ],
+    [
+     333.041,
+     338.587,
+     "The VIX is at 20, and the S&P 500 is at 5,000."
+    ]
+   ],
+   "end": 338.587
+  },
+  {
+   "start": 339.337,
+   "sents": [
+    [
+     339.337,
+     344.116,
+     "One month: 20 divided by root 12 is 5.77%."
+    ],
+    [
+     344.396,
+     355.212,
+     "Of 5,000, that's about ±289 points for a 1σ month, and ±577 points for 2σ."
+    ]
+   ],
+   "end": 355.212
+  },
+  {
+   "start": 355.962,
+   "sents": [
+    [
+     355.962,
+     364.047,
+     "One week: 20 divided by root 52 is 2.77%, about ±139 points."
+    ]
+   ],
+   "end": 364.047
+  },
+  {
+   "start": 364.797,
+   "sents": [
+    [
+     364.797,
+     372.413,
+     "One day: 20 divided by root 252 is 1.26%, about ±63 points."
+    ],
+    [
+     372.693,
+     376.043,
+     "The rule of 16 gives 1.25%."
+    ],
+    [
+     376.323,
+     377.496,
+     "Close enough."
+    ]
+   ],
+   "end": 377.496
+  },
+  {
+   "start": 378.246,
+   "sents": [
+    [
+     378.246,
+     382.406,
+     "Notice every one of those numbers has a plus or minus in front."
+    ],
+    [
+     382.686,
+     384.969,
+     "Nothing in any step says which way."
+    ]
+   ],
+   "end": 384.969
+  },
+  {
+   "start": 385.719,
+   "sents": [
+    [
+     385.719,
+     387.212,
+     "Now the extreme."
+    ],
+    [
+     387.492,
+     392.889,
+     "On 16 March 2020 the VIX closed at 82.69."
+    ],
+    [
+     393.169,
+     403.089,
+     "Divide by root 12: about 23.9% for an ordinary month, around ±1,194 points on 5,000."
+    ],
+    [
+     403.369,
+     406.249,
+     "Even one day is about 5.2%."
+    ]
+   ],
+   "end": 406.249
+  },
+  {
+   "start": 407.549,
+   "sents": [
+    [
+     407.549,
+     409.725,
+     "Here's what that means as a picture."
+    ],
+    [
+     410.005,
+     415.765,
+     "The bell shows the spread of possible S&P 500 moves over the next month, at VIX 20."
+    ]
+   ],
+   "end": 415.765
+  },
+  {
+   "start": 416.515,
+   "sents": [
+    [
+     416.515,
+     420.931,
+     "The shaded middle is plus or minus one sigma, 5.8%."
+    ],
+    [
+     421.211,
+     425.435,
+     "Under a normal bell curve, roughly two months in three should land inside it."
+    ],
+    [
+     425.715,
+     431.838,
+     "Only about one in twenty should land outside ±11.5%, two sigma."
+    ]
+   ],
+   "end": 431.838
+  },
+  {
+   "start": 432.588,
+   "sents": [
+    [
+     432.588,
+     434.017,
+     "A warning, though."
+    ],
+    [
+     434.297,
+     440.548,
+     "Real returns have fatter tails than a bell curve, and the VIX usually includes an insurance premium."
+    ],
+    [
+     440.828,
+     444.391,
+     "So treat these as a rough guide, not a probability promise."
+    ]
+   ],
+   "end": 444.391
+  },
+  {
+   "start": 445.141,
+   "sents": [
+    [
+     445.141,
+     448.17,
+     "Now double the VIX, from 20 to 40."
+    ],
+    [
+     448.45,
+     453.975,
+     "Every number doubles: about 11.5% a month, and 2.5% a day."
+    ],
+    [
+     454.255,
+     456.858,
+     "The bell gets twice as wide, and flatter."
+    ]
+   ],
+   "end": 456.858
+  },
+  {
+   "start": 457.608,
+   "sents": [
+    [
+     457.608,
+     459.037,
+     "But look at the middle."
+    ],
+    [
+     459.317,
+     461.749,
+     "The centre of the bell hasn't moved an inch."
+    ],
+    [
+     462.029,
+     467.192,
+     "The market is paying for twice the size of move, and has said nothing new about direction."
+    ]
+   ],
+   "end": 467.192
+  },
+  {
+   "start": 468.492,
+   "sents": [
+    [
+     468.492,
+     469.601,
+     "Your turn."
+    ],
+    [
+     469.881,
+     474.319,
+     "The VIX is 30, and the S&P is at 6,000."
+    ],
+    [
+     474.599,
+     478.545,
+     "What's the approximate one-day and one-month 1σ move, in points?"
+    ],
+    [
+     478.825,
+     480.511,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 480.511,
+   "ask": {
+    "q": "VIX 30, S&P at 6,000: about how many points is a one-day 1σ move? And a one-month one?",
+    "at": 480.511,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 491.261,
+   "sents": [
+    [
+     491.261,
+     497.021,
+     "One day: 30 divided by root 252 is about 1.89%."
+    ],
+    [
+     497.301,
+     502.57,
+     "Of 6,000, that's about ±113 points."
+    ],
+    [
+     502.85,
+     507.522,
+     "The rule of 16 gives 1.875%, nearly the same."
+    ]
+   ],
+   "end": 507.522
+  },
+  {
+   "start": 508.272,
+   "sents": [
+    [
+     508.272,
+     512.645,
+     "One month: 30 divided by root 12 is 8.66%."
+    ],
+    [
+     512.925,
+     516.36,
+     "That's about ±520 points."
+    ]
+   ],
+   "end": 516.36
+  },
+  {
+   "start": 517.11,
+   "sents": [
+    [
+     517.11,
+     520.438,
+     "And you'll notice, again, neither answer tells you which way."
+    ],
+    [
+     520.718,
+     523.342,
+     "They tell you how much room to give a position."
+    ]
+   ],
+   "end": 523.342
+  },
+  {
+   "start": 524.642,
+   "sents": [
+    [
+     524.642,
+     526.882,
+     "Here's another self-test question."
+    ],
+    [
+     527.162,
+     531.663,
+     "Stocks are up 1.5% today, and the VIX is also up."
+    ],
+    [
+     531.943,
+     533.394,
+     "Is that possible?"
+    ],
+    [
+     533.674,
+     535.295,
+     "And what might it mean?"
+    ],
+    [
+     535.575,
+     537.197,
+     "Pause and decide."
+    ]
+   ],
+   "end": 537.197,
+   "ask": {
+    "q": "Stocks are up 1.5% today and the VIX is also up. Is that possible, and what might it mean?",
+    "at": 537.197,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 545.947,
+   "sents": [
+    [
+     545.947,
+     547.483,
+     "Yes, it's possible."
+    ],
+    [
+     547.763,
+     549.64,
+     "Calls are part of the strip."
+    ],
+    [
+     549.92,
+     556.427,
+     "Heavy demand for upside calls, a squeeze or a frenzy, lifts implied variance just like a rush into puts."
+    ]
+   ],
+   "end": 556.427
+  },
+  {
+   "start": 557.177,
+   "sents": [
+    [
+     557.177,
+     563.043,
+     "So does genuine two-sided uncertainty before a big event, where the outcome could go either way."
+    ]
+   ],
+   "end": 563.043
+  },
+  {
+   "start": 563.793,
+   "sents": [
+    [
+     563.793,
+     567.228,
+     "When stocks and the VIX rise together, that's your tell."
+    ],
+    [
+     567.508,
+     570.943,
+     "The uncertainty being priced isn't only about a fall."
+    ]
+   ],
+   "end": 570.943
+  },
+  {
+   "start": 572.243,
+   "sents": [
+    [
+     572.243,
+     575.208,
+     "So why does it nearly always spike on down days?"
+    ],
+    [
+     575.488,
+     579.712,
+     "You met the answer in the vega and volatility surface class: the skew."
+    ]
+   ],
+   "end": 579.712
+  },
+  {
+   "start": 580.462,
+   "sents": [
+    [
+     580.462,
+     587.139,
+     "S&P puts are almost always priced at a higher implied volatility than calls the same distance away."
+    ],
+    [
+     587.419,
+     591.515,
+     "Institutions buy downside protection as a matter of routine."
+    ],
+    [
+     591.795,
+     593.907,
+     "Few need upside protection."
+    ]
+   ],
+   "end": 593.907
+  },
+  {
+   "start": 594.657,
+   "sents": [
+    [
+     594.657,
+     599.863,
+     "Add the weighting you saw in the formula, one over K squared, which gives low strikes more say."
+    ]
+   ],
+   "end": 599.863
+  },
+  {
+   "start": 600.613,
+   "sents": [
+    [
+     600.613,
+     607.013,
+     "Together, those two are why the index is usually driven by downside demand, even though it measures both sides."
+    ],
+    [
+     607.293,
+     609.917,
+     "The fear lives in the skew, not in the level."
+    ]
+   ],
+   "end": 609.917
+  },
+  {
+   "start": 611.217,
+   "sents": [
+    [
+     611.217,
+     614.075,
+     "The VIX has siblings at other horizons."
+    ],
+    [
+     614.355,
+     619.795,
+     "The most used is VIX3M: the same calculation, over three months instead of one."
+    ]
+   ],
+   "end": 619.795
+  },
+  {
+   "start": 620.545,
+   "sents": [
+    [
+     620.545,
+     625.089,
+     "In the vega class you saw the term structure: implied vol across expiries."
+    ],
+    [
+     625.369,
+     628.484,
+     "Comparing these two is the simplest way to read it."
+    ]
+   ],
+   "end": 628.484
+  },
+  {
+   "start": 629.234,
+   "sents": [
+    [
+     629.234,
+     632.349,
+     "Usually the VIX sits below VIX3M."
+    ],
+    [
+     632.629,
+     637.471,
+     "That's called contango: nothing's happening now, but anything could happen over three months."
+    ],
+    [
+     637.751,
+     639.543,
+     "Most days look like this."
+    ]
+   ],
+   "end": 639.543
+  },
+  {
+   "start": 640.293,
+   "sents": [
+    [
+     640.293,
+     644.304,
+     "When the VIX climbs above VIX3M, the curve inverts."
+    ],
+    [
+     644.584,
+     646.184,
+     "That's backwardation."
+    ],
+    [
+     646.464,
+     650.411,
+     "The next thirty days are priced as more uncertain than the next ninety."
+    ],
+    [
+     650.691,
+     652.653,
+     "Something is happening now."
+    ]
+   ],
+   "end": 652.653
+  },
+  {
+   "start": 653.403,
+   "sents": [
+    [
+     653.403,
+     656.241,
+     "On this desk's data, inversions are brief."
+    ],
+    [
+     656.521,
+     659.059,
+     "The median one lasts a single session."
+    ],
+    [
+     659.339,
+     661.75,
+     "Keep that in mind for the tests later."
+    ]
+   ],
+   "end": 661.75
+  },
+  {
+   "start": 663.05,
+   "sents": [
+    [
+     663.05,
+     666.442,
+     "The second comparison is implied versus realised."
+    ],
+    [
+     666.722,
+     670.711,
+     "Implied volatility, the VIX, is what the market is paying for."
+    ],
+    [
+     670.991,
+     676.111,
+     "Realised volatility is what the index actually did, measured from its own returns."
+    ]
+   ],
+   "end": 676.111
+  },
+  {
+   "start": 676.861,
+   "sents": [
+    [
+     676.861,
+     679.613,
+     "On average, implied sits above realised."
+    ],
+    [
+     679.893,
+     683.733,
+     "Option sellers earn an insurance premium for carrying crash risk."
+    ],
+    [
+     684.013,
+     687.576,
+     "It's called the variance risk premium, and it's well documented."
+    ]
+   ],
+   "end": 687.576
+  },
+  {
+   "start": 688.326,
+   "sents": [
+    [
+     688.326,
+     690.993,
+     "There's a popular extension of that idea."
+    ],
+    [
+     691.273,
+     696.926,
+     "When implied is very far above realised, the market is over-insured, so things will calm down."
+    ]
+   ],
+   "end": 696.926
+  },
+  {
+   "start": 697.676,
+   "sents": [
+    [
+     697.676,
+     699.724,
+     "Here's the self-test question."
+    ],
+    [
+     700.004,
+     705.657,
+     "A colleague says implied vol is way above realised, everyone's over-hedged, so expect calm."
+    ],
+    [
+     705.937,
+     708.049,
+     "What would you guess this desk found?"
+    ],
+    [
+     708.329,
+     709.951,
+     "Pause and decide."
+    ]
+   ],
+   "end": 709.951,
+   "ask": {
+    "q": "Implied vol is far above realised. Does that mean calm ahead, or wider ranges ahead?",
+    "at": 709.951,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 718.701,
+   "sents": [
+    [
+     718.701,
+     719.917,
+     "The opposite."
+    ],
+    [
+     720.197,
+     725.039,
+     "When the VIX was far above realised, the following weeks ran wider, not calmer."
+    ],
+    [
+     725.319,
+     727.474,
+     "Realised caught up to implied."
+    ]
+   ],
+   "end": 727.474
+  },
+  {
+   "start": 728.774,
+   "sents": [
+    [
+     728.774,
+     731.185,
+     "The VIX doesn't move by itself."
+    ],
+    [
+     731.465,
+     736.158,
+     "It moves because specific people are forced to pay more, or charge more, for options."
+    ],
+    [
+     736.438,
+     738.721,
+     "Here's how a typical spike runs."
+    ]
+   ],
+   "end": 738.721
+  },
+  {
+   "start": 739.471,
+   "sents": [
+    [
+     739.471,
+     740.921,
+     "First, a shock."
+    ],
+    [
+     741.201,
+     747.281,
+     "A surprise data print, a big gap, a funding scare makes the next month's range genuinely harder to call."
+    ]
+   ],
+   "end": 747.281
+  },
+  {
+   "start": 748.031,
+   "sents": [
+    [
+     748.031,
+     749.29,
+     "Then hedgers."
+    ],
+    [
+     749.57,
+     756.823,
+     "Portfolio managers with mandates must protect themselves, so they buy puts, and some buy calls to cover short positions."
+    ]
+   ],
+   "end": 756.823
+  },
+  {
+   "start": 757.573,
+   "sents": [
+    [
+     757.573,
+     762.245,
+     "Market makers, the firms that sell them those options, are now short more options."
+    ],
+    [
+     762.525,
+     766.6,
+     "So they must raise the implied vol they quote, to be paid for that risk."
+    ]
+   ],
+   "end": 766.6
+  },
+  {
+   "start": 767.35,
+   "sents": [
+    [
+     767.35,
+     768.843,
+     "Then the formula."
+    ],
+    [
+     769.123,
+     775.033,
+     "Higher out-of-the-money prices on the strip mechanically lift sigma squared, so the VIX prints higher."
+    ]
+   ],
+   "end": 775.033
+  },
+  {
+   "start": 775.783,
+   "sents": [
+    [
+     775.783,
+     780.711,
+     "Funds that sold volatility for income are hit on their marks, and must buy it back."
+    ],
+    [
+     780.991,
+     782.249,
+     "More demand."
+    ],
+    [
+     782.529,
+     783.745,
+     "Higher still."
+    ]
+   ],
+   "end": 783.745
+  },
+  {
+   "start": 784.495,
+   "sents": [
+    [
+     784.495,
+     788.869,
+     "The outcome is a wider expected range, priced in both directions."
+    ],
+    [
+     789.149,
+     791.005,
+     "The chain says how big."
+    ],
+    [
+     791.285,
+     793.098,
+     "It never says which way."
+    ]
+   ],
+   "end": 793.098
+  },
+  {
+   "start": 794.398,
+   "sents": [
+    [
+     794.398,
+     796.297,
+     "Here's that chain for real."
+    ],
+    [
+     796.577,
+     804.705,
+     "Through 2017 the VIX sat very low, and inverse-VIX notes, which paid out when volatility stayed low, grew popular."
+    ],
+    [
+     804.985,
+     809.699,
+     "They rebalanced daily, so when VIX futures rose, they had to buy into the close."
+    ]
+   ],
+   "end": 809.699
+  },
+  {
+   "start": 810.449,
+   "sents": [
+    [
+     810.449,
+     816.465,
+     "On Monday the fifth of February 2018, the S&P 500 fell about 4%."
+    ],
+    [
+     816.745,
+     822.633,
+     "The VIX closed at 37.32, against 17.31 the Friday before."
+    ],
+    [
+     822.913,
+     825.111,
+     "More than doubling in one session."
+    ]
+   ],
+   "end": 825.111
+  },
+  {
+   "start": 825.861,
+   "sents": [
+    [
+     825.861,
+     832.154,
+     "Overnight, the largest inverse-VIX note lost more than 90% of its value, and its issuer ended it."
+    ],
+    [
+     832.434,
+     834.717,
+     "The forced buyers made the spike bigger."
+    ],
+    [
+     834.997,
+     836.746,
+     "The spike destroyed them."
+    ]
+   ],
+   "end": 836.746
+  },
+  {
+   "start": 837.496,
+   "sents": [
+    [
+     837.496,
+     839.245,
+     "Now the lesson's drill."
+    ],
+    [
+     839.525,
+     842.747,
+     "You're long the S&P, sized for last week's calm."
+    ],
+    [
+     843.027,
+     846.419,
+     "A colleague says the fear gauge is screaming, so flip short."
+    ]
+   ],
+   "end": 846.419
+  },
+  {
+   "start": 847.169,
+   "sents": [
+    [
+     847.169,
+     850.71,
+     "Don't flip: that reads a direction into a number that has none."
+    ],
+    [
+     850.99,
+     852.59,
+     "Resize instead."
+    ],
+    [
+     852.87,
+     861.894,
+     "37.32 divided by 16 is about 2.3% a day, against about 1.1% at 17.31."
+    ],
+    [
+     862.174,
+     865.694,
+     "So cut the position by roughly half, and widen the stop."
+    ]
+   ],
+   "end": 865.694
+  },
+  {
+   "start": 866.444,
+   "sents": [
+    [
+     866.444,
+     868.727,
+     "And what did the VIX tell anyone?"
+    ],
+    [
+     869.007,
+     871.161,
+     "The next weeks really were wilder."
+    ],
+    [
+     871.441,
+     875.516,
+     "But where the S&P would be a few months later, it never said a word."
+    ]
+   ],
+   "end": 875.516
+  },
+  {
+   "start": 876.816,
+   "sents": [
+    [
+     876.816,
+     878.416,
+     "One more episode."
+    ],
+    [
+     878.696,
+     887.059,
+     "On 5 August 2024, during a global unwind of yen-funded carry trades, Japan's Nikkei fell more than 12%."
+    ]
+   ],
+   "end": 887.059
+  },
+  {
+   "start": 887.809,
+   "sents": [
+    [
+     887.809,
+     893.014,
+     "Before and just after the US open, the VIX printed above 65 intraday."
+    ],
+    [
+     893.294,
+     895.939,
+     "That's one of its highest readings on record."
+    ]
+   ],
+   "end": 895.939
+  },
+  {
+   "start": 896.689,
+   "sents": [
+    [
+     896.689,
+     899.377,
+     "Yet it closed the same day near 39."
+    ],
+    [
+     899.657,
+     902.9,
+     "And within a couple of weeks it was back near the high teens."
+    ]
+   ],
+   "end": 902.9
+  },
+  {
+   "start": 903.65,
+   "sents": [
+    [
+     903.65,
+     907.725,
+     "Part of that spike came from thin, wide quotes on the options in the strip."
+    ],
+    [
+     908.005,
+     913.189,
+     "The VIX uses mid-prices, so a gap in quotes can lift it before much has traded."
+    ]
+   ],
+   "end": 913.189
+  },
+  {
+   "start": 913.939,
+   "sents": [
+    [
+     913.939,
+     919.485,
+     "The lesson: an intraday VIX print is a price in a stressed market, not a settled measurement."
+    ],
+    [
+     919.765,
+     922.24,
+     "Check the close, and check the term structure."
+    ]
+   ],
+   "end": 922.24
+  },
+  {
+   "start": 923.54,
+   "sents": [
+    [
+     923.54,
+     926.527,
+     "So how do professionals actually use the VIX?"
+    ],
+    [
+     926.807,
+     927.98,
+     "Four ways."
+    ]
+   ],
+   "end": 927.98
+  },
+  {
+   "start": 928.73,
+   "sents": [
+    [
+     928.73,
+     930.885,
+     "One: size positions and stops."
+    ],
+    [
+     931.165,
+     936.455,
+     "Convert the VIX into a daily 1σ move, so an ordinary move doesn't take you out."
+    ],
+    [
+     936.735,
+     940.533,
+     "A higher VIX means smaller size, not a different direction."
+    ]
+   ],
+   "end": 940.533
+  },
+  {
+   "start": 941.283,
+   "sents": [
+    [
+     941.283,
+     946.829,
+     "Two: watch VIX against VIX3M, the cleanest flag for is something happening now."
+    ],
+    [
+     947.109,
+     951.568,
+     "A first-day inversion is a range warning, not a bottom or crash call."
+    ]
+   ],
+   "end": 951.568
+  },
+  {
+   "start": 952.318,
+   "sents": [
+    [
+     952.318,
+     954.75,
+     "Three: compare implied with realised."
+    ],
+    [
+     955.03,
+     960.299,
+     "The gap is the insurance premium, but an extreme gap has come before wider ranges here."
+    ]
+   ],
+   "end": 960.299
+  },
+  {
+   "start": 961.049,
+   "sents": [
+    [
+     961.049,
+     963.161,
+     "Four: read the skew separately."
+    ],
+    [
+     963.441,
+     967.516,
+     "How much more puts cost than calls is a different question from the level."
+    ],
+    [
+     967.796,
+     970.057,
+     "That's where the fear actually lives."
+    ]
+   ],
+   "end": 970.057
+  },
+  {
+   "start": 971.357,
+   "sents": [
+    [
+     971.357,
+     973.149,
+     "Five traps to avoid."
+    ]
+   ],
+   "end": 973.149
+  },
+  {
+   "start": 973.899,
+   "sents": [
+    [
+     973.899,
+     974.731,
+     "One."
+    ],
+    [
+     975.011,
+     977.742,
+     "The VIX is high, so stocks will fall."
+    ],
+    [
+     978.022,
+     978.875,
+     "No."
+    ],
+    [
+     979.155,
+     983.166,
+     "A high reading says moves will be bigger, and is silent on direction."
+    ]
+   ],
+   "end": 983.166
+  },
+  {
+   "start": 983.916,
+   "sents": [
+    [
+     983.916,
+     984.876,
+     "Two."
+    ],
+    [
+     985.156,
+     987.716,
+     "Treating the 1σ move as a cap."
+    ],
+    [
+     987.996,
+     991.857,
+     "About one month in three lands outside it, even on a bell curve."
+    ]
+   ],
+   "end": 991.857
+  },
+  {
+   "start": 992.607,
+   "sents": [
+    [
+     992.607,
+     993.461,
+     "Three."
+    ],
+    [
+     993.741,
+     996.557,
+     "Quoting an intraday spike as the VIX."
+    ],
+    [
+     996.837,
+     999.93,
+     "In a thin market, wide option quotes can lift it."
+    ],
+    [
+     1000.21,
+     1003.005,
+     "Check the close and VIX3M first."
+    ]
+   ],
+   "end": 1003.005
+  },
+  {
+   "start": 1003.755,
+   "sents": [
+    [
+     1003.755,
+     1004.715,
+     "Four."
+    ],
+    [
+     1004.995,
+     1007.725,
+     "Buying VIX and expecting the index."
+    ],
+    [
+     1008.005,
+     1010.181,
+     "You can't buy the index itself."
+    ],
+    [
+     1010.461,
+     1016.477,
+     "VIX futures roll along the term structure, and in normal contango that roll is a steady cost."
+    ]
+   ],
+   "end": 1016.477
+  },
+  {
+   "start": 1017.227,
+   "sents": [
+    [
+     1017.227,
+     1018.145,
+     "Five."
+    ],
+    [
+     1018.425,
+     1020.963,
+     "Over-insured means it'll calm down."
+    ],
+    [
+     1021.243,
+     1026.107,
+     "Tested here: an extreme implied-over-realised ratio came before wider ranges."
+    ]
+   ],
+   "end": 1026.107
+  },
+  {
+   "start": 1027.407,
+   "sents": [
+    [
+     1027.407,
+     1030.543,
+     "Now, what did this desk find when it tested the VIX?"
+    ],
+    [
+     1030.823,
+     1033.618,
+     "Every result that held up is about range."
+    ],
+    [
+     1033.898,
+     1035.818,
+     "None is about direction."
+    ]
+   ],
+   "end": 1035.818
+  },
+  {
+   "start": 1036.568,
+   "sents": [
+    [
+     1036.568,
+     1039.235,
+     "First, VIX above VIX3M."
+    ],
+    [
+     1039.515,
+     1047.835,
+     "From the first day of an inversion, the desk measured the next five sessions' range against matched ordinary days, in ATR, a yardstick for range."
+    ]
+   ],
+   "end": 1047.835
+  },
+  {
+   "start": 1048.585,
+   "sents": [
+    [
+     1048.585,
+     1053.427,
+     "The S&P 500 ran +0.76 ATR wider."
+    ],
+    [
+     1053.707,
+     1056.907,
+     "The Nasdaq 100, +0.82."
+    ],
+    [
+     1057.187,
+     1059.598,
+     "Dollar yen, +0.44."
+    ],
+    [
+     1059.878,
+     1062.31,
+     "And gold, +0.43."
+    ],
+    [
+     1062.59,
+     1067.987,
+     "That's 86 inversions since 2008, and every interval was clear of zero."
+    ]
+   ],
+   "end": 1067.987
+  },
+  {
+   "start": 1068.737,
+   "sents": [
+    [
+     1068.737,
+     1070.423,
+     "Desk test: held up."
+    ],
+    [
+     1070.703,
+     1072.473,
+     "Range, not direction."
+    ],
+    [
+     1072.753,
+     1075.505,
+     "And it applies to the first day of an inversion."
+    ],
+    [
+     1075.785,
+     1078.708,
+     "Later days of a long inversion weren't tested."
+    ]
+   ],
+   "end": 1078.708
+  },
+  {
+   "start": 1079.458,
+   "sents": [
+    [
+     1079.458,
+     1083.298,
+     "A second check, on the month after an inversion, leaned the same way."
+    ],
+    [
+     1083.578,
+     1087.759,
+     "But after a re-run it has only ten firings, so it's too small to tell."
+    ],
+    [
+     1088.039,
+     1090.322,
+     "Lean on the five-session result."
+    ]
+   ],
+   "end": 1090.322
+  },
+  {
+   "start": 1091.622,
+   "sents": [
+    [
+     1091.622,
+     1093.734,
+     "Next, the over-insured story."
+    ],
+    [
+     1094.014,
+     1101.587,
+     "The desk took days when the VIX, divided by the last twenty sessions' realised S&P volatility, was in the top tenth."
+    ],
+    [
+     1101.867,
+     1105.11,
+     "That's 88 first days since 2010."
+    ]
+   ],
+   "end": 1105.11
+  },
+  {
+   "start": 1105.86,
+   "sents": [
+    [
+     1105.86,
+     1114.287,
+     "The Nasdaq 100 ran +0.38 ATR wider over the next five sessions, and +0.56 over twenty."
+    ],
+    [
+     1114.567,
+     1119.601,
+     "The S&P 500 ran +0.67 wider over twenty."
+    ],
+    [
+     1119.881,
+     1123.593,
+     "Its five-session number, +0.17, wasn't shown."
+    ]
+   ],
+   "end": 1123.593
+  },
+  {
+   "start": 1124.343,
+   "sents": [
+    [
+     1124.343,
+     1126.029,
+     "Desk test: held up."
+    ],
+    [
+     1126.309,
+     1129.381,
+     "Realised volatility catches up to implied."
+    ],
+    [
+     1129.661,
+     1134.055,
+     "A reason to expect wider indices over the coming weeks, not calmer ones."
+    ],
+    [
+     1134.335,
+     1136.106,
+     "Range, not direction."
+    ]
+   ],
+   "end": 1136.106
+  },
+  {
+   "start": 1136.856,
+   "sents": [
+    [
+     1136.856,
+     1141.976,
+     "And the one test that read the VIX as a directional fear signal: fear buys gold."
+    ],
+    [
+     1142.256,
+     1148.613,
+     "After 63 VIX spikes since 2010, no fear bid in gold was shown, and none ruled out."
+    ],
+    [
+     1148.893,
+     1150.408,
+     "Too small to tell."
+    ]
+   ],
+   "end": 1150.408
+  },
+  {
+   "start": 1151.158,
+   "sents": [
+    [
+     1151.158,
+     1156.513,
+     "The house rule all of this adds up to: volatility tells you about size, never about sign."
+    ]
+   ],
+   "end": 1156.513
+  },
+  {
+   "start": 1157.813,
+   "sents": [
+    [
+     1157.813,
+     1159.029,
+     "Let's recap."
+    ],
+    [
+     1159.309,
+     1164.215,
+     "The VIX is thirty-day implied volatility, built from a strip of puts and calls."
+    ],
+    [
+     1164.495,
+     1168.89,
+     "It's the square root of the market's expected variance, times 100."
+    ],
+    [
+     1169.17,
+     1171.303,
+     "A price for size, not a mood."
+    ]
+   ],
+   "end": 1171.303
+  },
+  {
+   "start": 1172.053,
+   "sents": [
+    [
+     1172.053,
+     1177.536,
+     "To use it, divide by root 12 for a one-month 1σ move, or by 16 for a day."
+    ],
+    [
+     1177.816,
+     1182.019,
+     "Double the VIX, and the bell doubles in width, centre still at zero."
+    ]
+   ],
+   "end": 1182.019
+  },
+  {
+   "start": 1182.769,
+   "sents": [
+    [
+     1182.769,
+     1188.635,
+     "An inverted curve and an extreme implied-over-realised gap both came before wider ranges here."
+    ],
+    [
+     1188.915,
+     1190.835,
+     "Range, never direction."
+    ],
+    [
+     1191.115,
+     1193.867,
+     "And fear buys gold was too small to tell."
+    ]
+   ],
+   "end": 1193.867
+  },
+  {
+   "start": 1194.617,
+   "sents": [
+    [
+     1194.617,
+     1200.761,
+     "The full lesson has the live bell-curve calculator, the 2018 drill and the full self-test."
+    ],
+    [
+     1201.041,
+     1202.471,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1202.471
+  }
+ ]
+}

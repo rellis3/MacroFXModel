@@ -1,0 +1,6897 @@
+{
+ "slug": "sharpe-family-deflated",
+ "title": "Sharpe, Sortino, Calmar and the Deflated Sharpe, from scratch",
+ "lesson": "lessons/sharpe-family-deflated.html",
+ "minutes": 17,
+ "blurb": "Three ways to divide return by risk, then how much of a best-of-50 Sharpe ratio is just luck. No statistics background needed.",
+ "sources": [
+  "lessons/sharpe-family-deflated.html",
+  "js/deskEvidence.js: backtest-artifacts"
+ ],
+ "scenes": [
+  {
+   "title": "One number at the end",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every backtest ends with a single number, meant to say whether it was any good. Usually, that's a Sharpe ratio.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "one number at the end of every backtest",
+       "size": 26
+      },
+      {
+       "icon": "scroll",
+       "name": "scroll",
+       "x": 80,
+       "y": 90,
+       "s": 1.1,
+       "label": "the backtest",
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 300,
+       "y": 115,
+       "w": 420,
+       "h": 84,
+       "text": "Sharpe ratio: 1.8",
+       "sub": "\"that's good, right?\"",
+       "tone": "amber",
+       "size": 26
+      },
+      {
+       "arrow": [
+        "scroll",
+        "b1"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Before you answer, ask two questions. First, which ratio? There are several ways to divide return by risk, and they answer different questions.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 60,
+       "y": 260,
+       "w": 320,
+       "h": 100,
+       "text": "Question 1",
+       "sub": "which ratio?",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Second, how many versions did you try before this one? A Sharpe ratio carries no record of that.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 420,
+       "y": 260,
+       "w": 320,
+       "h": 100,
+       "text": "Question 2",
+       "sub": "how many versions tried?",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "This class answers both. First we build three ratios from scratch: Sharpe, Sortino and Calmar. Then the Deflated Sharpe Ratio, which corrects for every version you tried.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "Sharpe · Sortino · Calmar  →  then the Deflated Sharpe Ratio",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reward per bump",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture two drives to the same town, arriving at the same time. One road is smooth, the other full of potholes.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "same destination, different rides",
+       "size": 26
+      },
+      {
+       "chart": "rd",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "two strategies, one year: same start, same end",
+       "xd": [
+        0,
+        252
+       ],
+       "yd": [
+        85,
+        125
+       ],
+       "yt": [
+        [
+         90,
+         "90"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         110,
+         "110"
+        ],
+        [
+         120,
+         "120"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         126,
+         "6 months"
+        ],
+        [
+         252,
+         "1 year"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "sm",
+       "chart": "rd",
+       "pts": [
+        [
+         0.0,
+         100.0
+        ],
+        [
+         4.0,
+         100.56
+        ],
+        [
+         8.0,
+         100.64
+        ],
+        [
+         12.0,
+         100.86
+        ],
+        [
+         16.0,
+         101.13
+        ],
+        [
+         20.0,
+         101.5
+        ],
+        [
+         24.0,
+         101.11
+        ],
+        [
+         28.0,
+         100.36
+        ],
+        [
+         32.0,
+         100.34
+        ],
+        [
+         36.0,
+         100.5
+        ],
+        [
+         40.0,
+         100.75
+        ],
+        [
+         44.0,
+         100.98
+        ],
+        [
+         48.0,
+         100.49
+        ],
+        [
+         52.0,
+         101.03
+        ],
+        [
+         56.0,
+         101.31
+        ],
+        [
+         60.0,
+         101.41
+        ],
+        [
+         64.0,
+         101.57
+        ],
+        [
+         68.0,
+         101.7
+        ],
+        [
+         72.0,
+         102.18
+        ],
+        [
+         76.0,
+         103.05
+        ],
+        [
+         80.0,
+         103.12
+        ],
+        [
+         84.0,
+         103.18
+        ],
+        [
+         88.0,
+         102.93
+        ],
+        [
+         92.0,
+         103.49
+        ],
+        [
+         96.0,
+         104.07
+        ],
+        [
+         100.0,
+         104.08
+        ],
+        [
+         104.0,
+         104.2
+        ],
+        [
+         108.0,
+         104.18
+        ],
+        [
+         112.0,
+         104.38
+        ],
+        [
+         116.0,
+         104.58
+        ],
+        [
+         120.0,
+         105.23
+        ],
+        [
+         124.0,
+         105.2
+        ],
+        [
+         128.0,
+         105.82
+        ],
+        [
+         132.0,
+         105.19
+        ],
+        [
+         136.0,
+         105.62
+        ],
+        [
+         140.0,
+         106.41
+        ],
+        [
+         144.0,
+         105.91
+        ],
+        [
+         148.0,
+         105.91
+        ],
+        [
+         152.0,
+         105.91
+        ],
+        [
+         156.0,
+         106.32
+        ],
+        [
+         160.0,
+         107.3
+        ],
+        [
+         164.0,
+         107.87
+        ],
+        [
+         168.0,
+         107.74
+        ],
+        [
+         172.0,
+         107.79
+        ],
+        [
+         176.0,
+         108.28
+        ],
+        [
+         180.0,
+         108.27
+        ],
+        [
+         184.0,
+         108.46
+        ],
+        [
+         188.0,
+         108.12
+        ],
+        [
+         192.0,
+         107.8
+        ],
+        [
+         196.0,
+         107.99
+        ],
+        [
+         200.0,
+         107.97
+        ],
+        [
+         204.0,
+         108.21
+        ],
+        [
+         208.0,
+         108.76
+        ],
+        [
+         212.0,
+         108.89
+        ],
+        [
+         216.0,
+         108.94
+        ],
+        [
+         220.0,
+         109.72
+        ],
+        [
+         224.0,
+         109.26
+        ],
+        [
+         228.0,
+         108.75
+        ],
+        [
+         232.0,
+         108.91
+        ],
+        [
+         236.0,
+         108.82
+        ],
+        [
+         240.0,
+         109.08
+        ],
+        [
+         244.0,
+         108.8
+        ],
+        [
+         248.0,
+         109.42
+        ],
+        [
+         252.0,
+         110.0
+        ],
+        [
+         252.0,
+         110.0
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "ms": 1400,
+       "label": "smooth",
+       "lat": [
+        70,
+        101.5
+       ],
+       "ldy": 22
+      },
+      {
+       "series": "bu",
+       "chart": "rd",
+       "pts": [
+        [
+         0.0,
+         100.0
+        ],
+        [
+         2.0,
+         101.73
+        ],
+        [
+         4.0,
+         100.86
+        ],
+        [
+         6.0,
+         102.84
+        ],
+        [
+         8.0,
+         103.21
+        ],
+        [
+         10.0,
+         104.36
+        ],
+        [
+         12.0,
+         105.41
+        ],
+        [
+         14.0,
+         104.61
+        ],
+        [
+         16.0,
+         105.09
+        ],
+        [
+         18.0,
+         105.1
+        ],
+        [
+         20.0,
+         104.12
+        ],
+        [
+         22.0,
+         104.11
+        ],
+        [
+         24.0,
+         107.36
+        ],
+        [
+         26.0,
+         101.92
+        ],
+        [
+         28.0,
+         101.51
+        ],
+        [
+         30.0,
+         102.36
+        ],
+        [
+         32.0,
+         103.92
+        ],
+        [
+         34.0,
+         106.35
+        ],
+        [
+         36.0,
+         108.38
+        ],
+        [
+         38.0,
+         105.93
+        ],
+        [
+         40.0,
+         106.62
+        ],
+        [
+         42.0,
+         104.53
+        ],
+        [
+         44.0,
+         103.59
+        ],
+        [
+         46.0,
+         103.91
+        ],
+        [
+         48.0,
+         103.65
+        ],
+        [
+         50.0,
+         105.85
+        ],
+        [
+         52.0,
+         105.55
+        ],
+        [
+         54.0,
+         106.17
+        ],
+        [
+         56.0,
+         106.26
+        ],
+        [
+         58.0,
+         107.74
+        ],
+        [
+         60.0,
+         106.07
+        ],
+        [
+         62.0,
+         106.83
+        ],
+        [
+         64.0,
+         104.51
+        ],
+        [
+         66.0,
+         104.5
+        ],
+        [
+         68.0,
+         106.09
+        ],
+        [
+         70.0,
+         104.66
+        ],
+        [
+         72.0,
+         106.16
+        ],
+        [
+         74.0,
+         106.42
+        ],
+        [
+         76.0,
+         108.24
+        ],
+        [
+         78.0,
+         106.22
+        ],
+        [
+         80.0,
+         105.85
+        ],
+        [
+         82.0,
+         107.42
+        ],
+        [
+         84.0,
+         104.17
+        ],
+        [
+         86.0,
+         106.47
+        ],
+        [
+         88.0,
+         105.99
+        ],
+        [
+         90.0,
+         107.49
+        ],
+        [
+         92.0,
+         109.31
+        ],
+        [
+         94.0,
+         109.19
+        ],
+        [
+         96.0,
+         107.97
+        ],
+        [
+         98.0,
+         108.17
+        ],
+        [
+         100.0,
+         107.1
+        ],
+        [
+         102.0,
+         107.71
+        ],
+        [
+         104.0,
+         108.75
+        ],
+        [
+         106.0,
+         111.21
+        ],
+        [
+         108.0,
+         108.41
+        ],
+        [
+         110.0,
+         110.91
+        ],
+        [
+         112.0,
+         110.54
+        ],
+        [
+         114.0,
+         111.77
+        ],
+        [
+         116.0,
+         112.18
+        ],
+        [
+         118.0,
+         112.21
+        ],
+        [
+         120.0,
+         112.06
+        ],
+        [
+         122.0,
+         112.41
+        ],
+        [
+         124.0,
+         110.29
+        ],
+        [
+         126.0,
+         112.71
+        ],
+        [
+         128.0,
+         112.17
+        ],
+        [
+         130.0,
+         110.72
+        ],
+        [
+         132.0,
+         111.31
+        ],
+        [
+         134.0,
+         111.49
+        ],
+        [
+         136.0,
+         110.48
+        ],
+        [
+         138.0,
+         109.15
+        ],
+        [
+         140.0,
+         108.04
+        ],
+        [
+         142.0,
+         108.85
+        ],
+        [
+         144.0,
+         109.05
+        ],
+        [
+         146.0,
+         109.51
+        ],
+        [
+         148.0,
+         110.12
+        ],
+        [
+         150.0,
+         109.31
+        ],
+        [
+         152.0,
+         109.97
+        ],
+        [
+         154.0,
+         107.76
+        ],
+        [
+         156.0,
+         109.71
+        ],
+        [
+         158.0,
+         108.72
+        ],
+        [
+         160.0,
+         106.3
+        ],
+        [
+         162.0,
+         107.49
+        ],
+        [
+         164.0,
+         107.31
+        ],
+        [
+         166.0,
+         109.43
+        ],
+        [
+         168.0,
+         112.68
+        ],
+        [
+         170.0,
+         112.06
+        ],
+        [
+         172.0,
+         112.47
+        ],
+        [
+         174.0,
+         113.01
+        ],
+        [
+         176.0,
+         112.23
+        ],
+        [
+         178.0,
+         110.25
+        ],
+        [
+         180.0,
+         113.22
+        ],
+        [
+         182.0,
+         114.47
+        ],
+        [
+         184.0,
+         117.53
+        ],
+        [
+         186.0,
+         117.54
+        ],
+        [
+         188.0,
+         116.93
+        ],
+        [
+         190.0,
+         115.36
+        ],
+        [
+         192.0,
+         116.8
+        ],
+        [
+         194.0,
+         114.73
+        ],
+        [
+         196.0,
+         112.93
+        ],
+        [
+         198.0,
+         115.04
+        ],
+        [
+         200.0,
+         114.69
+        ],
+        [
+         202.0,
+         120.49
+        ],
+        [
+         204.0,
+         119.87
+        ],
+        [
+         206.0,
+         119.24
+        ],
+        [
+         208.0,
+         120.48
+        ],
+        [
+         210.0,
+         119.04
+        ],
+        [
+         212.0,
+         119.2
+        ],
+        [
+         214.0,
+         118.43
+        ],
+        [
+         216.0,
+         116.96
+        ],
+        [
+         218.0,
+         116.42
+        ],
+        [
+         220.0,
+         116.4
+        ],
+        [
+         222.0,
+         117.41
+        ],
+        [
+         224.0,
+         117.14
+        ],
+        [
+         226.0,
+         115.84
+        ],
+        [
+         228.0,
+         115.16
+        ],
+        [
+         230.0,
+         112.94
+        ],
+        [
+         232.0,
+         114.33
+        ],
+        [
+         234.0,
+         111.41
+        ],
+        [
+         236.0,
+         112.68
+        ],
+        [
+         238.0,
+         112.16
+        ],
+        [
+         240.0,
+         110.08
+        ],
+        [
+         242.0,
+         110.31
+        ],
+        [
+         244.0,
+         108.81
+        ],
+        [
+         246.0,
+         110.75
+        ],
+        [
+         248.0,
+         109.88
+        ],
+        [
+         250.0,
+         110.18
+        ],
+        [
+         252.0,
+         110.0
+        ],
+        [
+         252.0,
+         110.0
+        ]
+       ],
+       "tone": "red",
+       "width": 2.2,
+       "ms": 2200,
+       "label": "bumpy",
+       "lat": [
+        200,
+        114.68767328847969
+       ],
+       "ldy": -22
+      }
+     ]
+    },
+    {
+     "say": "Both strategies made the same money. But you'd rather sit through the smooth one. The Sharpe ratio turns that feeling into a number.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "same money, less white-knuckle turbulence → higher Sharpe",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It asks one question. For every unit of bumpiness along the way, how much extra return did you earn?",
+     "do": [
+      {
+       "pulse": "sm"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Sharpe ratio",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the formula, one piece at a time. On top, the reward. X bar is the average excess return per period.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "the Sharpe ratio",
+       "size": 28
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 48,
+       "parts": [
+        [
+         "SR = ",
+         "l"
+        ],
+        [
+         "X̄",
+         "x",
+         "amber"
+        ],
+        [
+         " / ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "σ",
+         "s",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "x",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Excess means the return minus the risk-free rate, which is what plain cash would have paid you. So it's only the extra you earned for taking risk.",
+     "do": [
+      {
+       "box": "bx",
+       "x": 40,
+       "y": 200,
+       "w": 340,
+       "h": 96,
+       "text": "X̄ = the reward",
+       "sub": "average return above cash",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Underneath, the risk. Sigma is the standard deviation: the typical size of the wobble around the average, up and down alike.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "d",
+        "s"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "s",
+       "tone": "red"
+      },
+      {
+       "box": "bs",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 96,
+       "text": "σ = the risk",
+       "sub": "total wobble, up and down alike",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now the lesson's worked example. A strategy earns 4 basis points a day on average. A basis point is a hundredth of a percent. Its daily wobble is 60 basis points.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "w1",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 60,
+       "text": "mean 4bp = 0.0004 a day,  σ 60bp = 0.006 a day",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So the Sharpe ratio is 0.0004 divided by 0.006. That's 0.0667 a day.",
+     "speak": "So the Sharpe ratio is nought point nought nought nought four divided by nought point nought nought six. That's nought point nought six six seven a day.",
+     "do": [
+      {
+       "note": "w2",
+       "x": 400,
+       "y": 415,
+       "text": "SR = 0.0004 / 0.006 = 0.0667 a day",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Daily to yearly: the square root",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A daily Sharpe of 0.0667 looks tiny. To compare strategies fairly, we turn it into a yearly number. There are about 252 trading days in a year.",
+     "speak": "A daily Sharpe of nought point nought six six seven looks tiny. To compare strategies fairly, we turn it into a yearly number. There are about 252 trading days in a year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "from a daily Sharpe to a yearly one",
+       "size": 26
+      },
+      {
+       "box": "d0",
+       "x": 250,
+       "y": 80,
+       "w": 300,
+       "h": 70,
+       "text": "daily SR = 0.0667",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "So here's the question. Do you multiply by 252? And if not, why not? Pause and decide.",
+     "ask": {
+      "q": "Annualising a Sharpe ratio: why multiply by √252 and not by 252?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "Here's why not. Over a year, the average return adds up day by day, so the yearly mean is about 252 times the daily one. Variance, the wobble squared, also adds up: 252 times.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 175,
+       "w": 340,
+       "h": 90,
+       "text": "mean adds up",
+       "sub": "yearly mean ≈ 252 × daily",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "m2",
+       "x": 420,
+       "y": 175,
+       "w": 340,
+       "h": 90,
+       "text": "variance adds up",
+       "sub": "yearly σ² ≈ 252 × daily σ²",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "But the standard deviation is the square root of the variance. So it only grows by the square root of 252, about 15.87. Top grows by k, bottom by root k, and a root k is left over.",
+     "speak": "But the standard deviation is the square root of the variance. So it only grows by the square root of 252, about fifteen point eight seven. Top grows by k, bottom by root k, and a root k is left over.",
+     "do": [
+      {
+       "eq": "k",
+       "x": 400,
+       "y": 310,
+       "size": 32,
+       "parts": [
+        [
+         "SR yearly = ",
+         "a"
+        ],
+        [
+         "k X̄",
+         "top",
+         "green"
+        ],
+        [
+         " / ",
+         "o"
+        ],
+        [
+         "(√k σ)",
+         "bot",
+         "blue"
+        ],
+        [
+         " = ",
+         "eq2",
+         null,
+         true
+        ],
+        [
+         "√k × SR",
+         "res",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "k",
+       "part": [
+        "eq2",
+        "res"
+       ]
+      },
+      {
+       "hl": "k",
+       "part": "res",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So 0.0667 times 15.87 is about 1.06 a year. It's the same square-root-of-time rule that turns daily volatility into twenty-day volatility.",
+     "speak": "So nought point nought six six seven times fifteen point eight seven is about one point nought six a year. It's the same square-root-of-time rule that turns daily volatility into twenty-day volatility.",
+     "do": [
+      {
+       "hl": "k"
+      },
+      {
+       "note": "an",
+       "x": 400,
+       "y": 385,
+       "text": "0.0667 × √252 = 0.0667 × 15.87 ≈ 1.06 a year",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One catch. This assumes each day is roughly independent of the last. If returns are positively linked from one period to the next, from overlapping trades or stale prices, the root-k answer overstates the true Sharpe. Lo made this point in 2002.",
+     "do": [
+      {
+       "note": "cv",
+       "x": 400,
+       "y": 425,
+       "text": "only if days are roughly independent",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sortino: only the drops count",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now picture grading a rollercoaster. Sharpe counts every twist and turn as equally scary, even the fun upward loops.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "Sortino: only the drops count",
+       "size": 26
+      },
+      {
+       "chart": "sd",
+       "x": 40,
+       "y": 66,
+       "w": 420,
+       "h": 300,
+       "title": "20 days of a lopsided strategy, bp",
+       "xd": [
+        0,
+        21
+       ],
+       "yd": [
+        -80,
+        150
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -50,
+         "−50"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "+50"
+        ],
+        [
+         100,
+         "+100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "sb",
+       "chart": "sd",
+       "data": [
+        [
+         1,
+         90,
+         "",
+         "green"
+        ],
+        [
+         2,
+         -30,
+         "",
+         "red"
+        ],
+        [
+         3,
+         20,
+         "",
+         "green"
+        ],
+        [
+         4,
+         -45,
+         "",
+         "red"
+        ],
+        [
+         5,
+         110,
+         "",
+         "green"
+        ],
+        [
+         6,
+         -20,
+         "",
+         "red"
+        ],
+        [
+         7,
+         -35,
+         "",
+         "red"
+        ],
+        [
+         8,
+         60,
+         "",
+         "green"
+        ],
+        [
+         9,
+         -40,
+         "",
+         "red"
+        ],
+        [
+         10,
+         15,
+         "",
+         "green"
+        ],
+        [
+         11,
+         -25,
+         "",
+         "red"
+        ],
+        [
+         12,
+         130,
+         "",
+         "green"
+        ],
+        [
+         13,
+         -30,
+         "",
+         "red"
+        ],
+        [
+         14,
+         40,
+         "",
+         "green"
+        ],
+        [
+         15,
+         -50,
+         "",
+         "red"
+        ],
+        [
+         16,
+         -20,
+         "",
+         "red"
+        ],
+        [
+         17,
+         85,
+         "",
+         "green"
+        ],
+        [
+         18,
+         -35,
+         "",
+         "red"
+        ],
+        [
+         19,
+         25,
+         "",
+         "green"
+        ],
+        [
+         20,
+         -30,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 13,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "Why? The standard deviation squares every distance from the average. A square doesn't know which side it came from. So a big winning day widens it just like a big losing day.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 490,
+       "y": 80,
+       "w": 280,
+       "h": 96,
+       "text": "Sharpe's σ",
+       "sub": "counts every day",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Sortino says: nobody complains about good surprises. So it only counts the drops. It uses the downside deviation: a standard deviation computed only over the losing periods.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 490,
+       "y": 200,
+       "w": 280,
+       "h": 96,
+       "text": "Sortino's DD",
+       "sub": "counts only red days",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Here's the formula. Take only the periods below MAR, the minimum acceptable return, which is zero here. Square how far each fell short, add them up, and divide by n d, the number of those losing periods. Then take the square root.",
+     "speak": "Here's the formula. Take only the periods below M A R, the minimum acceptable return, which is zero here. Square how far each fell short, add them up, and divide by n d, the number of those losing periods. Then take the square root.",
+     "do": [
+      {
+       "eq": "dd",
+       "x": 400,
+       "y": 405,
+       "size": 28,
+       "parts": [
+        [
+         "DD = √( ",
+         "a"
+        ],
+        [
+         "Σ over losing days (X − MAR)²",
+         "s",
+         "red"
+        ],
+        [
+         " / ",
+         "o"
+        ],
+        [
+         "n_d",
+         "n",
+         "amber"
+        ],
+        [
+         " )",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This desk divides by n d, the losing days only. The more common textbook version divides by all the days. That gives a smaller downside deviation and a higher Sortino.",
+     "do": [
+      {
+       "hl": "dd",
+       "part": "n",
+       "tone": "amber"
+      },
+      {
+       "note": "nd",
+       "x": 615,
+       "y": 335,
+       "text": "textbook: ÷ all n",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sortino, worked",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our strategy. Its losing days were small and orderly, so its downside deviation is 45 basis points, smaller than the full 60. Most of the wobble came from the wins.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "Sortino on the worked example",
+       "size": 26
+      },
+      {
+       "eq": "so",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "Sortino = ",
+         "a"
+        ],
+        [
+         "0.0004 / 0.0045",
+         "r",
+         "red"
+        ],
+        [
+         " × √252",
+         "k",
+         null,
+         true
+        ],
+        [
+         " ≈ 1.41",
+         "v",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So 0.0004 divided by 0.0045 is 0.0889 a day. Times 15.87 is about 1.41 a year, above the Sharpe of 1.06. Sortino isn't charging the strategy for its good days.",
+     "speak": "So nought point nought nought nought four divided by nought point nought nought four five is nought point nought eight eight nine a day. Times fifteen point eight seven is about one point four one a year, above the Sharpe of one point nought six. Sortino isn't charging the strategy for its good days.",
+     "do": [
+      {
+       "reveal": "so",
+       "part": [
+        "k",
+        "v"
+       ]
+      },
+      {
+       "hl": "so",
+       "part": "v",
+       "tone": "amber"
+      },
+      {
+       "box": "c1",
+       "x": 100,
+       "y": 170,
+       "w": 280,
+       "h": 80,
+       "text": "Sharpe 1.06",
+       "tone": "blue",
+       "size": 26
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 170,
+       "w": 280,
+       "h": 80,
+       "text": "Sortino 1.41",
+       "tone": "red",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Now predict. Suppose all the extra wobble lands on winning days. Daily sigma rises from 60 to 80 basis points, but the downside deviation stays at 45. What's the yearly Sharpe now? Pause and work it out.",
+     "ask": {
+      "q": "σ rises from 60bp to 80bp, all on winning days; downside deviation stays 45bp. New annual Sharpe?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "About 0.79. 4 over 80 is 0.05 a day, and 0.05 times 15.87 is 0.79. But Sortino stays at 1.41, because it never charged for the upside. That gap is exactly why Sortino exists.",
+     "speak": "About nought point seven nine. 4 over 80 is nought point nought five a day, and nought point nought five times fifteen point eight seven is nought point seven nine. But Sortino stays at one point four one, because it never charged for the upside. That gap is exactly why Sortino exists.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 100,
+       "y": 280,
+       "w": 280,
+       "h": 96,
+       "text": "Sharpe 0.79",
+       "sub": "fell: wins count as risk",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "c4",
+       "x": 420,
+       "y": 280,
+       "w": 280,
+       "h": 96,
+       "text": "Sortino 1.41",
+       "sub": "unchanged",
+       "tone": "green",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "c1",
+        "c3"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c2",
+        "c4"
+       ],
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Calmar: the worst it got",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The third ratio asks a completely different question. Forget the typical day. What was the single worst stretch this strategy ever put you through?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "Calmar: the worst stretch",
+       "size": 26
+      },
+      {
+       "chart": "cm",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 270,
+       "title": "an equity curve, three years (illustration)",
+       "xd": [
+        0,
+        756
+       ],
+       "yd": [
+        95,
+        140
+       ],
+       "yt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         120,
+         "120"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         252,
+         "1 yr"
+        ],
+        [
+         504,
+         "2 yrs"
+        ],
+        [
+         756,
+         "3 yrs"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "cq",
+       "chart": "cm",
+       "pts": [
+        [
+         0.0,
+         100.0
+        ],
+        [
+         4.0,
+         100.17
+        ],
+        [
+         8.0,
+         100.53
+        ],
+        [
+         12.0,
+         100.83
+        ],
+        [
+         16.0,
+         101.17
+        ],
+        [
+         20.0,
+         100.42
+        ],
+        [
+         24.0,
+         100.11
+        ],
+        [
+         28.0,
+         99.8
+        ],
+        [
+         32.0,
+         99.73
+        ],
+        [
+         36.0,
+         99.76
+        ],
+        [
+         40.0,
+         100.15
+        ],
+        [
+         44.0,
+         100.3
+        ],
+        [
+         48.0,
+         100.84
+        ],
+        [
+         52.0,
+         101.42
+        ],
+        [
+         56.0,
+         102.04
+        ],
+        [
+         60.0,
+         102.72
+        ],
+        [
+         64.0,
+         102.79
+        ],
+        [
+         68.0,
+         103.46
+        ],
+        [
+         72.0,
+         103.05
+        ],
+        [
+         76.0,
+         103.74
+        ],
+        [
+         80.0,
+         104.25
+        ],
+        [
+         84.0,
+         104.51
+        ],
+        [
+         88.0,
+         104.48
+        ],
+        [
+         92.0,
+         105.43
+        ],
+        [
+         96.0,
+         106.12
+        ],
+        [
+         100.0,
+         105.42
+        ],
+        [
+         104.0,
+         106.08
+        ],
+        [
+         108.0,
+         106.29
+        ],
+        [
+         112.0,
+         106.87
+        ],
+        [
+         116.0,
+         106.76
+        ],
+        [
+         120.0,
+         107.28
+        ],
+        [
+         124.0,
+         107.05
+        ],
+        [
+         128.0,
+         106.96
+        ],
+        [
+         132.0,
+         107.1
+        ],
+        [
+         136.0,
+         107.79
+        ],
+        [
+         140.0,
+         107.83
+        ],
+        [
+         144.0,
+         108.16
+        ],
+        [
+         148.0,
+         108.36
+        ],
+        [
+         152.0,
+         108.75
+        ],
+        [
+         156.0,
+         108.85
+        ],
+        [
+         160.0,
+         108.95
+        ],
+        [
+         164.0,
+         109.17
+        ],
+        [
+         168.0,
+         109.11
+        ],
+        [
+         172.0,
+         109.45
+        ],
+        [
+         176.0,
+         109.13
+        ],
+        [
+         180.0,
+         109.78
+        ],
+        [
+         184.0,
+         110.03
+        ],
+        [
+         188.0,
+         110.85
+        ],
+        [
+         192.0,
+         111.11
+        ],
+        [
+         196.0,
+         112.04
+        ],
+        [
+         200.0,
+         113.15
+        ],
+        [
+         204.0,
+         113.8
+        ],
+        [
+         208.0,
+         114.35
+        ],
+        [
+         212.0,
+         114.93
+        ],
+        [
+         216.0,
+         114.47
+        ],
+        [
+         220.0,
+         114.24
+        ],
+        [
+         224.0,
+         114.08
+        ],
+        [
+         228.0,
+         114.17
+        ],
+        [
+         232.0,
+         113.96
+        ],
+        [
+         236.0,
+         114.71
+        ],
+        [
+         240.0,
+         114.96
+        ],
+        [
+         244.0,
+         115.45
+        ],
+        [
+         248.0,
+         115.52
+        ],
+        [
+         252.0,
+         114.31
+        ],
+        [
+         256.0,
+         114.54
+        ],
+        [
+         260.0,
+         115.28
+        ],
+        [
+         264.0,
+         116.12
+        ],
+        [
+         268.0,
+         116.51
+        ],
+        [
+         272.0,
+         116.23
+        ],
+        [
+         276.0,
+         117.55
+        ],
+        [
+         280.0,
+         117.45
+        ],
+        [
+         284.0,
+         117.5
+        ],
+        [
+         288.0,
+         118.72
+        ],
+        [
+         292.0,
+         118.84
+        ],
+        [
+         296.0,
+         119.97
+        ],
+        [
+         300.0,
+         120.36
+        ],
+        [
+         304.0,
+         118.57
+        ],
+        [
+         308.0,
+         118.42
+        ],
+        [
+         312.0,
+         118.39
+        ],
+        [
+         316.0,
+         118.67
+        ],
+        [
+         320.0,
+         117.38
+        ],
+        [
+         324.0,
+         117.38
+        ],
+        [
+         328.0,
+         116.72
+        ],
+        [
+         332.0,
+         116.38
+        ],
+        [
+         336.0,
+         115.59
+        ],
+        [
+         340.0,
+         115.41
+        ],
+        [
+         344.0,
+         115.11
+        ],
+        [
+         348.0,
+         115.0
+        ],
+        [
+         352.0,
+         114.69
+        ],
+        [
+         356.0,
+         114.53
+        ],
+        [
+         360.0,
+         113.6
+        ],
+        [
+         364.0,
+         112.79
+        ],
+        [
+         368.0,
+         112.02
+        ],
+        [
+         372.0,
+         111.71
+        ],
+        [
+         376.0,
+         110.9
+        ],
+        [
+         380.0,
+         110.47
+        ],
+        [
+         384.0,
+         109.98
+        ],
+        [
+         388.0,
+         108.69
+        ],
+        [
+         392.0,
+         108.02
+        ],
+        [
+         396.0,
+         107.06
+        ],
+        [
+         400.0,
+         106.75
+        ],
+        [
+         404.0,
+         106.48
+        ],
+        [
+         408.0,
+         106.56
+        ],
+        [
+         412.0,
+         106.32
+        ],
+        [
+         416.0,
+         107.13
+        ],
+        [
+         420.0,
+         107.11
+        ],
+        [
+         424.0,
+         107.15
+        ],
+        [
+         428.0,
+         107.23
+        ],
+        [
+         432.0,
+         107.45
+        ],
+        [
+         436.0,
+         107.5
+        ],
+        [
+         440.0,
+         107.04
+        ],
+        [
+         444.0,
+         106.88
+        ],
+        [
+         448.0,
+         107.77
+        ],
+        [
+         452.0,
+         107.89
+        ],
+        [
+         456.0,
+         107.64
+        ],
+        [
+         460.0,
+         107.61
+        ],
+        [
+         464.0,
+         108.71
+        ],
+        [
+         468.0,
+         109.2
+        ],
+        [
+         472.0,
+         110.02
+        ],
+        [
+         476.0,
+         110.31
+        ],
+        [
+         480.0,
+         109.77
+        ],
+        [
+         484.0,
+         110.63
+        ],
+        [
+         488.0,
+         110.21
+        ],
+        [
+         492.0,
+         110.61
+        ],
+        [
+         496.0,
+         109.86
+        ],
+        [
+         500.0,
+         110.02
+        ],
+        [
+         504.0,
+         111.56
+        ],
+        [
+         508.0,
+         111.57
+        ],
+        [
+         512.0,
+         112.75
+        ],
+        [
+         516.0,
+         112.79
+        ],
+        [
+         520.0,
+         113.11
+        ],
+        [
+         524.0,
+         113.39
+        ],
+        [
+         528.0,
+         113.9
+        ],
+        [
+         532.0,
+         113.8
+        ],
+        [
+         536.0,
+         114.19
+        ],
+        [
+         540.0,
+         114.72
+        ],
+        [
+         544.0,
+         114.83
+        ],
+        [
+         548.0,
+         115.52
+        ],
+        [
+         552.0,
+         115.52
+        ],
+        [
+         556.0,
+         116.3
+        ],
+        [
+         560.0,
+         116.1
+        ],
+        [
+         564.0,
+         115.72
+        ],
+        [
+         568.0,
+         115.92
+        ],
+        [
+         572.0,
+         116.3
+        ],
+        [
+         576.0,
+         116.82
+        ],
+        [
+         580.0,
+         116.95
+        ],
+        [
+         584.0,
+         116.92
+        ],
+        [
+         588.0,
+         116.62
+        ],
+        [
+         592.0,
+         117.14
+        ],
+        [
+         596.0,
+         117.26
+        ],
+        [
+         600.0,
+         118.41
+        ],
+        [
+         604.0,
+         118.36
+        ],
+        [
+         608.0,
+         119.32
+        ],
+        [
+         612.0,
+         119.44
+        ],
+        [
+         616.0,
+         120.12
+        ],
+        [
+         620.0,
+         121.43
+        ],
+        [
+         624.0,
+         121.45
+        ],
+        [
+         628.0,
+         120.92
+        ],
+        [
+         632.0,
+         121.76
+        ],
+        [
+         636.0,
+         122.09
+        ],
+        [
+         640.0,
+         121.79
+        ],
+        [
+         644.0,
+         121.47
+        ],
+        [
+         648.0,
+         122.54
+        ],
+        [
+         652.0,
+         123.21
+        ],
+        [
+         656.0,
+         123.88
+        ],
+        [
+         660.0,
+         123.93
+        ],
+        [
+         664.0,
+         124.37
+        ],
+        [
+         668.0,
+         125.35
+        ],
+        [
+         672.0,
+         125.23
+        ],
+        [
+         676.0,
+         125.11
+        ],
+        [
+         680.0,
+         126.42
+        ],
+        [
+         684.0,
+         126.08
+        ],
+        [
+         688.0,
+         126.38
+        ],
+        [
+         692.0,
+         126.41
+        ],
+        [
+         696.0,
+         126.67
+        ],
+        [
+         700.0,
+         126.96
+        ],
+        [
+         704.0,
+         127.6
+        ],
+        [
+         708.0,
+         127.27
+        ],
+        [
+         712.0,
+         126.5
+        ],
+        [
+         716.0,
+         126.44
+        ],
+        [
+         720.0,
+         126.81
+        ],
+        [
+         724.0,
+         126.95
+        ],
+        [
+         728.0,
+         126.62
+        ],
+        [
+         732.0,
+         128.01
+        ],
+        [
+         736.0,
+         129.0
+        ],
+        [
+         740.0,
+         129.69
+        ],
+        [
+         744.0,
+         130.34
+        ],
+        [
+         748.0,
+         130.12
+        ],
+        [
+         752.0,
+         130.3
+        ],
+        [
+         756.0,
+         131.29
+        ],
+        [
+         756.0,
+         131.29
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.4,
+       "ms": 2200
+      }
+     ]
+    },
+    {
+     "say": "That's the maximum drawdown: the worst fall from a peak to a low, start to finish. It's not an average of anything. It's one real event in the history.",
+     "do": [
+      {
+       "dot": "pk",
+       "chart": "cm",
+       "at": [
+        301,
+        120.41
+       ],
+       "text": "peak",
+       "tone": "amber"
+      },
+      {
+       "dot": "tr",
+       "chart": "cm",
+       "at": [
+        410,
+        105.92
+       ],
+       "text": "low: −12%",
+       "tone": "red",
+       "dy": 18
+      },
+      {
+       "pulse": "tr"
+      }
+     ]
+    },
+    {
+     "say": "Calmar divides the yearly growth by that worst fall. On top is C A G R, the compound annual growth rate. Underneath, the size of the maximum drawdown.",
+     "do": [
+      {
+       "eq": "ca",
+       "x": 400,
+       "y": 370,
+       "size": 34,
+       "parts": [
+        [
+         "Calmar = ",
+         "a"
+        ],
+        [
+         "CAGR",
+         "g",
+         "green"
+        ],
+        [
+         " / ",
+         "o"
+        ],
+        [
+         "|MaxDD|",
+         "m",
+         "red"
+        ],
+        [
+         " = 9.5% / 12% ≈ 0.79",
+         "v",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In the lesson's example, the strategy grows 9.5 percent a year but once fell 12 percent. So Calmar is 9.5 over 12, about 0.79.",
+     "speak": "In the lesson's example, the strategy grows nine point five percent a year but once fell 12 percent. So Calmar is nine point five over 12, about nought point seven nine.",
+     "do": [
+      {
+       "reveal": "ca",
+       "part": "v"
+      },
+      {
+       "hl": "ca",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A Calmar below one means one bad stretch wiped out more than a year of gains. Worth knowing, even with a respectable Sharpe sitting next to it.",
+     "do": [
+      {
+       "hl": "ca"
+      },
+      {
+       "note": "cn",
+       "x": 400,
+       "y": 425,
+       "text": "below 1: one bad stretch > a year of gains",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the ratios disagree",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's where Calmar earns its place. Two strategies, ending in the same place over three years. A wobbles moderately almost every day, but its worst fall is a shallow 6 percent. B is quieter on most days, so it has the higher Sharpe. But once, it crashed 45 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "same return, opposite stories",
+       "size": 26
+      },
+      {
+       "chart": "ab",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 300,
+       "title": "two strategies, same start and end (illustration)",
+       "xd": [
+        0,
+        756
+       ],
+       "yd": [
+        90,
+        240
+       ],
+       "yt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         150,
+         "150"
+        ],
+        [
+         200,
+         "200"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         252,
+         "1 yr"
+        ],
+        [
+         504,
+         "2 yrs"
+        ],
+        [
+         756,
+         "3 yrs"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "pa",
+       "chart": "ab",
+       "pts": [
+        [
+         0.0,
+         100.0
+        ],
+        [
+         3.0,
+         100.02
+        ],
+        [
+         6.0,
+         99.42
+        ],
+        [
+         9.0,
+         97.8
+        ],
+        [
+         12.0,
+         99.61
+        ],
+        [
+         15.0,
+         98.6
+        ],
+        [
+         18.0,
+         98.59
+        ],
+        [
+         21.0,
+         99.09
+        ],
+        [
+         24.0,
+         100.04
+        ],
+        [
+         27.0,
+         101.38
+        ],
+        [
+         30.0,
+         101.73
+        ],
+        [
+         33.0,
+         101.64
+        ],
+        [
+         36.0,
+         102.47
+        ],
+        [
+         39.0,
+         101.0
+        ],
+        [
+         42.0,
+         100.7
+        ],
+        [
+         45.0,
+         99.95
+        ],
+        [
+         48.0,
+         101.19
+        ],
+        [
+         51.0,
+         101.88
+        ],
+        [
+         54.0,
+         102.09
+        ],
+        [
+         57.0,
+         101.74
+        ],
+        [
+         60.0,
+         101.08
+        ],
+        [
+         63.0,
+         99.75
+        ],
+        [
+         66.0,
+         98.63
+        ],
+        [
+         69.0,
+         98.55
+        ],
+        [
+         72.0,
+         98.2
+        ],
+        [
+         75.0,
+         98.69
+        ],
+        [
+         78.0,
+         98.94
+        ],
+        [
+         81.0,
+         98.8
+        ],
+        [
+         84.0,
+         100.32
+        ],
+        [
+         87.0,
+         99.79
+        ],
+        [
+         90.0,
+         99.38
+        ],
+        [
+         93.0,
+         99.08
+        ],
+        [
+         96.0,
+         97.85
+        ],
+        [
+         99.0,
+         98.99
+        ],
+        [
+         102.0,
+         99.17
+        ],
+        [
+         105.0,
+         99.13
+        ],
+        [
+         108.0,
+         99.51
+        ],
+        [
+         111.0,
+         101.95
+        ],
+        [
+         114.0,
+         101.54
+        ],
+        [
+         117.0,
+         100.31
+        ],
+        [
+         120.0,
+         100.9
+        ],
+        [
+         123.0,
+         100.02
+        ],
+        [
+         126.0,
+         101.48
+        ],
+        [
+         129.0,
+         103.06
+        ],
+        [
+         132.0,
+         103.73
+        ],
+        [
+         135.0,
+         104.09
+        ],
+        [
+         138.0,
+         104.11
+        ],
+        [
+         141.0,
+         103.54
+        ],
+        [
+         144.0,
+         105.17
+        ],
+        [
+         147.0,
+         103.49
+        ],
+        [
+         150.0,
+         104.36
+        ],
+        [
+         153.0,
+         104.78
+        ],
+        [
+         156.0,
+         103.78
+        ],
+        [
+         159.0,
+         102.68
+        ],
+        [
+         162.0,
+         102.82
+        ],
+        [
+         165.0,
+         103.64
+        ],
+        [
+         168.0,
+         103.98
+        ],
+        [
+         171.0,
+         104.34
+        ],
+        [
+         174.0,
+         105.74
+        ],
+        [
+         177.0,
+         106.51
+        ],
+        [
+         180.0,
+         108.01
+        ],
+        [
+         183.0,
+         109.99
+        ],
+        [
+         186.0,
+         110.39
+        ],
+        [
+         189.0,
+         110.34
+        ],
+        [
+         192.0,
+         111.64
+        ],
+        [
+         195.0,
+         110.31
+        ],
+        [
+         198.0,
+         110.39
+        ],
+        [
+         201.0,
+         111.95
+        ],
+        [
+         204.0,
+         112.16
+        ],
+        [
+         207.0,
+         110.65
+        ],
+        [
+         210.0,
+         111.81
+        ],
+        [
+         213.0,
+         111.57
+        ],
+        [
+         216.0,
+         111.22
+        ],
+        [
+         219.0,
+         110.6
+        ],
+        [
+         222.0,
+         109.18
+        ],
+        [
+         225.0,
+         109.98
+        ],
+        [
+         228.0,
+         108.9
+        ],
+        [
+         231.0,
+         108.4
+        ],
+        [
+         234.0,
+         107.19
+        ],
+        [
+         237.0,
+         106.97
+        ],
+        [
+         240.0,
+         106.43
+        ],
+        [
+         243.0,
+         107.15
+        ],
+        [
+         246.0,
+         106.3
+        ],
+        [
+         249.0,
+         107.59
+        ],
+        [
+         252.0,
+         108.03
+        ],
+        [
+         255.0,
+         109.6
+        ],
+        [
+         258.0,
+         109.45
+        ],
+        [
+         261.0,
+         110.55
+        ],
+        [
+         264.0,
+         109.97
+        ],
+        [
+         267.0,
+         111.85
+        ],
+        [
+         270.0,
+         112.91
+        ],
+        [
+         273.0,
+         113.76
+        ],
+        [
+         276.0,
+         114.57
+        ],
+        [
+         279.0,
+         116.19
+        ],
+        [
+         282.0,
+         116.92
+        ],
+        [
+         285.0,
+         116.82
+        ],
+        [
+         288.0,
+         117.69
+        ],
+        [
+         291.0,
+         116.57
+        ],
+        [
+         294.0,
+         116.9
+        ],
+        [
+         297.0,
+         118.77
+        ],
+        [
+         300.0,
+         117.07
+        ],
+        [
+         303.0,
+         115.68
+        ],
+        [
+         306.0,
+         114.51
+        ],
+        [
+         309.0,
+         114.41
+        ],
+        [
+         312.0,
+         116.08
+        ],
+        [
+         315.0,
+         114.61
+        ],
+        [
+         318.0,
+         115.77
+        ],
+        [
+         321.0,
+         115.47
+        ],
+        [
+         324.0,
+         113.55
+        ],
+        [
+         327.0,
+         112.05
+        ],
+        [
+         330.0,
+         114.3
+        ],
+        [
+         333.0,
+         115.06
+        ],
+        [
+         336.0,
+         115.64
+        ],
+        [
+         339.0,
+         113.81
+        ],
+        [
+         342.0,
+         114.03
+        ],
+        [
+         345.0,
+         113.68
+        ],
+        [
+         348.0,
+         114.87
+        ],
+        [
+         351.0,
+         115.51
+        ],
+        [
+         354.0,
+         115.84
+        ],
+        [
+         357.0,
+         116.62
+        ],
+        [
+         360.0,
+         117.11
+        ],
+        [
+         363.0,
+         117.61
+        ],
+        [
+         366.0,
+         115.44
+        ],
+        [
+         369.0,
+         115.62
+        ],
+        [
+         372.0,
+         115.42
+        ],
+        [
+         375.0,
+         115.34
+        ],
+        [
+         378.0,
+         116.61
+        ],
+        [
+         381.0,
+         116.55
+        ],
+        [
+         384.0,
+         116.86
+        ],
+        [
+         387.0,
+         118.9
+        ],
+        [
+         390.0,
+         118.23
+        ],
+        [
+         393.0,
+         119.14
+        ],
+        [
+         396.0,
+         119.04
+        ],
+        [
+         399.0,
+         119.51
+        ],
+        [
+         402.0,
+         118.3
+        ],
+        [
+         405.0,
+         119.16
+        ],
+        [
+         408.0,
+         121.8
+        ],
+        [
+         411.0,
+         123.57
+        ],
+        [
+         414.0,
+         124.69
+        ],
+        [
+         417.0,
+         124.93
+        ],
+        [
+         420.0,
+         125.95
+        ],
+        [
+         423.0,
+         127.28
+        ],
+        [
+         426.0,
+         127.62
+        ],
+        [
+         429.0,
+         128.74
+        ],
+        [
+         432.0,
+         128.97
+        ],
+        [
+         435.0,
+         127.43
+        ],
+        [
+         438.0,
+         127.52
+        ],
+        [
+         441.0,
+         126.19
+        ],
+        [
+         444.0,
+         124.69
+        ],
+        [
+         447.0,
+         124.4
+        ],
+        [
+         450.0,
+         124.47
+        ],
+        [
+         453.0,
+         124.78
+        ],
+        [
+         456.0,
+         124.99
+        ],
+        [
+         459.0,
+         126.64
+        ],
+        [
+         462.0,
+         126.95
+        ],
+        [
+         465.0,
+         127.65
+        ],
+        [
+         468.0,
+         128.82
+        ],
+        [
+         471.0,
+         130.71
+        ],
+        [
+         474.0,
+         129.32
+        ],
+        [
+         477.0,
+         128.11
+        ],
+        [
+         480.0,
+         127.27
+        ],
+        [
+         483.0,
+         127.74
+        ],
+        [
+         486.0,
+         127.25
+        ],
+        [
+         489.0,
+         126.22
+        ],
+        [
+         492.0,
+         127.06
+        ],
+        [
+         495.0,
+         129.86
+        ],
+        [
+         498.0,
+         132.19
+        ],
+        [
+         501.0,
+         132.08
+        ],
+        [
+         504.0,
+         133.82
+        ],
+        [
+         507.0,
+         135.54
+        ],
+        [
+         510.0,
+         135.35
+        ],
+        [
+         513.0,
+         135.77
+        ],
+        [
+         516.0,
+         137.04
+        ],
+        [
+         519.0,
+         136.61
+        ],
+        [
+         522.0,
+         136.57
+        ],
+        [
+         525.0,
+         135.62
+        ],
+        [
+         528.0,
+         137.43
+        ],
+        [
+         531.0,
+         137.3
+        ],
+        [
+         534.0,
+         137.19
+        ],
+        [
+         537.0,
+         137.2
+        ],
+        [
+         540.0,
+         138.69
+        ],
+        [
+         543.0,
+         138.47
+        ],
+        [
+         546.0,
+         140.42
+        ],
+        [
+         549.0,
+         140.18
+        ],
+        [
+         552.0,
+         140.03
+        ],
+        [
+         555.0,
+         139.44
+        ],
+        [
+         558.0,
+         140.88
+        ],
+        [
+         561.0,
+         141.52
+        ],
+        [
+         564.0,
+         138.11
+        ],
+        [
+         567.0,
+         137.87
+        ],
+        [
+         570.0,
+         137.6
+        ],
+        [
+         573.0,
+         138.83
+        ],
+        [
+         576.0,
+         139.17
+        ],
+        [
+         579.0,
+         141.94
+        ],
+        [
+         582.0,
+         139.46
+        ],
+        [
+         585.0,
+         141.5
+        ],
+        [
+         588.0,
+         141.37
+        ],
+        [
+         591.0,
+         141.3
+        ],
+        [
+         594.0,
+         143.17
+        ],
+        [
+         597.0,
+         143.38
+        ],
+        [
+         600.0,
+         144.72
+        ],
+        [
+         603.0,
+         143.47
+        ],
+        [
+         606.0,
+         143.29
+        ],
+        [
+         609.0,
+         144.36
+        ],
+        [
+         612.0,
+         144.16
+        ],
+        [
+         615.0,
+         145.12
+        ],
+        [
+         618.0,
+         147.85
+        ],
+        [
+         621.0,
+         148.22
+        ],
+        [
+         624.0,
+         146.17
+        ],
+        [
+         627.0,
+         146.5
+        ],
+        [
+         630.0,
+         146.97
+        ],
+        [
+         633.0,
+         148.01
+        ],
+        [
+         636.0,
+         149.19
+        ],
+        [
+         639.0,
+         149.45
+        ],
+        [
+         642.0,
+         150.36
+        ],
+        [
+         645.0,
+         149.64
+        ],
+        [
+         648.0,
+         149.58
+        ],
+        [
+         651.0,
+         148.0
+        ],
+        [
+         654.0,
+         146.74
+        ],
+        [
+         657.0,
+         146.5
+        ],
+        [
+         660.0,
+         149.8
+        ],
+        [
+         663.0,
+         148.28
+        ],
+        [
+         666.0,
+         145.95
+        ],
+        [
+         669.0,
+         148.78
+        ],
+        [
+         672.0,
+         147.95
+        ],
+        [
+         675.0,
+         149.34
+        ],
+        [
+         678.0,
+         154.32
+        ],
+        [
+         681.0,
+         155.45
+        ],
+        [
+         684.0,
+         156.64
+        ],
+        [
+         687.0,
+         156.11
+        ],
+        [
+         690.0,
+         154.47
+        ],
+        [
+         693.0,
+         156.09
+        ],
+        [
+         696.0,
+         156.85
+        ],
+        [
+         699.0,
+         157.43
+        ],
+        [
+         702.0,
+         155.51
+        ],
+        [
+         705.0,
+         157.52
+        ],
+        [
+         708.0,
+         155.94
+        ],
+        [
+         711.0,
+         153.68
+        ],
+        [
+         714.0,
+         154.53
+        ],
+        [
+         717.0,
+         152.24
+        ],
+        [
+         720.0,
+         153.68
+        ],
+        [
+         723.0,
+         154.14
+        ],
+        [
+         726.0,
+         153.5
+        ],
+        [
+         729.0,
+         152.28
+        ],
+        [
+         732.0,
+         151.46
+        ],
+        [
+         735.0,
+         152.49
+        ],
+        [
+         738.0,
+         151.42
+        ],
+        [
+         741.0,
+         152.37
+        ],
+        [
+         744.0,
+         152.42
+        ],
+        [
+         747.0,
+         152.92
+        ],
+        [
+         750.0,
+         150.75
+        ],
+        [
+         753.0,
+         148.92
+        ],
+        [
+         756.0,
+         150.0
+        ],
+        [
+         756.0,
+         150.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 2,
+       "ms": 1800,
+       "label": "A: worst fall 6%",
+       "lat": [
+        560,
+        140.2
+       ],
+       "ldy": -24
+      },
+      {
+       "series": "pb",
+       "chart": "ab",
+       "pts": [
+        [
+         0.0,
+         100.0
+        ],
+        [
+         3.0,
+         100.85
+        ],
+        [
+         6.0,
+         101.33
+        ],
+        [
+         9.0,
+         101.91
+        ],
+        [
+         12.0,
+         102.61
+        ],
+        [
+         15.0,
+         102.73
+        ],
+        [
+         18.0,
+         103.31
+        ],
+        [
+         21.0,
+         103.52
+        ],
+        [
+         24.0,
+         104.54
+        ],
+        [
+         27.0,
+         103.78
+        ],
+        [
+         30.0,
+         104.27
+        ],
+        [
+         33.0,
+         104.92
+        ],
+        [
+         36.0,
+         106.3
+        ],
+        [
+         39.0,
+         106.27
+        ],
+        [
+         42.0,
+         106.28
+        ],
+        [
+         45.0,
+         106.49
+        ],
+        [
+         48.0,
+         106.88
+        ],
+        [
+         51.0,
+         107.87
+        ],
+        [
+         54.0,
+         108.22
+        ],
+        [
+         57.0,
+         108.92
+        ],
+        [
+         60.0,
+         109.0
+        ],
+        [
+         63.0,
+         109.33
+        ],
+        [
+         66.0,
+         109.47
+        ],
+        [
+         69.0,
+         109.8
+        ],
+        [
+         72.0,
+         110.64
+        ],
+        [
+         75.0,
+         111.21
+        ],
+        [
+         78.0,
+         111.47
+        ],
+        [
+         81.0,
+         112.06
+        ],
+        [
+         84.0,
+         111.84
+        ],
+        [
+         87.0,
+         112.63
+        ],
+        [
+         90.0,
+         113.41
+        ],
+        [
+         93.0,
+         114.24
+        ],
+        [
+         96.0,
+         114.36
+        ],
+        [
+         99.0,
+         114.46
+        ],
+        [
+         102.0,
+         115.15
+        ],
+        [
+         105.0,
+         116.2
+        ],
+        [
+         108.0,
+         116.16
+        ],
+        [
+         111.0,
+         116.98
+        ],
+        [
+         114.0,
+         117.77
+        ],
+        [
+         117.0,
+         118.12
+        ],
+        [
+         120.0,
+         118.71
+        ],
+        [
+         123.0,
+         118.53
+        ],
+        [
+         126.0,
+         119.73
+        ],
+        [
+         129.0,
+         119.84
+        ],
+        [
+         132.0,
+         120.31
+        ],
+        [
+         135.0,
+         120.78
+        ],
+        [
+         138.0,
+         120.7
+        ],
+        [
+         141.0,
+         120.6
+        ],
+        [
+         144.0,
+         121.58
+        ],
+        [
+         147.0,
+         122.1
+        ],
+        [
+         150.0,
+         122.54
+        ],
+        [
+         153.0,
+         122.86
+        ],
+        [
+         156.0,
+         123.54
+        ],
+        [
+         159.0,
+         123.15
+        ],
+        [
+         162.0,
+         123.93
+        ],
+        [
+         165.0,
+         124.6
+        ],
+        [
+         168.0,
+         126.08
+        ],
+        [
+         171.0,
+         126.42
+        ],
+        [
+         174.0,
+         127.09
+        ],
+        [
+         177.0,
+         127.24
+        ],
+        [
+         180.0,
+         128.08
+        ],
+        [
+         183.0,
+         128.6
+        ],
+        [
+         186.0,
+         130.04
+        ],
+        [
+         189.0,
+         129.92
+        ],
+        [
+         192.0,
+         130.84
+        ],
+        [
+         195.0,
+         130.89
+        ],
+        [
+         198.0,
+         131.39
+        ],
+        [
+         201.0,
+         132.44
+        ],
+        [
+         204.0,
+         133.5
+        ],
+        [
+         207.0,
+         133.47
+        ],
+        [
+         210.0,
+         134.3
+        ],
+        [
+         213.0,
+         134.8
+        ],
+        [
+         216.0,
+         134.8
+        ],
+        [
+         219.0,
+         135.1
+        ],
+        [
+         222.0,
+         135.91
+        ],
+        [
+         225.0,
+         136.16
+        ],
+        [
+         228.0,
+         136.37
+        ],
+        [
+         231.0,
+         136.48
+        ],
+        [
+         234.0,
+         136.43
+        ],
+        [
+         237.0,
+         136.82
+        ],
+        [
+         240.0,
+         137.1
+        ],
+        [
+         243.0,
+         137.78
+        ],
+        [
+         246.0,
+         138.29
+        ],
+        [
+         249.0,
+         138.5
+        ],
+        [
+         252.0,
+         139.12
+        ],
+        [
+         255.0,
+         139.84
+        ],
+        [
+         258.0,
+         140.05
+        ],
+        [
+         261.0,
+         140.48
+        ],
+        [
+         264.0,
+         140.37
+        ],
+        [
+         267.0,
+         140.57
+        ],
+        [
+         270.0,
+         141.21
+        ],
+        [
+         273.0,
+         140.9
+        ],
+        [
+         276.0,
+         142.15
+        ],
+        [
+         279.0,
+         142.47
+        ],
+        [
+         282.0,
+         143.51
+        ],
+        [
+         285.0,
+         143.93
+        ],
+        [
+         288.0,
+         144.59
+        ],
+        [
+         291.0,
+         144.37
+        ],
+        [
+         294.0,
+         145.74
+        ],
+        [
+         297.0,
+         146.29
+        ],
+        [
+         300.0,
+         147.76
+        ],
+        [
+         303.0,
+         148.0
+        ],
+        [
+         306.0,
+         148.37
+        ],
+        [
+         309.0,
+         149.73
+        ],
+        [
+         312.0,
+         151.21
+        ],
+        [
+         315.0,
+         151.24
+        ],
+        [
+         318.0,
+         151.36
+        ],
+        [
+         321.0,
+         151.93
+        ],
+        [
+         324.0,
+         151.91
+        ],
+        [
+         327.0,
+         151.79
+        ],
+        [
+         330.0,
+         152.59
+        ],
+        [
+         333.0,
+         153.93
+        ],
+        [
+         336.0,
+         154.37
+        ],
+        [
+         339.0,
+         155.01
+        ],
+        [
+         342.0,
+         155.65
+        ],
+        [
+         345.0,
+         155.75
+        ],
+        [
+         348.0,
+         156.44
+        ],
+        [
+         351.0,
+         157.3
+        ],
+        [
+         354.0,
+         157.87
+        ],
+        [
+         357.0,
+         159.15
+        ],
+        [
+         360.0,
+         159.5
+        ],
+        [
+         363.0,
+         160.63
+        ],
+        [
+         366.0,
+         161.86
+        ],
+        [
+         369.0,
+         162.6
+        ],
+        [
+         372.0,
+         163.84
+        ],
+        [
+         375.0,
+         164.38
+        ],
+        [
+         378.0,
+         165.29
+        ],
+        [
+         381.0,
+         166.06
+        ],
+        [
+         384.0,
+         167.89
+        ],
+        [
+         387.0,
+         168.18
+        ],
+        [
+         390.0,
+         169.37
+        ],
+        [
+         393.0,
+         170.74
+        ],
+        [
+         396.0,
+         170.62
+        ],
+        [
+         399.0,
+         171.23
+        ],
+        [
+         402.0,
+         171.53
+        ],
+        [
+         405.0,
+         172.29
+        ],
+        [
+         408.0,
+         173.92
+        ],
+        [
+         411.0,
+         173.82
+        ],
+        [
+         414.0,
+         174.3
+        ],
+        [
+         417.0,
+         175.44
+        ],
+        [
+         420.0,
+         176.4
+        ],
+        [
+         423.0,
+         177.1
+        ],
+        [
+         426.0,
+         178.18
+        ],
+        [
+         429.0,
+         179.32
+        ],
+        [
+         432.0,
+         180.79
+        ],
+        [
+         435.0,
+         182.43
+        ],
+        [
+         438.0,
+         183.26
+        ],
+        [
+         441.0,
+         182.84
+        ],
+        [
+         444.0,
+         184.53
+        ],
+        [
+         447.0,
+         185.76
+        ],
+        [
+         450.0,
+         188.07
+        ],
+        [
+         453.0,
+         189.27
+        ],
+        [
+         456.0,
+         189.47
+        ],
+        [
+         459.0,
+         191.35
+        ],
+        [
+         462.0,
+         193.79
+        ],
+        [
+         465.0,
+         195.63
+        ],
+        [
+         468.0,
+         196.57
+        ],
+        [
+         471.0,
+         197.68
+        ],
+        [
+         474.0,
+         197.41
+        ],
+        [
+         477.0,
+         198.86
+        ],
+        [
+         480.0,
+         199.89
+        ],
+        [
+         483.0,
+         201.47
+        ],
+        [
+         486.0,
+         203.87
+        ],
+        [
+         489.0,
+         205.92
+        ],
+        [
+         492.0,
+         205.93
+        ],
+        [
+         495.0,
+         207.7
+        ],
+        [
+         498.0,
+         207.66
+        ],
+        [
+         501.0,
+         208.05
+        ],
+        [
+         504.0,
+         208.88
+        ],
+        [
+         507.0,
+         209.34
+        ],
+        [
+         510.0,
+         211.12
+        ],
+        [
+         513.0,
+         211.98
+        ],
+        [
+         516.0,
+         211.76
+        ],
+        [
+         519.0,
+         213.71
+        ],
+        [
+         522.0,
+         214.96
+        ],
+        [
+         525.0,
+         217.17
+        ],
+        [
+         528.0,
+         218.57
+        ],
+        [
+         531.0,
+         216.99
+        ],
+        [
+         534.0,
+         217.71
+        ],
+        [
+         537.0,
+         218.51
+        ],
+        [
+         540.0,
+         221.77
+        ],
+        [
+         543.0,
+         222.83
+        ],
+        [
+         546.0,
+         224.88
+        ],
+        [
+         549.0,
+         225.66
+        ],
+        [
+         552.0,
+         226.45
+        ],
+        [
+         555.0,
+         226.77
+        ],
+        [
+         558.0,
+         229.18
+        ],
+        [
+         561.0,
+         227.2
+        ],
+        [
+         564.0,
+         222.65
+        ],
+        [
+         567.0,
+         214.36
+        ],
+        [
+         570.0,
+         207.24
+        ],
+        [
+         573.0,
+         203.07
+        ],
+        [
+         576.0,
+         198.3
+        ],
+        [
+         579.0,
+         191.78
+        ],
+        [
+         582.0,
+         184.68
+        ],
+        [
+         585.0,
+         180.69
+        ],
+        [
+         588.0,
+         173.64
+        ],
+        [
+         591.0,
+         167.57
+        ],
+        [
+         594.0,
+         162.61
+        ],
+        [
+         597.0,
+         159.35
+        ],
+        [
+         600.0,
+         153.59
+        ],
+        [
+         603.0,
+         149.76
+        ],
+        [
+         606.0,
+         144.34
+        ],
+        [
+         609.0,
+         141.18
+        ],
+        [
+         612.0,
+         136.98
+        ],
+        [
+         615.0,
+         132.39
+        ],
+        [
+         618.0,
+         129.05
+        ],
+        [
+         621.0,
+         127.0
+        ],
+        [
+         624.0,
+         127.22
+        ],
+        [
+         627.0,
+         128.7
+        ],
+        [
+         630.0,
+         129.97
+        ],
+        [
+         633.0,
+         129.92
+        ],
+        [
+         636.0,
+         130.79
+        ],
+        [
+         639.0,
+         132.32
+        ],
+        [
+         642.0,
+         132.74
+        ],
+        [
+         645.0,
+         132.86
+        ],
+        [
+         648.0,
+         132.65
+        ],
+        [
+         651.0,
+         133.82
+        ],
+        [
+         654.0,
+         134.67
+        ],
+        [
+         657.0,
+         135.32
+        ],
+        [
+         660.0,
+         135.85
+        ],
+        [
+         663.0,
+         136.66
+        ],
+        [
+         666.0,
+         137.9
+        ],
+        [
+         669.0,
+         138.68
+        ],
+        [
+         672.0,
+         139.35
+        ],
+        [
+         675.0,
+         139.3
+        ],
+        [
+         678.0,
+         139.4
+        ],
+        [
+         681.0,
+         140.24
+        ],
+        [
+         684.0,
+         141.55
+        ],
+        [
+         687.0,
+         141.27
+        ],
+        [
+         690.0,
+         141.87
+        ],
+        [
+         693.0,
+         141.88
+        ],
+        [
+         696.0,
+         142.36
+        ],
+        [
+         699.0,
+         142.31
+        ],
+        [
+         702.0,
+         142.65
+        ],
+        [
+         705.0,
+         142.96
+        ],
+        [
+         708.0,
+         143.83
+        ],
+        [
+         711.0,
+         144.38
+        ],
+        [
+         714.0,
+         145.45
+        ],
+        [
+         717.0,
+         144.81
+        ],
+        [
+         720.0,
+         145.49
+        ],
+        [
+         723.0,
+         146.27
+        ],
+        [
+         726.0,
+         146.08
+        ],
+        [
+         729.0,
+         145.09
+        ],
+        [
+         732.0,
+         144.22
+        ],
+        [
+         735.0,
+         146.03
+        ],
+        [
+         738.0,
+         146.07
+        ],
+        [
+         741.0,
+         146.64
+        ],
+        [
+         744.0,
+         147.78
+        ],
+        [
+         747.0,
+         147.56
+        ],
+        [
+         750.0,
+         148.24
+        ],
+        [
+         753.0,
+         149.35
+        ],
+        [
+         756.0,
+         150.0
+        ],
+        [
+         756.0,
+         150.0
+        ]
+       ],
+       "tone": "red",
+       "width": 2.4,
+       "ms": 1800,
+       "label": "B: worst fall 45%",
+       "lat": [
+        330,
+        200
+       ],
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "Sharpe, built from the average wobble, barely notices that one terrible stretch among hundreds of calm days. Calmar is built entirely around it. So Calmar flips the ranking.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 380,
+       "w": 330,
+       "h": 56,
+       "text": "Sharpe prefers B",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "k2",
+       "x": 410,
+       "y": 380,
+       "w": 330,
+       "h": 56,
+       "text": "Calmar prefers A",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "In practice, a modest Sharpe with a small worst drawdown is often more usable: easier to keep trading through.",
+     "do": [
+      {
+       "pulse": "k2"
+      }
+     ]
+    },
+    {
+     "say": "Our worked strategy tells three stories too. A solid Sharpe of 1.06. A better Sortino, 1.41, because its wobble is lopsided. And a Calmar of 0.79, because its worst stretch was a big slice of a year's gains.",
+     "speak": "Our worked strategy tells three stories too. A solid Sharpe of one point nought six. A better Sortino, one point four one, because its wobble is lopsided. And a Calmar of nought point seven nine, because its worst stretch was a big slice of a year's gains.",
+     "do": [
+      {
+       "hide": "ab"
+      },
+      {
+       "hide": "pa"
+      },
+      {
+       "hide": "pb"
+      },
+      {
+       "hide": "k1"
+      },
+      {
+       "hide": "k2"
+      },
+      {
+       "hide": "t"
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "one strategy, three ratios",
+       "size": 26
+      },
+      {
+       "box": "r1",
+       "x": 30,
+       "y": 90,
+       "w": 235,
+       "h": 150,
+       "text": "Sharpe\n1.06",
+       "sub": "÷ all the wobble",
+       "tone": "blue",
+       "size": 26
+      },
+      {
+       "box": "r2",
+       "x": 283,
+       "y": 90,
+       "w": 235,
+       "h": 150,
+       "text": "Sortino\n1.41",
+       "sub": "÷ downside wobble",
+       "tone": "red",
+       "size": 26
+      },
+      {
+       "box": "r3",
+       "x": 536,
+       "y": 90,
+       "w": 235,
+       "h": 150,
+       "text": "Calmar\n0.79",
+       "sub": "÷ worst drawdown",
+       "tone": "green",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "None of them is the right one. Each answers a different question. The honest habit is to name the question before quoting a number.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 90,
+       "text": "name the question first",
+       "sub": "then pick the ratio that answers it",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The blind spot",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "All three ratios share one blind spot. None of them knows how it was produced.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "the blind spot: how was it produced?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Buy 50 scratch cards and one wins a decent prize. That ticket isn't magic. With 50 tries, something was going to win, just from playing enough times.",
+     "do": [
+      {
+       "icon": "dice",
+       "name": "dice",
+       "x": 90,
+       "y": 80,
+       "s": 1.0,
+       "label": "50 tries",
+       "tone": "purple"
+      },
+      {
+       "icon": "coin",
+       "name": "coin",
+       "x": 610,
+       "y": 80,
+       "s": 1.0,
+       "label": "one 'winner'",
+       "tone": "amber",
+       "sym": "★"
+      },
+      {
+       "arrow": [
+        "dice",
+        "coin"
+       ],
+       "label": "luck alone"
+      }
+     ]
+    },
+    {
+     "say": "A Sharpe of 1.8 looks the same on the page whether it was the only thing you ever tested, or the one winner you kept after testing 50 versions and throwing away 49.",
+     "speak": "A Sharpe of one point eight looks the same on the page whether it was the only thing you ever tested, or the one winner you kept after testing 50 versions and throwing away 49.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 240,
+       "w": 340,
+       "h": 100,
+       "text": "1.8, the only try",
+       "sub": "one claim",
+       "tone": "green",
+       "size": 24
+      },
+      {
+       "box": "o2",
+       "x": 420,
+       "y": 240,
+       "w": 340,
+       "h": 100,
+       "text": "1.8, best of 50",
+       "sub": "a much weaker claim",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Those are not the same claim. The Deflated Sharpe Ratio is the tool that tells them apart. It was published by Bailey & López de Prado in 2014.",
+     "speak": "Those are not the same claim. The Deflated Sharpe Ratio is the tool that tells them apart. It was published by Bailey and Lopez de Prado in 2014.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "the Deflated Sharpe Ratio tells them apart",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Luck's best of fifty",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are 50 simulated strategy versions with no edge at all: their true Sharpe is zero. But each one, tested on a finite history, gets a lucky or unlucky score.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "50 versions, zero skill: their Sharpe ratios",
+       "size": 26
+      },
+      {
+       "chart": "lk",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 300,
+       "title": "simulated: pure luck, spread 0.66",
+       "xd": [
+        0,
+        51
+       ],
+       "yd": [
+        -2,
+        2
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1.5,
+         "−1.5"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1.5,
+         "+1.5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "version 1"
+        ],
+        [
+         25,
+         "25"
+        ],
+        [
+         50,
+         "50"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "lb",
+       "chart": "lk",
+       "data": [
+        [
+         1,
+         -0.43,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         -0.115,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         1.098,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.435,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         -1.083,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         -0.003,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         -0.411,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.098,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         -1.061,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.16,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         0.155,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         1.04,
+         "",
+         "blue"
+        ],
+        [
+         13,
+         0.209,
+         "",
+         "blue"
+        ],
+        [
+         14,
+         0.337,
+         "",
+         "blue"
+        ],
+        [
+         15,
+         -0.985,
+         "",
+         "blue"
+        ],
+        [
+         16,
+         1.487,
+         "1.49",
+         "amber"
+        ],
+        [
+         17,
+         -1.264,
+         "",
+         "blue"
+        ],
+        [
+         18,
+         0.727,
+         "",
+         "blue"
+        ],
+        [
+         19,
+         -0.218,
+         "",
+         "blue"
+        ],
+        [
+         20,
+         -0.581,
+         "",
+         "blue"
+        ],
+        [
+         21,
+         -0.433,
+         "",
+         "blue"
+        ],
+        [
+         22,
+         -0.444,
+         "",
+         "blue"
+        ],
+        [
+         23,
+         0.251,
+         "",
+         "blue"
+        ],
+        [
+         24,
+         -0.073,
+         "",
+         "blue"
+        ],
+        [
+         25,
+         0.978,
+         "",
+         "blue"
+        ],
+        [
+         26,
+         -1.208,
+         "",
+         "blue"
+        ],
+        [
+         27,
+         -0.002,
+         "",
+         "blue"
+        ],
+        [
+         28,
+         -0.589,
+         "",
+         "blue"
+        ],
+        [
+         29,
+         0.512,
+         "",
+         "blue"
+        ],
+        [
+         30,
+         -1.398,
+         "",
+         "blue"
+        ],
+        [
+         31,
+         -0.227,
+         "",
+         "blue"
+        ],
+        [
+         32,
+         0.139,
+         "",
+         "blue"
+        ],
+        [
+         33,
+         -0.98,
+         "",
+         "blue"
+        ],
+        [
+         34,
+         0.65,
+         "",
+         "blue"
+        ],
+        [
+         35,
+         0.118,
+         "",
+         "blue"
+        ],
+        [
+         36,
+         0.665,
+         "",
+         "blue"
+        ],
+        [
+         37,
+         0.633,
+         "",
+         "blue"
+        ],
+        [
+         38,
+         -0.647,
+         "",
+         "blue"
+        ],
+        [
+         39,
+         -0.527,
+         "",
+         "blue"
+        ],
+        [
+         40,
+         -0.134,
+         "",
+         "blue"
+        ],
+        [
+         41,
+         0.494,
+         "",
+         "blue"
+        ],
+        [
+         42,
+         0.562,
+         "",
+         "blue"
+        ],
+        [
+         43,
+         -0.468,
+         "",
+         "blue"
+        ],
+        [
+         44,
+         -0.401,
+         "",
+         "blue"
+        ],
+        [
+         45,
+         -0.527,
+         "",
+         "blue"
+        ],
+        [
+         46,
+         -0.386,
+         "",
+         "blue"
+        ],
+        [
+         47,
+         -0.157,
+         "",
+         "blue"
+        ],
+        [
+         48,
+         -0.087,
+         "",
+         "blue"
+        ],
+        [
+         49,
+         1.358,
+         "",
+         "blue"
+        ],
+        [
+         50,
+         -0.334,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 9,
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "How spread out those scores are has a name: sigma S R, the standard deviation of the trials' own Sharpe ratios. In the lesson's example it's 0.66.",
+     "speak": "How spread out those scores are has a name: sigma S R, the standard deviation of the trials' own Sharpe ratios. In the lesson's example it's nought point six six.",
+     "do": [
+      {
+       "note": "s",
+       "x": 400,
+       "y": 395,
+       "text": "σ_SR = spread of the 50 trial Sharpes = 0.66",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now look at the best one. With zero skill anywhere, it still scores about 1.49. If you kept only that one and wrote it up, it would look like a real strategy.",
+     "speak": "Now look at the best one. With zero skill anywhere, it still scores about one point four nine. If you kept only that one and wrote it up, it would look like a real strategy.",
+     "do": [
+      {
+       "note": "s2",
+       "x": 400,
+       "y": 428,
+       "text": "the best of 50, by luck alone: 1.49",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The luck bar, SR nought",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "We don't need to simulate it. A result from extreme value theory, the maths of the biggest of many draws, gives the expected best of N lucky tries. It's called SR nought.",
+     "speak": "We don't need to simulate it. A result from extreme value theory, the maths of the biggest of many draws, gives the expected best of N lucky tries. It's called S R nought.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "SR₀: the best Sharpe luck alone should hand you",
+       "size": 24
+      },
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 110,
+       "size": 27,
+       "parts": [
+        [
+         "SR₀ ≈ ",
+         "l"
+        ],
+        [
+         "σ_SR",
+         "s",
+         "blue"
+        ],
+        [
+         " × [ ",
+         "o"
+        ],
+        [
+         "(1−γ)·Φ⁻¹(1 − 1/N)",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "γ·Φ⁻¹(1 − 1/(N·e))",
+         "b",
+         null,
+         true
+        ],
+        [
+         " ]",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Phi inverse is the inverse normal curve. Phi inverse of 0.98 asks: how many standard deviations up do you go to leave only the top 1 in 50 above you? About 2.05.",
+     "speak": "Phi inverse is the inverse normal curve. Phi inverse of nought point nine eight asks: how many standard deviations up do you go to leave only the top 1 in 50 above you? About two point nought five.",
+     "do": [
+      {
+       "reveal": "z",
+       "part": [
+        "a",
+        "p"
+       ]
+      },
+      {
+       "hl": "z",
+       "part": "a",
+       "tone": "amber"
+      },
+      {
+       "box": "z1",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 90,
+       "text": "Φ⁻¹(1 − 1/50) = Φ⁻¹(0.98)",
+       "sub": "≈ 2.05",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The second piece goes a little further out: one over N times e, where e is about 2.718. That gives Phi inverse of 0.9926, about 2.44.",
+     "speak": "The second piece goes a little further out: one over N times e, where e is about two point seven one eight. That gives Phi inverse of nought point nine nine two six, about two point four four.",
+     "do": [
+      {
+       "reveal": "z",
+       "part": "b"
+      },
+      {
+       "hl": "z",
+       "part": "b",
+       "tone": "purple"
+      },
+      {
+       "box": "z2",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 90,
+       "text": "Φ⁻¹(1 − 1/(50e)) = Φ⁻¹(0.9926)",
+       "sub": "≈ 2.44",
+       "tone": "purple",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Gamma is the Euler-Mascheroni constant, 0.5772. It just sets the mix: 0.4228 of the first piece, plus 0.5772 of the second. That's about 2.28 standard deviations.",
+     "speak": "Gamma is the Euler-Mascheroni constant, nought point five seven seven two. It just sets the mix: nought point four two two eight of the first piece, plus nought point five seven seven two of the second. That's about two point two eight standard deviations.",
+     "do": [
+      {
+       "hl": "z"
+      },
+      {
+       "note": "z3",
+       "x": 400,
+       "y": 300,
+       "text": "0.4228 × 2.05 + 0.5772 × 2.44 ≈ 2.28",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Multiply by the spread, 0.66, and the luck bar is about 1.50. With 50 tries and zero skill, you'd expect the best to show a Sharpe of about 1.50.",
+     "speak": "Multiply by the spread, nought point six six, and the luck bar is about one point five. With 50 tries and zero skill, you'd expect the best to show a Sharpe of about one point five.",
+     "do": [
+      {
+       "hl": "z",
+       "part": "s",
+       "tone": "blue"
+      },
+      {
+       "note": "z4",
+       "x": 400,
+       "y": 350,
+       "text": "SR₀ ≈ 0.66 × 2.28 ≈ 1.50",
+       "size": 30,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. What happens to this luck bar if the spread of Sharpe ratios across your trials is large, rather than small? Pause and decide.",
+     "ask": {
+      "q": "What does a larger σ_SR (more spread across the N trials) do to SR₀ and to your reported Sharpe?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "The whole thing is multiplied by the spread. More spread gives luck more room to throw one trial far above the pack. So the bar rises, and your reported Sharpe has a harder time clearing it.",
+     "do": [
+      {
+       "hl": "z",
+       "part": "s",
+       "tone": "red"
+      },
+      {
+       "note": "z5",
+       "x": 400,
+       "y": 410,
+       "text": "more spread → higher bar → harder to clear",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "More tries, higher bar",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let the number of tries change. This curve is SR nought, the luck bar, for every N, with the same spread of 0.66.",
+     "speak": "Now let the number of tries change. This curve is S R nought, the luck bar, for every N, with the same spread of nought point six six.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "the luck bar rises with every version tried",
+       "size": 26
+      },
+      {
+       "chart": "nc",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 320,
+       "title": "SR₀: luck's expected best, zero skill, σ_SR = 0.66",
+       "xd": [
+        0,
+        220
+       ],
+       "yd": [
+        0,
+        2.2
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1.0"
+        ],
+        [
+         1.5,
+         "1.5"
+        ],
+        [
+         2,
+         "2.0"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         150,
+         "150"
+        ],
+        [
+         200,
+         "200 tries"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "cv",
+       "chart": "nc",
+       "pts": [
+        [
+         2,
+         0.343
+        ],
+        [
+         3,
+         0.563
+        ],
+        [
+         4,
+         0.694
+        ],
+        [
+         5,
+         0.787
+        ],
+        [
+         7,
+         0.915
+        ],
+        [
+         10,
+         1.039
+        ],
+        [
+         14,
+         1.147
+        ],
+        [
+         20,
+         1.254
+        ],
+        [
+         25,
+         1.318
+        ],
+        [
+         30,
+         1.368
+        ],
+        [
+         40,
+         1.445
+        ],
+        [
+         50,
+         1.502
+        ],
+        [
+         60,
+         1.548
+        ],
+        [
+         75,
+         1.602
+        ],
+        [
+         90,
+         1.646
+        ],
+        [
+         110,
+         1.692
+        ],
+        [
+         130,
+         1.73
+        ],
+        [
+         150,
+         1.762
+        ],
+        [
+         170,
+         1.79
+        ],
+        [
+         190,
+         1.814
+        ],
+        [
+         210,
+         1.836
+        ],
+        [
+         220,
+         1.846
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 1800
+      }
+     ]
+    },
+    {
+     "say": "Here's your reported 1.80, as a dashed line.",
+     "speak": "Here's your reported one point eight, as a dashed line.",
+     "do": [
+      {
+       "series": "you",
+       "chart": "nc",
+       "pts": [
+        [
+         0,
+         1.8
+        ],
+        [
+         220,
+         1.8
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "your 1.80",
+       "lat": [
+        25,
+        1.8
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "At 50 tries, luck alone is expected to reach about 1.50. So your 1.80 clears the bar by only 0.30, not by the full 1.80 it seems to clear against zero.",
+     "speak": "At 50 tries, luck alone is expected to reach about one point five. So your one point eight clears the bar by only nought point three, not by the full one point eight it seems to clear against zero.",
+     "do": [
+      {
+       "dot": "d50",
+       "chart": "nc",
+       "at": [
+        50,
+        1.502
+       ],
+       "text": "N = 50: 1.50",
+       "tone": "blue",
+       "dy": 22,
+       "dx": 10
+      }
+     ]
+    },
+    {
+     "say": "And the curve keeps climbing. Luck alone reaches 1.80 at about 180 tries. Try 200 versions, and pure luck is expected to beat your number. Your result would mean nothing.",
+     "speak": "And the curve keeps climbing. Luck alone reaches one point eight at about 180 tries. Try 200 versions, and pure luck is expected to beat your number. Your result would mean nothing.",
+     "do": [
+      {
+       "dot": "dx",
+       "chart": "nc",
+       "at": [
+        179,
+        1.8
+       ],
+       "text": "N ≈ 180",
+       "tone": "red",
+       "dy": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Daily units and fat tails",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now we turn the gap into a probability. The formula works per observation, so first both Sharpes go back into daily units. Divide by the square root of 252: 1.80 becomes 0.1134, and the luck bar becomes 0.0946.",
+     "speak": "Now we turn the gap into a probability. The formula works per observation, so first both Sharpes go back into daily units. Divide by the square root of 252: one point eight becomes nought point one one three four, and the luck bar becomes nought point nought nine four six.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "before the probability: daily units, then fat tails",
+       "size": 24
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 66,
+       "w": 230,
+       "h": 84,
+       "text": "reported",
+       "sub": "1.80 / 15.87 = 0.1134",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "u2",
+       "x": 285,
+       "y": 66,
+       "w": 230,
+       "h": 84,
+       "text": "luck bar SR₀",
+       "sub": "1.50 / 15.87 = 0.0946",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The record is ten years of daily returns: T equals 2,520. The formula uses the square root of T minus one, about 50.19. A longer record makes the same gap more convincing.",
+     "speak": "The record is ten years of daily returns: T equals 2,520. The formula uses the square root of T minus one, about 50 point one nine. A longer record makes the same gap more convincing.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 530,
+       "y": 66,
+       "w": 230,
+       "h": 84,
+       "text": "T = 2,520",
+       "sub": "√(T − 1) ≈ 50.19",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Next, real returns are rarely a neat bell curve. Skew is lopsidedness: negative skew means the big moves are mostly losses. Kurtosis measures fat tails. A bell curve scores 3, and our example scores 7.",
+     "do": [
+      {
+       "box": "g3",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 84,
+       "text": "skew γ₃ = −0.4",
+       "sub": "lopsided: big moves are losses",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "g4",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 84,
+       "text": "kurtosis γ₄ = 7",
+       "sub": "fat tails (a bell curve is 3)",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Both widen the uncertainty around a Sharpe. Here's the widening term: one, minus skew times the Sharpe, plus kurtosis minus one over four, times the Sharpe squared.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 290,
+       "size": 30,
+       "parts": [
+        [
+         "√( 1 ",
+         "a"
+        ],
+        [
+         "− γ₃·SR",
+         "s",
+         "red"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "(γ₄ − 1)/4 · SR²",
+         "k",
+         "red"
+        ],
+        [
+         " )",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With the daily Sharpe it comes to about 1.032. Small, because a daily Sharpe is small, but it always pushes towards less certainty. The same term already sits inside this desk's minimum track record length function.",
+     "speak": "With the daily Sharpe it comes to about one point nought three two. Small, because a daily Sharpe is small, but it always pushes towards less certainty. The same term already sits inside this desk's minimum track record length function.",
+     "do": [
+      {
+       "note": "w2",
+       "x": 400,
+       "y": 345,
+       "text": "√(1 + 0.4 × 0.1134 + 1.5 × 0.1134²) ≈ 1.032",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "w3",
+       "x": 400,
+       "y": 400,
+       "text": "same term as the desk's minimum-track-record-length function",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The deflated probability",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now assemble it. On top, the gap above the luck bar, times the square root of T minus one. Underneath, the widening term.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "step 3: the Deflated Sharpe Ratio",
+       "size": 26
+      },
+      {
+       "eq": "zz",
+       "x": 400,
+       "y": 95,
+       "size": 30,
+       "parts": [
+        [
+         "z = ",
+         "l"
+        ],
+        [
+         "(0.1134 − 0.0946)",
+         "g",
+         "amber"
+        ],
+        [
+         " × 50.19",
+         "t",
+         "blue"
+        ],
+        [
+         " / 1.032",
+         "d",
+         "red"
+        ],
+        [
+         " ≈ 0.91",
+         "v",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The gap is 0.0188. Times 50.19, divided by 1.032, gives a score of about 0.91 standard errors above the luck bar.",
+     "speak": "The gap is nought point nought one eight eight. Times 50 point one nine, divided by one point nought three two, gives a score of about nought point nine one standard errors above the luck bar.",
+     "do": [
+      {
+       "reveal": "zz",
+       "part": "v"
+      },
+      {
+       "hl": "zz",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Phi turns that score into a probability. Phi of 0.91 is about 0.82. That's the Deflated Sharpe Ratio: about an 82 percent chance that the true Sharpe is above zero.",
+     "speak": "Phi turns that score into a probability. Phi of nought point nine one is about nought point eight two. That's the Deflated Sharpe Ratio: about an 82 percent chance that the true Sharpe is above zero.",
+     "do": [
+      {
+       "hl": "zz"
+      },
+      {
+       "chart": "pb",
+       "x": 160,
+       "y": 140,
+       "w": 480,
+       "h": 250,
+       "title": "chance the true Sharpe is above zero",
+       "xd": [
+        0.3,
+        2.7
+       ],
+       "yd": [
+        0,
+        122
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "ignoring the 50"
+        ],
+        [
+         2,
+         "deflated"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "pb2",
+       "chart": "pb",
+       "data": [
+        [
+         2,
+         81.9,
+         "82%",
+         "amber"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "Compare a naive test that ignores the 50 tries and just asks whether 1.8 is above zero. Its score is about 5.5, a probability you can't tell from 100 percent. Same backtest. The whole difference is the search.",
+     "speak": "Compare a naive test that ignores the 50 tries and just asks whether one point eight is above zero. Its score is about five point five, a probability you can't tell from 100 percent. Same backtest. The whole difference is the search.",
+     "do": [
+      {
+       "bars": "pb1",
+       "chart": "pb",
+       "data": [
+        [
+         1,
+         100,
+         "≈100%",
+         "blue"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "And 82 percent is not the end of the story. A strategy must still pass a true out-of-sample test, on data the search never touched. That's this desk's own house rule.",
+     "do": [
+      {
+       "note": "oos",
+       "x": 400,
+       "y": 425,
+       "text": "DSR corrects the search; it does not replace out-of-sample",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Count every try",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Everything hangs on N, the number of tries. So, one more question for you. Why is undercounting N one of the most damaging mistakes you can make? Pause and decide.",
+     "ask": {
+      "q": "Why is undercounting the number of trials N so damaging to a Deflated Sharpe Ratio?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "the count has to be honest",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Because the luck bar rises with N. Leave tries out, and the bar comes out too low, so the final probability comes out too high. You get a falsely reassuring number.",
+     "do": [
+      {
+       "box": "c0",
+       "x": 110,
+       "y": 80,
+       "w": 580,
+       "h": 70,
+       "text": "fewer counted tries → lower bar → DSR too high",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Say a researcher logs 10 formal backtests, but nudged a threshold by feel and reran 20 more along the way. Counted as 10, the luck bar is 1.04 and the DSR comes out at 99 percent.",
+     "speak": "Say a researcher logs 10 formal backtests, but nudged a threshold by feel and reran 20 more along the way. Counted as 10, the luck bar is one point nought four and the D S R comes out at 99 percent.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 120,
+       "text": "counted: N = 10",
+       "sub": "SR₀ 1.04 → DSR 99%",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "But the honest count is 30. Then the bar is 1.37, and the probability falls to 91 percent. Same backtest, same 1.8, with the lesson's other inputs.",
+     "speak": "But the honest count is 30. Then the bar is one point three seven, and the probability falls to 91 percent. Same backtest, same one point eight, with the lesson's other inputs.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 120,
+       "text": "honest: N = 30",
+       "sub": "SR₀ 1.37 → DSR 91%",
+       "tone": "red",
+       "size": 24
+      },
+      {
+       "note": "c5",
+       "x": 400,
+       "y": 330,
+       "text": "10 logged + 20 nudged by feel = 30 real tries",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the versions you tried by feel and threw away count too. A DSR is only as honest as the log of the search behind it.",
+     "speak": "So the versions you tried by feel and threw away count too. A D S R is only as honest as the log of the search behind it.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "the tries you threw away still count",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: LTCM",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real story, where every ratio looked excellent. Long-Term Capital Management opened in 1994, with Nobel prize winners Myron Scholes and Robert Merton among its partners.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "It actually happened: Long-Term Capital Management",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Its trades were convergence bets. Buy the cheaper of two nearly identical bonds, sell the dearer one, and wait for the small gap to close. In 1995 and 1996 it returned roughly 40 percent a year after fees, with low volatility.",
+     "do": [
+      {
+       "box": "l0",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 90,
+       "text": "1995–96",
+       "sub": "~40% a year, low volatility",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "l1",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 90,
+       "text": "every ratio",
+       "sub": "said low risk: no storm in sample",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "l0",
+        "l1"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each gap was tiny, so the fund used heavy leverage: a balance sheet of the order of 25 times its capital. The low measured risk made that look reasonable.",
+     "do": [
+      {
+       "box": "l2",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "~25× leverage",
+       "sub": "tiny spreads made worth trading",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "l1",
+        "l2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In August 1998, Russia defaulted on its domestic debt. Investors ran for the safest, most liquid bonds. The spreads the fund was betting would narrow widened instead, across many of its trades at once.",
+     "do": [
+      {
+       "box": "l3",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "Aug 1998",
+       "sub": "Russia defaults; flight to safety",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "l2",
+        "l3"
+       ]
+      },
+      {
+       "box": "l4",
+       "x": 40,
+       "y": 300,
+       "w": 350,
+       "h": 90,
+       "text": "spreads widen",
+       "sub": "together, across 'separate' bets",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "l3",
+        "l4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In September, the New York Fed brought its creditor banks together, and they put in about $3.6 billion to take over the portfolio and wind it down. The fund lost roughly $4.6 billion in 1998.",
+     "speak": "In September, the New York Fed brought its creditor banks together, and they put in about three point six billion dollars to take over the portfolio and wind it down. The fund lost roughly four point six billion dollars in 1998.",
+     "do": [
+      {
+       "box": "l5",
+       "x": 410,
+       "y": 300,
+       "w": 350,
+       "h": 90,
+       "text": "~$4.6bn lost",
+       "sub": "banks put ~$3.6bn in to wind down",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "l4",
+        "l5"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The ratios weren't miscalculated. They measured a sample with no storm in it. This is Strategy B from earlier, for real.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "the ratios measured three sunny years",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It happened here: a Sharpe of 18.4",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This desk has its own example, running the other way. A backtest of a Fibonacci-level vote portfolio, 10,190 trades from mid 2021 to 2026, reported a Sharpe ratio of 18.4.",
+     "speak": "This desk has its own example, running the other way. A backtest of a Fibonacci-level vote portfolio, 10,190 trades from mid 2021 to 2026, reported a Sharpe ratio of eighteen point four.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "It happened here, 2026: a Sharpe of 18.4",
+       "size": 26
+      },
+      {
+       "box": "f0",
+       "x": 470,
+       "y": 80,
+       "w": 300,
+       "h": 96,
+       "text": "Sharpe 18.4",
+       "sub": "10,190 backtest trades",
+       "tone": "red",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "It won 85.7 percent of trades risking one unit to make about one. The paper-trading bot, over 90 days, won 39.6 percent of its 101 trades and lost $13,696 on paper.",
+     "speak": "It won 85 point seven percent of trades risking one unit to make about one. The paper-trading bot, over 90 days, won 39 point six percent of its 101 trades and lost 13,696 dollars on paper.",
+     "do": [
+      {
+       "chart": "fw",
+       "x": 40,
+       "y": 70,
+       "w": 400,
+       "h": 330,
+       "title": "win rate, %",
+       "xd": [
+        0.3,
+        2.7
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "backtest"
+        ],
+        [
+         2,
+         "live, paper"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "fb",
+       "chart": "fw",
+       "data": [
+        [
+         1,
+         85.7,
+         "85.7%",
+         "red"
+        ],
+        [
+         2,
+         39.6,
+         "39.6%",
+         "blue"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "The audit found no arithmetic error. The problem sat upstream, in what counted as a fill and what a fill cost. An 8 pip target was modelled with no spread paid on either leg.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 470,
+       "y": 200,
+       "w": 300,
+       "h": 90,
+       "text": "no spread paid",
+       "sub": "on an 8-pip target",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And a limit order counted as filled whenever a bar touched it. Live, the touches that fill are disproportionately the ones that keep going through the level.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 470,
+       "y": 305,
+       "w": 300,
+       "h": 90,
+       "text": "every touch filled",
+       "sub": "live: the bad ones fill",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "No currency strategy sustains 85 percent wins at one to one. The Sharpe of 18.4 wasn't a measurement of edge. It was the symptom.",
+     "speak": "No currency strategy sustains 85 percent wins at one to one. The Sharpe of eighteen point four wasn't a measurement of edge. It was the symptom.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 428,
+       "text": "a very high Sharpe is a prompt to audit the engine",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every ratio in this class is estimated from the sample you have. It assumes that sample is a fair draw of the risks to come, with tails that have shown up at least once.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "what the deflated Sharpe can and can't see",
+       "size": 26
+      },
+      {
+       "box": "y1",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 80,
+       "text": "corrects for: the search",
+       "sub": "how many versions you tried before picking one",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "LTCM broke that. The skew and kurtosis terms correct for tails the sample contains. They can't repair tails it hasn't drawn yet.",
+     "speak": "L T C M broke that. The skew and kurtosis terms correct for tails the sample contains. They can't repair tails it hasn't drawn yet.",
+     "do": [
+      {
+       "box": "y2",
+       "x": 60,
+       "y": 185,
+       "w": 680,
+       "h": 80,
+       "text": "can't see: a storm the sample never had",
+       "sub": "LTCM, 1995–97: no flight to safety in the data",
+       "tone": "red",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "The Fibonacci system broke a different assumption: that the returns were ones a live account could have earned. A deflated Sharpe has nothing to say about a fill model.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 80,
+       "text": "can't see: fills that couldn't happen",
+       "sub": "the 18.4: free, perfect fills",
+       "tone": "red",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On a professional tearsheet, the three ratios sit side by side, because none replaces the others. Sharpe is the general-purpose comparison, when there's no known lopsidedness.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "how practitioners use them",
+       "size": 26
+      },
+      {
+       "box": "h1",
+       "x": 30,
+       "y": 75,
+       "w": 235,
+       "h": 120,
+       "text": "Sharpe",
+       "sub": "general comparison",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Sortino, when the payoff is known to be lopsided: option selling, trend following.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 283,
+       "y": 75,
+       "w": 235,
+       "h": 120,
+       "text": "Sortino",
+       "sub": "lopsided payoffs",
+       "tone": "red",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Calmar, when the audience cares most about the worst outcome: an allocator, a risk committee, or a trader who has to live through the drawdown.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 536,
+       "y": 75,
+       "w": 235,
+       "h": 120,
+       "text": "Calmar",
+       "sub": "the worst it got",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The deflated Sharpe is used differently: as a gate a result must pass before anyone takes it seriously. A grid search is built to find outliers, so its raw best Sharpe means little on its own.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 80,
+       "y": 230,
+       "w": 640,
+       "h": 96,
+       "text": "Deflated Sharpe = a gate, not a tearsheet line",
+       "sub": "a grid search is built to find outliers",
+       "tone": "amber",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "The honest question after any sweep: does the best still beat what an empty search of the same shape would hand you for free?",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "does the best beat what an empty search gives for free?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's collect the common mistakes. First, annualising by root k when returns are linked from one period to the next. It overstates the Sharpe.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "common pitfalls",
+       "size": 28
+      },
+      {
+       "box": "p0",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 62,
+       "text": "Root-k on linked returns",
+       "sub": "overlapping trades, stale prices: overstates the Sharpe",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, reaching for Sortino or Calmar only after the Sharpe looks bad. Picking the flattering ratio is a small search of its own.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 138,
+       "w": 720,
+       "h": 62,
+       "text": "Picking the ratio after the fact",
+       "sub": "choosing the flattering one is a small search too",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third, undercounting N, as we just saw.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 210,
+       "w": 720,
+       "h": 62,
+       "text": "Undercounting N",
+       "sub": "unlogged reruns lower the bar and inflate the DSR",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Fourth, near-identical trials. A 19, 20 and 21 day lookback give almost the same curve, so there are fewer real tries than N. A literal count is then somewhat conservative, by an amount the formula can't tell you.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 282,
+       "w": 720,
+       "h": 62,
+       "text": "Near-identical trials",
+       "sub": "19, 20, 21-day lookbacks: fewer real tries than N",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And last, treating a high deflated Sharpe as proof. It says nothing about costs, regime shifts, or data the whole search never touched. A DSR of 0.9 on an in-sample search is still an in-sample number.",
+     "speak": "And last, treating a high deflated Sharpe as proof. It says nothing about costs, regime shifts, or data the whole search never touched. A D S R of nought point nine on an in-sample search is still an in-sample number.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 354,
+       "w": 720,
+       "h": 62,
+       "text": "A high DSR as proof",
+       "sub": "no word on costs, regime shift or out-of-sample",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What does this desk's own record say? The lesson points to one evidence book entry, about backtest artefacts. It's filed as context: a lesson learned, not a trading signal.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "what our tests found",
+       "size": 28
+      },
+      {
+       "box": "v0",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 96,
+       "text": "a backtest that looks too good has a bug",
+       "sub": "usually in what it was allowed to see (context)",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The Fibonacci system, 85.7 percent in backtest against 39.6 percent live. One mean-reversion system's entire edge: its stops were not live for the first hour after entry.",
+     "speak": "The Fibonacci system, 85 point seven percent in backtest against 39 point six percent live. One mean-reversion system's entire edge: its stops were not live for the first hour after entry.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 186,
+       "w": 350,
+       "h": 90,
+       "text": "Fib system",
+       "sub": "85.7% backtest vs 39.6% live",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "v2",
+       "x": 410,
+       "y": 186,
+       "w": 350,
+       "h": 90,
+       "text": "mean-reversion system",
+       "sub": "no stops in the first hour",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A voting system, where one fix sat on top of a deeper look-ahead, leaving an honest edge of 0.23 times its cost. And a volatility tool where 95 percent of the wins were scored before entry.",
+     "speak": "A voting system, where one fix sat on top of a deeper look-ahead, leaving an honest edge of nought point two three times its cost. And a volatility tool where 95 percent of the wins were scored before entry.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 40,
+       "y": 290,
+       "w": 350,
+       "h": 90,
+       "text": "voting system",
+       "sub": "honest edge 0.23× cost",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "v4",
+       "x": 410,
+       "y": 290,
+       "w": 350,
+       "h": 90,
+       "text": "volatility tool",
+       "sub": "95% of wins scored pre-entry",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The desk's rule: before believing a curve, audit what the engine could see when it decided. Every live bot here is graded against this list.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 418,
+       "text": "audit what the engine could see before believing the curve",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Three ratios, three questions. Sharpe divides by all the wobble, Sortino by the downside only, and Calmar by the single worst drawdown. Annualise by root k, not k.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 86,
+       "text": "Three ratios, three questions",
+       "sub": "÷ all wobble · ÷ downside · ÷ worst drawdown; annualise by √k",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A reported Sharpe has to beat luck's best of all the versions you tried, not zero. After 50 tries, a 1.80 clears the bar by only 0.30, and the deflated probability is about 82 percent.",
+     "speak": "A reported Sharpe has to beat luck's best of all the versions you tried, not zero. After 50 tries, a one point eight clears the bar by only nought point three, and the deflated probability is about 82 percent.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 174,
+       "w": 680,
+       "h": 86,
+       "text": "Beat luck's best of N, not zero",
+       "sub": "N = 50: bar 1.50, gap 0.30, DSR ≈ 0.82; count every try",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And no ratio can see a storm the sample never had, or fills that could never happen. A very high Sharpe is a reason to audit, not to celebrate.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 278,
+       "w": 680,
+       "h": 86,
+       "text": "No ratio sees a missing storm",
+       "sub": "or an impossible fill: audit a too-good Sharpe",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live ratio calculator, three practice rounds and the further reading. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: live calculator, practice rounds and further reading",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

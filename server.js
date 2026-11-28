@@ -46668,7 +46668,7 @@ function tdeStartBackfillJob(pairs, { incremental, gapFill = true, macro = true 
       if (!incremental) { tdeResetBackfillStore(); onLog('full rebuild — event log + state reset once (pairs accumulate)'); }
 
       let report = null;
-      for (const pair of runPairs) {
+      for (const [pairIdx, pair] of runPairs.entries()) {
         let contextByDate = fredHist ? _macroContextByDate(pair, fredHist) : null;
         if (fredHist) onLog(`${pair}: macro context ${contextByDate && Object.keys(contextByDate).length ? `${Object.keys(contextByDate).length} days` : 'none (no riskSens driver) — macro-neutral'}`);
         // oi context is a separate, narrower archive (NQ/gold realistically — CME OI
@@ -46681,7 +46681,7 @@ function tdeStartBackfillJob(pairs, { incremental, gapFill = true, macro = true 
           for (const [date, oi] of Object.entries(oiByDate)) contextByDate[date] = { ...(contextByDate[date] || {}), oi };
           onLog(`${pair}: oi context ${oiDays} day(s) (archive-limited — CME serves no OI history, forward-only)`);
         }
-        report = await tdeRunBackfill([pair], { incremental: true, gapFill, contextByDate, onLog });
+        report = await tdeRunBackfill([pair], { incremental: true, gapFill, contextByDate, onLog, skipFit: pairIdx < runPairs.length - 1 });   // fit once, on the last pair (see runBackfill)
       }
       job.status = 'done'; job.report = report;
     } catch (e) {
@@ -46796,7 +46796,10 @@ app.get('/api/trade-decision/macro-verdict', (_req, res) => {
 const TDE_CFG_KEY = 'trade_decision_cfg';
 const TDE_CFG_DEFAULTS = {
   backfill_utc: process.env.TDE_BACKFILL_UTC || '03:05',
-  backfill_daily: !['0', 'false', 'off'].includes(String(process.env.TDE_BACKFILL_DAILY ?? '').toLowerCase()),
+  // OFF by default (2026-11-27): the daily top-up replays years of M1 for every pair (its progress file does not survive a deploy) and refits a model whose own report says it cannot discriminate
+  // (Trade_Decision_Engine/FIT_FINDINGS.md); it held ~2-3 GB at 03:05 UTC. The stored modelV1 and the decide API are unaffected. The runtime config lives in a KV key Railway does not keep across
+  // restarts, so the default itself has to be off. TDE_BACKFILL_DAILY=on (or 1/true) turns it back on.
+  backfill_daily: ['1', 'true', 'on'].includes(String(process.env.TDE_BACKFILL_DAILY ?? '').toLowerCase()),
   gap_fill: true,   // top the parquet history up from live OANDA M1 before replaying
 };
 let _tdeCfgCache = null, _tdeCfgCacheAt = 0;

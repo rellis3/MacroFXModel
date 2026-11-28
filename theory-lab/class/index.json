@@ -1,6 +1,13 @@
 {
  "classes": [
   {
+   "slug": "bayesian-inference",
+   "title": "Bayesian inference, from scratch",
+   "minutes": 20,
+   "blurb": "Rain clouds and a trend-day flag: why an 80% accurate signal can leave you at a coin flip, and how to update a belief properly. No maths background needed.",
+   "lesson": "lessons/bayesian-inference.html"
+  },
+  {
    "slug": "black-scholes",
    "title": "Black-Scholes-Merton, from scratch",
    "minutes": 20,
@@ -22,6 +29,27 @@
    "lesson": "lessons/delta-hedging-gamma-scalping.html"
   },
   {
+   "slug": "emh",
+   "title": "The Efficient Market Hypothesis, from scratch",
+   "minutes": 17,
+   "blurb": "Why a free edge rarely survives: the $20 bill, the martingale, the noise band, the joint-hypothesis problem and what happens to published predictors. No background needed.",
+   "lesson": "lessons/emh.html"
+  },
+  {
+   "slug": "extreme-value-theory",
+   "title": "Extreme value theory and tail risk, from scratch",
+   "minutes": 20,
+   "blurb": "Why your worst day so far isn't your worst possible day, and how peaks-over-threshold says something honest about the losses you haven't seen. No maths background needed.",
+   "lesson": "lessons/extreme-value-theory.html"
+  },
+  {
+   "slug": "feature-engineering-leakage-reproducibility",
+   "title": "Feature engineering, leakage and reproducibility, from scratch",
+   "minutes": 18,
+   "blurb": "Why every model input must be computable on the day it is dated, the three quiet ways features leak, and why a result you can rerun is not yet a result you can trust. No background needed.",
+   "lesson": "lessons/feature-engineering-leakage-reproducibility.html"
+  },
+  {
    "slug": "gamma-exposure-dealer-hedging",
    "title": "Gamma exposure, explained",
    "minutes": 6,
@@ -29,11 +57,25 @@
    "lesson": "lessons/gamma-exposure-dealer-hedging.html"
   },
   {
+   "slug": "garch-volatility",
+   "title": "GARCH and volatility clustering, from scratch",
+   "minutes": 20,
+   "blurb": "Why big moves come in clumps, and how GARCH turns yesterday's storm into tomorrow's volatility forecast. No maths background needed.",
+   "lesson": "lessons/garch-volatility.html"
+  },
+  {
    "slug": "ito-lemma",
    "title": "Brownian motion and Itô's lemma, from scratch",
    "minutes": 7,
    "blurb": "A coin-flip walk, the square-root rule, and the one extra term that random paths add to calculus. No maths background needed.",
    "lesson": "lessons/ito-lemma.html"
+  },
+  {
+   "slug": "merton-jump-diffusion",
+   "title": "Merton jump-diffusion, from scratch",
+   "minutes": 18,
+   "blurb": "Why prices sometimes tear instead of wiggle, Merton's jump term built piece by piece, fat tails, the smile, and the Swiss franc floor of 2015.",
+   "lesson": "lessons/merton-jump-diffusion.html"
   },
   {
    "slug": "multiple-testing",
@@ -99,9 +141,30 @@
    "lesson": "lessons/primer-stats-normal.html"
   },
   {
+   "slug": "process-vs-outcome-decision-journals",
+   "title": "Judge the decision, not the result, from scratch",
+   "minutes": 20,
+   "blurb": "A drunk drive home, a Super Bowl pass and a few lines of odds arithmetic: why one result says almost nothing, and how a journal written first keeps you honest. No background needed.",
+   "lesson": "lessons/process-vs-outcome-decision-journals.html"
+  },
+  {
+   "slug": "research-pipeline-hypothesis-to-backtest",
+   "title": "The research pipeline, from scratch",
+   "minutes": 20,
+   "blurb": "Five stages, in order: a mechanism, the plainest test, counted tweaks, a bar written first, and an honest out-of-sample number.",
+   "lesson": "lessons/research-pipeline-hypothesis-to-backtest.html"
+  },
+  {
+   "slug": "sharpe-family-deflated",
+   "title": "Sharpe, Sortino, Calmar and the Deflated Sharpe, from scratch",
+   "minutes": 17,
+   "blurb": "Three ways to divide return by risk, then how much of a best-of-50 Sharpe ratio is just luck. No statistics background needed.",
+   "lesson": "lessons/sharpe-family-deflated.html"
+  },
+  {
    "slug": "theta-decay",
    "title": "Theta decay, from scratch",
-   "minutes": 16,
+   "minutes": 18,
    "blurb": "Why an option melts a little every quiet day, why the melt speeds up near expiry, and why that daily rent is the price of gamma.",
    "lesson": "lessons/theta-decay.html"
   },
