@@ -1,0 +1,1832 @@
+{
+ "slug": "delta-hedging-gamma-scalping",
+ "hash": "248b9a2a",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1171.479,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.203,
+     "An option carries several risks at once."
+    ],
+    [
+     5.483,
+     7.339,
+     "Which way the stock goes."
+    ],
+    [
+     7.619,
+     9.176,
+     "How much it moves."
+    ],
+    [
+     9.456,
+     11.269,
+     "How fast time passes."
+    ],
+    [
+     11.549,
+     16.221,
+     "And where implied volatility goes, the yearly move the option's price assumes."
+    ]
+   ],
+   "end": 16.221
+  },
+  {
+   "start": 16.971,
+   "sents": [
+    [
+     16.971,
+     19.958,
+     "A hedge is a way of choosing which of those you keep."
+    ],
+    [
+     20.238,
+     24.803,
+     "A delta hedge removes the first one, direction, to a first approximation."
+    ]
+   ],
+   "end": 24.803
+  },
+  {
+   "start": 25.553,
+   "sents": [
+    [
+     25.553,
+     28.54,
+     "What remains is a position on movement itself."
+    ],
+    [
+     28.82,
+     33.705,
+     "If you bought the option, you're long gamma: paid when the stock moves a lot, charged when it doesn't."
+    ],
+    [
+     33.985,
+     37.143,
+     "If you sold it, you're short gamma, and everything flips."
+    ]
+   ],
+   "end": 37.143
+  },
+  {
+   "start": 37.893,
+   "sents": [
+    [
+     37.893,
+     41.946,
+     "So the question 'is this a good trade?' always comes down to one thing."
+    ],
+    [
+     42.226,
+     45.255,
+     "Will the stock move more than the option's price assumed?"
+    ],
+    [
+     45.535,
+     50.058,
+     "This class is the accounting behind that sentence, not a strategy to copy."
+    ]
+   ],
+   "end": 50.058
+  },
+  {
+   "start": 51.358,
+   "sents": [
+    [
+     51.358,
+     53.043,
+     "Let's make it concrete."
+    ],
+    [
+     53.323,
+     56.417,
+     "You buy a call on a stock trading at $100."
+    ],
+    [
+     56.697,
+     61.518,
+     "A call is the right to buy at a fixed price, the strike, here also $100."
+    ],
+    [
+     61.798,
+     67.921,
+     "With 21 trading days to go and 20 percent implied volatility, it costs $2.30."
+    ]
+   ],
+   "end": 67.921
+  },
+  {
+   "start": 68.671,
+   "sents": [
+    [
+     68.671,
+     73.535,
+     "To start with, the call gains about 51 cents for every dollar the stock rises."
+    ],
+    [
+     73.815,
+     76.396,
+     "That number, about a half, is the delta."
+    ],
+    [
+     76.676,
+     82.052,
+     "So owning the call is a bit like owning 51 shares for every 100 the option covers."
+    ]
+   ],
+   "end": 82.052
+  },
+  {
+   "start": 82.802,
+   "sents": [
+    [
+     82.802,
+     84.189,
+     "Now cancel it."
+    ],
+    [
+     84.469,
+     88.778,
+     "Sell 51 shares short, a position that makes money when the stock falls."
+    ],
+    [
+     89.058,
+     92.429,
+     "A small move up or down now barely changes your total."
+    ]
+   ],
+   "end": 92.429
+  },
+  {
+   "start": 93.179,
+   "sents": [
+    [
+     93.179,
+     95.376,
+     "You've hedged the direction away."
+    ],
+    [
+     95.656,
+     97.0,
+     "So what's left?"
+    ],
+    [
+     97.28,
+     99.541,
+     "Two things that pull against each other."
+    ]
+   ],
+   "end": 99.541
+  },
+  {
+   "start": 100.841,
+   "sents": [
+    [
+     100.841,
+     102.484,
+     "Here's the first one."
+    ],
+    [
+     102.764,
+     104.556,
+     "Delta doesn't stay put."
+    ],
+    [
+     104.836,
+     108.719,
+     "Suppose the stock rises to $101.30."
+    ]
+   ],
+   "end": 108.719
+  },
+  {
+   "start": 109.469,
+   "sents": [
+    [
+     109.469,
+     112.989,
+     "Now the call acts like about 60 shares, not 51."
+    ],
+    [
+     113.269,
+     117.813,
+     "Your hedge is too small, so the rule says sell nine more shares, at the higher price."
+    ]
+   ],
+   "end": 117.813
+  },
+  {
+   "start": 118.563,
+   "sents": [
+    [
+     118.563,
+     121.208,
+     "Then the stock falls back to $100."
+    ],
+    [
+     121.488,
+     124.773,
+     "Now you're over-hedged, so you buy those nine back, cheaper."
+    ]
+   ],
+   "end": 124.773
+  },
+  {
+   "start": 125.523,
+   "sents": [
+    [
+     125.523,
+     127.166,
+     "You did nothing clever."
+    ],
+    [
+     127.446,
+     133.291,
+     "The rule forced you to sell into strength and buy into weakness, and each round trip leaves a little profit."
+    ],
+    [
+     133.571,
+     137.795,
+     "How fast delta changes is called gamma, and it pays you for movement."
+    ]
+   ],
+   "end": 137.795
+  },
+  {
+   "start": 139.095,
+   "sents": [
+    [
+     139.095,
+     140.397,
+     "Now the catch."
+    ],
+    [
+     140.677,
+     143.301,
+     "Picture renting a swing set by the day."
+    ],
+    [
+     143.581,
+     147.186,
+     "You pay a fixed fee every day, even if the swing doesn't move."
+    ]
+   ],
+   "end": 147.186
+  },
+  {
+   "start": 147.936,
+   "sents": [
+    [
+     147.936,
+     153.739,
+     "In return, every time it swings far you collect a prize, and the further it swings, the bigger the prize."
+    ],
+    [
+     154.019,
+     156.92,
+     "If it swings less than the fee was set for, you lose."
+    ],
+    [
+     157.2,
+     159.141,
+     "If it swings more, you win."
+    ]
+   ],
+   "end": 159.141
+  },
+  {
+   "start": 159.891,
+   "sents": [
+    [
+     159.891,
+     166.121,
+     "The fee is theta, the prize is gamma, and how far it was expected to swing is the implied volatility."
+    ],
+    [
+     166.401,
+     170.838,
+     "For our call, the rent is about five and a half cents a day if the stock sits still."
+    ]
+   ],
+   "end": 170.838
+  },
+  {
+   "start": 171.588,
+   "sents": [
+    [
+     171.588,
+     173.828,
+     "So the real question is a race."
+    ],
+    [
+     174.108,
+     178.289,
+     "Do the small profits from the stock's wiggles add up to more than the daily rent?"
+    ]
+   ],
+   "end": 178.289
+  },
+  {
+   "start": 179.589,
+   "sents": [
+    [
+     179.589,
+     183.515,
+     "Now let's build the one equation behind all this, a piece at a time."
+    ],
+    [
+     183.795,
+     185.565,
+     "Start with what you hold."
+    ]
+   ],
+   "end": 185.565
+  },
+  {
+   "start": 186.315,
+   "sents": [
+    [
+     186.315,
+     188.321,
+     "Call the whole position Pi."
+    ],
+    [
+     188.601,
+     190.457,
+     "It's one call, worth C."
+    ]
+   ],
+   "end": 190.457
+  },
+  {
+   "start": 191.207,
+   "sents": [
+    [
+     191.207,
+     194.151,
+     "Minus delta shares of the stock, at price S."
+    ],
+    [
+     194.431,
+     198.975,
+     "Delta is the call's sensitivity to the stock, so the short shares offset it."
+    ]
+   ],
+   "end": 198.975
+  },
+  {
+   "start": 199.725,
+   "sents": [
+    [
+     199.725,
+     202.669,
+     "For a call, delta sits between zero and one."
+    ],
+    [
+     202.949,
+     205.402,
+     "Ours is about 0.51."
+    ]
+   ],
+   "end": 205.402
+  },
+  {
+   "start": 206.702,
+   "sents": [
+    [
+     206.702,
+     210.777,
+     "Now a short time passes, called d t, and the stock moves by d S."
+    ],
+    [
+     211.057,
+     213.681,
+     "The call's price changes in three pieces."
+    ]
+   ],
+   "end": 213.681
+  },
+  {
+   "start": 214.431,
+   "sents": [
+    [
+     214.431,
+     216.521,
+     "First, delta times the move."
+    ],
+    [
+     216.801,
+     218.7,
+     "That's the straight-line part."
+    ]
+   ],
+   "end": 218.7
+  },
+  {
+   "start": 219.45,
+   "sents": [
+    [
+     219.45,
+     222.181,
+     "Second, half of gamma times the move squared."
+    ],
+    [
+     222.461,
+     227.154,
+     "That's the curvature: the call gains more from a rise than it loses from an equal fall."
+    ]
+   ],
+   "end": 227.154
+  },
+  {
+   "start": 227.904,
+   "sents": [
+    [
+     227.904,
+     231.531,
+     "Third, theta times the time step: the value lost to time."
+    ],
+    [
+     231.811,
+     238.957,
+     "This is an approximation, and it leaves out bigger-power terms and any change in implied volatility, which come back later."
+    ]
+   ],
+   "end": 238.957
+  },
+  {
+   "start": 239.707,
+   "sents": [
+    [
+     239.707,
+     242.886,
+     "Your short shares lose delta times d S exactly."
+    ],
+    [
+     243.166,
+     245.747,
+     "Subtract it, and the delta terms cancel."
+    ],
+    [
+     246.027,
+     248.886,
+     "What survives is time decay plus curvature."
+    ]
+   ],
+   "end": 248.886
+  },
+  {
+   "start": 249.636,
+   "sents": [
+    [
+     249.636,
+     252.132,
+     "A question from the lesson's self-test."
+    ],
+    [
+     252.412,
+     255.036,
+     "This position is called direction-neutral."
+    ],
+    [
+     255.316,
+     258.431,
+     "So why does it still make money when the stock falls sharply?"
+    ],
+    [
+     258.711,
+     260.332,
+     "Pause and decide."
+    ]
+   ],
+   "end": 260.332,
+   "ask": {
+    "q": "A delta-hedged long call is 'direction-neutral'. Why does it still make money when the stock falls sharply?",
+    "at": 260.332,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 269.632,
+   "sents": [
+    [
+     269.632,
+     274.56,
+     "Because the move enters only as d S squared, and a square is positive either way."
+    ],
+    [
+     274.84,
+     278.36,
+     "A big fall earns the same gamma gain as an equal rise."
+    ],
+    [
+     278.64,
+     281.669,
+     "You see it as shares bought back cheaper after the fall."
+    ]
+   ],
+   "end": 281.669
+  },
+  {
+   "start": 282.419,
+   "sents": [
+    [
+     282.419,
+     286.665,
+     "Now one fact from the Black-Scholes equation, with a zero interest rate."
+    ],
+    [
+     286.945,
+     292.257,
+     "Theta is fixed by gamma and by the implied volatility, sigma, the option was priced with."
+    ],
+    [
+     292.537,
+     295.587,
+     "It's minus a half, sigma squared, S squared, gamma."
+    ]
+   ],
+   "end": 295.587
+  },
+  {
+   "start": 296.337,
+   "sents": [
+    [
+     296.337,
+     299.26,
+     "Put that in, and you get the headline identity."
+    ],
+    [
+     299.54,
+     302.377,
+     "Your day equals half of gamma, times a gap."
+    ]
+   ],
+   "end": 302.377
+  },
+  {
+   "start": 303.127,
+   "sents": [
+    [
+     303.127,
+     306.882,
+     "In the gap, first, d S squared: the stock's actual squared move."
+    ],
+    [
+     307.162,
+     308.719,
+     "Realised movement."
+    ]
+   ],
+   "end": 308.719
+  },
+  {
+   "start": 309.469,
+   "sents": [
+    [
+     309.469,
+     314.397,
+     "Minus sigma squared, S squared, d t: the squared move the option's price assumed."
+    ],
+    [
+     314.677,
+     316.149,
+     "Implied movement."
+    ],
+    [
+     316.429,
+     321.251,
+     "Zero when they match, positive when the stock moves more, negative when it moves less."
+    ]
+   ],
+   "end": 321.251
+  },
+  {
+   "start": 322.551,
+   "sents": [
+    [
+     322.551,
+     324.641,
+     "So how big a move breaks even?"
+    ],
+    [
+     324.921,
+     327.247,
+     "Write the move as a percentage, r."
+    ],
+    [
+     327.527,
+     331.601,
+     "The gap is zero when r is sigma times the square root of d t."
+    ]
+   ],
+   "end": 331.601
+  },
+  {
+   "start": 332.351,
+   "sents": [
+    [
+     332.351,
+     336.277,
+     "One trading day is one 252nd of a year."
+    ],
+    [
+     336.557,
+     340.141,
+     "The square root of 252 is about 16."
+    ],
+    [
+     340.421,
+     347.269,
+     "So at 20 percent implied, the breakeven is 20 divided by about 16: 1.26 percent a day."
+    ]
+   ],
+   "end": 347.269
+  },
+  {
+   "start": 348.019,
+   "sents": [
+    [
+     348.019,
+     349.917,
+     "Another self-test question."
+    ],
+    [
+     350.197,
+     352.864,
+     "Implied volatility is 30 percent."
+    ],
+    [
+     353.144,
+     357.901,
+     "Roughly how big a daily move does a hedged long option need to break even that day?"
+    ],
+    [
+     358.181,
+     359.867,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 359.867,
+   "ask": {
+    "q": "Implied vol is 30%. Roughly what daily move does a delta-hedged long option need to break even?",
+    "at": 359.867,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 368.617,
+   "sents": [
+    [
+     368.617,
+     374.803,
+     "About 1.89 percent: 0.30 divided by the square root of 252."
+    ],
+    [
+     375.083,
+     378.667,
+     "At 40 percent it doubles to 2.52 percent."
+    ]
+   ],
+   "end": 378.667
+  },
+  {
+   "start": 379.417,
+   "sents": [
+    [
+     379.417,
+     383.535,
+     "Notice it doesn't depend on the strike, on gamma, or on the days left."
+    ],
+    [
+     383.815,
+     387.441,
+     "Those scale the size of the profit and loss, not the breakeven."
+    ]
+   ],
+   "end": 387.441
+  },
+  {
+   "start": 388.741,
+   "sents": [
+    [
+     388.741,
+     390.853,
+     "Now the real numbers for our call."
+    ],
+    [
+     391.133,
+     404.573,
+     "Black-Scholes gives a price of 2.303, delta 0.5115, gamma 0.0691, theta minus 0.0548 a day, and vega 0.1151 per volatility point."
+    ]
+   ],
+   "end": 404.573
+  },
+  {
+   "start": 405.323,
+   "sents": [
+    [
+     405.323,
+     407.563,
+     "The stock closes up 2 percent."
+    ],
+    [
+     407.843,
+     412.259,
+     "Half of gamma times S squared is 345.4."
+    ],
+    [
+     412.539,
+     424.166,
+     "The squared move is 0.0004, the priced-in squared move is 0.000159, and the gap times 345.4 gives plus 8.33 cents."
+    ]
+   ],
+   "end": 424.166
+  },
+  {
+   "start": 424.916,
+   "sents": [
+    [
+     424.916,
+     431.871,
+     "Repricing the option in full gives 8.27 cents, a hair lower, because the identity is an approximation."
+    ],
+    [
+     432.151,
+     434.348,
+     "Here's the whole curve for one day."
+    ]
+   ],
+   "end": 434.348
+  },
+  {
+   "start": 435.098,
+   "sents": [
+    [
+     435.098,
+     438.341,
+     "A flat day costs the rent, 5.48 cents."
+    ],
+    [
+     438.621,
+     441.671,
+     "A 1 percent day still loses, about 2 cents."
+    ],
+    [
+     441.951,
+     445.13,
+     "A 3 percent day makes 25.6 cents."
+    ]
+   ],
+   "end": 445.13
+  },
+  {
+   "start": 445.88,
+   "sents": [
+    [
+     445.88,
+     448.397,
+     "The gain grows with the square of the move."
+    ],
+    [
+     448.677,
+     452.517,
+     "So it's the average squared move that matters, not the typical day."
+    ],
+    [
+     452.797,
+     456.36,
+     "One 5 percent day can pay for a lot of half-percent days."
+    ]
+   ],
+   "end": 456.36
+  },
+  {
+   "start": 457.66,
+   "sents": [
+    [
+     457.66,
+     460.284,
+     "Now add up every day until expiry."
+    ],
+    [
+     460.564,
+     465.791,
+     "If you re-hedge continuously and implied volatility stays put, the total looks like this."
+    ]
+   ],
+   "end": 465.791
+  },
+  {
+   "start": 466.541,
+   "sents": [
+    [
+     466.541,
+     470.743,
+     "The long S sign means add up over every instant until expiry."
+    ]
+   ],
+   "end": 470.743
+  },
+  {
+   "start": 471.493,
+   "sents": [
+    [
+     471.493,
+     476.955,
+     "Inside, you're paid on the gap between realised and implied variance, the squared volatilities."
+    ]
+   ],
+   "end": 476.955
+  },
+  {
+   "start": 477.705,
+   "sents": [
+    [
+     477.705,
+     483.635,
+     "And it's weighted by gamma times S squared, called dollar gamma: how much convexity you hold at each moment."
+    ],
+    [
+     483.915,
+     488.417,
+     "Dollar gamma is largest when the stock sits near the strike with little time left."
+    ],
+    [
+     488.697,
+     491.79,
+     "So the rent you pay depends on the path the stock takes."
+    ]
+   ],
+   "end": 491.79
+  },
+  {
+   "start": 492.54,
+   "sents": [
+    [
+     492.54,
+     498.343,
+     "That's a published result, from El Karoui, Jeanblanc-Picqué and Shreve, in 1998."
+    ],
+    [
+     498.623,
+     500.436,
+     "And there's a rule of thumb."
+    ],
+    [
+     500.716,
+     505.239,
+     "For an at-the-money option, it's close to vega times the gap in volatility."
+    ]
+   ],
+   "end": 505.239
+  },
+  {
+   "start": 505.989,
+   "sents": [
+    [
+     505.989,
+     509.082,
+     "Vega here is 11.5 cents per point."
+    ],
+    [
+     509.362,
+     516.658,
+     "So each point of realised volatility above 20 percent is worth about 11.5 cents a share, on average."
+    ],
+    [
+     516.938,
+     522.186,
+     "It holds closely when you buy at the money, and gets rougher when the stock drifts far from the strike."
+    ]
+   ],
+   "end": 522.186
+  },
+  {
+   "start": 523.486,
+   "sents": [
+    [
+     523.486,
+     525.449,
+     "Does the rule of thumb hold?"
+    ],
+    [
+     525.729,
+     532.001,
+     "The lesson checks it with 4,000 simulated months, hedged once a day, at different realised volatilities."
+    ]
+   ],
+   "end": 532.001
+  },
+  {
+   "start": 532.751,
+   "sents": [
+    [
+     532.751,
+     533.775,
+     "It does."
+    ],
+    [
+     534.055,
+     541.671,
+     "At 25 percent realised, the average is plus 58 cents, a 25 percent return on the $2.30 premium."
+    ],
+    [
+     541.951,
+     544.639,
+     "At 15 percent, minus 58 cents."
+    ]
+   ],
+   "end": 544.639
+  },
+  {
+   "start": 545.389,
+   "sents": [
+    [
+     545.389,
+     547.586,
+     "But look at the spread of single months."
+    ],
+    [
+     547.866,
+     553.562,
+     "At 25 percent, the standard deviation is 57 cents, about as big as the average."
+    ],
+    [
+     553.842,
+     559.965,
+     "Even when realised equals implied, discrete hedging alone swings you about 42 cents either way."
+    ]
+   ],
+   "end": 559.965
+  },
+  {
+   "start": 560.715,
+   "sents": [
+    [
+     560.715,
+     562.272,
+     "Self-test time."
+    ],
+    [
+     562.552,
+     569.741,
+     "You hold this option, hedged daily, and realised volatility over the month comes in at 18 percent, against 20 implied."
+    ],
+    [
+     570.021,
+     572.859,
+     "Roughly what do you expect, and how sure are you?"
+    ],
+    [
+     573.139,
+     574.76,
+     "Pause and decide."
+    ]
+   ],
+   "end": 574.76,
+   "ask": {
+    "q": "Realised vol is 18% against 20% implied, hedged daily. Roughly what do you expect, and how sure are you?",
+    "at": 574.76,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 583.51,
+   "sents": [
+    [
+     583.51,
+     589.142,
+     "About vega times minus 2 points: minus 23 cents, around 10 percent of the premium."
+    ],
+    [
+     589.422,
+     595.182,
+     "But with a spread of about 40 cents, a single month at 18 percent could easily finish positive."
+    ],
+    [
+     595.462,
+     598.641,
+     "The average is a guide, not a forecast for one month."
+    ]
+   ],
+   "end": 598.641
+  },
+  {
+   "start": 599.941,
+   "sents": [
+    [
+     599.941,
+     603.973,
+     "That noise comes from hedging at fixed times instead of continuously."
+    ],
+    [
+     604.253,
+     606.258,
+     "So why not hedge more often?"
+    ],
+    [
+     606.538,
+     612.063,
+     "Here's the noise, with realised equal to implied, as the number of hedges in the month rises."
+    ]
+   ],
+   "end": 612.063
+  },
+  {
+   "start": 612.813,
+   "sents": [
+    [
+     612.813,
+     617.997,
+     "More hedges cut the noise, but slowly, like one over the square root of the number of hedges."
+    ],
+    [
+     618.277,
+     620.496,
+     "Daily is about 42 cents."
+    ],
+    [
+     620.776,
+     626.643,
+     "Eight times a day is about 16 cents, a factor of 2.7, close to the square root of 8."
+    ]
+   ],
+   "end": 626.643
+  },
+  {
+   "start": 627.393,
+   "sents": [
+    [
+     627.393,
+     633.558,
+     "But every hedge is a trade, and every trade crosses a spread, the gap between the buying and the selling price."
+    ],
+    [
+     633.838,
+     640.323,
+     "The shares you trade rise with the same square root: about 2 per option share daily, over 4 and a half at eight a day."
+    ]
+   ],
+   "end": 640.323
+  },
+  {
+   "start": 641.073,
+   "sents": [
+    [
+     641.073,
+     644.935,
+     "At a couple of cents a share, that cost is small beside the noise."
+    ],
+    [
+     645.215,
+     647.433,
+     "At 10 to 20 cents, it isn't."
+    ],
+    [
+     647.713,
+     651.105,
+     "And the option's own spread is separate, and usually larger."
+    ]
+   ],
+   "end": 651.105
+  },
+  {
+   "start": 651.855,
+   "sents": [
+    [
+     651.855,
+     653.711,
+     "So there's no free setting."
+    ],
+    [
+     653.991,
+     659.111,
+     "This is the one over root n law of Boyle and Emanuel, from 1980."
+    ]
+   ],
+   "end": 659.111
+  },
+  {
+   "start": 660.411,
+   "sents": [
+    [
+     660.411,
+     662.95,
+     "Let's watch a made-up week, day by day."
+    ],
+    [
+     663.23,
+     670.526,
+     "You buy the call for $2.30, short 51 shares, and re-hedge at every close, with implied volatility unchanged."
+    ],
+    [
+     670.806,
+     674.39,
+     "Every number was computed by repricing the option each day."
+    ]
+   ],
+   "end": 674.39
+  },
+  {
+   "start": 675.14,
+   "sents": [
+    [
+     675.14,
+     677.465,
+     "Under each bar is that day's move."
+    ],
+    [
+     677.745,
+     682.865,
+     "The option and the hedge almost cancel, and the net is the small residue that gamma leaves."
+    ]
+   ],
+   "end": 682.865
+  },
+  {
+   "start": 683.615,
+   "sents": [
+    [
+     683.615,
+     685.642,
+     "Now check the breakeven rule."
+    ],
+    [
+     685.922,
+     692.642,
+     "The two days below 1.26 percent, the 0.91 and the 1.20, are the ones that lost."
+    ],
+    [
+     692.922,
+     697.765,
+     "The 1.88 and 1.68 percent days earned most of the profit."
+    ]
+   ],
+   "end": 697.765
+  },
+  {
+   "start": 698.515,
+   "sents": [
+    [
+     698.515,
+     704.616,
+     "The week's moves average about 1.4 percent a day, a realised volatility near 23 percent."
+    ],
+    [
+     704.896,
+     709.483,
+     "Gamma earned 37.1 cents, theta cost 28.5."
+    ],
+    [
+     709.763,
+     716.44,
+     "The total: plus 8.6 cents a share, about $8.60 on a contract, under 4 percent of the premium."
+    ]
+   ],
+   "end": 716.44
+  },
+  {
+   "start": 717.19,
+   "sents": [
+    [
+     717.19,
+     720.006,
+     "The hedges traded about 95 shares."
+    ],
+    [
+     720.286,
+     725.491,
+     "At a cent a share that's about 95 cents on the contract, small beside the result."
+    ],
+    [
+     725.771,
+     731.19,
+     "The bigger risk is that implied volatility moves, and the identity says nothing about that."
+    ]
+   ],
+   "end": 731.19
+  },
+  {
+   "start": 732.49,
+   "sents": [
+    [
+     732.49,
+     735.861,
+     "Everything so far was from the buyer's side, long gamma."
+    ],
+    [
+     736.141,
+     739.127,
+     "The damage in public has come from the other side."
+    ],
+    [
+     739.407,
+     748.197,
+     "In the early 1980s, Hayne Leland and Mark Rubinstein showed how to give a stock portfolio the payoff of a put option without buying one."
+    ]
+   ],
+   "end": 748.197
+  },
+  {
+   "start": 748.947,
+   "sents": [
+    [
+     748.947,
+     752.211,
+     "Hold less stock as prices fall, more as they rise."
+    ],
+    [
+     752.491,
+     755.541,
+     "That's delta hedging, used to manufacture an option."
+    ],
+    [
+     755.821,
+     763.053,
+     "It was called portfolio insurance, and many insurers did it in index futures, because it was cheaper than selling the stocks."
+    ]
+   ],
+   "end": 763.053
+  },
+  {
+   "start": 763.803,
+   "sents": [
+    [
+     763.803,
+     768.71,
+     "Those are the same trades as a dealer hedging a put he has sold: a short-gamma hedger."
+    ],
+    [
+     768.99,
+     772.019,
+     "A gamma scalper does the opposite, and buys dips."
+    ]
+   ],
+   "end": 772.019
+  },
+  {
+   "start": 772.769,
+   "sents": [
+    [
+     772.769,
+     780.577,
+     "On Monday the 19th of October 1987, the Dow fell 508 points, 22.6 percent."
+    ],
+    [
+     780.857,
+     784.057,
+     "The S&P 500 fell about 20 percent."
+    ],
+    [
+     784.337,
+     788.284,
+     "Insurers ran their models periodically and traded in batches."
+    ],
+    [
+     788.564,
+     797.759,
+     "Per the official Brady Commission, as summarised by a Federal Reserve staff paper, they made about 40 percent of futures sales by non-market-makers that day."
+    ]
+   ],
+   "end": 797.759
+  },
+  {
+   "start": 798.509,
+   "sents": [
+    [
+     798.509,
+     804.077,
+     "Futures fell to a discount to the cash index, and the usual link between them broke in places."
+    ],
+    [
+     804.357,
+     812.783,
+     "The Chicago Mercantile Exchange's inquiry said portfolio insurance contributed significantly, but didn't by itself explain the crash."
+    ]
+   ],
+   "end": 812.783
+  },
+  {
+   "start": 813.533,
+   "sents": [
+    [
+     813.533,
+     817.288,
+     "Like a safety plan: sell a bit more every time prices drop."
+    ],
+    [
+     817.568,
+     824.139,
+     "When lots of people make the same promise, a drop makes them all sell at once, and the safety plan turns into a slide."
+    ]
+   ],
+   "end": 824.139
+  },
+  {
+   "start": 825.439,
+   "sents": [
+    [
+     825.439,
+     829.129,
+     "So the sign of gamma decides what kind of trader a hedger is."
+    ],
+    [
+     829.409,
+     833.889,
+     "If you own the option and hedge it, price falls, delta falls, you buy shares back."
+    ],
+    [
+     834.169,
+     836.836,
+     "You trade against the move and steady the price."
+    ]
+   ],
+   "end": 836.836
+  },
+  {
+   "start": 837.586,
+   "sents": [
+    [
+     837.586,
+     842.301,
+     "If you sold the option, or you're copying someone who did, price falls and you sell more."
+    ],
+    [
+     842.581,
+     845.375,
+     "You trade with the move, and your hedging adds to it."
+    ]
+   ],
+   "end": 845.375
+  },
+  {
+   "start": 846.125,
+   "sents": [
+    [
+     846.125,
+     853.059,
+     "The textbook assumed continuous trading, no cost, constant volatility, and that your own hedging doesn't move the price."
+    ],
+    [
+     853.339,
+     857.093,
+     "In 1987 none of that held at once."
+    ],
+    [
+     857.373,
+     861.448,
+     "The dealer side of this story has its own class, on gamma exposure."
+    ]
+   ],
+   "end": 861.448
+  },
+  {
+   "start": 862.748,
+   "sents": [
+    [
+     862.748,
+     869.468,
+     "Option market makers hedge almost continuously, because every unhedged delta is a direction bet they didn't choose."
+    ],
+    [
+     869.748,
+     872.287,
+     "But they rarely hedge to exactly zero."
+    ]
+   ],
+   "end": 872.287
+  },
+  {
+   "start": 873.037,
+   "sents": [
+    [
+     873.037,
+     875.149,
+     "A common approach is a band."
+    ],
+    [
+     875.429,
+     880.079,
+     "Leave a small net delta alone until it passes a threshold, then trade it back."
+    ],
+    [
+     880.359,
+     883.517,
+     "That cuts the number of trades at the cost of some noise."
+    ],
+    [
+     883.797,
+     887.871,
+     "The theory of the best band is in the Leland and Whalley-Wilmott papers."
+    ]
+   ],
+   "end": 887.871
+  },
+  {
+   "start": 888.621,
+   "sents": [
+    [
+     888.621,
+     895.384,
+     "They hedge with the cheapest liquid instrument: index options with index futures, single-stock options with the stock."
+    ],
+    [
+     895.664,
+     898.501,
+     "In currencies, the hedge is spot or a forward."
+    ],
+    [
+     898.781,
+     905.885,
+     "The delta convention has to match the ticket, and the interest-rate gap between the two currencies adds a carry term to theta."
+    ]
+   ],
+   "end": 905.885
+  },
+  {
+   "start": 906.635,
+   "sents": [
+    [
+     906.635,
+     916.854,
+     "Volatility traders go long gamma on purpose when they think realised volatility will beat implied, often around scheduled events, or when implied looks cheap against a forecast."
+    ],
+    [
+     917.134,
+     920.099,
+     "They size the position to the rent they can afford."
+    ]
+   ],
+   "end": 920.099
+  },
+  {
+   "start": 920.849,
+   "sents": [
+    [
+     920.849,
+     924.071,
+     "For a small retail account the arithmetic is harsh."
+    ],
+    [
+     924.351,
+     932.735,
+     "Whole-share lots, spreads on the option and the hedge, and watching delta in real time all eat into an edge that's usually only a few volatility points."
+    ]
+   ],
+   "end": 932.735
+  },
+  {
+   "start": 934.035,
+   "sents": [
+    [
+     934.035,
+     935.592,
+     "Now the pitfalls."
+    ],
+    [
+     935.872,
+     938.155,
+     "Here's the last self-test question."
+    ],
+    [
+     938.435,
+     943.021,
+     "Implied volatility falls 3 points the day after you buy and hedge the option."
+    ],
+    [
+     943.301,
+     945.456,
+     "Does the delta hedge protect you?"
+    ],
+    [
+     945.736,
+     947.357,
+     "Pause and decide."
+    ]
+   ],
+   "end": 947.357,
+   "ask": {
+    "q": "Implied vol falls 3 points the day after you buy and hedge. Does the delta hedge protect you?",
+    "at": 947.357,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 956.107,
+   "sents": [
+    [
+     956.107,
+     956.961,
+     "No."
+    ],
+    [
+     957.241,
+     961.486,
+     "The hedge neutralises small stock moves, not implied volatility."
+    ],
+    [
+     961.766,
+     972.113,
+     "Three points times 11.5 cents is about 35 cents, about the same as all the gamma gains in that whole week, and 60 percent of the 58 cent edge from earlier."
+    ]
+   ],
+   "end": 972.113
+  },
+  {
+   "start": 972.863,
+   "sents": [
+    [
+     972.863,
+     975.487,
+     "Second, comparing the wrong volatilities."
+    ],
+    [
+     975.767,
+     981.292,
+     "What counts is realised volatility over the path you actually hedge, at the frequency you hedge."
+    ],
+    [
+     981.572,
+     990.596,
+     "A month of one-way moves and a zig-zag month can have the same realised volatility, but different results, because the gamma you hold depends on where the stock is."
+    ]
+   ],
+   "end": 990.596
+  },
+  {
+   "start": 991.346,
+   "sents": [
+    [
+     991.346,
+     993.693,
+     "Third, delta is a model output."
+    ],
+    [
+     993.973,
+     1002.101,
+     "With a smile in implied volatility, two reasonable models give two different hedge ratios, and the difference shows up in your profit and loss."
+    ]
+   ],
+   "end": 1002.101
+  },
+  {
+   "start": 1002.851,
+   "sents": [
+    [
+     1002.851,
+     1005.347,
+     "Fourth, the cost is mostly not the hedge."
+    ],
+    [
+     1005.627,
+     1009.019,
+     "It's buying the option at the offer and later selling at the bid."
+    ],
+    [
+     1009.299,
+     1015.507,
+     "One volatility point of option spread here is 11.5 cents, about 5 percent of the premium."
+    ]
+   ],
+   "end": 1015.507
+  },
+  {
+   "start": 1016.257,
+   "sents": [
+    [
+     1016.257,
+     1017.899,
+     "And gaps and pins."
+    ],
+    [
+     1018.179,
+     1026.03,
+     "If the stock jumps overnight, the long-gamma holder benefits, but a short-gamma seller takes the full jump, and the seller's loss isn't limited."
+    ],
+    [
+     1026.31,
+     1032.177,
+     "Near expiry at the strike, gamma gets huge and delta flips between zero and one on a small move."
+    ]
+   ],
+   "end": 1032.177
+  },
+  {
+   "start": 1033.477,
+   "sents": [
+    [
+     1033.477,
+     1035.589,
+     "A made-up drill from the lesson."
+    ],
+    [
+     1035.869,
+     1040.093,
+     "You bought our call at 20 percent implied because you expect bigger moves."
+    ],
+    [
+     1040.373,
+     1044.426,
+     "For five days the stock has moved only 0.4 percent a day."
+    ],
+    [
+     1044.706,
+     1051.213,
+     "You're down about 26 cents a share, and implied has slipped to 18 percent, costing about another 20 cents."
+    ]
+   ],
+   "end": 1051.213
+  },
+  {
+   "start": 1051.963,
+   "sents": [
+    [
+     1051.963,
+     1054.117,
+     "Sixteen trading days remain."
+    ],
+    [
+     1054.397,
+     1059.155,
+     "Double up, stop hedging, keep hedging and judge it on your forecast, or close it now?"
+    ],
+    [
+     1059.435,
+     1060.907,
+     "Which would you pick?"
+    ]
+   ],
+   "end": 1060.907
+  },
+  {
+   "start": 1061.657,
+   "sents": [
+    [
+     1061.657,
+     1064.43,
+     "Doubling doubles the rent as well as the gamma."
+    ],
+    [
+     1064.71,
+     1070.939,
+     "Stopping the hedge leaves a direction bet you never meant to hold, and gives up the very trades that make this work."
+    ]
+   ],
+   "end": 1070.939
+  },
+  {
+   "start": 1071.689,
+   "sents": [
+    [
+     1071.689,
+     1073.46,
+     "The best answer is C."
+    ],
+    [
+     1073.74,
+     1075.895,
+     "The five quiet days are sunk."
+    ],
+    [
+     1076.175,
+     1082.041,
+     "If you still expect realised volatility above what the option now prices, 18 percent, hold."
+    ],
+    [
+     1082.321,
+     1084.881,
+     "If your forecast has changed, close it."
+    ],
+    [
+     1085.161,
+     1089.62,
+     "Five quiet days alone are well within the normal spread of a single month."
+    ]
+   ],
+   "end": 1089.62
+  },
+  {
+   "start": 1090.92,
+   "sents": [
+    [
+     1090.92,
+     1094.675,
+     "Whether you buy options or sell them, you pay or collect this rent."
+    ],
+    [
+     1094.955,
+     1101.227,
+     "And the question that decides your result is the one this class isolates: does the stock move more than the price said?"
+    ]
+   ],
+   "end": 1101.227
+  },
+  {
+   "start": 1101.977,
+   "sents": [
+    [
+     1101.977,
+     1107.31,
+     "On the site, the Expected Moves page shows the desk's own forecast range for each market."
+    ],
+    [
+     1107.59,
+     1111.771,
+     "You can set a one-day range there against the breakeven move from this class."
+    ]
+   ],
+   "end": 1111.771
+  },
+  {
+   "start": 1112.521,
+   "sents": [
+    [
+     1112.521,
+     1119.348,
+     "Every number here came from a model and simulations, not a track record, and this lesson hasn't been put through a desk test."
+    ],
+    [
+     1119.628,
+     1123.937,
+     "Treat it as a description of how the hedge works and what it costs, not advice."
+    ]
+   ],
+   "end": 1123.937
+  },
+  {
+   "start": 1125.237,
+   "sents": [
+    [
+     1125.237,
+     1126.453,
+     "Let's recap."
+    ],
+    [
+     1126.733,
+     1129.741,
+     "A delta hedge removes direction, not risk."
+    ],
+    [
+     1130.021,
+     1136.485,
+     "What's left is gamma paying you for movement, theta charging rent, and vega exposure to implied volatility."
+    ]
+   ],
+   "end": 1136.485
+  },
+  {
+   "start": 1137.235,
+   "sents": [
+    [
+     1137.235,
+     1141.417,
+     "Each day you earn half gamma times realised minus implied movement."
+    ],
+    [
+     1141.697,
+     1149.526,
+     "Breakeven is implied volatility over the square root of 252: 1.26 percent a day at 20 percent."
+    ]
+   ],
+   "end": 1149.526
+  },
+  {
+   "start": 1150.276,
+   "sents": [
+    [
+     1150.276,
+     1155.311,
+     "Over a month, it's about vega times the volatility gap, with wide noise around it."
+    ],
+    [
+     1155.591,
+     1161.415,
+     "Hedging more often trades noise for cost, and a fall in implied volatility can wipe out the edge."
+    ]
+   ],
+   "end": 1161.415
+  },
+  {
+   "start": 1162.165,
+   "sents": [
+    [
+     1162.165,
+     1167.37,
+     "The full lesson has the calculators, the hedging-frequency slider and the full self-test."
+    ],
+    [
+     1167.65,
+     1169.079,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1169.079
+  }
+ ]
+}

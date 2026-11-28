@@ -17,7 +17,7 @@
   {
    "slug": "delta-hedging-gamma-scalping",
    "title": "Delta hedging and gamma scalping, from scratch",
-   "minutes": 18,
+   "minutes": 20,
    "blurb": "Hedge away direction and what's left is a race: gamma pays you for movement, theta charges rent. The equation, the breakeven move, the costs and 1987.",
    "lesson": "lessons/delta-hedging-gamma-scalping.html"
   },
@@ -45,7 +45,7 @@
   {
    "slug": "open-interest-walls-max-pain",
    "title": "Open interest walls and max pain, from scratch",
-   "minutes": 15,
+   "minutes": 19,
    "blurb": "Read an options chain like a map: find the call wall, the put wall and max pain by hand, follow a wall that breaks, GameStop in 2021, and what our tests found.",
    "lesson": "lessons/open-interest-walls-max-pain.html"
   },

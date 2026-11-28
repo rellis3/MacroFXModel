@@ -1,0 +1,1758 @@
+{
+ "slug": "open-interest-walls-max-pain",
+ "hash": "db83eea2",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1149.903,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.16,
+     "Picture a casino at the end of the night."
+    ],
+    [
+     5.44,
+     7.979,
+     "Every winning ticket has to be paid out."
+    ],
+    [
+     8.259,
+     11.843,
+     "The casino would love the night to end wherever it owes the least."
+    ]
+   ],
+   "end": 11.843
+  },
+  {
+   "start": 12.593,
+   "sents": [
+    [
+     12.593,
+     14.534,
+     "Options work the same way."
+    ],
+    [
+     14.814,
+     18.739,
+     "The casino is the option writers, the people who sold the options."
+    ],
+    [
+     19.019,
+     21.537,
+     "The tickets are every option still open."
+    ]
+   ],
+   "end": 21.537
+  },
+  {
+   "start": 22.287,
+   "sents": [
+    [
+     22.287,
+     25.913,
+     "The number of contracts still open is called open interest."
+    ],
+    [
+     26.193,
+     29.884,
+     "It's counted at each strike, the fixed price written into an option."
+    ]
+   ],
+   "end": 29.884
+  },
+  {
+   "start": 30.634,
+   "sents": [
+    [
+     30.634,
+     36.565,
+     "An options chain is just a table: strikes down one column, call and put open interest in two more."
+    ],
+    [
+     36.845,
+     39.341,
+     "Read the right way, that table is a map."
+    ],
+    [
+     39.621,
+     43.653,
+     "Today we look for two kinds of landmark on it: walls, and max pain."
+    ]
+   ],
+   "end": 43.653
+  },
+  {
+   "start": 44.953,
+   "sents": [
+    [
+     44.953,
+     48.451,
+     "This lesson builds on the previous one, about dealer hedging."
+    ],
+    [
+     48.731,
+     51.59,
+     "Dealers are the banks that make markets in options."
+    ],
+    [
+     51.87,
+     58.398,
+     "When they hold options, they hedge by trading the underlying itself, and they keep adjusting that hedge as price moves."
+    ]
+   ],
+   "end": 58.398
+  },
+  {
+   "start": 59.148,
+   "sents": [
+    [
+     59.148,
+     61.644,
+     "That hedging is real buying and selling."
+    ],
+    [
+     61.924,
+     66.532,
+     "Around a big pile of open interest, it can fuel a move as price approaches."
+    ],
+    [
+     66.812,
+     69.521,
+     "Once the hedge is done, that pressure is gone."
+    ]
+   ],
+   "end": 69.521
+  },
+  {
+   "start": 70.271,
+   "sents": [
+    [
+     70.271,
+     74.773,
+     "So every large number in the chain marks a place where hedging pressure may live."
+    ],
+    [
+     75.053,
+     78.423,
+     "The two biggest piles either side of price are the walls."
+    ],
+    [
+     78.703,
+     81.477,
+     "Together they sketch a rough expected range."
+    ]
+   ],
+   "end": 81.477
+  },
+  {
+   "start": 82.227,
+   "sents": [
+    [
+     82.227,
+     85.555,
+     "Max pain is a different kind of landmark on the same map."
+    ],
+    [
+     85.835,
+     91.296,
+     "And none of these levels are fixed: the map redraws every time a position opens or closes."
+    ]
+   ],
+   "end": 91.296
+  },
+  {
+   "start": 92.596,
+   "sents": [
+    [
+     92.596,
+     95.049,
+     "Let's build the maths from a single option."
+    ],
+    [
+     95.329,
+     101.324,
+     "At expiry, the writer owes the holder the option's value, if it finished in the money, and nothing otherwise."
+    ],
+    [
+     101.604,
+     107.961,
+     "In the money means it's worth something on the day: a call that settles above its strike, or a put that settles below it."
+    ]
+   ],
+   "end": 107.961
+  },
+  {
+   "start": 108.711,
+   "sents": [
+    [
+     108.711,
+     112.061,
+     "S is the price it settles at, and k is the strike."
+    ],
+    [
+     112.341,
+     116.01,
+     "If S is above k, each contract pays S minus k."
+    ],
+    [
+     116.29,
+     119.661,
+     "If not, the max picks zero, and the writer pays nothing."
+    ]
+   ],
+   "end": 119.661
+  },
+  {
+   "start": 120.411,
+   "sents": [
+    [
+     120.411,
+     122.309,
+     "Two examples from our chain."
+    ],
+    [
+     122.589,
+     128.712,
+     "A call struck at 235 that settles at 250 pays 15 per contract."
+    ],
+    [
+     128.992,
+     134.091,
+     "A call struck at 260 that settles at 250 pays nothing."
+    ]
+   ],
+   "end": 134.091
+  },
+  {
+   "start": 134.841,
+   "sents": [
+    [
+     134.841,
+     136.803,
+     "A put is the mirror image."
+    ],
+    [
+     137.083,
+     141.883,
+     "It pays k minus S, so it only pays when the settlement ends below the strike."
+    ]
+   ],
+   "end": 141.883
+  },
+  {
+   "start": 143.183,
+   "sents": [
+    [
+     143.183,
+     145.253,
+     "Now add up across the chain."
+    ],
+    [
+     145.533,
+     147.773,
+     "Pick one settlement price S."
+    ],
+    [
+     148.053,
+     152.81,
+     "Start from each call's payout at that price, the max of zero and S minus k."
+    ]
+   ],
+   "end": 152.81
+  },
+  {
+   "start": 153.56,
+   "sents": [
+    [
+     153.56,
+     158.915,
+     "Multiply it by the number of calls open at that strike, called OI for open interest."
+    ],
+    [
+     159.195,
+     161.307,
+     "Then add over every strike."
+    ],
+    [
+     161.587,
+     164.915,
+     "That's CallPain: the bill for every call writer at once."
+    ]
+   ],
+   "end": 164.915
+  },
+  {
+   "start": 165.665,
+   "sents": [
+    [
+     165.665,
+     169.825,
+     "Do the same for puts, and you get PutPain: the bill for every put writer."
+    ]
+   ],
+   "end": 169.825
+  },
+  {
+   "start": 170.575,
+   "sents": [
+    [
+     170.575,
+     172.964,
+     "Add the two, and you get TotalPain."
+    ],
+    [
+     173.244,
+     176.615,
+     "That's everything the writers owe if the price settles at S."
+    ]
+   ],
+   "end": 176.615
+  },
+  {
+   "start": 177.365,
+   "sents": [
+    [
+     177.365,
+     180.863,
+     "Work that out with S at every strike in the chain, in turn."
+    ],
+    [
+     181.143,
+     184.023,
+     "The S with the smallest total is max pain."
+    ]
+   ],
+   "end": 184.023
+  },
+  {
+   "start": 184.773,
+   "sents": [
+    [
+     184.773,
+     189.147,
+     "In casino terms, max pain isn't the strike with the biggest pile of bets."
+    ],
+    [
+     189.427,
+     195.656,
+     "It's the one settlement price that leaves the casino paying out least, across every bet on the table at once."
+    ]
+   ],
+   "end": 195.656
+  },
+  {
+   "start": 196.956,
+   "sents": [
+    [
+     196.956,
+     199.687,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     199.967,
+     206.9,
+     "Why add up every strike for each candidate price, instead of comparing one strike's own calls and puts with today's price?"
+    ],
+    [
+     207.18,
+     208.801,
+     "Pause and decide."
+    ]
+   ],
+   "end": 208.801,
+   "ask": {
+    "q": "Why sum pain over every strike, not just one strike's own OI?",
+    "at": 208.801,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 217.551,
+   "sents": [
+    [
+     217.551,
+     223.589,
+     "Because the writers' bill depends on every option that finishes in the money, not just the ones at one strike."
+    ],
+    [
+     223.869,
+     228.605,
+     "Pick any settlement price, and every call below it and every put above it pays out."
+    ]
+   ],
+   "end": 228.605
+  },
+  {
+   "start": 229.355,
+   "sents": [
+    [
+     229.355,
+     234.24,
+     "Looking at one strike ignores everything else in the book, and can point to the wrong level."
+    ],
+    [
+     234.52,
+     239.661,
+     "A strike with a modest pile of its own can still be max pain, as our example will show."
+    ]
+   ],
+   "end": 239.661
+  },
+  {
+   "start": 240.961,
+   "sents": [
+    [
+     240.961,
+     243.329,
+     "Why the minimum, and not the maximum?"
+    ],
+    [
+     243.609,
+     247.876,
+     "Every option has a writer on the other side, who is short that contract."
+    ]
+   ],
+   "end": 247.876
+  },
+  {
+   "start": 248.626,
+   "sents": [
+    [
+     248.626,
+     254.151,
+     "At expiry, writers as a group pay exactly the value of every option that finished in the money."
+    ],
+    [
+     254.431,
+     256.309,
+     "Nothing more, nothing less."
+    ],
+    [
+     256.589,
+     259.895,
+     "Options that finish out of the money cost them nothing further."
+    ]
+   ],
+   "end": 259.895
+  },
+  {
+   "start": 260.645,
+   "sents": [
+    [
+     260.645,
+     265.296,
+     "So the price that minimises the bill is where sellers, as a group, lose the least."
+    ],
+    [
+     265.576,
+     271.037,
+     "Every dollar a writer pays is a dollar a holder gains, so it's also where buyers gain the least."
+    ]
+   ],
+   "end": 271.037
+  },
+  {
+   "start": 271.787,
+   "sents": [
+    [
+     271.787,
+     275.947,
+     "That's where the saying comes from, that price gravitates toward max pain."
+    ],
+    [
+     276.227,
+     279.449,
+     "Writers tend to be larger, better-funded players."
+    ],
+    [
+     279.729,
+     287.366,
+     "If they have any pull at all on where price ends up, on purpose or by accident, max pain is the one ending that suits them across the whole book."
+    ]
+   ],
+   "end": 287.366
+  },
+  {
+   "start": 288.116,
+   "sents": [
+    [
+     288.116,
+     289.737,
+     "Notice that big if."
+    ],
+    [
+     290.017,
+     292.513,
+     "The logic is real, but it's incomplete."
+    ],
+    [
+     292.793,
+     295.972,
+     "It tells you who would like an outcome, not who makes it happen."
+    ]
+   ],
+   "end": 295.972
+  },
+  {
+   "start": 297.272,
+   "sents": [
+    [
+     297.272,
+     301.304,
+     "This is easy to mix up with dealer hedging, so let's keep the two apart."
+    ]
+   ],
+   "end": 301.304
+  },
+  {
+   "start": 302.054,
+   "sents": [
+    [
+     302.054,
+     304.529,
+     "Dealer hedging is a mechanical flow."
+    ],
+    [
+     304.809,
+     308.542,
+     "It happens moment to moment as price moves, whatever the date."
+    ]
+   ],
+   "end": 308.542
+  },
+  {
+   "start": 309.292,
+   "sents": [
+    [
+     309.292,
+     313.665,
+     "The max pain argument is about payouts, at one single moment: settlement."
+    ]
+   ],
+   "end": 313.665
+  },
+  {
+   "start": 314.415,
+   "sents": [
+    [
+     314.415,
+     317.423,
+     "They can point the same way and reinforce each other."
+    ],
+    [
+     317.703,
+     320.839,
+     "But one is a flow and the other is a payoff structure."
+    ],
+    [
+     321.119,
+     326.858,
+     "Treating them as the same thing is a common source of overconfidence that the price has to go there."
+    ]
+   ],
+   "end": 326.858
+  },
+  {
+   "start": 328.158,
+   "sents": [
+    [
+     328.158,
+     330.569,
+     "Two more quick summaries of the same chain."
+    ],
+    [
+     330.849,
+     337.014,
+     "The first is the put/call ratio: all the put open interest divided by all the call open interest."
+    ]
+   ],
+   "end": 337.014
+  },
+  {
+   "start": 337.764,
+   "sents": [
+    [
+     337.764,
+     340.047,
+     "Around 1 means roughly balanced."
+    ],
+    [
+     340.327,
+     345.852,
+     "Above 1, put open interest dominates: more downside hedging or speculation outstanding."
+    ],
+    [
+     346.132,
+     348.863,
+     "Below 1, call open interest dominates."
+    ]
+   ],
+   "end": 348.863
+  },
+  {
+   "start": 349.613,
+   "sents": [
+    [
+     349.613,
+     353.474,
+     "The second is skew: where the imbalance sits, not just how big it is."
+    ],
+    [
+     353.754,
+     360.154,
+     "Lots of puts well below the price, with calls bunched near it, describes a book braced for a bigger fall than any rise."
+    ]
+   ],
+   "end": 360.154
+  },
+  {
+   "start": 360.904,
+   "sents": [
+    [
+     360.904,
+     365.96,
+     "The lesson's picture: it's like knowing more people bought umbrellas than sunglasses this week."
+    ],
+    [
+     366.24,
+     368.715,
+     "It tells you how the crowd is positioned."
+    ],
+    [
+     368.995,
+     371.192,
+     "It doesn't tell you whether it will rain."
+    ]
+   ],
+   "end": 371.192
+  },
+  {
+   "start": 372.492,
+   "sents": [
+    [
+     372.492,
+     374.369,
+     "Now a real-looking chain."
+    ],
+    [
+     374.649,
+     379.535,
+     "These are the lesson's made-up numbers, with the price near 255."
+    ],
+    [
+     379.815,
+     382.545,
+     "Calls are drawn above the line, puts below it."
+    ]
+   ],
+   "end": 382.545
+  },
+  {
+   "start": 383.295,
+   "sents": [
+    [
+     383.295,
+     387.839,
+     "A wall is a strike whose open interest is an outlier next to its neighbours."
+    ],
+    [
+     388.119,
+     396.034,
+     "Look at 260: 7,800 calls, against 2,200 next door at 255."
+    ],
+    [
+     396.314,
+     400.623,
+     "That's three and a half times, past the usual three-times bar for a strong wall."
+    ],
+    [
+     400.903,
+     403.826,
+     "So 260 is the call wall."
+    ]
+   ],
+   "end": 403.826
+  },
+  {
+   "start": 404.576,
+   "sents": [
+    [
+     404.576,
+     405.856,
+     "Now the puts."
+    ],
+    [
+     406.136,
+     413.389,
+     "240 has 6,500 puts, and 245 next door has 2,600."
+    ],
+    [
+     413.669,
+     416.485,
+     "Is that a strong wall by the three-times rule?"
+    ],
+    [
+     416.765,
+     418.387,
+     "Pause and decide."
+    ]
+   ],
+   "end": 418.387,
+   "ask": {
+    "q": "6,500 puts at 240, 2,600 next door. Strong wall by the 3× rule?",
+    "at": 418.387,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 426.137,
+   "sents": [
+    [
+     426.137,
+     431.833,
+     "6,500 divided by 2,600 is 2.5 times."
+    ],
+    [
+     432.113,
+     435.889,
+     "That's under the bar, so it's a moderate to strong wall, not a strong one."
+    ],
+    [
+     436.169,
+     440.713,
+     "It's still the standout pile of puts, so 240 is the put wall."
+    ]
+   ],
+   "end": 440.713
+  },
+  {
+   "start": 441.463,
+   "sents": [
+    [
+     441.463,
+     450.38,
+     "The usual read is a rough range between the two walls, 240 to 260, for as long as that open interest stays in place."
+    ]
+   ],
+   "end": 450.38
+  },
+  {
+   "start": 451.68,
+   "sents": [
+    [
+     451.68,
+     454.069,
+     "Now let's find max pain by hand."
+    ],
+    [
+     454.349,
+     457.507,
+     "Start with a settlement at 245."
+    ]
+   ],
+   "end": 457.507
+  },
+  {
+   "start": 458.257,
+   "sents": [
+    [
+     458.257,
+     465.041,
+     "Calls struck below 245 finish in the money: 235 and 240."
+    ],
+    [
+     465.321,
+     470.078,
+     "That's 800 calls times 10, plus 1,200 times 5."
+    ],
+    [
+     470.358,
+     472.555,
+     "CallPain is 14,000."
+    ]
+   ],
+   "end": 472.555
+  },
+  {
+   "start": 473.305,
+   "sents": [
+    [
+     473.305,
+     482.521,
+     "Puts struck above 245 finish in the money: 250, 255, 260 and 265."
+    ],
+    [
+     482.801,
+     491.932,
+     "That's 2,300 times 5, plus 2,200 times 10, plus 1,600 times 15, plus 900 times 20."
+    ],
+    [
+     492.212,
+     495.177,
+     "PutPain is 75,500."
+    ]
+   ],
+   "end": 495.177
+  },
+  {
+   "start": 495.927,
+   "sents": [
+    [
+     495.927,
+     501.709,
+     "Add them: a settlement at 245 costs writers 89,500."
+    ],
+    [
+     501.989,
+     507.023,
+     "Most of that is the puts above, because 245 sits low in the chain."
+    ]
+   ],
+   "end": 507.023
+  },
+  {
+   "start": 508.323,
+   "sents": [
+    [
+     508.323,
+     511.054,
+     "Move up one strike, to 250."
+    ]
+   ],
+   "end": 511.054
+  },
+  {
+   "start": 511.804,
+   "sents": [
+    [
+     511.804,
+     517.884,
+     "The calls at 235, 240 and 245 finish in the money."
+    ],
+    [
+     518.164,
+     524.436,
+     "800 calls times 15, plus 1,200 times 10, plus 2,000 times 5."
+    ],
+    [
+     524.716,
+     526.999,
+     "That comes to 34,000."
+    ]
+   ],
+   "end": 526.999
+  },
+  {
+   "start": 527.749,
+   "sents": [
+    [
+     527.749,
+     533.871,
+     "The puts at 255, 260 and 265 finish in the money."
+    ],
+    [
+     534.151,
+     540.743,
+     "2,200 times 5, plus 1,600 times 10, plus 900 times 15."
+    ],
+    [
+     541.023,
+     543.733,
+     "That comes to 40,500."
+    ]
+   ],
+   "end": 543.733
+  },
+  {
+   "start": 544.483,
+   "sents": [
+    [
+     544.483,
+     551.437,
+     "Add the two bills, and writers owe 74,500 in total if it settles at 250."
+    ],
+    [
+     551.717,
+     554.256,
+     "Lower than at 245."
+    ]
+   ],
+   "end": 554.256
+  },
+  {
+   "start": 555.006,
+   "sents": [
+    [
+     555.006,
+     556.243,
+     "Now a guess."
+    ],
+    [
+     556.523,
+     562.454,
+     "If it settled at 260, right on the big call wall, would the writers pay more than that, or less?"
+    ],
+    [
+     562.734,
+     564.355,
+     "Pause and decide."
+    ]
+   ],
+   "end": 564.355,
+   "ask": {
+    "q": "Settle at 260, on the call wall. Do writers pay more or less than 74,500?",
+    "at": 564.355,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 572.655,
+   "sents": [
+    [
+     572.655,
+     573.466,
+     "More."
+    ],
+    [
+     573.746,
+     577.095,
+     "A lot more: 113,500."
+    ],
+    [
+     577.375,
+     583.775,
+     "Settling at 260 puts every call below it deep in the money, and those calls add up to a big bill."
+    ],
+    [
+     584.055,
+     589.901,
+     "Even 255, one strike up from 250, costs 83,000."
+    ]
+   ],
+   "end": 589.901
+  },
+  {
+   "start": 590.651,
+   "sents": [
+    [
+     590.651,
+     593.744,
+     "Do the same sum at every strike and you get this curve."
+    ],
+    [
+     594.024,
+     598.675,
+     "The lowest point is 250, at 74,500."
+    ],
+    [
+     598.955,
+     601.579,
+     "So max pain is 250."
+    ]
+   ],
+   "end": 601.579
+  },
+  {
+   "start": 602.329,
+   "sents": [
+    [
+     602.329,
+     604.227,
+     "Another self-test question."
+    ],
+    [
+     604.507,
+     607.217,
+     "Max pain came out at 250."
+    ],
+    [
+     607.497,
+     612.787,
+     "Why isn't it the call wall at 260, or the put wall at 240?"
+    ],
+    [
+     613.067,
+     614.689,
+     "Pause and decide."
+    ]
+   ],
+   "end": 614.689,
+   "ask": {
+    "q": "Why is max pain (250) neither the call wall (260) nor the put wall (240)?",
+    "at": 614.689,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 623.439,
+   "sents": [
+    [
+     623.439,
+     627.151,
+     "Because a wall is a local thing: one big pile at one strike."
+    ],
+    [
+     627.431,
+     629.799,
+     "Max pain belongs to the whole chain."
+    ],
+    [
+     630.079,
+     638.185,
+     "A huge pile of calls at 260 doesn't make 260 cheap to settle at, because every call below it would pay out."
+    ],
+    [
+     638.465,
+     642.583,
+     "The cheapest ending tends to sit nearer the middle of the open interest."
+    ]
+   ],
+   "end": 642.583
+  },
+  {
+   "start": 643.883,
+   "sents": [
+    [
+     643.883,
+     646.4,
+     "Put the landmarks together on one line."
+    ],
+    [
+     646.68,
+     654.851,
+     "Price near 255, put wall at 240, call wall at 260, and max pain at 250."
+    ]
+   ],
+   "end": 654.851
+  },
+  {
+   "start": 655.601,
+   "sents": [
+    [
+     655.601,
+     661.745,
+     "The conventional read is an expected range of roughly 240 to 260."
+    ],
+    [
+     662.025,
+     668.745,
+     "Some add a pull from 255 down toward 250 as the nearest expiry approaches."
+    ]
+   ],
+   "end": 668.745
+  },
+  {
+   "start": 669.495,
+   "sents": [
+    [
+     669.495,
+     674.871,
+     "Tests of max pain as a magnet haven't supported that pull, including ours, which we'll come to."
+    ],
+    [
+     675.151,
+     680.548,
+     "So treat all of this as a description of one snapshot of open interest, not a forecast."
+    ]
+   ],
+   "end": 680.548
+  },
+  {
+   "start": 681.848,
+   "sents": [
+    [
+     681.848,
+     683.491,
+     "Here's the big catch."
+    ],
+    [
+     683.771,
+     688.037,
+     "Open interest changes every day, as positions open and close."
+    ],
+    [
+     688.317,
+     691.645,
+     "Follow the 240 put wall for three days."
+    ]
+   ],
+   "end": 691.645
+  },
+  {
+   "start": 692.395,
+   "sents": [
+    [
+     692.395,
+     693.462,
+     "Day one."
+    ],
+    [
+     693.742,
+     699.289,
+     "Price falls toward the wall, with 6,500 puts behind it, and bounces cleanly."
+    ],
+    [
+     699.569,
+     702.406,
+     "From the outside it looks like solid support."
+    ]
+   ],
+   "end": 702.406
+  },
+  {
+   "start": 703.156,
+   "sents": [
+    [
+     703.156,
+     704.265,
+     "Day two."
+    ],
+    [
+     704.545,
+     710.647,
+     "Traders take profit on the puts that just paid off, and the wall thins to about 5,100."
+    ],
+    [
+     710.927,
+     714.809,
+     "That's about 1.96 times its neighbour, not even twice."
+    ],
+    [
+     715.089,
+     720.679,
+     "To count as strong with 2,600 next door, it would need 7,800."
+    ]
+   ],
+   "end": 720.679
+  },
+  {
+   "start": 721.429,
+   "sents": [
+    [
+     721.429,
+     722.581,
+     "Day three."
+    ],
+    [
+     722.861,
+     726.039,
+     "Price comes back to the same level, and goes straight through."
+    ],
+    [
+     726.319,
+     728.069,
+     "No news, no gap."
+    ]
+   ],
+   "end": 728.069
+  },
+  {
+   "start": 728.819,
+   "sents": [
+    [
+     728.819,
+     730.376,
+     "Self-test time."
+    ],
+    [
+     730.656,
+     736.117,
+     "Why did the wall stop holding on its second test, when nothing about price or news had changed?"
+    ],
+    [
+     736.397,
+     738.019,
+     "Pause and decide."
+    ]
+   ],
+   "end": 738.019,
+   "ask": {
+    "q": "Why did the put wall stop holding on its second test?",
+    "at": 738.019,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 746.769,
+   "sents": [
+    [
+     746.769,
+     749.563,
+     "Because the open interest behind it changed."
+    ],
+    [
+     749.843,
+     752.937,
+     "Fewer positions meant less hedging to defend the level."
+    ],
+    [
+     753.217,
+     756.63,
+     "The strike never moved, but the positions behind it did."
+    ],
+    [
+     756.91,
+     761.582,
+     "That's why a wall has to be re-checked every session, not drawn once and trusted."
+    ]
+   ],
+   "end": 761.582
+  },
+  {
+   "start": 762.882,
+   "sents": [
+    [
+     762.882,
+     767.383,
+     "In January 2021, a single stock showed this at its most extreme."
+    ],
+    [
+     767.663,
+     773.402,
+     "GameStop, a struggling video-game retailer, was one of the most heavily shorted stocks in the US."
+    ],
+    [
+     773.682,
+     779.719,
+     "Reported short interest was above 100% of its free float, the shares available to trade."
+    ]
+   ],
+   "end": 779.719
+  },
+  {
+   "start": 780.469,
+   "sents": [
+    [
+     780.469,
+     789.067,
+     "A wave of retail buying, organised partly on online forums, went into the shares, and especially into short-dated, out-of-the-money call options."
+    ]
+   ],
+   "end": 789.067
+  },
+  {
+   "start": 789.817,
+   "sents": [
+    [
+     789.817,
+     793.166,
+     "Here, customers bought the calls, so dealers were short them."
+    ],
+    [
+     793.446,
+     798.63,
+     "As price climbs toward a big call strike, a hedger who is short calls has to buy shares."
+    ],
+    [
+     798.91,
+     802.345,
+     "Each call wall above the price becomes fuel on the way up."
+    ]
+   ],
+   "end": 802.345
+  },
+  {
+   "start": 803.095,
+   "sents": [
+    [
+     803.095,
+     808.833,
+     "As each strike was overrun, buyers moved up to higher strikes, so a fresh wall above became fresh fuel."
+    ],
+    [
+     809.113,
+     814.063,
+     "Short sellers faced growing losses and margin calls, and some had to buy to close."
+    ]
+   ],
+   "end": 814.063
+  },
+  {
+   "start": 814.813,
+   "sents": [
+    [
+     814.813,
+     822.365,
+     "Melvin Capital, a hedge fund short the stock, needed about $2.75 billion from Citadel and Point72."
+    ],
+    [
+     822.645,
+     829.343,
+     "On 28 January, Robinhood and several other brokers restricted customers to selling the stock, not buying it."
+    ],
+    [
+     829.623,
+     833.421,
+     "Robinhood said its clearing-house deposit requirement had jumped."
+    ]
+   ],
+   "end": 833.421
+  },
+  {
+   "start": 834.171,
+   "sents": [
+    [
+     834.171,
+     842.512,
+     "The share price went from under $20 at the start of January to an intraday high of $483 on 28 January."
+    ],
+    [
+     842.792,
+     844.989,
+     "Then it fell sharply from that high."
+    ]
+   ],
+   "end": 844.989
+  },
+  {
+   "start": 846.289,
+   "sents": [
+    [
+     846.289,
+     848.892,
+     "What drove it is genuinely contested."
+    ],
+    [
+     849.172,
+     855.956,
+     "The SEC staff report, in October 2021, attributed the rise mainly to a broad wave of buying."
+    ]
+   ],
+   "end": 855.956
+  },
+  {
+   "start": 856.706,
+   "sents": [
+    [
+     856.706,
+     860.653,
+     "It found that short sellers buying to cover were only a small part of it."
+    ],
+    [
+     860.933,
+     871.151,
+     "And it found no evidence of the gamma squeeze in the popular story: on its data, customers' options buying was mostly in puts, and market makers were buying calls, not writing them."
+    ]
+   ],
+   "end": 871.151
+  },
+  {
+   "start": 871.901,
+   "sents": [
+    [
+     871.901,
+     874.611,
+     "So the call walls are a plausible accelerant."
+    ],
+    [
+     874.891,
+     876.789,
+     "They are not a proven engine."
+    ],
+    [
+     877.069,
+     882.765,
+     "And whatever the max pain strike was on each expiry, it described who would lose least, nothing more."
+    ],
+    [
+     883.045,
+     884.965,
+     "Nobody was enforcing it."
+    ]
+   ],
+   "end": 884.965
+  },
+  {
+   "start": 885.715,
+   "sents": [
+    [
+     885.715,
+     888.403,
+     "This is also where the textbook picture breaks."
+    ],
+    [
+     888.683,
+     891.414,
+     "It assumes a fixed stock of open interest."
+    ],
+    [
+     891.694,
+     899.566,
+     "Here open interest was rebuilt higher every day, short interest was bigger than the float, and buying was partly switched off at some brokers."
+    ],
+    [
+     899.846,
+     905.03,
+     "A wall worked out from one morning's chain described a market that was gone by the afternoon."
+    ]
+   ],
+   "end": 905.03
+  },
+  {
+   "start": 906.33,
+   "sents": [
+    [
+     906.33,
+     911.002,
+     "Traders use the same structure in two opposite ways, plus one timing rule."
+    ]
+   ],
+   "end": 911.002
+  },
+  {
+   "start": 911.752,
+   "sents": [
+    [
+     911.752,
+     914.035,
+     "One: the wall-to-wall range read."
+    ],
+    [
+     914.315,
+     924.768,
+     "The put wall and call wall are treated as the rough edges of a range while both stay intact, sometimes with max pain as a claimed pull inside it, a pull tests have not supported."
+    ],
+    [
+     925.048,
+     929.293,
+     "This read stops being valid the moment either wall decisively breaks."
+    ]
+   ],
+   "end": 929.293
+  },
+  {
+   "start": 930.043,
+   "sents": [
+    [
+     930.043,
+     933.265,
+     "Two: the wall-break momentum read, the opposite trade."
+    ],
+    [
+     933.545,
+     941.118,
+     "Where dealers are short that open interest, a decisive break turns the same pile into forced hedging in the direction of the breakout."
+    ]
+   ],
+   "end": 941.118
+  },
+  {
+   "start": 941.868,
+   "sents": [
+    [
+     941.868,
+     945.836,
+     "Three: use the nearest expiry that has meaningful open interest."
+    ],
+    [
+     946.116,
+     952.516,
+     "Gamma, how fast a dealer's hedge must change, rises sharply for an at-the-money strike as expiry approaches."
+    ],
+    [
+     952.796,
+     958.065,
+     "A wall three months out carries far less force than the same wall a few days from expiring."
+    ]
+   ],
+   "end": 958.065
+  },
+  {
+   "start": 958.815,
+   "sents": [
+    [
+     958.815,
+     962.271,
+     "Notice the first two reads disagree about the same wall."
+    ],
+    [
+     962.551,
+     965.495,
+     "That alone tells you a wall isn't a fixed answer."
+    ]
+   ],
+   "end": 965.495
+  },
+  {
+   "start": 966.795,
+   "sents": [
+    [
+     966.795,
+     968.225,
+     "Three pitfalls."
+    ],
+    [
+     968.505,
+     972.217,
+     "First, treating max pain or a wall as a guaranteed target."
+    ],
+    [
+     972.497,
+     975.291,
+     "They're at best tendencies, built from a snapshot."
+    ],
+    [
+     975.571,
+     981.097,
+     "News, a data release, or simply enough conviction from other traders can override either one."
+    ],
+    [
+     981.377,
+     983.723,
+     "Walls don't stop a real catalyst."
+    ]
+   ],
+   "end": 983.723
+  },
+  {
+   "start": 984.473,
+   "sents": [
+    [
+     984.473,
+     987.972,
+     "Second, open interest is a lagged, shifting snapshot."
+    ],
+    [
+     988.252,
+     994.759,
+     "A wall or max pain level worked out from yesterday's close can already be stale before the next session opens."
+    ]
+   ],
+   "end": 994.759
+  },
+  {
+   "start": 995.509,
+   "sents": [
+    [
+     995.509,
+     997.877,
+     "Third, a last self-test question."
+    ],
+    [
+     998.157,
+     1003.981,
+     "Why might a big headline open interest number at a strike overstate how strong that wall really is?"
+    ],
+    [
+     1004.261,
+     1005.882,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1005.882,
+   "ask": {
+    "q": "Why might a big headline OI number overstate a wall's real strength?",
+    "at": 1005.882,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1014.632,
+   "sents": [
+    [
+     1014.632,
+     1019.24,
+     "Because the wall only pushes through dealers who keep re-hedging as price moves."
+    ],
+    [
+     1019.52,
+     1028.395,
+     "Some of that open interest belongs to directional traders, covered-call writers, or institutions hedging something else, and they don't rebalance that way."
+    ],
+    [
+     1028.675,
+     1034.861,
+     "You can't see that split from the open interest figure, so the headline number is an upper bound, not a guarantee."
+    ]
+   ],
+   "end": 1034.861
+  },
+  {
+   "start": 1036.161,
+   "sents": [
+    [
+     1036.161,
+     1039.276,
+     "So do walls and max pain actually move price?"
+    ],
+    [
+     1039.556,
+     1041.647,
+     "We checked on our own desk's data."
+    ]
+   ],
+   "end": 1041.647
+  },
+  {
+   "start": 1042.397,
+   "sents": [
+    [
+     1042.397,
+     1046.301,
+     "First, does price get pulled to max pain as expiry gets close?"
+    ],
+    [
+     1046.581,
+     1055.37,
+     "This was tested properly, including the delay before open interest is published, and the details like days to expiry and which way dealers sit were checked."
+    ],
+    [
+     1055.65,
+     1057.186,
+     "Nothing was found."
+    ],
+    [
+     1057.466,
+     1060.453,
+     "Max pain is a level to know about, not a magnet."
+    ]
+   ],
+   "end": 1060.453
+  },
+  {
+   "start": 1061.203,
+   "sents": [
+    [
+     1061.203,
+     1063.699,
+     "Second, do walls pull price toward them?"
+    ],
+    [
+     1063.979,
+     1066.261,
+     "Our dealer-gamma study scored that."
+    ],
+    [
+     1066.541,
+     1072.643,
+     "On data the test hadn't been tuned on, the idea that walls pull price scored 48.8%."
+    ],
+    [
+     1072.923,
+     1078.128,
+     "A placebo, a fake version with nothing behind it, scored 49.9%."
+    ],
+    [
+     1078.408,
+     1080.371,
+     "That's no better than chance."
+    ]
+   ],
+   "end": 1080.371
+  },
+  {
+   "start": 1081.121,
+   "sents": [
+    [
+     1081.121,
+     1085.494,
+     "Third, do walls work as fences, keeping the day's high and low between them?"
+    ],
+    [
+     1085.774,
+     1088.078,
+     "That one hasn't been tested here yet."
+    ],
+    [
+     1088.358,
+     1094.161,
+     "It's queued, with the rules fixed in advance: walls must beat bands of the same width placed at random."
+    ]
+   ],
+   "end": 1094.161
+  },
+  {
+   "start": 1094.911,
+   "sents": [
+    [
+     1094.911,
+     1097.3,
+     "None of this proves the ideas false."
+    ],
+    [
+     1097.58,
+     1104.193,
+     "It means that on our data, walls and max pain describe where positions sit, but neither has shown that it moves price."
+    ]
+   ],
+   "end": 1104.193
+  },
+  {
+   "start": 1105.493,
+   "sents": [
+    [
+     1105.493,
+     1106.709,
+     "Let's recap."
+    ],
+    [
+     1106.989,
+     1113.027,
+     "A wall is a strike whose open interest is an outlier next to its neighbours, often three times or more."
+    ],
+    [
+     1113.307,
+     1117.36,
+     "It's usually read as support or resistance, because of dealer hedging."
+    ]
+   ],
+   "end": 1117.36
+  },
+  {
+   "start": 1118.11,
+   "sents": [
+    [
+     1118.11,
+     1124.446,
+     "Max pain is the settlement price where option writers, as a group, pay out the least, summed across the whole chain."
+    ],
+    [
+     1124.726,
+     1128.865,
+     "It's a payout argument, separate from hedging, and it's rarely either wall."
+    ]
+   ],
+   "end": 1128.865
+  },
+  {
+   "start": 1129.615,
+   "sents": [
+    [
+     1129.615,
+     1132.431,
+     "Both are snapshots that redraw every day."
+    ],
+    [
+     1132.711,
+     1135.697,
+     "On our data, neither has shown that it moves price."
+    ],
+    [
+     1135.977,
+     1139.817,
+     "So re-read them each session, and don't mistake them for a forecast."
+    ]
+   ],
+   "end": 1139.817
+  },
+  {
+   "start": 1140.567,
+   "sents": [
+    [
+     1140.567,
+     1145.794,
+     "The full lesson has the whole pain table, a practice chain and a wall calculator to play with."
+    ],
+    [
+     1146.074,
+     1147.503,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1147.503
+  }
+ ]
+}
