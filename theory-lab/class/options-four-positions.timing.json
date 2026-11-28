@@ -1,0 +1,500 @@
+{
+ "slug": "options-four-positions",
+ "hash": "a6ade92b",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 261.295,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.949,
+     "Let's start with something you already know: house insurance."
+    ],
+    [
+     6.229,
+     8.533,
+     "You pay a small amount every year."
+    ],
+    [
+     8.813,
+     11.821,
+     "If something bad happens, the insurer pays out."
+    ],
+    [
+     12.101,
+     15.216,
+     "If nothing happens, you've lost the premium, and that's it."
+    ]
+   ],
+   "end": 15.216
+  },
+  {
+   "start": 15.966,
+   "sents": [
+    [
+     15.966,
+     18.633,
+     "An option is exactly that, but on a price."
+    ],
+    [
+     18.913,
+     21.899,
+     "A put is insurance on a stock or an index."
+    ],
+    [
+     22.179,
+     28.089,
+     "You pay a premium, and you get the right to sell at a fixed price, called the strike, even if the market crashes."
+    ]
+   ],
+   "end": 28.089
+  },
+  {
+   "start": 28.839,
+   "sents": [
+    [
+     28.839,
+     32.465,
+     "And the person who sold you that put is the insurance company."
+    ],
+    [
+     32.745,
+     39.551,
+     "They pocket the premium on day one, and in exchange they're obliged to pay out if the bad thing happens, however bad it gets."
+    ]
+   ],
+   "end": 39.551
+  },
+  {
+   "start": 40.851,
+   "sents": [
+    [
+     40.851,
+     45.181,
+     "A call is the same deal pointed the other way: the right to buy at the strike."
+    ],
+    [
+     45.461,
+     47.531,
+     "Useful if the price rockets."
+    ]
+   ],
+   "end": 47.531
+  },
+  {
+   "start": 48.281,
+   "sents": [
+    [
+     48.281,
+     51.566,
+     "So every option position comes from just two choices."
+    ],
+    [
+     51.846,
+     53.702,
+     "Is it a call or a put?"
+    ],
+    [
+     53.982,
+     55.966,
+     "And did you buy it, or sell it?"
+    ]
+   ],
+   "end": 55.966
+  },
+  {
+   "start": 56.716,
+   "sents": [
+    [
+     56.716,
+     58.487,
+     "That gives four boxes."
+    ],
+    [
+     58.767,
+     61.305,
+     "Bought a call, and you want the price to go up."
+    ],
+    [
+     61.585,
+     63.889,
+     "Bought a put, and you want it to go down."
+    ]
+   ],
+   "end": 63.889
+  },
+  {
+   "start": 64.639,
+   "sents": [
+    [
+     64.639,
+     66.41,
+     "Now a question for you."
+    ],
+    [
+     66.69,
+     71.789,
+     "If you sold a put, so you're the insurance company, are you hoping the price goes up, or down?"
+    ],
+    [
+     72.069,
+     73.69,
+     "Pause and decide."
+    ]
+   ],
+   "end": 73.69,
+   "ask": {
+    "q": "You SOLD a put (you're the insurer). Do you want the price to go up or down?",
+    "at": 73.69,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 80.44,
+   "sents": [
+    [
+     80.44,
+     82.317,
+     "Up, or at least not down."
+    ],
+    [
+     82.597,
+     87.355,
+     "The insurer wants nothing bad to happen, so a sold put is a bullish position."
+    ],
+    [
+     87.635,
+     90.835,
+     "And a sold call wants the price to stay put or fall."
+    ]
+   ],
+   "end": 90.835
+  },
+  {
+   "start": 92.135,
+   "sents": [
+    [
+     92.135,
+     94.076,
+     "Let's put real numbers on it."
+    ],
+    [
+     94.356,
+     98.623,
+     "A strike of 100, three months to go, and 20 percent volatility."
+    ],
+    [
+     98.903,
+     103.233,
+     "The call costs 4.23, and the put costs 3.73."
+    ]
+   ],
+   "end": 103.233
+  },
+  {
+   "start": 103.983,
+   "sents": [
+    [
+     103.983,
+     107.546,
+     "If you bought, the worst that can happen is losing what you paid."
+    ],
+    [
+     107.826,
+     110.194,
+     "A right can always be walked away from."
+    ]
+   ],
+   "end": 110.194
+  },
+  {
+   "start": 110.944,
+   "sents": [
+    [
+     110.944,
+     114.229,
+     "If you sold, the best that can happen is keeping the premium."
+    ],
+    [
+     114.509,
+     118.605,
+     "The worst is much bigger, because an obligation can't be walked away from."
+    ],
+    [
+     118.885,
+     122.512,
+     "Sell a call, and there's no limit to how high the price can go."
+    ]
+   ],
+   "end": 122.512
+  },
+  {
+   "start": 123.812,
+   "sents": [
+    [
+     123.812,
+     127.055,
+     "Here's how a bought call pays out on the day it expires."
+    ],
+    [
+     127.335,
+     129.575,
+     "Below the strike, it's worthless."
+    ],
+    [
+     129.855,
+     134.015,
+     "Above the strike, it's worth one point for every point the price is above it."
+    ]
+   ],
+   "end": 134.015
+  },
+  {
+   "start": 134.765,
+   "sents": [
+    [
+     134.765,
+     139.138,
+     "Take off the 4.23 you paid, and you get this shape: a hockey stick."
+    ],
+    [
+     139.418,
+     141.871,
+     "You can lose 4.23 at most."
+    ],
+    [
+     142.151,
+     144.029,
+     "Your gain has no ceiling."
+    ]
+   ],
+   "end": 144.029
+  },
+  {
+   "start": 144.779,
+   "sents": [
+    [
+     144.779,
+     146.976,
+     "The seller holds the mirror image."
+    ],
+    [
+     147.256,
+     149.368,
+     "Flip the picture upside down."
+    ],
+    [
+     149.648,
+     153.403,
+     "They keep 4.23 at most, and their loss has no floor."
+    ]
+   ],
+   "end": 153.403
+  },
+  {
+   "start": 154.153,
+   "sents": [
+    [
+     154.153,
+     156.329,
+     "Every option trade is like this."
+    ],
+    [
+     156.609,
+     160.939,
+     "One person's hockey stick is exactly the other person's, upside down."
+    ]
+   ],
+   "end": 160.939
+  },
+  {
+   "start": 162.239,
+   "sents": [
+    [
+     162.239,
+     164.543,
+     "Here's a pattern worth remembering."
+    ],
+    [
+     164.823,
+     169.09,
+     "Both buyers, the bought call and the bought put, have time working against them."
+    ],
+    [
+     169.37,
+     172.911,
+     "Every day nothing happens, their option is worth a little less."
+    ]
+   ],
+   "end": 172.911
+  },
+  {
+   "start": 173.661,
+   "sents": [
+    [
+     173.661,
+     176.029,
+     "Both sellers have time on their side."
+    ],
+    [
+     176.309,
+     180.725,
+     "They collect that slow decay every quiet day, and they're hurt by big moves."
+    ]
+   ],
+   "end": 180.725
+  },
+  {
+   "start": 181.475,
+   "sents": [
+    [
+     181.475,
+     185.87,
+     "Later lessons give these names: theta for time, gamma and vega for moves."
+    ],
+    [
+     186.15,
+     190.118,
+     "But it all comes back to this one question: did you buy, or did you sell?"
+    ]
+   ],
+   "end": 190.118
+  },
+  {
+   "start": 191.418,
+   "sents": [
+    [
+     191.418,
+     194.149,
+     "Here's where this matters on a trading screen."
+    ],
+    [
+     194.429,
+     198.183,
+     "People say there are a lot of puts out there, so the market is bearish."
+    ]
+   ],
+   "end": 198.183
+  },
+  {
+   "start": 198.933,
+   "sents": [
+    [
+     198.933,
+     201.387,
+     "But every put has a buyer and a seller."
+    ],
+    [
+     201.667,
+     206.573,
+     "The buyer is bearish and the seller is bullish, and they're holding the same piece of paper."
+    ],
+    [
+     206.853,
+     209.947,
+     "Counting the puts can't tell you which side anyone is on."
+    ]
+   ],
+   "end": 209.947
+  },
+  {
+   "start": 210.697,
+   "sents": [
+    [
+     210.697,
+     219.422,
+     "On our own desk, the put to call ratio label hasn't been tested at all, so treat it as a description of how much insurance exists, not a forecast."
+    ]
+   ],
+   "end": 219.422
+  },
+  {
+   "start": 220.172,
+   "sents": [
+    [
+     220.172,
+     225.633,
+     "And the idea that price gets pulled to max pain before expiry was tested, and wasn't shown."
+    ],
+    [
+     225.913,
+     228.217,
+     "A level to know about, not a magnet."
+    ]
+   ],
+   "end": 228.217
+  },
+  {
+   "start": 229.517,
+   "sents": [
+    [
+     229.517,
+     230.733,
+     "Let's recap."
+    ],
+    [
+     231.013,
+     233.488,
+     "An option is insurance on a price."
+    ],
+    [
+     233.768,
+     237.267,
+     "A call is the right to buy, and a put is the right to sell."
+    ]
+   ],
+   "end": 237.267
+  },
+  {
+   "start": 238.017,
+   "sents": [
+    [
+     238.017,
+     241.025,
+     "Buyers hold a right and can only lose the premium."
+    ],
+    [
+     241.305,
+     244.739,
+     "Sellers carry an obligation, and can only make the premium."
+    ]
+   ],
+   "end": 244.739
+  },
+  {
+   "start": 245.489,
+   "sents": [
+    [
+     245.489,
+     247.836,
+     "And always ask: bought, or sold?"
+    ],
+    [
+     248.116,
+     252.425,
+     "A sold put is bullish, and counting puts tells you nothing about direction."
+    ]
+   ],
+   "end": 252.425
+  },
+  {
+   "start": 253.175,
+   "sents": [
+    [
+     253.175,
+     257.186,
+     "The full lesson has the payoff chart to play with, and the exact maths."
+    ],
+    [
+     257.466,
+     258.895,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 258.895
+  }
+ ]
+}

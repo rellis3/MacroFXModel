@@ -15,6 +15,13 @@
    "lesson": "lessons/ito-lemma.html"
   },
   {
+   "slug": "options-four-positions",
+   "title": "What is an option? The four positions",
+   "minutes": 7,
+   "blurb": "Options from zero: insurance on a price, the two choices that make four positions, and why 'lots of puts' doesn't mean bearish.",
+   "lesson": "lessons/options-four-positions.html"
+  },
+  {
    "slug": "primer-returns-compounding",
    "title": "Returns and compounding, explained",
    "minutes": 4,
