@@ -253,6 +253,13 @@
    "lesson": "lessons/research-pipeline-hypothesis-to-backtest.html"
   },
   {
+   "slug": "sabr-model",
+   "title": "The SABR model, from scratch",
+   "minutes": 19,
+   "blurb": "Four dials and one algebraic formula that turn three FX quotes into a vol for every strike, and why that speed beats realism on a live desk.",
+   "lesson": "lessons/sabr-model.html"
+  },
+  {
    "slug": "second-order-greeks",
    "title": "Second-order Greeks, from scratch",
    "minutes": 18,
