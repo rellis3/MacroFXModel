@@ -297,8 +297,8 @@ registerJarvisModule({
       cache = { at: Date.now(), prog: prog.programme, inp: { now: new Date(), week, weekAhead, closed: marketsClosed(Date.now()), rows, movers: topMovers(rows, 6), board: rows.length ? boardSummary(rows) : null, chain, events, extra, headline, helix, degraded, bundleAsOf: hb?.builtAt ?? null, todShare: tod } };
       // HELIX MEMORY (day on day): the last stored day before today, with its scored close; at most one line from it is said (helixDeltas.js). Optional: no record, no line.
       try { const today = londonToday(Date.now()); if (prevDay?.for !== today) { const j = await api.jf(`/api/helix/diary?before=${today}`, { timeoutMs: 8000 }); prevDay = { for: today, day: j?.ok ? j : null }; } cache.inp.dayDelta = dayDelta(cache.inp, prevDay.day, today); } catch (e) { cache.inp.dayDelta = null; }
-      // THE HELIX DAILY RECORD (3.7): when the programme is about to play, what it was given and what it will say goes to R2 (helix/days/<date>.json). Fire and forget.
-      if (force) { try { postDayRecord(api.jf, dayRecordBody(cache.inp, plan(cache.inp, q('len').value), { mode: q('len').value, part: partOfDay(dateWords(new Date()).hour) })); } catch (e) { /* the record never touches the broadcast */ } }
+      // THE HELIX DAILY RECORD (3.7; not for the week programmes, which are not a day): when the programme is about to play, what it was given and what it will say goes to R2 (helix/days/<date>.json). Fire and forget.
+      if (force && prog.programme !== 'weekly' && prog.programme !== 'weekahead') { try { postDayRecord(api.jf, dayRecordBody(cache.inp, plan(cache.inp, q('len').value), { mode: q('len').value, part: partOfDay(dateWords(new Date()).hour) })); } catch (e) { /* the record never touches the broadcast */ } }
       return cache;
     }
     let shortSec;                                   // the short cut's budget (seconds at normal speed); the recorder may ask for more (undefined = the planner's default)
