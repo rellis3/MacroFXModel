@@ -1030,6 +1030,19 @@ function stripMicroEducationUI(html, isHub) {
   return html;
 }
 
+// ── Theory Lab classes (class.html: narrated whiteboard lessons) visibility ──
+// A class is a third view of a lesson, beside the full lesson and its -micro Visual Guide: a teacher's
+// voice talking it through while the whiteboard draws (theory-lab/class/<slug>.json + audio). Built by
+// education/tools/build_class.py, which also adds or removes each lesson's "Watch the class" link
+// (between <!-- CLASS:START/END --> markers) as classes are added or deleted.
+// HIDE_CLASS_EDUCATION DEFAULTS TO HIDDEN (owner 2026-11-28): the admin education session always sees
+// the classes; everyone else only once HIDE_CLASS_EDUCATION=0 is set on Railway. The hide is REAL, the
+// HIDE_DRILL_PRACTICE pattern: the page and its class files 404 and the links are stripped server-side.
+// Not gated on AUTH_ENABLED (with no passwords nobody is admin, so local runs show the shared version).
+const HIDE_CLASS_EDUCATION = (process.env.HIDE_CLASS_EDUCATION ?? '1') !== '0';
+const CLASS_PAGE_RE = /^\/theory-lab\/class(?:\.html$|\/)/;
+const CLASS_BLOCK_RE = /<!-- CLASS:START -->[\s\S]*?<!-- CLASS:END -->\n?/g;
+
 // ── Theory Lab reading practice (market-reading.html) visibility ────────────
 // The practice page is the shareable half of the reading drill: the one-a-day on
 // today.html is private and stays put, this is the one other people get sent to.
@@ -47429,10 +47442,21 @@ function educationPageTransforms(req, html, isHub) {
 
   if (HIDE_DESK_EDUCATION && !isAdmin) html = _stripDesk(html);
 
+  if (HIDE_CLASS_EDUCATION && !isAdmin) html = html.replace(CLASS_BLOCK_RE, '');
+
   if (isHub && AUTH_ENABLED) {
     html = html.replace(HUB_CRUMB_RE, HUB_CRUMB_WITH_LOGOUT);
   }
   return html;
+}
+
+// Classes hidden (see HIDE_CLASS_EDUCATION): class.html and theory-lab/class/* (scripts, timings, audio)
+// 404 for everyone but the admin. Before the desk handler below, which answers every page for a non-admin.
+if (HIDE_CLASS_EDUCATION) {
+  app.get(CLASS_PAGE_RE, (req, res, next) => {
+    if (isEducationAdmin(req)) return next();
+    res.status(404).type('html').send('<!doctype html><title>Not Found</title><p>Not found.</p>');
+  });
 }
 
 // Every Theory Lab page for a non-admin reader goes through the same rewrites, so no
@@ -47470,12 +47494,12 @@ if (HIDE_DESK_EDUCATION) {
   });
 }
 
-if (HIDE_MICRO_EDUCATION || HIDE_DRILL_PRACTICE || AUTH_ENABLED) {
+if (HIDE_MICRO_EDUCATION || HIDE_DRILL_PRACTICE || HIDE_CLASS_EDUCATION || AUTH_ENABLED) {
   app.get(MICRO_LESSON_PAGE_RE, (req, res, next) => {
     const isHub = THEORY_LAB_ENTRY_RE.test(req.path);
-    // Nothing to transform on a lesson page unless the hide feature is on. The drill
+    // Nothing to transform on a lesson page unless a hide feature is on. The drill
     // strip only ever touches the hub, so it is not part of this test.
-    if (!isHub && !HIDE_MICRO_EDUCATION) return next();
+    if (!isHub && !HIDE_MICRO_EDUCATION && !HIDE_CLASS_EDUCATION) return next();
 
     fs.readFile(path.join(__dirname, req.path), 'utf8', (err, html) => {
       if (err) return next();

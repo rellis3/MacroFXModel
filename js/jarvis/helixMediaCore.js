@@ -7,6 +7,9 @@
 import { PARTS, isAudioPart } from './helixBroadcastCore.js';
 
 export const ARCHIVE_KEY = 'helix/media/videos.json';
+export const HIDDEN_KEY = 'helix/media/hidden.json';            // ids taken out of the Media list (mistake uploads)
+/** The hidden list as stored: valid 11-character ids only. */
+export const readHidden = raw => (Array.isArray(raw?.ids) ? raw.ids : Array.isArray(raw) ? raw : []).map(String).filter(x => /^[A-Za-z0-9_-]{11}$/.test(x));
 export const ARCHIVE_MAX = 2000;            // ~250 bytes a row: about 500 KB at the cap, years of broadcasts
 export const BACKFILL_MAX = 300;            // rows in one backfill request
 export const VIDEO_PARTS = Object.keys(PARTS).filter(p => !isAudioPart(p));
