@@ -1,0 +1,3727 @@
+{
+ "slug": "action-edge-after-costs",
+ "title": "Edges after costs, from scratch",
+ "lesson": "lessons/action-edge-after-costs.html",
+ "minutes": 16,
+ "blurb": "Why a statistically real edge can still lose money: the round-trip cost, the break-even number, and why trading often needs a much bigger edge per trade.",
+ "sources": [
+  "lessons/action-edge-after-costs.html",
+  "js/deskEvidence.js: execution-gate, vwap-extension-fade, daily-band-fade"
+ ],
+ "scenes": [
+  {
+   "title": "A stall that sells at a profit",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a market stall that sells apples. It buys each apple for 10p and sells it for 11p.",
+     "speak": "Picture a market stall that sells apples. It buys each apple for ten pence and sells it for eleven pence.",
+     "do": [
+      {
+       "box": "buy",
+       "x": 50,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "buys at 10p",
+       "tone": "blue"
+      },
+      {
+       "box": "sell",
+       "x": 530,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "sells at 11p",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "buy",
+        "sell"
+       ],
+       "label": "+1p an apple",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On paper, it makes a penny on every apple. That margin is real.",
+     "do": [
+      {
+       "chip": "real",
+       "x": 300,
+       "y": 200,
+       "text": "a real, provable margin",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now add the rent, the card-machine fee, and the apples that bruise. Say those come to 1.3p an apple.",
+     "speak": "Now add the rent, the card machine fee, and the apples that bruise. Say those come to one point three pence an apple.",
+     "do": [
+      {
+       "box": "rent",
+       "x": 200,
+       "y": 250,
+       "w": 400,
+       "h": 90,
+       "text": "rent + card fee + bruises",
+       "sub": "1.3p an apple",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now the stall loses money on every sale. And selling more apples makes the loss bigger, not smaller.",
+     "do": [
+      {
+       "note": "loss",
+       "x": 400,
+       "y": 380,
+       "text": "1p − 1.3p = a loss on every apple",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A trading edge is the penny. Costs are the rent. The question is never whether there is a margin. It's whether the margin is bigger than everything it costs to collect it, with room to spare.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 40,
+       "text": "is the margin bigger than the cost, with room to spare?",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Gross is not what you keep",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the research pipeline class, we saw how to get an honest backtest. A backtest is a test of a trading rule on past data.",
+     "do": [
+      {
+       "box": "g",
+       "x": 40,
+       "y": 80,
+       "w": 260,
+       "h": 100,
+       "text": "what the market does",
+       "sub": "the gross edge",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "k",
+       "x": 500,
+       "y": 80,
+       "w": 260,
+       "h": 100,
+       "text": "what you keep",
+       "sub": "the net edge",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But all of that is gross. It describes what the market does, not what you keep. Between the two sit four costs.",
+     "do": [
+      {
+       "arrow": [
+        "g",
+        "k"
+       ],
+       "label": "minus four costs",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The spread you cross. The gap between the price you expected and the price you got. The commission. And the cost of holding overnight.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 110,
+       "y": 215,
+       "text": "the spread",
+       "tone": "red"
+      },
+      {
+       "chip": "c2",
+       "x": 300,
+       "y": 215,
+       "text": "the price you actually get",
+       "tone": "red"
+      },
+      {
+       "chip": "c3",
+       "x": 500,
+       "y": 215,
+       "text": "commission",
+       "tone": "red"
+      },
+      {
+       "chip": "c4",
+       "x": 670,
+       "y": 215,
+       "text": "overnight financing",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Costs are the most common reason a sound piece of research never becomes a trade. And they are easy to get wrong quietly.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 340,
+       "text": "the most common reason good research never trades",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A backtest that assumes the quoted spread at a quiet hour, a fill at the bar's close, and no commission will flatter every fast strategy.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "quiet-hour spread + bar-close fill + no commission = flattery",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Paper returns, money returns",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For a long time, a model portfolio was judged on paper: buy and sell at the price on the screen. Anyone running real money knew the two never matched.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "paper returns versus money returns",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "In 1988, André Perold gave the gap a name. The implementation shortfall: the paper portfolio's return minus the real one, split into spread, market impact, delay, and trades that never filled.",
+     "speak": "In 1988, Andre Perold gave the gap a name. The implementation shortfall: the paper portfolio's return minus the real one, split into spread, market impact, delay, and trades that never filled.",
+     "do": [
+      {
+       "box": "p",
+       "x": 25,
+       "y": 80,
+       "w": 252,
+       "h": 140,
+       "text": "1988\nPerold",
+       "sub": "implementation shortfall",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "In 2000, Robert Almgren and Neil Chriss turned trading fast, with more impact, against trading slow, with more risk, into a sum execution desks still use.",
+     "do": [
+      {
+       "box": "a",
+       "x": 285,
+       "y": 80,
+       "w": 240,
+       "h": 140,
+       "text": "2000\nAlmgren & Chriss",
+       "sub": "fast vs slow execution",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In 2016, Robert Novy-Marx and Mihail Velikov put realistic costs on dozens of published stock patterns. Survival depended on how often each had to trade.",
+     "speak": "In 2016, Robert Novy Marx and Mihail Velikov put realistic costs on dozens of published stock patterns. Survival depended on how often each had to trade.",
+     "do": [
+      {
+       "box": "n",
+       "x": 533,
+       "y": 80,
+       "w": 242,
+       "h": 140,
+       "text": "2016\nNovy-Marx & Velikov",
+       "sub": "turnover decides",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Today, desks run transaction cost analysis: every fill is compared with the price at the moment of the decision. Research is expected to show results after costs.",
+     "do": [
+      {
+       "box": "tca",
+       "x": 130,
+       "y": 250,
+       "w": 540,
+       "h": 80,
+       "text": "today: every fill vs the decision price",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This lesson sits between the backtest and the position size. Only a net edge deserves a position.",
+     "do": [
+      {
+       "note": "pipe",
+       "x": 400,
+       "y": 380,
+       "text": "backtest → this cost check → position size",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What one round trip costs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A round trip means opening one position and closing it again. For currencies we count in pips, the small unit a currency price is quoted in.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 50,
+       "size": 38,
+       "parts": [
+        [
+         "c = ",
+         "c"
+        ],
+        [
+         "s",
+         "s",
+         null,
+         true
+        ],
+        [
+         " + 2ℓ",
+         "l",
+         null,
+         true
+        ],
+        [
+         " + m",
+         "m",
+         null,
+         true
+        ],
+        [
+         " + f",
+         "f",
+         null,
+         true
+        ],
+        [
+         "  = 1.3 pips",
+         "tot",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "chart": "w",
+       "x": 110,
+       "y": 110,
+       "w": 580,
+       "h": 310,
+       "title": "cost of one round trip, pips (fast EUR/USD fade)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        -0.7,
+        0.15
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.5,
+         "−0.5"
+        ],
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "spread s"
+        ],
+        [
+         2,
+         "slip 2ℓ"
+        ],
+        [
+         3,
+         "comm. m"
+        ],
+        [
+         4,
+         "finance f"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "First, the spread, s. You buy at the ask and sell at the lower bid, so a round trip crosses the whole spread, the gap from the microstructure class. Here it's 0.4 pips.",
+     "speak": "First, the spread, s. You buy at the ask and sell at the lower bid, so a round trip crosses the whole spread, the gap from the microstructure class. Here it's nought point four pips.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "s"
+      },
+      {
+       "hl": "c",
+       "part": "s",
+       "tone": "amber"
+      },
+      {
+       "bars": "b1",
+       "chart": "w",
+       "data": [
+        [
+         1,
+         -0.4,
+         "−0.4"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Next, slippage, written ℓ. That's the gap between the price you expected and the price you got. It's paid twice, once going in and once coming out. At 0.2 pips a side, that's 0.4.",
+     "speak": "Next, slippage, written L. That's the gap between the price you expected and the price you got. It's paid twice, once going in and once coming out. At nought point two pips a side, that's nought point four.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "l"
+      },
+      {
+       "hl": "c",
+       "part": "l",
+       "tone": "amber"
+      },
+      {
+       "bars": "b2",
+       "chart": "w",
+       "data": [
+        [
+         2,
+         -0.4,
+         "−0.4"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Then commission, m. Five dollars a round trip on a standard lot, where one pip is worth ten dollars, is half a pip.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "m"
+      },
+      {
+       "hl": "c",
+       "part": "m",
+       "tone": "amber"
+      },
+      {
+       "bars": "b3",
+       "chart": "w",
+       "data": [
+        [
+         3,
+         -0.5,
+         "−0.5"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "And financing, f, the overnight cost of holding. This trade is flat by the close, so it's zero. Add it all up: 1.3 pips for every round trip.",
+     "speak": "And financing, f, the overnight cost of holding. This trade is flat by the close, so it's zero. Add it all up: one point three pips for every round trip.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "f",
+        "tot"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "tot",
+       "tone": "amber"
+      },
+      {
+       "bars": "b4",
+       "chart": "w",
+       "data": [
+        [
+         4,
+         0,
+         "0"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two traps in that line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two traps hide in that formula. First, the spread you pay is the spread at the moment you trade.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 60,
+       "w": 340,
+       "h": 130,
+       "text": "trap 1: the spread\nwhen YOU trade",
+       "sub": "news, the roll, thin hours",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Around data releases, at the roll, or in thin hours, it can be several times the headline quote.",
+     "do": [
+      {
+       "pulse": "t1"
+      }
+     ]
+    },
+    {
+     "say": "Second, slippage is paid going in and coming out. And stops tend to fill worse than their level, because they trigger when the market is already moving against you.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 60,
+       "w": 340,
+       "h": 130,
+       "text": "trap 2: slippage\nis paid twice",
+       "sub": "stops fill worse",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Your turn. The spread is 0.6 pips, slippage is 0.3 pips a side, commission is 0.7 pips a round trip, and there's no financing. What does one round trip cost? Pause and work it out.",
+     "speak": "Your turn. The spread is nought point six pips, slippage is nought point three pips a side, commission is nought point seven pips a round trip, and there's no financing. What does one round trip cost? Pause and work it out.",
+     "ask": {
+      "q": "Spread 0.6, slippage 0.3 a side, commission 0.7, no financing. What is the cost per round trip?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 140,
+       "y": 230,
+       "w": 520,
+       "h": 80,
+       "text": "s = 0.6 · ℓ = 0.3 a side · m = 0.7 · f = 0",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "It's 1.9 pips. 0.6, plus two lots of 0.3, plus 0.7. The slippage counts twice: once on entry, once on exit.",
+     "speak": "It's one point nine pips. Nought point six, plus two lots of nought point three, plus nought point seven. The slippage counts twice: once on entry, once on exit.",
+     "do": [
+      {
+       "note": "a",
+       "x": 400,
+       "y": 360,
+       "text": "0.6 + 2(0.3) + 0.7 + 0 = 1.9 pips",
+       "size": 28,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The break-even cost",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a game. On average you win 9 sweets, but it costs 13 sweets to enter. You can win lots of games and still end up with fewer sweets.",
+     "do": [
+      {
+       "box": "win",
+       "x": 60,
+       "y": 90,
+       "w": 300,
+       "h": 90,
+       "text": "you win 9 sweets",
+       "tone": "green"
+      },
+      {
+       "box": "fee",
+       "x": 440,
+       "y": 90,
+       "w": 300,
+       "h": 90,
+       "text": "entry costs 13",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The most you could pay to play and not lose is 9 sweets. That's the break-even price.",
+     "do": [
+      {
+       "note": "be",
+       "x": 400,
+       "y": 240,
+       "text": "the most you can pay and not lose: 9 = the break-even",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Trading works the same way. Call mu the gross edge: the average profit per trade, before any cost. In our fade, mu is 0.9 pips. Take off the cost, and what you keep is the net edge.",
+     "speak": "Trading works the same way. Call mu the gross edge: the average profit per trade, before any cost. In our fade, mu is nought point nine pips. Take off the cost, and what you keep is the net edge.",
+     "do": [
+      {
+       "hide": "win"
+      },
+      {
+       "hide": "fee"
+      },
+      {
+       "hide": "be"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 44,
+       "size": 34,
+       "parts": [
+        [
+         "μ",
+         "mu",
+         "blue"
+        ],
+        [
+         "net",
+         "nt"
+        ],
+        [
+         " = μ − c",
+         "rhs"
+        ],
+        [
+         "   ·   c* = μ",
+         "cs",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "chart": "wf",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 345,
+       "title": "fast EUR/USD fade, pips per round trip",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        -0.8,
+        1.2
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.5,
+         "−0.5"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "+0.5"
+        ],
+        [
+         1,
+         "+1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "gross μ"
+        ],
+        [
+         2,
+         "spread"
+        ],
+        [
+         3,
+         "slip ×2"
+        ],
+        [
+         4,
+         "comm."
+        ],
+        [
+         5,
+         "net"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "g",
+       "chart": "wf",
+       "data": [
+        [
+         1,
+         0.9,
+         "+0.9",
+         "green"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Each cost eats into it. Spread, slippage, commission. The dashed line is what's left after each one. It ends at minus 0.4 pips a trade.",
+     "speak": "Each cost eats into it. Spread, slippage, commission. The dashed line is what's left after each one. It ends at minus nought point four pips a trade.",
+     "do": [
+      {
+       "bars": "cs",
+       "chart": "wf",
+       "data": [
+        [
+         2,
+         -0.4,
+         "−0.4"
+        ],
+        [
+         3,
+         -0.4,
+         "−0.4"
+        ],
+        [
+         4,
+         -0.5,
+         "−0.5"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "series": "left",
+       "chart": "wf",
+       "pts": [
+        [
+         1,
+         0.9
+        ],
+        [
+         2,
+         0.5
+        ],
+        [
+         3,
+         0.1
+        ],
+        [
+         4,
+         -0.4
+        ],
+        [
+         5,
+         -0.4
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "what's left",
+       "lat": [
+        2.5,
+        0.3
+       ],
+       "ldx": 34,
+       "ldy": -6,
+       "lanchor": "start"
+      },
+      {
+       "bars": "nt",
+       "chart": "wf",
+       "data": [
+        [
+         5,
+         -0.4,
+         "−0.4",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "So the gross edge is the break-even cost, written c star. Pay more than 0.9 pips a round trip, and the strategy loses, however good its statistics look.",
+     "speak": "So the gross edge is the break-even cost, written c star. Pay more than nought point nine pips a round trip, and the strategy loses, however good its statistics look.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "cs"
+      },
+      {
+       "hl": "e",
+       "part": "cs",
+       "tone": "amber"
+      },
+      {
+       "note": "bep",
+       "chart": "wf",
+       "at": [
+        1.55,
+        1.0
+       ],
+       "text": "c* = 0.9: the most you can pay",
+       "anchor": "start",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Edge-to-cost ratio",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more number. Divide the gross edge by the cost. It's called rho, the edge-to-cost ratio. For the fade, 0.9 over 1.3 is 0.69.",
+     "speak": "One more number. Divide the gross edge by the cost. It's called rho, the edge to cost ratio. For the fade, nought point nine over one point three is nought point six nine.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 60,
+       "size": 40,
+       "parts": [
+        [
+         "ρ = μ / c",
+         "f",
+         "amber"
+        ],
+        [
+         "  = 0.9 / 1.3 = 0.69",
+         "n",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "r",
+       "part": "n"
+      }
+     ]
+    },
+    {
+     "say": "Below 1, it loses. Near 1, it's fragile. 2 or more leaves room for costs to be worse than you assumed, and they usually are.",
+     "do": [
+      {
+       "box": "z1",
+       "x": 40,
+       "y": 110,
+       "w": 220,
+       "h": 90,
+       "text": "below 1",
+       "sub": "loses",
+       "tone": "red"
+      },
+      {
+       "box": "z2",
+       "x": 290,
+       "y": 110,
+       "w": 220,
+       "h": 90,
+       "text": "near 1",
+       "sub": "fragile",
+       "tone": "amber"
+      },
+      {
+       "box": "z3",
+       "x": 540,
+       "y": 110,
+       "w": 220,
+       "h": 90,
+       "text": "2 or more",
+       "sub": "room to spare",
+       "tone": "green"
+      },
+      {
+       "chip": "us",
+       "x": 70,
+       "y": 215,
+       "text": "the fade: 0.69",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the real question becomes: can I trade this for less than c star, every time, including the bad fills?",
+     "do": [
+      {
+       "note": "bq",
+       "x": 400,
+       "y": 285,
+       "text": "can I trade this for less than c*, every time, bad fills included?",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Try this. A strategy averages 2.5 pips gross a trade. What's its break-even cost? And what's the most you should pay, if you want a 2 times margin? Pause and decide.",
+     "speak": "Try this. A strategy averages two point five pips gross a trade. What's its break-even cost? And what's the most you should pay, if you want a 2 times margin? Pause and decide.",
+     "ask": {
+      "q": "A strategy averages 2.5 pips gross a trade. What is its break-even cost, and the most you should pay for a 2× margin?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Break-even is 2.5 pips, the gross edge itself. A 2 times margin means the edge is at least twice the cost, so the cost must be 1.25 pips or less.",
+     "speak": "Break even is two point five pips, the gross edge itself. A 2 times margin means the edge is at least twice the cost, so the cost must be one point two five pips or less.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 110,
+       "y": 320,
+       "w": 580,
+       "h": 95,
+       "text": "c* = 2.5 pips",
+       "sub": "2× margin: c ≤ 1.25 pips",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Real is not the same as tradeable",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the trap that catches clever people. Each trade's profit swings around its average. The typical size of that swing is sigma, the standard deviation. And n is the number of trades.",
+     "speak": "Now the trap that catches clever people. Each trade's profit swings around its average. The typical size of that swing is sigma, the standard deviation. And n is the number of trades.",
+     "do": [
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 50,
+       "size": 34,
+       "parts": [
+        [
+         "t = μ / ",
+         "a"
+        ],
+        [
+         "(σ/√n)",
+         "se",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Sigma over root n is the standard error: how much the average would wobble from one sample to the next. So t counts how many standard errors the average sits above zero. It's evidence the effect is real.",
+     "do": [
+      {
+       "hl": "t",
+       "part": "se",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 100,
+       "text": "σ/√n: how much the average wobbles between samples",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Put the net edge on top instead, and you get t net. That's evidence the strategy makes money. A different question.",
+     "do": [
+      {
+       "hl": "t"
+      },
+      {
+       "eq": "tn",
+       "x": 400,
+       "y": 160,
+       "size": 34,
+       "parts": [
+        [
+         "t",
+         "a"
+        ],
+        [
+         "net",
+         "b"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "(μ − c)",
+         "top",
+         "amber"
+        ],
+        [
+         " / (σ/√n)",
+         "d"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Last, d is mu over sigma: the edge per trade, measured in units of the trade's own noise. It's the effect size. And it does not grow with n.",
+     "speak": "Last, d is mu over sigma: the edge per trade, measured in units of the trade's own noise. It's the effect size. And it does not grow with n.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 230,
+       "size": 34,
+       "parts": [
+        [
+         "d = μ / σ",
+         "a",
+         "purple"
+        ],
+        [
+         "  ·  no n in it",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The fade: 3,000 trades, sigma 15 pips. The standard error is 0.274 pips, so t is 3.29. That's very probably real. But d is only 0.06, and t net is minus 1.46.",
+     "speak": "The fade: 3,000 trades, sigma 15 pips. The standard error is nought point two seven four pips, so t is three point two nine. That's very probably real. But d is only nought point nought six, and t net is minus one point four six.",
+     "do": [
+      {
+       "box": "nums",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 120,
+       "text": "SE = 15/√3000 = 0.274  ·  t = 0.9/0.274 = 3.29",
+       "sub": "d = 0.06 (tiny)  ·  t net = −0.4/0.274 = −1.46",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "More data, more certainty",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the fade's t as the sample grows, with the same 0.9-pip edge.",
+     "speak": "Here's the fade's t as the sample grows, with the same nought point nine-pip edge.",
+     "do": [
+      {
+       "chart": "tc",
+       "x": 40,
+       "y": 30,
+       "w": 720,
+       "h": 300,
+       "title": "t-statistic as the number of trades grows",
+       "xd": [
+        0,
+        3000
+       ],
+       "yd": [
+        -2,
+        4
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1000,
+         "1,000"
+        ],
+        [
+         2000,
+         "2,000"
+        ],
+        [
+         3000,
+         "3,000"
+        ]
+       ],
+       "pl": 46,
+       "pr": 30
+      },
+      {
+       "series": "tg",
+       "chart": "tc",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         50,
+         0.424
+        ],
+        [
+         100,
+         0.6
+        ],
+        [
+         150,
+         0.735
+        ],
+        [
+         200,
+         0.849
+        ],
+        [
+         250,
+         0.949
+        ],
+        [
+         300,
+         1.039
+        ],
+        [
+         350,
+         1.122
+        ],
+        [
+         400,
+         1.2
+        ],
+        [
+         450,
+         1.273
+        ],
+        [
+         500,
+         1.342
+        ],
+        [
+         550,
+         1.407
+        ],
+        [
+         600,
+         1.47
+        ],
+        [
+         650,
+         1.53
+        ],
+        [
+         700,
+         1.587
+        ],
+        [
+         750,
+         1.643
+        ],
+        [
+         800,
+         1.697
+        ],
+        [
+         850,
+         1.749
+        ],
+        [
+         900,
+         1.8
+        ],
+        [
+         950,
+         1.849
+        ],
+        [
+         1000,
+         1.897
+        ],
+        [
+         1050,
+         1.944
+        ],
+        [
+         1100,
+         1.99
+        ],
+        [
+         1150,
+         2.035
+        ],
+        [
+         1200,
+         2.078
+        ],
+        [
+         1250,
+         2.121
+        ],
+        [
+         1300,
+         2.163
+        ],
+        [
+         1350,
+         2.205
+        ],
+        [
+         1400,
+         2.245
+        ],
+        [
+         1450,
+         2.285
+        ],
+        [
+         1500,
+         2.324
+        ],
+        [
+         1550,
+         2.362
+        ],
+        [
+         1600,
+         2.4
+        ],
+        [
+         1650,
+         2.437
+        ],
+        [
+         1700,
+         2.474
+        ],
+        [
+         1750,
+         2.51
+        ],
+        [
+         1800,
+         2.546
+        ],
+        [
+         1850,
+         2.581
+        ],
+        [
+         1900,
+         2.615
+        ],
+        [
+         1950,
+         2.65
+        ],
+        [
+         2000,
+         2.683
+        ],
+        [
+         2050,
+         2.717
+        ],
+        [
+         2100,
+         2.75
+        ],
+        [
+         2150,
+         2.782
+        ],
+        [
+         2200,
+         2.814
+        ],
+        [
+         2250,
+         2.846
+        ],
+        [
+         2300,
+         2.877
+        ],
+        [
+         2350,
+         2.909
+        ],
+        [
+         2400,
+         2.939
+        ],
+        [
+         2450,
+         2.97
+        ],
+        [
+         2500,
+         3.0
+        ],
+        [
+         2550,
+         3.03
+        ],
+        [
+         2600,
+         3.059
+        ],
+        [
+         2650,
+         3.089
+        ],
+        [
+         2700,
+         3.118
+        ],
+        [
+         2750,
+         3.146
+        ],
+        [
+         2800,
+         3.175
+        ],
+        [
+         2850,
+         3.203
+        ],
+        [
+         2900,
+         3.231
+        ],
+        [
+         2950,
+         3.259
+        ],
+        [
+         3000,
+         3.286
+        ]
+       ],
+       "tone": "green",
+       "ms": 1800,
+       "label": "gross t",
+       "lat": [
+        1500,
+        2.32
+       ],
+       "ldy": -16
+      }
+     ]
+    },
+    {
+     "say": "It climbs past 2, the usual bar for calling an effect real. At 3,000 trades it reaches 3.29.",
+     "speak": "It climbs past 2, the usual bar for calling an effect real. At 3,000 trades it reaches three point two nine.",
+     "do": [
+      {
+       "series": "bar",
+       "chart": "tc",
+       "pts": [
+        [
+         0,
+         2
+        ],
+        [
+         3000,
+         2
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "dot": "d1",
+       "chart": "tc",
+       "at": [
+        3000,
+        3.29
+       ],
+       "text": "3.29",
+       "dx": -24,
+       "dy": -14,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now the net t, after the 1.3 pips of cost. It falls. More data makes the loss ever more certain.",
+     "speak": "Now the net t, after the one point three pips of cost. It falls. More data makes the loss ever more certain.",
+     "do": [
+      {
+       "series": "tnn",
+       "chart": "tc",
+       "pts": [
+        [
+         0,
+         -0.0
+        ],
+        [
+         50,
+         -0.189
+        ],
+        [
+         100,
+         -0.267
+        ],
+        [
+         150,
+         -0.327
+        ],
+        [
+         200,
+         -0.377
+        ],
+        [
+         250,
+         -0.422
+        ],
+        [
+         300,
+         -0.462
+        ],
+        [
+         350,
+         -0.499
+        ],
+        [
+         400,
+         -0.533
+        ],
+        [
+         450,
+         -0.566
+        ],
+        [
+         500,
+         -0.596
+        ],
+        [
+         550,
+         -0.625
+        ],
+        [
+         600,
+         -0.653
+        ],
+        [
+         650,
+         -0.68
+        ],
+        [
+         700,
+         -0.706
+        ],
+        [
+         750,
+         -0.73
+        ],
+        [
+         800,
+         -0.754
+        ],
+        [
+         850,
+         -0.777
+        ],
+        [
+         900,
+         -0.8
+        ],
+        [
+         950,
+         -0.822
+        ],
+        [
+         1000,
+         -0.843
+        ],
+        [
+         1050,
+         -0.864
+        ],
+        [
+         1100,
+         -0.884
+        ],
+        [
+         1150,
+         -0.904
+        ],
+        [
+         1200,
+         -0.924
+        ],
+        [
+         1250,
+         -0.943
+        ],
+        [
+         1300,
+         -0.961
+        ],
+        [
+         1350,
+         -0.98
+        ],
+        [
+         1400,
+         -0.998
+        ],
+        [
+         1450,
+         -1.015
+        ],
+        [
+         1500,
+         -1.033
+        ],
+        [
+         1550,
+         -1.05
+        ],
+        [
+         1600,
+         -1.067
+        ],
+        [
+         1650,
+         -1.083
+        ],
+        [
+         1700,
+         -1.099
+        ],
+        [
+         1750,
+         -1.116
+        ],
+        [
+         1800,
+         -1.131
+        ],
+        [
+         1850,
+         -1.147
+        ],
+        [
+         1900,
+         -1.162
+        ],
+        [
+         1950,
+         -1.178
+        ],
+        [
+         2000,
+         -1.193
+        ],
+        [
+         2050,
+         -1.207
+        ],
+        [
+         2100,
+         -1.222
+        ],
+        [
+         2150,
+         -1.236
+        ],
+        [
+         2200,
+         -1.251
+        ],
+        [
+         2250,
+         -1.265
+        ],
+        [
+         2300,
+         -1.279
+        ],
+        [
+         2350,
+         -1.293
+        ],
+        [
+         2400,
+         -1.306
+        ],
+        [
+         2450,
+         -1.32
+        ],
+        [
+         2500,
+         -1.333
+        ],
+        [
+         2550,
+         -1.347
+        ],
+        [
+         2600,
+         -1.36
+        ],
+        [
+         2650,
+         -1.373
+        ],
+        [
+         2700,
+         -1.386
+        ],
+        [
+         2750,
+         -1.398
+        ],
+        [
+         2800,
+         -1.411
+        ],
+        [
+         2850,
+         -1.424
+        ],
+        [
+         2900,
+         -1.436
+        ],
+        [
+         2950,
+         -1.448
+        ],
+        [
+         3000,
+         -1.461
+        ]
+       ],
+       "tone": "red",
+       "ms": 1800,
+       "label": "net t",
+       "lat": [
+        1500,
+        -1.05
+       ],
+       "ldy": 22
+      },
+      {
+       "dot": "d2",
+       "chart": "tc",
+       "at": [
+        3000,
+        -1.46
+       ],
+       "text": "−1.46",
+       "dx": -36,
+       "dy": -18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. You quadruple the number of trades, at the same average edge. What happens to t, and to the effect size d? Pause and decide.",
+     "ask": {
+      "q": "You quadruple the number of trades at the same average edge. What happens to t and to the effect size d?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "t doubles, because the square root of 4 is 2. The effect size doesn't move at all. More data makes you surer of the edge. It doesn't make the edge bigger.",
+     "do": [
+      {
+       "box": "q4",
+       "x": 60,
+       "y": 345,
+       "w": 330,
+       "h": 80,
+       "text": "4× the trades",
+       "sub": "t doubles",
+       "tone": "blue"
+      },
+      {
+       "box": "q5",
+       "x": 410,
+       "y": 345,
+       "w": 330,
+       "h": 80,
+       "text": "effect size d",
+       "sub": "unchanged",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Significance answers, is it there? Only the size, against the cost, answers, is it worth having?",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Turnover: why fast needs fat edges",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of a bus where every ride costs a pound. Go one stop, and that pound was expensive. Ride to the end of the line, and the same pound takes you much further.",
+     "do": [
+      {
+       "icon": "bus1",
+       "name": "pawn",
+       "x": 70,
+       "y": 80,
+       "s": 0.9,
+       "label": "£1, one stop",
+       "tone": "red"
+      },
+      {
+       "icon": "bus2",
+       "name": "rocket",
+       "x": 560,
+       "y": 80,
+       "s": 0.9,
+       "label": "£1, end of the line",
+       "tone": "green"
+      },
+      {
+       "note": "bn",
+       "x": 400,
+       "y": 290,
+       "text": "fast trading = lots of one-stop rides",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now the maths. Say you take N trades a year, roughly independent. A Sharpe ratio is the average return over its own wobble, per year. Gross, it's about mu over sigma, times root N.",
+     "speak": "Now the maths. Say you take N trades a year, roughly independent. A Sharpe ratio is the average return over its own wobble, per year. Gross, it's about mu over sigma, times root N.",
+     "do": [
+      {
+       "hide": "bus1"
+      },
+      {
+       "hide": "bus2"
+      },
+      {
+       "hide": "bn"
+      },
+      {
+       "eq": "sr",
+       "x": 400,
+       "y": 40,
+       "size": 25,
+       "parts": [
+        [
+         "SR ≈ (μ/σ)√N",
+         "g",
+         "green"
+        ],
+        [
+         "  ·  SRnet ≈ ((μ − c)/σ)√N",
+         "n",
+         null,
+         true
+        ],
+        [
+         "  ·  drag = (c/σ)√N",
+         "d",
+         "red",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "After costs, put the net edge on top. The difference between the two is the cost drag: c over sigma, times root N.",
+     "do": [
+      {
+       "reveal": "sr",
+       "part": [
+        "n",
+        "d"
+       ]
+      },
+      {
+       "chart": "sc",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 345,
+       "title": "fast fade: annual Sharpe as trades a year grow",
+       "xd": [
+        0,
+        1000
+       ],
+       "yd": [
+        -1.2,
+        2.4
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         250,
+         "250"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1,000"
+        ]
+       ],
+       "pl": 46,
+       "pr": 30
+      },
+      {
+       "gap": "dr",
+       "chart": "sc",
+       "top": [
+        [
+         0,
+         0.0
+        ],
+        [
+         25,
+         0.3
+        ],
+        [
+         50,
+         0.424
+        ],
+        [
+         75,
+         0.52
+        ],
+        [
+         100,
+         0.6
+        ],
+        [
+         125,
+         0.671
+        ],
+        [
+         150,
+         0.735
+        ],
+        [
+         175,
+         0.794
+        ],
+        [
+         200,
+         0.849
+        ],
+        [
+         225,
+         0.9
+        ],
+        [
+         250,
+         0.949
+        ],
+        [
+         275,
+         0.995
+        ],
+        [
+         300,
+         1.039
+        ],
+        [
+         325,
+         1.082
+        ],
+        [
+         350,
+         1.122
+        ],
+        [
+         375,
+         1.162
+        ],
+        [
+         400,
+         1.2
+        ],
+        [
+         425,
+         1.237
+        ],
+        [
+         450,
+         1.273
+        ],
+        [
+         475,
+         1.308
+        ],
+        [
+         500,
+         1.342
+        ],
+        [
+         525,
+         1.375
+        ],
+        [
+         550,
+         1.407
+        ],
+        [
+         575,
+         1.439
+        ],
+        [
+         600,
+         1.47
+        ],
+        [
+         625,
+         1.5
+        ],
+        [
+         650,
+         1.53
+        ],
+        [
+         675,
+         1.559
+        ],
+        [
+         700,
+         1.587
+        ],
+        [
+         725,
+         1.616
+        ],
+        [
+         750,
+         1.643
+        ],
+        [
+         775,
+         1.67
+        ],
+        [
+         800,
+         1.697
+        ],
+        [
+         825,
+         1.723
+        ],
+        [
+         850,
+         1.749
+        ],
+        [
+         875,
+         1.775
+        ],
+        [
+         900,
+         1.8
+        ],
+        [
+         925,
+         1.825
+        ],
+        [
+         950,
+         1.849
+        ],
+        [
+         975,
+         1.873
+        ],
+        [
+         1000,
+         1.897
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         -0.0
+        ],
+        [
+         25,
+         -0.133
+        ],
+        [
+         50,
+         -0.189
+        ],
+        [
+         75,
+         -0.231
+        ],
+        [
+         100,
+         -0.267
+        ],
+        [
+         125,
+         -0.298
+        ],
+        [
+         150,
+         -0.327
+        ],
+        [
+         175,
+         -0.353
+        ],
+        [
+         200,
+         -0.377
+        ],
+        [
+         225,
+         -0.4
+        ],
+        [
+         250,
+         -0.422
+        ],
+        [
+         275,
+         -0.442
+        ],
+        [
+         300,
+         -0.462
+        ],
+        [
+         325,
+         -0.481
+        ],
+        [
+         350,
+         -0.499
+        ],
+        [
+         375,
+         -0.516
+        ],
+        [
+         400,
+         -0.533
+        ],
+        [
+         425,
+         -0.55
+        ],
+        [
+         450,
+         -0.566
+        ],
+        [
+         475,
+         -0.581
+        ],
+        [
+         500,
+         -0.596
+        ],
+        [
+         525,
+         -0.611
+        ],
+        [
+         550,
+         -0.625
+        ],
+        [
+         575,
+         -0.639
+        ],
+        [
+         600,
+         -0.653
+        ],
+        [
+         625,
+         -0.667
+        ],
+        [
+         650,
+         -0.68
+        ],
+        [
+         675,
+         -0.693
+        ],
+        [
+         700,
+         -0.706
+        ],
+        [
+         725,
+         -0.718
+        ],
+        [
+         750,
+         -0.73
+        ],
+        [
+         775,
+         -0.742
+        ],
+        [
+         800,
+         -0.754
+        ],
+        [
+         825,
+         -0.766
+        ],
+        [
+         850,
+         -0.777
+        ],
+        [
+         875,
+         -0.789
+        ],
+        [
+         900,
+         -0.8
+        ],
+        [
+         925,
+         -0.811
+        ],
+        [
+         950,
+         -0.822
+        ],
+        [
+         975,
+         -0.833
+        ],
+        [
+         1000,
+         -0.843
+        ]
+       ],
+       "tone": "red",
+       "op": 0.18
+      },
+      {
+       "series": "sg",
+       "chart": "sc",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         25,
+         0.3
+        ],
+        [
+         50,
+         0.424
+        ],
+        [
+         75,
+         0.52
+        ],
+        [
+         100,
+         0.6
+        ],
+        [
+         125,
+         0.671
+        ],
+        [
+         150,
+         0.735
+        ],
+        [
+         175,
+         0.794
+        ],
+        [
+         200,
+         0.849
+        ],
+        [
+         225,
+         0.9
+        ],
+        [
+         250,
+         0.949
+        ],
+        [
+         275,
+         0.995
+        ],
+        [
+         300,
+         1.039
+        ],
+        [
+         325,
+         1.082
+        ],
+        [
+         350,
+         1.122
+        ],
+        [
+         375,
+         1.162
+        ],
+        [
+         400,
+         1.2
+        ],
+        [
+         425,
+         1.237
+        ],
+        [
+         450,
+         1.273
+        ],
+        [
+         475,
+         1.308
+        ],
+        [
+         500,
+         1.342
+        ],
+        [
+         525,
+         1.375
+        ],
+        [
+         550,
+         1.407
+        ],
+        [
+         575,
+         1.439
+        ],
+        [
+         600,
+         1.47
+        ],
+        [
+         625,
+         1.5
+        ],
+        [
+         650,
+         1.53
+        ],
+        [
+         675,
+         1.559
+        ],
+        [
+         700,
+         1.587
+        ],
+        [
+         725,
+         1.616
+        ],
+        [
+         750,
+         1.643
+        ],
+        [
+         775,
+         1.67
+        ],
+        [
+         800,
+         1.697
+        ],
+        [
+         825,
+         1.723
+        ],
+        [
+         850,
+         1.749
+        ],
+        [
+         875,
+         1.775
+        ],
+        [
+         900,
+         1.8
+        ],
+        [
+         925,
+         1.825
+        ],
+        [
+         950,
+         1.849
+        ],
+        [
+         975,
+         1.873
+        ],
+        [
+         1000,
+         1.897
+        ]
+       ],
+       "tone": "green",
+       "label": "gross",
+       "lat": [
+        400,
+        1.2
+       ],
+       "ldy": -16
+      },
+      {
+       "series": "sn",
+       "chart": "sc",
+       "pts": [
+        [
+         0,
+         -0.0
+        ],
+        [
+         25,
+         -0.133
+        ],
+        [
+         50,
+         -0.189
+        ],
+        [
+         75,
+         -0.231
+        ],
+        [
+         100,
+         -0.267
+        ],
+        [
+         125,
+         -0.298
+        ],
+        [
+         150,
+         -0.327
+        ],
+        [
+         175,
+         -0.353
+        ],
+        [
+         200,
+         -0.377
+        ],
+        [
+         225,
+         -0.4
+        ],
+        [
+         250,
+         -0.422
+        ],
+        [
+         275,
+         -0.442
+        ],
+        [
+         300,
+         -0.462
+        ],
+        [
+         325,
+         -0.481
+        ],
+        [
+         350,
+         -0.499
+        ],
+        [
+         375,
+         -0.516
+        ],
+        [
+         400,
+         -0.533
+        ],
+        [
+         425,
+         -0.55
+        ],
+        [
+         450,
+         -0.566
+        ],
+        [
+         475,
+         -0.581
+        ],
+        [
+         500,
+         -0.596
+        ],
+        [
+         525,
+         -0.611
+        ],
+        [
+         550,
+         -0.625
+        ],
+        [
+         575,
+         -0.639
+        ],
+        [
+         600,
+         -0.653
+        ],
+        [
+         625,
+         -0.667
+        ],
+        [
+         650,
+         -0.68
+        ],
+        [
+         675,
+         -0.693
+        ],
+        [
+         700,
+         -0.706
+        ],
+        [
+         725,
+         -0.718
+        ],
+        [
+         750,
+         -0.73
+        ],
+        [
+         775,
+         -0.742
+        ],
+        [
+         800,
+         -0.754
+        ],
+        [
+         825,
+         -0.766
+        ],
+        [
+         850,
+         -0.777
+        ],
+        [
+         875,
+         -0.789
+        ],
+        [
+         900,
+         -0.8
+        ],
+        [
+         925,
+         -0.811
+        ],
+        [
+         950,
+         -0.822
+        ],
+        [
+         975,
+         -0.833
+        ],
+        [
+         1000,
+         -0.843
+        ]
+       ],
+       "tone": "red",
+       "label": "net",
+       "lat": [
+        400,
+        -0.53
+       ],
+       "ldy": 20
+      }
+     ]
+    },
+    {
+     "say": "For the fade at 1,000 trades a year: 1.90 gross, minus 0.84 net. The drag is 2.74, bigger than the whole gross Sharpe.",
+     "speak": "For the fade at 1,000 trades a year: one point nine nought gross, minus nought point eight four net. The drag is two point seven four, bigger than the whole gross Sharpe.",
+     "do": [
+      {
+       "dot": "s1",
+       "chart": "sc",
+       "at": [
+        1000,
+        1.9
+       ],
+       "text": "1.90",
+       "dx": -26,
+       "dy": -14,
+       "tone": "green"
+      },
+      {
+       "dot": "s2",
+       "chart": "sc",
+       "at": [
+        1000,
+        -0.84
+       ],
+       "text": "−0.84",
+       "dx": -30,
+       "dy": 16,
+       "tone": "red"
+      },
+      {
+       "note": "dn",
+       "chart": "sc",
+       "at": [
+        760,
+        0.55
+       ],
+       "text": "drag 2.74",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The drag grows with root N, just like the gross Sharpe, so trading more never averages the cost away. What changes with the holding period is rho. A trade held for a day can catch tens of pips, for the same cost as a five-minute trade. That's why short-horizon strategies die first.",
+     "do": [
+      {
+       "hl": "sr",
+       "part": "d",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The spread-to-range check",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Practitioners use a quick version of this. Divide the spread by the ATR, the average true range: the size of a typical bar's move on your timeframe.",
+     "speak": "Practitioners use a quick version of this. Divide the spread by the A T R, the average true range: the size of a typical bar's move on your timeframe.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 60,
+       "size": 40,
+       "parts": [
+        [
+         "g = ",
+         "a"
+        ],
+        [
+         "s",
+         "s",
+         "red"
+        ],
+        [
+         " / ",
+         "b"
+        ],
+        [
+         "ATR",
+         "atr",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So g is the share of a typical move the spread eats before you even start. The desk's own test put the line at 0.15.",
+     "speak": "So g is the share of a typical move the spread eats before you even start. The desk's own test put the line at nought point one five.",
+     "do": [
+      {
+       "box": "line",
+       "x": 200,
+       "y": 110,
+       "w": 400,
+       "h": 80,
+       "text": "dead above g = 0.15",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Our fade trades five-minute bars with an ATR of about 4 pips. 0.4 over 4 is 0.10, inside the line. The gate passes.",
+     "speak": "Our fade trades five minute bars with an A T R of about 4 pips. Nought point four over 4 is nought point one nought, inside the line. The gate passes.",
+     "do": [
+      {
+       "box": "pass",
+       "x": 200,
+       "y": 210,
+       "w": 400,
+       "h": 80,
+       "text": "fade: 0.4 / 4 = 0.10",
+       "sub": "passes the gate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So here's the question. A strategy passes the spread-to-range gate. Can you conclude it survives costs? Pause and decide.",
+     "ask": {
+      "q": "A strategy passes the spread/ATR ≤ 0.15 gate. Can you conclude it survives costs?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. The gate looks at the spread alone. Commission, slippage on both sides, and financing aren't in it. In the fade they're two-thirds of the cost, and the total cost is 1.44 times the gross edge.",
+     "speak": "No. The gate looks at the spread alone. Commission, slippage on both sides, and financing aren't in it. In the fade they're two thirds of the cost, and the total cost is one point four four times the gross edge.",
+     "do": [
+      {
+       "note": "no",
+       "x": 400,
+       "y": 335,
+       "text": "passes the gate, still loses: total cost = 1.44 × the edge",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Passing it means the idea isn't dead on arrival. Only the net edge says it's alive.",
+     "do": [
+      {
+       "note": "nec",
+       "x": 400,
+       "y": 395,
+       "text": "necessary, not sufficient",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: a year of the fade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put the whole fade together, over one year of a thousand trades. Gross, it makes 900 pips.",
+     "do": [
+      {
+       "chart": "yr",
+       "x": 40,
+       "y": 30,
+       "w": 420,
+       "h": 390,
+       "title": "one year, pips",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        -1500,
+        1200
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1000,
+         "−1,000"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1000,
+         "1,000"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "gross"
+        ],
+        [
+         2,
+         "costs"
+        ],
+        [
+         3,
+         "net"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "bars": "y1",
+       "chart": "yr",
+       "data": [
+        [
+         1,
+         900,
+         "+900",
+         "green"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "It pays 1,300 pips in costs. That leaves minus 400 pips, or minus $4,000 a year for each standard lot.",
+     "speak": "It pays 1,300 pips in costs. That leaves minus 400 pips, or minus 4,000 dollars a year for each standard lot.",
+     "do": [
+      {
+       "bars": "y2",
+       "chart": "yr",
+       "data": [
+        [
+         2,
+         -1300,
+         "−1,300"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "bars": "y3",
+       "chart": "yr",
+       "data": [
+        [
+         3,
+         -400,
+         "−400",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "The verdict: statistically real, economically dead. Don't trade it.",
+     "do": [
+      {
+       "box": "v",
+       "x": 490,
+       "y": 60,
+       "w": 280,
+       "h": 110,
+       "text": "statistically real,\neconomically dead",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "To break even, all-in costs must fall under 0.9 pips. That's 31% cheaper. For a 2 times margin, they'd need to be 0.45 pips or less.",
+     "speak": "To break even, all in costs must fall under nought point nine pips. That's 31 percent cheaper. For a 2 times margin, they'd need to be nought point four five pips or less.",
+     "do": [
+      {
+       "box": "need1",
+       "x": 490,
+       "y": 195,
+       "w": 280,
+       "h": 85,
+       "text": "break even: < 0.9",
+       "sub": "31% cheaper",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "need2",
+       "x": 490,
+       "y": 300,
+       "w": 280,
+       "h": 85,
+       "text": "2× margin: ≤ 0.45",
+       "sub": "half the break-even",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Neither is believable for a retail-sized account that crosses the spread.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 630,
+       "y": 412,
+       "text": "not credible for retail size",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One signal, three ways to trade it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The same idea can be traded three ways. The fast fade: 0.9 pips of edge against 1.3 of cost. Rho is 0.69, and at double the cost it loses 1.7 pips a trade.",
+     "speak": "The same idea can be traded three ways. The fast fade: nought point nine pips of edge against one point three of cost. Rho is nought point six nine, and at double the cost it loses one point seven pips a trade.",
+     "do": [
+      {
+       "box": "f",
+       "x": 30,
+       "y": 60,
+       "w": 235,
+       "h": 190,
+       "text": "fast fade\nedge 0.9\ncost 1.3\nρ = 0.69",
+       "sub": "at 2× cost: −1.7",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The filtered version keeps only the strongest fifth of setups. 200 trades a year, 3 pips of edge each, the same 1.3 of cost. Rho is 2.31. It clears every bar, just.",
+     "speak": "The filtered version keeps only the strongest fifth of setups. 200 trades a year, 3 pips of edge each, the same one point three of cost. Rho is two point three one. It clears every bar, just.",
+     "do": [
+      {
+       "box": "fi",
+       "x": 283,
+       "y": 60,
+       "w": 235,
+       "h": 190,
+       "text": "top 20% only\nedge 3.0\ncost 1.3\nρ = 2.31",
+       "sub": "at 2× cost: +0.4",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Double its cost and 0.4 pips a trade is left, with a net t of 0.54. Real money, thin margin.",
+     "speak": "Double its cost and nought point four pips a trade is left, with a net t of nought point five four. Real money, thin margin.",
+     "do": [
+      {
+       "pulse": "fi"
+      }
+     ]
+    },
+    {
+     "say": "A slow USD/JPY daily swing: 40 pips of edge against 3 of cost, so rho is 13.3. Its t of 2.83 is the weakest of the three, and its economics are the healthiest.",
+     "speak": "A slow dollar yen daily swing: 40 pips of edge against 3 of cost, so rho is 13 point three. Its t of two point eight three is the weakest of the three, and its economics are the healthiest.",
+     "do": [
+      {
+       "box": "sl",
+       "x": 536,
+       "y": 60,
+       "w": 235,
+       "h": 190,
+       "text": "slow USD/JPY\nedge 40\ncost 3.0\nρ = 13.3",
+       "sub": "at 2× cost: +34",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One caution. Choosing the top 20% after seeing the results is a search, and the multiple-testing penalty applies. Fix the filter in advance, and confirm it on data it wasn't chosen on.",
+     "speak": "One caution. Choosing the top 20 percent after seeing the results is a search, and the multiple-testing penalty applies. Fix the filter in advance, and confirm it on data it wasn't chosen on.",
+     "do": [
+      {
+       "note": "c1",
+       "x": 400,
+       "y": 290,
+       "text": "a filter chosen after the results = a search",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "note": "c2",
+       "x": 400,
+       "y": 325,
+       "text": "fix it first, confirm it on fresh data",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's practice rounds agree. A EUR/GBP fade with a 1.5-pip edge, over 2,500 trades, has a t of 7.5, and costs exactly 1.5 pips. The most significant result keeps nothing.",
+     "speak": "The lesson's practice rounds agree. A euro sterling fade with a one point five-pip edge, over 2,500 trades, has a t of seven point five, and costs exactly one point five pips. The most significant result keeps nothing.",
+     "do": [
+      {
+       "box": "eg",
+       "x": 110,
+       "y": 350,
+       "w": 580,
+       "h": 80,
+       "text": "EUR/GBP: t = 7.5, edge 1.5 = cost 1.5",
+       "sub": "net t = 0",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The cost check card",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson turns all of this into a card. Fill it in for any idea before it gets a position size. Each line is a yes or a no.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "the cost check card: six yes/no lines",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One: gross numbers, from data the idea wasn't designed on. Is gross t at least 2, or 3 if you tried many versions? Two: the costs at the hour you actually trade, both sides. Write down c.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 52,
+       "text": "1  gross, out of sample: t ≥ 2  (≥ 3 if many variants)",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "k2",
+       "x": 40,
+       "y": 125,
+       "w": 720,
+       "h": 52,
+       "text": "2  costs at YOUR trading hour, both sides: write c",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Three: the break-even is mu. Is rho at least 2? Four: is the net t at least 2, and is the net Sharpe worth the risk and the work?",
+     "do": [
+      {
+       "box": "k3",
+       "x": 40,
+       "y": 185,
+       "w": 720,
+       "h": 52,
+       "text": "3  break-even c* = μ:  is ρ = μ/c ≥ 2?",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "k4",
+       "x": 40,
+       "y": 245,
+       "w": 720,
+       "h": 52,
+       "text": "4  net t ≥ 2?  net Sharpe worth the risk?",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Five: still positive at double the cost, and spread over ATR 0.15 or less? Six, after launch: log every fill. After 50 trades, if the real cost is higher than assumed, run the card again.",
+     "speak": "Five: still positive at double the cost, and spread over A T R nought point one five or less? Six, after launch: log every fill. After 50 trades, if the real cost is higher than assumed, run the card again.",
+     "do": [
+      {
+       "box": "k5",
+       "x": 40,
+       "y": 305,
+       "w": 720,
+       "h": 52,
+       "text": "5  still positive at 2c?  spread/ATR ≤ 0.15?",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "k6",
+       "x": 40,
+       "y": 365,
+       "w": 720,
+       "h": 52,
+       "text": "6  live: log fills; after 50 trades re-run with real c",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It happened: Value Line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how it goes wrong. A backtest finds a small, real effect. It needs a thousand trades a year, each crossing the spread. Live, the net edge is negative. It loses money slowly, and with great statistical confidence.",
+     "do": [
+      {
+       "chip": "w1",
+       "x": 105,
+       "y": 60,
+       "text": "small real effect",
+       "tone": "blue"
+      },
+      {
+       "chip": "w2",
+       "x": 285,
+       "y": 60,
+       "text": "1,000 trades a year",
+       "tone": "blue"
+      },
+      {
+       "chip": "w3",
+       "x": 450,
+       "y": 60,
+       "text": "0.9 vs 1.3",
+       "tone": "amber"
+      },
+      {
+       "chip": "w4",
+       "x": 600,
+       "y": 60,
+       "text": "net negative",
+       "tone": "red"
+      },
+      {
+       "note": "w5",
+       "x": 400,
+       "y": 135,
+       "text": "a real effect that loses, with great confidence",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It really happened. For decades, the research firm Value Line ranked stocks by expected performance. Its top-ranked group did well on paper, well enough to become a classic puzzle for believers in efficient markets.",
+     "do": [
+      {
+       "box": "pap",
+       "x": 40,
+       "y": 180,
+       "w": 290,
+       "h": 100,
+       "text": "Value Line rankings",
+       "sub": "on paper: did well",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Value Line also ran a real fund that traded its own rankings. In 1988, André Perold showed that the real fund earned far less than the paper portfolio it was built to follow.",
+     "speak": "Value Line also ran a real fund that traded its own rankings. In 1988, Andre Perold showed that the real fund earned far less than the paper portfolio it was built to follow.",
+     "do": [
+      {
+       "box": "fund",
+       "x": 470,
+       "y": 180,
+       "w": 290,
+       "h": 100,
+       "text": "the real fund",
+       "sub": "earned far less",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "pap",
+        "fund"
+       ],
+       "label": "same rankings",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The rankings weren't wrong. The paper portfolio simply never paid to trade. Spreads, market impact, the delay between signal and order, and trades that never filled took most of the difference.",
+     "do": [
+      {
+       "note": "why",
+       "x": 400,
+       "y": 330,
+       "text": "spreads + impact + delay + unfilled trades",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "note": "is",
+       "x": 400,
+       "y": 385,
+       "text": "Perold's measure, implementation shortfall, is now the standard",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It happened: the anomaly zoo",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "By the 2010s, academics had published hundreds of patterns that seemed to predict stock returns. People called it the anomaly zoo.",
+     "do": [
+      {
+       "icon": "zoo",
+       "name": "crowd",
+       "x": 340,
+       "y": 40,
+       "s": 1.0,
+       "label": "hundreds of patterns",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 2016, Novy-Marx and Velikov estimated realistic trading costs for dozens of them. The dividing line was turnover: how often the strategy has to trade.",
+     "speak": "In 2016, Novy Marx and Velikov estimated realistic trading costs for dozens of them. The dividing line was turnover: how often the strategy has to trade.",
+     "do": [
+      {
+       "box": "slow",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "rebalance slowly",
+       "sub": "kept a real part of the premium",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Strategies that rebalance slowly mostly kept a meaningful part of their premium after costs. Many that needed frequent trading lost most or all of it.",
+     "do": [
+      {
+       "box": "fast",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "rebalance often",
+       "sub": "lost most or all of it",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Simple ways of trading less, like a wider gap between the level that triggers a buy and the level that triggers a sale, rescued part of what costs took. Being real in the data was never the whole question.",
+     "do": [
+      {
+       "note": "fix",
+       "x": 400,
+       "y": 340,
+       "text": "trade less: a wider gap between buy and sell triggers",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "fix2",
+       "x": 400,
+       "y": 395,
+       "text": "real in the data was never the whole question",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How desks use this",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners use this? First, costs go into the backtest from day one, with spreads that change by hour and around events. A gross-only result counts as unfinished.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 345,
+       "h": 160,
+       "text": "costs from day one",
+       "sub": "spreads by hour and event",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, the double-cost test. A strategy that dies when costs double is fragile. Real costs drift up: wider spreads in stress, bigger size, worse fills than the backtest's bar close.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 415,
+       "y": 60,
+       "w": 345,
+       "h": 160,
+       "text": "the double-cost test",
+       "sub": "dies at 2× = fragile",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third, transaction cost analysis. Every fill is compared with the decision price, and the real cost per trade is fed back into the break-even sum.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 245,
+       "w": 345,
+       "h": 160,
+       "text": "transaction cost analysis",
+       "sub": "real c fed back in",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And fourth, trade less, on purpose: wider rebalance bands, signal thresholds, and holding periods long enough for the move to dwarf the spread. It's often the cheapest edge improvement there is.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 415,
+       "y": 245,
+       "w": 345,
+       "h": 160,
+       "text": "trade less, on purpose",
+       "sub": "cheapest edge improvement",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Six ways cost thinking goes wrong. One, counting half the spread, when a round trip crosses all of it. Two, using the quiet-hour quote, when you trade on news, at the open or at the roll.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "where cost thinking goes wrong",
+       "size": 26
+      },
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 65,
+       "w": 345,
+       "h": 105,
+       "text": "counting half\nthe spread",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "x2",
+       "x": 415,
+       "y": 65,
+       "w": 345,
+       "h": 105,
+       "text": "the quiet-hour\nquote",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three, filling at the signal bar's close, a price you couldn't have had. Enter on the next bar's open, plus slippage. Four, treating significance as size.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 40,
+       "y": 185,
+       "w": 345,
+       "h": 105,
+       "text": "filling at\nthe bar's close",
+       "sub": "use next open + slip",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "x4",
+       "x": 415,
+       "y": 185,
+       "w": 345,
+       "h": 105,
+       "text": "significance\nas size",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Five, ignoring financing: on a slow trade that pays to hold overnight, the swap can be the biggest cost of all. Six, rescuing a dead strategy by keeping only the best setups, chosen after the fact. That raises the edge on paper and nowhere else.",
+     "do": [
+      {
+       "box": "x5",
+       "x": 40,
+       "y": 305,
+       "w": 345,
+       "h": 105,
+       "text": "ignoring\nfinancing",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "x6",
+       "x": 415,
+       "y": 305,
+       "w": 345,
+       "h": 105,
+       "text": "filtering on\nthe results",
+       "sub": "fix the filter first",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A fade lands on your desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An illustrative review. A colleague brings you our fade: 0.9 pips gross, t of 3.29, and 1.3 pips of honest cost. They want to start trading it on Monday.",
+     "speak": "An illustrative review. A colleague brings you our fade: nought point nine pips gross, t of three point two nine, and one point three pips of honest cost. They want to start trading it on Monday.",
+     "do": [
+      {
+       "box": "brief",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 80,
+       "text": "t = 3.29, edge 0.9, cost 1.3: \"start Monday?\"",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A: go ahead, it's real. B: not as it is, rework it and retest. C: use a cheaper broker. D: trade double the size. Which do you pick? Pause and decide.",
+     "ask": {
+      "q": "t = 3.29, edge 0.9 pips, cost 1.3 pips. Go ahead, rework it, use a cheaper broker, or double the size?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "chip": "oa",
+       "x": 200,
+       "y": 160,
+       "text": "A  go ahead: t = 3.29",
+       "tone": "blue"
+      },
+      {
+       "chip": "ob",
+       "x": 600,
+       "y": 160,
+       "text": "B  rework, trade less, retest",
+       "tone": "blue"
+      },
+      {
+       "chip": "oc",
+       "x": 200,
+       "y": 215,
+       "text": "C  use a cheaper broker",
+       "tone": "blue"
+      },
+      {
+       "chip": "od",
+       "x": 600,
+       "y": 215,
+       "text": "D  trade double the size",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "B. Its break-even is 0.9 pips, under the 1.3 it pays. Rework it to trade less, on bigger moves, fix any filter in advance, and test it on fresh data.",
+     "speak": "B. Its break-even is nought point nine pips, under the one point three it pays. Rework it to trade less, on bigger moves, fix any filter in advance, and test it on fresh data.",
+     "do": [
+      {
+       "move": "ob",
+       "x": 400,
+       "y": 275
+      },
+      {
+       "pulse": "ob"
+      },
+      {
+       "note": "b",
+       "x": 400,
+       "y": 330,
+       "text": "B: break-even 0.9 < cost 1.3",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A: real, yes, but more trades make the loss more certain. C: even free commission leaves 0.1 pips a trade, a net t near 0.37, and a loss if costs double. D multiplies a negative edge, with worse fills.",
+     "speak": "A: real, yes, but more trades make the loss more certain. C: even free commission leaves nought point one pips a trade, a net t near nought point three seven, and a loss if costs double. D multiplies a negative edge, with worse fills.",
+     "do": [
+      {
+       "dim": "oa"
+      },
+      {
+       "dim": "oc"
+      },
+      {
+       "dim": "od"
+      },
+      {
+       "note": "c",
+       "x": 400,
+       "y": 385,
+       "text": "free commission: 0.9 − 0.8 = +0.1 a trade, marginal at best",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What did our own desk find? I checked each verdict against the current evidence ledger, and the lesson's boxes still match it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "what our own tests found (ledger checked: still current)",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "First, the spread-to-range gate. Above 0.15, zero of 30 strategy and timeframe combinations was profitable, and cost outran edge as timeframes sped up. Verdict: held up. Run it first; it's necessary, not sufficient.",
+     "speak": "First, the spread-to-range gate. Above nought point one five, zero of 30 strategy and timeframe combinations was profitable, and cost outran edge as timeframes sped up. Verdict: held up. Run it first; it's necessary, not sufficient.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 105,
+       "text": "spread/ATR above 0.15: 0 of 30 cells profitable",
+       "sub": "held up · run it first; necessary, not sufficient",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, fading price stretched far from VWAP, the volume-weighted average price. Positive gross, but 3 to 8 times under cost: rho of about 0.13 to 0.33. Nothing found as an entry. As a risk overlay it held up on two of three strategies, and reversed on the third.",
+     "speak": "Second, fading price stretched far from V W A P, the volume-weighted average price. Positive gross, but 3 to 8 times under cost: rho of about nought point one three to nought point three three. Nothing found as an entry. As a risk overlay it held up on two of three strategies, and reversed on the third.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 40,
+       "y": 182,
+       "w": 720,
+       "h": 105,
+       "text": "VWAP-extension fade: positive gross, 3–8× under cost",
+       "sub": "nothing found as an entry · ρ ≈ 0.13–0.33 · overlay 2 of 3",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third, a daily volatility-band fade on 25 currency pairs and gold, with costs on. Over 485 trades, a Sharpe of 0.14, give or take 0.30, while random entries reach 0.40 at their 95th percentile. At double cost, 0.05. Nothing found.",
+     "speak": "Third, a daily volatility-band fade on 25 currency pairs and gold, with costs on. Over 485 trades, a Sharpe of nought point one four, give or take nought point three nought, while random entries reach nought point four nought at their 95th percentile. At double cost, nought point nought five. Nothing found.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 40,
+       "y": 302,
+       "w": 720,
+       "h": 105,
+       "text": "daily band fade: Sharpe 0.14 ± 0.30, 0.05 at 2× cost",
+       "sub": "nothing found · random entries reach 0.40",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Those are verdicts on those tests, not on mean reversion as an idea. And on the desk, the backtest engine reports the break-even cost after every run: this lesson's c star.",
+     "do": [
+      {
+       "note": "cv",
+       "x": 400,
+       "y": 432,
+       "text": "verdicts on these tests, not on mean reversion itself",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A round trip costs the full spread, slippage on both sides, commission and financing, at the hour you actually trade. The gross edge is your break-even cost.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 72,
+       "w": 680,
+       "h": 90,
+       "text": "c = s + 2ℓ + m + f;  break-even c* = μ",
+       "sub": "ask for ρ = μ/c ≥ 2",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Significance is not size. t grows with the square root of the number of trades. The edge per trade doesn't grow at all.",
+     "speak": "Significance is not size. t grows with the square root of the number of trades. The edge per trade doesn't grow at all.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 177,
+       "w": 680,
+       "h": 90,
+       "text": "significance is not size",
+       "sub": "t = 3.29 on 0.9 pips still loses to 1.3",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And turnover is where cost bites. Slower trades catch bigger moves for the same cost. Demand a margin: still positive when costs double.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 282,
+       "w": 680,
+       "h": 90,
+       "text": "turnover is where cost bites",
+       "sub": "drag = (c/σ)√N; still positive at 2c?",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a cost calculator with all three presets, and the cost check card to copy. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 410,
+       "text": "full lesson: the break-even calculator and the cost check card",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
