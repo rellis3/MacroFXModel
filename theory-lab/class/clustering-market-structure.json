@@ -1,0 +1,4493 @@
+{
+ "slug": "clustering-market-structure",
+ "title": "Clustering for market structure, from scratch",
+ "lesson": "lessons/clustering-market-structure.html",
+ "minutes": 20,
+ "blurb": "Which things behave alike, with no answer key: k-means worked by hand from a bad start, choosing k, building and cutting a tree, linkage rules, and why a clean split of the data proves nothing on its own. No maths background needed.",
+ "sources": [
+  "lessons/clustering-market-structure.html",
+  "js/deskEvidence.js: rule-a-portfolio-budget (underpowered)",
+  "repo: js/volForecastResearchEngine.js, js/forecastFeatureScan.js, vmcResearch/motif.py (k-means used descriptively; the lesson's 'not built here' badge is out of date)"
+ ],
+ "scenes": [
+  {
+   "title": "No answer key",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Most tools in this Theory Lab have an answer key: a return to predict, or labels to check guesses against. That's called supervised learning.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two kinds of question",
+       "size": 26
+      },
+      {
+       "box": "su",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 110,
+       "text": "supervised",
+       "sub": "an answer key to score against",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Clustering is different. You start with a pile of things, say instruments or trading days, with no labels at all, and ask one question: which of these look alike?",
+     "do": [
+      {
+       "box": "un",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 110,
+       "text": "unsupervised",
+       "sub": "no key: which look alike?",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That's good for finding groups you hadn't thought of.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 40,
+       "y": 230,
+       "w": 720,
+       "h": 70,
+       "text": "useful: proposes groups you hadn't thought of",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "It also makes it easy to misuse. It will confidently hand you groups from any input, even pure noise, and nothing inside it says they mean nothing.",
+     "do": [
+      {
+       "box": "g2",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 70,
+       "text": "risky: it finds groups even in pure noise",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "note": "g3",
+       "x": 400,
+       "y": 420,
+       "text": "both true at once: a real tool, never self-proving",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sorting a box of buttons",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a box of mixed buttons tipped onto a table. No instructions, and no picture of the right way to sort them.",
+     "do": [
+      {
+       "icon": "b0",
+       "name": "coin",
+       "x": 60,
+       "y": 70,
+       "s": 0.42,
+       "tone": "blue",
+       "sym": ""
+      },
+      {
+       "icon": "b1",
+       "name": "coin",
+       "x": 130,
+       "y": 95,
+       "s": 0.42,
+       "tone": "amber",
+       "sym": ""
+      },
+      {
+       "icon": "b2",
+       "name": "coin",
+       "x": 200,
+       "y": 65,
+       "s": 0.42,
+       "tone": "purple",
+       "sym": ""
+      },
+      {
+       "icon": "b3",
+       "name": "coin",
+       "x": 280,
+       "y": 100,
+       "s": 0.42,
+       "tone": "green",
+       "sym": ""
+      },
+      {
+       "icon": "b4",
+       "name": "coin",
+       "x": 350,
+       "y": 70,
+       "s": 0.42,
+       "tone": "blue",
+       "sym": ""
+      },
+      {
+       "icon": "b5",
+       "name": "coin",
+       "x": 430,
+       "y": 95,
+       "s": 0.42,
+       "tone": "red",
+       "sym": ""
+      },
+      {
+       "icon": "b6",
+       "name": "coin",
+       "x": 510,
+       "y": 68,
+       "s": 0.42,
+       "tone": "amber",
+       "sym": ""
+      },
+      {
+       "icon": "b7",
+       "name": "coin",
+       "x": 580,
+       "y": 98,
+       "s": 0.42,
+       "tone": "purple",
+       "sym": ""
+      },
+      {
+       "icon": "b8",
+       "name": "coin",
+       "x": 650,
+       "y": 70,
+       "s": 0.42,
+       "tone": "green",
+       "sym": ""
+      },
+      {
+       "icon": "b9",
+       "name": "coin",
+       "x": 700,
+       "y": 110,
+       "s": 0.42,
+       "tone": "blue",
+       "sym": ""
+      }
+     ]
+    },
+    {
+     "say": "One way: decide up front that you want exactly four piles. Put each button in the pile whose typical button it most resembles. Keep moving buttons until the piles stop changing. That's the idea of k-means.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 150,
+       "text": "way 1: k-means",
+       "sub": "pick the number of piles first",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "note": "w1n",
+       "x": 210,
+       "y": 290,
+       "text": "then shuffle until stable",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Another way: push the two most similar buttons together. Then the next most similar two things, which could be a button and that pair. Keep merging until it's one pile, writing down the order. That's hierarchical clustering.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 150,
+       "text": "way 2: hierarchical",
+       "sub": "merge the most alike, repeat",
+       "tone": "purple",
+       "size": 22
+      },
+      {
+       "note": "w2n",
+       "x": 590,
+       "y": 290,
+       "text": "keep the record of merges",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So: k-means picks the number of boxes first. Hierarchical clustering tapes things together now and cuts later.",
+     "do": [
+      {
+       "note": "e5",
+       "x": 400,
+       "y": 370,
+       "text": "boxes chosen first  ·  vs  ·  tape now, cut later",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Labels versus behaviour",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why would a trader care? Assets were long grouped by label: industry, country, asset class. But a label can be wrong about how things actually move.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 40,
+       "y": 60,
+       "w": 300,
+       "h": 90,
+       "text": "label",
+       "sub": "\"bank = financials\"",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "l2",
+       "x": 460,
+       "y": 60,
+       "w": 300,
+       "h": 90,
+       "text": "behaviour",
+       "sub": "\"it trades like a bond\"",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "l1",
+        "l2"
+       ]
+      },
+      {
+       "note": "l3",
+       "x": 400,
+       "y": 135,
+       "text": "can differ",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "In 1999 a physicist, Rosario Mantegna, grouped US stocks by how they really moved. He turned every correlation into a distance, with this formula.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 220,
+       "size": 40,
+       "parts": [
+        [
+         "d",
+         "d",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "√( ",
+         "r1",
+         null,
+         true
+        ],
+        [
+         "2",
+         "two",
+         null,
+         true
+        ],
+        [
+         " (1 − ρ)",
+         "om",
+         null,
+         true
+        ],
+        [
+         " )",
+         "r2",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Start inside. Rho is the correlation, from minus one to plus one. One minus rho flips it, so a big correlation gives a small number. The two and the square root make it a proper distance.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "om"
+      },
+      {
+       "hl": "m",
+       "part": "om",
+       "tone": "blue"
+      },
+      {
+       "reveal": "m",
+       "part": [
+        "r1",
+        "two",
+        "r2"
+       ]
+      },
+      {
+       "note": "mx",
+       "x": 400,
+       "y": 285,
+       "text": "ρ = 1 → d = 0   ·   ρ = 0 → d = √2 ≈ 1.41   ·   ρ = −1 → d = 2",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "His tree recovered the industry groups from prices alone. In 2016, López de Prado's Hierarchical Risk Parity used the same kind of tree to share out risk.",
+     "speak": "His tree recovered the industry groups from prices alone. In 2016, Lopez de Prado's Hierarchical Risk Parity used the same kind of tree to share out risk.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "box": "hx",
+       "x": 40,
+       "y": 330,
+       "w": 720,
+       "h": 80,
+       "text": "1999: industries recovered from prices alone",
+       "sub": "2016: HRP uses the same tree to allocate risk",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Distance between two points",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "k-means works on points. Each point is a short list of numbers, two features of a trading day, say. Here we'll just use x and y on a grid.",
+     "do": [
+      {
+       "chart": "g",
+       "x": 30,
+       "y": 56,
+       "w": 370,
+       "h": 374,
+       "title": "squared distance",
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "dot": "gB",
+       "chart": "g",
+       "at": [
+        1,
+        2
+       ],
+       "text": "B (1, 2)",
+       "dy": 18,
+       "size": 19,
+       "anchor": "start",
+       "dx": 4
+      },
+      {
+       "dot": "gM",
+       "chart": "g",
+       "at": [
+        4.4,
+        5.0
+       ],
+       "text": "μ₂ (4.4, 5.0)",
+       "tone": "amber",
+       "r": 8,
+       "dy": -18,
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "To measure how far apart two points are, take the gap across, square it, then the gap up, square it, and add. It's Pythagoras, without bothering with the square root.",
+     "do": [
+      {
+       "series": "gx",
+       "chart": "g",
+       "pts": [
+        [
+         1,
+         2
+        ],
+        [
+         4.4,
+         2
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "series": "gy",
+       "chart": "g",
+       "pts": [
+        [
+         4.4,
+         2
+        ],
+        [
+         4.4,
+         5.0
+        ]
+       ],
+       "tone": "purple",
+       "dash": true
+      },
+      {
+       "series": "gh",
+       "chart": "g",
+       "pts": [
+        [
+         1,
+         2
+        ],
+        [
+         4.4,
+         5.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.6
+      },
+      {
+       "eq": "sd",
+       "x": 590,
+       "y": 110,
+       "size": 27,
+       "parts": [
+        [
+         "‖x − μ‖² = ",
+         "l"
+        ],
+        [
+         "(across)²",
+         "a",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "(up)²",
+         "u",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For point B at one, two, and a centre at 4.4, 5.0: across is 3.4, squared 11.56. Up is 3, squared 9. Total, 20.56.",
+     "speak": "For point B at one, two, and a centre at four point four, five point nought: across is three point four, squared eleven point five six. Up is 3, squared 9. Total, twenty point five six.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 160,
+       "w": 350,
+       "h": 90,
+       "text": "3.4² + 3² = 11.56 + 9",
+       "sub": "= 20.56",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Against a second centre at one, one, B is only 1.00 away. The assign step simply picks the smaller number. So B joins that one.",
+     "speak": "Against a second centre at one, one, B is only 1 point nought nought away. The assign step simply picks the smaller number. So B joins that one.",
+     "do": [
+      {
+       "dot": "gN",
+       "chart": "g",
+       "at": [
+        1,
+        1
+       ],
+       "text": "μ₁ (1, 1)",
+       "tone": "blue",
+       "r": 8,
+       "dy": 4,
+       "dx": 14,
+       "size": 19,
+       "anchor": "start"
+      },
+      {
+       "box": "b1",
+       "x": 420,
+       "y": 270,
+       "w": 350,
+       "h": 90,
+       "text": "to μ₁: 0² + 1²",
+       "sub": "= 1.00  → smaller, B joins μ₁",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What k-means minimises",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, what is k-means trying to do? We'll build it one piece at a time, starting with one point and one centre. Mu i is the centre, the average position, of cluster i.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "min",
+         "mn",
+         "green",
+         true
+        ],
+        [
+         "  Σᵢ",
+         "sk",
+         null,
+         true
+        ],
+        [
+         "  Σ x∈Cᵢ",
+         "sx",
+         null,
+         true
+        ],
+        [
+         "  ‖x − μᵢ‖²",
+         "d",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "w1",
+       "x": 400,
+       "y": 130,
+       "text": "one point to its centre: e.g. B to μ₁ = 1.00",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Next, add that up over every point in cluster i, the set C i. This sum is smallest when the centre sits exactly at their average. Remember that.",
+     "do": [
+      {
+       "reveal": "w",
+       "part": "sx"
+      },
+      {
+       "hl": "w",
+       "part": "sx",
+       "tone": "blue"
+      },
+      {
+       "note": "w2",
+       "x": 400,
+       "y": 175,
+       "text": "over the points in cluster i: smallest when μᵢ = their mean",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then add over all k clusters. This total has a name: the within-cluster sum of squares, WCSS for short, also called inertia. For the final answer in our worked example, it comes to 4.0.",
+     "speak": "Then add over all k clusters. This total has a name: the within-cluster sum of squares, W C S S for short, also called inertia. For the final answer in our worked example, it comes to 4 point nought.",
+     "do": [
+      {
+       "reveal": "w",
+       "part": "sk"
+      },
+      {
+       "hl": "w",
+       "part": "sk",
+       "tone": "purple"
+      },
+      {
+       "note": "w3",
+       "x": 400,
+       "y": 220,
+       "text": "over all k clusters: WCSS (inertia)",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Finally, choose the centres, and who belongs to whom, to make WCSS as small as possible. That's the goal.",
+     "speak": "Finally, choose the centres, and who belongs to whom, to make W C S S as small as possible. That's the goal.",
+     "do": [
+      {
+       "reveal": "w",
+       "part": "mn"
+      },
+      {
+       "hl": "w",
+       "part": "mn",
+       "tone": "green"
+      },
+      {
+       "note": "w4",
+       "x": 400,
+       "y": 265,
+       "text": "choose the centres to make it smallest",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Solving that exactly is hard: you'd have to try every way of splitting the points into k groups. So in practice we use a simple loop that gets a good answer fast.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "box": "hd",
+       "x": 110,
+       "y": 310,
+       "w": 580,
+       "h": 90,
+       "text": "exact answer: try every split (too many)",
+       "sub": "practice: a simple repeated loop",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The assign and update loop",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The name k-means comes from MacQueen, in 1967. The loop almost every program actually runs is Stuart Lloyd's, written in 1957 and published in 1982. Four steps.",
+     "speak": "The name k-means comes from Mac Queen, in 1967. The loop almost every program actually runs is Stuart Lloyd's, written in 1957 and published in 1982. Four steps.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Lloyd's algorithm",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One, initialise: pick k starting centres, often k random data points, or a smarter spread-out start called k-means++.",
+     "speak": "One, initialise: pick k starting centres, often k random data points, or a smarter spread-out start called k-means plus plus.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 80,
+       "w": 330,
+       "h": 100,
+       "text": "1. initialise",
+       "sub": "k starting centres",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Two, assign: every point joins whichever centre is nearest.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 430,
+       "y": 80,
+       "w": 330,
+       "h": 100,
+       "text": "2. assign",
+       "sub": "each point → nearest centre",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Three, update: move each centre to the average position of the points that joined it.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 430,
+       "y": 220,
+       "w": 330,
+       "h": 100,
+       "text": "3. update",
+       "sub": "centre → mean of its points",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Four, repeat two and three until no point changes its group. It has converged. Picture flags on a map, towns joining the nearest flag, flags moving to the middle of their towns.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 40,
+       "y": 220,
+       "w": 330,
+       "h": 100,
+       "text": "4. repeat",
+       "sub": "until nobody switches",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "s3",
+        "s4"
+       ]
+      },
+      {
+       "arrow": [
+        "s4",
+        "s2"
+       ],
+       "bend": -30,
+       "dash": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: a bad start",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are the lesson's six points. A, B and C sit bottom left. D, E and F sit top right. By eye, two obvious groups.",
+     "do": [
+      {
+       "chart": "k1",
+       "x": 30,
+       "y": 56,
+       "w": 370,
+       "h": 374,
+       "title": "six points, k = 2",
+       "xd": [
+        0,
+        9
+       ],
+       "yd": [
+        0,
+        9
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "dot": "pA",
+       "chart": "k1",
+       "at": [
+        1,
+        1
+       ],
+       "text": "A",
+       "dx": 12,
+       "dy": 4,
+       "size": 19,
+       "anchor": "start"
+      },
+      {
+       "dot": "pB",
+       "chart": "k1",
+       "at": [
+        1,
+        2
+       ],
+       "text": "B",
+       "dx": -12,
+       "dy": -10,
+       "size": 19,
+       "anchor": "end"
+      },
+      {
+       "dot": "pC",
+       "chart": "k1",
+       "at": [
+        2,
+        2
+       ],
+       "text": "C",
+       "dx": 12,
+       "dy": 4,
+       "size": 19,
+       "anchor": "start"
+      },
+      {
+       "dot": "pD",
+       "chart": "k1",
+       "at": [
+        6,
+        6
+       ],
+       "text": "D",
+       "dx": 12,
+       "dy": 6,
+       "size": 19,
+       "anchor": "start"
+      },
+      {
+       "dot": "pE",
+       "chart": "k1",
+       "at": [
+        7,
+        7
+       ],
+       "text": "E",
+       "dx": 12,
+       "dy": 2,
+       "size": 19,
+       "anchor": "start"
+      },
+      {
+       "dot": "pF",
+       "chart": "k1",
+       "at": [
+        6,
+        8
+       ],
+       "text": "F",
+       "dx": 12,
+       "dy": 2,
+       "size": 19,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "We ask for two clusters, and start badly on purpose. Both centres go inside the left group: mu one on A, mu two on B.",
+     "do": [
+      {
+       "dot": "c1",
+       "chart": "k1",
+       "at": [
+        1,
+        1
+       ],
+       "text": "μ₁",
+       "tone": "blue",
+       "r": 9,
+       "size": 20,
+       "dy": 20,
+       "dx": 0,
+       "anchor": "middle"
+      },
+      {
+       "dot": "c2",
+       "chart": "k1",
+       "at": [
+        1,
+        2
+       ],
+       "text": "μ₂",
+       "tone": "purple",
+       "r": 9,
+       "size": 20,
+       "dy": -34,
+       "dx": 0,
+       "anchor": "middle"
+      },
+      {
+       "box": "i1",
+       "x": 420,
+       "y": 70,
+       "w": 350,
+       "h": 90,
+       "text": "start: μ₁ = A, μ₂ = B",
+       "sub": "both on the same side",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Assign. A sits on mu one, distance zero. Every other point is a little closer to B than to A. Even C is: 1 from B, 2 from A.",
+     "do": [
+      {
+       "box": "i2",
+       "x": 420,
+       "y": 180,
+       "w": 350,
+       "h": 90,
+       "text": "C: 1 to μ₂, 2 to μ₁",
+       "sub": "so C joins μ₂",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So cluster one is just A, and cluster two is the other five. A clearly wrong split. D, E and F only land with B and C because both centres began on the same side.",
+     "do": [
+      {
+       "hide": "pA"
+      },
+      {
+       "hide": "pB"
+      },
+      {
+       "hide": "pC"
+      },
+      {
+       "hide": "pD"
+      },
+      {
+       "hide": "pE"
+      },
+      {
+       "hide": "pF"
+      },
+      {
+       "dot": "qA",
+       "chart": "k1",
+       "at": [
+        1,
+        1
+       ],
+       "text": "A",
+       "dx": 12,
+       "dy": 4,
+       "size": 19,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "dot": "qB",
+       "chart": "k1",
+       "at": [
+        1,
+        2
+       ],
+       "text": "B",
+       "dx": -12,
+       "dy": -10,
+       "size": 19,
+       "anchor": "end",
+       "tone": "purple"
+      },
+      {
+       "dot": "qC",
+       "chart": "k1",
+       "at": [
+        2,
+        2
+       ],
+       "text": "C",
+       "dx": 12,
+       "dy": 4,
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "dot": "qD",
+       "chart": "k1",
+       "at": [
+        6,
+        6
+       ],
+       "text": "D",
+       "dx": 12,
+       "dy": 6,
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "dot": "qE",
+       "chart": "k1",
+       "at": [
+        7,
+        7
+       ],
+       "text": "E",
+       "dx": 12,
+       "dy": 2,
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "dot": "qF",
+       "chart": "k1",
+       "at": [
+        6,
+        8
+       ],
+       "text": "F",
+       "dx": 12,
+       "dy": 2,
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "box": "i3",
+       "x": 420,
+       "y": 290,
+       "w": 350,
+       "h": 90,
+       "text": "{A}  vs  {B, C, D, E, F}",
+       "sub": "clearly wrong",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Update, then reassign",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now update. Mu one is the average of just A, so it stays at one, one. Mu two is the average of B, C, D, E and F.",
+     "do": [
+      {
+       "chart": "k2",
+       "x": 30,
+       "y": 56,
+       "w": 370,
+       "h": 374,
+       "title": "round 1: update",
+       "xd": [
+        0,
+        9
+       ],
+       "yd": [
+        0,
+        9
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "dot": "pA",
+       "chart": "k2",
+       "at": [
+        1,
+        1
+       ],
+       "text": "A",
+       "dx": 12,
+       "dy": 4,
+       "size": 19,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "dot": "pB",
+       "chart": "k2",
+       "at": [
+        1,
+        2
+       ],
+       "text": "B",
+       "dx": -12,
+       "dy": -10,
+       "size": 19,
+       "anchor": "end",
+       "tone": "purple"
+      },
+      {
+       "dot": "pC",
+       "chart": "k2",
+       "at": [
+        2,
+        2
+       ],
+       "text": "C",
+       "dx": 12,
+       "dy": 4,
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "dot": "pD",
+       "chart": "k2",
+       "at": [
+        6,
+        6
+       ],
+       "text": "D",
+       "dx": 12,
+       "dy": 6,
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "dot": "pE",
+       "chart": "k2",
+       "at": [
+        7,
+        7
+       ],
+       "text": "E",
+       "dx": 12,
+       "dy": 2,
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "dot": "pF",
+       "chart": "k2",
+       "at": [
+        6,
+        8
+       ],
+       "text": "F",
+       "dx": 12,
+       "dy": 2,
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "dot": "c1",
+       "chart": "k2",
+       "at": [
+        1,
+        1
+       ],
+       "text": "μ₁",
+       "tone": "blue",
+       "r": 9,
+       "size": 20,
+       "dy": 22,
+       "dx": 0,
+       "anchor": "middle"
+      },
+      {
+       "dot": "c2o",
+       "chart": "k2",
+       "at": [
+        1,
+        2
+       ],
+       "text": "μ₂",
+       "tone": "purple",
+       "r": 9,
+       "size": 20,
+       "dy": -34,
+       "dx": 0,
+       "anchor": "middle"
+      },
+      {
+       "eq": "u",
+       "x": 595,
+       "y": 82,
+       "size": 24,
+       "parts": [
+        [
+         "μ₂ = mean of B, C, D, E, F",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Across: one plus two plus six plus seven plus six is 22, over five, 4.4. Up: 25 over five, 5.0. So mu two jumps to 4.4, 5.0, dragged up and to the right by D, E and F.",
+     "speak": "Across: one plus two plus six plus seven plus six is 22, over five, four point four. Up: 25 over five, five point nought. So mu two jumps to four point four, five point nought, dragged up and to the right by D, E and F.",
+     "do": [
+      {
+       "hide": "c2o"
+      },
+      {
+       "series": "jp",
+       "chart": "k2",
+       "pts": [
+        [
+         1,
+         2
+        ],
+        [
+         4.4,
+         5.0
+        ]
+       ],
+       "tone": "purple",
+       "dash": true
+      },
+      {
+       "dot": "c2",
+       "chart": "k2",
+       "at": [
+        4.4,
+        5.0
+       ],
+       "text": "μ₂",
+       "tone": "purple",
+       "r": 9,
+       "size": 20,
+       "dy": -18,
+       "dx": 0,
+       "anchor": "middle"
+      },
+      {
+       "eq": "u2",
+       "x": 595,
+       "y": 124,
+       "size": 24,
+       "tone": "purple",
+       "parts": [
+        [
+         "(22/5, 25/5) = (4.4, 5.0)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Reassign. B is 1.00 from mu one but 20.56 from the new mu two. So B switches to cluster one.",
+     "speak": "Reassign. B is 1 point nought nought from mu one but 20 point five six from the new mu two. So B switches to cluster one.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 420,
+       "y": 160,
+       "w": 350,
+       "h": 80,
+       "text": "B: 1.00 vs 20.56",
+       "sub": "switches to μ₁",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Your turn. C is at two, two. What is its squared distance to the new mu two, at 4.4, 5.0? Pause and work it out.",
+     "speak": "Your turn. C is at two, two. What is its squared distance to the new mu two, at four point four, five point nought? Pause and work it out.",
+     "ask": {
+      "q": "C = (2, 2). What is its squared distance to μ₂ = (4.4, 5.0)?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "r2",
+       "x": 420,
+       "y": 255,
+       "w": 350,
+       "h": 80,
+       "text": "C (2, 2) to μ₂ (4.4, 5.0)",
+       "sub": "= ?",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Across is minus 2.4, squared 5.76. Up is minus 3, squared 9. Total, 14.76, against only 2 to mu one, so C switches too. D is 50 from mu one and 3.56 from mu two, so it stays.",
+     "speak": "Across is minus 2 point four, squared 5 point seven six. Up is minus 3, squared 9. Total, 14 point seven six, against only 2 to mu one, so C switches too. D is 50 from mu one and 3 point five six from mu two, so it stays.",
+     "do": [
+      {
+       "sub": "r2",
+       "text": "5.76 + 9 = 14.76 → switches"
+      },
+      {
+       "box": "r3",
+       "x": 420,
+       "y": 350,
+       "w": 350,
+       "h": 80,
+       "text": "D: 50 vs 3.56",
+       "sub": "stays with μ₂",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Converged",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The groups are now A, B, C and D, E, F: exactly the split your eye saw.",
+     "do": [
+      {
+       "chart": "k3",
+       "x": 30,
+       "y": 56,
+       "w": 370,
+       "h": 374,
+       "title": "round 2: converged",
+       "xd": [
+        0,
+        9
+       ],
+       "yd": [
+        0,
+        9
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "dot": "pA",
+       "chart": "k3",
+       "at": [
+        1,
+        1
+       ],
+       "text": "A",
+       "dx": 12,
+       "dy": 4,
+       "size": 19,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "dot": "pB",
+       "chart": "k3",
+       "at": [
+        1,
+        2
+       ],
+       "text": "B",
+       "dx": -12,
+       "dy": -10,
+       "size": 19,
+       "anchor": "end",
+       "tone": "blue"
+      },
+      {
+       "dot": "pC",
+       "chart": "k3",
+       "at": [
+        2,
+        2
+       ],
+       "text": "C",
+       "dx": 12,
+       "dy": 4,
+       "size": 19,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "dot": "pD",
+       "chart": "k3",
+       "at": [
+        6,
+        6
+       ],
+       "text": "D",
+       "dx": 12,
+       "dy": 6,
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "dot": "pE",
+       "chart": "k3",
+       "at": [
+        7,
+        7
+       ],
+       "text": "E",
+       "dx": 12,
+       "dy": 2,
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "dot": "pF",
+       "chart": "k3",
+       "at": [
+        6,
+        8
+       ],
+       "text": "F",
+       "dx": 12,
+       "dy": 2,
+       "size": 19,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "dot": "c1o",
+       "chart": "k3",
+       "at": [
+        1.0,
+        1.0
+       ],
+       "text": "μ₁",
+       "tone": "blue",
+       "r": 9,
+       "size": 20,
+       "dy": 22,
+       "dx": 0,
+       "anchor": "middle"
+      },
+      {
+       "dot": "c2o",
+       "chart": "k3",
+       "at": [
+        4.4,
+        5.0
+       ],
+       "text": "μ₂",
+       "tone": "purple",
+       "r": 9,
+       "size": 20,
+       "dy": -18,
+       "dx": 0,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "Update once more. Mu one moves to the average of A, B and C: 1.33, 1.67. Mu two moves to the average of D, E and F: 6.33, 7.0.",
+     "speak": "Update once more. Mu one moves to the average of A, B and C: 1 point three three, 1 point six seven. Mu two moves to the average of D, E and F: 6 point three three, 7 point nought.",
+     "do": [
+      {
+       "hide": "c1o"
+      },
+      {
+       "hide": "c2o"
+      },
+      {
+       "dot": "c1",
+       "chart": "k3",
+       "at": [
+        1.333,
+        1.667
+       ],
+       "tone": "blue",
+       "r": 9
+      },
+      {
+       "dot": "c2",
+       "chart": "k3",
+       "at": [
+        6.333,
+        7.0
+       ],
+       "text": "μ₂",
+       "tone": "purple",
+       "r": 9,
+       "size": 20,
+       "dy": -18,
+       "dx": -30,
+       "anchor": "middle"
+      },
+      {
+       "box": "v1",
+       "x": 420,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "μ₁ = (1.33, 1.67)",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "v2",
+       "x": 420,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "μ₂ = (6.33, 7.0)",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Reassign against those, and nothing changes. Every point is still closest to the centre it already had. Nobody switches, so the loop stops.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 420,
+       "y": 260,
+       "w": 350,
+       "h": 70,
+       "text": "nobody switches → done",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The final WCSS: 1.33 from the left group plus 2.67 from the right, which is 4.0. Two rounds, even from a deliberately bad start.",
+     "speak": "The final W C S S: 1 point three three from the left group plus 2 point six seven from the right, which is 4 point nought. Two rounds, even from a deliberately bad start.",
+     "do": [
+      {
+       "box": "v4",
+       "x": 420,
+       "y": 345,
+       "w": 350,
+       "h": 80,
+       "text": "WCSS = 1.33 + 2.67",
+       "sub": "= 4.0",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it always stops",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why must the loop stop? Each step can only lower WCSS, or leave it the same. Here's our example, step by step.",
+     "speak": "Why must the loop stop? Each step can only lower W C S S, or leave it the same. Here's our example, step by step.",
+     "do": [
+      {
+       "chart": "wc",
+       "x": 40,
+       "y": 56,
+       "w": 460,
+       "h": 370,
+       "title": "WCSS after each step",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        180
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         150,
+         "150"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "start"
+        ],
+        [
+         2,
+         "update"
+        ],
+        [
+         3,
+         "reassign"
+        ],
+        [
+         4,
+         "update"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "wb",
+       "chart": "wc",
+       "data": [
+        [
+         1,
+         164.0,
+         "164",
+         "red"
+        ],
+        [
+         2,
+         61.2,
+         "61.2",
+         "amber"
+        ],
+        [
+         3,
+         28.88,
+         "28.88",
+         "amber"
+        ],
+        [
+         4,
+         4.0,
+         "4.0",
+         "green"
+        ]
+       ],
+       "bw": 56
+      }
+     ]
+    },
+    {
+     "say": "Assigning each point to its nearest centre is the best you can do with the centres fixed. And the mean is the spot with the smallest squared distance to its points. So the total never goes up, and eventually nobody switches.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 520,
+       "y": 70,
+       "w": 250,
+       "h": 90,
+       "text": "assign",
+       "sub": "best for fixed centres",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "y2",
+       "x": 520,
+       "y": 175,
+       "w": 250,
+       "h": 90,
+       "text": "update",
+       "sub": "mean = least squares",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A puzzle. Two people run k-means on the identical data, with the identical k, and get different groups. How can that happen? Pause and decide.",
+     "ask": {
+      "q": "Same data, same k, two runs of k-means, different final clusters. How?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Stopping is guaranteed; the best answer isn't. Depending on where the centres start, the loop can settle in a poorer spot, a local optimum. So real software runs it several times and keeps the lowest WCSS.",
+     "speak": "Stopping is guaranteed; the best answer isn't. Depending on where the centres start, the loop can settle in a poorer spot, a local optimum. So real software runs it several times and keeps the lowest W C S S.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 520,
+       "y": 285,
+       "w": 250,
+       "h": 130,
+       "text": "can stop in a\nworse spot",
+       "sub": "→ restart, keep lowest",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Choosing k: the elbow",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "k-means needs k before it starts. So why not just pick the k with the lowest WCSS, like picking the model with the lowest error? Pause and decide.",
+     "speak": "k-means needs k before it starts. So why not just pick the k with the lowest W C S S, like picking the model with the lowest error? Pause and decide.",
+     "ask": {
+      "q": "Why can't you just choose the k with the lowest WCSS?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how many groups?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Because WCSS always falls as k grows: more centres hug the points more tightly. With one cluster per point, it's exactly zero. Here's the best possible WCSS at each k for our six points.",
+     "speak": "Because W C S S always falls as k grows: more centres hug the points more tightly. With one cluster per point, it's exactly zero. Here's the best possible W C S S at each k for our six points.",
+     "do": [
+      {
+       "chart": "el",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 360,
+       "title": "best WCSS for each k (six points)",
+       "xd": [
+        0.6,
+        6.4
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         25,
+         "25"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         75,
+         "75"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "ec",
+       "chart": "el",
+       "pts": [
+        [
+         1,
+         84.17
+        ],
+        [
+         2,
+         4.0
+        ],
+        [
+         3,
+         2.33
+        ],
+        [
+         4,
+         1.33
+        ],
+        [
+         5,
+         0.5
+        ],
+        [
+         6,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1500
+      },
+      {
+       "dot": "ed1",
+       "chart": "el",
+       "at": [
+        1,
+        84.17
+       ],
+       "text": "84.2",
+       "dy": -16,
+       "dx": 14,
+       "anchor": "start",
+       "size": 17
+      },
+      {
+       "dot": "ed2",
+       "chart": "el",
+       "at": [
+        2,
+        4.0
+       ],
+       "text": "4.0",
+       "dy": -16,
+       "dx": 0,
+       "anchor": "middle",
+       "size": 17
+      },
+      {
+       "dot": "ed3",
+       "chart": "el",
+       "at": [
+        3,
+        2.33
+       ],
+       "text": "2.3",
+       "dy": -16,
+       "dx": 0,
+       "anchor": "middle",
+       "size": 17
+      },
+      {
+       "dot": "ed4",
+       "chart": "el",
+       "at": [
+        4,
+        1.33
+       ],
+       "text": "1.3",
+       "dy": -16,
+       "dx": 0,
+       "anchor": "middle",
+       "size": 17
+      },
+      {
+       "dot": "ed5",
+       "chart": "el",
+       "at": [
+        5,
+        0.5
+       ],
+       "text": "0.5",
+       "dy": -16,
+       "dx": 0,
+       "anchor": "middle",
+       "size": 17
+      },
+      {
+       "dot": "ed6",
+       "chart": "el",
+       "at": [
+        6,
+        0.0
+       ],
+       "text": "0",
+       "dy": -16,
+       "dx": 0,
+       "anchor": "middle",
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "So instead you look for the elbow: the point where adding a group stops buying much. Here it's sharp, at k equals two, from 84.2 down to 4.0. After that, very little.",
+     "speak": "So instead you look for the elbow: the point where adding a group stops buying much. Here it's sharp, at k equals two, from 84 point two down to 4 point nought. After that, very little.",
+     "do": [
+      {
+       "dot": "ee",
+       "chart": "el",
+       "at": [
+        2,
+        4.0
+       ],
+       "tone": "amber",
+       "r": 10
+      },
+      {
+       "box": "e1",
+       "x": 530,
+       "y": 90,
+       "w": 240,
+       "h": 90,
+       "text": "elbow at k = 2",
+       "sub": "the bend",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The catch: real data often gives a smooth curve with no clear bend, and people read it differently. The lesson's own chart bends near three, yet two or four could be defended.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 530,
+       "y": 200,
+       "w": 240,
+       "h": 120,
+       "text": "real data:\noften no clear bend",
+       "sub": "a judgment call",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The silhouette score",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second heuristic is the silhouette score, from Rousseeuw in 1987.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "silhouette: how well does each point fit?",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "For each point, a is its average distance to the rest of its own cluster. b is its average distance to the nearest other cluster.",
+     "do": [
+      {
+       "box": "sa",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "a",
+       "sub": "avg distance, own cluster",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "box": "sb",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "b",
+       "sub": "avg distance, nearest other",
+       "tone": "purple",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The score is b minus a, divided by the bigger of the two. It runs from minus one, badly matched, to plus one, well matched.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 215,
+       "size": 34,
+       "parts": [
+        [
+         "s = ",
+         "l"
+        ],
+        [
+         "(b − a)",
+         "n",
+         "amber"
+        ],
+        [
+         " / max(a, b)",
+         "d"
+        ]
+       ]
+      },
+      {
+       "note": "sr",
+       "x": 400,
+       "y": 258,
+       "text": "−1 badly matched … +1 well matched",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Point B, in the final split. It is 1 from A and 1 from C, so a is 1. It is 6.40, 7.81 and 7.81 from D, E and F, so b is 7.34. Then 7.34 minus 1, over 7.34, is 0.86. A very good fit.",
+     "speak": "Point B, in the final split. It is 1 from A and 1 from C, so a is 1. It is 6 point four nought, 7 point eight one and 7 point eight one from D, E and F, so b is 7 point three four. Then 7 point three four minus 1, over 7 point three four, is nought point eight six. A very good fit.",
+     "do": [
+      {
+       "box": "sx",
+       "x": 110,
+       "y": 285,
+       "w": 580,
+       "h": 80,
+       "text": "B: a = 1, b = 7.34  →  s = 6.34 / 7.34 ≈ 0.86",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Average the score over all points for each k, and pick the k with the highest. The catch: it can disagree with the elbow, and it can favour a small k, even two, that is tidy but useless for your question.",
+     "do": [
+      {
+       "note": "sc",
+       "x": 400,
+       "y": 400,
+       "text": "neither the elbow nor the silhouette is a calculator for k",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the whole tree",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now hierarchical clustering. It skips choosing k by building every level of grouping at once. Start with each point as its own cluster.",
+     "do": [
+      {
+       "chart": "dg",
+       "x": 30,
+       "y": 50,
+       "w": 600,
+       "h": 380,
+       "title": "merge distance (single linkage)",
+       "xd": [
+        0,
+        8
+       ],
+       "yd": [
+        0,
+        6.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "A"
+        ],
+        [
+         2,
+         "B"
+        ],
+        [
+         3,
+         "C"
+        ],
+        [
+         5,
+         "D"
+        ],
+        [
+         6,
+         "E"
+        ],
+        [
+         7,
+         "F"
+        ]
+       ],
+       "pl": 46,
+       "pb": 30
+      },
+      {
+       "note": "dn",
+       "x": 715,
+       "y": 90,
+       "text": "6 points,\n6 clusters",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Merge the two closest clusters and record the distance. A and B are exactly 1 apart, and so are B and C, so all three join at 1.00.",
+     "speak": "Merge the two closest clusters and record the distance. A and B are exactly 1 apart, and so are B and C, so all three join at 1 point nought nought.",
+     "do": [
+      {
+       "series": "dl1",
+       "chart": "dg",
+       "pts": [
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         1.0
+        ],
+        [
+         3,
+         1.0
+        ],
+        [
+         3,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      },
+      {
+       "series": "dl2",
+       "chart": "dg",
+       "pts": [
+        [
+         2,
+         0
+        ],
+        [
+         2,
+         1.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 400
+      },
+      {
+       "dot": "dh1",
+       "chart": "dg",
+       "at": [
+        2,
+        1.0
+       ],
+       "text": "1.00",
+       "dy": 14,
+       "dx": 26,
+       "size": 18,
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "hide": "dn"
+      },
+      {
+       "note": "dn2",
+       "x": 715,
+       "y": 90,
+       "text": "join at 1.00",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Next, D and E are 1.41 apart, and E and F are 1.41 apart too. So the right group forms at 1.41.",
+     "speak": "Next, D and E are 1 point four one apart, and E and F are 1 point four one apart too. So the right group forms at 1 point four one.",
+     "do": [
+      {
+       "series": "dl3",
+       "chart": "dg",
+       "pts": [
+        [
+         5,
+         0
+        ],
+        [
+         5,
+         1.414
+        ],
+        [
+         7,
+         1.414
+        ],
+        [
+         7,
+         0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 900
+      },
+      {
+       "series": "dl4",
+       "chart": "dg",
+       "pts": [
+        [
+         6,
+         0
+        ],
+        [
+         6,
+         1.414
+        ]
+       ],
+       "tone": "purple",
+       "ms": 400
+      },
+      {
+       "dot": "dh2",
+       "chart": "dg",
+       "at": [
+        6,
+        1.414
+       ],
+       "text": "1.41",
+       "dy": -14,
+       "dx": 26,
+       "size": 18,
+       "tone": "purple",
+       "r": 3
+      },
+      {
+       "note": "dn3",
+       "x": 715,
+       "y": 130,
+       "text": "join at 1.41",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Last, the two groups join. Using single linkage, their distance is their closest pair, C and D, at 5.66. One cluster remains.",
+     "speak": "Last, the two groups join. Using single linkage, their distance is their closest pair, C and D, at 5 point six six. One cluster remains.",
+     "do": [
+      {
+       "series": "dl5",
+       "chart": "dg",
+       "pts": [
+        [
+         2,
+         1.0
+        ],
+        [
+         2,
+         5.657
+        ],
+        [
+         6,
+         5.657
+        ],
+        [
+         6,
+         1.414
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1200
+      },
+      {
+       "dot": "dh3",
+       "chart": "dg",
+       "at": [
+        4,
+        5.657
+       ],
+       "text": "5.66",
+       "dy": -14,
+       "size": 18,
+       "tone": "amber",
+       "r": 3
+      },
+      {
+       "note": "dn4",
+       "x": 715,
+       "y": 170,
+       "text": "root at 5.66",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That tree is a dendrogram. The leaves are the points, and every join is labelled with the distance at which it happened. Like a family tree of similarity.",
+     "do": [
+      {
+       "note": "dn5",
+       "x": 715,
+       "y": 260,
+       "text": "a\ndendrogram",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cutting the tree",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You choose k only at the end, by cutting the tree. Draw a flat line across it. The number of branches the line crosses is your number of clusters.",
+     "do": [
+      {
+       "chart": "dg",
+       "x": 30,
+       "y": 50,
+       "w": 600,
+       "h": 380,
+       "title": "cut anywhere: k is chosen last",
+       "xd": [
+        0,
+        8
+       ],
+       "yd": [
+        0,
+        6.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "A"
+        ],
+        [
+         2,
+         "B"
+        ],
+        [
+         3,
+         "C"
+        ],
+        [
+         5,
+         "D"
+        ],
+        [
+         6,
+         "E"
+        ],
+        [
+         7,
+         "F"
+        ]
+       ],
+       "pl": 46,
+       "pb": 30
+      },
+      {
+       "series": "dl1",
+       "chart": "dg",
+       "pts": [
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         1.0
+        ],
+        [
+         3,
+         1.0
+        ],
+        [
+         3,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      },
+      {
+       "series": "dl2",
+       "chart": "dg",
+       "pts": [
+        [
+         2,
+         0
+        ],
+        [
+         2,
+         1.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 400
+      },
+      {
+       "dot": "dh1",
+       "chart": "dg",
+       "at": [
+        2,
+        1.0
+       ],
+       "text": "1.00",
+       "dy": 14,
+       "dx": 26,
+       "size": 18,
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "series": "dl3",
+       "chart": "dg",
+       "pts": [
+        [
+         5,
+         0
+        ],
+        [
+         5,
+         1.414
+        ],
+        [
+         7,
+         1.414
+        ],
+        [
+         7,
+         0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 900
+      },
+      {
+       "series": "dl4",
+       "chart": "dg",
+       "pts": [
+        [
+         6,
+         0
+        ],
+        [
+         6,
+         1.414
+        ]
+       ],
+       "tone": "purple",
+       "ms": 400
+      },
+      {
+       "dot": "dh2",
+       "chart": "dg",
+       "at": [
+        6,
+        1.414
+       ],
+       "text": "1.41",
+       "dy": -14,
+       "dx": 26,
+       "size": 18,
+       "tone": "purple",
+       "r": 3
+      },
+      {
+       "series": "dl5",
+       "chart": "dg",
+       "pts": [
+        [
+         2,
+         1.0
+        ],
+        [
+         2,
+         5.657
+        ],
+        [
+         6,
+         5.657
+        ],
+        [
+         6,
+         1.414
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1200
+      },
+      {
+       "dot": "dh3",
+       "chart": "dg",
+       "at": [
+        4,
+        5.657
+       ],
+       "text": "5.66",
+       "dy": -14,
+       "size": 18,
+       "tone": "amber",
+       "r": 3
+      }
+     ]
+    },
+    {
+     "say": "Cut at a height of 3. The line crosses two branches. Two clusters: A, B, C and D, E, F, the same split k-means found.",
+     "do": [
+      {
+       "series": "ct1",
+       "chart": "dg",
+       "pts": [
+        [
+         0.3,
+         3
+        ],
+        [
+         7.7,
+         3
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "cut at 3",
+       "lat": [
+        7.4,
+        3
+       ],
+       "ldy": -14
+      },
+      {
+       "note": "k2",
+       "x": 715,
+       "y": 140,
+       "text": "k = 2",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Cut lower, at 1.2. Now it crosses four branches: A, B and C together, then D, E and F on their own.",
+     "speak": "Cut lower, at 1 point two. Now it crosses four branches: A, B and C together, then D, E and F on their own.",
+     "do": [
+      {
+       "series": "ct2",
+       "chart": "dg",
+       "pts": [
+        [
+         0.3,
+         1.2
+        ],
+        [
+         7.7,
+         1.2
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "cut at 1.2",
+       "lat": [
+        4,
+        1.2
+       ],
+       "ldy": -14
+      },
+      {
+       "note": "k4",
+       "x": 715,
+       "y": 300,
+       "text": "k = 4",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Different heights give different k, all from one tree, computed once.",
+     "do": [
+      {
+       "note": "k9",
+       "x": 715,
+       "y": 210,
+       "text": "one tree,\nmany k",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Linkage: distance between groups",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One choice hides inside that tree. How far apart are two groups, rather than two points? The rule you pick is called the linkage.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "linkage = the distance between two groups",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Single linkage uses the closest pair, one from each group. Complete linkage uses the farthest pair. Average linkage uses the average over every pair.",
+     "do": [
+      {
+       "box": "lk1",
+       "x": 30,
+       "y": 80,
+       "w": 236,
+       "h": 100,
+       "text": "single",
+       "sub": "closest pair",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "lk2",
+       "x": 282,
+       "y": 80,
+       "w": 236,
+       "h": 100,
+       "text": "complete",
+       "sub": "farthest pair",
+       "tone": "purple",
+       "size": 22
+      },
+      {
+       "box": "lk3",
+       "x": 534,
+       "y": 80,
+       "w": 236,
+       "h": 100,
+       "text": "average",
+       "sub": "mean of all pairs",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Take our two groups, A, B, C and D, E, F. Which rule gives the biggest distance between them, and which the smallest? Pause and decide.",
+     "ask": {
+      "q": "Between {A,B,C} and {D,E,F}: which linkage gives the biggest distance, which the smallest?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Single is always the smallest: the closest pair, C to D, is 5.66. Complete is always the biggest: the farthest pair, A to F, is 8.60. Average sits between, at 7.35, over all nine pairs.",
+     "speak": "Single is always the smallest: the closest pair, C to D, is 5 point six six. Complete is always the biggest: the farthest pair, A to F, is 8 point six nought. Average sits between, at 7 point three five, over all nine pairs.",
+     "do": [
+      {
+       "sub": "lk1",
+       "text": "C–D = 5.66"
+      },
+      {
+       "sub": "lk2",
+       "text": "A–F = 8.60"
+      },
+      {
+       "sub": "lk3",
+       "text": "9 pairs: 7.35"
+      }
+     ]
+    },
+    {
+     "say": "Why it matters. Under single linkage one close pair is enough to merge, which can build straggly chains. Complete linkage merges only when even the most different members are close, so groups are tighter. Average sits between.",
+     "do": [
+      {
+       "box": "lk4",
+       "x": 30,
+       "y": 220,
+       "w": 740,
+       "h": 80,
+       "text": "single → straggly chains · complete → tight groups",
+       "sub": "average → in between",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So the same distances can give a different tree under a different rule. A dendrogram is not the dendrogram. State your linkage, and say why.",
+     "do": [
+      {
+       "note": "lk5",
+       "x": 400,
+       "y": 350,
+       "text": "\"a\" dendrogram, not \"the\" dendrogram",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same tree, other questions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The Hierarchical Risk Parity class uses this tree to split portfolio weight. But the tree itself knows nothing about portfolios.",
+     "do": [
+      {
+       "chart": "sg",
+       "x": 30,
+       "y": 50,
+       "w": 520,
+       "h": 380,
+       "title": "sectors by behaviour (illustrative)",
+       "xd": [
+        0.4,
+        6
+       ],
+       "yd": [
+        0,
+        0.9
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.8,
+         "0.80"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "Tech"
+        ],
+        [
+         2,
+         "Financials"
+        ],
+        [
+         3,
+         "Healthcare"
+        ],
+        [
+         4.4,
+         "Energy"
+        ],
+        [
+         5.4,
+         "Utilities"
+        ]
+       ],
+       "pl": 50,
+       "pb": 30
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson's picture of five equity sectors, grouped by behaviour, with no portfolio in sight. Tech and Financials join first, then Healthcare. Energy and Utilities pair up. The two blocs only meet at the top.",
+     "do": [
+      {
+       "series": "q1",
+       "chart": "sg",
+       "pts": [
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         0.3
+        ],
+        [
+         2,
+         0.3
+        ],
+        [
+         2,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 700
+      },
+      {
+       "series": "q2",
+       "chart": "sg",
+       "pts": [
+        [
+         1.5,
+         0.3
+        ],
+        [
+         1.5,
+         0.55
+        ],
+        [
+         3,
+         0.55
+        ],
+        [
+         3,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 700
+      },
+      {
+       "series": "q3",
+       "chart": "sg",
+       "pts": [
+        [
+         4.4,
+         0
+        ],
+        [
+         4.4,
+         0.35
+        ],
+        [
+         5.4,
+         0.35
+        ],
+        [
+         5.4,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 700
+      },
+      {
+       "series": "q4",
+       "chart": "sg",
+       "pts": [
+        [
+         2.25,
+         0.55
+        ],
+        [
+         2.25,
+         0.8
+        ],
+        [
+         4.9,
+         0.8
+        ],
+        [
+         4.9,
+         0.35
+        ]
+       ],
+       "tone": "purple",
+       "ms": 900
+      },
+      {
+       "note": "sn1",
+       "chart": "sg",
+       "at": [
+        2,
+        0.62
+       ],
+       "text": "growth-sensitive",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "note": "sn2",
+       "chart": "sg",
+       "at": [
+        4.9,
+        0.44
+       ],
+       "text": "defensive",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Cutting it would answer how many behavioural groups there are, and who belongs where. Nothing about how much money to put in each.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 570,
+       "y": 60,
+       "w": 200,
+       "h": 80,
+       "text": "regimes",
+       "sub": "group days",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The same machinery groups trading days into regimes, many instruments into a few baskets, or near-duplicate signals before they go into a model. It doesn't care whether the points are assets, days or signals.",
+     "do": [
+      {
+       "box": "o2",
+       "x": 570,
+       "y": 160,
+       "w": 200,
+       "h": 80,
+       "text": "baskets",
+       "sub": "group instruments",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "box": "o3",
+       "x": 570,
+       "y": 260,
+       "w": 200,
+       "h": 80,
+       "text": "duplicates",
+       "sub": "group signals",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "note": "o4",
+       "x": 670,
+       "y": 390,
+       "text": "same tool,\nother things",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It always finds groups",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the most important idea in the lesson. Suppose I scatter thirty points completely at random, pure noise, and ask k-means for three groups. What comes back? Pause and decide.",
+     "ask": {
+      "q": "Thirty points of pure random noise, k-means asked for 3 groups. What do you get back?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "chart": "nz",
+       "x": 30,
+       "y": 56,
+       "w": 380,
+       "h": 374,
+       "title": "30 random points",
+       "xd": [
+        0,
+        9
+       ],
+       "yd": [
+        0,
+        9
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "dot": "n0",
+       "chart": "nz",
+       "at": [
+        2.27,
+        1.78
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n1",
+       "chart": "nz",
+       "at": [
+        2.68,
+        7.31
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n2",
+       "chart": "nz",
+       "at": [
+        6.08,
+        5.41
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n3",
+       "chart": "nz",
+       "at": [
+        4.17,
+        4.65
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n4",
+       "chart": "nz",
+       "at": [
+        6.51,
+        0.81
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n5",
+       "chart": "nz",
+       "at": [
+        4.85,
+        6.25
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n6",
+       "chart": "nz",
+       "at": [
+        1.62,
+        8.27
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n7",
+       "chart": "nz",
+       "at": [
+        1.38,
+        6.54
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n8",
+       "chart": "nz",
+       "at": [
+        1.24,
+        3.37
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n9",
+       "chart": "nz",
+       "at": [
+        6.34,
+        4.39
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n10",
+       "chart": "nz",
+       "at": [
+        4.2,
+        1.61
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n11",
+       "chart": "nz",
+       "at": [
+        1.86,
+        2.52
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n12",
+       "chart": "nz",
+       "at": [
+        2.03,
+        7.4
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n13",
+       "chart": "nz",
+       "at": [
+        1.19,
+        5.2
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n14",
+       "chart": "nz",
+       "at": [
+        7.68,
+        5.61
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n15",
+       "chart": "nz",
+       "at": [
+        2.05,
+        6.94
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n16",
+       "chart": "nz",
+       "at": [
+        8.11,
+        7.33
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n17",
+       "chart": "nz",
+       "at": [
+        6.68,
+        1.24
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n18",
+       "chart": "nz",
+       "at": [
+        3.74,
+        5.09
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n19",
+       "chart": "nz",
+       "at": [
+        6.51,
+        0.78
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n20",
+       "chart": "nz",
+       "at": [
+        2.79,
+        2.05
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n21",
+       "chart": "nz",
+       "at": [
+        2.61,
+        5.89
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n22",
+       "chart": "nz",
+       "at": [
+        8.44,
+        8.38
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n23",
+       "chart": "nz",
+       "at": [
+        1.38,
+        6.27
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n24",
+       "chart": "nz",
+       "at": [
+        6.04,
+        2.72
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n25",
+       "chart": "nz",
+       "at": [
+        3.14,
+        4.95
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n26",
+       "chart": "nz",
+       "at": [
+        2.93,
+        1.46
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n27",
+       "chart": "nz",
+       "at": [
+        6.06,
+        3.56
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n28",
+       "chart": "nz",
+       "at": [
+        2.78,
+        1.94
+       ],
+       "r": 5.5
+      },
+      {
+       "dot": "n29",
+       "chart": "nz",
+       "at": [
+        7.04,
+        7.63
+       ],
+       "r": 5.5
+      }
+     ]
+    },
+    {
+     "say": "Three groups. Every time. Asking for k groups means you always get k groups, and here they even look tidy, each with its own centre.",
+     "do": [
+      {
+       "hide": "n0"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "hide": "n2"
+      },
+      {
+       "hide": "n3"
+      },
+      {
+       "hide": "n4"
+      },
+      {
+       "hide": "n5"
+      },
+      {
+       "hide": "n6"
+      },
+      {
+       "hide": "n7"
+      },
+      {
+       "hide": "n8"
+      },
+      {
+       "hide": "n9"
+      },
+      {
+       "hide": "n10"
+      },
+      {
+       "hide": "n11"
+      },
+      {
+       "hide": "n12"
+      },
+      {
+       "hide": "n13"
+      },
+      {
+       "hide": "n14"
+      },
+      {
+       "hide": "n15"
+      },
+      {
+       "hide": "n16"
+      },
+      {
+       "hide": "n17"
+      },
+      {
+       "hide": "n18"
+      },
+      {
+       "hide": "n19"
+      },
+      {
+       "hide": "n20"
+      },
+      {
+       "hide": "n21"
+      },
+      {
+       "hide": "n22"
+      },
+      {
+       "hide": "n23"
+      },
+      {
+       "hide": "n24"
+      },
+      {
+       "hide": "n25"
+      },
+      {
+       "hide": "n26"
+      },
+      {
+       "hide": "n27"
+      },
+      {
+       "hide": "n28"
+      },
+      {
+       "hide": "n29"
+      },
+      {
+       "dot": "m0",
+       "chart": "nz",
+       "at": [
+        2.27,
+        1.78
+       ],
+       "tone": "purple",
+       "r": 6.5
+      },
+      {
+       "dot": "m1",
+       "chart": "nz",
+       "at": [
+        2.68,
+        7.31
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m2",
+       "chart": "nz",
+       "at": [
+        6.08,
+        5.41
+       ],
+       "tone": "green",
+       "r": 6.5
+      },
+      {
+       "dot": "m3",
+       "chart": "nz",
+       "at": [
+        4.17,
+        4.65
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m4",
+       "chart": "nz",
+       "at": [
+        6.51,
+        0.81
+       ],
+       "tone": "purple",
+       "r": 6.5
+      },
+      {
+       "dot": "m5",
+       "chart": "nz",
+       "at": [
+        4.85,
+        6.25
+       ],
+       "tone": "green",
+       "r": 6.5
+      },
+      {
+       "dot": "m6",
+       "chart": "nz",
+       "at": [
+        1.62,
+        8.27
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m7",
+       "chart": "nz",
+       "at": [
+        1.38,
+        6.54
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m8",
+       "chart": "nz",
+       "at": [
+        1.24,
+        3.37
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m9",
+       "chart": "nz",
+       "at": [
+        6.34,
+        4.39
+       ],
+       "tone": "green",
+       "r": 6.5
+      },
+      {
+       "dot": "m10",
+       "chart": "nz",
+       "at": [
+        4.2,
+        1.61
+       ],
+       "tone": "purple",
+       "r": 6.5
+      },
+      {
+       "dot": "m11",
+       "chart": "nz",
+       "at": [
+        1.86,
+        2.52
+       ],
+       "tone": "purple",
+       "r": 6.5
+      },
+      {
+       "dot": "m12",
+       "chart": "nz",
+       "at": [
+        2.03,
+        7.4
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m13",
+       "chart": "nz",
+       "at": [
+        1.19,
+        5.2
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m14",
+       "chart": "nz",
+       "at": [
+        7.68,
+        5.61
+       ],
+       "tone": "green",
+       "r": 6.5
+      },
+      {
+       "dot": "m15",
+       "chart": "nz",
+       "at": [
+        2.05,
+        6.94
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m16",
+       "chart": "nz",
+       "at": [
+        8.11,
+        7.33
+       ],
+       "tone": "green",
+       "r": 6.5
+      },
+      {
+       "dot": "m17",
+       "chart": "nz",
+       "at": [
+        6.68,
+        1.24
+       ],
+       "tone": "purple",
+       "r": 6.5
+      },
+      {
+       "dot": "m18",
+       "chart": "nz",
+       "at": [
+        3.74,
+        5.09
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m19",
+       "chart": "nz",
+       "at": [
+        6.51,
+        0.78
+       ],
+       "tone": "purple",
+       "r": 6.5
+      },
+      {
+       "dot": "m20",
+       "chart": "nz",
+       "at": [
+        2.79,
+        2.05
+       ],
+       "tone": "purple",
+       "r": 6.5
+      },
+      {
+       "dot": "m21",
+       "chart": "nz",
+       "at": [
+        2.61,
+        5.89
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m22",
+       "chart": "nz",
+       "at": [
+        8.44,
+        8.38
+       ],
+       "tone": "green",
+       "r": 6.5
+      },
+      {
+       "dot": "m23",
+       "chart": "nz",
+       "at": [
+        1.38,
+        6.27
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m24",
+       "chart": "nz",
+       "at": [
+        6.04,
+        2.72
+       ],
+       "tone": "purple",
+       "r": 6.5
+      },
+      {
+       "dot": "m25",
+       "chart": "nz",
+       "at": [
+        3.14,
+        4.95
+       ],
+       "tone": "blue",
+       "r": 6.5
+      },
+      {
+       "dot": "m26",
+       "chart": "nz",
+       "at": [
+        2.93,
+        1.46
+       ],
+       "tone": "purple",
+       "r": 6.5
+      },
+      {
+       "dot": "m27",
+       "chart": "nz",
+       "at": [
+        6.06,
+        3.56
+       ],
+       "tone": "purple",
+       "r": 6.5
+      },
+      {
+       "dot": "m28",
+       "chart": "nz",
+       "at": [
+        2.78,
+        1.94
+       ],
+       "tone": "purple",
+       "r": 6.5
+      },
+      {
+       "dot": "m29",
+       "chart": "nz",
+       "at": [
+        7.04,
+        7.63
+       ],
+       "tone": "green",
+       "r": 6.5
+      },
+      {
+       "dot": "nc0",
+       "chart": "nz",
+       "at": [
+        2.27,
+        5.99
+       ],
+       "tone": "amber",
+       "r": 10
+      },
+      {
+       "dot": "nc1",
+       "chart": "nz",
+       "at": [
+        4.42,
+        1.86
+       ],
+       "tone": "amber",
+       "r": 10
+      },
+      {
+       "dot": "nc2",
+       "chart": "nz",
+       "at": [
+        6.93,
+        6.43
+       ],
+       "tone": "amber",
+       "r": 10
+      },
+      {
+       "box": "nb",
+       "x": 440,
+       "y": 70,
+       "w": 330,
+       "h": 90,
+       "text": "noise in",
+       "sub": "3 tidy groups out",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That's why validating clustering differs from validating a classifier. A classifier is scored against labels that really exist. Clustering only measures how tight its own groups are, and can improve that on any input.",
+     "do": [
+      {
+       "box": "nv1",
+       "x": 440,
+       "y": 180,
+       "w": 330,
+       "h": 100,
+       "text": "classifier",
+       "sub": "scored on real labels",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "nv2",
+       "x": 440,
+       "y": 295,
+       "w": 330,
+       "h": 100,
+       "text": "clustering",
+       "sub": "only its own tightness",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So a clean-looking split proves only that the algorithm ran. The only real check is evidence the clustering never saw.",
+     "do": [
+      {
+       "note": "nn",
+       "x": 605,
+       "y": 420,
+       "text": "check against what it never saw",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A regime map with no labels",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's research scenario. Each day gets a list of features: realised volatility, trend strength, cross-asset correlation, and credit spread momentum. No day has a regime label.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 80,
+       "text": "each day: volatility · trend · correlation · credit momentum",
+       "sub": "no labels",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Run k-means with k equals three on two years of these. Out come clusters that look like calm trending, calm range-bound, and stressed days.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 165,
+       "w": 230,
+       "h": 80,
+       "text": "calm trending",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "c2",
+       "x": 285,
+       "y": 165,
+       "w": 230,
+       "h": 80,
+       "text": "calm range",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "c3",
+       "x": 530,
+       "y": 165,
+       "w": 230,
+       "h": 80,
+       "text": "stressed",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "That feels satisfying. And it's exactly the moment to remember that k-means would have given three clusters of some kind regardless.",
+     "do": [
+      {
+       "pulse": "c3"
+      }
+     ]
+    },
+    {
+     "say": "The honest next step: check it against things the clustering never saw. Do the stressed days match dates known to be volatile, from news, VIX levels or known events? Does the split hold if the features shift a little, or with k equals four?",
+     "do": [
+      {
+       "box": "ch",
+       "x": 40,
+       "y": 270,
+       "w": 720,
+       "h": 80,
+       "text": "check: known volatile dates · shifted features · k = 4",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A map that survives that is a real discovery. A map only checked against the clustering that produced it is the algorithm confirming its own output.",
+     "do": [
+      {
+       "note": "rm",
+       "x": 400,
+       "y": 395,
+       "text": "survives outside checks = finding  ·  checked by itself = nothing",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: switch strategies Monday?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill. That researcher's three regimes look beautifully separated, and the proposal is to switch strategies by cluster from Monday. What do you ask for first? Pause and pick one of four.",
+     "ask": {
+      "q": "Three clean regimes, switch strategies Monday. What do you ask for first?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "d1",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 105,
+       "text": "1. nothing more:\nclean and intuitive",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "d2",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 105,
+       "text": "2. check stressed days vs\nknown dates; shift inputs, k=4",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "d3",
+       "x": 30,
+       "y": 185,
+       "w": 360,
+       "h": 105,
+       "text": "3. rerun from several\nstarts, keep lowest WCSS",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "d4",
+       "x": 410,
+       "y": 185,
+       "w": 360,
+       "h": 105,
+       "text": "4. pick k by best\nsilhouette instead",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Answer two. Groups that line up with evidence the clustering never saw, and that hold when the inputs shift a little, are a finding. Anything less is a hypothesis.",
+     "do": [
+      {
+       "hide": "d2"
+      },
+      {
+       "box": "d2g",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 105,
+       "text": "2. check stressed days vs\nknown dates; shift inputs, k=4",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Answer one is the trap: a clean picture only proves the objective went down. Answer three is good practice, but it makes the clusters stable, not meaningful. Answer four swaps one heuristic for another.",
+     "do": [
+      {
+       "cross": "d1"
+      },
+      {
+       "dim": "d3"
+      },
+      {
+       "cross": "d4"
+      },
+      {
+       "note": "dx",
+       "x": 400,
+       "y": 330,
+       "text": "stability ≠ meaning · a heuristic ≠ a check",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This case is illustrative, not a historical event.",
+     "do": [
+      {
+       "note": "dy",
+       "x": 400,
+       "y": 400,
+       "text": "illustrative, not a real event",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice, clustering is a first pass, not a final answer. Run k-means over a few values of k, and a tree too, and look at the elbow, the silhouette and the tree together.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 60,
+       "w": 310,
+       "h": 100,
+       "text": "1. explore",
+       "sub": "k-means, tree, both scores",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "That gives a hypothesis. Then check it against something the algorithm never had: known event dates, a separate classification, or an expert's judgment.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 450,
+       "y": 60,
+       "w": 310,
+       "h": 100,
+       "text": "2. check outside",
+       "sub": "events, other labels, experts",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "u1",
+        "u2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On desks, it's used for risk buckets and diversification checks, to shortlist pairs for cointegration tests, to spot crowded trades, and to label market regimes by grouping dates instead of assets.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 80,
+       "text": "risk buckets · pair shortlists · crowded trades · regime labels",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And as in the LASSO and Ridge class, scale your features first. Both methods measure distance directly, so a feature with a bigger raw range dominates, whether or not it matters more.",
+     "speak": "And as in the lasso and Ridge class, scale your features first. Both methods measure distance directly, so a feature with a bigger raw range dominates, whether or not it matters more.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 40,
+       "y": 295,
+       "w": 720,
+       "h": 100,
+       "text": "standardise features first",
+       "sub": "or the biggest-numbered feature decides everything",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways this goes wrong. First, and most important: treating a clean-looking plot as proof the clusters are real.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 58,
+       "text": "1. clean plot ≠ real groups",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, k-means assumes roughly round blobs of similar size. Give it stretched shapes, very unequal sizes, or one group nested inside another, and it mis-sorts, even when your eye finds it obvious.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 140,
+       "w": 720,
+       "h": 58,
+       "text": "2. k-means wants round, similar-sized blobs",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Third, forgetting to standardise the features.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 210,
+       "w": 720,
+       "h": 58,
+       "text": "3. unscaled features distort every distance",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Fourth, trusting a single k-means run. Our example recovered cleanly, but that isn't guaranteed. Compare several restarts, or use a smarter start like k-means++.",
+     "speak": "Fourth, trusting a single k-means run. Our example recovered cleanly, but that isn't guaranteed. Compare several restarts, or use a smarter start like k-means plus plus.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 58,
+       "text": "4. one run can land in a poor spot",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Fifth, forgetting that the linkage rule, single, complete, average or Ward, changes the tree. State it and justify it.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 350,
+       "w": 720,
+       "h": 58,
+       "text": "5. linkage choice changes the tree",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's badge says this is a concept, not built or tested anywhere in this repo. That's now partly out of date.",
+     "do": [
+      {
+       "box": "q0",
+       "x": 40,
+       "y": 50,
+       "w": 720,
+       "h": 70,
+       "text": "lesson badge: \"not built or tested here\" — out of date",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "k-means now appears in a few of the repo's research tools, describing day types and chart shapes. Those are descriptions, not banked verdicts.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 135,
+       "w": 720,
+       "h": 70,
+       "text": "k-means in research tools: day types, chart shapes",
+       "sub": "descriptive only",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The one clustering idea with a ledger verdict is rule A's risk budget, where legs correlated 0.30 or more share one budget. The Sharpe gain was plus 0.28, but its interval runs from minus 0.05 to plus 0.68. Too small to tell.",
+     "speak": "The one clustering idea with a ledger verdict is rule A's risk budget, where legs correlated nought point three or more share one budget. The Sharpe gain was plus nought point two eight, but its interval runs from minus nought point nought five to plus nought point six eight. Too small to tell.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 80,
+       "text": "correlation-cluster budget: underpowered",
+       "sub": "Sharpe gain +0.28 [−0.05, +0.68]",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It did pass this lesson's kind of outside check, beating 99.5% of 200 random-cluster placebos. The ledger reads NQ, SPX500 and US30 as about one bet, and EURUSD with USDCHF as about one.",
+     "speak": "It did pass this lesson's kind of outside check, beating 99 point five percent of 200 random-cluster placebos. The ledger reads N Q, S P X five hundred and U S thirty as about one bet, and euro dollar with dollar Swiss franc as about one.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 40,
+       "y": 315,
+       "w": 720,
+       "h": 70,
+       "text": "beat 99.5% of random clusters · NQ+SPX500+US30 ≈ one bet",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Hierarchical clustering as a market-structure map hasn't been tested here. The desk's Correlation Lab shows live risk clusters: ask whether they'd survive these checks.",
+     "do": [
+      {
+       "note": "q4",
+       "x": 400,
+       "y": 418,
+       "text": "Correlation Lab: would its clusters survive these checks?",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. k-means loops: assign each point to its nearest centre, move each centre to the mean. It always stops, not always at the best answer, and you choose k first.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "k-means: assign, update, repeat",
+       "sub": "converges, maybe locally; k chosen first",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Hierarchical clustering merges the closest groups into a tree, and you choose k at the end by cutting it. The linkage rule shapes the tree.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "tree: merge closest, cut later",
+       "sub": "linkage changes the tree",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And clustering is unsupervised. It finds groups in anything, so a clean split proves nothing until it survives evidence it never saw.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "proposes structure, never proves it",
+       "sub": "check against what it never saw",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live distance calculator and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: live calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
