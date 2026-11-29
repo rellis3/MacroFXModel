@@ -41,6 +41,14 @@ for name in INSTRUMENTS:
                     "after": prof["after"].round(4).tolist()},
         "diag": diag,
     }
+    dp = TABLES / f"a1_distribution_{name}.json"
+    if dp.exists():
+        dd = json.loads(dp.read_text())
+        page["instruments"][name]["dist"] = {
+            "bins_log2": dd["bins_log2"],
+            "horizons": {h: {k: v[k] for k in ("pct", "p90_p10", "p99_p50", "median_per_day", "mean_per_day",
+                                                "acf1_logvol", "hist_share", "n_windows")}
+                         for h, v in dd["horizons"].items()}}
     r3p = TABLES / f"a2_validation_{name}_run3.json"
     if r3p.exists():
         r3 = json.loads(r3p.read_text())

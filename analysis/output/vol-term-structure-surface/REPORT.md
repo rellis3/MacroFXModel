@@ -11,7 +11,10 @@
 | A1 surface + Gate 0 | **done**. Data fit for use, with the exceptions listed below |
 | A2 deseasonalise | **closed: failed three rounds** (run 3 rule: top-1%-trimmed max/min ≤ 1.5 and daily-cycle bump < 0.05). The 5-minute horizon is dropped; A3 starts from 30 minutes |
 | Data checks D1-D6 (run 3) | **done**: prices clean against an independent download; NQ closure days removed |
-| A3 state variables | **brief written, waiting for owner go** (book §11) |
+| A1 description (vol distribution by horizon) | **done** (`tables/a1_distribution_<INSTR>.json`, book §12) |
+| C.OG coverage review | **done**: 4 gaps found, amendments in book §12 (slot-relative 5m, build-up variable, forecast baseline, B no longer gated on A5) + 2w horizon |
+| A1b cross-horizon description | **brief written, waiting for owner go** (book §12) |
+| A3 state variables | **brief revised, waiting for owner go** (book §12) |
 | A4 state map | **not started** (blocked by A2) |
 
 ## Data
@@ -192,3 +195,36 @@ judged on a per-bucket top-1%-trimmed mean as well. Outputs `tables/a2_validatio
 | **pass** | **no** | **no** | **no** | **no** |
 
 Broad fail. As written in the brief, the 5-minute horizon is dropped and A3 starts from 30 minutes. No fourth round.
+
+## A1 description: the vol distribution at each horizon
+
+Script `scripts/vol-term-structure/a1_distribution.py`, output `tables/a1_distribution_<INSTR>.json`. Raw vol of every
+non-overlapping window; no forward outcome. p90/p10:
+
+| | 5m | 30m | 2h | 1d | 1w | 2w | 4w |
+|---|---|---|---|---|---|---|---|
+| EURUSD | 5.85 | 4.27 | 3.88 | 2.37 | 2.10 | 2.04 | 1.99 |
+| GBPUSD | 6.01 | 4.36 | 3.92 | 2.20 | 2.00 | 1.93 | 1.84 |
+| GOLD | 5.72 | 4.22 | 3.80 | 2.47 | 2.30 | 2.26 | 2.16 |
+| NQ | 9.02 | 7.06 | 6.47 | 3.57 | 3.24 | 3.05 | 2.91 |
+
+p99/p50:
+
+| | 5m | 30m | 2h | 1d | 1w | 2w | 4w |
+|---|---|---|---|---|---|---|---|
+| EURUSD | 4.9 | 4.2 | 3.8 | 2.5 | 2.1 | 2.1 | 2.1 |
+| GBPUSD | 5.0 | 4.2 | 3.9 | 2.8 | 2.8 | 3.0 | 2.6 |
+| GOLD | 5.8 | 5.0 | 4.4 | 3.4 | 3.3 | 3.1 | 3.1 |
+| NQ | 7.7 | 6.5 | 5.6 | 3.7 | 3.4 | 3.4 | 2.7 |
+
+Lag-1 correlation of log vol:
+
+| | 5m | 30m | 2h | 1d | 1w | 2w | 4w |
+|---|---|---|---|---|---|---|---|
+| EURUSD | 0.63 | 0.80 | 0.69 | 0.70 | 0.81 | 0.77 | 0.72 |
+| GBPUSD | 0.61 | 0.80 | 0.70 | 0.71 | 0.79 | 0.73 | 0.65 |
+| GOLD | 0.62 | 0.79 | 0.68 | 0.78 | 0.81 | 0.77 | 0.73 |
+| NQ | 0.75 | 0.85 | 0.76 | 0.80 | 0.78 | 0.73 | 0.67 |
+
+The median scaled per day rises with horizon, but the mean scaled per day is the same at every horizon (by
+construction), so the rise is skew only.

@@ -124,7 +124,10 @@ Each track has a null we try to keep, and a gate that has to be passed before th
 - Gate 0, data: coverage, duplicates, DST seams, rolls and bad ticks pass the A1 checks, or fix the data first.
 - Gate 1, state: the A3 variables can be computed in real time with no revision and are stable to small changes in
   smoothing. Otherwise keep only the ones that are.
-- A fails → stop. Record the null, decomposed by component (rule: a null gets decomposed).
+- A fails → record the null, decomposed by component (rule: a null gets decomposed). **Amended 2026-11-29 (§12,
+  amendment 4): Track B still runs.** C.OG's claim is about regime changes and how moves resolve, not about beating
+  HAR at forecasting vol, so B gets its own test against placebo ignitions and a price-only baseline.
+- A fails, B passes → a **resolution layer** without a magnitude edge: C3-C4 in the B5 cells, no C1 sizing claim.
 - A passes, B fails → the result is a **sizing and filter layer** (M1, "an information layer"). Go to C1-C2 only.
   Don't build a direction engine.
 - A and B both pass → C1-C3, including direction trades in the cells where B separated.
@@ -298,15 +301,16 @@ and a state variable that fixes calibration by regime is useful even if average 
 Acceleration (M3 vs M2) is judged separately. It's possible for slope and speed to pass while acceleration fails, as
 it did in `vix-second-derivative`.
 
-- Pass → Track B opens.
-- Fail → bank NULL / UNDERPOWERED with the component breakdown (which of L/S/V/A and which horizon came closest), and
-  stop the programme.
+- Pass → Track B opens, and C1-C2 are open.
+- Fail → bank NULL / UNDERPOWERED with the component breakdown (which of L/S/V/A and which horizon came closest).
+  ~~Stop the programme.~~ Amended 2026-11-29 (§12, amendment 4): Track B runs either way; only C1 sizing closes.
 
 ---
 
 ## 6. Track B: resolution (where the fade-or-continuation question lives)
 
-Opens only if A5 passes.
+~~Opens only if A5 passes.~~ Amended 2026-11-29 (§12, amendment 4): opens after A4 and the A5 verdict whatever that
+verdict is, with its own pre-registration and gate (B5). Still needs the owner's go, like every run.
 
 ### B1. Ignition events
 
@@ -455,6 +459,7 @@ Answers narrow the search families, which cuts the multiplicity penalty.
 | 2026-11-29 | Folded in the useful parts of a ChatGPT version of the plan (§0.3 item 3): Gates 0-1, the 2×2 state map, quantile calibration, GARCH benchmark, ambiguous label, price-only baseline, stepwise context groups, purge/embargo, lockbox check, extra C.OG questions. |
 | 2026-11-29 | Phase 1 started on the laptop (register row `vol-term-structure-surface`, EXPLORATORY). **A1 done**: surface at 5m-4w plus bipower and Parkinson for EURUSD, GBPUSD, GOLD, NQ, 2016-10-03 to 2026-08-20 (the 2026-08-21 session is a 1-hour stub in the local cache, dropped). Gate 0 passes; the rules that failed as written are explained (missing minutes in quiet years = no-tick minutes; short Fridays in US/UK clock-mismatch weeks). **A2 built, validation FAILED**: the 5-minute max/min fell from 32-54x to 1.75 / 1.75 / 1.69 / 3.02 against a 1.5 rule, and the leftover is the 13:30 tails, Moderate releases pooled across clock times, calendar gaps and NQ open/close smoothing. Stopped before A3 as instructed; A3/A4 not started. Page: [vol-term-structure.html](../vol-term-structure.html). Report: `analysis/output/vol-term-structure-surface/REPORT.md`. Needs owner: how to fix A2 (questions box on the page). Note: the §4 data-access blocker applies to cloud sessions only; the laptop cache has all four instruments. |
 | 2026-11-29 | **Data checks D1-D6 and A2 run 3 (owner go).** Prices match an independent download (`data/m1_bidask`, read only to 2026-08-20) on 100% of shared minutes (NQ 99.9999%); no impossible bars, no crossed quotes; calendar clock right wherever releases move price (45/47, 56/59, 33/40, 27/42 clear-reaction type-years; misses explained: NQ peaks at the 14:30 cash open, the FOMC group includes the press conference, 2020 CPI timestamps hand-checked correct). Fixed: five NQ US full-closure days removed. A2 run 3 FAILED the pre-written rule (top-1%-trimmed 5-min max/min <= 1.5 and daily-cycle bump < 0.05): EURUSD 1.41/0.053, GBPUSD 1.35/0.055, GOLD 1.54/0.098, NQ 3.91/0.151. As briefed: the 5-minute horizon is dropped and recorded as a limit of the method; A3 starts from 30 minutes. A3 brief written (section 11), waiting for go. |
+| 2026-11-29 | **C.OG coverage review (owner request: "make sure we are testing all his ideas").** Every line of §0.1 checked against the plan (§12). Four gaps fixed as amendments: (1) his "1-5 min" short end is restored as a same-time-slot version of 5-minute vol (A2's whole-day flattening is not needed for it); (2) "pre positioning" gets a build-up variable (the short/long gap's speed rising while the gap is still small), since the B1 ignition fires only after the jump; (3) the baseline is tested two ways, longer-window realised vol and our forecaster's expected vol; (4) the A5 kill gate no longer stops Track B. Also: a 2-week horizon, and A1's distribution at each horizon is now described (`a1_distribution.py`). New briefs: A1b (how the timeframes relate) and A3 revised, both waiting for go. |
 
 ---
 
@@ -601,3 +606,127 @@ acceleration may only turn after vol has already peaked, which defeats its purpo
 acceleration is usually the first casualty, and why the neighbouring-settings test matters.
 
 **Cost.** About 1-2 hours on the laptop.
+
+---
+
+## 12. C.OG coverage review (2026-11-29, owner request)
+
+The owner asked to check C.OG's message (§0.1) line by line and make sure every idea in it is tested.
+
+| His words | Where it is tested | Status |
+|---|---|---|
+| "a single layer within a several layer structure … an information layer" | Track C; decision tree (§1) | covered |
+| "rather than just the vol zones, I create an actual vol distribution" | A1 (built), A1 description below, A1b | **was thin**: the shape at each horizon was never shown. Now described |
+| "from 1-5 min" | A1 5m; dropped after A2 | **gap**: lost after A2. Amendment 1 |
+| "all the way to 1-4 weeks" | 1w, 4w | small gap: no 2w. Amendment 5 |
+| "first derivatives … the rate of change of volatility" | A3 speed | covered |
+| "second derivative … how fast the rate of change … is changing" | A3 acceleration | covered |
+| "the change between volatility regimes offers big opportunities" | A4 transitions | covered |
+| "significant increase in short term volatility relative to the longer term baseline" | A3 slope, B1 ignition | covered for a realised baseline only. Amendment 3 |
+| "an indication of a developing vol event … pre positioning before large breakouts or large mean reversion" | B1 ignition | **gap**: B1 fires after the jump, which is reacting, not pre-positioning. Amendment 2 |
+| "solve historically for what tends to lead to what" | A4, B3 | covered |
+| "characteristics … point to a mean reversion opportunity vs continuation" | B2-B4 | covered, but **at risk**: B could only open if A5 passed. Amendment 4 |
+
+**Amendments (owner go, 2026-11-29):**
+
+1. **Slot-relative short end.** 5-minute vol divided by its trailing 60-session median for the *same time slot*
+   (hybrid clock key, point-in-time). This asks "is this 13:30 busier than a normal 13:30?", which needs no flat day
+   profile, so A2's failure doesn't block it. 30m and 2h get the same version alongside the run-3 adjusted one. Tested
+   in A1b; if it passes, 5m comes back into A3 in this form only.
+2. **Build-up (pre-ignition) variable.** The short/long gap's speed is in its own trailing top 20% while the gap
+   itself is still below its own trailing 80th percentile. Defined and checked (live, stable, how often) in A3. Whether
+   it comes before large moves is a forward question for A5 (onset target) and a B1 event family, each pre-registered.
+3. **Second baseline.** "Longer term baseline" is tested two ways: longer-window realised vol (as now) and our
+   forecaster's expected vol for the day (hot vs forecast). A3 only checks that a point-in-time forecast history exists
+   for all four instruments back to 2016, or that it can be rebuilt point-in-time from M1. It is used from A5 on.
+4. **Track B no longer waits on A5.** HAR already uses several horizons, so failing to beat it at forecasting vol
+   says little about C.OG's actual claim (regime changes say what kind of move is coming). §1 and §5-§6 are amended:
+   B runs whatever A5 shows, with its own gate. C1 sizing still needs A5.
+5. **2-week horizon** added (10 sessions).
+
+### A1 description: the vol distribution at each horizon (2026-11-29)
+
+`scripts/vol-term-structure/a1_distribution.py` → `tables/a1_distribution_<INSTR>.json`. Raw vol (not adjusted for
+time of day) of every non-overlapping window, 2016-10-03 → 2026-08-20. No forward outcome, nothing fitted.
+
+Width of the distribution, busy window ÷ quiet window (p90/p10):
+
+| | 5m | 30m | 2h | 1d | 1w | 2w | 4w |
+|---|---|---|---|---|---|---|---|
+| EURUSD | 5.85 | 4.27 | 3.88 | 2.37 | 2.10 | 2.04 | 1.99 |
+| GBPUSD | 6.01 | 4.36 | 3.92 | 2.20 | 2.00 | 1.93 | 1.84 |
+| GOLD | 5.72 | 4.22 | 3.80 | 2.47 | 2.30 | 2.26 | 2.16 |
+| NQ | 9.02 | 7.06 | 6.47 | 3.57 | 3.24 | 3.05 | 2.91 |
+
+Tail, worst 1% ÷ median (p99/p50):
+
+| | 5m | 30m | 2h | 1d | 1w | 2w | 4w |
+|---|---|---|---|---|---|---|---|
+| EURUSD | 4.9 | 4.2 | 3.8 | 2.5 | 2.1 | 2.1 | 2.1 |
+| GBPUSD | 5.0 | 4.2 | 3.9 | 2.8 | 2.8 | 3.0 | 2.6 |
+| GOLD | 5.8 | 5.0 | 4.4 | 3.4 | 3.3 | 3.1 | 3.1 |
+| NQ | 7.7 | 6.5 | 5.6 | 3.7 | 3.4 | 3.4 | 2.7 |
+
+Clustering, correlation of log vol with the next window:
+
+| | 5m | 30m | 2h | 1d | 1w | 2w | 4w |
+|---|---|---|---|---|---|---|---|
+| EURUSD | 0.63 | 0.80 | 0.69 | 0.70 | 0.81 | 0.77 | 0.72 |
+| GBPUSD | 0.61 | 0.80 | 0.70 | 0.71 | 0.79 | 0.73 | 0.65 |
+| GOLD | 0.62 | 0.79 | 0.68 | 0.78 | 0.81 | 0.77 | 0.73 |
+| NQ | 0.75 | 0.85 | 0.76 | 0.80 | 0.78 | 0.73 | 0.67 |
+
+Read: short windows are much more spread out and fat-tailed (largely the clock at 5m-2h); vol clusters at every
+horizon. Correction to the first chat read: the *median* scaled to a per-day figure rises with horizon (EURUSD 0.29 at
+5m → 0.43 at 4w), but the *average* scaled per day is identical at every horizon (EURUSD 0.47), as it must be. The
+rising median is only skew (a median sits below the average when there are big outliers), not a term-structure effect.
+
+### A1b brief: how the timeframes relate to each other (PROPOSED, waiting for the owner's go)
+
+**What we are testing.** Owner: "we need the vol distribution across multiple times to analyse the impact against each".
+At the same moment, how does vol at each horizon relate to vol at every other horizon? And does the 5-minute short end
+come back if each window is compared only with the same time slot on past days?
+
+**Why it matters.** C.OG's signal is the gap between short and long vol. If two horizons move almost together (say
+1w and 4w at 0.95), the gap between them is mostly noise and can't carry much. If they are only loosely tied (say 30m
+and 4w at 0.4), there is room for the gap he describes. How often and how far short vol runs away from long vol also
+gives realistic ignition thresholds *before* any outcome is looked at, so the later tests don't tune k to the answer.
+
+**What we'll do, in order** (sessions 2016-10-03 → 2026-08-20; percentiles from trailing data only):
+1. **Snapshot every 30 minutes** (07:00-21:30 London, and at the session end for 1d and up): vol at every horizon.
+   Raw and run-3 adjusted for 30m and 2h; slot-relative for 5m, 30m and 2h.
+2. **Correlation matrix** of log vol between every pair of horizons, per instrument.
+3. **Short given long:** the 30m and 1d distributions (median, p90/p10, p99) split by the 4w level's trailing-year
+   quintile. Does short-term vol just scale up in a high-vol regime, or does its shape change too?
+4. **How often they disagree:** the share of snapshots where the short horizon is in its own top 10% while the long one
+   is in its bottom half (the raw "ignition" shape), and the reverse (the "cooling" shape), for each pair from A3.
+5. **Slot-relative 5m check:** the same daily-cycle check that failed in A2, on slot-relative 5m vol ÷ 2h vol, and the
+   share of its top-10% readings falling in each hour of the day.
+
+**Pass rules (fixed now).** Steps 1-4 are description only, nothing to pass. Step 5: slot-relative 5m returns to A3 if
+the daily-cycle bump is < 0.05 **and** every London hour from 01:00 to 21:00 holds between 0.5× and 2× its even share of
+the top-10% readings, on each instrument. Fail → 5m stays out for that instrument.
+
+**What we won't do.** Nothing is scored against what happens *next* ("does high 4w vol lead to a busy tomorrow?").
+That is the forecast test (A5) and waits for your go.
+
+**One idea worth learning.** Two horizons that overlap in time are correlated just by construction: the last 30
+minutes are part of the last day. So a high 30m-to-1d correlation is partly arithmetic. The gap C.OG watches is only
+interesting where the short horizon moves *more* than that overlap explains.
+
+**Cost.** About 30-45 minutes on the laptop.
+
+### A3 brief, revised for the coverage review (replaces the A3 brief in §11; PROPOSED, waiting for go)
+
+Same aims, pass rules and order as the §11 A3 brief, with these changes:
+- Horizons: 30m, 2h, 1d, 1w, **2w**, 4w, plus slot-relative 5m if A1b step 5 passed (slope pair 5m-slot/2h).
+- **Build-up variable** (amendment 2) is built for each slope pair and has to pass the same live test (match within
+  1e-9 at the three cut-offs) and stability test (≥ 0.8 with neighbouring settings). Also reported: how often it is on,
+  and how often a build-up is followed within the next window by the gap crossing its 80th percentile. That last
+  figure is a property of the variable itself (does a build-up become a gap?), not a price outcome.
+- **Forecast-baseline availability check** (amendment 3): list, per instrument, whether a point-in-time expected-vol
+  history exists from 2016, and if not, whether `VolRangeForecaster` can rebuild it point-in-time from M1. No forecast
+  is scored.
+- The book's A3 noise threshold needs forward vol, so it moves to the A5 pre-registration.
+Cost: about 2 hours.
+
