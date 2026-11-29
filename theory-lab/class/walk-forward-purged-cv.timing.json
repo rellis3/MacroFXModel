@@ -1,0 +1,1926 @@
+{
+ "slug": "walk-forward-purged-cv",
+ "hash": "6d902a1e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1154.497,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.84,
+     "Let's start with a weather forecaster."
+    ],
+    [
+     5.12,
+     12.395,
+     "So you hand them a stack of 365 blank forecast sheets, one for every day of last year, in random order."
+    ]
+   ],
+   "end": 12.395
+  },
+  {
+   "start": 13.145,
+   "sents": [
+    [
+     13.145,
+     19.779,
+     "But all 365 days of actual weather are sitting on the desk too, in a separate pile they can browse."
+    ]
+   ],
+   "end": 19.779
+  },
+  {
+   "start": 20.529,
+   "sents": [
+    [
+     20.529,
+     22.556,
+     "Now they fill in this Tuesday."
+    ],
+    [
+     22.836,
+     25.247,
+     "They never peek at this Tuesday's answer."
+    ],
+    [
+     25.527,
+     28.023,
+     "But they can see that next Tuesday was sunny."
+    ],
+    [
+     28.303,
+     31.716,
+     "And nearby days are usually part of the same warm spell."
+    ]
+   ],
+   "end": 31.716
+  },
+  {
+   "start": 32.466,
+   "sents": [
+    [
+     32.466,
+     35.261,
+     "So the forecasts look better than they really are."
+    ],
+    [
+     35.541,
+     37.695,
+     "The forecaster wasn't dishonest."
+    ],
+    [
+     37.975,
+     40.386,
+     "The setup handed them the answer key."
+    ]
+   ],
+   "end": 40.386
+  },
+  {
+   "start": 41.136,
+   "sents": [
+    [
+     41.136,
+     47.195,
+     "The honest test is how a real forecaster works: one day at a time, knowing only what has already happened."
+    ],
+    [
+     47.475,
+     49.693,
+     "That idea is this whole class."
+    ]
+   ],
+   "end": 49.693
+  },
+  {
+   "start": 50.993,
+   "sents": [
+    [
+     50.993,
+     54.279,
+     "Here's the problem every trading idea runs into."
+    ],
+    [
+     54.559,
+     56.031,
+     "You've built a rule."
+    ],
+    [
+     56.311,
+     59.873,
+     "How do you honestly find out whether it works on data it hasn't seen?"
+    ]
+   ],
+   "end": 59.873
+  },
+  {
+   "start": 60.623,
+   "sents": [
+    [
+     60.623,
+     63.29,
+     "The usual answer is to split the history."
+    ],
+    [
+     63.57,
+     67.538,
+     "The part the rule learns from is called the training set, or in-sample."
+    ],
+    [
+     67.818,
+     71.893,
+     "The part you hold back to grade it is the test set, or out-of-sample."
+    ]
+   ],
+   "end": 71.893
+  },
+  {
+   "start": 72.643,
+   "sents": [
+    [
+     72.643,
+     75.331,
+     "For example, a thousand days of prices."
+    ],
+    [
+     75.611,
+     81.947,
+     "Train on days 1 to 499, then test on days 500 to 599."
+    ]
+   ],
+   "end": 81.947
+  },
+  {
+   "start": 82.697,
+   "sents": [
+    [
+     82.697,
+     83.614,
+     "Simple."
+    ],
+    [
+     83.894,
+     87.414,
+     "But there are two ways this goes wrong, and the second is sneaky."
+    ]
+   ],
+   "end": 87.414
+  },
+  {
+   "start": 88.714,
+   "sents": [
+    [
+     88.714,
+     90.463,
+     "First, the textbook tool."
+    ],
+    [
+     90.743,
+     93.218,
+     "It's called k-fold cross-validation."
+    ]
+   ],
+   "end": 93.218
+  },
+  {
+   "start": 93.968,
+   "sents": [
+    [
+     93.968,
+     98.256,
+     "You chop the data into, say, five groups called folds, assigned at random."
+    ],
+    [
+     98.536,
+     101.16,
+     "Train on four folds, test on the fifth."
+    ],
+    [
+     101.44,
+     106.133,
+     "Then rotate until every fold has been the test once, and average the scores."
+    ]
+   ],
+   "end": 106.133
+  },
+  {
+   "start": 106.883,
+   "sents": [
+    [
+     106.883,
+     111.449,
+     "Each round, the amber squares are the test, and the blue ones are the training data."
+    ],
+    [
+     111.729,
+     114.779,
+     "Notice the test days are scattered all through time."
+    ]
+   ],
+   "end": 114.779
+  },
+  {
+   "start": 115.529,
+   "sents": [
+    [
+     115.529,
+     120.82,
+     "This works when the rows are like shuffled index cards: each one unrelated to its neighbours."
+    ],
+    [
+     121.1,
+     124.385,
+     "Statisticians call that independent, or exchangeable."
+    ],
+    [
+     124.665,
+     128.1,
+     "Shuffling then tells you something real about unseen data."
+    ]
+   ],
+   "end": 128.1
+  },
+  {
+   "start": 129.4,
+   "sents": [
+    [
+     129.4,
+     132.429,
+     "But price data isn't a deck of index cards."
+    ],
+    [
+     132.709,
+     137.104,
+     "It's more like a flip-book, where each page is almost a copy of the page before."
+    ]
+   ],
+   "end": 137.104
+  },
+  {
+   "start": 137.854,
+   "sents": [
+    [
+     137.854,
+     140.222,
+     "Shuffle it, and here's the first problem."
+    ],
+    [
+     140.502,
+     144.086,
+     "Tuesday lands in the test pile, while Wednesday lands in training."
+    ],
+    [
+     144.366,
+     148.078,
+     "The model is graded on Tuesday after learning from Wednesday."
+    ],
+    [
+     148.358,
+     152.134,
+     "That is literal lookahead: using a day that hadn't happened yet."
+    ]
+   ],
+   "end": 152.134
+  },
+  {
+   "start": 152.884,
+   "sents": [
+    [
+     152.884,
+     154.228,
+     "Now a question."
+    ],
+    [
+     154.508,
+     157.665,
+     "Suppose no future day was ever used directly."
+    ],
+    [
+     157.945,
+     160.1,
+     "Could shuffling still flatter the model?"
+    ],
+    [
+     160.38,
+     162.001,
+     "Pause and decide."
+    ]
+   ],
+   "end": 162.001,
+   "ask": {
+    "q": "Even if no future row is used directly, could shuffling still make a model look better than it is?",
+    "at": 162.001,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 169.751,
+   "sents": [
+    [
+     169.751,
+     170.583,
+     "Yes."
+    ],
+    [
+     170.863,
+     176.047,
+     "Nearby days are alike: today's volatility, trend and mood look a lot like yesterday's."
+    ],
+    [
+     176.327,
+     178.461,
+     "That's called serial correlation."
+    ],
+    [
+     178.741,
+     187.039,
+     "A training day right next to a test day sits in almost the same state, so the model can score well by resemblance, not by learning anything that lasts."
+    ]
+   ],
+   "end": 187.039
+  },
+  {
+   "start": 187.789,
+   "sents": [
+    [
+     187.789,
+     190.904,
+     "Random folds break the time order on every fold."
+    ],
+    [
+     191.184,
+     195.365,
+     "Shuffling destroys the one property that made the data safe to test on."
+    ]
+   ],
+   "end": 195.365
+  },
+  {
+   "start": 196.665,
+   "sents": [
+    [
+     196.665,
+     199.396,
+     "The fix is called walk-forward validation."
+    ],
+    [
+     199.676,
+     201.852,
+     "Pick a boundary day, called T."
+    ],
+    [
+     202.132,
+     204.372,
+     "Train only on the days before it."
+    ]
+   ],
+   "end": 204.372
+  },
+  {
+   "start": 205.122,
+   "sents": [
+    [
+     205.122,
+     207.341,
+     "Here i is just the day number."
+    ],
+    [
+     207.621,
+     211.354,
+     "So the training set is every day i that is strictly before T."
+    ]
+   ],
+   "end": 211.354
+  },
+  {
+   "start": 212.104,
+   "sents": [
+    [
+     212.104,
+     218.781,
+     "Then test only on the strict future: from day T, up to T plus h, where h is the length of the test window."
+    ]
+   ],
+   "end": 218.781
+  },
+  {
+   "start": 219.531,
+   "sents": [
+    [
+     219.531,
+     221.195,
+     "No shuffling, ever."
+    ],
+    [
+     221.475,
+     227.491,
+     "It's exactly how the honest forecaster works: learn from everything up to today, make a call about tomorrow."
+    ]
+   ],
+   "end": 227.491
+  },
+  {
+   "start": 228.791,
+   "sents": [
+    [
+     228.791,
+     230.754,
+     "One split is one test."
+    ],
+    [
+     231.034,
+     234.831,
+     "Walk-forward rolls the boundary forward and does it again, and again."
+    ]
+   ],
+   "end": 234.831
+  },
+  {
+   "start": 235.581,
+   "sents": [
+    [
+     235.581,
+     238.547,
+     "Fold one trains, then tests on the next block."
+    ],
+    [
+     238.827,
+     241.771,
+     "Once that test is used, it joins the past."
+    ],
+    [
+     242.051,
+     245.635,
+     "Fold two trains on all of that, and tests on the block after."
+    ],
+    [
+     245.915,
+     247.152,
+     "And so on."
+    ]
+   ],
+   "end": 247.152
+  },
+  {
+   "start": 247.902,
+   "sents": [
+    [
+     247.902,
+     250.334,
+     "Here the training set grows each time."
+    ],
+    [
+     250.614,
+     253.857,
+     "That's an expanding window, and it's the more common choice."
+    ],
+    [
+     254.137,
+     258.489,
+     "A rolling window instead keeps the training length fixed and slides it along."
+    ]
+   ],
+   "end": 258.489
+  },
+  {
+   "start": 259.239,
+   "sents": [
+    [
+     259.239,
+     262.609,
+     "This desk already has a house rule that says the same thing."
+    ],
+    [
+     262.889,
+     268.756,
+     "Every volatility, regime read or score for a window uses only data from before that window."
+    ],
+    [
+     269.036,
+     272.769,
+     "Walk-forward is that rule applied to the whole train and test cycle."
+    ]
+   ],
+   "end": 272.769
+  },
+  {
+   "start": 274.069,
+   "sents": [
+    [
+     274.069,
+     275.776,
+     "Now the sneaky part."
+    ],
+    [
+     276.056,
+     278.936,
+     "Almost no feature is just one day's price."
+    ],
+    [
+     279.216,
+     282.011,
+     "It's built from a rolling window of recent days."
+    ]
+   ],
+   "end": 282.011
+  },
+  {
+   "start": 282.761,
+   "sents": [
+    [
+     282.761,
+     286.537,
+     "Take HV20: the volatility of the last 20 days."
+    ],
+    [
+     286.817,
+     290.358,
+     "Today's value uses today and the 19 days before."
+    ],
+    [
+     290.638,
+     292.771,
+     "Call the window length w."
+    ],
+    [
+     293.051,
+     297.147,
+     "So the feature reaches back from i minus w plus 1, to i."
+    ]
+   ],
+   "end": 297.147
+  },
+  {
+   "start": 297.897,
+   "sents": [
+    [
+     297.897,
+     300.82,
+     "The label is what the model is trained to predict."
+    ],
+    [
+     301.1,
+     304.812,
+     "Say: did a trade opened on day i win over the next 5 days?"
+    ],
+    [
+     305.092,
+     306.905,
+     "Call that horizon H."
+    ],
+    [
+     307.185,
+     309.959,
+     "So the label reaches forward to i plus H."
+    ]
+   ],
+   "end": 309.959
+  },
+  {
+   "start": 310.709,
+   "sents": [
+    [
+     310.709,
+     317.045,
+     "Put them together and one row's reach runs from i minus w plus 1, all the way to i plus H."
+    ],
+    [
+     317.325,
+     321.079,
+     "Remember this: the leak lives in that reach, not in the row's date."
+    ]
+   ],
+   "end": 321.079
+  },
+  {
+   "start": 322.379,
+   "sents": [
+    [
+     322.379,
+     324.683,
+     "Back to our split at day 500."
+    ],
+    [
+     324.963,
+     329.379,
+     "Training is days before 500, and the test starts at 500."
+    ],
+    [
+     329.659,
+     331.835,
+     "By date, it's perfectly clean."
+    ]
+   ],
+   "end": 331.835
+  },
+  {
+   "start": 332.585,
+   "sents": [
+    [
+     332.585,
+     335.06,
+     "Take day 497."
+    ],
+    [
+     335.34,
+     336.748,
+     "It's in training."
+    ],
+    [
+     337.028,
+     339.289,
+     "Its label looks five days ahead."
+    ],
+    [
+     339.569,
+     341.767,
+     "Which days does that label see?"
+    ],
+    [
+     342.047,
+     343.732,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 343.732,
+   "ask": {
+    "q": "Day 497 is in training, and its label looks 5 days ahead. Which days does that label use?",
+    "at": 343.732,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 351.482,
+   "sents": [
+    [
+     351.482,
+     354.575,
+     "It uses prices up to day 502."
+    ],
+    [
+     354.855,
+     359.698,
+     "Days 500, 501 and 502 are in the test window."
+    ],
+    [
+     359.978,
+     363.797,
+     "So the answer key the model trained on already knew part of the test."
+    ]
+   ],
+   "end": 363.797
+  },
+  {
+   "start": 364.547,
+   "sents": [
+    [
+     364.547,
+     371.757,
+     "The same is true for days 495 to 499: five rows whose labels reach into the test."
+    ],
+    [
+     372.037,
+     376.923,
+     "Day 494's label stops at 499, so it's safe."
+    ]
+   ],
+   "end": 376.923
+  },
+  {
+   "start": 377.673,
+   "sents": [
+    [
+     377.673,
+     379.294,
+     "So here's the trap."
+    ],
+    [
+     379.574,
+     382.689,
+     "A clean split date is necessary, but not sufficient."
+    ],
+    [
+     382.969,
+     390.905,
+     "It's like a no-peeking rule that only bans tomorrow's newspaper, while your study notes, built from a several-day average, already summarise it."
+    ]
+   ],
+   "end": 390.905
+  },
+  {
+   "start": 392.205,
+   "sents": [
+    [
+     392.205,
+     395.895,
+     "There's a mirror image of the leak on the other side of the test."
+    ],
+    [
+     396.175,
+     402.277,
+     "Once the test ends at day 599, the next fold wants to train again from day 600."
+    ]
+   ],
+   "end": 402.277
+  },
+  {
+   "start": 403.027,
+   "sents": [
+    [
+     403.027,
+     408.851,
+     "But day 600's HV20 feature uses days 581 to 600."
+    ],
+    [
+     409.131,
+     413.269,
+     "Nineteen of those twenty days are inside the test that was just graded."
+    ]
+   ],
+   "end": 413.269
+  },
+  {
+   "start": 414.019,
+   "sents": [
+    [
+     414.019,
+     420.057,
+     "The feature stops touching the test only when i minus 19 is past 599."
+    ],
+    [
+     420.337,
+     422.833,
+     "That means day 619."
+    ],
+    [
+     423.113,
+     427.977,
+     "So days 600 to 618 must go too: 19 more rows."
+    ]
+   ],
+   "end": 427.977
+  },
+  {
+   "start": 429.277,
+   "sents": [
+    [
+     429.277,
+     431.815,
+     "The fix for both leaks is called purging."
+    ],
+    [
+     432.095,
+     435.957,
+     "The name and the formal treatment are Marcos López de Prado's."
+    ]
+   ],
+   "end": 435.957
+  },
+  {
+   "start": 436.707,
+   "sents": [
+    [
+     436.707,
+     443.299,
+     "For each training row, take its whole reach: back w minus 1 days for the feature, forward H days for the label."
+    ]
+   ],
+   "end": 443.299
+  },
+  {
+   "start": 444.049,
+   "sents": [
+    [
+     444.049,
+     447.526,
+     "Then check whether that reach overlaps the test window at all."
+    ],
+    [
+     447.806,
+     451.966,
+     "The upside-down U means overlap, and the crossed circle means empty."
+    ],
+    [
+     452.246,
+     454.806,
+     "So, not equal to empty means they touch."
+    ]
+   ],
+   "end": 454.806
+  },
+  {
+   "start": 455.556,
+   "sents": [
+    [
+     455.556,
+     458.329,
+     "Every row that touches is dropped from training."
+    ],
+    [
+     458.609,
+     462.535,
+     "Not eyeballed: computed exactly, from w, H and the boundary."
+    ]
+   ],
+   "end": 462.535
+  },
+  {
+   "start": 463.285,
+   "sents": [
+    [
+     463.285,
+     472.565,
+     "Think of throwing out any study flashcard whose notes reach into the material you're about to be quizzed on, even if the card's own date says it belongs in the study pile."
+    ]
+   ],
+   "end": 472.565
+  },
+  {
+   "start": 473.865,
+   "sents": [
+    [
+     473.865,
+     477.833,
+     "Purging removes every row with an exact, computable overlap."
+    ],
+    [
+     478.113,
+     481.398,
+     "But markets stay correlated for longer than any one window."
+    ]
+   ],
+   "end": 481.398
+  },
+  {
+   "start": 482.148,
+   "sents": [
+    [
+     482.148,
+     484.004,
+     "Volatility clusters."
+    ],
+    [
+     484.284,
+     485.927,
+     "Regimes persist."
+    ],
+    [
+     486.207,
+     488.084,
+     "Order flow moves slowly."
+    ],
+    [
+     488.364,
+     492.588,
+     "A hard cutoff at w or H days doesn't fully capture any of that."
+    ]
+   ],
+   "end": 492.588
+  },
+  {
+   "start": 493.338,
+   "sents": [
+    [
+     493.338,
+     499.247,
+     "So an embargo adds a deliberate buffer of e more days, after the test window and its forward purge."
+    ],
+    [
+     499.527,
+     502.194,
+     "No row in it may come back into training."
+    ]
+   ],
+   "end": 502.194
+  },
+  {
+   "start": 502.944,
+   "sents": [
+    [
+     502.944,
+     506.805,
+     "It's like leaving a cake in the oven a little longer than the timer says."
+    ],
+    [
+     507.085,
+     512.333,
+     "The timer is probably right, but ovens aren't perfect, and the margin costs almost nothing."
+    ]
+   ],
+   "end": 512.333
+  },
+  {
+   "start": 513.083,
+   "sents": [
+    [
+     513.083,
+     514.171,
+     "How big?"
+    ],
+    [
+     514.451,
+     518.462,
+     "López de Prado suggests something like 1 percent of the sample."
+    ],
+    [
+     518.742,
+     521.153,
+     "The exact size is a judgment call."
+    ],
+    [
+     521.433,
+     526.809,
+     "The principle isn't: the purge formula is a lower bound on what must go, not a complete answer."
+    ]
+   ],
+   "end": 526.809
+  },
+  {
+   "start": 528.109,
+   "sents": [
+    [
+     528.109,
+     530.69,
+     "Let's count it all on the lesson's example."
+    ],
+    [
+     530.97,
+     532.869,
+     "A thousand daily bars."
+    ],
+    [
+     533.149,
+     535.815,
+     "HV20, so w is 20."
+    ],
+    [
+     536.095,
+     538.613,
+     "A five-day label, so H is 5."
+    ],
+    [
+     538.893,
+     545.954,
+     "The split at day 500, with a 100-day test, so the test is days 500 to 599."
+    ],
+    [
+     546.234,
+     548.282,
+     "And an embargo of 10 days."
+    ]
+   ],
+   "end": 548.282
+  },
+  {
+   "start": 549.032,
+   "sents": [
+    [
+     549.032,
+     555.283,
+     "Backward purge: days 495 to 499, five rows, for the label leak."
+    ]
+   ],
+   "end": 555.283
+  },
+  {
+   "start": 556.033,
+   "sents": [
+    [
+     556.033,
+     561.451,
+     "Forward purge: days 600 to 618, nineteen rows, for the feature leak."
+    ]
+   ],
+   "end": 561.451
+  },
+  {
+   "start": 562.201,
+   "sents": [
+    [
+     562.201,
+     566.617,
+     "Then the embargo: days 619 to 628."
+    ],
+    [
+     566.897,
+     570.439,
+     "Training only resumes on day 629."
+    ]
+   ],
+   "end": 570.439
+  },
+  {
+   "start": 571.189,
+   "sents": [
+    [
+     571.189,
+     579.765,
+     "As one line: 500, plus 100 for the test, plus 19 for the feature window, plus 10 for the embargo, gives 629."
+    ],
+    [
+     580.045,
+     585.101,
+     "Not 600, as the split date alone suggests, and not 619."
+    ]
+   ],
+   "end": 585.101
+  },
+  {
+   "start": 585.851,
+   "sents": [
+    [
+     585.851,
+     593.403,
+     "Around this one test window, 34 training rows are held out: 24 by an exact rule, and 10 as a safety margin."
+    ],
+    [
+     593.683,
+     597.075,
+     "None of that is visible if you only look at the split date."
+    ]
+   ],
+   "end": 597.075
+  },
+  {
+   "start": 598.375,
+   "sents": [
+    [
+     598.375,
+     599.783,
+     "Now you try."
+    ],
+    [
+     600.063,
+     604.329,
+     "Keep everything the same, but swap the 20-day feature for a 60-day one."
+    ],
+    [
+     604.609,
+     606.465,
+     "So w is 60."
+    ],
+    [
+     606.745,
+     608.921,
+     "On what day does training resume?"
+    ],
+    [
+     609.201,
+     610.887,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 610.887,
+   "ask": {
+    "q": "Same example, but a 60-day feature window (w = 60). On what day does training resume?",
+    "at": 610.887,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 618.637,
+   "sents": [
+    [
+     618.637,
+     620.877,
+     "Day 669."
+    ],
+    [
+     621.157,
+     628.773,
+     "The forward purge now runs from day 600 to day 658, which is w minus 1, or 59 rows."
+    ],
+    [
+     629.053,
+     631.015,
+     "Then the 10-day embargo."
+    ],
+    [
+     631.295,
+     636.842,
+     "So 500 plus 100 plus 59 plus 10 is 669."
+    ]
+   ],
+   "end": 636.842
+  },
+  {
+   "start": 637.592,
+   "sents": [
+    [
+     637.592,
+     639.256,
+     "And the backward purge?"
+    ],
+    [
+     639.536,
+     643.589,
+     "Still days 495 to 499."
+    ],
+    [
+     643.869,
+     647.325,
+     "It depends on the label horizon H, not on w."
+    ],
+    [
+     647.605,
+     649.781,
+     "Each window leaks on its own side."
+    ]
+   ],
+   "end": 649.781
+  },
+  {
+   "start": 650.531,
+   "sents": [
+    [
+     650.531,
+     652.025,
+     "One more, quickly."
+    ],
+    [
+     652.305,
+     658.875,
+     "A 10-day feature, a 3-day label, a boundary at day 1000, a 50-day test and a 5-day embargo."
+    ],
+    [
+     659.155,
+     665.214,
+     "That's 1000 plus 50 plus 9 plus 5: training resumes on day 1064."
+    ]
+   ],
+   "end": 665.214
+  },
+  {
+   "start": 666.514,
+   "sents": [
+    [
+     666.514,
+     668.967,
+     "Here's how this looks in a real review."
+    ],
+    [
+     669.247,
+     675.327,
+     "A researcher builds a strategy on HV20, splits by date at day 500, and never shuffles."
+    ],
+    [
+     675.607,
+     680.023,
+     "The out-of-sample Sharpe ratio, its return per unit of risk, looks solid."
+    ]
+   ],
+   "end": 680.023
+  },
+  {
+   "start": 680.773,
+   "sents": [
+    [
+     680.773,
+     686.192,
+     "Day 500's own test feature uses days 481 to 500."
+    ],
+    [
+     686.472,
+     687.645,
+     "That's fine."
+    ],
+    [
+     687.925,
+     691.595,
+     "A live model is allowed everything up to the day it forecasts."
+    ]
+   ],
+   "end": 691.595
+  },
+  {
+   "start": 692.345,
+   "sents": [
+    [
+     692.345,
+     694.499,
+     "The leak is on the training side."
+    ],
+    [
+     694.779,
+     702.395,
+     "Days 495 to 499 have labels built from price moves on day 500 and just after."
+    ],
+    [
+     702.675,
+     706.729,
+     "The model got a preview of the test period before it was asked to forecast it."
+    ]
+   ],
+   "end": 706.729
+  },
+  {
+   "start": 707.479,
+   "sents": [
+    [
+     707.479,
+     710.359,
+     "So the reported Sharpe is quietly inflated."
+    ],
+    [
+     710.639,
+     712.687,
+     "The calendar split was honest."
+    ],
+    [
+     712.967,
+     715.079,
+     "The windows straddling it were not."
+    ]
+   ],
+   "end": 715.079
+  },
+  {
+   "start": 715.829,
+   "sents": [
+    [
+     715.829,
+     717.301,
+     "What do you do first?"
+    ],
+    [
+     717.581,
+     727.095,
+     "Purge days 495 to 499 and 600 to 618, add an embargo, and rerun across many rolled folds."
+    ],
+    [
+     727.375,
+     729.914,
+     "If the Sharpe holds, it's an honest number."
+    ],
+    [
+     730.194,
+     733.159,
+     "If it shrinks, part of the first result was the leak."
+    ]
+   ],
+   "end": 733.159
+  },
+  {
+   "start": 733.909,
+   "sents": [
+    [
+     733.909,
+     738.347,
+     "Purging only five rows would fix the label leak but not the feature leak."
+    ],
+    [
+     738.627,
+     741.4,
+     "And switching to random folds would make it worse."
+    ]
+   ],
+   "end": 741.4
+  },
+  {
+   "start": 742.7,
+   "sents": [
+    [
+     742.7,
+     744.684,
+     "That scenario was made up."
+    ],
+    [
+     744.964,
+     754.265,
+     "This desk has real ones, logged in its evidence ledger under one heading: a backtest that looks too good has a bug, and the bug is usually in what it was allowed to see."
+    ]
+   ],
+   "end": 754.265
+  },
+  {
+   "start": 755.015,
+   "sents": [
+    [
+     755.015,
+     759.325,
+     "A volatility tool scored 95 percent of its wins before entry."
+    ],
+    [
+     759.605,
+     763.679,
+     "The window that labelled a trade a win had opened before the trade did."
+    ],
+    [
+     763.959,
+     766.925,
+     "That's the label leak in its most extreme form."
+    ]
+   ],
+   "end": 766.925
+  },
+  {
+   "start": 767.675,
+   "sents": [
+    [
+     767.675,
+     772.987,
+     "A voting system had a survivorship fix applied, and underneath it sat a deeper look-ahead."
+    ],
+    [
+     773.267,
+     778.301,
+     "With both removed, the honest edge was 0.23 times the cost of trading it."
+    ]
+   ],
+   "end": 778.301
+  },
+  {
+   "start": 779.051,
+   "sents": [
+    [
+     779.051,
+     785.025,
+     "A mean-reversion system's entire edge came from stops that weren't live for the first hour after entry."
+    ],
+    [
+     785.305,
+     789.315,
+     "The simulator let trades survive moves a live stop would have closed."
+    ]
+   ],
+   "end": 789.315
+  },
+  {
+   "start": 790.065,
+   "sents": [
+    [
+     790.065,
+     797.959,
+     "And the Fibonacci-level system won 85.7 percent of trades in the backtest, against 39.6 percent live."
+    ],
+    [
+     798.239,
+     799.689,
+     "Nothing leaked there."
+    ],
+    [
+     799.969,
+     804.044,
+     "The gap was fills and costs, which no validation scheme can see."
+    ]
+   ],
+   "end": 804.044
+  },
+  {
+   "start": 804.794,
+   "sents": [
+    [
+     804.794,
+     810.277,
+     "The ledger's advice: before believing a curve, check what the engine could see at the moment of decision."
+    ]
+   ],
+   "end": 810.277
+  },
+  {
+   "start": 811.577,
+   "sents": [
+    [
+     811.577,
+     814.798,
+     "Purging assumes a row is knowable on its own date."
+    ],
+    [
+     815.078,
+     817.361,
+     "On a live desk, it often isn't."
+    ],
+    [
+     817.641,
+     819.689,
+     "Take a swing low, a pivot."
+    ]
+   ],
+   "end": 819.689
+  },
+  {
+   "start": 820.439,
+   "sents": [
+    [
+     820.439,
+     824.215,
+     "A pivot at bar i is defined by the bars on both sides of it."
+    ],
+    [
+     824.495,
+     828.868,
+     "With three bars either side, its window is i minus 3 to i plus 3."
+    ],
+    [
+     829.148,
+     831.921,
+     "So it can't be known until bar i plus 3."
+    ]
+   ],
+   "end": 831.921
+  },
+  {
+   "start": 832.671,
+   "sents": [
+    [
+     832.671,
+     837.727,
+     "Measure results from the pivot bar, and every result inherits three bars of the future."
+    ],
+    [
+     838.007,
+     840.354,
+     "The desk was bitten by this twice."
+    ]
+   ],
+   "end": 840.354
+  },
+  {
+   "start": 841.104,
+   "sents": [
+    [
+     841.104,
+     848.485,
+     "So every pre-registration here now states, for each input, the bar on which it is first knowable, and starts the outcome window there."
+    ],
+    [
+     848.765,
+     850.941,
+     "The confirmation bar for a pivot."
+    ],
+    [
+     851.221,
+     854.997,
+     "The next morning for a rate the New York Fed publishes a day late."
+    ]
+   ],
+   "end": 854.997
+  },
+  {
+   "start": 856.297,
+   "sents": [
+    [
+     856.297,
+     860.095,
+     "Two traditions reach the same discipline from different directions."
+    ],
+    [
+     860.375,
+     865.26,
+     "From algorithmic trading, Robert Pardo popularised walk-forward optimisation."
+    ],
+    [
+     865.54,
+     871.343,
+     "Roll the split forward many times, and compare in-sample with out-of-sample performance on each roll."
+    ]
+   ],
+   "end": 871.343
+  },
+  {
+   "start": 872.093,
+   "sents": [
+    [
+     872.093,
+     879.005,
+     "His diagnostic is walk-forward efficiency: roughly, out-of-sample performance divided by in-sample performance."
+    ],
+    [
+     879.285,
+     882.591,
+     "Pardo treats about 50 percent or more as acceptable."
+    ],
+    [
+     882.871,
+     886.754,
+     "A low ratio flags settings that were fitted to their training window."
+    ]
+   ],
+   "end": 886.754
+  },
+  {
+   "start": 887.504,
+   "sents": [
+    [
+     887.504,
+     893.392,
+     "From machine learning in finance, López de Prado formalised purged k-fold cross-validation."
+    ],
+    [
+     893.672,
+     900.328,
+     "Purge the overlap and embargo a buffer, and you keep the benefits of using many folds without bringing the lookahead back."
+    ]
+   ],
+   "end": 900.328
+  },
+  {
+   "start": 901.078,
+   "sents": [
+    [
+     901.078,
+     903.275,
+     "Both agree on one thing above all."
+    ],
+    [
+     903.555,
+     906.478,
+     "One good fold out of several is a weak claim."
+    ],
+    [
+     906.758,
+     914.566,
+     "A rule that holds fold after fold is a strong one, for the same reason the multiple-testing class distrusts a single winning slice."
+    ]
+   ],
+   "end": 914.566
+  },
+  {
+   "start": 915.866,
+   "sents": [
+    [
+     915.866,
+     918.767,
+     "So here's the checklist both traditions share."
+    ],
+    [
+     919.047,
+     921.501,
+     "One: never shuffle time-ordered data."
+    ]
+   ],
+   "end": 921.501
+  },
+  {
+   "start": 922.251,
+   "sents": [
+    [
+     922.251,
+     926.432,
+     "Two: know the window length of every feature and label your model touches."
+    ],
+    [
+     926.712,
+     930.509,
+     "Three: compute exactly which rows near a boundary must be purged."
+    ]
+   ],
+   "end": 930.509
+  },
+  {
+   "start": 931.259,
+   "sents": [
+    [
+     931.259,
+     935.59,
+     "Four: add an embargo rather than trusting the purge formula to catch everything."
+    ],
+    [
+     935.87,
+     939.817,
+     "Five: judge a rule by how it behaves across many rolled folds."
+    ]
+   ],
+   "end": 939.817
+  },
+  {
+   "start": 941.117,
+   "sents": [
+    [
+     941.117,
+     942.951,
+     "Now the common mistakes."
+    ],
+    [
+     943.231,
+     947.711,
+     "First, using the standard KFold tool from scikit-learn on time series."
+    ],
+    [
+     947.991,
+     953.751,
+     "By default it doesn't shuffle, but it still trains on folds that come after the test, with no purge."
+    ],
+    [
+     954.031,
+     956.25,
+     "Turning shuffling on makes it worse."
+    ]
+   ],
+   "end": 956.25
+  },
+  {
+   "start": 957.0,
+   "sents": [
+    [
+     957.0,
+     960.691,
+     "Second, trusting a single split because the date is respected."
+    ],
+    [
+     960.971,
+     966.069,
+     "Third, sizing the purge from the feature window alone and forgetting the label horizon."
+    ]
+   ],
+   "end": 966.069
+  },
+  {
+   "start": 966.819,
+   "sents": [
+    [
+     966.819,
+     970.147,
+     "Fourth, treating the embargo as optional extra caution."
+    ],
+    [
+     970.427,
+     972.945,
+     "Purging handles the leak you can compute."
+    ],
+    [
+     973.225,
+     975.635,
+     "The embargo handles the one you can't."
+    ],
+    [
+     975.915,
+     979.243,
+     "Fifth, reporting results from only one or two folds."
+    ]
+   ],
+   "end": 979.243
+  },
+  {
+   "start": 979.993,
+   "sents": [
+    [
+     979.993,
+     982.34,
+     "And the last one is a question for you."
+    ],
+    [
+     982.62,
+     987.591,
+     "Suppose a strategy passes a correctly purged and embargoed walk-forward test."
+    ],
+    [
+     987.871,
+     990.175,
+     "Does that prove it has a real edge?"
+    ],
+    [
+     990.455,
+     992.076,
+     "Pause and decide."
+    ]
+   ],
+   "end": 992.076,
+   "ask": {
+    "q": "A strategy passes a correctly purged and embargoed walk-forward test. Does that prove it has real edge?",
+    "at": 992.076,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 999.826,
+   "sents": [
+    [
+     999.826,
+     1000.679,
+     "No."
+    ],
+    [
+     1000.959,
+     1004.01,
+     "Purging only makes the out-of-sample number honest."
+    ],
+    [
+     1004.29,
+     1012.29,
+     "It says nothing about costs, about whether there's a real reason for the effect, or whether it beats the chance of finding something among many tries."
+    ],
+    [
+     1012.57,
+     1018.543,
+     "And a strategy that fails a purged test failed for a real reason, not because the test was too strict."
+    ]
+   ],
+   "end": 1018.543
+  },
+  {
+   "start": 1019.843,
+   "sents": [
+    [
+     1019.843,
+     1022.51,
+     "So what does this desk's own record say?"
+    ],
+    [
+     1022.79,
+     1029.681,
+     "The four backtests you just saw are banked in the evidence book as context: a base rate to check against, not a signal."
+    ]
+   ],
+   "end": 1029.681
+  },
+  {
+   "start": 1030.431,
+   "sents": [
+    [
+     1030.431,
+     1033.119,
+     "The lesson is also honest about a gap."
+    ],
+    [
+     1033.399,
+     1040.055,
+     "The desk's own split and metrics reporting does one clean chronological split, with no purge or embargo yet."
+    ],
+    [
+     1040.335,
+     1046.137,
+     "That's a gap, not a bug, and worth fixing for strategies whose rolling windows sit near the split date."
+    ]
+   ],
+   "end": 1046.137
+  },
+  {
+   "start": 1046.887,
+   "sents": [
+    [
+     1046.887,
+     1052.349,
+     "And the desk's Honest Forecast Harness runs a true in-sample and out-of-sample split with costs."
+    ],
+    [
+     1052.629,
+     1056.959,
+     "It tells you to ignore out-of-sample results on fewer than 30 trades."
+    ],
+    [
+     1057.239,
+     1059.906,
+     "It's the single-split version of this lesson."
+    ]
+   ],
+   "end": 1059.906
+  },
+  {
+   "start": 1060.656,
+   "sents": [
+    [
+     1060.656,
+     1064.027,
+     "It's a discipline for reading results, not a trading signal."
+    ]
+   ],
+   "end": 1064.027
+  },
+  {
+   "start": 1065.327,
+   "sents": [
+    [
+     1065.327,
+     1068.761,
+     "When a desk result says out-of-sample, ask three questions."
+    ],
+    [
+     1069.041,
+     1070.769,
+     "Was it split by date?"
+    ],
+    [
+     1071.049,
+     1073.353,
+     "Were the windows near the split purged?"
+    ],
+    [
+     1073.633,
+     1076.023,
+     "Does it hold across more than one block?"
+    ]
+   ],
+   "end": 1076.023
+  },
+  {
+   "start": 1076.773,
+   "sents": [
+    [
+     1076.773,
+     1082.106,
+     "Some reports split the history into two halves, early and late, and run the same test on each."
+    ],
+    [
+     1082.386,
+     1083.901,
+     "That's two folds."
+    ],
+    [
+     1084.181,
+     1088.234,
+     "A real effect should show in both, and one good half is a weak claim."
+    ]
+   ],
+   "end": 1088.234
+  },
+  {
+   "start": 1088.984,
+   "sents": [
+    [
+     1088.984,
+     1095.725,
+     "And the desk keeps a lockbox: every London session after the 21st of August 2026 is held out."
+    ],
+    [
+     1096.005,
+     1098.565,
+     "No script may score the main tests on it."
+    ],
+    [
+     1098.845,
+     1102.963,
+     "It gets one sanctioned evaluation, once enough sessions have built up."
+    ]
+   ],
+   "end": 1102.963
+  },
+  {
+   "start": 1104.263,
+   "sents": [
+    [
+     1104.263,
+     1105.479,
+     "Let's recap."
+    ],
+    [
+     1105.759,
+     1107.764,
+     "Never shuffle time series."
+    ],
+    [
+     1108.044,
+     1112.097,
+     "Shuffling puts later days in training and lets look-alike neighbours cheat."
+    ],
+    [
+     1112.377,
+     1117.519,
+     "Walk forward instead: train on the past, test on the strict future, and roll it many times."
+    ]
+   ],
+   "end": 1117.519
+  },
+  {
+   "start": 1118.269,
+   "sents": [
+    [
+     1118.269,
+     1120.85,
+     "The leak lives in the windows, not the dates."
+    ],
+    [
+     1121.13,
+     1132.266,
+     "Purge every training row whose feature or label reaches into the test: in the example, days 495 to 499 and 600 to 618."
+    ]
+   ],
+   "end": 1132.266
+  },
+  {
+   "start": 1133.016,
+   "sents": [
+    [
+     1133.016,
+     1136.515,
+     "Then embargo a buffer for correlation no window captures."
+    ],
+    [
+     1136.795,
+     1143.92,
+     "Training resumes at T plus h plus w minus 1 plus e: day 629, not day 600."
+    ]
+   ],
+   "end": 1143.92
+  },
+  {
+   "start": 1144.67,
+   "sents": [
+    [
+     1144.67,
+     1150.387,
+     "The full lesson has a live calculator for the purge windows, three practice rounds and the further reading."
+    ],
+    [
+     1150.667,
+     1152.097,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1152.097
+  }
+ ]
+}

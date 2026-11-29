@@ -1,0 +1,1968 @@
+{
+ "slug": "options-trading-styles",
+ "hash": "899479e7",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1141.515,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.523,
+     "Saying I trade options tells you almost nothing."
+    ],
+    [
+     5.803,
+     9.003,
+     "One person buys a lottery ticket on a takeover."
+    ],
+    [
+     9.283,
+     12.035,
+     "One is a dealer quoting a thousand strikes."
+    ],
+    [
+     12.315,
+     15.429,
+     "One is a company protecting its euro receipts."
+    ]
+   ],
+   "end": 15.429
+  },
+  {
+   "start": 16.179,
+   "sents": [
+    [
+     16.179,
+     20.147,
+     "Same four positions from the earlier class, completely different bets."
+    ]
+   ],
+   "end": 20.147
+  },
+  {
+   "start": 20.897,
+   "sents": [
+    [
+     20.897,
+     23.223,
+     "And the style decides how you lose."
+    ],
+    [
+     23.503,
+     25.785,
+     "A buyer loses slowly and often."
+    ],
+    [
+     26.065,
+     28.433,
+     "A seller loses rarely, and heavily."
+    ],
+    [
+     28.713,
+     31.38,
+     "A hedger loses the premium on purpose."
+    ]
+   ],
+   "end": 31.38
+  },
+  {
+   "start": 32.13,
+   "sents": [
+    [
+     32.13,
+     38.295,
+     "For each of five styles, we ask: what's the bet, how often does it win, what edge does it need, and how does it fail?"
+    ],
+    [
+     38.575,
+     40.623,
+     "This is a map, not advice."
+    ]
+   ],
+   "end": 40.623
+  },
+  {
+   "start": 41.923,
+   "sents": [
+    [
+     41.923,
+     43.779,
+     "Picture an insurance shop."
+    ],
+    [
+     44.059,
+     49.883,
+     "Its prices are set so that, if its guess about the risk is right, neither side makes money on average."
+    ]
+   ],
+   "end": 49.883
+  },
+  {
+   "start": 50.633,
+   "sents": [
+    [
+     50.633,
+     56.905,
+     "A customer hoping to win big on a rare event is buying a lottery ticket: style one, buying direction."
+    ],
+    [
+     57.185,
+     60.108,
+     "The shop itself is style two, selling premium."
+    ]
+   ],
+   "end": 60.108
+  },
+  {
+   "start": 60.858,
+   "sents": [
+    [
+     60.858,
+     66.703,
+     "A customer who thinks the weather will be wilder than the shop assumes is trading volatility, style three."
+    ],
+    [
+     66.983,
+     70.098,
+     "A homeowner who wants cover is hedging, style four."
+    ]
+   ],
+   "end": 70.098
+  },
+  {
+   "start": 70.848,
+   "sents": [
+    [
+     70.848,
+     77.248,
+     "Buying cover at one shop and selling a near identical policy at another is relative value, style five."
+    ],
+    [
+     77.528,
+     79.896,
+     "The prices are fair on average."
+    ],
+    [
+     80.176,
+     87.237,
+     "So the only ways to win are to know something the price does not, to be paid for a risk you can really carry, or to need the cover."
+    ]
+   ],
+   "end": 87.237
+  },
+  {
+   "start": 88.537,
+   "sents": [
+    [
+     88.537,
+     92.1,
+     "To compare the five fairly, we use one setup for all of them."
+    ],
+    [
+     92.38,
+     94.172,
+     "A stock at 100."
+    ],
+    [
+     94.452,
+     96.927,
+     "Options that expire in 30 days."
+    ],
+    [
+     97.207,
+     99.852,
+     "Implied volatility of 20 percent."
+    ],
+    [
+     100.132,
+     104.356,
+     "Implied volatility is the swing size built into the option's price."
+    ]
+   ],
+   "end": 104.356
+  },
+  {
+   "start": 105.106,
+   "sents": [
+    [
+     105.106,
+     107.645,
+     "How big a move does that price assume?"
+    ],
+    [
+     107.925,
+     113.813,
+     "One expected move is the price, times the volatility, times the square root of the time in years."
+    ]
+   ],
+   "end": 113.813
+  },
+  {
+   "start": 114.563,
+   "sents": [
+    [
+     114.563,
+     116.525,
+     "100 is the price."
+    ],
+    [
+     116.805,
+     119.259,
+     "0.20 is the volatility."
+    ],
+    [
+     119.539,
+     124.275,
+     "The square root of 30 over 365 turns a year's swing into a month's."
+    ],
+    [
+     124.555,
+     127.84,
+     "Multiply them, and you get about 5.73."
+    ],
+    [
+     128.12,
+     132.835,
+     "So the market assumes a typical move of about 5.73 either way."
+    ]
+   ],
+   "end": 132.835
+  },
+  {
+   "start": 133.585,
+   "sents": [
+    [
+     133.585,
+     135.014,
+     "Two more rules."
+    ],
+    [
+     135.294,
+     139.155,
+     "Costs are 10 cents per option leg, the bid-ask spread and commission."
+    ],
+    [
+     139.435,
+     144.769,
+     "And the price really does swing at 20 percent, so realised volatility equals implied."
+    ],
+    [
+     145.049,
+     147.417,
+     "Everything is fair, except the toll."
+    ]
+   ],
+   "end": 147.417
+  },
+  {
+   "start": 148.717,
+   "sents": [
+    [
+     148.717,
+     149.933,
+     "Style one."
+    ],
+    [
+     150.213,
+     154.117,
+     "Buy a call with a strike of 105, for 64 cents."
+    ],
+    [
+     154.397,
+     157.085,
+     "The strike is the fixed price you may buy at."
+    ],
+    [
+     157.365,
+     161.503,
+     "Here's its profit after 30 days, across where the stock might finish."
+    ]
+   ],
+   "end": 161.503
+  },
+  {
+   "start": 162.253,
+   "sents": [
+    [
+     162.253,
+     165.624,
+     "You're betting on direction, size and timing, all at once."
+    ],
+    [
+     165.904,
+     169.488,
+     "The stock must finish above 105 plus the premium."
+    ],
+    [
+     169.768,
+     172.819,
+     "That's about 105.74."
+    ]
+   ],
+   "end": 172.819
+  },
+  {
+   "start": 173.569,
+   "sents": [
+    [
+     173.569,
+     176.342,
+     "It wins 15.8 percent of the time."
+    ],
+    [
+     176.622,
+     182.019,
+     "But the average win is 3.26, against an average loss of 73 cents."
+    ],
+    [
+     182.299,
+     185.201,
+     "The win is about four and a half times the loss."
+    ]
+   ],
+   "end": 185.201
+  },
+  {
+   "start": 185.951,
+   "sents": [
+    [
+     185.951,
+     188.127,
+     "Here's a question from the lesson."
+    ],
+    [
+     188.407,
+     191.073,
+     "It wins only 16 percent of the time."
+    ],
+    [
+     191.353,
+     193.465,
+     "Does that make it a bad trade?"
+    ],
+    [
+     193.745,
+     195.367,
+     "Pause and decide."
+    ]
+   ],
+   "end": 195.367,
+   "ask": {
+    "q": "The long 105 call wins only 16% of the time. Does that make it a bad trade?",
+    "at": 195.367,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 202.117,
+   "sents": [
+    [
+     202.117,
+     202.97,
+     "No."
+    ],
+    [
+     203.25,
+     206.877,
+     "A low win rate is the other half of a big payoff ratio."
+    ],
+    [
+     207.157,
+     211.509,
+     "What matters is edge: is your forecast of a big move better than the price?"
+    ],
+    [
+     211.789,
+     216.397,
+     "The usual failure is being right on direction but wrong on size or time."
+    ],
+    [
+     216.677,
+     221.263,
+     "And event buyers also lose when implied volatility drops after the news."
+    ]
+   ],
+   "end": 221.263
+  },
+  {
+   "start": 222.563,
+   "sents": [
+    [
+     222.563,
+     223.843,
+     "Style two."
+    ],
+    [
+     224.123,
+     225.745,
+     "You are the insurer."
+    ],
+    [
+     226.025,
+     230.099,
+     "Sell a put with a strike of 95 and collect 57 cents."
+    ],
+    [
+     230.379,
+     235.606,
+     "A put is the right to sell, so you've promised to buy at 95 if the stock falls below it."
+    ]
+   ],
+   "end": 235.606
+  },
+  {
+   "start": 236.356,
+   "sents": [
+    [
+     236.356,
+     239.556,
+     "You're betting on a quieter market than the price implies."
+    ],
+    [
+     239.836,
+     241.244,
+     "And look at the shape."
+    ],
+    [
+     241.524,
+     246.409,
+     "A small flat gain almost everywhere, and a slope down to large losses on the left."
+    ]
+   ],
+   "end": 246.409
+  },
+  {
+   "start": 247.159,
+   "sents": [
+    [
+     247.159,
+     250.061,
+     "It wins 82.9 percent of the time."
+    ],
+    [
+     250.341,
+     252.709,
+     "The average win is 46 cents."
+    ],
+    [
+     252.989,
+     255.762,
+     "The average loss is 2.82."
+    ],
+    [
+     256.042,
+     258.794,
+     "So one loss is worth about six wins."
+    ]
+   ],
+   "end": 258.794
+  },
+  {
+   "start": 259.544,
+   "sents": [
+    [
+     259.544,
+     266.627,
+     "It needs implied volatility above what really happens, by more than the tail losses and costs, at a size you can survive."
+    ],
+    [
+     266.907,
+     272.432,
+     "It fails when one loss undoes many wins, often after a winning run tempted bigger size."
+    ]
+   ],
+   "end": 272.432
+  },
+  {
+   "start": 273.732,
+   "sents": [
+    [
+     273.732,
+     277.337,
+     "Style three bets on how far the price travels, not which way."
+    ],
+    [
+     277.617,
+     280.839,
+     "Buy a straddle: a call and a put, both at 100."
+    ],
+    [
+     281.119,
+     284.532,
+     "It costs about 4.57, plus two legs of costs."
+    ]
+   ],
+   "end": 284.532
+  },
+  {
+   "start": 285.282,
+   "sents": [
+    [
+     285.282,
+     289.079,
+     "A V shape: a big move either way pays, a quiet month loses."
+    ]
+   ],
+   "end": 289.079
+  },
+  {
+   "start": 289.829,
+   "sents": [
+    [
+     289.829,
+     297.467,
+     "Unhedged, it wins 40.5 percent of the time, with an average win of 3.21 against an average loss of 2.52."
+    ],
+    [
+     297.747,
+     302.973,
+     "Professionals usually delta-hedge it, trading the stock against it so that direction drops out."
+    ]
+   ],
+   "end": 302.973
+  },
+  {
+   "start": 303.723,
+   "sents": [
+    [
+     303.723,
+     308.225,
+     "It needs a better forecast of realised volatility than the implied number."
+    ],
+    [
+     308.505,
+     313.71,
+     "It fails when the move comes but was already priced in, and it pays time decay every day."
+    ]
+   ],
+   "end": 313.71
+  },
+  {
+   "start": 315.01,
+   "sents": [
+    [
+     315.01,
+     317.058,
+     "Style four bets on nothing."
+    ],
+    [
+     317.338,
+     319.941,
+     "You already own a risk, and you pay to cap it."
+    ],
+    [
+     320.221,
+     322.397,
+     "Say you own 100 shares."
+    ],
+    [
+     322.677,
+     325.023,
+     "The chalk line is the shares alone."
+    ]
+   ],
+   "end": 325.023
+  },
+  {
+   "start": 325.773,
+   "sents": [
+    [
+     325.773,
+     328.824,
+     "Now add a 95 put for 57 cents."
+    ],
+    [
+     329.104,
+     332.432,
+     "Below 95, the put pays, and the loss stops falling."
+    ],
+    [
+     332.712,
+     336.125,
+     "The worst case is a loss of 5.67 a share."
+    ]
+   ],
+   "end": 336.125
+  },
+  {
+   "start": 336.875,
+   "sents": [
+    [
+     336.875,
+     337.878,
+     "Question."
+    ],
+    [
+     338.158,
+     341.017,
+     "Why is win rate the wrong way to judge a hedge?"
+    ],
+    [
+     341.297,
+     342.918,
+     "Pause and decide."
+    ]
+   ],
+   "end": 342.918,
+   "ask": {
+    "q": "Why is win rate the wrong way to judge a hedge?",
+    "at": 342.918,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 349.668,
+   "sents": [
+    [
+     349.668,
+     354.255,
+     "Most months the put expires unused, and the premium is lost by design."
+    ],
+    [
+     354.535,
+     358.012,
+     "Judge a hedge by the floor it buys and what that floor costs."
+    ]
+   ],
+   "end": 358.012
+  },
+  {
+   "start": 358.762,
+   "sents": [
+    [
+     358.762,
+     361.941,
+     "It needs a reason, not a forecast, and a fair price."
+    ],
+    [
+     362.221,
+     368.727,
+     "It fails by hedging the wrong exposure, buying after the shock at peak prices, or dropping it after a long bleed."
+    ]
+   ],
+   "end": 368.727
+  },
+  {
+   "start": 370.027,
+   "sents": [
+    [
+     370.027,
+     375.894,
+     "Style five bets that one option is rich or cheap against another, with direction mostly hedged out."
+    ],
+    [
+     376.174,
+     378.222,
+     "The example is a calendar."
+    ],
+    [
+     378.502,
+     383.238,
+     "Sell the 30-day call at 100, and buy the 90-day call at 100."
+    ]
+   ],
+   "end": 383.238
+  },
+  {
+   "start": 383.988,
+   "sents": [
+    [
+     383.988,
+     387.103,
+     "It earns a small hump if the price stays near the strike."
+    ],
+    [
+     387.383,
+     390.369,
+     "It wins 42.7 percent of the time."
+    ],
+    [
+     390.649,
+     395.62,
+     "The best case is 1.36, and the worst case is the whole debit, 1.87."
+    ]
+   ],
+   "end": 395.62
+  },
+  {
+   "start": 396.37,
+   "sents": [
+    [
+     396.37,
+     400.978,
+     "It needs a view of fair value, tight execution on every leg, and funding to wait."
+    ],
+    [
+     401.258,
+     406.229,
+     "It fails when the gap widens before it closes, or liquidity vanishes in stress."
+    ]
+   ],
+   "end": 406.229
+  },
+  {
+   "start": 406.979,
+   "sents": [
+    [
+     406.979,
+     409.155,
+     "Real positions blend styles."
+    ],
+    [
+     409.435,
+     412.485,
+     "A collar sells upside to pay for downside cover."
+    ],
+    [
+     412.765,
+     416.499,
+     "So name the main bet, then the second bet you did not mean to take."
+    ]
+   ],
+   "end": 416.499
+  },
+  {
+   "start": 417.799,
+   "sents": [
+    [
+     417.799,
+     419.143,
+     "Now the maths."
+    ],
+    [
+     419.423,
+     425.183,
+     "Every trade has a win rate, p, an average win, W, and an average loss, L, as a positive number."
+    ]
+   ],
+   "end": 425.183
+  },
+  {
+   "start": 425.933,
+   "sents": [
+    [
+     425.933,
+     428.322,
+     "Weight each by how often it happens."
+    ],
+    [
+     428.602,
+     430.778,
+     "You win W with chance p."
+    ],
+    [
+     431.058,
+     434.642,
+     "You lose L the rest of the time, with chance one minus p."
+    ]
+   ],
+   "end": 434.642
+  },
+  {
+   "start": 435.392,
+   "sents": [
+    [
+     435.392,
+     439.125,
+     "Then take off costs, c, on every leg, in and out, win or lose."
+    ],
+    [
+     439.405,
+     441.304,
+     "What's left is your edge."
+    ]
+   ],
+   "end": 441.304
+  },
+  {
+   "start": 442.054,
+   "sents": [
+    [
+     442.054,
+     444.102,
+     "Try the lesson's own numbers."
+    ],
+    [
+     444.382,
+     449.075,
+     "A seller wins 90 percent of the time, wins 50 cents, and loses 4 dollars."
+    ],
+    [
+     449.355,
+     453.153,
+     "0.9 times 0.5 is 0.45."
+    ],
+    [
+     453.433,
+     456.334,
+     "0.1 times 4 is 0.40."
+    ],
+    [
+     456.614,
+     458.939,
+     "So it makes 5 cents before costs."
+    ],
+    [
+     459.219,
+     461.95,
+     "Take off 10 cents, and it's minus 5."
+    ],
+    [
+     462.23,
+     466.198,
+     "A 90 percent win rate barely pays for a loss eight times the win."
+    ]
+   ],
+   "end": 466.198
+  },
+  {
+   "start": 467.498,
+   "sents": [
+    [
+     467.498,
+     468.97,
+     "The big idea."
+    ],
+    [
+     469.25,
+     473.09,
+     "At a fair price, an option's average payoff equals its price."
+    ],
+    [
+     473.37,
+     476.229,
+     "So before costs, wins and losses cancel."
+    ]
+   ],
+   "end": 476.229
+  },
+  {
+   "start": 476.979,
+   "sents": [
+    [
+     476.979,
+     480.691,
+     "That means win rate and payoff shape are one fact, seen twice."
+    ],
+    [
+     480.971,
+     486.389,
+     "A trade that wins nine times in ten must lose about nine times as much when it loses."
+    ],
+    [
+     486.669,
+     490.829,
+     "One that wins one time in five must win about four times as much."
+    ]
+   ],
+   "end": 490.829
+  },
+  {
+   "start": 491.579,
+   "sents": [
+    [
+     491.579,
+     493.563,
+     "Here's a self-test question."
+    ],
+    [
+     493.843,
+     498.195,
+     "A short put wins 83 percent of the time, and still averages a loss."
+    ],
+    [
+     498.475,
+     499.371,
+     "How?"
+    ],
+    [
+     499.651,
+     501.273,
+     "Pause and decide."
+    ]
+   ],
+   "end": 501.273,
+   "ask": {
+    "q": "A short put wins 83% of the time and still averages a loss. How?",
+    "at": 501.273,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 508.023,
+   "sents": [
+    [
+     508.023,
+     511.564,
+     "Its average win is small and its average loss is large."
+    ],
+    [
+     511.844,
+     520.548,
+     "0.829 times 0.46, minus 0.171 times 2.82, comes to minus 10 cents after costs."
+    ],
+    [
+     520.828,
+     523.644,
+     "The high win rate is just the shape of the bet."
+    ],
+    [
+     523.924,
+     528.468,
+     "Quoting a win rate without the average win and loss is quoting half a fact."
+    ]
+   ],
+   "end": 528.468
+  },
+  {
+   "start": 529.768,
+   "sents": [
+    [
+     529.768,
+     531.048,
+     "Turn it round."
+    ],
+    [
+     531.328,
+     534.635,
+     "Given a payoff shape, what win rate just pays for itself?"
+    ],
+    [
+     534.915,
+     537.432,
+     "Set the edge to zero, and solve for p."
+    ]
+   ],
+   "end": 537.432
+  },
+  {
+   "start": 538.182,
+   "sents": [
+    [
+     538.182,
+     541.275,
+     "The top is the loss plus costs, what you must cover."
+    ],
+    [
+     541.555,
+     544.841,
+     "The bottom is the full swing between a win and a loss."
+    ]
+   ],
+   "end": 544.841
+  },
+  {
+   "start": 545.591,
+   "sents": [
+    [
+     545.591,
+     549.879,
+     "A seller with a big average loss needs a win rate near 100 percent."
+    ],
+    [
+     550.159,
+     555.321,
+     "Take a trade that wins 35 cents and loses 5 dollars, with 8 cents of costs."
+    ],
+    [
+     555.601,
+     558.012,
+     "It needs about 95 percent."
+    ],
+    [
+     558.292,
+     562.175,
+     "Winning 92 percent of the time sounds great, and it falls short."
+    ]
+   ],
+   "end": 562.175
+  },
+  {
+   "start": 562.925,
+   "sents": [
+    [
+     562.925,
+     567.234,
+     "A buyer with big average wins can survive a win rate of 20 percent."
+    ],
+    [
+     567.514,
+     571.077,
+     "That's the seller's problem, and the buyer's comfort, in one line."
+    ]
+   ],
+   "end": 571.077
+  },
+  {
+   "start": 572.377,
+   "sents": [
+    [
+     572.377,
+     575.299,
+     "The same edge can be written from the pricing side."
+    ],
+    [
+     575.579,
+     580.102,
+     "V you is what the position is worth on average, if your forecast is right."
+    ],
+    [
+     580.382,
+     583.198,
+     "P is what you pay, or minus what you collect."
+    ],
+    [
+     583.478,
+     585.163,
+     "And c is the toll."
+    ]
+   ],
+   "end": 585.163
+  },
+  {
+   "start": 585.913,
+   "sents": [
+    [
+     585.913,
+     589.903,
+     "Win rate and payoff shape are just the two halves of V you minus P."
+    ],
+    [
+     590.183,
+     593.084,
+     "Without a forecast of your own, you have no V you."
+    ]
+   ],
+   "end": 593.084
+  },
+  {
+   "start": 593.834,
+   "sents": [
+    [
+     593.834,
+     595.007,
+     "Self-test."
+    ],
+    [
+     595.287,
+     601.389,
+     "If implied volatility equals realised, what does each style average before costs, and what do costs do?"
+    ],
+    [
+     601.669,
+     603.29,
+     "Pause and decide."
+    ]
+   ],
+   "end": 603.29,
+   "ask": {
+    "q": "If implied volatility equals realised, what does each style average before costs? What do costs do?",
+    "at": 603.29,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 610.04,
+   "sents": [
+    [
+     610.04,
+     611.768,
+     "Zero, before costs."
+    ],
+    [
+     612.048,
+     615.397,
+     "Your forecast matches the price, so V you equals P."
+    ],
+    [
+     615.677,
+     617.853,
+     "Then costs come off every leg."
+    ],
+    [
+     618.133,
+     624.341,
+     "The single-leg styles average minus 10 cents, and the two-leg straddle and calendar average minus 20."
+    ]
+   ],
+   "end": 624.341
+  },
+  {
+   "start": 625.641,
+   "sents": [
+    [
+     625.641,
+     629.14,
+     "Let's check that with the lesson's worked example, before costs."
+    ],
+    [
+     629.42,
+     635.628,
+     "The call buyer wins 16.2 percent of the time, wins 3.28, and loses 63 cents."
+    ],
+    [
+     635.908,
+     637.807,
+     "That comes to about zero."
+    ]
+   ],
+   "end": 637.807
+  },
+  {
+   "start": 638.557,
+   "sents": [
+    [
+     638.557,
+     644.914,
+     "The put seller wins 83.4 percent of the time, wins 56 cents, and loses 2.81."
+    ],
+    [
+     645.194,
+     646.879,
+     "Also about zero."
+    ]
+   ],
+   "end": 646.879
+  },
+  {
+   "start": 647.629,
+   "sents": [
+    [
+     647.629,
+     650.637,
+     "The same zero, wearing a completely different face."
+    ],
+    [
+     650.917,
+     653.883,
+     "After the same 10 cents, both are minus 10."
+    ]
+   ],
+   "end": 653.883
+  },
+  {
+   "start": 655.183,
+   "sents": [
+    [
+     655.183,
+     657.103,
+     "Now give someone an edge."
+    ],
+    [
+     657.383,
+     663.889,
+     "If the only difference is volatility, the edge is roughly vega times the gap in volatility, minus costs."
+    ],
+    [
+     664.169,
+     668.991,
+     "Vega is how much the position's value changes for one point of volatility."
+    ],
+    [
+     669.271,
+     672.236,
+     "Plus if you're long options, minus if you're short."
+    ]
+   ],
+   "end": 672.236
+  },
+  {
+   "start": 672.986,
+   "sents": [
+    [
+     672.986,
+     678.554,
+     "Say realised volatility turns out 25 percent, while options were priced at 20."
+    ],
+    [
+     678.834,
+     682.269,
+     "The straddle's vega is about 0.23 per point."
+    ],
+    [
+     682.549,
+     685.386,
+     "Times 5 points is about 1.14."
+    ],
+    [
+     685.666,
+     690.317,
+     "After 20 cents of costs, the straddle buyer averages plus 94 cents."
+    ]
+   ],
+   "end": 690.317
+  },
+  {
+   "start": 691.067,
+   "sents": [
+    [
+     691.067,
+     697.104,
+     "At 25 percent, the call buyer averages plus 34 cents, and the put seller minus 50."
+    ],
+    [
+     697.384,
+     698.643,
+     "Now flip it."
+    ],
+    [
+     698.923,
+     703.403,
+     "At 15 percent realised, the put seller averages plus 23 cents."
+    ],
+    [
+     703.683,
+     705.923,
+     "The call buyer, minus 46."
+    ],
+    [
+     706.203,
+     708.912,
+     "The straddle buyer, minus 1.34."
+    ]
+   ],
+   "end": 708.912
+  },
+  {
+   "start": 709.662,
+   "sents": [
+    [
+     709.662,
+     712.777,
+     "Volatility, not the style, decides who gets paid."
+    ]
+   ],
+   "end": 712.777
+  },
+  {
+   "start": 714.077,
+   "sents": [
+    [
+     714.077,
+     715.442,
+     "A scenario."
+    ],
+    [
+     715.722,
+     720.629,
+     "You think the stock at 100 will rise to about 108 in a month."
+    ],
+    [
+     720.909,
+     722.701,
+     "Two ways to be bullish."
+    ],
+    [
+     722.981,
+     726.159,
+     "Buy the 105 call, or sell the 95 put."
+    ],
+    [
+     726.439,
+     728.85,
+     "Both held to expiry, with costs."
+    ]
+   ],
+   "end": 728.85
+  },
+  {
+   "start": 729.6,
+   "sents": [
+    [
+     729.6,
+     733.909,
+     "If you're exactly right, at 108, the call makes 2.26."
+    ],
+    [
+     734.189,
+     738.925,
+     "The put only earns its credit, 47 cents, however far the stock rises."
+    ]
+   ],
+   "end": 738.925
+  },
+  {
+   "start": 739.675,
+   "sents": [
+    [
+     739.675,
+     748.038,
+     "If the stock rises just 3 percent, to 103, you were right about direction, and the call still loses its whole premium plus costs."
+    ],
+    [
+     748.318,
+     750.643,
+     "The put keeps its 47 cents."
+    ]
+   ],
+   "end": 750.643
+  },
+  {
+   "start": 751.393,
+   "sents": [
+    [
+     751.393,
+     756.961,
+     "If you're wrong, at 90, the call loses 74 cents, and the put loses 4.53."
+    ],
+    [
+     757.241,
+     759.972,
+     "A view about direction doesn't choose the style."
+    ],
+    [
+     760.252,
+     765.287,
+     "How big a move you expect, what you want to be paid for, and how much you can afford to lose does."
+    ]
+   ],
+   "end": 765.287
+  },
+  {
+   "start": 766.587,
+   "sents": [
+    [
+     766.587,
+     772.283,
+     "Now a real case of style two at huge scale, from Berkshire Hathaway's letter for 2008."
+    ],
+    [
+     772.563,
+     782.013,
+     "Berkshire sold put options on four stock indices: the S and P 500, the FTSE 100, the Euro Stoxx 50 and the Nikkei 225."
+    ]
+   ],
+   "end": 782.013
+  },
+  {
+   "start": 782.763,
+   "sents": [
+    [
+     782.763,
+     785.515,
+     "The contracts ran 15 or 20 years."
+    ],
+    [
+     785.795,
+     790.382,
+     "They paid out only if an index was below its starting level on the final day."
+    ],
+    [
+     790.662,
+     796.145,
+     "The most it could owe, if every index went to zero, was 37.1 billion dollars."
+    ],
+    [
+     796.425,
+     799.241,
+     "It had been paid 4.9 billion up front."
+    ]
+   ],
+   "end": 799.241
+  },
+  {
+   "start": 799.991,
+   "sents": [
+    [
+     799.991,
+     806.327,
+     "At the end of 2008, with markets down, Berkshire valued the puts at a 10 billion dollar liability."
+    ],
+    [
+     806.607,
+     810.703,
+     "That's a paper loss of 5.1 billion, with nothing yet paid."
+    ]
+   ],
+   "end": 810.703
+  },
+  {
+   "start": 811.453,
+   "sents": [
+    [
+     811.453,
+     813.479,
+     "So why wasn't it forced to sell?"
+    ],
+    [
+     813.759,
+     815.21,
+     "That comes next."
+    ]
+   ],
+   "end": 815.21
+  },
+  {
+   "start": 816.51,
+   "sents": [
+    [
+     816.51,
+     818.003,
+     "It was the structure."
+    ],
+    [
+     818.283,
+     820.502,
+     "Neither side could settle early."
+    ],
+    [
+     820.782,
+     822.766,
+     "Only the final day counts."
+    ],
+    [
+     823.046,
+     827.142,
+     "And only a small share of its derivative contracts needed collateral."
+    ],
+    [
+     827.422,
+     833.843,
+     "Even in the chaotic end of 2008, it posted less than 1 percent of its securities portfolio."
+    ]
+   ],
+   "end": 833.843
+  },
+  {
+   "start": 834.593,
+   "sents": [
+    [
+     834.593,
+     840.609,
+     "And the cushion was thick: 37.1 over 4.9 is about 7.6 times."
+    ],
+    [
+     840.889,
+     844.857,
+     "Our 30-day put is about 167 to 1."
+    ],
+    [
+     845.137,
+     848.167,
+     "Different instruments, so a scale comparison only."
+    ]
+   ],
+   "end": 848.167
+  },
+  {
+   "start": 848.917,
+   "sents": [
+    [
+     848.917,
+     851.263,
+     "What saved it was funding, not skill."
+    ],
+    [
+     851.543,
+     854.146,
+     "A retail seller faces daily margin."
+    ],
+    [
+     854.426,
+     862.447,
+     "The broker reprices the account every day, and can close you out when equity falls, turning a paper loss into a real one at the worst moment."
+    ]
+   ],
+   "end": 862.447
+  },
+  {
+   "start": 863.747,
+   "sents": [
+    [
+     863.747,
+     865.134,
+     "Who uses which?"
+    ],
+    [
+     865.414,
+     867.249,
+     "Tendencies, not rules."
+    ],
+    [
+     867.529,
+     871.518,
+     "Retail mostly buys calls and puts, or sells simple premium."
+    ]
+   ],
+   "end": 871.518
+  },
+  {
+   "start": 872.268,
+   "sents": [
+    [
+     872.268,
+     875.767,
+     "Dealers quote both sides, earn the spread, and hedge what's left."
+    ],
+    [
+     876.047,
+     878.777,
+     "Their book is everyone else's other side."
+    ]
+   ],
+   "end": 878.777
+  },
+  {
+   "start": 879.527,
+   "sents": [
+    [
+     879.527,
+     884.797,
+     "Volatility and relative-value funds run styles three and five, usually delta-hedged."
+    ]
+   ],
+   "end": 884.797
+  },
+  {
+   "start": 885.547,
+   "sents": [
+    [
+     885.547,
+     889.131,
+     "And corporates, asset managers and insurers mostly hedge."
+    ]
+   ],
+   "end": 889.131
+  },
+  {
+   "start": 890.431,
+   "sents": [
+    [
+     890.431,
+     893.908,
+     "Two peer-reviewed studies looked at individual option traders."
+    ],
+    [
+     894.188,
+     897.068,
+     "Both describe averages, not every trader."
+    ]
+   ],
+   "end": 897.068
+  },
+  {
+   "start": 897.818,
+   "sents": [
+    [
+     897.818,
+     902.746,
+     "Bauer, Cosemans and Eichholtz, 2009, studied investors in the Netherlands."
+    ],
+    [
+     903.026,
+     907.527,
+     "Most lost substantially on options, pointing to poor timing and high costs."
+    ],
+    [
+     907.807,
+     910.666,
+     "Entertainment looked a bigger motive than hedging."
+    ]
+   ],
+   "end": 910.666
+  },
+  {
+   "start": 911.416,
+   "sents": [
+    [
+     911.416,
+     916.579,
+     "Bryzgalova, Pavlova and Sikorskaya, 2023, studied the United States."
+    ],
+    [
+     916.859,
+     924.389,
+     "Retail traders favoured cheap weekly options, with an average bid-ask spread of 12.6 percent, and lost money on average."
+    ]
+   ],
+   "end": 924.389
+  },
+  {
+   "start": 925.139,
+   "sents": [
+    [
+     925.139,
+     930.921,
+     "For scale, a 12.6 percent spread on our 64 cent call is about 8 cents wide."
+    ],
+    [
+     931.201,
+     933.419,
+     "A round trip pays that whole width."
+    ],
+    [
+     933.699,
+     937.945,
+     "So the 10 cents a leg we've used is realistic, not pessimistic."
+    ]
+   ],
+   "end": 937.945
+  },
+  {
+   "start": 939.245,
+   "sents": [
+    [
+     939.245,
+     942.039,
+     "So start from what you can actually forecast."
+    ],
+    [
+     942.319,
+     946.501,
+     "Then the style is whichever one pays for that forecast, and nothing else."
+    ]
+   ],
+   "end": 946.501
+  },
+  {
+   "start": 947.251,
+   "sents": [
+    [
+     947.251,
+     950.707,
+     "Direction points to buying: check break-even and decay."
+    ],
+    [
+     950.987,
+     954.699,
+     "Rich volatility points to selling: size by the worst case."
+    ],
+    [
+     954.979,
+     959.693,
+     "Move size points to delta-hedged volatility: beat implied, out of sample."
+    ]
+   ],
+   "end": 959.693
+  },
+  {
+   "start": 960.443,
+   "sents": [
+    [
+     960.443,
+     962.79,
+     "An existing risk points to hedging."
+    ],
+    [
+     963.07,
+     965.694,
+     "A mispricing points to relative value."
+    ]
+   ],
+   "end": 965.694
+  },
+  {
+   "start": 966.444,
+   "sents": [
+    [
+     966.444,
+     970.625,
+     "And if you can't finish the sentence, I get paid because, then none of the five."
+    ],
+    [
+     970.905,
+     972.825,
+     "Not trading is a position."
+    ],
+    [
+     973.105,
+     976.689,
+     "Without an edge, every style averages minus its costs."
+    ]
+   ],
+   "end": 976.689
+  },
+  {
+   "start": 977.989,
+   "sents": [
+    [
+     977.989,
+     979.376,
+     "Six pitfalls."
+    ],
+    [
+     979.656,
+     981.832,
+     "One: reading a win rate as skill."
+    ],
+    [
+     982.112,
+     985.888,
+     "A seller's long run of wins is exactly what the shape predicts."
+    ],
+    [
+     986.168,
+     989.091,
+     "Two: choosing the style from the view, not from the price."
+    ],
+    [
+     989.371,
+     991.995,
+     "We saw the right direction still lose money."
+    ]
+   ],
+   "end": 991.995
+  },
+  {
+   "start": 992.745,
+   "sents": [
+    [
+     992.745,
+     995.731,
+     "Three: mistaking defined risk for small risk."
+    ],
+    [
+     996.011,
+     1001.046,
+     "A spread capped at a 500 dollar loss can still lose 500 on every trade."
+    ],
+    [
+     1001.326,
+     1003.118,
+     "Four: ignoring costs."
+    ],
+    [
+     1003.398,
+     1005.83,
+     "Costs are certain, and an edge is not."
+    ]
+   ],
+   "end": 1005.83
+  },
+  {
+   "start": 1006.58,
+   "sents": [
+    [
+     1006.58,
+     1010.612,
+     "Five: style drift, changing styles without changing risk limits."
+    ],
+    [
+     1010.892,
+     1012.769,
+     "Write down your bet first."
+    ],
+    [
+     1013.049,
+     1015.055,
+     "Six: sizing from margin."
+    ],
+    [
+     1015.335,
+     1019.153,
+     "Short options can lose several times the margin held against them."
+    ]
+   ],
+   "end": 1019.153
+  },
+  {
+   "start": 1020.453,
+   "sents": [
+    [
+     1020.453,
+     1023.867,
+     "One last drill, a made-up example with round numbers."
+    ],
+    [
+     1024.147,
+     1027.176,
+     "A stock at 100 reports results tomorrow."
+    ],
+    [
+     1027.456,
+     1033.088,
+     "The straddle costs 6.40, so the market is pricing a move of roughly 6 percent either way."
+    ],
+    [
+     1033.368,
+     1037.336,
+     "You also expect about 6 percent, with no view on direction."
+    ]
+   ],
+   "end": 1037.336
+  },
+  {
+   "start": 1038.086,
+   "sents": [
+    [
+     1038.086,
+     1040.326,
+     "Buy it, because a big move is coming?"
+    ],
+    [
+     1040.606,
+     1043.273,
+     "The price already contains your forecast."
+    ],
+    [
+     1043.553,
+     1046.817,
+     "After 20 cents of costs, the average is negative."
+    ]
+   ],
+   "end": 1046.817
+  },
+  {
+   "start": 1047.567,
+   "sents": [
+    [
+     1047.567,
+     1049.7,
+     "Sell it, because the price is high?"
+    ],
+    [
+     1049.98,
+     1053.18,
+     "A price that matches a fair forecast isn't high."
+    ],
+    [
+     1053.46,
+     1058.217,
+     "A 15 percent move would lose about 8.60 against the 6.40 collected."
+    ]
+   ],
+   "end": 1058.217
+  },
+  {
+   "start": 1058.967,
+   "sents": [
+    [
+     1058.967,
+     1065.389,
+     "The lesson's answer: pass, unless you can say why you expect a move bigger or smaller than 6.4 percent."
+    ],
+    [
+     1065.669,
+     1071.877,
+     "Where your forecast and the price agree, both sides average minus 20 cents, the toll to the market maker."
+    ]
+   ],
+   "end": 1071.877
+  },
+  {
+   "start": 1073.177,
+   "sents": [
+    [
+     1073.177,
+     1077.166,
+     "This lesson cites no desk test, so there's no verdict to report."
+    ]
+   ],
+   "end": 1077.166
+  },
+  {
+   "start": 1077.916,
+   "sents": [
+    [
+     1077.916,
+     1082.247,
+     "But every style turns on one comparison: your forecast against the price."
+    ],
+    [
+     1082.527,
+     1090.036,
+     "On the desk, the Expected moves page shows the desk's own forecast range for each pair, to set beside an option's implied move."
+    ]
+   ],
+   "end": 1090.036
+  },
+  {
+   "start": 1090.786,
+   "sents": [
+    [
+     1090.786,
+     1094.135,
+     "It tells you which bet a trade really is, and how it loses."
+    ],
+    [
+     1094.415,
+     1096.293,
+     "Description, not advice."
+    ]
+   ],
+   "end": 1096.293
+  },
+  {
+   "start": 1097.593,
+   "sents": [
+    [
+     1097.593,
+     1098.809,
+     "Let's recap."
+    ],
+    [
+     1099.089,
+     1106.235,
+     "There are five styles, and each is a different bet: buy direction, sell premium, trade volatility, hedge, and relative value."
+    ],
+    [
+     1106.515,
+     1108.393,
+     "Name which one you're making."
+    ]
+   ],
+   "end": 1108.393
+  },
+  {
+   "start": 1109.143,
+   "sents": [
+    [
+     1109.143,
+     1111.809,
+     "Win rate and payoff shape are one fact."
+    ],
+    [
+     1112.089,
+     1116.356,
+     "At fair prices, p times W equals one minus p times L."
+    ],
+    [
+     1116.636,
+     1119.537,
+     "A high win rate means a large average loss."
+    ]
+   ],
+   "end": 1119.537
+  },
+  {
+   "start": 1120.287,
+   "sents": [
+    [
+     1120.287,
+     1123.829,
+     "And edge is your forecast against the price, minus costs."
+    ],
+    [
+     1124.109,
+     1129.207,
+     "Without a forecast that differs from the price, every style averages minus its costs."
+    ],
+    [
+     1129.487,
+     1132.623,
+     "And funding decides whether you survive to collect."
+    ]
+   ],
+   "end": 1132.623
+  },
+  {
+   "start": 1133.373,
+   "sents": [
+    [
+     1133.373,
+     1137.405,
+     "The full lesson has the style lab and the edge calculator to play with."
+    ],
+    [
+     1137.685,
+     1139.115,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1139.115
+  }
+ ]
+}

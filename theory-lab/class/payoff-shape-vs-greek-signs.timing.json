@@ -1,0 +1,1890 @@
+{
+ "slug": "payoff-shape-vs-greek-signs",
+ "hash": "b425bdaf",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1122.826,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.115,
+     "Picture two cars."
+    ],
+    [
+     4.395,
+     9.856,
+     "Right now, their dashboards read exactly the same: the same speed, the same fuel burned per hour."
+    ]
+   ],
+   "end": 9.856
+  },
+  {
+   "start": 10.606,
+   "sents": [
+    [
+     10.606,
+     14.659,
+     "But car A is on a road that ends at a wall, a known distance away."
+    ],
+    [
+     14.939,
+     17.03,
+     "It can only travel so far."
+    ]
+   ],
+   "end": 17.03
+  },
+  {
+   "start": 17.78,
+   "sents": [
+    [
+     17.78,
+     21.684,
+     "Car B is on a road that ends at a cliff edge, with no bottom."
+    ]
+   ],
+   "end": 21.684
+  },
+  {
+   "start": 22.434,
+   "sents": [
+    [
+     22.434,
+     24.717,
+     "The dashboard describes right now."
+    ],
+    [
+     24.997,
+     27.471,
+     "It can't tell you what's at the end of the road."
+    ],
+    [
+     27.751,
+     34.621,
+     "Today's class is about two option trades with the same dashboard and very different roads: selling a put, and selling a call."
+    ]
+   ],
+   "end": 34.621
+  },
+  {
+   "start": 35.921,
+   "sents": [
+    [
+     35.921,
+     38.246,
+     "Here's the same idea with toys."
+    ],
+    [
+     38.526,
+     42.985,
+     "You promise to buy a toy for £100 if your friend wants to sell it."
+    ],
+    [
+     43.265,
+     45.419,
+     "You're paid £2 for the promise."
+    ]
+   ],
+   "end": 45.419
+  },
+  {
+   "start": 46.169,
+   "sents": [
+    [
+     46.169,
+     48.153,
+     "What's the worst that can happen?"
+    ],
+    [
+     48.433,
+     50.417,
+     "The toy becomes worthless."
+    ],
+    [
+     50.697,
+     55.839,
+     "You pay £100 for nothing, keep your £2, and you're down about £98."
+    ]
+   ],
+   "end": 55.839
+  },
+  {
+   "start": 56.589,
+   "sents": [
+    [
+     56.589,
+     62.157,
+     "Your friend makes the opposite promise: to sell a toy for £100 if someone wants to buy it."
+    ],
+    [
+     62.437,
+     64.421,
+     "They're also paid £2."
+    ],
+    [
+     64.701,
+     66.407,
+     "But they don't own a toy."
+    ]
+   ],
+   "end": 66.407
+  },
+  {
+   "start": 67.157,
+   "sents": [
+    [
+     67.157,
+     74.347,
+     "If toys suddenly cost £1,000, they must buy one at that price and hand it over for £100."
+    ],
+    [
+     74.627,
+     77.827,
+     "And there's no limit to how expensive toys can get."
+    ]
+   ],
+   "end": 77.827
+  },
+  {
+   "start": 78.577,
+   "sents": [
+    [
+     78.577,
+     82.289,
+     "Same £2, same kind of promise, very different worst day."
+    ],
+    [
+     82.569,
+     85.278,
+     "You just met a short put and a short call."
+    ]
+   ],
+   "end": 85.278
+  },
+  {
+   "start": 86.578,
+   "sents": [
+    [
+     86.578,
+     89.863,
+     "Remember the four option positions from the earlier class."
+    ],
+    [
+     90.143,
+     93.685,
+     "A put is the right to sell at a fixed price, called the strike."
+    ],
+    [
+     93.965,
+     96.418,
+     "A call is the right to buy at the strike."
+    ]
+   ],
+   "end": 96.418
+  },
+  {
+   "start": 97.168,
+   "sents": [
+    [
+     97.168,
+     101.456,
+     "Sell either one, and you collect a premium, the price of the option, on day one."
+    ],
+    [
+     101.736,
+     103.933,
+     "Both trades are premium sellers."
+    ]
+   ],
+   "end": 103.933
+  },
+  {
+   "start": 104.683,
+   "sents": [
+    [
+     104.683,
+     107.307,
+     "A risk report describes them with Greeks."
+    ],
+    [
+     107.587,
+     111.534,
+     "Gamma is how fast delta, the sensitivity to price, changes."
+    ],
+    [
+     111.814,
+     114.566,
+     "Theta is what time passing does to value."
+    ],
+    [
+     114.846,
+     117.833,
+     "Vega is what a change in volatility does."
+    ]
+   ],
+   "end": 117.833
+  },
+  {
+   "start": 118.583,
+   "sents": [
+    [
+     118.583,
+     120.012,
+     "Here's a question."
+    ],
+    [
+     120.292,
+     125.625,
+     "Of the four Greeks, delta, gamma, theta and vega, which one does NOT share its sign between the two?"
+    ],
+    [
+     125.905,
+     127.527,
+     "Pause and decide."
+    ]
+   ],
+   "end": 127.527,
+   "ask": {
+    "q": "Short put and short call share three Greek signs. Which Greek has opposite signs?",
+    "at": 127.527,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 135.277,
+   "sents": [
+    [
+     135.277,
+     136.237,
+     "Delta."
+    ],
+    [
+     136.517,
+     140.463,
+     "The short put wants the price to rise, so its delta is positive."
+    ],
+    [
+     140.743,
+     144.199,
+     "The short call wants it to fall, so its delta is negative."
+    ],
+    [
+     144.479,
+     148.277,
+     "The other three match: both short gamma, long theta, short vega."
+    ]
+   ],
+   "end": 148.277
+  },
+  {
+   "start": 149.577,
+   "sents": [
+    [
+     149.577,
+     151.497,
+     "Let's put real numbers in."
+    ],
+    [
+     151.777,
+     158.369,
+     "Price 100, strike 100, 30 days to go, volatility 20%, interest rates 2%."
+    ],
+    [
+     158.649,
+     162.553,
+     "Sell the put for 2.20, and the call for 2.37."
+    ]
+   ],
+   "end": 162.553
+  },
+  {
+   "start": 163.303,
+   "sents": [
+    [
+     163.303,
+     165.692,
+     "Here are the Greeks of each short, today."
+    ]
+   ],
+   "end": 165.692
+  },
+  {
+   "start": 166.442,
+   "sents": [
+    [
+     166.442,
+     168.298,
+     "Look at gamma and vega."
+    ],
+    [
+     168.578,
+     170.605,
+     "They're not just the same sign."
+    ],
+    [
+     170.885,
+     176.623,
+     "They're the same number: −0.0695 and −0.114."
+    ]
+   ],
+   "end": 176.623
+  },
+  {
+   "start": 177.373,
+   "sents": [
+    [
+     177.373,
+     179.891,
+     "The deltas differ by exactly one."
+    ],
+    [
+     180.171,
+     184.288,
+     "And the thetas differ by a tiny 0.0055 a day."
+    ],
+    [
+     184.568,
+     186.616,
+     "Hold on to those two facts."
+    ],
+    [
+     186.896,
+     190.032,
+     "On a reference card, these two trades look like twins."
+    ]
+   ],
+   "end": 190.032
+  },
+  {
+   "start": 191.332,
+   "sents": [
+    [
+     191.332,
+     192.932,
+     "Now the worst case."
+    ],
+    [
+     193.212,
+     200.145,
+     "At expiry, the day the option ends, the put seller keeps the 2.20 premium, minus whatever the put pays out."
+    ],
+    [
+     200.425,
+     205.161,
+     "The put pays the strike minus the price, whenever the price ends below the strike."
+    ]
+   ],
+   "end": 205.161
+  },
+  {
+   "start": 205.911,
+   "sents": [
+    [
+     205.911,
+     206.893,
+     "Draw it."
+    ],
+    [
+     207.173,
+     210.373,
+     "Above 100, the seller keeps all 2.20."
+    ],
+    [
+     210.653,
+     213.661,
+     "Below 100, the loss grows point for point."
+    ],
+    [
+     213.941,
+     220.853,
+     "But a price can't go below zero, so the line stops there: 2.20 minus 100 is −97.80."
+    ],
+    [
+     221.133,
+     222.477,
+     "That's the floor."
+    ]
+   ],
+   "end": 222.477
+  },
+  {
+   "start": 223.227,
+   "sents": [
+    [
+     223.227,
+     225.125,
+     "The call seller is the mirror."
+    ],
+    [
+     225.405,
+     232.189,
+     "Keep the 2.37, minus whatever the call pays: the price minus the strike, whenever the price ends above it."
+    ]
+   ],
+   "end": 232.189
+  },
+  {
+   "start": 232.939,
+   "sents": [
+    [
+     232.939,
+     234.369,
+     "Here's a question."
+    ],
+    [
+     234.649,
+     241.859,
+     "Starting from 100, how big a rally does it take for the short call to lose 97.80, the put's worst case?"
+    ],
+    [
+     242.139,
+     243.761,
+     "Pause and decide."
+    ]
+   ],
+   "end": 243.761,
+   "ask": {
+    "q": "Starting from 100, how big a rally makes the short call lose 97.80, the short put's worst case?",
+    "at": 243.761,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 251.511,
+   "sents": [
+    [
+     251.511,
+     252.855,
+     "About a doubling."
+    ],
+    [
+     253.135,
+     257.551,
+     "The call loses one for one above the strike, less its 2.37."
+    ],
+    [
+     257.831,
+     260.988,
+     "At 200 it's down 97.63."
+    ],
+    [
+     261.268,
+     263.999,
+     "One point higher, and it's past the put's floor."
+    ]
+   ],
+   "end": 263.999
+  },
+  {
+   "start": 264.749,
+   "sents": [
+    [
+     264.749,
+     266.498,
+     "And the line keeps going."
+    ],
+    [
+     266.778,
+     271.045,
+     "At 300, it's −197.63."
+    ],
+    [
+     271.325,
+     274.802,
+     "There's no ceiling on price, so there's no floor on the loss."
+    ]
+   ],
+   "end": 274.802
+  },
+  {
+   "start": 276.102,
+   "sents": [
+    [
+     276.102,
+     281.094,
+     "So how can two trades with such different worst cases show the same gamma and vega?"
+    ],
+    [
+     281.374,
+     284.297,
+     "The answer is a rule called put-call parity."
+    ]
+   ],
+   "end": 284.297
+  },
+  {
+   "start": 285.047,
+   "sents": [
+    [
+     285.047,
+     293.345,
+     "A call minus a put, at the same strike, always equals a forward: today's price, minus the strike discounted back to today at the interest rate."
+    ]
+   ],
+   "end": 293.345
+  },
+  {
+   "start": 294.095,
+   "sents": [
+    [
+     294.095,
+     298.938,
+     "A forward is the simplest deal there is: an agreement to buy at a fixed price later."
+    ],
+    [
+     299.218,
+     301.799,
+     "Its value moves one for one with the price."
+    ],
+    [
+     302.079,
+     304.746,
+     "On a chart, it's a perfectly straight line."
+    ]
+   ],
+   "end": 304.746
+  },
+  {
+   "start": 305.496,
+   "sents": [
+    [
+     305.496,
+     307.885,
+     "Now flip every sign and rearrange."
+    ],
+    [
+     308.165,
+     311.557,
+     "A short call equals a short put, plus a short forward."
+    ]
+   ],
+   "end": 311.557
+  },
+  {
+   "start": 312.307,
+   "sents": [
+    [
+     312.307,
+     317.363,
+     "In plain words, a short call is a short put with a bet that the price goes down glued on."
+    ],
+    [
+     317.643,
+     320.758,
+     "That glued-on bet is a straight ramp with no bends."
+    ],
+    [
+     321.038,
+     322.937,
+     "And the ramp goes up forever."
+    ]
+   ],
+   "end": 322.937
+  },
+  {
+   "start": 324.237,
+   "sents": [
+    [
+     324.237,
+     326.285,
+     "Let's see the pieces on a chart."
+    ],
+    [
+     326.565,
+     330.063,
+     "Here's the short put's value today, with 30 days left."
+    ],
+    [
+     330.343,
+     333.159,
+     "It bends near the strike and goes flat above it."
+    ]
+   ],
+   "end": 333.159
+  },
+  {
+   "start": 333.909,
+   "sents": [
+    [
+     333.909,
+     339.435,
+     "Here's the short forward: a straight line, losing one for one as the price rises, with no floor."
+    ]
+   ],
+   "end": 339.435
+  },
+  {
+   "start": 340.185,
+   "sents": [
+    [
+     340.185,
+     344.025,
+     "Add the two together at every price, and out comes the short call."
+    ],
+    [
+     344.305,
+     346.331,
+     "Its bend is the put's bend."
+    ],
+    [
+     346.611,
+     349.022,
+     "Its endless downhill is the forward's."
+    ]
+   ],
+   "end": 349.022
+  },
+  {
+   "start": 349.772,
+   "sents": [
+    [
+     349.772,
+     353.015,
+     "So the bend, the part gamma and vega measure, is shared."
+    ],
+    [
+     353.295,
+     355.151,
+     "The straight line is not."
+    ],
+    [
+     355.431,
+     357.308,
+     "Keep that picture in mind."
+    ]
+   ],
+   "end": 357.308
+  },
+  {
+   "start": 358.608,
+   "sents": [
+    [
+     358.608,
+     360.443,
+     "Gamma measures bend."
+    ],
+    [
+     360.723,
+     366.76,
+     "In maths, it's the second derivative of value with respect to price: how fast the slope itself changes."
+    ],
+    [
+     367.04,
+     369.579,
+     "Take the bend of both sides of our rule."
+    ]
+   ],
+   "end": 369.579
+  },
+  {
+   "start": 370.329,
+   "sents": [
+    [
+     370.329,
+     371.758,
+     "Here's a question."
+    ],
+    [
+     372.038,
+     374.619,
+     "The forward is a perfectly straight line."
+    ],
+    [
+     374.899,
+     376.35,
+     "What is its gamma?"
+    ],
+    [
+     376.63,
+     378.251,
+     "Pause and decide."
+    ]
+   ],
+   "end": 378.251,
+   "ask": {
+    "q": "The forward is a perfectly straight line in price. What is its gamma (its bend)?",
+    "at": 378.251,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 386.001,
+   "sents": [
+    [
+     386.001,
+     386.983,
+     "Zero."
+    ],
+    [
+     387.263,
+     389.588,
+     "A straight line has no bend at all."
+    ],
+    [
+     389.868,
+     393.175,
+     "So the two bends must match exactly: the same gamma."
+    ],
+    [
+     393.455,
+     395.503,
+     "Do the same with volatility."
+    ],
+    [
+     395.783,
+     401.351,
+     "The forward's value doesn't depend on volatility, so its vega is zero, and the vegas match too."
+    ]
+   ],
+   "end": 401.351
+  },
+  {
+   "start": 402.101,
+   "sents": [
+    [
+     402.101,
+     403.85,
+     "Delta is the slope."
+    ],
+    [
+     404.13,
+     409.399,
+     "The forward's slope is exactly one, so the short call's delta is the short put's minus one."
+    ],
+    [
+     409.679,
+     414.885,
+     "That's 0.477 minus 1, which is −0.523."
+    ]
+   ],
+   "end": 414.885
+  },
+  {
+   "start": 415.635,
+   "sents": [
+    [
+     415.635,
+     421.373,
+     "And theta differs by a small financing drip on the forward: the rate times the discounted strike."
+    ],
+    [
+     421.653,
+     425.387,
+     "Per day, that's the 0.0055 gap from the table."
+    ]
+   ],
+   "end": 425.387
+  },
+  {
+   "start": 426.137,
+   "sents": [
+    [
+     426.137,
+     429.934,
+     "So every Greek for curvature, time and volatility lines up."
+    ],
+    [
+     430.214,
+     433.819,
+     "The whole difference in the tails lives inside a straight line."
+    ],
+    [
+     434.099,
+     438.387,
+     "And a straight line is the one shape the second-order Greeks cannot register."
+    ]
+   ],
+   "end": 438.387
+  },
+  {
+   "start": 439.687,
+   "sents": [
+    [
+     439.687,
+     441.65,
+     "So what are the Greeks, really?"
+    ],
+    [
+     441.93,
+     449.951,
+     "They're the pieces of a Taylor expansion: a recipe for estimating how value changes, for small changes around where you stand today."
+    ]
+   ],
+   "end": 449.951
+  },
+  {
+   "start": 450.701,
+   "sents": [
+    [
+     450.701,
+     455.992,
+     "The first piece, delta times the price change, is the tangent line: the slope where you stand."
+    ]
+   ],
+   "end": 455.992
+  },
+  {
+   "start": 456.742,
+   "sents": [
+    [
+     456.742,
+     460.945,
+     "The second piece, half gamma times the price change squared, is the bend."
+    ],
+    [
+     461.225,
+     464.169,
+     "It assumes the bend stays the same the whole way."
+    ]
+   ],
+   "end": 464.169
+  },
+  {
+   "start": 464.919,
+   "sents": [
+    [
+     464.919,
+     469.313,
+     "The last two are time and volatility, each with everything else held fixed."
+    ]
+   ],
+   "end": 469.313
+  },
+  {
+   "start": 470.063,
+   "sents": [
+    [
+     470.063,
+     471.791,
+     "It works for small moves."
+    ],
+    [
+     472.071,
+     474.909,
+     "But gamma itself changes as the price moves."
+    ],
+    [
+     475.189,
+     479.37,
+     "So for a big move, the recipe can overshoot or undershoot the real curve."
+    ]
+   ],
+   "end": 479.37
+  },
+  {
+   "start": 480.67,
+   "sents": [
+    [
+     480.67,
+     484.617,
+     "Let's test the recipe on a 50-point rally against the short call."
+    ],
+    [
+     484.897,
+     490.742,
+     "The delta term is −0.523 times 50, about −26.1."
+    ]
+   ],
+   "end": 490.742
+  },
+  {
+   "start": 491.492,
+   "sents": [
+    [
+     491.492,
+     499.172,
+     "The gamma term is minus a half, times 0.0695, times 50 squared: about −86.9."
+    ],
+    [
+     499.452,
+     503.74,
+     "Add them, and the Greeks say the short call loses about 113."
+    ]
+   ],
+   "end": 503.74
+  },
+  {
+   "start": 504.49,
+   "sents": [
+    [
+     504.49,
+     510.997,
+     "For a 50-point fall, the short put's recipe gives almost the same: about −110.7."
+    ],
+    [
+     511.277,
+     514.029,
+     "Locally, the two shorts are mirror images."
+    ]
+   ],
+   "end": 514.029
+  },
+  {
+   "start": 514.779,
+   "sents": [
+    [
+     514.779,
+     516.208,
+     "Here's a question."
+    ],
+    [
+     516.488,
+     523.72,
+     "Reprice the short call properly, with 30 days left, and the real loss at plus 50 is only about 47.8."
+    ],
+    [
+     524.0,
+     526.923,
+     "Why did the Greeks overstate it by more than double?"
+    ],
+    [
+     527.203,
+     528.824,
+     "Pause and decide."
+    ]
+   ],
+   "end": 528.824,
+   "ask": {
+    "q": "The Greeks said −113 for a +50 move; the true loss was about −47.8. Why the overstatement?",
+    "at": 528.824,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 536.574,
+   "sents": [
+    [
+     536.574,
+     540.713,
+     "Because the recipe holds gamma at its at-the-money value the whole way."
+    ],
+    [
+     540.993,
+     546.518,
+     "In reality, gamma collapses as the call goes deep in the money, and delta stops at minus one."
+    ],
+    [
+     546.798,
+     550.062,
+     "Past the strike, the true loss is close to a straight line."
+    ]
+   ],
+   "end": 550.062
+  },
+  {
+   "start": 551.362,
+   "sents": [
+    [
+     551.362,
+     553.154,
+     "Now the nastiest part."
+    ],
+    [
+     553.434,
+     556.549,
+     "Here's the short call's gamma across prices, today."
+    ],
+    [
+     556.829,
+     561.117,
+     "It's biggest near the strike, at −0.0695."
+    ]
+   ],
+   "end": 561.117
+  },
+  {
+   "start": 561.867,
+   "sents": [
+    [
+     561.867,
+     566.219,
+     "Past about 140, it reads almost zero, and so does vega."
+    ],
+    [
+     566.499,
+     568.355,
+     "The dashboard goes quiet."
+    ]
+   ],
+   "end": 568.355
+  },
+  {
+   "start": 569.105,
+   "sents": [
+    [
+     569.105,
+     571.579,
+     "Meanwhile, here's the loss at expiry."
+    ],
+    [
+     571.859,
+     575.059,
+     "Past the strike, it keeps growing, one for one with price."
+    ]
+   ],
+   "end": 575.059
+  },
+  {
+   "start": 575.809,
+   "sents": [
+    [
+     575.809,
+     578.177,
+     "Low gamma means linear, not small."
+    ],
+    [
+     578.457,
+     582.916,
+     "The Greeks fall silent exactly where the loss is largest, and still growing."
+    ]
+   ],
+   "end": 582.916
+  },
+  {
+   "start": 584.216,
+   "sents": [
+    [
+     584.216,
+     588.888,
+     "Back to our two shorts, and a 100-point move each way, held to expiry."
+    ],
+    [
+     589.168,
+     592.901,
+     "Fall to zero, and the short put loses 97.80."
+    ],
+    [
+     593.181,
+     595.421,
+     "That's the most it can ever lose."
+    ]
+   ],
+   "end": 595.421
+  },
+  {
+   "start": 596.171,
+   "sents": [
+    [
+     596.171,
+     600.758,
+     "Rise to 200, and the short call loses 97.63."
+    ],
+    [
+     601.038,
+     605.177,
+     "At 300, it loses 197.63."
+    ],
+    [
+     605.457,
+     609.019,
+     "At 500, 397.63."
+    ]
+   ],
+   "end": 609.019
+  },
+  {
+   "start": 609.769,
+   "sents": [
+    [
+     609.769,
+     612.244,
+     "Nothing in the Greek table predicted that."
+    ],
+    [
+     612.524,
+     617.217,
+     "The difference is the straight line from parity, the piece the curvature Greeks can't see."
+    ]
+   ],
+   "end": 617.217
+  },
+  {
+   "start": 618.517,
+   "sents": [
+    [
+     618.517,
+     621.909,
+     "Why is a tail with no floor so dangerous in practice?"
+    ],
+    [
+     622.189,
+     624.579,
+     "Because it forces a chain of actions."
+    ],
+    [
+     624.859,
+     632.027,
+     "Far above the strike, a short call behaves almost exactly like short stock, a bet against shares you've borrowed and sold."
+    ]
+   ],
+   "end": 632.027
+  },
+  {
+   "start": 632.777,
+   "sents": [
+    [
+     632.777,
+     634.334,
+     "It starts with a shock."
+    ],
+    [
+     634.614,
+     639.222,
+     "News shrinks the shares actually available to trade, or a buying wave hits."
+    ]
+   ],
+   "end": 639.222
+  },
+  {
+   "start": 639.972,
+   "sents": [
+    [
+     639.972,
+     643.3,
+     "Call writers see their delta head toward minus one."
+    ],
+    [
+     643.58,
+     645.223,
+     "That's gamma at work."
+    ],
+    [
+     645.503,
+     648.745,
+     "To stay hedged, they must buy the stock into the rise."
+    ]
+   ],
+   "end": 648.745
+  },
+  {
+   "start": 649.495,
+   "sents": [
+    [
+     649.495,
+     654.594,
+     "Short sellers face growing margin calls, and lenders can recall the shares they borrowed."
+    ],
+    [
+     654.874,
+     656.687,
+     "They must buy to close."
+    ]
+   ],
+   "end": 656.687
+  },
+  {
+   "start": 657.437,
+   "sents": [
+    [
+     657.437,
+     661.747,
+     "Forced buyers meet a thin supply of sellers, so the price rises further."
+    ],
+    [
+     662.027,
+     666.699,
+     "The loss grows with no floor, until positions are closed, at the worst prices."
+    ]
+   ],
+   "end": 666.699
+  },
+  {
+   "start": 667.999,
+   "sents": [
+    [
+     667.999,
+     669.684,
+     "This actually happened."
+    ],
+    [
+     669.964,
+     678.412,
+     "On Sunday the 26th of October 2008, Porsche disclosed it controlled about 74% of Volkswagen's ordinary shares."
+    ],
+    [
+     678.692,
+     683.492,
+     "About 43% outright, and most of the rest through cash-settled options."
+    ]
+   ],
+   "end": 683.492
+  },
+  {
+   "start": 684.242,
+   "sents": [
+    [
+     684.242,
+     687.89,
+     "The state of Lower Saxony held about another 20%."
+    ],
+    [
+     688.17,
+     692.991,
+     "That left only a few percent free to trade, while many funds had sold the stock short."
+    ]
+   ],
+   "end": 692.991
+  },
+  {
+   "start": 693.741,
+   "sents": [
+    [
+     693.741,
+     697.645,
+     "Over the next two trading days, the price rose roughly fivefold."
+    ],
+    [
+     697.925,
+     705.648,
+     "From about 210 euros the Friday before, it traded above €1,000 intraday on the 28th."
+    ],
+    [
+     705.928,
+     710.749,
+     "For a brief moment, Volkswagen was the most valuable listed company in the world."
+    ]
+   ],
+   "end": 710.749
+  },
+  {
+   "start": 711.499,
+   "sents": [
+    [
+     711.499,
+     712.929,
+     "Here's a question."
+    ],
+    [
+     713.209,
+     718.393,
+     "Of the four option positions, which one was exposed in the same way as those short sellers?"
+    ],
+    [
+     718.673,
+     720.294,
+     "Pause and decide."
+    ]
+   ],
+   "end": 720.294,
+   "ask": {
+    "q": "In the VW squeeze, which of the four option positions was exposed in the same way as the short sellers?",
+    "at": 720.294,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 728.044,
+   "sents": [
+    [
+     728.044,
+     729.303,
+     "The short call."
+    ],
+    [
+     729.583,
+     737.625,
+     "Deep in the money, its delta approaches minus one, and it behaves like short stock: every euro of rally is a euro of loss, with no cap."
+    ],
+    [
+     737.905,
+     741.852,
+     "A short put could only lose on a fall, and a fall stops at zero."
+    ],
+    [
+     742.132,
+     746.335,
+     "The squeeze eased only after Porsche said it would release some of its position."
+    ]
+   ],
+   "end": 746.335
+  },
+  {
+   "start": 747.635,
+   "sents": [
+    [
+     747.635,
+     751.965,
+     "January 2021 replayed the pattern, in GameStop."
+    ],
+    [
+     752.245,
+     757.899,
+     "A wave of retail buying, much of it through short-dated call options, met heavy short interest."
+    ],
+    [
+     758.179,
+     761.379,
+     "The share price multiplied many times within weeks."
+    ]
+   ],
+   "end": 761.379
+  },
+  {
+   "start": 762.129,
+   "sents": [
+    [
+     762.129,
+     772.134,
+     "Melvin Capital, a fund that had been short the stock, needed an emergency capital infusion of about $2.75 billion from Citadel and Point72."
+    ],
+    [
+     772.414,
+     776.809,
+     "Several brokers restricted buying the stock on the 28th of January."
+    ]
+   ],
+   "end": 776.809
+  },
+  {
+   "start": 777.559,
+   "sents": [
+    [
+     777.559,
+     781.911,
+     "Neither episode was about anyone getting delta wrong on a Monday morning."
+    ],
+    [
+     782.191,
+     784.665,
+     "Both were about a payoff with no ceiling."
+    ]
+   ],
+   "end": 784.665
+  },
+  {
+   "start": 785.965,
+   "sents": [
+    [
+     785.965,
+     787.693,
+     "Now the desk version."
+    ],
+    [
+     787.973,
+     791.131,
+     "A risk report shows two trades on the same index."
+    ],
+    [
+     791.411,
+     798.771,
+     "Each sells one-month at-the-money options, with the strike at today's price, for about 2% of notional, the size of the position."
+    ],
+    [
+     799.051,
+     801.504,
+     "One sells puts, one sells calls."
+    ]
+   ],
+   "end": 801.504
+  },
+  {
+   "start": 802.254,
+   "sents": [
+    [
+     802.254,
+     808.014,
+     "The Greek columns read the same: short gamma, long theta, short vega, the same gamma and vega figures."
+    ],
+    [
+     808.294,
+     812.113,
+     "A manager who sizes by the Greeks gives them the same risk."
+    ]
+   ],
+   "end": 812.113
+  },
+  {
+   "start": 812.863,
+   "sents": [
+    [
+     812.863,
+     815.209,
+     "The stress column tells another story."
+    ],
+    [
+     815.489,
+     822.615,
+     "Index down 50%: the put seller loses about 48% of notional, and no more can be lost below zero."
+    ]
+   ],
+   "end": 822.615
+  },
+  {
+   "start": 823.365,
+   "sents": [
+    [
+     823.365,
+     827.354,
+     "Index up 50%: the call seller loses about the same."
+    ],
+    [
+     827.634,
+     834.098,
+     "But up 100% and up 200% keep adding a full point of loss for every point of rally."
+    ]
+   ],
+   "end": 834.098
+  },
+  {
+   "start": 834.848,
+   "sents": [
+    [
+     834.848,
+     839.115,
+     "The honest rule: size each short by its stressed loss, not its local Greeks."
+    ],
+    [
+     839.395,
+     845.603,
+     "And a short call's stress scenario has to be chosen by you, because the contract never supplies a worst case."
+    ]
+   ],
+   "end": 845.603
+  },
+  {
+   "start": 846.903,
+   "sents": [
+    [
+     846.903,
+     848.567,
+     "Now one level up."
+    ],
+    [
+     848.847,
+     855.801,
+     "Add up every option a dealer has sold, and you get book-level gamma: the number behind every GEX read on a screen."
+    ],
+    [
+     856.081,
+     859.111,
+     "Our gamma exposure class covers how it's built."
+    ]
+   ],
+   "end": 859.111
+  },
+  {
+   "start": 859.861,
+   "sents": [
+    [
+     859.861,
+     862.57,
+     "The folk reading follows this lesson's chain."
+    ],
+    [
+     862.85,
+     867.138,
+     "Short gamma: hedging buys rallies and sells dips, amplifying moves."
+    ],
+    [
+     867.418,
+     870.789,
+     "Long gamma: hedging leans against moves, damping them."
+    ]
+   ],
+   "end": 870.789
+  },
+  {
+   "start": 871.539,
+   "sents": [
+    [
+     871.539,
+     873.672,
+     "Then people take a further step."
+    ],
+    [
+     873.952,
+     876.405,
+     "Short gamma means a breakout is coming."
+    ],
+    [
+     876.685,
+     879.565,
+     "Long gamma means price will return to a level."
+    ],
+    [
+     879.845,
+     882.704,
+     "This lesson warns against exactly that step."
+    ]
+   ],
+   "end": 882.704
+  },
+  {
+   "start": 883.454,
+   "sents": [
+    [
+     883.454,
+     885.459,
+     "Gamma is a local slope."
+    ],
+    [
+     885.739,
+     889.302,
+     "It speaks to how much hedging a move of a given size triggers."
+    ],
+    [
+     889.582,
+     897.219,
+     "It has no term for which way the next move goes, just as a short put and a short call share a gamma figure while pointing opposite ways."
+    ]
+   ],
+   "end": 897.219
+  },
+  {
+   "start": 898.519,
+   "sents": [
+    [
+     898.519,
+     900.717,
+     "So what did our own tests find?"
+    ],
+    [
+     900.997,
+     912.239,
+     "On Nasdaq and S&P 500 futures, about 770 sessions each, the next day's range was compared with a random-walk baseline at the same recent volatility."
+    ]
+   ],
+   "end": 912.239
+  },
+  {
+   "start": 912.989,
+   "sents": [
+    [
+     912.989,
+     915.997,
+     "Long-gamma days have been quieter than that baseline."
+    ],
+    [
+     916.277,
+     919.712,
+     "On S&P futures, the registered test held up."
+    ],
+    [
+     919.992,
+     926.648,
+     "On the Nasdaq the same pattern showed, but the ledger rates it too small to tell, because one of its pre-set checks failed."
+    ]
+   ],
+   "end": 926.648
+  },
+  {
+   "start": 927.398,
+   "sents": [
+    [
+     927.398,
+     929.318,
+     "But be careful with the size."
+    ],
+    [
+     929.598,
+     935.678,
+     "About half of it is that short-gamma days follow market falls, and falls widen ranges on their own."
+    ],
+    [
+     935.958,
+     940.118,
+     "And options' implied volatility already prices most of what's left."
+    ],
+    [
+     940.398,
+     945.091,
+     "So the honest sentence is: long gamma has coincided with quieter markets."
+    ]
+   ],
+   "end": 945.091
+  },
+  {
+   "start": 945.841,
+   "sents": [
+    [
+     945.841,
+     947.804,
+     "Two things did not hold up."
+    ],
+    [
+     948.084,
+     956.34,
+     "Gamma gave no direction: the related wall-magnet test scored 48.8% against a 49.9% placebo."
+    ],
+    [
+     956.62,
+     959.457,
+     "And the range effect doesn't carry to currencies."
+    ]
+   ],
+   "end": 959.457
+  },
+  {
+   "start": 960.207,
+   "sents": [
+    [
+     960.207,
+     962.533,
+     "That's close to what the maths suggests."
+    ],
+    [
+     962.813,
+     968.701,
+     "Gamma measures how sharply hedging needs change, so it may say something about how far price travels."
+    ],
+    [
+     968.981,
+     970.901,
+     "It has no term for which way."
+    ]
+   ],
+   "end": 970.901
+  },
+  {
+   "start": 972.201,
+   "sents": [
+    [
+     972.201,
+     974.931,
+     "How do practitioners actually handle this?"
+    ],
+    [
+     975.211,
+     984.491,
+     "First, stress tables sit beside the Greek tables: profit and loss at big shocks, like 10% or 25% moves, or volatility up 20 points."
+    ],
+    [
+     984.771,
+     988.291,
+     "The Greeks are a recipe; a stress test is a full reprice."
+    ]
+   ],
+   "end": 988.291
+  },
+  {
+   "start": 989.041,
+   "sents": [
+    [
+     989.041,
+     991.345,
+     "Second, they cap the uncapped side."
+    ],
+    [
+     991.625,
+     997.535,
+     "A call seller can buy a further-out call, making a call spread, or hold the underlying, making a covered call."
+    ],
+    [
+     997.815,
+     1001.1,
+     "It costs some premium, and it turns a cliff into a wall."
+    ]
+   ],
+   "end": 1001.1
+  },
+  {
+   "start": 1001.85,
+   "sents": [
+    [
+     1001.85,
+     1007.333,
+     "Third, higher-order Greeks, like speed, vanna and volga, track how gamma and vega themselves move."
+    ],
+    [
+     1007.613,
+     1010.194,
+     "Our second-order Greeks class covers them."
+    ],
+    [
+     1010.474,
+     1014.762,
+     "They sharpen the local picture, but they still don't replace a full reprice."
+    ]
+   ],
+   "end": 1014.762
+  },
+  {
+   "start": 1015.512,
+   "sents": [
+    [
+     1015.512,
+     1023.192,
+     "And fourth, on this desk's evidence, dealer gamma belongs in a statement about expected range, never in a statement about direction."
+    ]
+   ],
+   "end": 1023.192
+  },
+  {
+   "start": 1024.492,
+   "sents": [
+    [
+     1024.492,
+     1026.263,
+     "Five common pitfalls."
+    ],
+    [
+     1026.543,
+     1028.591,
+     "One: same Greeks, same risk."
+    ],
+    [
+     1028.871,
+     1035.377,
+     "The two shorts share gamma and vega exactly, yet their worst cases are 97.80 and unlimited."
+    ]
+   ],
+   "end": 1035.377
+  },
+  {
+   "start": 1036.127,
+   "sents": [
+    [
+     1036.127,
+     1039.029,
+     "Two: gamma near zero means the position is safe."
+    ],
+    [
+     1039.309,
+     1044.898,
+     "A deep in-the-money short call has gamma near zero, and is losing one for one with every rally."
+    ]
+   ],
+   "end": 1044.898
+  },
+  {
+   "start": 1045.648,
+   "sents": [
+    [
+     1045.648,
+     1048.357,
+     "Three: the Taylor estimate is conservative."
+    ],
+    [
+     1048.637,
+     1051.965,
+     "In our example it overstated the loss by more than double."
+    ],
+    [
+     1052.245,
+     1056.875,
+     "But in other setups, like a jump through a strike from just outside it, it understates."
+    ],
+    [
+     1057.155,
+     1059.117,
+     "It isn't reliably either."
+    ]
+   ],
+   "end": 1059.117
+  },
+  {
+   "start": 1059.867,
+   "sents": [
+    [
+     1059.867,
+     1061.745,
+     "Four: bounded means small."
+    ],
+    [
+     1062.025,
+     1066.654,
+     "The short put's loss stops at 97.80, for 2.20 collected."
+    ],
+    [
+     1066.934,
+     1069.451,
+     "That's about 44 times the premium."
+    ],
+    [
+     1069.731,
+     1072.526,
+     "Bounded describes the shape, not your comfort."
+    ]
+   ],
+   "end": 1072.526
+  },
+  {
+   "start": 1073.276,
+   "sents": [
+    [
+     1073.276,
+     1076.071,
+     "Five: short gamma means a breakout is coming."
+    ],
+    [
+     1076.351,
+     1083.625,
+     "On our tests, short-gamma days were about ordinary in range, long-gamma days were the quiet ones, and gamma gave no direction."
+    ]
+   ],
+   "end": 1083.625
+  },
+  {
+   "start": 1084.925,
+   "sents": [
+    [
+     1084.925,
+     1086.141,
+     "Let's recap."
+    ],
+    [
+     1086.421,
+     1090.197,
+     "A short put and a short call share their gamma and vega exactly."
+    ],
+    [
+     1090.477,
+     1094.893,
+     "Their deltas differ by one, and their thetas by a tiny financing drip."
+    ]
+   ],
+   "end": 1094.893
+  },
+  {
+   "start": 1095.643,
+   "sents": [
+    [
+     1095.643,
+     1099.398,
+     "Parity says a short call is a short put plus a short forward."
+    ],
+    [
+     1099.678,
+     1104.99,
+     "That straight line is invisible to gamma and vega, and it carries the whole unlimited tail."
+    ]
+   ],
+   "end": 1104.99
+  },
+  {
+   "start": 1105.74,
+   "sents": [
+    [
+     1105.74,
+     1108.193,
+     "And Greeks are local, payoffs are global."
+    ],
+    [
+     1108.473,
+     1112.484,
+     "Size shorts by their stressed loss, and cap the side with no ceiling."
+    ]
+   ],
+   "end": 1112.484
+  },
+  {
+   "start": 1113.234,
+   "sents": [
+    [
+     1113.234,
+     1118.717,
+     "The full lesson has the live comparison table to play with, practice rounds and a self-test."
+    ],
+    [
+     1118.997,
+     1120.426,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1120.426
+  }
+ ]
+}

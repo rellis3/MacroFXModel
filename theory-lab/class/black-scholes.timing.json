@@ -1,0 +1,1896 @@
+{
+ "slug": "black-scholes",
+ "hash": "ce2a820a",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1154.079,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     8.957,
+     "You may have heard that dealers hedging options can push a market around, so a big strike acts like a magnet or a wall."
+    ]
+   ],
+   "end": 8.957
+  },
+  {
+   "start": 9.707,
+   "sents": [
+    [
+     9.707,
+     12.694,
+     "Those stories use two words, delta and gamma."
+    ],
+    [
+     12.974,
+     15.534,
+     "This lesson is where those words come from."
+    ],
+    [
+     15.814,
+     18.822,
+     "They're the first and second slopes of one formula."
+    ]
+   ],
+   "end": 18.822
+  },
+  {
+   "start": 19.572,
+   "sents": [
+    [
+     19.572,
+     26.335,
+     "In 1973, Black, Scholes and Merton showed how to price an option without guessing where the market goes."
+    ]
+   ],
+   "end": 26.335
+  },
+  {
+   "start": 27.635,
+   "sents": [
+    [
+     27.635,
+     29.64,
+     "Remember the four positions?"
+    ],
+    [
+     29.92,
+     31.52,
+     "Say you sold a call."
+    ],
+    [
+     31.8,
+     38.115,
+     "You've promised to sell someone a share at 100 dollars, any time over the next year, however high it goes."
+    ]
+   ],
+   "end": 38.115
+  },
+  {
+   "start": 38.865,
+   "sents": [
+    [
+     38.865,
+     44.006,
+     "If the stock rockets to 200, you hand over a 200 dollar share for 100."
+    ],
+    [
+     44.286,
+     47.187,
+     "That's a 100 dollar loss on every share."
+    ]
+   ],
+   "end": 47.187
+  },
+  {
+   "start": 47.937,
+   "sents": [
+    [
+     47.937,
+     50.348,
+     "So how much should you charge for that promise?"
+    ],
+    [
+     50.628,
+     53.551,
+     "It sounds like you'd have to know where the stock is going."
+    ]
+   ],
+   "end": 53.551
+  },
+  {
+   "start": 54.851,
+   "sents": [
+    [
+     54.851,
+     56.216,
+     "Here's the trick."
+    ],
+    [
+     56.496,
+     62.896,
+     "Build your own copy of the option out of just two things: the stock itself, and cash earning a safe rate of interest."
+    ]
+   ],
+   "end": 62.896
+  },
+  {
+   "start": 63.646,
+   "sents": [
+    [
+     63.646,
+     68.51,
+     "Deep in the money, the option behaves like the stock, so the copy holds nearly a whole share."
+    ],
+    [
+     68.79,
+     71.414,
+     "Far out of the money, it holds almost none."
+    ],
+    [
+     71.694,
+     73.593,
+     "At the money, about half."
+    ]
+   ],
+   "end": 73.593
+  },
+  {
+   "start": 74.343,
+   "sents": [
+    [
+     74.343,
+     82.257,
+     "Keep adjusting that mix, and at expiry the copy pays exactly what the option pays, whether the stock went to 50 or to 500."
+    ]
+   ],
+   "end": 82.257
+  },
+  {
+   "start": 83.007,
+   "sents": [
+    [
+     83.007,
+     89.791,
+     "Two things that always pay the same must cost the same today, or you'd buy the cheap one, sell the dear one, and pocket free money."
+    ],
+    [
+     90.071,
+     93.655,
+     "So the option's fair price is the cost of building the copy."
+    ]
+   ],
+   "end": 93.655
+  },
+  {
+   "start": 94.405,
+   "sents": [
+    [
+     94.405,
+     95.835,
+     "Here's a question."
+    ],
+    [
+     96.115,
+     100.211,
+     "Does your own view, whether the stock goes up or down, change that fair price?"
+    ],
+    [
+     100.491,
+     102.112,
+     "Pause and decide."
+    ]
+   ],
+   "end": 102.112,
+   "ask": {
+    "q": "Does your view of the stock's direction change the option's fair price?",
+    "at": 102.112,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 108.862,
+   "sents": [
+    [
+     108.862,
+     109.993,
+     "It doesn't."
+    ],
+    [
+     110.273,
+     115.137,
+     "Building the copy only needs to know how much the stock moves around, never which way."
+    ],
+    [
+     115.417,
+     118.275,
+     "That's the most surprising fact in the whole model."
+    ]
+   ],
+   "end": 118.275
+  },
+  {
+   "start": 119.575,
+   "sents": [
+    [
+     119.575,
+     124.631,
+     "The maths comes in three layers: how prices move, the copying argument, and the formula."
+    ],
+    [
+     124.911,
+     128.069,
+     "Layer one is the price model from the Itô class."
+    ],
+    [
+     128.349,
+     131.506,
+     "The next tiny price change, d S, has two parts."
+    ]
+   ],
+   "end": 131.506
+  },
+  {
+   "start": 132.256,
+   "sents": [
+    [
+     132.256,
+     137.696,
+     "First, the drift: mu, the expected return, times the price, times a tiny slice of time."
+    ],
+    [
+     137.976,
+     141.837,
+     "It's exactly what forecasters argue about, so keep an eye on it."
+    ]
+   ],
+   "end": 141.837
+  },
+  {
+   "start": 142.587,
+   "sents": [
+    [
+     142.587,
+     148.539,
+     "Second, the random kick: sigma, the volatility, times the price, times d W, the Brownian wiggle."
+    ]
+   ],
+   "end": 148.539
+  },
+  {
+   "start": 149.289,
+   "sents": [
+    [
+     149.289,
+     152.767,
+     "Both parts grow with the price, so moves are percentages."
+    ],
+    [
+     153.047,
+     156.524,
+     "A 1% wobble on a $10 stock is 10 cents."
+    ],
+    [
+     156.804,
+     159.577,
+     "On a $1000 stock, it's $10."
+    ]
+   ],
+   "end": 159.577
+  },
+  {
+   "start": 160.327,
+   "sents": [
+    [
+     160.327,
+     163.997,
+     "So the price can never go negative, and big moves compound."
+    ],
+    [
+     164.277,
+     168.735,
+     "The model also assumes sigma never changes and prices never jump."
+    ],
+    [
+     169.015,
+     170.935,
+     "Real markets break both."
+    ]
+   ],
+   "end": 170.935
+  },
+  {
+   "start": 172.235,
+   "sents": [
+    [
+     172.235,
+     174.859,
+     "Now the copying argument, made precise."
+    ],
+    [
+     175.139,
+     182.841,
+     "You sold one option, so you buy delta shares of the stock, where delta is how much the option moves for each $1 move in the stock."
+    ]
+   ],
+   "end": 182.841
+  },
+  {
+   "start": 183.591,
+   "sents": [
+    [
+     183.591,
+     188.049,
+     "Over the next instant, the option's random shock is delta times the stock's."
+    ],
+    [
+     188.329,
+     191.38,
+     "You're short one and long the other, so the shocks cancel."
+    ]
+   ],
+   "end": 191.38
+  },
+  {
+   "start": 192.13,
+   "sents": [
+    [
+     192.13,
+     195.629,
+     "Keep rebalancing, and what's left has no randomness at all."
+    ]
+   ],
+   "end": 195.629
+  },
+  {
+   "start": 196.379,
+   "sents": [
+    [
+     196.379,
+     200.688,
+     "And a riskless portfolio must earn exactly the safe interest rate, r."
+    ],
+    [
+     200.968,
+     204.723,
+     "Otherwise you could borrow or lend at r against it, for free money."
+    ]
+   ],
+   "end": 204.723
+  },
+  {
+   "start": 206.023,
+   "sents": [
+    [
+     206.023,
+     214.577,
+     "Set that hedged return equal to the safe rate, work through the calculus, and you get an equation that every fairly priced option's value, V, must obey."
+    ]
+   ],
+   "end": 214.577
+  },
+  {
+   "start": 215.327,
+   "sents": [
+    [
+     215.327,
+     218.89,
+     "The first term is how the value changes as time passes."
+    ],
+    [
+     219.17,
+     221.303,
+     "That's theta, the time decay."
+    ]
+   ],
+   "end": 221.303
+  },
+  {
+   "start": 222.053,
+   "sents": [
+    [
+     222.053,
+     227.173,
+     "The second is the safe rate, times the price, times how the value changes with the price."
+    ],
+    [
+     227.453,
+     229.16,
+     "That slope is delta."
+    ]
+   ],
+   "end": 229.16
+  },
+  {
+   "start": 229.91,
+   "sents": [
+    [
+     229.91,
+     236.331,
+     "The third is half sigma squared, times the price squared, times the curvature: how fast delta itself changes."
+    ],
+    [
+     236.611,
+     237.785,
+     "That's gamma."
+    ],
+    [
+     238.065,
+     242.246,
+     "And the half sigma squared is the same Itô term you met last class."
+    ]
+   ],
+   "end": 242.246
+  },
+  {
+   "start": 242.996,
+   "sents": [
+    [
+     242.996,
+     247.199,
+     "Then subtract the safe rate times the value, and it all equals zero."
+    ],
+    [
+     247.479,
+     250.017,
+     "Just notice its terms are the Greeks."
+    ]
+   ],
+   "end": 250.017
+  },
+  {
+   "start": 251.317,
+   "sents": [
+    [
+     251.317,
+     253.813,
+     "A question from the lesson's self-test."
+    ],
+    [
+     254.093,
+     257.293,
+     "The price model had mu, the expected return, in it."
+    ],
+    [
+     257.573,
+     259.6,
+     "Where did mu go, and why?"
+    ],
+    [
+     259.88,
+     261.224,
+     "Pause and think."
+    ]
+   ],
+   "end": 261.224,
+   "ask": {
+    "q": "μ was in the price model. Why isn't it in the pricing equation?",
+    "at": 261.224,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 269.974,
+   "sents": [
+    [
+     269.974,
+     272.001,
+     "Mu cancelled out in the hedge."
+    ],
+    [
+     272.281,
+     279.939,
+     "The copy's return depends only on how the option moves against the stock, and that's set by sigma, not by which way the stock drifts."
+    ],
+    [
+     280.219,
+     282.545,
+     "The safe rate r takes mu's place."
+    ]
+   ],
+   "end": 282.545
+  },
+  {
+   "start": 283.295,
+   "sents": [
+    [
+     283.295,
+     285.684,
+     "This is called risk-neutral pricing."
+    ],
+    [
+     285.964,
+     291.383,
+     "For pricing only, never for predicting, you may act as if every asset grows at the safe rate."
+    ]
+   ],
+   "end": 291.383
+  },
+  {
+   "start": 292.683,
+   "sents": [
+    [
+     292.683,
+     293.941,
+     "Layer three."
+    ],
+    [
+     294.221,
+     301.155,
+     "Solve that equation for a European call, one that can only be used on its expiry day, and you get the famous formula."
+    ],
+    [
+     301.435,
+     303.867,
+     "C is the call's fair price today."
+    ]
+   ],
+   "end": 303.867
+  },
+  {
+   "start": 304.617,
+   "sents": [
+    [
+     304.617,
+     309.481,
+     "First, what you receive: the stock price today, S nought, times a weight, N of d one."
+    ],
+    [
+     309.761,
+     313.515,
+     "That weight is also delta, the number of shares the copy holds."
+    ]
+   ],
+   "end": 313.515
+  },
+  {
+   "start": 314.265,
+   "sents": [
+    [
+     314.265,
+     320.879,
+     "Then subtract what you pay: the strike, K, times e to the minus r T, which shrinks the strike back into today's money."
+    ]
+   ],
+   "end": 320.879
+  },
+  {
+   "start": 321.629,
+   "sents": [
+    [
+     321.629,
+     328.05,
+     "And that's weighted by N of d two: the model's chance that the call finishes in the money, so you really do pay the strike."
+    ]
+   ],
+   "end": 328.05
+  },
+  {
+   "start": 328.8,
+   "sents": [
+    [
+     328.8,
+     336.309,
+     "So the whole formula reads: what you expect to receive, minus what you expect to pay, each weighted by its chance and brought back to today."
+    ]
+   ],
+   "end": 336.309
+  },
+  {
+   "start": 337.059,
+   "sents": [
+    [
+     337.059,
+     340.259,
+     "N itself is the bell-curve lookup from statistics."
+    ],
+    [
+     340.539,
+     346.065,
+     "It turns any number into the chance a standard bell curve lands below it, between 0 and 1."
+    ],
+    [
+     346.345,
+     348.478,
+     "Zero gives exactly a half."
+    ]
+   ],
+   "end": 348.478
+  },
+  {
+   "start": 349.778,
+   "sents": [
+    [
+     349.778,
+     352.509,
+     "Both weights come from one number, d one."
+    ],
+    [
+     352.789,
+     357.781,
+     "On top, first, the log of price over strike: how far in or out of the money you are."
+    ],
+    [
+     358.061,
+     359.853,
+     "At the money, it's zero."
+    ]
+   ],
+   "end": 359.853
+  },
+  {
+   "start": 360.603,
+   "sents": [
+    [
+     360.603,
+     364.784,
+     "Next, the safe rate plus sigma squared over two, times the time left."
+    ],
+    [
+     365.064,
+     368.371,
+     "That sigma squared over two is the Itô term again."
+    ]
+   ],
+   "end": 368.371
+  },
+  {
+   "start": 369.121,
+   "sents": [
+    [
+     369.121,
+     374.177,
+     "On the bottom, sigma times the square root of T: the typical move over the option's life."
+    ],
+    [
+     374.457,
+     377.699,
+     "That's the square-root rule from the Brownian motion class."
+    ]
+   ],
+   "end": 377.699
+  },
+  {
+   "start": 378.449,
+   "sents": [
+    [
+     378.449,
+     382.268,
+     "So d one is moneyness measured in units of volatility."
+    ],
+    [
+     382.548,
+     388.116,
+     "And d two is just d one minus that same sigma root T, so it always sits a little lower."
+    ]
+   ],
+   "end": 388.116
+  },
+  {
+   "start": 389.416,
+   "sents": [
+    [
+     389.416,
+     392.168,
+     "The put, the right to sell, is the mirror image."
+    ],
+    [
+     392.448,
+     399.275,
+     "First, the strike you'd receive, in today's money, weighted by N of minus d two: the chance the put finishes in the money."
+    ]
+   ],
+   "end": 399.275
+  },
+  {
+   "start": 400.025,
+   "sents": [
+    [
+     400.025,
+     404.313,
+     "Then subtract the stock you'd hand over, weighted by N of minus d one."
+    ]
+   ],
+   "end": 404.313
+  },
+  {
+   "start": 405.063,
+   "sents": [
+    [
+     405.063,
+     406.94,
+     "Now, about the word chance."
+    ],
+    [
+     407.22,
+     412.233,
+     "N of d two is a chance in a pretend world where every asset grows at the safe rate."
+    ]
+   ],
+   "end": 412.233
+  },
+  {
+   "start": 412.983,
+   "sents": [
+    [
+     412.983,
+     415.671,
+     "Real-world odds differ by a risk premium."
+    ],
+    [
+     415.951,
+     422.927,
+     "Investors demand extra return from a risky stock, so its real chance of finishing above the strike is usually higher."
+    ]
+   ],
+   "end": 422.927
+  },
+  {
+   "start": 424.227,
+   "sents": [
+    [
+     424.227,
+     430.265,
+     "A Greek is simply how much the option's price changes when you nudge one input, holding everything else still."
+    ]
+   ],
+   "end": 430.265
+  },
+  {
+   "start": 431.015,
+   "sents": [
+    [
+     431.015,
+     435.729,
+     "Delta is the change per $1 move in the stock: N of d one, for a call."
+    ],
+    [
+     436.009,
+     440.105,
+     "It's the copy's hedge: a dealer who sold a call buys delta shares."
+    ]
+   ],
+   "end": 440.105
+  },
+  {
+   "start": 440.855,
+   "sents": [
+    [
+     440.855,
+     444.482,
+     "Gamma is how fast delta itself changes: the curvature."
+    ],
+    [
+     444.762,
+     449.455,
+     "The red curve has one week left, and it flips from zero to one right at the strike."
+    ],
+    [
+     449.735,
+     452.722,
+     "Gamma is highest at the money, close to expiry."
+    ]
+   ],
+   "end": 452.722
+  },
+  {
+   "start": 453.472,
+   "sents": [
+    [
+     453.472,
+     459.979,
+     "A dealer who sold options is short gamma: to stay hedged, they must buy as price rises and sell as it falls."
+    ]
+   ],
+   "end": 459.979
+  },
+  {
+   "start": 460.729,
+   "sents": [
+    [
+     460.729,
+     462.414,
+     "A self-test question."
+    ],
+    [
+     462.694,
+     466.769,
+     "Which one is the hedge you need now, and which tells you how often to redo it?"
+    ],
+    [
+     467.049,
+     469.886,
+     "And why does gamma matter most near expiry?"
+    ],
+    [
+     470.166,
+     471.51,
+     "Pause and think."
+    ]
+   ],
+   "end": 471.51,
+   "ask": {
+    "q": "Delta or gamma: which is the hedge now, which is how fast it goes stale? Why does gamma matter most near expiry?",
+    "at": 471.51,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 480.26,
+   "sents": [
+    [
+     480.26,
+     482.159,
+     "Delta is the hedge now."
+    ],
+    [
+     482.439,
+     484.785,
+     "Gamma is how fast it goes stale."
+    ],
+    [
+     485.065,
+     490.527,
+     "Near expiry, at-the-money gamma shoots up, so a hedge can go stale in minutes rather than days."
+    ],
+    [
+     490.807,
+     496.204,
+     "That's why pinning and gamma-wall effects are said to intensify in the final 48 hours."
+    ]
+   ],
+   "end": 496.204
+  },
+  {
+   "start": 497.504,
+   "sents": [
+    [
+     497.504,
+     499.403,
+     "Theta is time decay."
+    ],
+    [
+     499.683,
+     506.872,
+     "Hold everything else still, and an option loses value just because there's less time left to move, like an ice cube melting."
+    ]
+   ],
+   "end": 506.872
+  },
+  {
+   "start": 507.622,
+   "sents": [
+    [
+     507.622,
+     509.99,
+     "Buyers bleed theta every day."
+    ],
+    [
+     510.27,
+     513.555,
+     "Sellers collect it, in exchange for carrying gamma risk."
+    ],
+    [
+     513.835,
+     518.358,
+     "Theta against gamma is the central tension of making markets in options."
+    ]
+   ],
+   "end": 518.358
+  },
+  {
+   "start": 519.108,
+   "sents": [
+    [
+     519.108,
+     523.012,
+     "Vega is how much the price changes when volatility changes."
+    ],
+    [
+     523.292,
+     530.375,
+     "Nobody can see sigma directly, so a vega position is a bet on volatility itself, whichever way the stock goes."
+    ]
+   ],
+   "end": 530.375
+  },
+  {
+   "start": 531.125,
+   "sents": [
+    [
+     531.125,
+     533.919,
+     "Rho is sensitivity to the interest rate."
+    ],
+    [
+     534.199,
+     543.074,
+     "It's usually the smallest Greek for short-dated stock options, but it matters more for currency options, where the rate is really a gap between two countries' rates."
+    ]
+   ],
+   "end": 543.074
+  },
+  {
+   "start": 544.374,
+   "sents": [
+    [
+     544.374,
+     546.465,
+     "Now let's price one by hand."
+    ],
+    [
+     546.745,
+     550.499,
+     "Stock at 100, strike at 100, so exactly at the money."
+    ],
+    [
+     550.779,
+     554.811,
+     "A 2% rate, 20% volatility, and one year to go."
+    ]
+   ],
+   "end": 554.811
+  },
+  {
+   "start": 555.561,
+   "sents": [
+    [
+     555.561,
+     557.268,
+     "Step one, d one."
+    ],
+    [
+     557.548,
+     560.897,
+     "The log of 100 over 100 is zero."
+    ],
+    [
+     561.177,
+     565.764,
+     "Sigma squared over two is 0.04 over two: 0.02."
+    ],
+    [
+     566.044,
+     569.564,
+     "Add the rate, 0.02, to get 0.04."
+    ],
+    [
+     569.844,
+     574.217,
+     "Divide by sigma root T, 0.20, and d one is 0.20."
+    ]
+   ],
+   "end": 574.217
+  },
+  {
+   "start": 574.967,
+   "sents": [
+    [
+     574.967,
+     576.055,
+     "Step two."
+    ],
+    [
+     576.335,
+     582.053,
+     "d two is d one minus sigma root T: 0.20 minus 0.20, exactly zero."
+    ],
+    [
+     582.333,
+     585.639,
+     "That's a coincidence of these round numbers, not a rule."
+    ]
+   ],
+   "end": 585.639
+  },
+  {
+   "start": 586.389,
+   "sents": [
+    [
+     586.389,
+     588.075,
+     "Step three, the lookups."
+    ],
+    [
+     588.355,
+     592.173,
+     "N of 0.20 is about 0.5793."
+    ],
+    [
+     592.453,
+     596.613,
+     "N of zero is exactly a half, because the bell curve is symmetric."
+    ]
+   ],
+   "end": 596.613
+  },
+  {
+   "start": 597.363,
+   "sents": [
+    [
+     597.363,
+     598.451,
+     "Step four."
+    ],
+    [
+     598.731,
+     604.406,
+     "The first term is 100 times 0.5793: 57.93."
+    ],
+    [
+     604.686,
+     611.662,
+     "A dollar in a year at 2% is worth about 98 cents today, a discount factor of 0.9802."
+    ],
+    [
+     611.942,
+     618.342,
+     "So the second term is 100 times 0.9802 times a half: 49.01."
+    ]
+   ],
+   "end": 618.342
+  },
+  {
+   "start": 619.092,
+   "sents": [
+    [
+     619.092,
+     622.74,
+     "Subtract, and the call is worth about $8.92."
+    ],
+    [
+     623.02,
+     626.476,
+     "Using it today would pay nothing, so it's all time value."
+    ]
+   ],
+   "end": 626.476
+  },
+  {
+   "start": 627.776,
+   "sents": [
+    [
+     627.776,
+     629.461,
+     "A self-test question."
+    ],
+    [
+     629.741,
+     633.752,
+     "Keep everything the same, but double the volatility to 40%."
+    ],
+    [
+     634.032,
+     636.379,
+     "What happens to d one and d two?"
+    ],
+    [
+     636.659,
+     638.344,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 638.344,
+   "ask": {
+    "q": "σ doubles to 40%. What happens to d₁ and d₂?",
+    "at": 638.344,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 647.094,
+   "sents": [
+    [
+     647.094,
+     653.665,
+     "On top: 0.40 squared over two is 0.08, plus the 0.02 rate makes 0.10."
+    ],
+    [
+     653.945,
+     657.614,
+     "Divide by 0.40, and d one is 0.25."
+    ],
+    [
+     657.894,
+     663.227,
+     "Then d two is 0.25 minus 0.40: minus 0.15."
+    ]
+   ],
+   "end": 663.227
+  },
+  {
+   "start": 663.977,
+   "sents": [
+    [
+     663.977,
+     665.129,
+     "And the call?"
+    ],
+    [
+     665.409,
+     673.964,
+     "N of 0.25 is about 0.5987, and N of minus 0.15 is about 0.4404."
+    ],
+    [
+     674.244,
+     677.423,
+     "So the call is worth about $16.70."
+    ],
+    [
+     677.703,
+     680.433,
+     "Doubling volatility nearly doubled the price."
+    ]
+   ],
+   "end": 680.433
+  },
+  {
+   "start": 681.183,
+   "sents": [
+    [
+     681.183,
+     682.165,
+     "But look."
+    ],
+    [
+     682.445,
+     687.287,
+     "The model's chance of finishing in the money fell, from a half to about 0.44."
+    ],
+    [
+     687.567,
+     693.626,
+     "The call is still dearer, because its value depends on the whole payoff, including the bigger right-hand tail."
+    ],
+    [
+     693.906,
+     697.597,
+     "That's why vega is always positive for a plain call or put."
+    ]
+   ],
+   "end": 697.597
+  },
+  {
+   "start": 698.897,
+   "sents": [
+    [
+     698.897,
+     705.105,
+     "A common shortcut says a 0.30 delta call has about a 30% chance of finishing in the money."
+    ],
+    [
+     705.385,
+     709.545,
+     "It's handy for short-dated, calm options, but it isn't true in general."
+    ]
+   ],
+   "end": 709.545
+  },
+  {
+   "start": 710.295,
+   "sents": [
+    [
+     710.295,
+     712.556,
+     "The formula holds both numbers."
+    ],
+    [
+     712.836,
+     714.991,
+     "Delta is N of d one."
+    ],
+    [
+     715.271,
+     717.703,
+     "The model's chance is N of d two."
+    ],
+    [
+     717.983,
+     723.273,
+     "And d one always sits sigma root T above d two, so delta is always the bigger one."
+    ]
+   ],
+   "end": 723.273
+  },
+  {
+   "start": 724.023,
+   "sents": [
+    [
+     724.023,
+     725.901,
+     "Three at-the-money calls."
+    ],
+    [
+     726.181,
+     730.426,
+     "At 20% for a year: 0.58 against 0.50."
+    ],
+    [
+     730.706,
+     734.226,
+     "At 40%: 0.60 against 0.44."
+    ],
+    [
+     734.506,
+     740.031,
+     "At 60% over two years: 0.68 against 0.35, nearly double."
+    ]
+   ],
+   "end": 740.031
+  },
+  {
+   "start": 740.781,
+   "sents": [
+    [
+     740.781,
+     742.36,
+     "Self-test question."
+    ],
+    [
+     742.64,
+     748.357,
+     "A colleague says a one-year call with a 0.60 delta has a 60% chance of paying off."
+    ],
+    [
+     748.637,
+     751.176,
+     "What's wrong, and what's the model's own chance?"
+    ],
+    [
+     751.456,
+     753.077,
+     "Pause and decide."
+    ]
+   ],
+   "end": 753.077,
+   "ask": {
+    "q": "A 0.60 delta call: is that a 60% chance of paying off? What is the model's own chance?",
+    "at": 753.077,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 760.827,
+   "sents": [
+    [
+     760.827,
+     763.494,
+     "Delta is a hedge ratio, not a chance."
+    ],
+    [
+     763.774,
+     768.745,
+     "The model's own chance is N of d two, about 0.44: below a coin flip."
+    ],
+    [
+     769.025,
+     773.867,
+     "Read delta as the odds, and you'd be 16 points off, on the wrong side of a half."
+    ]
+   ],
+   "end": 773.867
+  },
+  {
+   "start": 774.617,
+   "sents": [
+    [
+     774.617,
+     776.303,
+     "Why is delta bigger?"
+    ],
+    [
+     776.583,
+     782.151,
+     "Picture a raffle paying $1 or $1000, depending on how high the stock goes."
+    ],
+    [
+     782.431,
+     788.361,
+     "Your chance of winning might be under half, but some wins are huge, so copying it still takes a lot of shares."
+    ]
+   ],
+   "end": 788.361
+  },
+  {
+   "start": 789.661,
+   "sents": [
+    [
+     789.661,
+     795.933,
+     "The hockey stick is what the call pays on expiry day: nothing below the strike, a dollar for every dollar above it."
+    ]
+   ],
+   "end": 795.933
+  },
+  {
+   "start": 796.683,
+   "sents": [
+    [
+     796.683,
+     799.499,
+     "Before expiry, it's worth more: the blue curve."
+    ],
+    [
+     799.779,
+     803.427,
+     "The gap is time value, the price of the chance things improve."
+    ],
+    [
+     803.707,
+     806.971,
+     "It's biggest at the strike, where the outcome is least certain."
+    ]
+   ],
+   "end": 806.971
+  },
+  {
+   "start": 807.721,
+   "sents": [
+    [
+     807.721,
+     811.668,
+     "At the strike, the gap is our $8.92, all time value."
+    ]
+   ],
+   "end": 811.668
+  },
+  {
+   "start": 812.418,
+   "sents": [
+    [
+     812.418,
+     814.679,
+     "And the slope of the curve is delta."
+    ],
+    [
+     814.959,
+     820.826,
+     "At the strike it's about 0.58: the copy holds 0.58 of a share for each option."
+    ]
+   ],
+   "end": 820.826
+  },
+  {
+   "start": 822.126,
+   "sents": [
+    [
+     822.126,
+     825.433,
+     "Think of an option's price as two things glued together."
+    ],
+    [
+     825.713,
+     828.486,
+     "First, what it would be worth if you used it this second."
+    ],
+    [
+     828.766,
+     832.094,
+     "That's intrinsic value, and it never goes below zero."
+    ]
+   ],
+   "end": 832.094
+  },
+  {
+   "start": 832.844,
+   "sents": [
+    [
+     832.844,
+     836.513,
+     "The second: what's the chance it gets better before time runs out?"
+    ],
+    [
+     836.793,
+     839.46,
+     "That's extrinsic value, or time value."
+    ],
+    [
+     839.74,
+     843.217,
+     "It's the part sigma and time set, and the part theta eats."
+    ]
+   ],
+   "end": 843.217
+  },
+  {
+   "start": 843.967,
+   "sents": [
+    [
+     843.967,
+     847.978,
+     "Our at-the-money call: $8.92, with zero intrinsic."
+    ],
+    [
+     848.258,
+     850.199,
+     "All of it is time value."
+    ]
+   ],
+   "end": 850.199
+  },
+  {
+   "start": 850.949,
+   "sents": [
+    [
+     850.949,
+     856.581,
+     "Now an in-the-money call: the stock at 110, the strike at 100, three months left."
+    ],
+    [
+     856.861,
+     859.571,
+     "It costs about $11.36."
+    ],
+    [
+     859.851,
+     864.992,
+     "Intrinsic value is $10, so time value is only about $1.36."
+    ]
+   ],
+   "end": 864.992
+  },
+  {
+   "start": 865.742,
+   "sents": [
+    [
+     865.742,
+     870.393,
+     "The put on that same strike is worth about 87 cents, all time value."
+    ]
+   ],
+   "end": 870.393
+  },
+  {
+   "start": 871.143,
+   "sents": [
+    [
+     871.143,
+     873.617,
+     "On expiry day there's no time left."
+    ],
+    [
+     873.897,
+     877.972,
+     "The time value melts to nothing, and only intrinsic value remains."
+    ]
+   ],
+   "end": 877.972
+  },
+  {
+   "start": 879.272,
+   "sents": [
+    [
+     879.272,
+     884.435,
+     "In the mid-1980s, US pension funds bought portfolio insurance."
+    ],
+    [
+     884.715,
+     893.867,
+     "It was this lesson's copy, put to work: instead of buying a put, the insurer built one, selling index futures as the market fell and buying them back as it rose."
+    ]
+   ],
+   "end": 893.867
+  },
+  {
+   "start": 894.617,
+   "sents": [
+    [
+     894.617,
+     898.03,
+     "To copy a bought put, you trade like a hedger who's short gamma."
+    ]
+   ],
+   "end": 898.03
+  },
+  {
+   "start": 898.78,
+   "sents": [
+    [
+     898.78,
+     900.828,
+     "The market slid all week."
+    ],
+    [
+     901.108,
+     905.695,
+     "On Friday the 16th of October, the Dow fell about 4.6%."
+    ],
+    [
+     905.975,
+     913.228,
+     "On Monday the 19th, it fell 22.6%, still its largest one-day percentage fall of the modern era."
+    ]
+   ],
+   "end": 913.228
+  },
+  {
+   "start": 913.978,
+   "sents": [
+    [
+     913.978,
+     918.074,
+     "In between, the deltas told insurers to sell more as prices fell."
+    ],
+    [
+     918.354,
+     922.941,
+     "Their selling pushed prices further, and fills came far below the model's prices."
+    ],
+    [
+     923.221,
+     929.45,
+     "The Brady Commission, a presidential task force, found this selling was a significant source of the day's pressure."
+    ]
+   ],
+   "end": 929.45
+  },
+  {
+   "start": 930.2,
+   "sents": [
+    [
+     930.2,
+     932.035,
+     "Where did the textbook break?"
+    ],
+    [
+     932.315,
+     936.048,
+     "It assumed smooth prices, and hedgers too small to move them."
+    ],
+    [
+     936.328,
+     939.933,
+     "On the day, prices gapped, and the hedging was the price move."
+    ],
+    [
+     940.213,
+     942.624,
+     "Clients got less protection than promised."
+    ]
+   ],
+   "end": 942.624
+  },
+  {
+   "start": 943.374,
+   "sents": [
+    [
+     943.374,
+     945.763,
+     "Constant sigma failed too, for good."
+    ],
+    [
+     946.043,
+     951.931,
+     "Since then, out-of-the-money index puts have carried higher implied volatility than at-the-money ones."
+    ],
+    [
+     952.211,
+     957.31,
+     "That's the skew: the market charges for a crash the model says can essentially never happen."
+    ]
+   ],
+   "end": 957.31
+  },
+  {
+   "start": 958.61,
+   "sents": [
+    [
+     958.61,
+     960.466,
+     "So how do desks use it?"
+    ],
+    [
+     960.746,
+     964.223,
+     "Not to call an option cheap because of where the stock is heading."
+    ],
+    [
+     964.503,
+     968.215,
+     "There's no mu in it, so there's no direction view to disagree with."
+    ]
+   ],
+   "end": 968.215
+  },
+  {
+   "start": 968.965,
+   "sents": [
+    [
+     968.965,
+     971.013,
+     "First, it's a quoting language."
+    ],
+    [
+     971.293,
+     980.787,
+     "Implied volatility is the sigma that makes the formula match the traded price, and market makers quote in it because it compares across strikes, expiries and markets."
+    ]
+   ],
+   "end": 980.787
+  },
+  {
+   "start": 981.537,
+   "sents": [
+    [
+     981.537,
+     983.627,
+     "Second, it's a hedging engine."
+    ],
+    [
+     983.907,
+     989.966,
+     "The Greeks say how much to buy or sell to stay neutral on direction, and how fast that hedge will change."
+    ]
+   ],
+   "end": 989.966
+  },
+  {
+   "start": 990.716,
+   "sents": [
+    [
+     990.716,
+     992.721,
+     "Third, it's the starting point."
+    ],
+    [
+     993.001,
+     999.764,
+     "Fancier models, like local volatility, Heston and jump-diffusion, are built as corrections to it, not replacements."
+    ]
+   ],
+   "end": 999.764
+  },
+  {
+   "start": 1001.064,
+   "sents": [
+    [
+     1001.064,
+     1002.835,
+     "Five common pitfalls."
+    ],
+    [
+     1003.115,
+     1005.632,
+     "One: reading the price as a forecast."
+    ],
+    [
+     1005.912,
+     1009.389,
+     "A rising call price isn't the market predicting a rise."
+    ],
+    [
+     1009.669,
+     1013.168,
+     "It's the market's volatility view, run through this formula."
+    ]
+   ],
+   "end": 1013.168
+  },
+  {
+   "start": 1013.918,
+   "sents": [
+    [
+     1013.918,
+     1016.03,
+     "Two: trusting one flat sigma."
+    ],
+    [
+     1016.31,
+     1024.118,
+     "The smile, implied vol differing by strike, is direct evidence against it, so desks quote a different implied sigma for each strike."
+    ]
+   ],
+   "end": 1024.118
+  },
+  {
+   "start": 1024.868,
+   "sents": [
+    [
+     1024.868,
+     1028.281,
+     "Three: forgetting that continuous rebalancing is an ideal."
+    ],
+    [
+     1028.561,
+     1032.145,
+     "Real dealers hedge in steps and pay costs on every trade."
+    ],
+    [
+     1032.425,
+     1037.055,
+     "That's why their hedging shows up as visible, laggy pressure: walls and squeezes."
+    ]
+   ],
+   "end": 1037.055
+  },
+  {
+   "start": 1037.805,
+   "sents": [
+    [
+     1037.805,
+     1041.175,
+     "Four: treating the pretend-world chance as the real chance."
+    ],
+    [
+     1041.455,
+     1045.743,
+     "Mixing them up is a classic source of claims that an option looks mispriced."
+    ]
+   ],
+   "end": 1045.743
+  },
+  {
+   "start": 1046.493,
+   "sents": [
+    [
+     1046.493,
+     1048.883,
+     "Five: American against European."
+    ],
+    [
+     1049.163,
+     1053.237,
+     "The formula prices a European option, used only at expiry."
+    ],
+    [
+     1053.517,
+     1059.619,
+     "Most US single-stock and ETF options are American, usable any time, and can be worth more."
+    ],
+    [
+     1059.899,
+     1063.717,
+     "They're priced with numerical methods, like binomial trees."
+    ]
+   ],
+   "end": 1063.717
+  },
+  {
+   "start": 1065.017,
+   "sents": [
+    [
+     1065.017,
+     1066.937,
+     "Here's a tempting idea."
+    ],
+    [
+     1067.217,
+     1074.577,
+     "When implied volatility sits far above the volatility that actually turned up, the market is over-insured, and should calm down."
+    ]
+   ],
+   "end": 1074.577
+  },
+  {
+   "start": 1075.327,
+   "sents": [
+    [
+     1075.327,
+     1078.741,
+     "We tested that on our own data, and the opposite held up."
+    ],
+    [
+     1079.021,
+     1088.066,
+     "We compared the VIX with the S&P's realised volatility over 20 sessions, and took the top tenth: 88 first days since 2010."
+    ]
+   ],
+   "end": 1088.066
+  },
+  {
+   "start": 1088.816,
+   "sents": [
+    [
+     1088.816,
+     1095.28,
+     "Afterwards, the Nasdaq's next five sessions ran wider by about 0.38 of a normal day's range."
+    ],
+    [
+     1095.56,
+     1099.912,
+     "The S&P's next twenty ran wider by about 0.67."
+    ]
+   ],
+   "end": 1099.912
+  },
+  {
+   "start": 1100.662,
+   "sents": [
+    [
+     1100.662,
+     1103.734,
+     "Realised volatility catches up to implied."
+    ],
+    [
+     1104.014,
+     1106.659,
+     "That's a range result, not a direction."
+    ],
+    [
+     1106.939,
+     1110.673,
+     "And it isn't a test of whether the options themselves were mispriced."
+    ]
+   ],
+   "end": 1110.673
+  },
+  {
+   "start": 1111.973,
+   "sents": [
+    [
+     1111.973,
+     1113.189,
+     "Let's recap."
+    ],
+    [
+     1113.469,
+     1117.586,
+     "An option's fair price is the cost of copying it with stock and cash."
+    ],
+    [
+     1117.866,
+     1121.386,
+     "That needs volatility, never a forecast: mu cancels."
+    ]
+   ],
+   "end": 1121.386
+  },
+  {
+   "start": 1122.136,
+   "sents": [
+    [
+     1122.136,
+     1126.701,
+     "The formula is what you receive minus what you pay, each weighted by its chance."
+    ],
+    [
+     1126.981,
+     1131.035,
+     "On our worked example, that's $8.92, all time value."
+    ]
+   ],
+   "end": 1131.035
+  },
+  {
+   "start": 1131.785,
+   "sents": [
+    [
+     1131.785,
+     1136.137,
+     "Delta, the hedge ratio, and gamma, how fast it goes stale, are its slopes."
+    ],
+    [
+     1136.417,
+     1138.209,
+     "Delta isn't the odds."
+    ],
+    [
+     1138.489,
+     1144.462,
+     "And as 1987 showed, the copy only works while the market lets you trade smoothly."
+    ]
+   ],
+   "end": 1144.462
+  },
+  {
+   "start": 1145.212,
+   "sents": [
+    [
+     1145.212,
+     1149.969,
+     "The full lesson has the live calculator, the payoff chart and the full self-test."
+    ],
+    [
+     1150.249,
+     1151.679,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1151.679
+  }
+ ]
+}

@@ -1,0 +1,1823 @@
+{
+ "slug": "sabr-model",
+ "hash": "82b63f98",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1050.495,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.459,
+     "Picture an options trader on an FX desk."
+    ],
+    [
+     5.739,
+     12.48,
+     "For each expiry, the broker screens show just three numbers: the at-the-money vol, the risk reversal and the butterfly."
+    ]
+   ],
+   "end": 12.48
+  },
+  {
+   "start": 13.23,
+   "sents": [
+    [
+     13.23,
+     16.259,
+     "You met these in the FX options quoting class."
+    ],
+    [
+     16.539,
+     20.678,
+     "Each is a volatility: how jumpy the market thinks the rate will be."
+    ]
+   ],
+   "end": 20.678
+  },
+  {
+   "start": 21.428,
+   "sents": [
+    [
+     21.428,
+     25.097,
+     "Now a client asks for a price at a strike nobody is quoting."
+    ],
+    [
+     25.377,
+     28.449,
+     "The strike is the fixed price written into the option."
+    ],
+    [
+     28.729,
+     30.585,
+     "Where does its vol come from?"
+    ]
+   ],
+   "end": 30.585
+  },
+  {
+   "start": 31.335,
+   "sents": [
+    [
+     31.335,
+     33.106,
+     "It's like join the dots."
+    ],
+    [
+     33.386,
+     40.042,
+     "You have three dots, and you need the whole curve through them, the smile: implied vol plotted against strike, for one expiry."
+    ]
+   ],
+   "end": 40.042
+  },
+  {
+   "start": 41.342,
+   "sents": [
+    [
+     41.342,
+     45.225,
+     "In the Heston class, volatility got a random life of its own."
+    ],
+    [
+     45.505,
+     47.489,
+     "That's a rich, serious model."
+    ],
+    [
+     47.769,
+     49.561,
+     "So why not use it here?"
+    ]
+   ],
+   "end": 49.561
+  },
+  {
+   "start": 50.311,
+   "sents": [
+    [
+     50.311,
+     55.345,
+     "Because every Heston price needs a numerical Fourier step, a heavy calculation."
+    ],
+    [
+     55.625,
+     59.743,
+     "Fitting it to the market means doing that again and again inside a search."
+    ],
+    [
+     60.023,
+     61.516,
+     "Fine overnight."
+    ],
+    [
+     61.796,
+     64.292,
+     "Too slow when spot ticks every second."
+    ]
+   ],
+   "end": 64.292
+  },
+  {
+   "start": 65.042,
+   "sents": [
+    [
+     65.042,
+     69.65,
+     "In 2002, Hagan and his co-authors found an algebraic shortcut."
+    ],
+    [
+     69.93,
+     72.917,
+     "Four numbers in, implied vol at any strike out."
+    ],
+    [
+     73.197,
+     76.503,
+     "Logs, powers, a square root, no integration at all."
+    ]
+   ],
+   "end": 76.503
+  },
+  {
+   "start": 77.253,
+   "sents": [
+    [
+     77.253,
+     80.88,
+     "So SABR is built to be fit fast, not to be the most correct."
+    ],
+    [
+     81.16,
+     84.595,
+     "Speed, not realism, is its whole reason for existing."
+    ]
+   ],
+   "end": 84.595
+  },
+  {
+   "start": 85.895,
+   "sents": [
+    [
+     85.895,
+     87.623,
+     "Why was it invented?"
+    ],
+    [
+     87.903,
+     97.375,
+     "By the late 1990s, many desks fitted smiles with local volatility, from Dupire and from Derman and Kani in 1994."
+    ],
+    [
+     97.655,
+     99.895,
+     "It can match any smile exactly."
+    ]
+   ],
+   "end": 99.895
+  },
+  {
+   "start": 100.645,
+   "sents": [
+    [
+     100.645,
+     104.058,
+     "But Hagan, Kumar, Lesniewski and Woodward showed its flaw."
+    ],
+    [
+     104.338,
+     109.629,
+     "When the underlying moves, local vol predicts the smile shifts the opposite way to the market."
+    ],
+    [
+     109.909,
+     112.853,
+     "So its hedges could do worse than plain Black-Scholes."
+    ]
+   ],
+   "end": 112.853
+  },
+  {
+   "start": 113.603,
+   "sents": [
+    [
+     113.603,
+     119.085,
+     "Their fix was the simplest stochastic volatility model with a written-down smile formula."
+    ],
+    [
+     119.365,
+     124.037,
+     "They published it in Wilmott, a practitioners' magazine, as Managing Smile Risk."
+    ]
+   ],
+   "end": 124.037
+  },
+  {
+   "start": 124.787,
+   "sents": [
+    [
+     124.787,
+     131.529,
+     "It became the market standard for swaption and cap smiles, options on interest rates, and it is widely used in FX."
+    ],
+    [
+     131.809,
+     135.969,
+     "Rates desks commonly store their whole vol cube as SABR parameters."
+    ]
+   ],
+   "end": 135.969
+  },
+  {
+   "start": 137.269,
+   "sents": [
+    [
+     137.269,
+     140.063,
+     "Now let's build the model, one piece at a time."
+    ],
+    [
+     140.343,
+     142.178,
+     "First, a simple picture."
+    ],
+    [
+     142.458,
+     148.005,
+     "SABR describes two things wiggling together: a price, and how jumpy that price is right now."
+    ]
+   ],
+   "end": 148.005
+  },
+  {
+   "start": 148.755,
+   "sents": [
+    [
+     148.755,
+     155.155,
+     "The price is a forward, F: the rate agreed today for a trade at a later date, like the three-month EUR/USD forward."
+    ]
+   ],
+   "end": 155.155
+  },
+  {
+   "start": 155.905,
+   "sents": [
+    [
+     155.905,
+     162.262,
+     "Its change over a tiny moment, d F, is a volatility level, alpha, times a random kick, d W one."
+    ],
+    [
+     162.542,
+     165.273,
+     "Alpha is how jumpy the forward is today."
+    ]
+   ],
+   "end": 165.273
+  },
+  {
+   "start": 166.023,
+   "sents": [
+    [
+     166.023,
+     169.351,
+     "Notice there's no drift, no steady push up or down."
+    ],
+    [
+     169.631,
+     173.193,
+     "Under its own forward measure, a forward is already a fair game."
+    ],
+    [
+     173.473,
+     175.927,
+     "The Girsanov lesson explains why."
+    ]
+   ],
+   "end": 175.927
+  },
+  {
+   "start": 177.227,
+   "sents": [
+    [
+     177.227,
+     179.147,
+     "Next, the backbone, beta."
+    ],
+    [
+     179.427,
+     182.691,
+     "We multiply by the forward raised to the power beta."
+    ]
+   ],
+   "end": 182.691
+  },
+  {
+   "start": 183.441,
+   "sents": [
+    [
+     183.441,
+     185.83,
+     "Beta answers one narrow question."
+    ],
+    [
+     186.11,
+     192.766,
+     "As the forward rises or falls, does its jumpiness scale in percentages, or stay the same in absolute size?"
+    ]
+   ],
+   "end": 192.766
+  },
+  {
+   "start": 193.516,
+   "sents": [
+    [
+     193.516,
+     197.953,
+     "Beta equal to one means percentage moves matter, just like Black-Scholes."
+    ],
+    [
+     198.233,
+     204.441,
+     "A thousand dollar stock and a ten dollar stock swing very differently in dollars, even at the same volatility."
+    ]
+   ],
+   "end": 204.441
+  },
+  {
+   "start": 205.191,
+   "sents": [
+    [
+     205.191,
+     209.351,
+     "Beta equal to zero means absolute moves matter, whatever the level."
+    ],
+    [
+     209.631,
+     213.727,
+     "That's the normal model, which suits interest rates near or below zero."
+    ]
+   ],
+   "end": 213.727
+  },
+  {
+   "start": 214.477,
+   "sents": [
+    [
+     214.477,
+     217.699,
+     "In between, beta of a half is a square-root scaling."
+    ],
+    [
+     217.979,
+     224.421,
+     "Desks usually just fix beta by convention: FX at or near one, and parts of the rates market at zero."
+    ]
+   ],
+   "end": 224.421
+  },
+  {
+   "start": 225.721,
+   "sents": [
+    [
+     225.721,
+     228.409,
+     "Now the key step: let alpha itself move."
+    ],
+    [
+     228.689,
+     233.276,
+     "Its change is nu, times alpha, times a second random kick, d W two."
+    ]
+   ],
+   "end": 233.276
+  },
+  {
+   "start": 234.026,
+   "sents": [
+    [
+     234.026,
+     238.378,
+     "Nu is the vol of vol: how much the volatility itself jumps around."
+    ],
+    [
+     238.658,
+     242.029,
+     "Here are two made-up years, both starting at 10%."
+    ]
+   ],
+   "end": 242.029
+  },
+  {
+   "start": 242.779,
+   "sents": [
+    [
+     242.779,
+     245.232,
+     "With low nu, the vol barely changes."
+    ],
+    [
+     245.512,
+     247.923,
+     "With high nu, it wanders a long way."
+    ]
+   ],
+   "end": 247.923
+  },
+  {
+   "start": 248.673,
+   "sents": [
+    [
+     248.673,
+     250.486,
+     "And notice what's missing."
+    ],
+    [
+     250.766,
+     254.094,
+     "In Heston, variance is pulled back to a long-run level."
+    ],
+    [
+     254.374,
+     256.763,
+     "In SABR there's no pull back at all."
+    ],
+    [
+     257.043,
+     260.67,
+     "That's a deliberate simplification, to keep the formula simple."
+    ]
+   ],
+   "end": 260.67
+  },
+  {
+   "start": 261.97,
+   "sents": [
+    [
+     261.97,
+     264.167,
+     "Last, link the two random kicks."
+    ],
+    [
+     264.447,
+     268.863,
+     "Rho is the correlation between them, a number between minus one and one."
+    ]
+   ],
+   "end": 268.863
+  },
+  {
+   "start": 269.613,
+   "sents": [
+    [
+     269.613,
+     274.243,
+     "A negative rho means that when the forward falls, volatility tends to rise."
+    ],
+    [
+     274.523,
+     277.168,
+     "That makes low strikes dearer than high ones."
+    ],
+    [
+     277.448,
+     278.984,
+     "It tilts the smile."
+    ]
+   ],
+   "end": 278.984
+  },
+  {
+   "start": 279.734,
+   "sents": [
+    [
+     279.734,
+     283.361,
+     "So the full system is two equations and one correlation."
+    ],
+    [
+     283.641,
+     287.609,
+     "SABR is just the initials: Stochastic Alpha, Beta, Rho."
+    ],
+    [
+     287.889,
+     290.833,
+     "Nu is the fourth parameter, missing from the name."
+    ]
+   ],
+   "end": 290.833
+  },
+  {
+   "start": 291.583,
+   "sents": [
+    [
+     291.583,
+     297.471,
+     "Same basic idea as Heston, built with looser rules on purpose, so the answer fits on a whiteboard."
+    ]
+   ],
+   "end": 297.471
+  },
+  {
+   "start": 298.771,
+   "sents": [
+    [
+     298.771,
+     301.928,
+     "Here's the most useful way to hold SABR in your head."
+    ],
+    [
+     302.208,
+     305.749,
+     "Four parameters, and each one has a different job on the smile."
+    ]
+   ],
+   "end": 305.749
+  },
+  {
+   "start": 306.499,
+   "sents": [
+    [
+     306.499,
+     309.635,
+     "Alpha sets the height, roughly the at-the-money vol."
+    ],
+    [
+     309.915,
+     312.39,
+     "Raise it and the whole smile moves up."
+    ]
+   ],
+   "end": 312.39
+  },
+  {
+   "start": 313.14,
+   "sents": [
+    [
+     313.14,
+     316.959,
+     "Beta is the backbone, and desks usually pin it by convention."
+    ]
+   ],
+   "end": 316.959
+  },
+  {
+   "start": 317.709,
+   "sents": [
+    [
+     317.709,
+     321.143,
+     "Rho sets the skew: which side is dearer, puts or calls."
+    ]
+   ],
+   "end": 321.143
+  },
+  {
+   "start": 321.893,
+   "sents": [
+    [
+     321.893,
+     324.752,
+     "And nu sets the curvature: how deep the U is."
+    ],
+    [
+     325.032,
+     327.528,
+     "They're not four knobs on the same thing."
+    ]
+   ],
+   "end": 327.528
+  },
+  {
+   "start": 328.828,
+   "sents": [
+    [
+     328.828,
+     330.215,
+     "Now the payoff."
+    ],
+    [
+     330.495,
+     339.113,
+     "Using a technical method called singular perturbation, well beyond this class, Hagan's team got an approximate formula for the implied vol at any strike."
+    ],
+    [
+     339.393,
+     342.337,
+     "It looks dense, so let's split it into three pieces."
+    ]
+   ],
+   "end": 342.337
+  },
+  {
+   "start": 343.087,
+   "sents": [
+    [
+     343.087,
+     347.887,
+     "The first piece is the level: alpha, scaled for how far the strike is from the forward."
+    ],
+    [
+     348.167,
+     351.239,
+     "With beta at one, that scaling is exactly one."
+    ]
+   ],
+   "end": 351.239
+  },
+  {
+   "start": 351.989,
+   "sents": [
+    [
+     351.989,
+     354.955,
+     "The second piece carries the shape away from the money."
+    ],
+    [
+     355.235,
+     359.224,
+     "It's a ratio called z over x of z, built from nu and rho."
+    ]
+   ],
+   "end": 359.224
+  },
+  {
+   "start": 359.974,
+   "sents": [
+    [
+     359.974,
+     364.113,
+     "The third is a small correction that grows with time to expiry, T."
+    ],
+    [
+     364.393,
+     366.91,
+     "For short options it shrinks towards one."
+    ]
+   ],
+   "end": 366.91
+  },
+  {
+   "start": 367.66,
+   "sents": [
+    [
+     367.66,
+     369.473,
+     "Compare that with Heston."
+    ],
+    [
+     369.753,
+     377.753,
+     "There, one vol needs a characteristic function, a numerical integral, then backing the vol out of a price, and all of it again for every trial."
+    ],
+    [
+     378.033,
+     380.337,
+     "SABR is one line of algebra."
+    ]
+   ],
+   "end": 380.337
+  },
+  {
+   "start": 381.637,
+   "sents": [
+    [
+     381.637,
+     386.267,
+     "FX desks run beta at or near one, and then several terms simply vanish."
+    ],
+    [
+     386.547,
+     388.019,
+     "Here's what's left."
+    ]
+   ],
+   "end": 388.019
+  },
+  {
+   "start": 388.769,
+   "sents": [
+    [
+     388.769,
+     393.377,
+     "Inside the shape, z is nu over alpha, times the log of forward over strike."
+    ],
+    [
+     393.657,
+     396.942,
+     "That log measures how far the strike sits from the forward."
+    ]
+   ],
+   "end": 396.942
+  },
+  {
+   "start": 397.692,
+   "sents": [
+    [
+     397.692,
+     401.191,
+     "And x of z is a further twist of z, built from rho."
+    ],
+    [
+     401.471,
+     403.412,
+     "That's where the tilt comes in."
+    ]
+   ],
+   "end": 403.412
+  },
+  {
+   "start": 404.162,
+   "sents": [
+    [
+     404.162,
+     410.903,
+     "At the money, the strike equals the forward, so the log is zero, z is zero, and the ratio becomes exactly one."
+    ],
+    [
+     411.183,
+     413.722,
+     "Only alpha and the time fix are left."
+    ]
+   ],
+   "end": 413.722
+  },
+  {
+   "start": 414.472,
+   "sents": [
+    [
+     414.472,
+     417.736,
+     "Notice too that the shape piece doesn't depend on T."
+    ],
+    [
+     418.016,
+     422.496,
+     "The smile's shape away from the money comes mainly from z over x of z."
+    ]
+   ],
+   "end": 422.496
+  },
+  {
+   "start": 423.796,
+   "sents": [
+    [
+     423.796,
+     426.036,
+     "Now the lesson's worked example."
+    ],
+    [
+     426.316,
+     428.151,
+     "Three-month EUR/USD."
+    ],
+    [
+     428.431,
+     432.207,
+     "The forward is 1.2000 and T is a quarter of a year."
+    ],
+    [
+     432.487,
+     437.479,
+     "Beta is fixed at one, rho is minus 0.25 and nu is 0.40."
+    ]
+   ],
+   "end": 437.479
+  },
+  {
+   "start": 438.229,
+   "sents": [
+    [
+     438.229,
+     441.023,
+     "The live at-the-money quote is 10.00%."
+    ],
+    [
+     441.303,
+     444.674,
+     "We need the alpha that makes the formula give exactly that."
+    ]
+   ],
+   "end": 444.674
+  },
+  {
+   "start": 445.424,
+   "sents": [
+    [
+     445.424,
+     448.155,
+     "Start with a guess of alpha at 0.10."
+    ],
+    [
+     448.435,
+     455.176,
+     "Put in the numbers, and the bracket comes out at about 1.0024, a tiny correction because T is short."
+    ]
+   ],
+   "end": 455.176
+  },
+  {
+   "start": 455.926,
+   "sents": [
+    [
+     455.926,
+     460.214,
+     "So alpha is 10% divided by 1.0024."
+    ],
+    [
+     460.494,
+     464.569,
+     "Repeat once or twice and it settles at 9.98%."
+    ]
+   ],
+   "end": 464.569
+  },
+  {
+   "start": 465.319,
+   "sents": [
+    [
+     465.319,
+     468.156,
+     "Alpha comes out only a touch below the quote."
+    ],
+    [
+     468.436,
+     471.999,
+     "It would drift further away for a longer option, or a bigger nu."
+    ]
+   ],
+   "end": 471.999
+  },
+  {
+   "start": 473.299,
+   "sents": [
+    [
+     473.299,
+     482.088,
+     "With alpha found, the desk wants the vol two hundred pips either side of the forward: 1.18, a put strike, and 1.22, a call strike."
+    ]
+   ],
+   "end": 482.088
+  },
+  {
+   "start": 482.838,
+   "sents": [
+    [
+     482.838,
+     485.313,
+     "Plug each strike into the same formula."
+    ],
+    [
+     485.593,
+     487.683,
+     "One line of algebra each."
+    ]
+   ],
+   "end": 487.683
+  },
+  {
+   "start": 488.433,
+   "sents": [
+    [
+     488.433,
+     491.676,
+     "The put strike comes out at 10.09%."
+    ],
+    [
+     491.956,
+     494.687,
+     "The call strike at 9.92%."
+    ]
+   ],
+   "end": 494.687
+  },
+  {
+   "start": 495.437,
+   "sents": [
+    [
+     495.437,
+     500.855,
+     "Puts are richer than calls, exactly the downward tilt a negative rho was chosen to give."
+    ],
+    [
+     501.135,
+     504.207,
+     "No repricing loop, no numerical inversion."
+    ]
+   ],
+   "end": 504.207
+  },
+  {
+   "start": 505.507,
+   "sents": [
+    [
+     505.507,
+     507.427,
+     "Here's a prediction to try."
+    ],
+    [
+     507.707,
+     513.659,
+     "Keep everything else the same, alpha included, but make rho twice as negative, minus 0.50."
+    ],
+    [
+     513.939,
+     516.798,
+     "What does the put vol at 1.18 become?"
+    ],
+    [
+     517.078,
+     518.699,
+     "Pause and decide."
+    ]
+   ],
+   "end": 518.699,
+   "ask": {
+    "q": "rho goes from −0.25 to −0.50, alpha and nu unchanged. What does the 1.18 put vol become?",
+    "at": 518.699,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 526.449,
+   "sents": [
+    [
+     526.449,
+     528.711,
+     "About 10.16%."
+    ],
+    [
+     528.991,
+     532.724,
+     "The put rises from 10.09 to 10.16."
+    ],
+    [
+     533.004,
+     536.759,
+     "The call falls from 9.92 to 9.82."
+    ],
+    [
+     537.039,
+     541.113,
+     "And the at-the-money vol barely moves, from 10.00 to 9.98."
+    ]
+   ],
+   "end": 541.113
+  },
+  {
+   "start": 541.863,
+   "sents": [
+    [
+     541.863,
+     547.837,
+     "The gap between the two wings roughly doubles, from 0.17 to 0.33 vol points."
+    ],
+    [
+     548.117,
+     550.101,
+     "The curve turned around the middle."
+    ],
+    [
+     550.381,
+     553.09,
+     "That's what it means for rho to be the skew dial."
+    ]
+   ],
+   "end": 553.09
+  },
+  {
+   "start": 554.39,
+   "sents": [
+    [
+     554.39,
+     555.521,
+     "Now nu."
+    ],
+    [
+     555.801,
+     559.043,
+     "Here, rho is set to zero, so there's no tilt at all."
+    ],
+    [
+     559.323,
+     563.739,
+     "And alpha is re-solved for each curve so all three are 10% at the money."
+    ]
+   ],
+   "end": 563.739
+  },
+  {
+   "start": 564.489,
+   "sents": [
+    [
+     564.489,
+     569.012,
+     "Low nu, 0.10: nearly flat, close to the one-vol world of Black-Scholes."
+    ],
+    [
+     569.292,
+     572.172,
+     "Medium nu, 0.40: a mild smile."
+    ],
+    [
+     572.452,
+     575.033,
+     "High nu, 0.80: a pronounced U."
+    ]
+   ],
+   "end": 575.033
+  },
+  {
+   "start": 575.783,
+   "sents": [
+    [
+     575.783,
+     577.767,
+     "Here's a self-test question."
+    ],
+    [
+     578.047,
+     582.015,
+     "All three curves share the same at-the-money level and the same rho."
+    ],
+    [
+     582.295,
+     585.773,
+     "Why does only nu move the wings, and why don't the curves tilt?"
+    ],
+    [
+     586.053,
+     587.674,
+     "Pause and decide."
+    ]
+   ],
+   "end": 587.674,
+   "ask": {
+    "q": "Same ATM level, same rho of zero. Why does only nu move the wings, and why no tilt?",
+    "at": 587.674,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 596.424,
+   "sents": [
+    [
+     596.424,
+     599.368,
+     "With rho at zero, the tilting term is switched off."
+    ],
+    [
+     599.648,
+     603.36,
+     "Higher nu means the volatility itself is more uncertain."
+    ],
+    [
+     603.64,
+     610.317,
+     "That makes big moves more plausible in both directions, so deep puts and deep calls both get dearer, roughly equally."
+    ]
+   ],
+   "end": 610.317
+  },
+  {
+   "start": 611.067,
+   "sents": [
+    [
+     611.067,
+     614.033,
+     "The wings lift together, and the middle stays pinned."
+    ],
+    [
+     614.313,
+     618.067,
+     "A nonzero rho would lift one wing and lower the other instead."
+    ]
+   ],
+   "end": 618.067
+  },
+  {
+   "start": 619.367,
+   "sents": [
+    [
+     619.367,
+     621.906,
+     "Your turn, from the lesson's practice rounds."
+    ],
+    [
+     622.186,
+     625.258,
+     "Use the at-the-money formula with beta at one."
+    ]
+   ],
+   "end": 625.258
+  },
+  {
+   "start": 626.008,
+   "sents": [
+    [
+     626.008,
+     632.237,
+     "Alpha is 0.08, rho is minus 0.30, nu is 0.50 and T is half a year."
+    ],
+    [
+     632.517,
+     635.653,
+     "The first term is minus 0.0030."
+    ],
+    [
+     635.933,
+     638.643,
+     "The second term is 0.0180."
+    ]
+   ],
+   "end": 638.643
+  },
+  {
+   "start": 639.393,
+   "sents": [
+    [
+     639.393,
+     646.113,
+     "So the bracket is one plus 0.0150 times 0.5, which is 1.0075."
+    ],
+    [
+     646.393,
+     648.355,
+     "What is the at-the-money vol?"
+    ],
+    [
+     648.635,
+     650.321,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 650.321,
+   "ask": {
+    "q": "alpha 0.08, bracket 1.0075. What is the at-the-money vol?",
+    "at": 650.321,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 658.071,
+   "sents": [
+    [
+     658.071,
+     665.388,
+     "0.08 times 1.0075 is 0.0806, or 8.06%."
+    ],
+    [
+     665.668,
+     669.401,
+     "Again, just a touch above alpha, because the correction is small."
+    ]
+   ],
+   "end": 669.401
+  },
+  {
+   "start": 670.701,
+   "sents": [
+    [
+     670.701,
+     672.899,
+     "Why is calibration so fast?"
+    ],
+    [
+     673.179,
+     677.232,
+     "With beta pinned, only three unknowns are left: alpha, rho and nu."
+    ],
+    [
+     677.512,
+     681.096,
+     "And the FX market quotes almost exactly three numbers."
+    ]
+   ],
+   "end": 681.096
+  },
+  {
+   "start": 681.846,
+   "sents": [
+    [
+     681.846,
+     684.15,
+     "The at-the-money vol pins the level."
+    ],
+    [
+     684.43,
+     688.078,
+     "The risk reversal, call vol minus put vol, pins the skew."
+    ],
+    [
+     688.358,
+     692.411,
+     "The butterfly, how far the wings sit above the middle, pins the curvature."
+    ]
+   ],
+   "end": 692.411
+  },
+  {
+   "start": 693.161,
+   "sents": [
+    [
+     693.161,
+     696.596,
+     "It's a quick three-clue crossword, not an open-ended search."
+    ],
+    [
+     696.876,
+     701.356,
+     "Each trial is pure algebra, so the fit runs in effectively real time."
+    ]
+   ],
+   "end": 701.356
+  },
+  {
+   "start": 702.106,
+   "sents": [
+    [
+     702.106,
+     705.519,
+     "But why pin beta, rather than fit it as a fourth unknown?"
+    ],
+    [
+     705.799,
+     707.698,
+     "Here's the reason, drawn."
+    ],
+    [
+     707.978,
+     713.909,
+     "The amber curve is our worked-example smile, with beta at one and rho at minus 0.25."
+    ]
+   ],
+   "end": 713.909
+  },
+  {
+   "start": 714.659,
+   "sents": [
+    [
+     714.659,
+     718.2,
+     "Now set beta to zero and refit with the same formula."
+    ],
+    [
+     718.48,
+     725.819,
+     "Rho comes out at about zero, yet the smile is almost identical, within a hundredth of a vol point everywhere on this chart."
+    ]
+   ],
+   "end": 725.819
+  },
+  {
+   "start": 726.569,
+   "sents": [
+    [
+     726.569,
+     730.409,
+     "Beta and rho both push the skew, so they're close to redundant."
+    ],
+    [
+     730.689,
+     735.19,
+     "Leave both free, and very different settings fit today's quotes about equally well."
+    ],
+    [
+     735.47,
+     739.779,
+     "The fitted rho, and any hedge built on it, jumps around from day to day."
+    ]
+   ],
+   "end": 739.779
+  },
+  {
+   "start": 740.529,
+   "sents": [
+    [
+     740.529,
+     744.071,
+     "Fixing beta by convention removes that ambiguity."
+    ],
+    [
+     744.351,
+     747.956,
+     "Then rho alone carries the skew, and nu alone the curvature."
+    ],
+    [
+     748.236,
+     750.796,
+     "That's a deliberate fix, not a shortcut."
+    ]
+   ],
+   "end": 750.796
+  },
+  {
+   "start": 752.096,
+   "sents": [
+    [
+     752.096,
+     754.101,
+     "Here's how a desk uses it."
+    ],
+    [
+     754.381,
+     760.376,
+     "An FX desk must quote a USD/JPY option expiring next week, at any strike a client asks for."
+    ]
+   ],
+   "end": 760.376
+  },
+  {
+   "start": 761.126,
+   "sents": [
+    [
+     761.126,
+     763.025,
+     "Fix beta near one."
+    ],
+    [
+     763.305,
+     768.083,
+     "Solve for alpha, rho and nu with a fast root finder, using the Hagan formula."
+    ]
+   ],
+   "end": 768.083
+  },
+  {
+   "start": 768.833,
+   "sents": [
+    [
+     768.833,
+     774.529,
+     "Then read the vol for any strike straight off the curve, including strikes nobody is making a market in."
+    ],
+    [
+     774.809,
+     777.391,
+     "That same curve feeds the pricing engine."
+    ]
+   ],
+   "end": 777.391
+  },
+  {
+   "start": 778.141,
+   "sents": [
+    [
+     778.141,
+     783.026,
+     "As spot moves and the three quotes update, the desk solves again, and again, all session."
+    ]
+   ],
+   "end": 783.026
+  },
+  {
+   "start": 783.776,
+   "sents": [
+    [
+     783.776,
+     791.477,
+     "This is standard daily practice, not a research exercise, alongside alternatives such as vanna-volga and local stochastic vol."
+    ]
+   ],
+   "end": 791.477
+  },
+  {
+   "start": 792.777,
+   "sents": [
+    [
+     792.777,
+     794.335,
+     "Now the pitfalls."
+    ],
+    [
+     794.615,
+     798.988,
+     "The first: the Hagan formula is an approximation, not an exact answer."
+    ]
+   ],
+   "end": 798.988
+  },
+  {
+   "start": 799.738,
+   "sents": [
+    [
+     799.738,
+     803.087,
+     "It's excellent near the money and at moderate maturities."
+    ],
+    [
+     803.367,
+     808.189,
+     "It degrades for very low strikes, very long maturities, or unusually high nu."
+    ]
+   ],
+   "end": 808.189
+  },
+  {
+   "start": 808.939,
+   "sents": [
+    [
+     808.939,
+     814.741,
+     "In some settings it can even imply arbitrage: an implied probability that goes negative somewhere."
+    ],
+    [
+     815.021,
+     819.757,
+     "A probability can never be below zero, so that's a sign the formula has broken."
+    ]
+   ],
+   "end": 819.757
+  },
+  {
+   "start": 820.507,
+   "sents": [
+    [
+     820.507,
+     826.417,
+     "Hagan and his co-authors patched it themselves in 2014, with Arbitrage-Free SABR."
+    ],
+    [
+     826.697,
+     830.921,
+     "It solves a PDE, a differential equation, numerically on a grid."
+    ],
+    [
+     831.201,
+     833.398,
+     "Slower, but it removes the failure."
+    ]
+   ],
+   "end": 833.398
+  },
+  {
+   "start": 834.148,
+   "sents": [
+    [
+     834.148,
+     838.863,
+     "Freely fitting beta alongside rho, as we just saw, is the second pitfall."
+    ]
+   ],
+   "end": 838.863
+  },
+  {
+   "start": 840.163,
+   "sents": [
+    [
+     840.163,
+     842.189,
+     "The third pitfall is subtle."
+    ],
+    [
+     842.469,
+     845.392,
+     "A fresh fit always matches today's smile."
+    ],
+    [
+     845.672,
+     847.187,
+     "That's a snapshot."
+    ]
+   ],
+   "end": 847.187
+  },
+  {
+   "start": 847.937,
+   "sents": [
+    [
+     847.937,
+     853.675,
+     "Whether the model predicts how the whole smile moves as the forward moves is a separate, harder question."
+    ],
+    [
+     853.955,
+     859.481,
+     "And a documented critique is that SABR's backbone doesn't always match how real smiles shift."
+    ]
+   ],
+   "end": 859.481
+  },
+  {
+   "start": 860.231,
+   "sents": [
+    [
+     860.231,
+     863.58,
+     "Refitting every day papers over that by construction."
+    ],
+    [
+     863.86,
+     866.74,
+     "Refitting isn't evidence the model was right."
+    ]
+   ],
+   "end": 866.74
+  },
+  {
+   "start": 867.49,
+   "sents": [
+    [
+     867.49,
+     871.181,
+     "Fourth: F is a forward, and forwards are instrument specific."
+    ],
+    [
+     871.461,
+     876.239,
+     "An FX option uses an FX forward measure, and a swaption a swap measure."
+    ],
+    [
+     876.519,
+     881.874,
+     "Getting from the vol to a real price needs conventions this formula doesn't cover on its own."
+    ]
+   ],
+   "end": 881.874
+  },
+  {
+   "start": 883.174,
+   "sents": [
+    [
+     883.174,
+     884.817,
+     "A real episode."
+    ],
+    [
+     885.097,
+     893.31,
+     "On 5 June 2014, the European Central Bank cut its deposit rate to minus 0.10%, below zero."
+    ],
+    [
+     893.59,
+     897.558,
+     "Short euro forward rates were close to zero and could go below it."
+    ]
+   ],
+   "end": 897.558
+  },
+  {
+   "start": 898.308,
+   "sents": [
+    [
+     898.308,
+     903.001,
+     "Your euro swaption smiles are fitted with SABR at a beta of 0.5."
+    ],
+    [
+     903.281,
+     905.713,
+     "Remember beta's power of the forward."
+    ],
+    [
+     905.993,
+     907.764,
+     "What do you do about the model?"
+    ],
+    [
+     908.044,
+     909.665,
+     "Pause and decide."
+    ]
+   ],
+   "end": 909.665,
+   "ask": {
+    "q": "Euro forwards could go negative and your SABR uses beta = 0.5. What do you do about the model?",
+    "at": 909.665,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 918.415,
+   "sents": [
+    [
+     918.415,
+     922.767,
+     "If a forward goes negative, a fractional power of it isn't even defined."
+    ],
+    [
+     923.047,
+     925.159,
+     "The model doesn't just misprice."
+    ],
+    [
+     925.439,
+     929.322,
+     "It stops working on exactly the strikes the market now cares about."
+    ],
+    [
+     929.602,
+     934.551,
+     "And flooring the forward at a tiny positive number just quietly misprices that tail."
+    ]
+   ],
+   "end": 934.551
+  },
+  {
+   "start": 935.301,
+   "sents": [
+    [
+     935.301,
+     939.056,
+     "The answer is to move to a model that allows negative forwards."
+    ],
+    [
+     939.336,
+     943.645,
+     "A shifted SABR adds a constant so the shifted forward stays positive."
+    ],
+    [
+     943.925,
+     947.829,
+     "Or use the normal model, beta at zero, which works at any rate level."
+    ]
+   ],
+   "end": 947.829
+  },
+  {
+   "start": 948.579,
+   "sents": [
+    [
+     948.579,
+     950.137,
+     "And that's what happened."
+    ],
+    [
+     950.417,
+     954.065,
+     "Euro rates went negative in the mid-2010s."
+    ],
+    [
+     954.345,
+     959.934,
+     "Desks moved to shifted SABR, and in parts of the rates market beta at zero became standard."
+    ]
+   ],
+   "end": 959.934
+  },
+  {
+   "start": 961.234,
+   "sents": [
+    [
+     961.234,
+     964.839,
+     "This lesson closes the advanced stochastic calculus tier."
+    ],
+    [
+     965.119,
+     967.914,
+     "Itô gives the calculus for random paths."
+    ],
+    [
+     968.194,
+     971.095,
+     "Girsanov lets us price under a different measure."
+    ],
+    [
+     971.375,
+     976.687,
+     "Heston makes volatility honestly random, and SABR makes that fast enough to use live."
+    ]
+   ],
+   "end": 976.687
+  },
+  {
+   "start": 977.437,
+   "sents": [
+    [
+     977.437,
+     980.723,
+     "Neither Heston nor SABR is better in the abstract."
+    ],
+    [
+     981.003,
+     984.437,
+     "Heston gives one consistent story across expiries."
+    ],
+    [
+     984.717,
+     988.643,
+     "SABR, fitted expiry by expiry, trades that away for speed."
+    ]
+   ],
+   "end": 988.643
+  },
+  {
+   "start": 989.393,
+   "sents": [
+    [
+     989.393,
+     990.481,
+     "Why care?"
+    ],
+    [
+     990.761,
+     995.774,
+     "Any option quote away from the standard strikes was most likely read off a fitted smile."
+    ],
+    [
+     996.054,
+     998.785,
+     "Knowing how it's built tells you where it can be wrong."
+    ]
+   ],
+   "end": 998.785
+  },
+  {
+   "start": 999.535,
+   "sents": [
+    [
+     999.535,
+     1001.092,
+     "One honest note."
+    ],
+    [
+     1001.372,
+     1005.916,
+     "This project has no options pricing or smile calibration module today."
+    ],
+    [
+     1006.196,
+     1008.372,
+     "So SABR hasn't been tested here."
+    ],
+    [
+     1008.652,
+     1014.689,
+     "This is theory background, not a description of anything built or validated, and it isn't a trading signal."
+    ]
+   ],
+   "end": 1014.689
+  },
+  {
+   "start": 1015.989,
+   "sents": [
+    [
+     1015.989,
+     1017.205,
+     "Let's recap."
+    ],
+    [
+     1017.485,
+     1023.971,
+     "SABR has four dials with four jobs: alpha the height, rho the tilt, nu the bend, and beta pinned by convention."
+    ]
+   ],
+   "end": 1023.971
+  },
+  {
+   "start": 1024.721,
+   "sents": [
+    [
+     1024.721,
+     1026.854,
+     "Its whole advantage is speed."
+    ],
+    [
+     1027.134,
+     1033.555,
+     "One algebraic formula gives the whole smile, so a desk fits three quotes and refits every time the market moves."
+    ]
+   ],
+   "end": 1033.555
+  },
+  {
+   "start": 1034.305,
+   "sents": [
+    [
+     1034.305,
+     1036.14,
+     "And it's an approximation."
+    ],
+    [
+     1036.42,
+     1041.54,
+     "It can break in the far wings, and a good fit today doesn't prove it predicts tomorrow's smile."
+    ]
+   ],
+   "end": 1041.54
+  },
+  {
+   "start": 1042.29,
+   "sents": [
+    [
+     1042.29,
+     1046.386,
+     "The full lesson has a live calculator to try the dials yourself."
+    ],
+    [
+     1046.666,
+     1048.095,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1048.095
+  }
+ ]
+}
