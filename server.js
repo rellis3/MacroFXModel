@@ -8785,6 +8785,16 @@ async function _mbGlobalYields() {
   return { ok: board.rows.some(r => r.y2 != null), fetchedAt: new Date().toISOString(), errors, ...board };
 }
 _mbRoute('/api/global-yields', 'yields', 4, _mbGlobalYields);
+// GET /api/global-yields/series: the DATED 2y and 10y series behind that board (the same cached pull, the last ~400 prints per leg: US FRED, DE Bundesbank,
+// UK BoE 5y par and 10y, JP MoF, CA BoC, AU RBA), for the Chart tab's yield-spread overlays (js/terminal/macroOverlayCore.js). No fetch of its own.
+app.get('/api/global-yields/series', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const b = await _mbCached('yields', 4, _mbGlobalYields);
+    if (!_mbYieldRaw?.series) return res.status(503).json({ ok: false, error: 'the yield series are not loaded yet' });
+    res.json({ ok: true, fetchedAt: b?.fetchedAt ?? null, builtAt: new Date(_mbYieldRaw.at).toISOString(), series: _mbYieldRaw.series, errors: _mbYieldRaw.errors ?? {} });
+  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
 _mbRoute('/api/credit-board', 'credit', 6, async () => {
   const series = {}, errors = {};
   await Promise.all(_MB_CREDIT.map(async c => { try { series[c.id] = await _mbFred(c.id, 6); } catch (e) { errors[c.id] = e.message; } }));
