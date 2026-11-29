@@ -1085,7 +1085,7 @@ const mxUnwrap = (id, h) => { const open = `<div class="sfc" data-surface="${id}
 // the summary row per bank (js/terminal/cbSummaryCore.js), from the numbers the folded boards draw
 function mxBankSummary() {
   const C = globalThis.cbSummary; if (!C) return '';
-  try { return C.summaryHtml(C.rows({ ccys: CCYS, policy: c => (pol(c) ? { text: polTxt(c), asOf: pol(c).asOf ?? null } : null), board: E?.['cb-board'] ?? null, cbx: D.cbx?.ok ? D.cbx.banks : null, bankName: BANKSHORT, priced: E?.['cb-pricing']?.ok ? globalThis.cbPricing?.nextPriced?.(E['cb-pricing']) : null }), { flag: FLAG }); } catch (e) { console.warn('bank summary', e); return ''; }
+  try { return C.summaryHtml(C.rows({ ccys: CCYS, policy: c => (pol(c) ? { text: polTxt(c), asOf: pol(c).asOf ?? null } : null), board: E?.['cb-board'] ?? null, cbx: D.cbx?.ok ? D.cbx.banks : null, bankName: BANKSHORT, priced: E?.['cb-pricing']?.ok ? globalThis.cbPricing?.nextPriced?.(E['cb-pricing']) : null, priced12: E?.['cb-pricing']?.ok ? globalThis.cbPricing?.m12Priced?.(E['cb-pricing']) : null }), { flag: FLAG }); } catch (e) { console.warn('bank summary', e); return ''; }
 }
 function mxSection(sub) {
   const fp = E['fed-path'], more = k => globalThis.macroMoreBoard?.(k, E) ?? '', paper = k => globalThis.paperBoardById?.(k, E) ?? '', grid = h => (h.trim() ? `<div class="grid g2" style="margin-top:14px">${h}</div>` : '');
