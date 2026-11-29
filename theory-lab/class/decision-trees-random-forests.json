@@ -1,0 +1,3382 @@
+{
+ "slug": "decision-trees-random-forests",
+ "title": "Decision trees and random forests, from scratch",
+ "lesson": "lessons/decision-trees-random-forests.html",
+ "minutes": 20,
+ "blurb": "Twenty questions played by a computer: how a tree picks each split, why a tree that never stops memorises noise, and how averaging many different trees fixes it, down to a floor. No maths background needed.",
+ "sources": [
+  "lessons/decision-trees-random-forests.html",
+  "js/deskEvidence.js: meta-label-proper"
+ ],
+ "scenes": [
+  {
+   "title": "Twenty questions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a game you know: twenty questions. Someone thinks of something, and you narrow it down with yes or no questions.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 50,
+       "y": 90,
+       "s": 1.1,
+       "label": "you ask",
+       "tone": "blue"
+      },
+      {
+       "box": "q1",
+       "x": 230,
+       "y": 80,
+       "w": 520,
+       "h": 64,
+       "text": "Is volatility above some level?",
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 230,
+       "y": 164,
+       "w": 520,
+       "h": 64,
+       "text": "Is it a Friday?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A decision tree is exactly that game, played by a computer on your data. At every step it tries every feature, meaning every input it could ask about, and every cut-off, and keeps the one question that best separates high outcomes from low ones.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 300,
+       "text": "a decision tree = twenty questions on your data",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a small tree. At the top, the root, sit all two hundred training examples. The first question: is feature one at most five?",
+     "do": [
+      {
+       "hide": "p"
+      },
+      {
+       "hide": "q1"
+      },
+      {
+       "hide": "q2"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "box": "r",
+       "x": 290,
+       "y": 50,
+       "w": 220,
+       "h": 76,
+       "text": "x₁ ≤ 5 ?",
+       "sub": "root, N = 200",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Yes sends you left, to a leaf, an end point where the tree stops asking. Its answer is 0.2.",
+     "speak": "Yes sends you left, to a leaf, an end point where the tree stops asking. Its answer is nought point two.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 70,
+       "y": 190,
+       "w": 180,
+       "h": 76,
+       "text": "leaf",
+       "sub": "ŷ = 0.2",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "r",
+        "l1"
+       ],
+       "label": "yes"
+      }
+     ]
+    },
+    {
+     "say": "No sends you right, to a hundred and twenty examples and a second question: is feature two at most three? Its two leaves answer 0.6 and 1.1.",
+     "speak": "No sends you right, to a hundred and twenty examples and a second question: is feature two at most three? Its two leaves answer nought point six and one point one.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 500,
+       "y": 190,
+       "w": 220,
+       "h": 76,
+       "text": "x₂ ≤ 3 ?",
+       "sub": "N = 120",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "r",
+        "r2"
+       ],
+       "label": "no"
+      },
+      {
+       "box": "l2",
+       "x": 380,
+       "y": 330,
+       "w": 180,
+       "h": 76,
+       "text": "leaf",
+       "sub": "ŷ = 0.6",
+       "tone": "green"
+      },
+      {
+       "box": "l3",
+       "x": 600,
+       "y": 330,
+       "w": 180,
+       "h": 76,
+       "text": "leaf",
+       "sub": "ŷ = 1.1",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "r2",
+        "l2"
+       ],
+       "label": "yes"
+      },
+      {
+       "arrow": [
+        "r2",
+        "l3"
+       ],
+       "label": "no"
+      }
+     ]
+    },
+    {
+     "say": "Every leaf's answer is simply the average outcome of the training points that landed there. These labels just show the structure. It isn't a fitted model.",
+     "do": [
+      {
+       "note": "n",
+       "x": 170,
+       "y": 370,
+       "text": "leaf answer =\naverage of its points",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A tool with no fixed shape",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why bother? Most tools you've met pick one shape in advance. Ordinary regression draws a straight line. A GARCH model writes down one fixed equation for variance.",
+     "speak": "Why bother? Most tools you've met pick one shape in advance. Ordinary regression draws a straight line. A garch model writes down one fixed equation for variance.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what shape does the model commit to?",
+       "size": 24
+      },
+      {
+       "box": "lin",
+       "x": 50,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "regression, GARCH",
+       "sub": "one shape, chosen first",
+       "tone": "blue"
+      },
+      {
+       "line": "ln",
+       "points": [
+        [
+         80,
+         300
+        ],
+        [
+         340,
+         220
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "A tree commits to nothing in advance. It splits on whichever feature helps most, wherever it helps. So it can catch uneven, bendy relationships, and rules where one thing only matters when another is true.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 430,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "a decision tree",
+       "sub": "no shape chosen first",
+       "tone": "amber"
+      },
+      {
+       "line": "st",
+       "points": [
+        [
+         460,
+         300
+        ],
+        [
+         530,
+         300
+        ],
+        [
+         530,
+         250
+        ],
+        [
+         610,
+         250
+        ],
+        [
+         610,
+         290
+        ],
+        [
+         660,
+         290
+        ],
+        [
+         660,
+         215
+        ],
+        [
+         720,
+         215
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "But that same freedom is the danger. Nothing stops a tree from treating every last quirk in the data as a pattern worth splitting on.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 370,
+       "text": "freedom = power, and also the danger",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's the same tension as the model selection lesson on A I C and B I C: more complexity always fits the past better, and eventually predicts the future worse. That lesson fixes it with a penalty. Forests fix it a completely different way, by averaging.",
+     "do": [
+      {
+       "note": "d2",
+       "x": 400,
+       "y": 412,
+       "text": "AIC/BIC: a penalty  ·  forests: averaging",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Eight points, two of them noise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a tiny example we'll use all the way through. Eight points, one feature, x, running from one to eight.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 300,
+       "title": "eight training points",
+       "xd": [
+        0.5,
+        8.5
+       ],
+       "yd": [
+        -0.35,
+        1.45
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         7,
+         "7"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "The true pattern is a simple step: zero on the left, one on the right.",
+     "do": [
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        1,
+        0
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        2,
+        0
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        3,
+        0
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d4",
+       "chart": "c",
+       "at": [
+        4,
+        1
+       ],
+       "tone": "red",
+       "r": 7
+      },
+      {
+       "dot": "d5",
+       "chart": "c",
+       "at": [
+        5,
+        0
+       ],
+       "tone": "red",
+       "r": 7
+      },
+      {
+       "dot": "d6",
+       "chart": "c",
+       "at": [
+        6,
+        1
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d7",
+       "chart": "c",
+       "at": [
+        7,
+        1
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d8",
+       "chart": "c",
+       "at": [
+        8,
+        1
+       ],
+       "tone": "blue",
+       "r": 7
+      }
+     ]
+    },
+    {
+     "say": "But two labels got flipped by noise. The point at four should be zero but reads one. The point at five should be one but reads zero.",
+     "do": [
+      {
+       "pulse": "d4"
+      },
+      {
+       "pulse": "d5"
+      },
+      {
+       "note": "nz4",
+       "chart": "c",
+       "at": [
+        4,
+        1
+       ],
+       "dy": -26,
+       "text": "noise",
+       "tone": "red",
+       "size": 19
+      },
+      {
+       "note": "nz5",
+       "chart": "c",
+       "at": [
+        5,
+        0
+       ],
+       "dy": 26,
+       "text": "noise",
+       "tone": "red",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "So what we observe is: zero, zero, zero, one, zero, one, one, one. A good model should find the step, and ignore the two flips.",
+     "do": [
+      {
+       "note": "row",
+       "x": 400,
+       "y": 400,
+       "text": "y = 0  0  0  1  0  1  1  1",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Impurity: how mixed is a group?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "To pick a question, the tree needs a score for how mixed a group is. It's called impurity. For numbers, it's the variance: the average squared distance of each outcome from the group's own average.",
+     "do": [
+      {
+       "eq": "i",
+       "x": 400,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "I(S) = ",
+         "l"
+        ],
+        [
+         "average of ",
+         "a"
+        ],
+        [
+         "(y − ȳ)²",
+         "sq"
+        ]
+       ]
+      },
+      {
+       "hl": "i",
+       "part": "sq",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here S is the group of points in one box of the tree, and y bar is their average, which is also what the box would predict.",
+     "do": [
+      {
+       "box": "s",
+       "x": 50,
+       "y": 120,
+       "w": 340,
+       "h": 76,
+       "text": "S",
+       "sub": "the points in this box",
+       "tone": "blue"
+      },
+      {
+       "box": "yb",
+       "x": 410,
+       "y": 120,
+       "w": 350,
+       "h": 76,
+       "text": "ȳ",
+       "sub": "their average = the prediction",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A group that all agrees has impurity zero. Three zeros: no spread at all.",
+     "do": [
+      {
+       "hl": "i"
+      },
+      {
+       "box": "p0",
+       "x": 60,
+       "y": 230,
+       "w": 320,
+       "h": 80,
+       "text": "{0, 0, 0}",
+       "sub": "impurity 0",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For outcomes that are only zero or one, there's a shortcut: the average, times one minus the average. Our eight points have four ones, so the average is a half, and the impurity is a half times a half: 0.25.",
+     "speak": "For outcomes that are only zero or one, there's a shortcut: the average, times one minus the average. Our eight points have four ones, so the average is a half, and the impurity is a half times a half: nought point two five.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 420,
+       "y": 230,
+       "w": 320,
+       "h": 80,
+       "text": "all eight points",
+       "sub": "0.5 × 0.5 = 0.25",
+       "tone": "amber"
+      },
+      {
+       "eq": "sc",
+       "x": 400,
+       "y": 370,
+       "size": 30,
+       "tone": "amber",
+       "parts": [
+        [
+         "for 0/1 outcomes:  I = ȳ (1 − ȳ)",
+         "a"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Scoring one split",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now we can score a question. Start with the parent group's impurity. For our eight points, that's 0.25.",
+     "speak": "Now we can score a question. Start with the parent group's impurity. For our eight points, that's nought point two five.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 56,
+       "size": 30,
+       "parts": [
+        [
+         "ΔI = ",
+         "l"
+        ],
+        [
+         "I(S)",
+         "p",
+         "amber"
+        ],
+        [
+         " − [ ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "3/8 × I(left)",
+         "lw",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "5/8 × I(right)",
+         "rw",
+         null,
+         true
+        ],
+        [
+         " ]",
+         "e",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "box": "par",
+       "x": 300,
+       "y": 100,
+       "w": 200,
+       "h": 70,
+       "text": "parent",
+       "sub": "0.25",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Try the cut between three and four: is x at most three and a half? The left group is three zeros. That's three of the eight points, with impurity zero.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": [
+        "m",
+        "lw"
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "lw",
+       "tone": "blue"
+      },
+      {
+       "box": "L",
+       "x": 90,
+       "y": 220,
+       "w": 260,
+       "h": 80,
+       "text": "{0, 0, 0}",
+       "sub": "3 of 8, impurity 0",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "par",
+        "L"
+       ]
+      },
+      {
+       "note": "lx",
+       "x": 205,
+       "y": 190,
+       "text": "x ≤ 3.5",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The right group is one, zero, one, one, one. Five of the eight points. Its average is 0.8, so its impurity is 0.8 times 0.2: 0.16.",
+     "speak": "The right group is one, zero, one, one, one. Five of the eight points. Its average is nought point eight, so its impurity is nought point eight times nought point two: nought point one six.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": [
+        "pl",
+        "rw",
+        "e"
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "rw",
+       "tone": "blue"
+      },
+      {
+       "box": "R",
+       "x": 450,
+       "y": 220,
+       "w": 280,
+       "h": 80,
+       "text": "{1, 0, 1, 1, 1}",
+       "sub": "5 of 8, impurity 0.16",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "par",
+        "R"
+       ]
+      },
+      {
+       "note": "rx",
+       "x": 610,
+       "y": 190,
+       "text": "x > 3.5",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Each child is weighted by its share of the points. So: 0.25, minus three eighths of zero, minus five eighths of 0.16, which is 0.10. The split buys 0.15.",
+     "speak": "Each child is weighted by its share of the points. So: nought point two five, minus three eighths of zero, minus five eighths of nought point one six, which is nought point one oh. The split buys nought point one five.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "eq": "res",
+       "x": 400,
+       "y": 370,
+       "size": 32,
+       "parts": [
+        [
+         "0.25 − [ 0 + 0.10 ] = ",
+         "a"
+        ],
+        [
+         "0.15",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That number, the drop in impurity, is the score for this question. Delta I, the change in impurity.",
+     "speak": "That number, the drop in impurity, is the score for this question. Delta I, the change in impurity.",
+     "do": [
+      {
+       "note": "nm",
+       "x": 400,
+       "y": 415,
+       "text": "ΔI = how much purer the split makes the children",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Try another cut",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Move the cut to four and a half. Now both groups have four points: zero, zero, zero, one on the left, and zero, one, one, one on the right. Each has impurity 0.1875. Is this split better or worse than 0.15? Pause and work it out.",
+     "speak": "Your turn. Move the cut to four and a half. Now both groups have four points: zero, zero, zero, one on the left, and zero, one, one, one on the right. Each has impurity nought point one eight seven five. Is this split better or worse than nought point one five? Pause and work it out.",
+     "ask": {
+      "q": "Cut at x ≤ 4.5: two groups of 4, each with impurity 0.1875. Better or worse than 0.15?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 60,
+       "w": 320,
+       "h": 80,
+       "text": "{0, 0, 0, 1}",
+       "sub": "4 of 8, impurity 0.1875",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 60,
+       "w": 320,
+       "h": 80,
+       "text": "{0, 1, 1, 1}",
+       "sub": "4 of 8, impurity 0.1875",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Worse. 0.25 minus half of 0.1875, minus half of 0.1875, is 0.0625. Less than half as good. Each group still holds one of the noisy points, so neither gets much purer.",
+     "speak": "Worse. Nought point two five minus half of nought point one eight seven five, minus half of nought point one eight seven five, is nought point nought six two five. Less than half as good. Each group still holds one of the noisy points, so neither gets much purer.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 190,
+       "size": 30,
+       "parts": [
+        [
+         "0.25 − [ ½(0.1875) + ½(0.1875) ] = ",
+         "a"
+        ],
+        [
+         "0.0625",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The tree does this sum for every feature and every cut, then takes the biggest. Here that's the cut at three and a half. A cut at five and a half ties with it.",
+     "speak": "The tree does this sum for every feature and every cut, then takes the biggest. Here that's the cut at three and a half. A cut at five and a half ties with it.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 140,
+       "y": 230,
+       "w": 520,
+       "h": 190,
+       "title": "score of each cut",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        0.3
+       ],
+       "yt": [
+        [
+         0.15,
+         "0.15"
+        ],
+        [
+         0.25,
+         "0.25"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "x ≤ 3.5"
+        ],
+        [
+         2,
+         "x ≤ 4.5"
+        ],
+        [
+         3,
+         "x ≤ 5.5"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "kb",
+       "chart": "k",
+       "data": [
+        [
+         1,
+         0.15,
+         "0.15",
+         "green"
+        ],
+        [
+         2,
+         0.0625,
+         "0.0625",
+         "red"
+        ],
+        [
+         3,
+         0.15,
+         "0.15",
+         "green"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "And a perfect split, with two completely pure groups, would buy the full 0.25: all of the parent's impurity.",
+     "speak": "And a perfect split, with two completely pure groups, would buy the full nought point two five: all of the parent's impurity.",
+     "do": [
+      {
+       "note": "pf",
+       "x": 400,
+       "y": 36,
+       "text": "perfect split: ΔI = the whole 0.25",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The recipe: CART",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So here's the whole recipe. It's called CART, from Breiman, Friedman, Olshen and Stone in 1984. Step one: put every training example in one box, the root.",
+     "speak": "So here's the whole recipe. It's called cart, from Breiman, Friedman, Olshen and Stone in 1984. Step one: put every training example in one box, the root.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "CART, 1984",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 64,
+       "w": 680,
+       "h": 56,
+       "text": "1. Start at the root: all the data",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step two: try every feature and every cut-off, and score each one. In practice the cut-offs are the midpoints between neighbouring values.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 60,
+       "y": 130,
+       "w": 680,
+       "h": 56,
+       "text": "2. Score every feature and every cut",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step three: take the single best one. This is greedy. It never looks ahead to see whether a worse split now would allow a better one two levels down.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 60,
+       "y": 196,
+       "w": 680,
+       "h": 56,
+       "text": "3. Take the best one, greedily: no looking ahead",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Step four: repeat the same thing on each of the two new groups, and their children, and so on.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 60,
+       "y": 262,
+       "w": 680,
+       "h": 56,
+       "text": "4. Repeat on each child",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step five: stop when a rule says so. A maximum depth, a minimum number of points per leaf, or no split left that helps enough. Each leaf then predicts the average of its points.",
+     "do": [
+      {
+       "box": "s5",
+       "x": 60,
+       "y": 328,
+       "w": 680,
+       "h": 72,
+       "text": "5. Stop at a rule: max depth, min leaf size, too small a gain",
+       "sub": "each leaf predicts the average of its points",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The tree that never stops",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now take the stopping rule away. No depth limit, no minimum leaf. What happens to our eight points?",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 300,
+       "title": "one deep tree, no stopping rule",
+       "xd": [
+        0.5,
+        8.5
+       ],
+       "yd": [
+        -0.35,
+        1.45
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         7,
+         "7"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        1,
+        0
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        2,
+        0
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        3,
+        0
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d4",
+       "chart": "c",
+       "at": [
+        4,
+        1
+       ],
+       "tone": "red",
+       "r": 7,
+       "text": "noise",
+       "dy": -20
+      },
+      {
+       "dot": "d5",
+       "chart": "c",
+       "at": [
+        5,
+        0
+       ],
+       "tone": "red",
+       "r": 7,
+       "text": "noise",
+       "dy": 22
+      },
+      {
+       "dot": "d6",
+       "chart": "c",
+       "at": [
+        6,
+        1
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d7",
+       "chart": "c",
+       "at": [
+        7,
+        1
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d8",
+       "chart": "c",
+       "at": [
+        8,
+        1
+       ],
+       "tone": "blue",
+       "r": 7
+      }
+     ]
+    },
+    {
+     "say": "It cuts at three and a half, then at four and a half, then at five and a half. It carves out a little box for each noisy point, and reproduces all eight labels exactly.",
+     "do": [
+      {
+       "series": "dt",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         0
+        ],
+        [
+         3.5,
+         0
+        ],
+        [
+         3.5,
+         1
+        ],
+        [
+         4.5,
+         1
+        ],
+        [
+         4.5,
+         0
+        ],
+        [
+         5.5,
+         0
+        ],
+        [
+         5.5,
+         1
+        ],
+        [
+         8.5,
+         1
+        ]
+       ],
+       "tone": "red",
+       "ms": 2200,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Its training error, the mistakes on the data it learned from, is exactly zero. Good news, or a warning sign? Pause and decide.",
+     "ask": {
+      "q": "A tree gets zero errors on its own training data. Good news, or a warning sign?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "z",
+       "x": 400,
+       "y": 400,
+       "text": "training error: 0",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's the warning sign. It's like memorising last year's answer key word for word: a perfect score on last year's exam, and a terrible one on this year's. The tree hasn't learned the step. It has built a lookup table of the training set, noise included. Ask it about a new point near four and a half, and it has no real reason to say zero or one.",
+     "do": [
+      {
+       "hide": "z"
+      },
+      {
+       "note": "z2",
+       "x": 400,
+       "y": 400,
+       "text": "zero training error = memorised noise",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's overfitting in its most literal form: fitting the noise as confidently as the signal. It's the single problem the rest of this class exists to fix.",
+     "do": [
+      {
+       "note": "of",
+       "x": 400,
+       "y": 436,
+       "text": "this is overfitting",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A hundred doctors",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The fix sounds almost too simple. Instead of trusting one tree's elaborate story, grow hundreds of different trees, and average their answers.",
+     "do": [
+      {
+       "icon": "dr0",
+       "name": "person",
+       "x": 70,
+       "y": 60,
+       "s": 0.8,
+       "tone": "blue"
+      },
+      {
+       "icon": "dr1",
+       "name": "person",
+       "x": 210,
+       "y": 60,
+       "s": 0.8,
+       "tone": "purple"
+      },
+      {
+       "icon": "dr2",
+       "name": "person",
+       "x": 350,
+       "y": 60,
+       "s": 0.8,
+       "tone": "green"
+      },
+      {
+       "icon": "dr3",
+       "name": "person",
+       "x": 490,
+       "y": 60,
+       "s": 0.8,
+       "tone": "amber"
+      },
+      {
+       "icon": "dr4",
+       "name": "person",
+       "x": 630,
+       "y": 60,
+       "s": 0.8,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Picture asking a hundred doctors instead of one. Each doctor reviews a different, reshuffled set of the patient's test results, so no two saw exactly the same evidence.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 70,
+       "text": "1. each sees a reshuffled set of the evidence",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And at each step of their reasoning, each doctor may only consider a random handful of symptoms. So they don't all latch onto the one obvious symptom and reason identically.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 60,
+       "y": 285,
+       "w": 680,
+       "h": 70,
+       "text": "2. each may only consider a few symptoms per step",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Then take a vote. Any one doctor's odd mistake gets drowned out. The pattern most of them notice on their own survives.",
+     "do": [
+      {
+       "note": "v",
+       "x": 400,
+       "y": 400,
+       "text": "vote: odd mistakes cancel, the shared pattern survives",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ingredient one: bagging",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The first ingredient is called bagging, short for bootstrap aggregation. Each tree gets its own bootstrap resample: draw eight rows from our eight, with replacement, meaning a row can be picked again.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "bagging: each tree gets its own resample",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "o",
+       "x": 60,
+       "y": 84,
+       "text": "original rows",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "chip": "o1",
+       "x": 90,
+       "y": 130,
+       "text": "row 1",
+       "tone": "blue"
+      },
+      {
+       "chip": "o2",
+       "x": 178,
+       "y": 130,
+       "text": "row 2",
+       "tone": "blue"
+      },
+      {
+       "chip": "o3",
+       "x": 266,
+       "y": 130,
+       "text": "row 3",
+       "tone": "blue"
+      },
+      {
+       "chip": "o4",
+       "x": 354,
+       "y": 130,
+       "text": "row 4",
+       "tone": "red"
+      },
+      {
+       "chip": "o5",
+       "x": 442,
+       "y": 130,
+       "text": "row 5",
+       "tone": "red"
+      },
+      {
+       "chip": "o6",
+       "x": 530,
+       "y": 130,
+       "text": "row 6",
+       "tone": "blue"
+      },
+      {
+       "chip": "o7",
+       "x": 618,
+       "y": 130,
+       "text": "row 7",
+       "tone": "blue"
+      },
+      {
+       "chip": "o8",
+       "x": 706,
+       "y": 130,
+       "text": "row 8",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's one possible draw. Some rows appear twice. Others don't appear at all.",
+     "do": [
+      {
+       "note": "bd",
+       "x": 60,
+       "y": 204,
+       "text": "one bootstrap draw",
+       "size": 20,
+       "anchor": "start"
+      },
+      {
+       "chip": "b0",
+       "x": 90,
+       "y": 250,
+       "text": "row 2",
+       "tone": "blue"
+      },
+      {
+       "chip": "b1",
+       "x": 178,
+       "y": 250,
+       "text": "row 5",
+       "tone": "red"
+      },
+      {
+       "chip": "b2",
+       "x": 266,
+       "y": 250,
+       "text": "row 6",
+       "tone": "blue"
+      },
+      {
+       "chip": "b3",
+       "x": 354,
+       "y": 250,
+       "text": "row 6",
+       "tone": "blue"
+      },
+      {
+       "chip": "b4",
+       "x": 442,
+       "y": 250,
+       "text": "row 7",
+       "tone": "blue"
+      },
+      {
+       "chip": "b5",
+       "x": 530,
+       "y": 250,
+       "text": "row 7",
+       "tone": "blue"
+      },
+      {
+       "chip": "b6",
+       "x": 618,
+       "y": 250,
+       "text": "row 8",
+       "tone": "blue"
+      },
+      {
+       "chip": "b7",
+       "x": 706,
+       "y": 250,
+       "text": "row 8",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So every tree trains on a slightly different data set. Which noisy points it happened to see changes, so each tree overfits in its own way.",
+     "do": [
+      {
+       "note": "mi",
+       "x": 60,
+       "y": 320,
+       "text": "never drawn: row 1, row 3, row 4",
+       "size": 22,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Hold on to those missing rows. They'll turn out to be useful later.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 400,
+       "text": "different data → different quirks",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ingredient two: random features",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second ingredient: at every single split, not just once per tree, the tree may only look at a random subset of the features. Call the total number of features p, and the number it may look at m.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "at every split: only m of the p features",
+       "size": 24,
+       "tone": "purple"
+      },
+      {
+       "chip": "f0",
+       "x": 70,
+       "y": 90,
+       "text": "feature 1",
+       "tone": "amber"
+      },
+      {
+       "chip": "f1",
+       "x": 180,
+       "y": 90,
+       "text": "feature 2",
+       "tone": "blue"
+      },
+      {
+       "chip": "f2",
+       "x": 290,
+       "y": 90,
+       "text": "feature 3",
+       "tone": "blue"
+      },
+      {
+       "chip": "f3",
+       "x": 400,
+       "y": 90,
+       "text": "feature 4",
+       "tone": "blue"
+      },
+      {
+       "chip": "f4",
+       "x": 510,
+       "y": 90,
+       "text": "feature 5",
+       "tone": "blue"
+      },
+      {
+       "chip": "f5",
+       "x": 620,
+       "y": 90,
+       "text": "feature 6",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Breiman's usual defaults: m is about the square root of p for classification, picking a category, and about p over three for regression, predicting a number.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 160,
+       "w": 320,
+       "h": 80,
+       "text": "classification",
+       "sub": "m ≈ √p",
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 160,
+       "w": 320,
+       "h": 80,
+       "text": "regression",
+       "sub": "m ≈ p / 3",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Why? Suppose feature one is the strongest. Without this rule, every tree would split on it at the top, and the trees would all look alike, even after bagging.",
+     "do": [
+      {
+       "pulse": "f0"
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 290,
+       "text": "one strong feature at the top of every tree → look-alike trees",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "With the rule, the strongest feature can't sit at the top of every tree. The trees disagree more. And, as we're about to see, that disagreement is exactly what the averaging needs.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 370,
+       "text": "random features → trees that disagree",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three shallow trees, averaged",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our eight points. Grow three shallow trees, each allowed only one split, each on its own bootstrap resample.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 300,
+       "title": "three one-split trees on resamples",
+       "xd": [
+        0.5,
+        8.5
+       ],
+       "yd": [
+        -0.35,
+        1.45
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         7,
+         "7"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        1,
+        0
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        2,
+        0
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        3,
+        0
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d4",
+       "chart": "c",
+       "at": [
+        4,
+        1
+       ],
+       "tone": "red",
+       "r": 7
+      },
+      {
+       "dot": "d5",
+       "chart": "c",
+       "at": [
+        5,
+        0
+       ],
+       "tone": "red",
+       "r": 7
+      },
+      {
+       "dot": "d6",
+       "chart": "c",
+       "at": [
+        6,
+        1
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d7",
+       "chart": "c",
+       "at": [
+        7,
+        1
+       ],
+       "tone": "blue",
+       "r": 7
+      },
+      {
+       "dot": "d8",
+       "chart": "c",
+       "at": [
+        8,
+        1
+       ],
+       "tone": "blue",
+       "r": 7
+      }
+     ]
+    },
+    {
+     "say": "Say they end up cutting at three and a half, four and a half, and five and a half. One split can't chase both noisy points, so each tree is forced to find the broad step.",
+     "do": [
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         0
+        ],
+        [
+         3.5,
+         0
+        ],
+        [
+         3.5,
+         1
+        ],
+        [
+         8.5,
+         1
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "ms": 600
+      },
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         0
+        ],
+        [
+         4.5,
+         0
+        ],
+        [
+         4.5,
+         1
+        ],
+        [
+         8.5,
+         1
+        ]
+       ],
+       "tone": "purple",
+       "dash": true,
+       "ms": 600
+      },
+      {
+       "series": "s3",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         0
+        ],
+        [
+         5.5,
+         0
+        ],
+        [
+         5.5,
+         1
+        ],
+        [
+         8.5,
+         1
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "ms": 600
+      }
+     ]
+    },
+    {
+     "say": "Average their answers, and you get a gentle staircase: zero, then a third, then two thirds, then one.",
+     "do": [
+      {
+       "series": "fa",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         0
+        ],
+        [
+         3.5,
+         0
+        ],
+        [
+         3.5,
+         0.3333
+        ],
+        [
+         4.5,
+         0.3333
+        ],
+        [
+         4.5,
+         0.6667
+        ],
+        [
+         5.5,
+         0.6667
+        ],
+        [
+         5.5,
+         1
+        ],
+        [
+         8.5,
+         1
+        ]
+       ],
+       "tone": "green",
+       "ms": 1800,
+       "width": 4
+      },
+      {
+       "note": "q1",
+       "chart": "c",
+       "at": [
+        4,
+        0.3333333333333333
+       ],
+       "dy": 22,
+       "text": "⅓",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "note": "q2",
+       "chart": "c",
+       "at": [
+        5,
+        0.6666666666666666
+       ],
+       "dy": 28,
+       "text": "⅔",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Just to the right of four and a half, two of the three trees say one. Noisy, but it leans to the correct side of the true step more often than the single deep tree, which was fitted to the noise.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "illustrative: the average leans toward the true step",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Averaging, down to a floor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does averaging work? A deep tree has low bias: it can fit almost any shape. But it has high variance: regrow it on a slightly different sample and you get a noticeably different tree. If B trees were truly independent, each with variance sigma squared, their average would have variance sigma squared over B. Ten trees, a tenth of the wobble.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 44,
+       "size": 32,
+       "parts": [
+        [
+         "variance = ",
+         "a"
+        ],
+        [
+         "ρσ²",
+         "fl",
+         null,
+         true
+        ],
+        [
+         "  +  ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "(1 − ρ) ",
+         "r1",
+         null,
+         true
+        ],
+        [
+         "σ² / B",
+         "sb"
+        ]
+       ]
+      },
+      {
+       "chart": "k",
+       "x": 70,
+       "y": 80,
+       "w": 660,
+       "h": 310,
+       "title": "variance of the average vs number of trees (one tree = 1)",
+       "xd": [
+        0,
+        50
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.6,
+         "0.6"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         25,
+         "25"
+        ],
+        [
+         50,
+         "50"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "ind",
+       "chart": "k",
+       "pts": [
+        [
+         1,
+         1.0
+        ],
+        [
+         2,
+         0.5
+        ],
+        [
+         3,
+         0.3333
+        ],
+        [
+         4,
+         0.25
+        ],
+        [
+         5,
+         0.2
+        ],
+        [
+         6,
+         0.1667
+        ],
+        [
+         7,
+         0.1429
+        ],
+        [
+         8,
+         0.125
+        ],
+        [
+         9,
+         0.1111
+        ],
+        [
+         10,
+         0.1
+        ],
+        [
+         12,
+         0.0833
+        ],
+        [
+         14,
+         0.0714
+        ],
+        [
+         16,
+         0.0625
+        ],
+        [
+         18,
+         0.0556
+        ],
+        [
+         20,
+         0.05
+        ],
+        [
+         22,
+         0.0455
+        ],
+        [
+         24,
+         0.0417
+        ],
+        [
+         26,
+         0.0385
+        ],
+        [
+         28,
+         0.0357
+        ],
+        [
+         30,
+         0.0333
+        ],
+        [
+         32,
+         0.0312
+        ],
+        [
+         34,
+         0.0294
+        ],
+        [
+         36,
+         0.0278
+        ],
+        [
+         38,
+         0.0263
+        ],
+        [
+         40,
+         0.025
+        ],
+        [
+         42,
+         0.0238
+        ],
+        [
+         44,
+         0.0227
+        ],
+        [
+         46,
+         0.0217
+        ],
+        [
+         48,
+         0.0208
+        ],
+        [
+         50,
+         0.02
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "label": "independent trees",
+       "lat": [
+        20,
+        0.13
+       ],
+       "lanchor": "start",
+       "ldy": -4
+      }
+     ]
+    },
+    {
+     "say": "And averaging doesn't shift the bias. So you keep the low bias, and lose most of the variance. That's the whole case for bagging in one sentence.",
+     "do": [
+      {
+       "note": "bb",
+       "x": 400,
+       "y": 422,
+       "text": "average: keep the low bias, lose most of the variance",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But there's a catch. Bootstrapped trees all learned from the same data, so their errors are correlated. The honest formula has rho, written like a curly p: the average correlation between trees. The second part still shrinks as you add trees.",
+     "do": [
+      {
+       "hide": "bb"
+      },
+      {
+       "reveal": "e",
+       "part": [
+        "fl",
+        "p",
+        "r1"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": [
+        "r1",
+        "sb"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So, does growing more and more trees drive the variance all the way to zero? Pause and decide.",
+     "ask": {
+      "q": "Does adding more and more trees drive a forest's variance to zero?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "No. The first part, rho times sigma squared, doesn't depend on B at all. It's a floor. With correlation 0.6, the forest never gets below 0.6 of one tree's variance. More trees only remove the part the trees don't already share.",
+     "speak": "No. The first part, rho times sigma squared, doesn't depend on B at all. It's a floor. With correlation nought point six, the forest never gets below nought point six of one tree's variance. More trees only remove the part the trees don't already share.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "fl",
+       "tone": "red"
+      },
+      {
+       "series": "r6",
+       "chart": "k",
+       "pts": [
+        [
+         1,
+         1.0
+        ],
+        [
+         2,
+         0.8
+        ],
+        [
+         3,
+         0.7333
+        ],
+        [
+         4,
+         0.7
+        ],
+        [
+         5,
+         0.68
+        ],
+        [
+         6,
+         0.6667
+        ],
+        [
+         7,
+         0.6571
+        ],
+        [
+         8,
+         0.65
+        ],
+        [
+         9,
+         0.6444
+        ],
+        [
+         10,
+         0.64
+        ],
+        [
+         12,
+         0.6333
+        ],
+        [
+         14,
+         0.6286
+        ],
+        [
+         16,
+         0.625
+        ],
+        [
+         18,
+         0.6222
+        ],
+        [
+         20,
+         0.62
+        ],
+        [
+         22,
+         0.6182
+        ],
+        [
+         24,
+         0.6167
+        ],
+        [
+         26,
+         0.6154
+        ],
+        [
+         28,
+         0.6143
+        ],
+        [
+         30,
+         0.6133
+        ],
+        [
+         32,
+         0.6125
+        ],
+        [
+         34,
+         0.6118
+        ],
+        [
+         36,
+         0.6111
+        ],
+        [
+         38,
+         0.6105
+        ],
+        [
+         40,
+         0.61
+        ],
+        [
+         42,
+         0.6095
+        ],
+        [
+         44,
+         0.6091
+        ],
+        [
+         46,
+         0.6087
+        ],
+        [
+         48,
+         0.6083
+        ],
+        [
+         50,
+         0.608
+        ]
+       ],
+       "tone": "red",
+       "ms": 1400,
+       "label": "ρ = 0.6: floor 0.6",
+       "lat": [
+        38,
+        0.6
+       ],
+       "ldy": -16
+      }
+     ]
+    },
+    {
+     "say": "Now lower the correlation to 0.2, which is what random feature subsets do. The floor itself drops to 0.2. That, not just more trees, is the real lever.",
+     "speak": "Now lower the correlation to nought point two, which is what random feature subsets do. The floor itself drops to nought point two. That, not just more trees, is the real lever.",
+     "do": [
+      {
+       "series": "r2",
+       "chart": "k",
+       "pts": [
+        [
+         1,
+         1.0
+        ],
+        [
+         2,
+         0.6
+        ],
+        [
+         3,
+         0.4667
+        ],
+        [
+         4,
+         0.4
+        ],
+        [
+         5,
+         0.36
+        ],
+        [
+         6,
+         0.3333
+        ],
+        [
+         7,
+         0.3143
+        ],
+        [
+         8,
+         0.3
+        ],
+        [
+         9,
+         0.2889
+        ],
+        [
+         10,
+         0.28
+        ],
+        [
+         12,
+         0.2667
+        ],
+        [
+         14,
+         0.2571
+        ],
+        [
+         16,
+         0.25
+        ],
+        [
+         18,
+         0.2444
+        ],
+        [
+         20,
+         0.24
+        ],
+        [
+         22,
+         0.2364
+        ],
+        [
+         24,
+         0.2333
+        ],
+        [
+         26,
+         0.2308
+        ],
+        [
+         28,
+         0.2286
+        ],
+        [
+         30,
+         0.2267
+        ],
+        [
+         32,
+         0.225
+        ],
+        [
+         34,
+         0.2235
+        ],
+        [
+         36,
+         0.2222
+        ],
+        [
+         38,
+         0.2211
+        ],
+        [
+         40,
+         0.22
+        ],
+        [
+         42,
+         0.219
+        ],
+        [
+         44,
+         0.2182
+        ],
+        [
+         46,
+         0.2174
+        ],
+        [
+         48,
+         0.2167
+        ],
+        [
+         50,
+         0.216
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400,
+       "label": "ρ = 0.2: floor 0.2",
+       "lat": [
+        38,
+        0.2
+       ],
+       "ldy": -16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ten people, one newspaper",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the everyday picture. Ask ten people who all read the same newspaper for their opinion.",
+     "do": [
+      {
+       "icon": "np",
+       "name": "scroll",
+       "x": 60,
+       "y": 70,
+       "s": 0.9,
+       "label": "one newspaper",
+       "tone": "red"
+      },
+      {
+       "icon": "cr1",
+       "name": "crowd",
+       "x": 230,
+       "y": 70,
+       "s": 0.9,
+       "label": "ten readers",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Averaging them barely beats asking one. They're all repeating the same source.",
+     "do": [
+      {
+       "box": "same",
+       "x": 400,
+       "y": 80,
+       "w": 340,
+       "h": 76,
+       "text": "same source",
+       "sub": "average ≈ one opinion",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now ask ten people who each got their news from a different, independent source. Their average really does get more trustworthy the more people you ask.",
+     "do": [
+      {
+       "icon": "gl",
+       "name": "globe",
+       "x": 60,
+       "y": 250,
+       "s": 0.9,
+       "label": "many sources",
+       "tone": "green"
+      },
+      {
+       "icon": "cr2",
+       "name": "crowd",
+       "x": 230,
+       "y": 250,
+       "s": 0.9,
+       "label": "ten readers",
+       "tone": "green"
+      },
+      {
+       "box": "diff",
+       "x": 400,
+       "y": 260,
+       "w": 340,
+       "h": 76,
+       "text": "different sources",
+       "sub": "average really improves",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Trees grown on similar data with similar rules are the newspaper readers. Random feature subsets make them read different papers.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "make the trees different on purpose",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which features mattered?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Forests give two useful extras almost for free. The first is feature importance: which inputs the forest leaned on.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "feature importance: two flavours",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Flavour one is mean decrease in impurity. Add up the impurity drop from every split that used a feature, across every tree. It's cheap. But it's biased toward features with lots of possible cut-offs, which simply get more chances to be picked.",
+     "do": [
+      {
+       "box": "mdi",
+       "x": 50,
+       "y": 80,
+       "w": 340,
+       "h": 110,
+       "text": "mean decrease\nin impurity (MDI)",
+       "sub": "cheap, but biased",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's like counting how often a word appears in a book to judge how important it is. Quick, but the word the shows up constantly without meaning much.",
+     "speak": "It's like counting how often a word appears in a book to judge how important it is. Quick, but the word, the, shows up constantly without meaning much.",
+     "do": [
+      {
+       "note": "w1",
+       "x": 220,
+       "y": 235,
+       "text": "count the word \"the\"",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Flavour two is permutation importance. Shuffle one feature's column in held-out data, and measure how much the forest's error goes up. A feature the model truly relies on hurts a lot when scrambled.",
+     "do": [
+      {
+       "box": "perm",
+       "x": 410,
+       "y": 80,
+       "w": 340,
+       "h": 110,
+       "text": "permutation\nimportance",
+       "sub": "slower, more honest",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's like removing a word from every page and seeing how much the story stops making sense. Slower, but the more trustworthy of the two.",
+     "do": [
+      {
+       "note": "w2",
+       "x": 580,
+       "y": 235,
+       "text": "remove the word, does the story break?",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "both",
+       "x": 400,
+       "y": 340,
+       "text": "both say what the model leaned on, not what causes the outcome",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The free test set: out-of-bag",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second extra uses those missing rows from the bootstrap. In our draw, three of the eight rows were never picked.",
+     "do": [
+      {
+       "chip": "x1",
+       "x": 60,
+       "y": 70,
+       "text": "row 1",
+       "tone": "amber"
+      },
+      {
+       "chip": "x2",
+       "x": 148,
+       "y": 70,
+       "text": "row 2",
+       "tone": "blue"
+      },
+      {
+       "chip": "x3",
+       "x": 236,
+       "y": 70,
+       "text": "row 3",
+       "tone": "amber"
+      },
+      {
+       "chip": "x4",
+       "x": 324,
+       "y": 70,
+       "text": "row 4",
+       "tone": "amber"
+      },
+      {
+       "chip": "x5",
+       "x": 412,
+       "y": 70,
+       "text": "row 5",
+       "tone": "blue"
+      },
+      {
+       "chip": "x6",
+       "x": 500,
+       "y": 70,
+       "text": "row 6",
+       "tone": "blue"
+      },
+      {
+       "chip": "x7",
+       "x": 588,
+       "y": 70,
+       "text": "row 7",
+       "tone": "blue"
+      },
+      {
+       "chip": "x8",
+       "x": 676,
+       "y": 70,
+       "text": "row 8",
+       "tone": "blue"
+      },
+      {
+       "note": "lab",
+       "x": 400,
+       "y": 130,
+       "text": "amber = never seen by this tree",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "With lots of rows, the chance a given row is left out of one draw settles at about 0.368. So each tree sees about 63 percent of the rows, and never sees the other 37 percent.",
+     "speak": "With lots of rows, the chance a given row is left out of one draw settles at about nought point three six eight. So each tree sees about 63 percent of the rows, and never sees the other 37 percent.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 190,
+       "size": 32,
+       "parts": [
+        [
+         "(1 − 1/N)",
+         "a"
+        ],
+        [
+         "ᴺ",
+         "n"
+        ],
+        [
+         "  →  ",
+         "t"
+        ],
+        [
+         "e⁻¹ ≈ 0.368",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "box": "in",
+       "x": 100,
+       "y": 240,
+       "w": 270,
+       "h": 76,
+       "text": "seen: about 63%",
+       "tone": "blue"
+      },
+      {
+       "box": "out",
+       "x": 430,
+       "y": 240,
+       "w": 270,
+       "h": 76,
+       "text": "unseen: about 37%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Those unseen rows are called out-of-bag. Score each row using only the trees that never saw it, and you get an honest error estimate without setting aside a separate test set.",
+     "do": [
+      {
+       "note": "oob",
+       "x": 400,
+       "y": 370,
+       "text": "out-of-bag error: a validation check that comes free",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Keep a mental asterisk on the word honest. We'll come back to when it isn't.",
+     "do": [
+      {
+       "note": "ast",
+       "x": 400,
+       "y": 415,
+       "text": "* honest only if rows are interchangeable",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did trees reach trading? For decades, models of stock returns were straight lines on a few characteristics. If momentum only works in small, illiquid stocks, a straight-line model misses it, unless someone thinks to add that combination by hand.",
+     "do": [
+      {
+       "box": "lin",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 76,
+       "text": "linear models miss \"A only works when B\"",
+       "sub": "unless you add it by hand",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A tree finds rules like that on its own. Finance used trees first for credit. Khandani, Kim and Lo built tree-based consumer credit forecasts from a bank's transaction data, in 2010.",
+     "do": [
+      {
+       "box": "cr",
+       "x": 60,
+       "y": 145,
+       "w": 330,
+       "h": 90,
+       "text": "2010: credit risk",
+       "sub": "Khandani, Kim and Lo",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For returns, the landmark is Gu, Kelly and Xiu in 2020. Nearly thirty thousand US stocks, sixty years, ninety-four characteristics. Tree ensembles and neural networks beat linear regressions out of sample, mostly by catching interactions, led by momentum, liquidity and volatility.",
+     "do": [
+      {
+       "box": "gkx",
+       "x": 410,
+       "y": 145,
+       "w": 330,
+       "h": 90,
+       "text": "2020: stock returns",
+       "sub": "Gu, Kelly and Xiu",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On a desk today, a random forest is the standard first non-linear model. Its importances are used to screen signals. And it's often the second-stage model in meta-labelling: a model that asks, should I take this trade?",
+     "do": [
+      {
+       "box": "desk",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 76,
+       "text": "desk uses: first non-linear baseline, signal screening",
+       "tone": "blue"
+      },
+      {
+       "box": "ml",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 70,
+       "text": "meta-labelling: \"should I take this trade?\"",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners tune it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Forests have only a few settings that really matter. First, the number of trees, B. More is essentially always at least as good. It just gets slower, with smaller and smaller gains.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 76,
+       "text": "number of trees B",
+       "sub": "more never hurts; gains shrink, cost grows",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Second, the feature subset size, m. That's the main lever on the correlation, and so on the floor.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 60,
+       "y": 140,
+       "w": 680,
+       "h": 76,
+       "text": "features per split m",
+       "sub": "the main lever on ρ, the floor",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third, each tree's depth or minimum leaf size. It's secondary, because averaging already tolerates trees that overfit on their own.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 76,
+       "text": "tree depth / min leaf size",
+       "sub": "secondary",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "People often tune these with out-of-bag error. And because so few settings matter, a forest is a common first sanity check before reaching for gradient boosting, the next lesson.",
+     "do": [
+      {
+       "note": "gb",
+       "x": 400,
+       "y": 360,
+       "text": "few knobs → hard to overfit by tuning",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "gb2",
+       "x": 400,
+       "y": 405,
+       "text": "next: gradient boosting",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three ways forests quietly go wrong. One: reading importance as cause. A feature that's just a stand-in for a more informative one can still rank high. Treat importance as what the model leaned on, not what causes the outcome.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 50,
+       "y": 50,
+       "w": 700,
+       "h": 90,
+       "text": "1. importance is not cause",
+       "sub": "proxies rank high; MDI favours many cut-offs",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: market data breaks the bootstrap. Resampling assumes rows are interchangeable. Market days aren't: neighbouring days share regimes. So a tree can learn from the days either side of a row it's later scored on. Out-of-bag error is then not honest, and you still need a time-aware split.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 50,
+       "y": 160,
+       "w": 700,
+       "h": 90,
+       "text": "2. time series break the bootstrap",
+       "sub": "OOB leaks; use a time-aware split",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: more trees always helps, but only down to the floor. If the trees are too alike, no number of extra trees fixes it.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 50,
+       "y": 270,
+       "w": 700,
+       "h": 90,
+       "text": "3. more trees can't beat the floor ρσ²",
+       "sub": "too-alike trees stay too alike",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The leakage and walk-forward ideas are in the feature engineering class, and the research pipeline class.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "see: feature engineering · research pipeline classes",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A brilliant report card",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's an illustrative Monday. Not a real event. You trained a forest on years of daily FX rows, meaning currency data: yesterday's volatility, some moving-average distances, a rate gap, the day of the week. It predicts tomorrow's direction.",
+     "speak": "Here's an illustrative Monday. Not a real event. You trained a forest on years of daily F X rows, meaning currency data: yesterday's volatility, some moving-average distances, a rate gap, the day of the week. It predicts tomorrow's direction.",
+     "do": [
+      {
+       "box": "rep",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 100,
+       "text": "out-of-bag accuracy: well above a coin flip",
+       "sub": "top features: volatility, one moving-average distance",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A colleague wants to trade it next week. Does that importance ranking, plus the good out-of-bag score, show a real trading edge? What would you do first? Pause and decide.",
+     "ask": {
+      "q": "Great out-of-bag score and a clear importance ranking. Is that a trading edge? What do you do first?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Not yet. The out-of-bag score assumed interchangeable rows, and daily market rows aren't. More trees is the wrong lever. Permutation importance is a good habit, but it still only describes the model.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 60,
+       "y": 175,
+       "w": 330,
+       "h": 70,
+       "text": "trade it now",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "cross": "x1"
+      },
+      {
+       "box": "x2",
+       "x": 410,
+       "y": 175,
+       "w": 330,
+       "h": 70,
+       "text": "10× more trees",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "cross": "x2"
+      }
+     ]
+    },
+    {
+     "say": "The first step is a purged, walk-forward test on later data the model never touched, net of costs. A good method and a real edge are two separate claims.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 90,
+       "text": "purged walk-forward test, later data, after costs",
+       "sub": "method works ≠ features have an edge",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So, what did our own desk find? The lesson page calls this a concept, not tested anywhere here. That's out of date. A forest was tested here, as a meta-labelling model on the yield-spread book.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "desk ledger: meta-label-proper",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "old",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 70,
+       "text": "lesson box: \"not tested in this repo\" → out of date",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Over 3,144 test bets from 2019 to 2026, the forest's hit rate was 50.3 percent, against 51.6 percent for the simple rule it was meant to improve. No better.",
+     "speak": "Over three thousand one hundred and forty four test bets from 2019 to 2026, the forest's hit rate was fifty point three percent, against fifty one point six percent for the simple rule it was meant to improve. No better.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 140,
+       "y": 140,
+       "w": 520,
+       "h": 186,
+       "title": "hit rate on test bets, %",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        62
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         25,
+         "25"
+        ],
+        [
+         50,
+         "50"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "the simple rule"
+        ],
+        [
+         2,
+         "with the forest"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "kb",
+       "chart": "k",
+       "data": [
+        [
+         1,
+         51.6,
+         "51.6%",
+         "blue"
+        ],
+        [
+         2,
+         50.3,
+         "50.3%",
+         "red"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "But it also failed a sanity check: it didn't recover an effect we already knew was there. So the test can't tell us much either way. A better meta-model wasn't shown. That's not the same as proven useless.",
+     "do": [
+      {
+       "note": "s",
+       "x": 400,
+       "y": 360,
+       "text": "failed the sanity check → uninformative: not shown",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The ledger's lesson: those bets were only about 395 effective, independent ones. The limit was the effective sample, not the method. Meta-labelling there is closed.",
+     "speak": "The ledger's lesson: those bets were only about three hundred and ninety five effective, independent ones. The limit was the effective sample, not the method. Meta-labelling there is closed.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 405,
+       "text": "~395 effective bets: the sample, not the method, was the limit",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A tree plays twenty questions, greedily picking the split that most reduces impurity.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 74,
+       "w": 660,
+       "h": 80,
+       "text": "A tree: the split that cuts impurity most, greedily",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Left to grow forever, it memorises noise: zero training error is a warning sign, not a win.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 172,
+       "w": 660,
+       "h": 80,
+       "text": "Zero training error = memorised noise",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A forest averages many trees, each on its own resample and a random handful of features. Averaging only gets you down to the correlation floor, so make the trees different on purpose.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 80,
+       "text": "Average different trees: the floor is ρσ²",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live split calculator and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: live split calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

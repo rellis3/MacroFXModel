@@ -134,6 +134,13 @@
    "lesson": "lessons/covered-call-equals-short-put.html"
   },
   {
+   "slug": "decision-trees-random-forests",
+   "title": "Decision trees and random forests, from scratch",
+   "minutes": 20,
+   "blurb": "Twenty questions played by a computer: how a tree picks each split, why a tree that never stops memorises noise, and how averaging many different trees fixes it, down to a floor. No maths background needed.",
+   "lesson": "lessons/decision-trees-random-forests.html"
+  },
+  {
    "slug": "delta-hedging-gamma-scalping",
    "title": "Delta hedging and gamma scalping, from scratch",
    "minutes": 20,
