@@ -1,0 +1,2768 @@
+{
+ "slug": "stress-testing-scenario-analysis",
+ "title": "Stress tests and reverse stress tests, from scratch",
+ "lesson": "lessons/stress-testing-scenario-analysis.html",
+ "minutes": 18,
+ "blurb": "Replay a real crisis, imagine new ones, or start from the loss you cannot survive and solve backward for the shock, and why the third question finds the one beam the house rests on.",
+ "sources": [
+  "lessons/stress-testing-scenario-analysis.html",
+  "js/deskEvidence.js: analogue-weeks (null)"
+ ],
+ "scenes": [
+  {
+   "title": "Two questions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There are two ways to ask about danger. The first one goes: what happens to me if X happens? You pick a scenario, then you read off the damage.",
+     "do": [
+      {
+       "box": "fwd",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "forward test",
+       "sub": "pick a shock → read the loss",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second flips it round. What would have to happen for me to lose an amount I cannot accept? You pick the damage, then you solve for the scenario.",
+     "do": [
+      {
+       "box": "rev",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "reverse test",
+       "sub": "pick the loss → solve the shock",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The first only tells you about scenarios you thought to ask about. The second can find a weak spot nobody thought to look for.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 260,
+       "text": "forward: only the storms you imagined",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 310,
+       "text": "reverse: the weak spot you didn't know to look for",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This class covers both, plus a third tool that sits in between. By the end you'll see why the backward question is so often the more useful one.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 390,
+       "text": "three tools, one loss line",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Beyond the everyday numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A portfolio's everyday risk numbers are things like volatility, value at risk, and conditional value at risk. The class on coherent risk measures covers those.",
+     "do": [
+      {
+       "box": "ev",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 90,
+       "text": "everyday risk: volatility · VaR · CVaR",
+       "sub": "see: coherent risk measures",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They're built from the ordinary range of outcomes that a return series has actually produced. Most days look like that.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 195,
+       "text": "built from the ordinary range",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But the outcomes that matter most for survival are the ones those numbers describe worst. A coordinated shock, where things that usually move apart suddenly move together. It doesn't look like a bad day. It looks like a different regime.",
+     "do": [
+      {
+       "box": "rg",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 80,
+       "text": "a stress = a different regime, not a bad day",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Stress testing exists for exactly that. Three tools have grown up to handle it, and each answers a differently shaped question.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 335,
+       "w": 230,
+       "h": 60,
+       "text": "1 · replay history",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "t2",
+       "x": 285,
+       "y": 335,
+       "w": 230,
+       "h": 60,
+       "text": "2 · imagine storms",
+       "tone": "purple",
+       "size": 20
+      },
+      {
+       "box": "t3",
+       "x": 530,
+       "y": 335,
+       "w": 230,
+       "h": 60,
+       "text": "3 · solve backward",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The engineer's question",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture someone checking their house. What happens in a Category 3 hurricane? What happens in a magnitude 6 earthquake? Pick a scenario, and look at the damage.",
+     "do": [
+      {
+       "icon": "hs",
+       "name": "house",
+       "x": 330,
+       "y": 70,
+       "s": 1.3,
+       "label": "the house",
+       "tone": "blue"
+      },
+      {
+       "box": "hu",
+       "x": 40,
+       "y": 90,
+       "w": 240,
+       "h": 80,
+       "text": "hurricane?",
+       "tone": "blue"
+      },
+      {
+       "box": "eq",
+       "x": 520,
+       "y": 90,
+       "w": 240,
+       "h": 80,
+       "text": "earthquake?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's useful. But it only ever tells you about the storms you thought of.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 270,
+       "text": "only the scenarios on your list",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A structural engineer asks it the other way round. What is the smallest combination of failures that would bring this house down?",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 315,
+       "text": "smallest thing that brings it down?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Sometimes the answer isn't the roof or the foundation. It's one load-bearing beam. If that goes, everything fails at once, even in weather milder than the hurricane or the earthquake.",
+     "do": [
+      {
+       "box": "bm",
+       "x": 170,
+       "y": 345,
+       "w": 460,
+       "h": 70,
+       "text": "one load-bearing beam",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Reverse stress testing is that engineer's question, asked of a portfolio.",
+     "do": [
+      {
+       "pulse": "bm"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Tool one: replay history",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Tool one is historical scenario replay. You pick a real past stress episode, a particular week, month or quarter. Say, a 2008-style quarter.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 80,
+       "size": 34,
+       "parts": [
+        [
+         "P&L",
+         "lhs"
+        ],
+        [
+         " = ",
+         "e1"
+        ],
+        [
+         "w",
+         "w",
+         null,
+         true
+        ],
+        [
+         "  ·  ",
+         "dot",
+         null,
+         true
+        ],
+        [
+         "r(hist)",
+         "r",
+         null,
+         true
+        ]
+       ]
+      }
+     ],
+     "speak": "Tool one is historical scenario replay. You pick a real past stress episode, a particular week, month or quarter. Say, a 2008 style quarter."
+    },
+    {
+     "say": "w is your portfolio. It's today's weights, meaning how much money sits in each asset or risk factor right now.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": "w"
+      },
+      {
+       "hl": "r",
+       "part": "w",
+       "tone": "blue"
+      },
+      {
+       "box": "bw",
+       "x": 60,
+       "y": 140,
+       "w": 320,
+       "h": 90,
+       "text": "w",
+       "sub": "today's holdings",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "r hist is what each of those factors actually returned during the shock you picked.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "dot",
+        "r"
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "r",
+       "tone": "amber"
+      },
+      {
+       "box": "br",
+       "x": 420,
+       "y": 140,
+       "w": 320,
+       "h": 90,
+       "text": "r(hist)",
+       "sub": "the past shock's returns",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Multiply each holding by its shock return, and add them all up. That's the replayed profit or loss. Today's book, marked against a past shock.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "eq": "r2",
+       "x": 400,
+       "y": 290,
+       "size": 30,
+       "parts": [
+        [
+         "= w₁·r₁ + w₂·r₂ + … (every holding)",
+         "s"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "today's book × yesterday's storm",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Today's book, a past storm",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Question one from the lesson. Why apply today's weights to the past shock, instead of just looking at how the portfolio actually did back then? Pause and decide.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 60,
+       "text": "why today's weights, not the old ones?",
+       "size": 26,
+       "tone": "purple"
+      }
+     ],
+     "ask": {
+      "q": "Why replay a past shock on today's weights, rather than look at how the book did back then?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "Because the question is about the book you hold right now. If that exact shock happened again tomorrow, what would it do to today's positions? The book may not have existed in 2008, or it may have held completely different things.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 100,
+       "w": 680,
+       "h": 90,
+       "text": "the question: what would it do to TODAY's book?",
+       "sub": "the old book may not even have existed",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It's like pointing a real storm from a few years ago at the house you live in today.",
+     "do": [
+      {
+       "icon": "st",
+       "name": "bolt",
+       "x": 170,
+       "y": 210,
+       "s": 0.9,
+       "label": "a real past storm",
+       "tone": "amber"
+      },
+      {
+       "icon": "hs",
+       "name": "house",
+       "x": 530,
+       "y": 210,
+       "s": 0.9,
+       "label": "today's house",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "st",
+        "hs"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And here's its strength. The returns were observed together, so every correlation between factors is automatically right. You don't need to model how stocks, credit and currencies moved together. They already did.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 380,
+       "text": "internally consistent: the co-movements really happened",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Tool two: imagined storms",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Tool two is hypothetical, or Monte Carlo, stress. Monte Carlo just means simulating something many times with random draws.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 80,
+       "size": 34,
+       "parts": [
+        [
+         "r(k)",
+         "rk"
+        ],
+        [
+         " ~ ",
+         "t"
+        ],
+        [
+         "N(",
+         "n"
+        ],
+        [
+         "μ stress",
+         "mu",
+         null,
+         true
+        ],
+        [
+         ", ",
+         "c",
+         null,
+         true
+        ],
+        [
+         "Σ stress",
+         "sig",
+         null,
+         true
+        ],
+        [
+         ")",
+         "cl"
+        ]
+       ]
+      },
+      {
+       "icon": "dc",
+       "name": "dice",
+       "x": 40,
+       "y": 140,
+       "s": 0.8,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Instead of one real episode, you write down a rule for a crisis. Sigma stress is an assumed crisis covariance matrix. It says how big each factor's swings are, and how they move together, in the crisis you're imagining.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "c",
+        "sig"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": "sig",
+       "tone": "amber"
+      },
+      {
+       "box": "bs",
+       "x": 160,
+       "y": 140,
+       "w": 580,
+       "h": 80,
+       "text": "Σ stress: assumed swings + co-movements",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Mu stress is the assumed average shock.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "mu"
+      },
+      {
+       "hl": "m",
+       "part": "mu",
+       "tone": "blue"
+      },
+      {
+       "box": "bm",
+       "x": 160,
+       "y": 235,
+       "w": 580,
+       "h": 70,
+       "text": "μ stress: the assumed average shock",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Then you draw N random scenarios from that rule, and combine each one with today's weights, just like the replay. More draws give a smoother picture.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "box": "bn",
+       "x": 160,
+       "y": 320,
+       "w": 580,
+       "h": 70,
+       "text": "N draws, each × today's weights",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Out comes a whole spread of stressed outcomes, not one number. From it you can read a stressed value at risk, or the shape of the losses.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "a whole distribution of stressed losses",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When correlations go to one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A very common rule in these simulations is: every correlation goes to one. Question two from the lesson. Why does that assumption show up so often? Pause and decide.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 60,
+       "text": "why assume correlations go to 1?",
+       "size": 26,
+       "tone": "purple"
+      }
+     ],
+     "ask": {
+      "q": "Why do stress simulations so often assume every correlation goes to one?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "Because of what real crises have looked like. Assets that normally diversify each other, different asset classes, different countries, have repeatedly moved together far more than usual once a broad risk-off shock hits.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 100,
+       "w": 680,
+       "h": 90,
+       "text": "in real crises, diversifiers move together",
+       "sub": "far more than in calm times",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Setting correlations to one builds that pattern in, instead of trusting calm-time correlations that probably understate a crisis.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 225,
+       "text": "calm-time correlations understate a crisis",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The catch is that the simulation is only as good as the rule. Feed it a rule that's calmer than reality, and the house looks safe for the wrong reason. No number of draws fixes a wrong rule.",
+     "do": [
+      {
+       "box": "w",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 110,
+       "text": "only as good as Σ stress and μ stress",
+       "sub": "a mild rule → safe for the wrong reason",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Tool three: solve backward",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Question three. What does a reverse stress test ask that a forward test does not? Pause and decide.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 60,
+       "text": "what does the reverse test ask?",
+       "size": 26,
+       "tone": "purple"
+      }
+     ],
+     "ask": {
+      "q": "What question does a reverse stress test ask that a forward test does not?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "A forward test picks a scenario and asks: what's my loss? A reverse test starts from the loss you cannot accept, and asks which scenario would produce it. Outcome back to cause, instead of cause forward to outcome.",
+     "do": [
+      {
+       "box": "sh",
+       "x": 80,
+       "y": 125,
+       "w": 220,
+       "h": 80,
+       "text": "shock",
+       "tone": "blue"
+      },
+      {
+       "box": "ls",
+       "x": 500,
+       "y": 125,
+       "w": 220,
+       "h": 80,
+       "text": "loss",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "sh",
+        "ls"
+       ],
+       "label": "forward",
+       "tone": "blue",
+       "bend": -30
+      },
+      {
+       "arrow": [
+        "ls",
+        "sh"
+       ],
+       "label": "reverse",
+       "tone": "amber",
+       "bend": -30,
+       "id": "back"
+      }
+     ]
+    },
+    {
+     "say": "Write the unacceptable loss as Y star. The risk committee chooses it. It might be the loss that means insolvency, or breaking a capital floor.",
+     "do": [
+      {
+       "eq": "rv",
+       "x": 400,
+       "y": 285,
+       "size": 36,
+       "parts": [
+        [
+         "find s*",
+         "s",
+         null,
+         true
+        ],
+        [
+         " so that ",
+         "t",
+         null,
+         true
+        ],
+        [
+         "Loss(s*)",
+         "l",
+         null,
+         true
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "Y*",
+         "y"
+        ]
+       ]
+      },
+      {
+       "hl": "rv",
+       "part": "y",
+       "tone": "red"
+      },
+      {
+       "note": "ny",
+       "x": 600,
+       "y": 345,
+       "text": "Y*: chosen up front",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then solve for s star, the size of shock that produces exactly that loss. It's solved for, not assumed.",
+     "do": [
+      {
+       "reveal": "rv",
+       "part": [
+        "s",
+        "t",
+        "l"
+       ]
+      },
+      {
+       "hl": "rv",
+       "part": "s",
+       "tone": "amber"
+      },
+      {
+       "note": "ns",
+       "x": 200,
+       "y": 345,
+       "text": "s*: solved for",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "With many factors, it becomes a search for the smallest, most plausible combination of moves that reaches Y star. And the useful output isn't only the size. It's which combination gets there.",
+     "do": [
+      {
+       "hl": "rv"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "not just how big: WHICH moves get there",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two desks, one factor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the worked example, with the lesson's made-up numbers. A 10 million dollar book holds two strategies that look diversified.",
+     "do": [
+      {
+       "box": "A",
+       "x": 50,
+       "y": 70,
+       "w": 330,
+       "h": 90,
+       "text": "A: short-vol equity carry",
+       "sub": "$6M",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "B",
+       "x": 420,
+       "y": 70,
+       "w": 330,
+       "h": 90,
+       "text": "B: high-yield credit carry",
+       "sub": "$4M",
+       "tone": "purple",
+       "size": 21
+      }
+     ],
+     "speak": "Now the worked example, with the lesson's made up numbers. A 10 million dollar book holds two strategies that look diversified."
+    },
+    {
+     "say": "Strategy A earns its keep by selling volatility on stocks. Strategy B earns the extra interest on riskier company debt. Different desks, different asset classes, different instruments.",
+     "do": []
+    },
+    {
+     "say": "But suppose both are really driven by the same hidden factor, s, a broad collapse in risk appetite. One unit of s is one ordinary bad quarter.",
+     "do": [
+      {
+       "chip": "sf",
+       "x": 300,
+       "y": 200,
+       "text": "one hidden factor: risk-off s",
+       "tone": "red"
+      },
+      {
+       "eq": "L",
+       "x": 400,
+       "y": 270,
+       "size": 32,
+       "parts": [
+        [
+         "Loss(s) = ",
+         "lhs"
+        ],
+        [
+         "$6M × 0.30 × s",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + $4M × 0.15 × s",
+         "b",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Strategy A loses 30% of its $6M for each unit of s. Its short-volatility exposure makes it lose hard.",
+     "do": [
+      {
+       "reveal": "L",
+       "part": "a"
+      },
+      {
+       "hl": "L",
+       "part": "a",
+       "tone": "blue"
+      },
+      {
+       "sub": "A",
+       "text": "$6M · loses 30% per unit"
+      }
+     ],
+     "speak": "Strategy A loses 30 percent of its 6 million dollars for each unit of s. Its short-volatility exposure makes it lose hard."
+    },
+    {
+     "say": "Strategy B loses 15% of its $4M per unit. Its credit spreads widen less sharply.",
+     "do": [
+      {
+       "reveal": "L",
+       "part": "b"
+      },
+      {
+       "hl": "L",
+       "part": "b",
+       "tone": "purple"
+      },
+      {
+       "sub": "B",
+       "text": "$4M · loses 15% per unit"
+      }
+     ],
+     "speak": "Strategy B loses 15 percent of its 4 million dollars per unit. Its credit spreads widen less sharply."
+    },
+    {
+     "say": "Collect the terms. $1.8M plus $0.6M is $2.4M of loss for every unit of the same shock. Two desks, one line.",
+     "do": [
+      {
+       "hl": "L"
+      },
+      {
+       "eq": "L2",
+       "x": 400,
+       "y": 340,
+       "size": 32,
+       "parts": [
+        [
+         "= $1.8M·s + $0.6M·s",
+         "c"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "$2.4M × s",
+         "d",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "two desks collapse into one line",
+       "size": 24,
+       "tone": "amber"
+      }
+     ],
+     "speak": "Collect the terms. 1 point eight million dollars plus nought point six million dollars is 2 point four million dollars of loss for every unit of the same shock. Two desks, one line."
+    }
+   ]
+  },
+  {
+   "title": "The forward read",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Forward test first. Set s equal to one, a 2008-style quarter. The loss is $2.4M, which is 24% of the book.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 80,
+       "size": 36,
+       "parts": [
+        [
+         "Loss(1) = $2.4M × 1 = ",
+         "a"
+        ],
+        [
+         "$2.4M",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "p",
+       "x": 400,
+       "y": 135,
+       "text": "24% of the $10M book",
+       "size": 24,
+       "tone": "blue"
+      }
+     ],
+     "speak": "Forward test first. Set s equal to one, a 2008 style quarter. The loss is 2.4 million dollars, which is 24 percent of the book."
+    },
+    {
+     "say": "Look desk by desk and everything seems fine. A loses 30% of its own money, a survivable, well understood equity-volatility drawdown.",
+     "do": [
+      {
+       "box": "A",
+       "x": 60,
+       "y": 180,
+       "w": 320,
+       "h": 100,
+       "text": "desk A alone",
+       "sub": "−30% of $6M = $1.8M",
+       "tone": "green"
+      }
+     ],
+     "speak": "Look desk by desk and everything seems fine. A loses 30 percent of its own money, a survivable, well understood equity volatility drawdown."
+    },
+    {
+     "say": "B loses 15% of its own money, a survivable credit widening.",
+     "do": [
+      {
+       "box": "B",
+       "x": 420,
+       "y": 180,
+       "w": 320,
+       "h": 100,
+       "text": "desk B alone",
+       "sub": "−15% of $4M = $0.6M",
+       "tone": "green"
+      }
+     ],
+     "speak": "B loses 15 percent of its own money, a survivable credit widening."
+    },
+    {
+     "say": "Each one looks like a manageable, ordinary bad quarter for that desk. Painful, but survivable. A forward review would sign this off as diversified.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "each desk survives its own bad quarter",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 390,
+       "text": "verdict: \"diversified\"",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The backward read",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the loss line itself: $2.4M of loss for every bad quarter of shock. The forward test simply reads it at s equals one.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 60,
+       "w": 490,
+       "h": 360,
+       "title": "Loss(s) = $2.4M × s",
+       "xd": [
+        0,
+        3.1
+       ],
+       "yd": [
+        0,
+        7.5
+       ],
+       "yt": [
+        [
+         2.4,
+         "$2.4M"
+        ],
+        [
+         5,
+         "$5M"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2.08,
+         "2.08"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "series": "ln",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         3,
+         7.2
+        ]
+       ],
+       "tone": "chalk",
+       "width": 3
+      },
+      {
+       "series": "f1",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         2.4
+        ],
+        [
+         0,
+         2.4
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        1,
+        2.4
+       ],
+       "text": "forward",
+       "dx": 10,
+       "dy": 18,
+       "anchor": "start"
+      },
+      {
+       "box": "bf",
+       "x": 550,
+       "y": 70,
+       "w": 220,
+       "h": 90,
+       "text": "forward",
+       "sub": "s = 1 → $2.4M",
+       "tone": "blue"
+      }
+     ],
+     "speak": "Here's the loss line itself: 2 point four million dollars of loss for every bad quarter of shock. The forward test simply reads it at s equals one."
+    },
+    {
+     "say": "Simulated storms explore a range of shocks around that point, but they still start from a shock and read a loss.",
+     "do": [
+      {
+       "gap": "mc",
+       "chart": "c",
+       "top": [
+        [
+         0.6,
+         2.44
+        ],
+        [
+         0.8,
+         2.92
+        ],
+        [
+         1.0,
+         3.4
+        ],
+        [
+         1.2,
+         3.88
+        ],
+        [
+         1.4,
+         4.36
+        ]
+       ],
+       "bot": [
+        [
+         0.6,
+         0.44
+        ],
+        [
+         0.8,
+         0.92
+        ],
+        [
+         1.0,
+         1.4
+        ],
+        [
+         1.2,
+         1.88
+        ],
+        [
+         1.4,
+         2.36
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "box": "bm",
+       "x": 550,
+       "y": 180,
+       "w": 220,
+       "h": 90,
+       "text": "simulated",
+       "sub": "a range near s = 1",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Now go backward. The risk committee says losing $5M, half the book, is unacceptable. That's Y star.",
+     "do": [
+      {
+       "series": "y1",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         5
+        ],
+        [
+         3.1,
+         5
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      }
+     ],
+     "speak": "Now go backward. The risk committee says losing 5 million dollars, half the book, is unacceptable. That's Y star."
+    },
+    {
+     "say": "Solve $2.4M times s star equals $5M. So s star is 5 divided by 2.4, which is about 2.08.",
+     "do": [
+      {
+       "series": "y2",
+       "chart": "c",
+       "pts": [
+        [
+         2.0833333333333335,
+         5
+        ],
+        [
+         2.0833333333333335,
+         0
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        2.0833333333333335,
+        5
+       ],
+       "text": "s* ≈ 2.08",
+       "dx": 10,
+       "dy": 22,
+       "anchor": "start"
+      },
+      {
+       "box": "br",
+       "x": 550,
+       "y": 290,
+       "w": 220,
+       "h": 90,
+       "text": "reverse",
+       "sub": "$5M → s* ≈ 2.08",
+       "tone": "red"
+      }
+     ],
+     "speak": "Solve 2 point four million dollars times s star equals 5 million dollars. So s star is 5 divided by 2 point four, which is about 2 point nought eight."
+    },
+    {
+     "say": "A shock only about twice an ordinary bad quarter, along one factor, takes out half the book. Not exotic. Not extreme. Same line, read the other way.",
+     "do": [
+      {
+       "pulse": "br"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One bridge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Question four. Why did the two desks look diversified under the forward test, but not under the reverse test? Pause and decide.",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 60,
+       "text": "why diversified forward, but not in reverse?",
+       "size": 25,
+       "tone": "purple"
+      }
+     ],
+     "ask": {
+      "q": "Why did the two desks look diversified in the forward test but not in the reverse test?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "The forward review tested two separate scenarios. An equity volatility spike that hit only desk A, and a credit widening that hit only desk B. Each survived its own shock, so it looked diversified.",
+     "do": [
+      {
+       "box": "f",
+       "x": 60,
+       "y": 95,
+       "w": 680,
+       "h": 80,
+       "text": "forward: two separate shocks, one per desk",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The reverse test solved for the smallest shock along the one factor both desks share. A moderate move there hits both at once. The book had one real risk factor, not two.",
+     "do": [
+      {
+       "box": "r",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 80,
+       "text": "reverse: one shared factor hits both",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Picture two friends. One drives to work and one bikes. They look independent, until you notice they both cross the same bridge every single day. Close that one bridge, and both are stuck.",
+     "do": [
+      {
+       "icon": "p1",
+       "name": "person",
+       "x": 70,
+       "y": 290,
+       "s": 0.8,
+       "label": "drives",
+       "tone": "blue"
+      },
+      {
+       "icon": "p2",
+       "name": "person",
+       "x": 650,
+       "y": 290,
+       "s": 0.8,
+       "label": "bikes",
+       "tone": "purple"
+      },
+      {
+       "line": "br",
+       "points": [
+        [
+         190,
+         380
+        ],
+        [
+         280,
+         340
+        ],
+        [
+         400,
+         325
+        ],
+        [
+         520,
+         340
+        ],
+        [
+         610,
+         380
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "note": "bn",
+       "x": 400,
+       "y": 400,
+       "text": "the same bridge",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's hidden concentration. What looked like diversification across asset classes was, underneath, one bet on one factor.",
+     "do": [
+      {
+       "pulse": "br"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Try it: move the breaking point",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has a live calculator, and a challenge. Halve strategy A, from $6M down to $3M, with everything else the same. How big a shock now reaches the $5M line? Pause and work it out.",
+     "do": [
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 70,
+       "size": 32,
+       "parts": [
+        [
+         "$3M × 0.30 + $4M × 0.15",
+         "a"
+        ],
+        [
+         " = $1.5M",
+         "b",
+         null,
+         true
+        ],
+        [
+         "  → s* ≈ 3.33",
+         "c",
+         null,
+         true
+        ]
+       ]
+      }
+     ],
+     "speak": "The lesson has a live calculator, and a challenge. Halve strategy A, from 6 million dollars down to 3 million dollars, with everything else the same. How big a shock now reaches the 5 million dollars line? Pause and work it out.",
+     "ask": {
+      "q": "Halve strategy A to $3M. What shock s* now reaches the $5M threshold?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "The loss per unit falls to $0.9M plus $0.6M, which is $1.5M. So s star is 5 divided by 1.5, about 3.33.",
+     "do": [
+      {
+       "reveal": "t",
+       "part": [
+        "b",
+        "c"
+       ]
+      },
+      {
+       "hl": "t",
+       "part": "c",
+       "tone": "green"
+      },
+      {
+       "chart": "b",
+       "x": 120,
+       "y": 120,
+       "w": 560,
+       "h": 300,
+       "title": "shock needed to lose $5M (in bad quarters)",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        6.5
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "as given"
+        ],
+        [
+         2,
+         "A halved"
+        ],
+        [
+         3,
+         "A halved, βB = 0"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b1",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         2.08,
+         "2.08",
+         "red"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "bars": "b2",
+       "chart": "b",
+       "data": [
+        [
+         2,
+         3.33,
+         "3.33",
+         "amber"
+        ]
+       ],
+       "bw": 70
+      }
+     ],
+     "speak": "The loss per unit falls to nought point nine million dollars plus nought point six million dollars, which is 1.5 million dollars. So s star is 5 divided by 1.5, about 3.33."
+    },
+    {
+     "say": "Cutting the leg with the biggest sensitivity moved the breaking point from about two bad quarters to more than three.",
+     "do": [
+      {
+       "hl": "t"
+      }
+     ]
+    },
+    {
+     "say": "Now also set B's sensitivity to zero, as if the credit book had no link to the factor at all. s star jumps to about 5.56.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "b",
+       "data": [
+        [
+         3,
+         5.56,
+         "5.56",
+         "green"
+        ]
+       ],
+       "bw": 70
+      }
+     ],
+     "speak": "Now also set B's sensitivity to zero, as if the credit book had no link to the factor at all. s star jumps to about 5 point five six."
+    }
+   ]
+  },
+  {
+   "title": "All three tools on one book",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how a risk team layers all three. A macro fund holds emerging-market local-rates carry trades in several currencies, funded in dollars. A Federal Reserve decision is coming that could go either way.",
+     "do": [
+      {
+       "box": "bk",
+       "x": 60,
+       "y": 55,
+       "w": 680,
+       "h": 62,
+       "text": "EM local-rates carry, funded in dollars, before a Fed decision",
+       "tone": "blue",
+       "size": 20
+      }
+     ],
+     "speak": "Here's how a risk team layers all three. A macro fund holds emerging market local rates carry trades in several currencies, funded in dollars. A Federal Reserve decision is coming that could go either way."
+    },
+    {
+     "say": "First, replay. Apply the real cross-asset moves from a past episode of sudden emerging-market stress, a taper-tantrum-style repricing, to today's book.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 135,
+       "w": 680,
+       "h": 62,
+       "text": "1 · replay a taper-tantrum-style episode",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, simulate. Stress the same book in a world where correlations go to one, in case the currencies sell off more uniformly than they did in history.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 60,
+       "y": 212,
+       "w": 680,
+       "h": 62,
+       "text": "2 · simulate: correlations go to 1",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third, solve backward. What size of dollar-funding-cost shock, combined with what size of currency move, would breach the fund's actual capital floor?",
+     "do": [
+      {
+       "box": "t3",
+       "x": 60,
+       "y": 289,
+       "w": 680,
+       "h": 62,
+       "text": "3 · reverse: funding shock + FX move → capital floor",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "That shows whether the real weak spot is the currency risk everyone already watches, or the funding cost that's easy to miss, because it never appears as a headline line on the risk report.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "the weak spot may be the line nobody watches",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: UK gilts, 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real episode. Many UK pension schemes that promise a set pension hedged those long-dated promises through LDI funds. LDI stands for liability-driven investment.",
+     "do": [
+      {
+       "icon": "pn",
+       "name": "piggy",
+       "x": 50,
+       "y": 70,
+       "s": 0.9,
+       "label": "pension scheme",
+       "tone": "blue",
+       "sym": "£"
+      },
+      {
+       "box": "ldi",
+       "x": 230,
+       "y": 75,
+       "w": 520,
+       "h": 80,
+       "text": "LDI fund: hedges the long promises",
+       "tone": "blue",
+       "size": 21
+      }
+     ],
+     "speak": "Now a real episode. Many UK pension schemes that promise a set pension hedged those long-dated promises through L D I funds. L D I stands for liability-driven investment."
+    },
+    {
+     "say": "Those funds held gilts, which are UK government bonds. They used leverage, through gilt repo and interest-rate swaps, to get more hedge for every pound.",
+     "do": [
+      {
+       "box": "lev",
+       "x": 230,
+       "y": 170,
+       "w": 520,
+       "h": 80,
+       "text": "gilts + leverage (repo, swaps)",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "That works while yields drift. If long yields rise sharply, the hedges lose value, and the funds have to post collateral quickly.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 285,
+       "text": "yields jump → post collateral, fast",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So each fund kept a collateral buffer, sized to cover a yield rise of a chosen size, taken from the history of gilt moves. In this lesson's terms, that buffer was a forward stress test.",
+     "do": [
+      {
+       "box": "buf",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 90,
+       "text": "the buffer = a forward stress test",
+       "sub": "shock size picked from history",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The spiral",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On 23 September 2022, the UK government's mini-budget announced large tax cuts, without saying how they'd be paid for. Investors demanded far more to hold long gilts.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 30,
+       "y": 70,
+       "w": 220,
+       "h": 90,
+       "text": "mini-budget",
+       "sub": "23 Sept 2022",
+       "tone": "red"
+      }
+     ],
+     "speak": "On 23 September 2022, the UK government's mini budget announced large tax cuts, without saying how they'd be paid for. Investors demanded far more to hold long gilts."
+    },
+    {
+     "say": "Over a few days, long yields rose by more, and faster, than anything the buffers had been set for. The Bank of England said afterwards that the move went beyond what LDI funds had been prepared for.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 300,
+       "y": 70,
+       "w": 220,
+       "h": 90,
+       "text": "yields jump",
+       "sub": "past the buffer",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "tr",
+        "y1"
+       ],
+       "tone": "red"
+      }
+     ],
+     "speak": "Over a few days, long yields rose by more, and faster, than anything the buffers had been set for. The Bank of England said afterwards that the move went beyond what L D I funds had been prepared for."
+    },
+    {
+     "say": "The collateral calls came in. To meet them, funds sold gilts into a market with few buyers. That pushed yields up again, and set off the next round of calls.",
+     "do": [
+      {
+       "box": "y2",
+       "x": 560,
+       "y": 190,
+       "w": 210,
+       "h": 90,
+       "text": "collateral calls",
+       "tone": "red"
+      },
+      {
+       "box": "y3",
+       "x": 300,
+       "y": 310,
+       "w": 220,
+       "h": 90,
+       "text": "forced gilt sales",
+       "sub": "few buyers",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "y1",
+        "y2"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "y2",
+        "y3"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "y3",
+        "y1"
+       ],
+       "tone": "red",
+       "label": "again",
+       "id": "loop"
+      }
+     ]
+    },
+    {
+     "say": "On 28 September the Bank of England stepped in with temporary purchases of long gilts, to protect financial stability rather than as monetary policy. It ended them on 14 October.",
+     "do": [
+      {
+       "box": "boe",
+       "x": 30,
+       "y": 300,
+       "w": 220,
+       "h": 110,
+       "text": "Bank of England\nbuys long gilts",
+       "sub": "28 Sept – 14 Oct",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "boe",
+        "y3"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Within weeks the Chancellor had been replaced and the Prime Minister had resigned. UK authorities then set a higher minimum level of resilience for LDI funds.",
+     "do": [
+      {
+       "note": "af",
+       "x": 400,
+       "y": 40,
+       "text": "Chancellor replaced · PM resigned · tougher LDI buffers",
+       "size": 21
+      }
+     ],
+     "speak": "Within weeks the Chancellor had been replaced and the Prime Minister had resigned. UK authorities then set a higher minimum level of resilience for L D I funds."
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The replay formula holds today's weights fixed, and treats the shock as something that happens to the book from outside. In 2022, neither of those held.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 70,
+       "text": "textbook: fixed weights, shock from outside",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The funds' own forced selling was part of the yield move. So the shock fed on the very positions being stressed.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 150,
+       "w": 440,
+       "h": 280,
+       "title": "loss vs shock size (schematic)",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        7.2
+       ],
+       "yt": [],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2.5,
+         "bigger →"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.1,
+         0.1
+        ],
+        [
+         0.2,
+         0.2
+        ],
+        [
+         0.3,
+         0.3
+        ],
+        [
+         0.4,
+         0.4
+        ],
+        [
+         0.5,
+         0.5
+        ],
+        [
+         0.6,
+         0.6
+        ],
+        [
+         0.7,
+         0.7
+        ],
+        [
+         0.8,
+         0.8
+        ],
+        [
+         0.9,
+         0.9
+        ],
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.1,
+         1.1
+        ],
+        [
+         1.2,
+         1.2
+        ],
+        [
+         1.3,
+         1.3
+        ],
+        [
+         1.4,
+         1.4
+        ],
+        [
+         1.5,
+         1.5
+        ],
+        [
+         1.6,
+         1.6
+        ],
+        [
+         1.7,
+         1.7
+        ],
+        [
+         1.8,
+         1.8
+        ],
+        [
+         1.9,
+         1.9
+        ],
+        [
+         2.0,
+         2.0
+        ],
+        [
+         2.1,
+         2.1
+        ],
+        [
+         2.2,
+         2.2
+        ],
+        [
+         2.3,
+         2.3
+        ],
+        [
+         2.4,
+         2.4
+        ],
+        [
+         2.5,
+         2.5
+        ],
+        [
+         2.6,
+         2.6
+        ],
+        [
+         2.7,
+         2.7
+        ],
+        [
+         2.8,
+         2.8
+        ],
+        [
+         2.9,
+         2.9
+        ],
+        [
+         3.0,
+         3.0
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "label": "straight line",
+       "lat": [
+        2.2,
+        1.6
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Instead of staying a straight line, the loss curve steepened as the shock grew. Every extra step up in yields cost more than the last.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.1,
+         0.105
+        ],
+        [
+         0.2,
+         0.218
+        ],
+        [
+         0.3,
+         0.34
+        ],
+        [
+         0.4,
+         0.472
+        ],
+        [
+         0.5,
+         0.613
+        ],
+        [
+         0.6,
+         0.762
+        ],
+        [
+         0.7,
+         0.92
+        ],
+        [
+         0.8,
+         1.088
+        ],
+        [
+         0.9,
+         1.264
+        ],
+        [
+         1.0,
+         1.45
+        ],
+        [
+         1.1,
+         1.645
+        ],
+        [
+         1.2,
+         1.848
+        ],
+        [
+         1.3,
+         2.061
+        ],
+        [
+         1.4,
+         2.282
+        ],
+        [
+         1.5,
+         2.513
+        ],
+        [
+         1.6,
+         2.752
+        ],
+        [
+         1.7,
+         3.0
+        ],
+        [
+         1.8,
+         3.258
+        ],
+        [
+         1.9,
+         3.524
+        ],
+        [
+         2.0,
+         3.8
+        ],
+        [
+         2.1,
+         4.085
+        ],
+        [
+         2.2,
+         4.378
+        ],
+        [
+         2.3,
+         4.68
+        ],
+        [
+         2.4,
+         4.992
+        ],
+        [
+         2.5,
+         5.312
+        ],
+        [
+         2.6,
+         5.642
+        ],
+        [
+         2.7,
+         5.981
+        ],
+        [
+         2.8,
+         6.328
+        ],
+        [
+         2.9,
+         6.684
+        ],
+        [
+         3.0,
+         7.05
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "note": "nst",
+       "chart": "c",
+       "at": [
+        2.05,
+        6.3
+       ],
+       "text": "forced selling",
+       "tone": "red",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "And the shock size had been anchored to the biggest moves on record. The record was beaten.",
+     "do": [
+      {
+       "series": "rec",
+       "chart": "c",
+       "pts": [
+        [
+         1.5,
+         0
+        ],
+        [
+         1.5,
+         7.2
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "box": "rb",
+       "x": 530,
+       "y": 160,
+       "w": 240,
+       "h": 90,
+       "text": "record move",
+       "sub": "then beaten",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A reverse test asks it the other way round. What yield rise uses up the buffer, and who else is forced to sell at the same moment? The answer would have been a move outside history.",
+     "do": [
+      {
+       "box": "q",
+       "x": 530,
+       "y": 270,
+       "w": 240,
+       "h": 140,
+       "text": "reverse:\nwhat breaks\nthe buffer?",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: 26 September 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's drill. It's 26 September 2022, and you oversee a pension scheme's hedge through a leveraged LDI fund. Yields are jumping, calls are arriving, and the move will soon pass anything your buffer was built for. Every other fund holds a similar book. What do you do first? Pause and decide.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 110,
+       "text": "A · wait: it has\nto reverse",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 110,
+       "text": "B · sell gilts to\nmeet each call",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "C · run the reverse\ntest now, then act",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "D · replay the worst\nweek on record",
+       "tone": "blue",
+       "size": 21
+      }
+     ],
+     "speak": "The lesson's drill. It's 26 September 2022, and you oversee a pension scheme's hedge through a leveraged L D I fund. Yields are jumping, calls are arriving, and the move will soon pass anything your buffer was built for. Every other fund holds a similar book. What do you do first? Pause and decide.",
+     "ask": {
+      "q": "26 September 2022: wait, sell gilts, run the reverse test, or replay the worst week?",
+      "wait": 8
+     }
+    },
+    {
+     "say": "Waiting fails. Calls you can't meet don't wait for a reversal. The fund gets closed out at the worst level.",
+     "do": [
+      {
+       "cross": "o1"
+      }
+     ]
+    },
+    {
+     "say": "Selling gilts to meet each call keeps the hedge alive for now. But every similar fund is selling the same gilts into few buyers, and that feeds the loop.",
+     "do": [
+      {
+       "cross": "o2"
+      }
+     ]
+    },
+    {
+     "say": "Replaying the worst week on record only measures a storm you already know is too small. The record is being beaten as you watch.",
+     "do": [
+      {
+       "cross": "o4"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's answer is C. Work out what further rise uses up what's left of the buffer, counting everyone else forced to sell. Then raise collateral from other assets and cut leverage, to survive that answer, not the historical one.",
+     "do": [
+      {
+       "pulse": "o3"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "survive the reverse answer, not the historical one",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Regulators combine all three. The Basel Committee's stress-testing principles, and the Federal Reserve's CCAR programme, ask for historical and hypothetical scenarios.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "regulators use\nall three",
+       "sub": "Basel · CCAR · UK FSA 2009",
+       "tone": "blue",
+       "size": 21
+      }
+     ],
+     "speak": "Regulators combine all three. The Basel Committee's stress-testing principles, and the Federal Reserve's C C A R programme, ask for historical and hypothetical scenarios."
+    },
+    {
+     "say": "The UK's Financial Services Authority made reverse stress testing a formal requirement from 2009. Forward-only testing had repeatedly missed the channel that actually broke firms in 2008.",
+     "do": [
+      {
+       "pulse": "r1"
+      }
+     ],
+     "speak": "The UK's Financial Services Authority made reverse stress testing a formal requirement from 2009. Forward only testing had repeatedly missed the channel that actually broke firms in 2008."
+    },
+    {
+     "say": "A full reverse test for a firm asks a wider question. What would make the whole business model unviable? That can surface funding withdrawal or a loss of reputation spreading, which no single trading-book test would catch.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "whole-firm\nreverse tests",
+       "sub": "funding, reputation",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Replay and simulation are run side by side, not one instead of the other. A big gap between them is itself a sign of how uncertain the models are.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "replay vs simulation",
+       "sub": "a big gap = model doubt",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And once a reverse test finds the factor that breaks you, the most direct fix is often a limit on exactly that factor. Far more surgical than shrinking everything.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "targeted limits",
+       "sub": "on the factor that breaks you",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways stress tests get over-trusted. First, treating a historical replay as covering the crash in general. The next crisis rarely repeats the last one's shape. Surviving a replayed 2008 doesn't show you'd survive whatever comes next.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 160,
+       "text": "1. replay = \"the\ncrash\" in general",
+       "sub": "next crisis, new shape",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, trusting a Monte Carlo result without questioning its assumptions. If the stress wasn't stressed enough, the result looks reassuring for the wrong reason.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 160,
+       "text": "2. trusting the\nsimulation's rule",
+       "sub": "not stressed enough",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third, stopping at the number. A report that says a 2.1 times shock breaches the capital floor, without saying which factors that shock is made of, has skipped the useful half. The make-up of the shock is where hidden concentration shows up, and it's what a limit or a hedge would target.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 240,
+       "w": 350,
+       "h": 160,
+       "text": "3. stopping at s*",
+       "sub": "report WHICH factors",
+       "tone": "amber",
+       "size": 21
+      }
+     ],
+     "speak": "Third, stopping at the number. A report that says a 2.1 times shock breaches the capital floor, without saying which factors that shock is made of, has skipped the useful half. The make up of the shock is where hidden concentration shows up, and it's what a limit or a hedge would target."
+    },
+    {
+     "say": "Fourth, mixing up plausible and probable. Smallest and most plausible is a judgment call, not maths. Dismiss the answer as too unlikely, and you've talked yourself out of the exact finding the exercise was built to surface. The gilt story is that kind of answer.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 240,
+       "w": 350,
+       "h": 160,
+       "text": "4. \"too unlikely\nto worry about\"",
+       "sub": "the finding, dismissed",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk tested? First, the honest status. Only the replay is built here. The Book Stress page replays declared crisis windows, and counts how many separate bets the book really holds inside each one.",
+     "do": [
+      {
+       "box": "bs",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 80,
+       "text": "built here: Book Stress (forward replay only)",
+       "sub": "no reverse or simulated stress test",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It's the place to see sleeves that look separate in calm markets fall into one bet in a crisis. No hypothetical or reverse stress test exists here, and none has been validated on this project's portfolios.",
+     "do": []
+    },
+    {
+     "say": "What was tested is a tempting trading extension of replay. Find the past weeks that look most like this one, and trade what followed them. Walk-forward over 400 weeks, the ten nearest weeks across 21 series were scored on the next 13 weeks.",
+     "do": [
+      {
+       "chart": "h",
+       "x": 60,
+       "y": 160,
+       "w": 470,
+       "h": 270,
+       "title": "hit rate: analogue weeks vs no analogues",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        90
+       ],
+       "yt": [
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         75,
+         "75%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "S&P"
+        ],
+        [
+         2,
+         "EUR/USD"
+        ],
+        [
+         3,
+         "gold"
+        ]
+       ],
+       "pl": 48
+      }
+     ],
+     "speak": "What was tested is a tempting trading extension of replay. Find the past weeks that look most like this one, and trade what followed them. Walk forward over 400 weeks, the ten nearest weeks across 21 series were scored on the next 13 weeks."
+    },
+    {
+     "say": "On the S&P they were right 75% of the time, against 76% with no analogues at all. Euro dollar 53% against 54%. Gold 61% against 69%. And the size of the move was guessed worse than the plain baseline, on all three.",
+     "do": [
+      {
+       "bars": "ha",
+       "chart": "h",
+       "data": [
+        [
+         0.82,
+         75,
+         "75",
+         "amber"
+        ],
+        [
+         1.82,
+         53,
+         "53",
+         "amber"
+        ],
+        [
+         2.82,
+         61,
+         "61",
+         "amber"
+        ]
+       ],
+       "bw": 34
+      },
+      {
+       "bars": "hu",
+       "chart": "h",
+       "data": [
+        [
+         1.18,
+         76,
+         "76",
+         "blue"
+        ],
+        [
+         2.18,
+         54,
+         "54",
+         "blue"
+        ],
+        [
+         3.18,
+         69,
+         "69",
+         "blue"
+        ]
+       ],
+       "bw": 34
+      },
+      {
+       "note": "la",
+       "x": 550,
+       "y": 200,
+       "text": "amber: analogues",
+       "size": 20,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "lu",
+       "x": 550,
+       "y": 235,
+       "text": "blue: no analogues",
+       "size": 20,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ],
+     "speak": "On the S and P they were right 75 percent of the time, against 76 percent with no analogues at all. Euro dollar 53 percent against 54 percent. Gold 61 percent against 69 percent. And the size of the move was guessed worse than the plain baseline, on all three."
+    },
+    {
+     "say": "So the desk test found nothing. History replays a loss. It doesn't forecast the next move. Use replay to size a loss if a shock comes back, never as a lean on what comes next.",
+     "do": [
+      {
+       "box": "v",
+       "x": 545,
+       "y": 280,
+       "w": 225,
+       "h": 140,
+       "text": "nothing found",
+       "sub": "size losses only",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Historical replay points a real past shock at today's book. Its correlations are automatically right, but it only knows storms that already happened.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "Replay: a real storm on today's house",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Monte Carlo stress imagines storms that never happened. It's only as good as the rule you feed it.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "Simulate: only as good as the rule",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Reverse stress testing picks the loss you can't survive, and solves backward for the shock. It finds the one beam the house rests on, and that shock is usually smaller than you'd think.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "Reverse: pick the loss, find the beam",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the live calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

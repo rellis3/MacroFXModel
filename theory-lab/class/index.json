@@ -687,6 +687,13 @@
    "lesson": "lessons/stationarity-acf-pacf.html"
   },
   {
+   "slug": "stress-testing-scenario-analysis",
+   "title": "Stress tests and reverse stress tests, from scratch",
+   "minutes": 18,
+   "blurb": "Replay a real crisis, imagine new ones, or start from the loss you cannot survive and solve backward for the shock, and why the third question finds the one beam the house rests on.",
+   "lesson": "lessons/stress-testing-scenario-analysis.html"
+  },
+  {
    "slug": "swap-curves-ois",
    "title": "Swap curves and OIS discounting, from scratch",
    "minutes": 18,
