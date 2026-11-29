@@ -14,7 +14,7 @@ const BLOCK = (id, body = '<div class="card">x</div>') => `<div class="sfc" data
 // the real Overview's shape (2026-11-29 declutter): the glance wrapper and the flag card (drawn by their own modules, at the top), the headline, the desk's views, a two-column
 // grid (regime | releases), a heading and the wire; then the "More on the day" fold holding the map and every other block (a column grid of four, #xo with the injected blocks)
 const OVERVIEW = `<div class="rfs-compact" data-rfs-compact data-surface="panel.risk.strip">flags</div><div class="fl-host" data-surface="panel.ov.glance"><div class="fl-glance">glance</div></div>
-${BLOCK('panel.ov.book')}${BLOCK('panel.ov.playbooks')}
+${BLOCK('panel.ov.book')}${BLOCK('panel.ov.playbooks')}${BLOCK('panel.ov.movedwhy')}
 <div class="grid g2" id="g-top">${BLOCK('panel.ov.regime')}${BLOCK('panel.ov.releases')}</div>
 <div class="sec" id="h-news"><h2>News and events</h2></div>${BLOCK('panel.ov.wire')}
 <div class="ov-more" id="ovmore"><button type="button" class="ov-more-btn" data-ovmore>More on the day</button><div class="ov-more-body" id="ovmorebody">${BLOCK('panel.ov.hero', '<div class="card hero"><div class="hhead"><span class="lbl">The desk\'s world · 2026-11-16</span><h2>USD strongest, NZD weakest</h2></div></div>')}${BLOCK('panel.ov.booktape')}${BLOCK('panel.ov.bookintel', '<div id="bkintel">book intel</div>')}
@@ -48,7 +48,7 @@ test('the pill row follows the map in the page, offers all five sections, and To
   const order = kids(sec).map(k => k.attrs.class ?? ''), iMore = kids(sec).findIndex(k => k.attrs.id === 'ovmore');
   assert.ok(order[iMore + 1].includes('ovs-pills'), 'the pills come right after the fold that holds the map');
   assert.equal(sec.querySelectorAll('[data-ovsub]').length, 5);
-  assert.deepEqual(open().filter(id => id !== 'panel.ov.hero').sort(), ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire'].sort());
+  assert.deepEqual(open().filter(id => id !== 'panel.ov.hero').sort(), ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire'].sort());
   assert.equal(shown('panel.ov.hero'), true);
   assert.equal(shown('panel.ov.week'), false);
   assert.equal(shown('panel.ov.strength'), false);

@@ -63,6 +63,7 @@ import * as FYV from './fedPathYieldsView.js';
 import * as BOEV from './boePathView.js';
 import * as MacroSubs from './macroSubtabs.js';
 import * as CbSummary from './cbSummaryCore.js';
+import * as CbPricing from './cbPricingCore.js';
 import { flagRetired } from '../riskFlagStripCore.js';
 import { mountFx as mountFxMatrix } from './fxMatrixView.js';
 import { boardById as paperBoardById } from './paperBoardsView.js';
@@ -75,6 +76,7 @@ import { FAMILIES as MACRO_FAMILIES } from './macroEnginesCore.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { installReplayLink } from './replayLink.js';
 import * as BEV from './biasEngineView.js';
+import * as MMV from './macroModelsView.js';   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
 
 const el = id => document.getElementById(id);
 const h = CB.esc;
@@ -101,6 +103,7 @@ globalThis.ttSurpriseStripHtml = log => rollupHtml(surpriseRollup(log, Date.now(
 globalThis.ttMapLayers = { ...ML, tile: CBV.tileHtml, cell: macroCellHtml, families: MACRO_FAMILIES };
 globalThis.ttMacroBoardHtml = p => { let ev = null; try { const e = DESK_EVIDENCE.find(x => x.id === 'surprise-size'); if (e) { const c = citable(e); ev = { tag: /REOPENED/.test(c.tag) ? 'size tested, reopened by audit' : String(c.tag).split(/\s+[—-]\s+/)[0], result: `${c.tag}. ${e.claim}` }; } } catch { /* the board draws without the stamp */ } return macroBoardHtml(p, h, ev); };
 globalThis.ttMacroPick = macroBoardPick;
+globalThis.ttMacroModels = { tot: MMV.totHtml, fci: MMV.fciHtml, taylor: MMV.taylorHtml, taylorSummary: MMV.taylorSummary };   // desk-terminal.html mxSection
 const T = {
   tab: null, cache: {},
   chain: { inputs: null, loading: null, live: null, liveErr: null, liveTimer: null, read: {}, nodeSel: null, linkSel: null, showQuiet: true,
@@ -1106,6 +1109,7 @@ globalThis.macroMoreHtml = (E, extra) => macroMoreHtml(E, extra);
 globalThis.macroMoreBoard = (key, E, extra) => macroMoreBoard(key, E, extra);
 globalThis.macroSubs = MacroSubs;
 globalThis.cbSummary = CbSummary;
+globalThis.cbPricing = CbPricing;   // Macro > Rates & central banks: meeting-by-meeting pricing, all eight banks (/api/cb-pricing)
 globalThis.riskFlagRetired = flagRetired;                       // a risk light retired from the boards (js/riskFlagStripCore.js): the Overview risk card leaves it out                                // Macro > Rates & central banks: the summary row per bank
 globalThis.bev2Mount = el => import('./biasEngineV2View.js').then(V => V.mount(el, { getJson })).catch(e => { el.innerHTML = `<p class="muted">The V2 shadow panel did not load: ${h(e.message)}</p>`; });   // owner-only Bias Engine V2 shadow (panel.macro.bev2)
 globalThis.biasEngineView = BEV;                                   // the bias engine on the Assets, Currencies, Overview and Macro cards (desk-terminal.html beOf / beOverview)

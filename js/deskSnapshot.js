@@ -185,21 +185,25 @@ export const FULL_FEEDS = [
   'credit-board', 'liquidity-board', 'term-premium', 'xccy-basis', 'world-stress',
   'fair-value', 'leading-indicators', 'commodity-fx', 'carry-vol', 'copper-gold', 'session-heat', 'options-skew', 'speech-drift', 'desk-alerts', 'release-surprises',
   'cb-board', 'macro-engines-board', 'rates-board', 'credit-liquidity', 'curve-board', 'regime-board', 'releases-board', 'vol-board', 'vol-clock', 'ccy-strength', 'desk-watch',
+  'taylor-board', 'fci-board',   // the Taylor rule per bank (about 6 KB; its CPI, unemployment and futures inputs change under it) and the financial conditions index (about 10 KB)
   'cb-path/boe',   // the Bank of England priced Bank Rate path (about 3 KB): the Bank publishes it daily and the card is built from today's curve, so a past view needs the day's copy
 ];
 /** Long histories or whole books that are already stored somewhere durable, or can be rebuilt from stored prices. Each is left out of FULL, with the reason. */
 export const FULL_EXCLUDED = [
+  { path: 'tot-board', why: 'about 25 KB of terms-of-trade index and currency series, rebuilt from the OANDA daily closes and the FRED/IMF monthly commodity prices it reads' },
   { path: 'earnings-reported', why: 'a 10-minute in-memory cache of reported big-company EPS/revenue (Finnhub, rebuilt on request); every reported item already enters the news wire' },
   { path: 'rates', why: 'about 230 KB of FRED history, rebuilt from FRED and already archived in R2 (archive/series/fred)' },
   { path: 'fx-fair-value', why: 'about 85 KB; the model re-runs from stored prices and keeps its own forward record (fx_fair_value_log_v1)' },
   { path: 'release-reactions', why: 'about 200 KB; every live reaction is already in release_reaction_log_v1' },
   { path: 'lead-lag', why: 'about 135 KB of statistics recomputed from stored prices' },
+  { path: 'cb-pricing', why: 'meeting-by-meeting pricing rebuilt by js/terminal/cbPricingCore.js from cb-expectations and cb-path/boe (both captured in FULL), the policy rates and the hand-kept calendars' },
   { path: 'policy-extra', why: 'the FOMC clock and the priced path gap, rebuilt from the schedule and from cb-expectations (which the FULL snapshot already holds)' },
   { path: 'rates-extra', why: 'the JGB shock card, 5y5y and core PCE, fiscal events and Treasury auctions, rebuilt from their own stored feeds; auction results are kept by TreasuryDirect' },
   { path: 'markets-extra', why: 'connectedness, commodity coupling, range-line coverage, policy uncertainty, SKEW history, trend basket and option-wall distance, each rebuilt from daily series and bars held elsewhere' },
   { path: 'live-layer', why: 'an intraday overlay rebuilt from OANDA prices every 75 seconds (implied yields, index moves, range used); the CORE point already carries strength and yields, and a daily full copy of a minute-old overlay is not a record' },
   { path: 'fx-performance', why: 'the World tab FX table and currency matrix, recomputed from OANDA daily closes (stored prices) on every request; a past day is rebuilt from the closes, not from a copy' },
   { path: 'world-monitor', why: 'the World tab monitor, recomputed from OANDA daily closes, the global-yields series (FULL already holds global-yields) and FRED; nothing in it is not stored elsewhere' },
+  { path: 'moved-why', why: 'the What moved and why recap, recomputed from OANDA daily and M15 bars, the global-yields series (in FULL), the eco-grid rows, the news wire (its day records are kept) and the speech log; nothing in it is not stored elsewhere' },
   { path: 'eco-grid', why: 'the Calendar grid, a merge of events (captured in FULL), the surprise store (econ_surprise_v1, archived weekly) and release-surprises (captured in FULL)' },
   { path: 'autocorrelation', why: 'about 55 KB of statistics recomputed from stored prices' },
   { path: 'desk-news', why: 'about 75 KB wire window; each headline and its reaction is kept in desk_news_record_v1' },

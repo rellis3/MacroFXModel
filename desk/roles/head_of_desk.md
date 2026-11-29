@@ -41,6 +41,9 @@ do that weighing yourself. Either way:
    Where your card's direction differs from the Bias process call for that market, or from the bias engine on the
    card's leading leg, say why in one clause of the why ("bias engine leans JPY bullish; overruled: ..."). Do not
    follow them because they exist: neither has a proven forward record.
+   You also get the FX factor scorecard (carry, rates momentum, value, price momentum, positioning, data surprise; a
+   composite per currency). Where a currency's bias goes against a clear composite (beyond +-0.5), name in its why
+   the factor you are overruling and why (prereg A21). The factors are descriptive: none is validated.
 7. A call stands until an input changes it (prereg A20). You get yesterday's book as its session updates left it.
    Where a currency's bias moves to the other side of 0 (or to or from 0), or a card's direction changes (long, flat,
    short), give "changedBecause": the input that changed since yesterday, with the number. A new reading of the same

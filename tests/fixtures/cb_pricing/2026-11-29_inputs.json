@@ -1,0 +1,722 @@
+{
+ "note": "Production inputs captured 2026-11-29 22:20 UTC: /api/cb-expectations (laptop IBKR pull as of 2026-11-28T06:30Z, trimmed to the fields cbPricingCore reads), /api/cb-path/boe and /api/policy-rates. Fixture for js/terminal/cbPricing.test.mjs.",
+ "capturedAt": "2026-11-29T22:20:00Z",
+ "cbx": {
+  "ok": true,
+  "asOf": "2026-11-28T06:30:43Z",
+  "banks": {
+   "USD": {
+    "source": "30-day fed funds (ZQ, CBOT)",
+    "kind": "1m",
+    "rungs": [
+     {
+      "month": "202611",
+      "local": "ZQX6",
+      "rate": 3.877,
+      "weekBp": 0
+     },
+     {
+      "month": "202612",
+      "local": "ZQZ6",
+      "rate": 4.05,
+      "weekBp": 0
+     },
+     {
+      "month": "202701",
+      "local": "ZQF7",
+      "rate": 4.145,
+      "weekBp": 2
+     },
+     {
+      "month": "202702",
+      "local": "ZQG7",
+      "rate": 4.29,
+      "weekBp": 3
+     },
+     {
+      "month": "202703",
+      "local": "ZQH7",
+      "rate": 4.37,
+      "weekBp": 4
+     },
+     {
+      "month": "202704",
+      "local": "ZQJ7",
+      "rate": 4.455,
+      "weekBp": 6
+     },
+     {
+      "month": "202705",
+      "local": "ZQK7",
+      "rate": 4.515,
+      "weekBp": 7
+     },
+     {
+      "month": "202706",
+      "local": "ZQM7",
+      "rate": 4.57,
+      "weekBp": 9
+     },
+     {
+      "month": "202707",
+      "local": "ZQN7",
+      "rate": 4.595,
+      "weekBp": 9
+     },
+     {
+      "month": "202708",
+      "local": "ZQQ7",
+      "rate": 4.6,
+      "weekBp": 9
+     },
+     {
+      "month": "202709",
+      "local": "ZQU7",
+      "rate": 4.605,
+      "weekBp": 10
+     },
+     {
+      "month": "202710",
+      "local": "ZQV7",
+      "rate": 4.605,
+      "weekBp": 10
+     },
+     {
+      "month": "202711",
+      "local": "ZQX7",
+      "rate": 4.575,
+      "weekBp": 8
+     }
+    ]
+   },
+   "EUR": {
+    "source": "3M €STR (Eurex) (ST3, EUREX)",
+    "kind": "3m",
+    "rungs": [
+     {
+      "month": "202612",
+      "local": "FST3 20261216 M",
+      "rate": 2.447,
+      "weekBp": 0
+     },
+     {
+      "month": "202703",
+      "local": "FST3 20270317 M",
+      "rate": 2.69,
+      "weekBp": 1
+     },
+     {
+      "month": "202706",
+      "local": "FST3 20270616 M",
+      "rate": 2.882,
+      "weekBp": -1
+     },
+     {
+      "month": "202709",
+      "local": "FST3 20270915 M",
+      "rate": 2.995,
+      "weekBp": 0
+     },
+     {
+      "month": "202712",
+      "local": "FST3 20271215 M",
+      "rate": 3.022,
+      "weekBp": -2
+     },
+     {
+      "month": "202803",
+      "local": "FST3 20280315 M",
+      "rate": 3,
+      "weekBp": -4
+     }
+    ],
+    "path": {
+     "strip": [
+      {
+       "local": "FST3 20261216 M",
+       "end": "2026-12-15"
+      },
+      {
+       "local": "FST3 20270317 M",
+       "end": "2027-03-16"
+      },
+      {
+       "local": "FST3 20270616 M",
+       "end": "2027-06-15"
+      },
+      {
+       "local": "FST3 20270915 M",
+       "end": "2027-09-14"
+      },
+      {
+       "local": "FST3 20271215 M",
+       "end": "2027-12-14"
+      },
+      {
+       "local": "FST3 20280315 M",
+       "end": "2028-03-14"
+      }
+     ]
+    }
+   },
+   "GBP": {
+    "source": "3M SONIA (SONIA.N, ICEEU)",
+    "kind": "3m",
+    "rungs": [
+     {
+      "month": "202612",
+      "local": "SO3U6",
+      "rate": 3.862,
+      "weekBp": 0
+     },
+     {
+      "month": "202703",
+      "local": "SO3Z6",
+      "rate": 4.295,
+      "weekBp": 4
+     },
+     {
+      "month": "202706",
+      "local": "SO3H7",
+      "rate": 4.6,
+      "weekBp": 6
+     },
+     {
+      "month": "202709",
+      "local": "SO3M7",
+      "rate": 4.78,
+      "weekBp": 7
+     },
+     {
+      "month": "202712",
+      "local": "SO3U7",
+      "rate": 4.835,
+      "weekBp": 5
+     },
+     {
+      "month": "202803",
+      "local": "SO3Z7",
+      "rate": 4.81,
+      "weekBp": 3
+     }
+    ],
+    "path": {
+     "strip": [
+      {
+       "local": "SO3U6",
+       "end": "2026-12-15"
+      },
+      {
+       "local": "SO3Z6",
+       "end": "2027-03-16"
+      },
+      {
+       "local": "SO3H7",
+       "end": "2027-06-15"
+      },
+      {
+       "local": "SO3M7",
+       "end": "2027-09-14"
+      },
+      {
+       "local": "SO3U7",
+       "end": "2027-12-14"
+      },
+      {
+       "local": "SO3Z7",
+       "end": "2028-03-14"
+      }
+     ]
+    }
+   },
+   "CHF": {
+    "source": "3M SARON (Eurex) (SARON, EUREX)",
+    "kind": "3m",
+    "rungs": [
+     {
+      "month": "202612",
+      "local": "FSR3 20261215 M",
+      "rate": -0.04,
+      "weekBp": 0
+     },
+     {
+      "month": "202703",
+      "local": "FSR3 20270316 M",
+      "rate": 0.02,
+      "weekBp": 4
+     },
+     {
+      "month": "202706",
+      "local": "FSR3 20270615 M",
+      "rate": 0.205,
+      "weekBp": 9
+     },
+     {
+      "month": "202709",
+      "local": "FSR3 20270914 M",
+      "rate": 0.38,
+      "weekBp": 10
+     },
+     {
+      "month": "202712",
+      "local": "FSR3 20271214 M",
+      "rate": 0.48,
+      "weekBp": 8
+     },
+     {
+      "month": "202803",
+      "local": "FSR3 20280314 M",
+      "rate": 0.525,
+      "weekBp": 5
+     }
+    ]
+   },
+   "CAD": {
+    "source": "3M CORRA (CRA, CDE)",
+    "kind": "3m",
+    "rungs": [
+     {
+      "month": "202612",
+      "local": "CRAU26",
+      "rate": 2.433,
+      "weekBp": 1
+     },
+     {
+      "month": "202703",
+      "local": "CRAZ26",
+      "rate": 2.82,
+      "weekBp": 8
+     },
+     {
+      "month": "202706",
+      "local": "CRAH27",
+      "rate": 3.005,
+      "weekBp": 11
+     },
+     {
+      "month": "202709",
+      "local": "CRAM27",
+      "rate": 3.135,
+      "weekBp": 11
+     },
+     {
+      "month": "202712",
+      "local": "CRAU27",
+      "rate": 3.22,
+      "weekBp": 10
+     },
+     {
+      "month": "202803",
+      "local": "CRAZ27",
+      "rate": 3.27,
+      "weekBp": 8
+     }
+    ]
+   },
+   "AUD": {
+    "source": "30-day interbank cash rate (IB, SNFE)",
+    "kind": "1m",
+    "rungs": [
+     {
+      "month": "202611",
+      "local": "IBX6",
+      "rate": 4.82,
+      "weekBp": 0
+     },
+     {
+      "month": "202612",
+      "local": "IBZ6",
+      "rate": 4.845,
+      "weekBp": 0
+     },
+     {
+      "month": "202701",
+      "local": "IBF7",
+      "rate": 4.845,
+      "weekBp": 0
+     },
+     {
+      "month": "202702",
+      "local": "IBG7",
+      "rate": 4.845,
+      "weekBp": 2
+     },
+     {
+      "month": "202703",
+      "local": "IBH7",
+      "rate": 4.83,
+      "weekBp": 2
+     },
+     {
+      "month": "202704",
+      "local": "IBJ7",
+      "rate": 4.81,
+      "weekBp": 3
+     },
+     {
+      "month": "202705",
+      "local": "IBK7",
+      "rate": 4.745,
+      "weekBp": 1
+     },
+     {
+      "month": "202706",
+      "local": "IBM7",
+      "rate": 4.71,
+      "weekBp": 1
+     },
+     {
+      "month": "202707",
+      "local": "IBN7",
+      "rate": 4.645,
+      "weekBp": -3
+     },
+     {
+      "month": "202708",
+      "local": "IBQ7",
+      "rate": 4.585,
+      "weekBp": -4
+     },
+     {
+      "month": "202709",
+      "local": "IBU7",
+      "rate": 4.55,
+      "weekBp": -4
+     },
+     {
+      "month": "202710",
+      "local": "IBV7",
+      "rate": 4.475,
+      "weekBp": -8
+     },
+     {
+      "month": "202711",
+      "local": "IBX7",
+      "rate": 4.39,
+      "weekBp": -10
+     }
+    ]
+   },
+   "JPY": {
+    "source": "3M TONA (TONA, OSE.JPN)",
+    "kind": "3m",
+    "rungs": [
+     {
+      "month": "202612",
+      "local": "161090091",
+      "rate": 1.205,
+      "weekBp": 0
+     },
+     {
+      "month": "202703",
+      "local": "161120091",
+      "rate": 1.448,
+      "weekBp": 0
+     },
+     {
+      "month": "202706",
+      "local": "162030091",
+      "rate": 1.625,
+      "weekBp": 2
+     },
+     {
+      "month": "202709",
+      "local": "162060091",
+      "rate": 1.712,
+      "weekBp": -1
+     },
+     {
+      "month": "202712",
+      "local": "162090091",
+      "rate": 1.79,
+      "weekBp": 2
+     },
+     {
+      "month": "202803",
+      "local": "162120091",
+      "rate": 1.857,
+      "weekBp": 2
+     }
+    ],
+    "path": {
+     "strip": [
+      {
+       "local": "161090091",
+       "end": "2026-12-15"
+      },
+      {
+       "local": "161120091",
+       "end": "2027-03-16"
+      },
+      {
+       "local": "162030091",
+       "end": "2027-06-15"
+      },
+      {
+       "local": "162060091",
+       "end": "2027-09-14"
+      },
+      {
+       "local": "162090091",
+       "end": "2027-12-14"
+      },
+      {
+       "local": "162120091",
+       "end": "2028-03-14"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "boe": {
+  "ok": true,
+  "asOf": "2026-11-26",
+  "curveAgeDays": 3,
+  "bankRate": {
+   "pct": 4,
+   "asOf": "2026-11-26",
+   "current": 4,
+   "lastChange": {
+    "date": "2026-11-05",
+    "from": 3.75,
+    "to": 4
+   }
+  },
+  "baselinePct": 4.181,
+  "meetings": [
+   {
+    "date": "2026-12-17",
+    "daysAway": 21,
+    "stepBp": 4.55,
+    "cumBp": 4.55,
+    "levelPct": 4.046,
+    "dir": "hike",
+    "pMove": 0.18,
+    "steps": 0.18,
+    "multi": false,
+    "ticks": {
+     "d1": 4.051,
+     "w1": 4.088,
+     "m1": 3.887
+    }
+   },
+   {
+    "date": "2027-02-04",
+    "daysAway": 70,
+    "stepBp": 13.8,
+    "cumBp": 18.35,
+    "levelPct": 4.184,
+    "dir": "hike",
+    "pMove": 0.55,
+    "steps": 0.55,
+    "multi": false,
+    "ticks": {
+     "d1": 4.192,
+     "w1": 4.263,
+     "m1": 4.058
+    }
+   },
+   {
+    "date": "2027-03-18",
+    "daysAway": 112,
+    "stepBp": 13.36,
+    "cumBp": 31.71,
+    "levelPct": 4.317,
+    "dir": "hike",
+    "pMove": 0.53,
+    "steps": 0.53,
+    "multi": false,
+    "ticks": {
+     "d1": 4.323,
+     "w1": 4.411,
+     "m1": 4.218
+    }
+   },
+   {
+    "date": "2027-04-29",
+    "daysAway": 154,
+    "stepBp": 11.9,
+    "cumBp": 43.62,
+    "levelPct": 4.436,
+    "dir": "hike",
+    "pMove": 0.48,
+    "steps": 0.48,
+    "multi": false,
+    "ticks": {
+     "d1": 4.437,
+     "w1": 4.543,
+     "m1": 4.37
+    }
+   },
+   {
+    "date": "2027-06-17",
+    "daysAway": 203,
+    "stepBp": 8.67,
+    "cumBp": 52.28,
+    "levelPct": 4.523,
+    "dir": "hike",
+    "pMove": 0.35,
+    "steps": 0.35,
+    "multi": false,
+    "ticks": {
+     "d1": 4.52,
+     "w1": 4.648,
+     "m1": 4.493
+    }
+   },
+   {
+    "date": "2027-07-29",
+    "daysAway": 245,
+    "stepBp": 5.73,
+    "cumBp": 58.01,
+    "levelPct": 4.58,
+    "dir": "hike",
+    "pMove": 0.23,
+    "steps": 0.23,
+    "multi": false,
+    "ticks": {
+     "d1": 4.575,
+     "w1": 4.728,
+     "m1": 4.586
+    }
+   },
+   {
+    "date": "2027-09-16",
+    "daysAway": 294,
+    "stepBp": 3.99,
+    "cumBp": 62,
+    "levelPct": 4.62,
+    "dir": "hike",
+    "pMove": 0.16,
+    "steps": 0.16,
+    "multi": false,
+    "ticks": {
+     "d1": 4.613,
+     "w1": 4.794,
+     "m1": 4.661
+    }
+   },
+   {
+    "date": "2027-11-04",
+    "daysAway": 343,
+    "stepBp": 1.95,
+    "cumBp": 63.95,
+    "levelPct": 4.64,
+    "dir": "hike",
+    "pMove": 0.08,
+    "steps": 0.08,
+    "multi": false,
+    "ticks": {
+     "d1": 4.631,
+     "w1": 4.837,
+     "m1": 4.708
+    }
+   }
+  ],
+  "levels": [
+   {
+    "months": 6,
+    "levelPct": 4.448
+   },
+   {
+    "months": 12,
+    "levelPct": 4.641
+   },
+   {
+    "months": 18,
+    "levelPct": 4.593
+   },
+   {
+    "months": 24,
+    "levelPct": 4.467
+   },
+   {
+    "months": 36,
+    "levelPct": 4.297
+   },
+   {
+    "months": 48,
+    "levelPct": 4.269
+   },
+   {
+    "months": 60,
+    "levelPct": 4.326
+   }
+  ],
+  "ticks": {
+   "d1": {
+    "asOf": "2026-11-25",
+    "bankRate": 4
+   },
+   "w1": {
+    "asOf": "2026-11-19",
+    "bankRate": 4
+   },
+   "m1": {
+    "asOf": "2026-10-29",
+    "bankRate": 3.75
+   }
+  },
+  "meetingsInfo": {
+   "source": "page",
+   "readAt": "2026-11-23T17:35:45.117Z",
+   "listVerified": "2026-11-16",
+   "remaining": 9,
+   "stale": false
+  },
+  "historyDays": 63,
+  "method": "Average expected overnight rate in the window after each meeting minus the window before it, from the Bank of England OIS forward curve (a smoothed fit, so one meeting blurs into its neighbours). Levels are anchored to the official Bank Rate. A move of d bp is read as a d/25 chance of one 25bp step, capped at 100%. Priced, not forecast.",
+  "source": {
+   "curve": "Bank of England OIS curve",
+   "rate": "Bank of England database IUDBEDR",
+   "lastModified": "Fri, 27 Nov 2026 11:01:54 GMT",
+   "fetchedAt": "2026-11-27T11:56:28.765Z"
+  },
+  "builtAt": "2026-11-29T22:48:09.694Z"
+ },
+ "policy": {
+  "CAD": {
+   "rate": 2.5,
+   "asOf": "2026-11-26",
+   "source": "BoC overnight target · Bank of Canada Valet"
+  },
+  "NZD": {
+   "rate": 2.75,
+   "asOf": "2026-10-28",
+   "source": "RBNZ OCR · RBNZ decisions"
+  },
+  "EUR": {
+   "rate": 2.5,
+   "asOf": "2026-11-27",
+   "source": "ECB deposit rate · ECBDFR"
+  },
+  "USD": {
+   "rate": 3.875,
+   "lower": 3.75,
+   "upper": 4,
+   "asOf": "2026-11-29",
+   "source": "Fed funds target range, midpoint · DFEDTARL-DFEDTARU"
+  },
+  "GBP": {
+   "rate": 4,
+   "asOf": "2026-11-26",
+   "source": "Bank Rate · BoE IUDBEDR"
+  },
+  "AUD": {
+   "rate": 4.85,
+   "asOf": "2026-11-27",
+   "source": "RBA cash rate target · RBA table F1"
+  },
+  "JPY": {
+   "rate": 1.227,
+   "asOf": "2026-11-25",
+   "source": "BoJ overnight call rate (operating target) · BoJ data API"
+  },
+  "CHF": {
+   "rate": 0,
+   "asOf": "2026-11-20",
+   "source": "SNB policy rate · SNB data portal"
+  }
+ }
+}

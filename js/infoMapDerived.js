@@ -617,6 +617,7 @@ export const DERIVED = {
      "js/terminal/ccyCardCore.js",
      "js/terminal/ecoGridCore.js",
      "js/terminal/ecoGridView.js",
+     "js/terminal/factorScorecardCore.js",
      "js/terminal/jarvisViewSurprise.js",
      "js/terminal/macroEnginesCore.js",
      "js/terminal/regimeBoardView.js",
@@ -1162,6 +1163,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/boePathView.js",
+     "js/terminal/cbPricingCore.js",
      "js/terminal/jarvisViewRatePaths.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/ratePathsCore.js",
@@ -1250,11 +1252,20 @@ export const DERIVED = {
       "skill": "rates_cb",
       "maxAgeH": 72
      }
+    },
+    {
+     "route": "/api/cb-pricing",
+     "exists": true,
+     "pack": null
     }
    ],
    "modules": [
     {
      "file": "js/cbMeetingPath.js",
+     "exists": true
+    },
+    {
+     "file": "js/terminal/cbPricingCore.js",
      "exists": true
     }
    ],
@@ -1263,11 +1274,14 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/cbBoardCore.js",
      "js/terminal/cbBoardView.js",
+     "js/terminal/cbPricingCore.js",
      "js/terminal/cbSummaryCore.js",
      "js/terminal/ccyCardCore.js",
      "js/terminal/dataAge.js",
+     "js/terminal/factorScorecardCore.js",
      "js/terminal/helixFactCheckCore.js",
      "js/terminal/jarvisViewRatePaths.js",
+     "js/terminal/macroSubtabs.js",
      "js/terminal/mapLayers.js",
      "js/terminal/ratePathsCore.js",
      "js/terminal/terminalTabs.js"
@@ -1525,6 +1539,8 @@ export const DERIVED = {
      "js/terminal/macroSubtabs.js",
      "js/terminal/mapLayers.js",
      "js/terminal/moneyGlobeCore.js",
+     "js/terminal/movedWhyCore.js",
+     "js/terminal/movedWhyView.js",
      "js/terminal/ratesBoardCore.js",
      "js/terminal/ratesBoardView.js",
      "js/terminal/spreadsDerived.js",
@@ -1574,14 +1590,32 @@ export const DERIVED = {
       "skill": "yields_curve",
       "maxAgeH": 96
      }
+    },
+    {
+     "route": "/api/global-yields/series",
+     "exists": true,
+     "pack": null
     }
    ],
-   "modules": [],
+   "modules": [
+    {
+     "file": "js/terminal/macroOverlayCore.js",
+     "exists": true
+    },
+    {
+     "file": "js/terminal/kchartMacroView.js",
+     "exists": true
+    }
+   ],
    "names": {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/ccyCardCore.js",
+     "js/terminal/kchartMacroView.js",
+     "js/terminal/kchartView.js",
+     "js/terminal/macroOverlayCore.js",
      "js/terminal/mapLayers.js",
+     "js/terminal/movedWhyCore.js",
      "js/terminal/ratesBoardView.js",
      "js/terminal/worldMonitorCore.js"
     ],
@@ -3046,9 +3080,12 @@ export const DERIVED = {
      "js/terminal/broadcastPanels.js",
      "js/terminal/ccyCardCore.js",
      "js/terminal/cotHoloCore.js",
+     "js/terminal/factorScorecardCore.js",
      "js/terminal/goldCore.js",
      "js/terminal/goldView.js",
      "js/terminal/jarvisViewCot.js",
+     "js/terminal/kchartMacroView.js",
+     "js/terminal/macroOverlayCore.js",
      "js/terminal/releasesBoardView.js",
      "js/terminal/terminalTabs.js",
      "js/terminal/traderReadView.js"
@@ -3189,6 +3226,8 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/calendarDrillsCore.js",
      "js/terminal/calendarDrillsView.js",
+     "js/terminal/kchartMacroView.js",
+     "js/terminal/macroOverlayCore.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/moreBoards.js",
      "js/terminal/releasesBoardView.js"
@@ -3275,6 +3314,7 @@ export const DERIVED = {
      "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewDayAhead.js",
      "js/terminal/monitorView.js",
+     "js/terminal/movedWhyCore.js",
      "js/terminal/newsView.js",
      "js/terminal/tabGroupsCore.js",
      "js/terminal/tabRegistry.js",
@@ -4129,6 +4169,8 @@ export const DERIVED = {
      "js/terminal/jarvisViewDayAhead.js",
      "js/terminal/jarvisViewReactor.js",
      "js/terminal/jarvisViewYields.js",
+     "js/terminal/kchartMacroView.js",
+     "js/terminal/macroOverlayCore.js",
      "js/terminal/matrixCore.js",
      "js/terminal/newsView.js",
      "js/terminal/optionsView.js",
@@ -4223,6 +4265,8 @@ export const DERIVED = {
      "js/terminal/insightView.js",
      "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewReactor.js",
+     "js/terminal/kchartMacroView.js",
+     "js/terminal/macroOverlayCore.js",
      "js/terminal/matrixCore.js",
      "js/terminal/reactorCore.js",
      "js/terminal/spreadsCore.js",
@@ -4339,6 +4383,8 @@ export const DERIVED = {
      "js/terminal/insightView.js",
      "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewReactor.js",
+     "js/terminal/kchartMacroView.js",
+     "js/terminal/macroOverlayCore.js",
      "js/terminal/matrixCore.js",
      "js/terminal/reactorCore.js",
      "js/terminal/rocCore.js",
@@ -4465,7 +4511,9 @@ export const DERIVED = {
      "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewMoneyGlobe.js",
      "js/terminal/jarvisViewReactor.js",
+     "js/terminal/kchartMacroView.js",
      "js/terminal/links.js",
+     "js/terminal/macroOverlayCore.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/mapLayers.js",
      "js/terminal/matrixCore.js",
@@ -4558,6 +4606,11 @@ export const DERIVED = {
      "route": "/api/fx-performance",
      "exists": true,
      "pack": null
+    },
+    {
+     "route": "/api/moved-why",
+     "exists": true,
+     "pack": null
     }
    ],
    "modules": [
@@ -4580,6 +4633,14 @@ export const DERIVED = {
     {
      "file": "js/terminal/worldBoards.js",
      "exists": true
+    },
+    {
+     "file": "js/terminal/movedWhyCore.js",
+     "exists": true
+    },
+    {
+     "file": "js/terminal/movedWhyView.js",
+     "exists": true
     }
    ],
    "names": {
@@ -4588,6 +4649,8 @@ export const DERIVED = {
      "js/terminal/ecoGridView.js",
      "js/terminal/fxPerfCore.js",
      "js/terminal/fxPerfView.js",
+     "js/terminal/movedWhyCore.js",
+     "js/terminal/movedWhyView.js",
      "js/terminal/worldBoards.js",
      "js/terminal/worldMonitorCore.js",
      "js/terminal/worldMonitorView.js"
@@ -4900,6 +4963,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/cbBoardView.js",
+     "js/terminal/cbPricingCore.js",
      "js/terminal/cbSummaryCore.js",
      "js/terminal/dataAge.js",
      "js/terminal/helixFactCheckCore.js",
@@ -5492,6 +5556,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/cycleHoloCore.js",
+     "js/terminal/factorScorecardCore.js",
      "js/terminal/fairValueView.js",
      "js/terminal/jarvisViewCycle.js",
      "js/terminal/macroSubtabs.js",

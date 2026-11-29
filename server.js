@@ -396,12 +396,14 @@ import { INTRADAY_SYMS as _CBOE_INTRA_SYMS, INTRADAY_FIELDS as _CBOE_INTRA_FIELD
 import { chooseIndexBook as _chooseIndexBook, IBKR_BOOK_KEYS as _IBKR_BOOK_KEYS } from './js/indexBookSource.js';   // Cboe chain first, else the laptop's IBKR book from KV (scripts/ibkr/refresh_index_smile.py)
 import { CBOE_PAIRS as _CBOE_PAIRS, cboeUrl as _cboeUrl, parseCboeChain as _parseCboeChain, cboeLadder as _cboeLadder, cboeSnapshotRow as _cboeSnapshotRow, cboeOverlayInst as _cboeOverlayInst, cfdCashOffset as _cfdCashOffset, cboeShift as _cboeShift, cashRefTime as _cashRefTime } from './js/cboeChain.js';   // free delayed Cboe index-options chain (additive to CME; dashboard toggle + tracking)   // per-expiry strike ladder for oi-dashboard (built on read, never stored)
 import { meetingProbabilities as _zqMeetingProbs } from './js/fedPathZq.js';
-import { buildDocument as _boeBuildDoc, mergeHistory as _boeMergeHist, snapOnOrBefore as _boeSnapBefore, compactRates as _boeCompactRates, fetchLatestCurve as _boeFetchCurve, fetchArchiveSince as _boeFetchArchive, fetchBankRates as _boeFetchRates, fetchMpcDates as _boeFetchMpc, MPC_DATES as _BOE_MPC_DATES } from './js/boePath.js';   // the Bank of England OIS path (route /api/cb-path/boe)
+import { buildDocument as _boeBuildDoc, mergeHistory as _boeMergeHist, snapOnOrBefore as _boeSnapBefore, compactRates as _boeCompactRates, fetchLatestCurve as _boeFetchCurve, fetchArchiveSince as _boeFetchArchive, fetchBankRates as _boeFetchRates, fetchMpcDates as _boeFetchMpc, MPC_DATES as _BOE_MPC_DATES, pricedPath as _boePricedPath, bankRateOn as _boeBankRateOn } from './js/boePath.js';   // the Bank of England OIS path (route /api/cb-path/boe)
 import { readEntry as _zipReadEntry, readRemoteEntry as _zipReadRemote } from './js/zipRead.js';
 import { releaseHistory as _relHistory } from './js/releaseHistory.js';   // the Calendar drill's past prints of one release (route /api/release-history)
 import { SHARED_KV as _SR_KV, SHARED_KINDS as _SR_KINDS, dayKey as _srDayKey, rollStore as _srRoll, readToday as _srReadToday, readLatest as _srReadLatest, putRead as _srPutRead, countCall as _srCountCall, callsToday as _srCallsToday, decideRead as _srDecide, createSingleFlight as _srCreateSingleFlight, normInst as _srNormInst, CHAIN_WINDOWS as _SR_CHAIN_WINDOWS } from './js/deskSharedReads.js';
 import { CB_BANKS as _CB_BOARD_BANKS, CB_HISTORY as _CB_BOARD_HISTORY, pastDates as _cbbPastDates, shapeBank as _cbbShape, boardPayload as _cbbPayload, stanceOf as _cbbStance } from './js/terminal/cbBoardCore.js';
 import { buildRatesBoard as _buildRatesBoard } from './js/terminal/ratesBoardCore.js';
+import { buildPricing as _cbpBuildPricing, datesOf as _cbpDatesOf } from './js/terminal/cbPricingCore.js';   // meeting-by-meeting pricing, all eight banks (route /api/cb-pricing)
+import { MEETINGS as _CBMP_MEETINGS } from './js/cbMeetingPath.js';   // the 2027 ECB / BoE / BoJ decision days (route /api/cb-pricing)
 import { rebuildGexProfile as _oiRebuildGex, buildOIEntry as _oiBuildEntry, oiDayBandFrac as _oiDayBand, oiRefreshBasis as _oiRefreshBasis, oiRegimeAtSpot as _oiRegimeAtSpot, oiCtxFrom as _oiCtxFrom, oiContextByDate as _oiContextByDate, oiRefMoveForDTE as _oiRefMoveForDTE, OI_PRODUCT_SPEC as _OI_SPEC } from './js/oi.js';   // self-heal a quota-trimmed gexProfile · headless re-analyse · day trading band · live basis control · canonical pin/breakout regime · shared oiCtx shaping (live + backfill) · day-expiry-scaled reference move
 import { buildOIZones, explainNoZones, oiSizeCalibrationStats as _oiSizeCalibrationStats } from './js/oiZones.js';
 import { gammaFlip as computeGammaFlip, distanceToFlip, flipDrift, rolloffSummary } from './js/gammaFlow.js';
@@ -5089,8 +5091,8 @@ async function _deskRun(trigger, job, mode = 'full') {
   // single voice (prereg A19): the bias engine and the Bias process are inputs the Head reconciles with, not rival calls on the site
   let engines = [];
   try {
-    const [be, bp] = await Promise.all(['bias-engine', 'desk-bias-process'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 60_000 })));
-    engines = _deskEngineSections(be.json, bp.json);
+    const [be, bp, fxf] = await Promise.all(['bias-engine', 'desk-bias-process', 'fx-factors'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 90_000 })));
+    engines = _deskEngineSections(be.json, bp.json, fxf.json);   // prereg A21: the factor scorecard joins the engines
   } catch (e) { console.warn('[desk-run] engines:', e.message); }
   const run = await _runDesk({
     pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday,
@@ -8785,6 +8787,16 @@ async function _mbGlobalYields() {
   return { ok: board.rows.some(r => r.y2 != null), fetchedAt: new Date().toISOString(), errors, ...board };
 }
 _mbRoute('/api/global-yields', 'yields', 4, _mbGlobalYields);
+// GET /api/global-yields/series: the DATED 2y and 10y series behind that board (the same cached pull, the last ~400 prints per leg: US FRED, DE Bundesbank,
+// UK BoE 5y par and 10y, JP MoF, CA BoC, AU RBA), for the Chart tab's yield-spread overlays (js/terminal/macroOverlayCore.js). No fetch of its own.
+app.get('/api/global-yields/series', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const b = await _mbCached('yields', 4, _mbGlobalYields);
+    if (!_mbYieldRaw?.series) return res.status(503).json({ ok: false, error: 'the yield series are not loaded yet' });
+    res.json({ ok: true, fetchedAt: b?.fetchedAt ?? null, builtAt: new Date(_mbYieldRaw.at).toISOString(), series: _mbYieldRaw.series, errors: _mbYieldRaw.errors ?? {} });
+  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
 _mbRoute('/api/credit-board', 'credit', 6, async () => {
   const series = {}, errors = {};
   await Promise.all(_MB_CREDIT.map(async c => { try { series[c.id] = await _mbFred(c.id, 6); } catch (e) { errors[c.id] = e.message; } }));
@@ -8985,6 +8997,65 @@ _mbRoute('/api/copper-gold', 'coppergold', 6, async () => {
   return { ok: true, fetchedAt: new Date().toISOString(),
     copperGold: _gbRatio(cu, au, { label: 'Copper / gold (growth against fear)' }), brentWti: _gbRatio(brent, wti, { label: 'Brent less WTI (global against US oil)', diff: true }),
     note: 'Copper/gold rising = markets pricing growth over safety (it tends to move with the US 10-year yield and the commodity currencies); falling = fear. Brent over WTI widening = tighter global supply than in the US.' };
+});
+// ── Three macro models for the Macro tab (2026-11-29): terms of trade, financial conditions, a Taylor rule. Pure cores in js/, panels in
+// js/terminal/macroModelsView.js. Only series the server already fetches elsewhere (OANDA daily closes, FRED incl. the IMF commodity table,
+// BIS EER, Bundesbank, MoF, BoE) and the KV stores the CPI and labour engines keep. Description, not signals: never in the Desk Pack.
+// GET /api/tot-board: AUD, NZD, CAD, NOK against an export-weighted commodity index (js/termsOfTradeCore.js). Cached 12 h.
+_mbRoute('/api/tot-board', 'totboard', 12, async () => {
+  const TOT = await import('./js/termsOfTradeCore.js'), errors = {}, series = {}, fx = {};
+  const keys = [...new Set(Object.values(TOT.TOT_BASKETS).flatMap(b => b.parts.map(p => p.series)).filter(Boolean))];
+  await Promise.all(keys.map(async k => {
+    const m = TOT.TOT_SERIES[k];
+    try { series[k] = m.src === 'fred' ? await _mbFred(m.id, 6) : (await _gbD1(m.id, 1300)).map(b => ({ date: b.date, value: b.close })); } catch (e) { errors[m.id] = e.message; }
+  }));
+  await Promise.all(Object.values(TOT.TOT_BASKETS).map(async b => { try { fx[b.fx.sym] = await _gbD1(b.fx.sym, 1300); } catch (e) { errors[b.fx.sym] = e.message; } }));
+  const board = TOT.totBoard({ series, fx, today: _dpLondonDate(Date.now()), errors });
+  return { ok: board.rows.some(r => r.ok), fetchedAt: new Date().toISOString(), ...board };
+});
+// GET /api/fci-board: financial conditions for the US, the euro area, the UK and Japan (js/financialConditionsCore.js). Cached 6 h.
+_mbRoute('/api/fci-board', 'fciboard', 6, async () => {
+  const FCI = await import('./js/financialConditionsCore.js'), errors = {}, series = {};
+  const safe = async (k, f) => { try { const v = await f(); if (v) series[k] = v; } catch (e) { errors[k] = e.message; } };
+  const fredIds = [...new Set(Object.values(FCI.FCI_REGIONS).flatMap(r => Object.values(r.parts).filter(p => p?.src === 'fred').flatMap(p => p.ids ?? [p.id])))];
+  const oandaIds = [...new Set(Object.values(FCI.FCI_REGIONS).flatMap(r => Object.values(r.parts).filter(p => p?.src === 'oanda').map(p => p.id)))];
+  let jgb = null;
+  await Promise.all([
+    ...fredIds.map(id => safe(id, () => _mbFred(id, 5))),
+    ...oandaIds.map(id => safe(id, async () => (await _gbD1(id, 1300)).map(b => ({ date: b.date, value: b.close })))),
+    safe('BUND2', () => _yfBund('02')), safe('BUND10', () => _yfBund('10')),
+    (async () => { try { jgb = await _yfJgb(); } catch (e) { errors.JGB = e.message; } })(),
+    safe('BIS', async () => {
+      const start = new Date(Date.now() - 5 * 365.25 * 864e5).toISOString().slice(0, 10);
+      const by = FCI.parseBisEerDaily(await _gbText(`https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/D.N.B.US+XM+GB+JP?startPeriod=${start}&format=csv`, 90_000));
+      for (const [k, v] of Object.entries(by)) series[k] = v;
+      return null;
+    }),
+  ]);
+  if (jgb) { series.JGB2 = jgb.y2; series.JGB10 = jgb.y10; }
+  const from = new Date(Date.now() - 5 * 365.25 * 864e5).toISOString().slice(0, 10);
+  for (const k of Object.keys(series)) series[k] = (series[k] ?? []).filter(p => p.date >= from);
+  const board = FCI.fciBoard(series, { errors });
+  return { ok: board.regions.some(r => r.ok), fetchedAt: new Date().toISOString(), ...board };
+});
+// GET /api/taylor-board: a Taylor rule per bank against its policy rate and the futures 12 months out (js/taylorRuleCore.js). KV and memory
+// reads only (the CPI and labour engines' stores, the policy rates, the futures pull). Cached 30 min.
+_mbRoute('/api/taylor-board', 'taylorboard', 0.5, async () => {
+  const TR = await import('./js/taylorRuleCore.js');
+  const rd = async k => { const raw = await kv.get(k).catch(() => null); try { return raw ? JSON.parse(raw) : null; } catch { return null; } };
+  const [cpiStore, labourStore, pr, fut] = await Promise.all([rd(_CPI_KV), rd(_LABOR_MARKET_KV), _policyRatesNow().catch(() => ({ rates: {} })), rd('cb_rate_futures_v1')]);
+  const payload = fut?.data ?? fut, policy = pr?.rates ?? {};
+  let cbx = null; try { cbx = payload?.banks ? _cbExpect(payload, Object.fromEntries(Object.entries(policy).map(([k, v]) => [k, v.rate]))) : null; } catch { cbx = null; }
+  // one voice: the market column is the central-bank pricing panel's 12-month figure (/api/cb-pricing) where it has one, else the futures pull
+  try {
+    if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
+    const CP = await import('./js/terminal/cbPricingCore.js'), m12 = CP.m12Priced(_cbpCache.body);
+    const banks = { ...(cbx?.banks ?? {}) };
+    for (const [ccy, m] of Object.entries(m12)) { const r = policy?.[ccy]?.rate; if (Number.isFinite(r)) banks[ccy] = { ...(banks[ccy] ?? {}), source: m.source ?? 'cb-pricing', m12: { rate: +(r + m.bp / 100).toFixed(3), month: m.date ?? null } }; }
+    cbx = { ...(cbx ?? {}), asOf: cbx?.asOf ?? _cbpCache.body?.at ?? null, banks };
+  } catch (e) { console.warn('[taylor-board] cb-pricing:', e.message); }
+  const board = TR.taylorBoard(TR.inputsFromStores({ cpiStore, labourStore, policy, cbx }));
+  return { ok: board.covered > 0, fetchedAt: new Date().toISOString(), cpiAt: cpiStore?.generatedAt ?? null, labourAt: labourStore?.generatedAt ?? null, ...board };
 });
 // GET /api/autocorrelation: how much memory each market's daily moves carry (js/autocorr.js; owner, 2026-11-04). Return
 // autocorrelation at 1-10 days with robust errors, variance ratios at 5 and 20 days, volatility clustering, both halves,
@@ -22212,6 +22283,64 @@ app.get('/api/cb-path/boe', async (_req, res) => {
 });
 svcInterval('boePath', () => _boePathTick().catch(e => console.error('[boe-path]', e.message)), 3 * 3600_000);
 svcBoot('boePath', () => _boePathTick().catch(e => console.error('[boe-path]', e.message)), 100_000, 2 * 3600_000);
+// ── /api/cb-pricing — meeting-by-meeting pricing for all eight banks, Bloomberg WIRP style (js/terminal/cbPricingCore.js) ──────────────────────────
+// Per bank and meeting: the implied rate after it, the bp priced against today's policy rate, the chance of a 25bp move ((after - before) / 25bp, chained),
+// and the change over a week and since the bank's last meeting where a copy that old is held. Read-through of what is already held, nothing fetched:
+//   futures  KV cb_rate_futures_v1 (the laptop's IBKR pull: ZQ, ESTR, SONIA, TONA, SARON, CORRA, ASX 30-day; stale when the laptop is off, and said so)
+//   BoE      KV boe_ois_path_v1 + boe_ois_hist_v1 (the Bank's own OIS curve, the /api/cb-path/boe store; the BoE's first source)
+//   policy   _policyRatesNow() (js/policyRates.js); calendars: js/*Calendar.js (+ the 2027 ECB and BoJ dates in js/cbMeetingPath.js)
+//   since the last meeting: the FULL desk snapshot (js/deskSnapshotStore.js readFull, feed cb-expectations) of the day before that meeting, within 4 days;
+//            the BoE from its own curve history. The daily snapshots start 2026-11-15, so the column fills in from each bank's next meeting on.
+// Cached 5 minutes in this process (the inputs change once a day). The RBNZ has no pricing source held: its calendar is served with the words, no numbers.
+const _cbpCal = () => ({ USD: FOMC_MEETINGS, EUR: [...ECB_MEETINGS, ...(_CBMP_MEETINGS.EUR?.dates ?? [])], GBP: [...BOE_MEETINGS, ...(_CBMP_MEETINGS.GBP?.dates ?? [])], JPY: [...BOJ_MEETINGS, ...(_CBMP_MEETINGS.JPY?.dates ?? [])],
+  CHF: SNB_MEETINGS, CAD: BOC_MEETINGS, AUD: RBA_MEETINGS, NZD: RBNZ_MEETINGS });
+let _cbpCache = { at: 0, body: null };
+const _cbpHistCache = new Map();   // 'YYYY-MM-DD' (the day before a meeting) -> the cb-expectations feed of the nearest FULL snapshot on or before it, or null
+async function _cbpSnapshotBefore(meetingIso) {
+  const day = new Date(Date.parse(meetingIso + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  if (_cbpHistCache.has(day)) return _cbpHistCache.get(day);
+  let found = null;
+  for (let k = 0; k < 4 && !found; k++) {
+    const d = new Date(Date.parse(day + 'T00:00:00Z') - k * 86400000).toISOString().slice(0, 10);
+    try { const r = await _deskSnap.readFull(d, ['cb-expectations']); const j = r?.ok ? r.snapshot?.feeds?.['cb-expectations']?.json : null; if (j?.ok && j.banks) found = { day: d, json: j }; } catch { /* no copy that day */ }
+  }
+  _cbpHistCache.set(day, found);
+  return found;
+}
+async function _cbpBuild(now = Date.now()) {
+  const raw = await kv.get('cb_rate_futures_v1').catch(() => null), p = raw ? JSON.parse(raw) : null, futures = p?.data ?? p;
+  const pr = await _policyRatesNow().catch(() => ({ rates: {} }));
+  const cals = Object.fromEntries(Object.entries(_cbpCal()).map(([c, l]) => [c, _cbpDatesOf(l)]));
+  const today = new Date(now).toISOString().slice(0, 10), dayBefore = d => new Date(Date.parse(d + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  let boe = null, boeSince = null;
+  try {
+    const rawS = await kv.get(BOE_PATH_KV);
+    if (rawS) {
+      const st = JSON.parse(rawS), hist = JSON.parse((await kv.get(BOE_HIST_KV)) ?? '[]');
+      boe = _boeBuildDoc({ latest: { months: st.months, snap: st.snap }, hist, rates: st.rates ?? [], meetings: st.meetings ?? undefined, fetched: { lastModified: st.lastModified ?? null, fetchedAt: st.fetchedAt ?? null } });
+      // since the last MPC meeting: the curve held on or before the day before it, read with the same arithmetic
+      const mdates = st.meetings?.dates ?? _BOE_MPC_DATES, last = [...new Set([...mdates, ...cals.GBP])].filter(d => d <= today).sort().at(-1);
+      const s = last ? _boeSnapBefore(hist, dayBefore(last), 4) : null, br = s ? _boeBankRateOn(st.rates ?? [], s.d) : null;
+      if (s && Number.isFinite(br)) boeSince = { asOf: s.d, byMeeting: Object.fromEntries(_boePricedPath({ curve: { months: st.months, f: s.f }, valuation: s.d, bankRate: br, meetings: mdates }).rows.map(r => [r.date, r.levelPct])) };
+    }
+  } catch (e) { boe = { ok: false, error: e.message }; }
+  // the futures strip as it stood the day before each bank's last meeting, where a FULL snapshot holds it
+  const hist = {};
+  await Promise.all(Object.keys(futures?.banks ?? {}).map(async c => {
+    const last = (cals[c] ?? []).filter(d => d <= today).at(-1); if (!last) return;
+    const h = await _cbpSnapshotBefore(last), b = h?.json?.banks?.[c];
+    if (b?.rungs?.length) hist[c] = { asOf: h.json.asOf ?? `${h.day}T06:30:00Z`, policy: h.json.policy?.[c]?.rate ?? b.policy ?? null, kind: b.kind, rungs: b.rungs };
+  }));
+  const body = _cbpBuildPricing({ futures, boe, boeSince, policy: pr.rates ?? {}, calendars: cals, hist, now });
+  return { ...body, ...(futures?.banks ? {} : { futuresNote: 'no futures pull held: run scripts/rates_line/run_cb_expectations.bat on the laptop (IB Gateway open)' }) };
+}
+app.get('/api/cb-pricing', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
+    res.json(_cbpCache.body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 
 // ── /api/data-health — when did each feed last actually update? ──────────────
 // Reads what is ALREADY cached rather than re-fetching anything: every number below is a
@@ -40573,23 +40702,139 @@ app.get('/api/world-monitor', async (_req, res) => {
     }));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
+// GET /api/fx-factors: the G10 FX factor scorecard (carry, rates momentum, value, price momentum, positioning, data surprises, risk beta;
+// an equal-weight composite with coverage) for the Currencies tab, built in js/terminal/factorScorecardCore.js from data this server already
+// holds: /api/policy-rates, the /api/global-yields series, /api/fair-value (BIS REER), the OANDA daily closes the World tab caches, the COT
+// state, the surprise store and the OANDA retail book, plus FRED VIXCLS for the VIX beta. Every input carries its as-of date. Descriptive only:
+// each column cites its Evidence Book verdict. `composite` per currency is exposed for later readers. Cached 15 minutes.
+let _fxfCache = { at: 0, data: null };
+async function _fxFactorsBuild() {
+  const FS = await import('./js/terminal/factorScorecardCore.js');
+  const errors = {}, safe = async (k, f) => { try { return await f(); } catch (e) { errors[k] = e.message; return null; } };
+  const syms = [...Object.values(FS.USD_LEG).map(([s]) => s), 'SPX500_USD'];
+  const [pr, yields, fv, cot, surprise, retail, vix, ...bars] = await Promise.all([
+    safe('policy rates', () => _policyRatesNow()),
+    safe('yields', () => _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw)),
+    safe('fair value', async () => { const r = await _dpFetchFeed({ path: 'fair-value', timeoutMs: 120_000 }); if (!r.json?.ok) throw new Error(r.json?.error ?? r.error ?? `HTTP ${r.httpStatus}`); return r.json; }),
+    safe('COT', () => _buildCotState()),
+    safe('surprise', async () => _buildSurpriseIndex(await _readSurpriseStore())),
+    safe('retail', async () => {
+      const st = _bookParse(await kv.getStrict(BOOK_HISTORY_KV)); if (!st) return null;
+      const i = (st.cols ?? []).indexOf('longPct'), out = {}, at = {};
+      for (const [k, x] of Object.entries(st.byInstrument ?? {})) { const f = x.fine?.at(-1); if (f && i >= 0 && Number.isFinite(+f[i])) { out[k] = +f[i]; at[k] = new Date(f[0]).toISOString(); } }
+      return { longPct: out, at };
+    }),
+    safe('VIX', () => _mbCached('fxf_vix', 6, () => _mbFred('VIXCLS', 0.6))),
+    ...syms.map(s => safe(`OANDA ${s}`, () => _wbBars(s))),
+  ]);
+  const fxBars = Object.fromEntries(syms.slice(0, -1).map((s, i) => [s, bars[i] ?? []]));
+  const b = FS.buildScorecard({ policyRates: pr?.rates, y2: Object.fromEntries(Object.entries(yields?.series ?? {}).map(([c, v]) => [c, v.y2])), fairValueRows: fv?.rows, fxBars,
+    spx: bars.at(-1) ?? [], vix, cot, retail: retail?.longPct, surprise: surprise?.byCcy }, { evidence: _DESK_EVIDENCE, now: new Date().toISOString() });
+  const sources = {
+    carry: { from: '/api/policy-rates', fetchedAt: pr?.fetchedAt ?? null, note: 'each bank\'s own published policy rate; the Fed is the midpoint of its target range' },
+    ratesMom: { from: '/api/global-yields series', fetchedAt: yields?.at ? new Date(yields.at).toISOString() : null, note: 'FRED DGS2 (US), Bundesbank 2y (EUR), BoE 5y par (UK), MoF (JP), Bank of Canada, RBA; none for NZ or CH' },
+    value: { from: '/api/fair-value', fetchedAt: fv?.fetchedAt ?? null, period: fv?.asOf ?? null, note: fv?.source ?? 'BIS WS_EER' },
+    priceMom: { from: 'OANDA daily closes (17:00 New York), the World tab cache', lastClose: b.asOf.priceMom.USD },
+    positioning: { from: '/api/cot-state', reportDate: cot?.reportDate ?? null, retailAt: retail?.at ?? null, note: 'CFTC, percentile against its own history; retail = OANDA position book, % of accounts long' },
+    surprise: { from: '/api/econ-surprise index', note: 'ForexFactory consensus; FRED vintage actuals for the US' },
+    risk: { from: 'OANDA daily closes (FX legs and SPX500_USD); FRED VIXCLS', days: b.riskDays, vixLast: Array.isArray(vix) ? vix.at(-1)?.date ?? null : null },
+  };
+  return { ...b, sources, errors };
+}
+app.get('/api/fx-factors', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!_fxfCache.data || Date.now() - _fxfCache.at > 15 * 60_000) {
+      try { const data = await _fxFactorsBuild(); _fxfCache = { at: Date.now(), data }; }
+      catch (e) { if (!_fxfCache.data) throw e; return res.json({ ..._fxfCache.data, warning: e.message }); }
+    }
+    res.json(_fxfCache.data);
+  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
 // The grid's window is the week +- a few days (?back=0..10, ?ahead=0..14 days). Five minutes in memory: an actual appears minutes after the print.
 let _wbEcoCache = { at: 0, key: '', data: null };
+/** The /api/eco-grid payload for a window (cached five minutes); /api/moved-why reads its rows (held-back rows marked) the same way. */
+async function _wbEcoGet(back = 4, ahead = 8) {
+  const key = `${back}|${ahead}`;
+  if (_wbEcoCache.data && _wbEcoCache.key === key && Date.now() - _wbEcoCache.at < 5 * 60_000) return _wbEcoCache.data;
+  const asOf = {}, errors = {};
+  const [week, aheadRows, store, log] = await Promise.all([
+    _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }).then(r => { asOf.calendar = { at: new Date().toISOString(), label: `this week's calendar (${r.source ?? 'ForexFactory'})` }; return r.events ?? []; }).catch(e => { errors.calendar = e.message; return []; }),
+    _calAheadRows().then(r => { asOf.ahead = { at: r.at ? new Date(r.at).toISOString() : null, label: 'rated rows past the week (Nasdaq)' }; return r.rows ?? []; }).catch(e => { errors.ahead = e.message; return []; }),
+    (async () => { if (!_relHistCache.rows || Date.now() - _relHistCache.at > 10 * 60_000) _relHistCache = { at: Date.now(), rows: await _readSurpriseStore() }; asOf.store = { at: new Date(_relHistCache.at).toISOString(), label: `the surprise store (${_relHistCache.rows.length} printed releases)` }; return _relHistCache.rows; })().catch(e => { errors.store = e.message; return []; }),
+    _lsrEnsureLog().then(() => { asOf.reader = { at: _lsr0.lastRun ?? null, label: 'the live surprise reader (held-back rows)' }; return _lsr0.log ?? []; }).catch(e => { errors.reader = e.message; return []; }),
+  ]);
+  const data = { ..._wbEco({ week, ahead: aheadRows, store, log }, { now: Date.now(), back, ahead, asOf }), errors };
+  _wbEcoCache = { at: Date.now(), key, data };
+  return data;
+}
 app.get('/api/eco-grid', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const back = Math.max(0, Math.min(10, parseInt(req.query.back, 10) || 4)), ahead = Math.max(0, Math.min(14, parseInt(req.query.ahead, 10) || 8)), key = `${back}|${ahead}`;
-    if (_wbEcoCache.data && _wbEcoCache.key === key && Date.now() - _wbEcoCache.at < 5 * 60_000) return res.json(_wbEcoCache.data);
-    const asOf = {}, errors = {};
-    const [week, aheadRows, store, log] = await Promise.all([
-      _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }).then(r => { asOf.calendar = { at: new Date().toISOString(), label: `this week's calendar (${r.source ?? 'ForexFactory'})` }; return r.events ?? []; }).catch(e => { errors.calendar = e.message; return []; }),
-      _calAheadRows().then(r => { asOf.ahead = { at: r.at ? new Date(r.at).toISOString() : null, label: 'rated rows past the week (Nasdaq)' }; return r.rows ?? []; }).catch(e => { errors.ahead = e.message; return []; }),
-      (async () => { if (!_relHistCache.rows || Date.now() - _relHistCache.at > 10 * 60_000) _relHistCache = { at: Date.now(), rows: await _readSurpriseStore() }; asOf.store = { at: new Date(_relHistCache.at).toISOString(), label: `the surprise store (${_relHistCache.rows.length} printed releases)` }; return _relHistCache.rows; })().catch(e => { errors.store = e.message; return []; }),
-      _lsrEnsureLog().then(() => { asOf.reader = { at: _lsr0.lastRun ?? null, label: 'the live surprise reader (held-back rows)' }; return _lsr0.log ?? []; }).catch(e => { errors.reader = e.message; return []; }),
+    const back = Math.max(0, Math.min(10, parseInt(req.query.back, 10) || 4)), ahead = Math.max(0, Math.min(14, parseInt(req.query.ahead, 10) || 8));
+    res.json(await _wbEcoGet(back, ahead));
+  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
+
+// ── What moved and why (owner request, 2026-11-29): the session's biggest movers by z and the likely causes from data the desk holds ──
+// The rules live in js/terminal/movedWhyCore.js (tested). This is the I/O: the World tab's shared OANDA daily pull (_wbBars), OANDA M15 bars of the session
+// (every market for "today so far", where the price now comes from; only the top movers for the last full day), the global-yields series, the eco-grid rows
+// (held-back rows marked, never used as a cause), the news wire plus its day records, and the speech log. Template text only, no model call. Cached 10 minutes.
+import { buildMovedWhy as _mwBuild, pickSession as _mwPick, universe as _mwUniverse } from './js/terminal/movedWhyCore.js';
+const _MW_TTL_MS = 10 * 60_000, _mw0 = new Map();
+const _mwSym = n => _WB_OANDA[n] ?? _dsOanda[n] ?? null;
+async function _mwM15(ids, session, today) {
+  const out = {}, errors = {}, list = ids.filter(_mwSym); let next = 0;
+  const from = new Date(session.from).toISOString().replace(/\.\d+Z$/, 'Z');
+  await Promise.all(Array.from({ length: 4 }, async () => { while (next < list.length) { const n = list[next++]; try { out[n] = await fetchIntradayOnce(_mwSym(n), 'M15', { from, count: 100, incomplete: today }); } catch (e) { errors[`${n} M15`] = e.message; } } }));
+  return { m15: out, errors };
+}
+async function _mwNews(session) {
+  const st = await _nwLoad().catch(() => ({ wire: [] })), by = new Map();
+  const days = [...new Set([_dpLondonDate(session.from), _dpLondonDate(session.to)])];
+  const recs = await Promise.all(days.map(d => kv.get(_NW_DAY_KEY(d)).then(r => (r ? JSON.parse(r).items ?? [] : [])).catch(() => [])));
+  for (const h of [...(st.wire ?? []), ...recs.flat()]) { if (!h?.title || !Number.isFinite(+h.ms)) continue; const k = h.id ?? `${h.ms}|${h.title}`; if (!by.has(k)) by.set(k, h); }
+  return [...by.values()];
+}
+async function _mwGet(mode) {
+  const c = _mw0.get(mode);
+  if (c?.data && Date.now() - c.at < _MW_TTL_MS) return c.data;
+  if (c?.p) return c.p;
+  const p = (async () => {
+    const now = Date.now(), errors = {}, asOf = {};
+    if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured');
+    const U = _mwUniverse(), priceIds = U.filter(m => m.group !== 'yield').map(m => m.id);
+    const [{ bars, errors: be }, yields, eco, speeches] = await Promise.all([
+      _wbBarsFor(priceIds, Object.fromEntries(priceIds.map(n => [n, _mwSym(n)]))),
+      _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw).catch(e => { errors.yields = e.message; return null; }),
+      _wbEcoGet(4, 8).catch(e => { errors.eco = e.message; return null; }),
+      _cbspLoad().then(st => st.log ?? []).catch(e => { errors.speeches = e.message; return []; }),
     ]);
-    const data = { ..._wbEco({ week, ahead: aheadRows, store, log }, { now: Date.now(), back, ahead, asOf }), errors };
-    _wbEcoCache = { at: Date.now(), key, data };
-    res.json(data);
+    Object.assign(errors, be);
+    const lastDate = (bars.EURUSD ?? []).at(-1)?.date ?? null;
+    const session = _mwPick({ now, mode, lastDate });
+    const news = await _mwNews(session).catch(e => { errors.news = e.message; return []; });
+    asOf.oanda = { at: new Date().toISOString(), label: 'OANDA daily closes and M15 bars' };
+    if (yields?.at) asOf.yields = { at: new Date(yields.at).toISOString(), label: 'government yields (FRED, Bank of England, issuers)' };
+    if (eco?.at) asOf.eco = { at: eco.at, label: 'the calendar grid (/api/eco-grid)' };
+    asOf.news = { at: null, label: `the news wire (${news.length} headlines read)` };
+    const inputs = { bars, yields: yields?.series ?? {}, eco: eco?.rows ?? [], news, speeches, session, now, top: 10, errors, asOf };
+    let m15 = {};
+    if (session.mode === 'today') { const r = await _mwM15(priceIds, session, true); m15 = r.m15; Object.assign(errors, r.errors); }
+    else { const first = _mwBuild(inputs); const r = await _mwM15(first.movers.filter(m => m.group !== 'yield').map(m => m.id), session, false); m15 = r.m15; Object.assign(errors, r.errors); }
+    const data = _mwBuild({ ...inputs, m15 });
+    _mw0.set(mode, { at: Date.now(), data, p: null });
+    return data;
+  })().catch(e => { _mw0.set(mode, { ...(c ?? {}), p: null }); if (c?.data) return { ...c.data, stale: true, error: e.message }; throw e; });
+  _mw0.set(mode, { ...(c ?? {}), p });
+  return p;
+}
+// GET /api/moved-why[?session=auto|today|last]: the top movers of the session by z, each with its matched causes, the related rate's move and the times.
+app.get('/api/moved-why', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const mode = ['today', 'last'].includes(String(req.query.session)) ? String(req.query.session) : 'auto';
+    res.json(await _mwGet(mode));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
 // ══ end of the World tab and the Calendar grid ══

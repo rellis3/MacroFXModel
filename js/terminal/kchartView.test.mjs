@@ -41,6 +41,7 @@ ok(src.includes("'contextmenu'") && src.includes("e.key === 'Escape'") && src.in
 ok(/id="kc-pop"[^>]*hidden/.test(src) && src.includes('calcParams') && src.includes('saveSettings(ls, cfg)') && src.includes('loadSettings(ls)'), 'popover starts hidden; the numbers reach the library as calcParams and are remembered in this browser');
 ok(!/kc-draw|kc-clear|DRAWINGS|drawingById/.test(src), 'no drawing tools in the page');
 ok(src.includes('kc-legend') && src.includes('describeSettings'), 'the legend shows the current numbers');
+ok(src.includes('${overlayToolbar()}') && src.includes('id="kc-ovnote"') && src.includes('attachMacroOverlays(') && src.includes('mac?.reload()') && src.includes('mac?.destroy()'), 'macro overlays: the Overlay menu beside the indicators, its note, reloaded on market or timeframe change, removed on destroy');
 const css = fs.readFileSync(path.join(ROOT, 'js/terminal/kchart.css'), 'utf8');
 ok(/\.kc-pop \{[^}]*width: min\(360px, 100%\)/.test(css) && !/\.kc-pop \{[^}]*position: (absolute|fixed)/.test(css), 'the popover sits in the page flow and is never wider than the screen');
 ok(!/#[0-9a-fA-F]{3,8}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'the stylesheet uses theme tokens only');
