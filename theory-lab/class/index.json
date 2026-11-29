@@ -127,6 +127,13 @@
    "lesson": "lessons/collateral-margin-repo-markets.html"
   },
   {
+   "slug": "copulas",
+   "title": "Copulas, from scratch",
+   "minutes": 20,
+   "blurb": "Why two pairs with the same correlation can behave completely differently on the worst days, and how a copula separates each series from the link between them. No maths background needed.",
+   "lesson": "lessons/copulas.html"
+  },
+  {
    "slug": "cornish-fisher-expansion",
    "title": "The Cornish-Fisher expansion, from scratch",
    "minutes": 17,
