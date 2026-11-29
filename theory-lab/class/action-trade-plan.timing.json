@@ -1,0 +1,2125 @@
+{
+ "slug": "action-trade-plan",
+ "hash": "465a678b",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1266.378,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.968,
+     "Before a long drive, you check the route."
+    ],
+    [
+     5.248,
+     7.445,
+     "You decide where you'll stop for fuel."
+    ],
+    [
+     7.725,
+     12.248,
+     "And you decide what would make you turn back, like a road closure or a storm warning."
+    ]
+   ],
+   "end": 12.248
+  },
+  {
+   "start": 12.998,
+   "sents": [
+    [
+     12.998,
+     16.603,
+     "You don't decide those things at ninety miles an hour in the rain."
+    ]
+   ],
+   "end": 16.603
+  },
+  {
+   "start": 17.353,
+   "sents": [
+    [
+     17.353,
+     19.657,
+     "A trade plan is the same idea."
+    ],
+    [
+     19.937,
+     24.865,
+     "Every number in it is easy to choose before the trade, and hard once money is moving."
+    ]
+   ],
+   "end": 24.865
+  },
+  {
+   "start": 25.615,
+   "sents": [
+    [
+     25.615,
+     27.962,
+     "The key number is the turn-back point."
+    ],
+    [
+     28.242,
+     30.354,
+     "It shouldn't be: when I feel scared."
+    ]
+   ],
+   "end": 30.354
+  },
+  {
+   "start": 31.104,
+   "sents": [
+    [
+     31.104,
+     34.475,
+     "It should be: when the road I planned on is actually closed."
+    ],
+    [
+     34.755,
+     39.235,
+     "In trading terms, the price at which the reason for the trade has stopped being true."
+    ]
+   ],
+   "end": 39.235
+  },
+  {
+   "start": 40.535,
+   "sents": [
+    [
+     40.535,
+     43.457,
+     "Most of this curriculum teaches you to analyse."
+    ],
+    [
+     43.737,
+     45.977,
+     "At the end of all that, you have a view."
+    ]
+   ],
+   "end": 45.977
+  },
+  {
+   "start": 46.727,
+   "sents": [
+    [
+     46.727,
+     49.479,
+     "A view has a direction, and maybe a reason."
+    ],
+    [
+     49.759,
+     56.074,
+     "It doesn't have a price where you get in, a price where you admit you were wrong, a price where you take the money, or a size."
+    ]
+   ],
+   "end": 56.074
+  },
+  {
+   "start": 56.824,
+   "sents": [
+    [
+     56.824,
+     59.277,
+     "Those missing numbers aren't details."
+    ],
+    [
+     59.557,
+     63.248,
+     "Two traders with the same correct view can get opposite results."
+    ]
+   ],
+   "end": 63.248
+  },
+  {
+   "start": 63.998,
+   "sents": [
+    [
+     63.998,
+     67.902,
+     "One has a stop inside the noise, and is shaken out before the move."
+    ],
+    [
+     68.182,
+     71.446,
+     "The other has a stop where the thesis breaks, and holds on."
+    ]
+   ],
+   "end": 71.446
+  },
+  {
+   "start": 72.196,
+   "sents": [
+    [
+     72.196,
+     76.057,
+     "This is the first lesson in the From Analysis to Action series."
+    ],
+    [
+     76.337,
+     79.111,
+     "Its output is a filled-in trade plan card."
+    ]
+   ],
+   "end": 79.111
+  },
+  {
+   "start": 80.411,
+   "sents": [
+    [
+     80.411,
+     84.059,
+     "A trade plan is five numbers that you write down before you click."
+    ]
+   ],
+   "end": 84.059
+  },
+  {
+   "start": 84.809,
+   "sents": [
+    [
+     84.809,
+     86.515,
+     "Entry: where you get in."
+    ],
+    [
+     86.795,
+     90.443,
+     "Invalidation: the price where your reason is shown to be wrong."
+    ],
+    [
+     90.723,
+     94.435,
+     "Stop: the order that gets you out, placed just beyond invalidation."
+    ]
+   ],
+   "end": 94.435
+  },
+  {
+   "start": 95.185,
+   "sents": [
+    [
+     95.185,
+     98.044,
+     "Target: where the analysis says price is going."
+    ],
+    [
+     98.324,
+     100.415,
+     "Size: how many lots you trade."
+    ]
+   ],
+   "end": 100.415
+  },
+  {
+   "start": 101.165,
+   "sents": [
+    [
+     101.165,
+     103.49,
+     "A time limit makes a sixth number."
+    ],
+    [
+     103.77,
+     106.522,
+     "A thesis about the next few weeks expires."
+    ]
+   ],
+   "end": 106.522
+  },
+  {
+   "start": 107.272,
+   "sents": [
+    [
+     107.272,
+     108.573,
+     "Watch the order."
+    ],
+    [
+     108.853,
+     113.419,
+     "Invalidation comes from your analysis, not from how much loss you can stand."
+    ],
+    [
+     113.699,
+     116.344,
+     "And size is worked out last, from the stop."
+    ]
+   ],
+   "end": 116.344
+  },
+  {
+   "start": 117.644,
+   "sents": [
+    [
+     117.644,
+     120.801,
+     "Stops, targets and size are as old as speculation."
+    ],
+    [
+     121.081,
+     124.025,
+     "They became one written plan through trading practice."
+    ]
+   ],
+   "end": 124.025
+  },
+  {
+   "start": 124.775,
+   "sents": [
+    [
+     124.775,
+     133.65,
+     "In 1983, Richard Dennis and William Eckhardt trained a group of beginners, the Turtles, on a fully written rule set: entry, stop and size."
+    ]
+   ],
+   "end": 133.65
+  },
+  {
+   "start": 134.4,
+   "sents": [
+    [
+     134.4,
+     140.416,
+     "The stop was a multiple of N, an average true range, and each position risked a fixed slice of the account."
+    ],
+    [
+     140.696,
+     144.067,
+     "The point was that the rules could be written down and followed."
+    ]
+   ],
+   "end": 144.067
+  },
+  {
+   "start": 144.817,
+   "sents": [
+    [
+     144.817,
+     151.771,
+     "In the 1990s, Van Tharp made it popular to measure every trade in R: multiples of the amount risked."
+    ]
+   ],
+   "end": 151.771
+  },
+  {
+   "start": 152.521,
+   "sents": [
+    [
+     152.521,
+     158.943,
+     "And Marcos López de Prado's triple-barrier method labels research data the way a plan exits a trade."
+    ],
+    [
+     159.223,
+     165.025,
+     "An upper barrier is the target, a lower barrier is the stop, and a vertical barrier is the time limit."
+    ]
+   ],
+   "end": 165.025
+  },
+  {
+   "start": 166.325,
+   "sents": [
+    [
+     166.325,
+     167.499,
+     "Step one."
+    ],
+    [
+     167.779,
+     169.955,
+     "Start with the reason, not the price."
+    ],
+    [
+     170.235,
+     174.693,
+     "Write your thesis in one sentence, and ask: what price would prove it wrong?"
+    ],
+    [
+     174.973,
+     177.491,
+     "That price is your invalidation level."
+    ]
+   ],
+   "end": 177.491
+  },
+  {
+   "start": 178.241,
+   "sents": [
+    [
+     178.241,
+     179.393,
+     "Here's one."
+    ],
+    [
+     179.673,
+     184.835,
+     "The March low at 1.0780 held even when the spread was at its widest."
+    ],
+    [
+     185.115,
+     189.617,
+     "A daily close below it means the market is pricing something the model can't see."
+    ]
+   ],
+   "end": 189.617
+  },
+  {
+   "start": 190.367,
+   "sents": [
+    [
+     190.367,
+     195.551,
+     "Another: gold is in a range between two levels the volatility model calls 2σ."
+    ],
+    [
+     195.831,
+     198.668,
+     "A break outside means the regime changed."
+    ]
+   ],
+   "end": 198.668
+  },
+  {
+   "start": 199.418,
+   "sents": [
+    [
+     199.418,
+     202.085,
+     "And two that only look like invalidation."
+    ],
+    [
+     202.365,
+     205.885,
+     "I'll risk 20 pips, because that's what I'm comfortable losing."
+    ],
+    [
+     206.165,
+     208.831,
+     "Or: a stop 1% of the account away."
+    ],
+    [
+     209.111,
+     214.743,
+     "Both mix up how much to lose, a size question, with where the idea is wrong, a price question."
+    ]
+   ],
+   "end": 214.743
+  },
+  {
+   "start": 215.493,
+   "sents": [
+    [
+     215.493,
+     217.157,
+     "So here's a question."
+    ],
+    [
+     217.437,
+     221.213,
+     "What is the difference between an invalidation level and a pain limit?"
+    ],
+    [
+     221.493,
+     223.499,
+     "And which one should set the stop?"
+    ],
+    [
+     223.779,
+     225.4,
+     "Pause and decide."
+    ]
+   ],
+   "end": 225.4,
+   "ask": {
+    "q": "Invalidation level vs pain limit: what's the difference, and which one sets the stop?",
+    "at": 225.4,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 234.15,
+   "sents": [
+    [
+     234.15,
+     240.614,
+     "Invalidation is a price where the reason is shown to be wrong, so it comes from the analysis, and it sets the stop."
+    ],
+    [
+     240.894,
+     244.329,
+     "A pain limit is an amount of money, so it sets the size."
+    ],
+    [
+     244.609,
+     250.689,
+     "It's like betting a friend it'll be sunny at the picnic: you lose if it rains, not because one cloud floats past."
+    ]
+   ],
+   "end": 250.689
+  },
+  {
+   "start": 251.989,
+   "sents": [
+    [
+     251.989,
+     253.546,
+     "Step two, the stop."
+    ],
+    [
+     253.826,
+     255.127,
+     "Markets wiggle."
+    ],
+    [
+     255.407,
+     261.317,
+     "Price often pokes a little past an obvious level before turning, and many traders' stops sit right on it."
+    ]
+   ],
+   "end": 261.317
+  },
+  {
+   "start": 262.067,
+   "sents": [
+    [
+     262.067,
+     264.563,
+     "So start the stop at invalidation."
+    ]
+   ],
+   "end": 264.563
+  },
+  {
+   "start": 265.313,
+   "sents": [
+    [
+     265.313,
+     269.089,
+     "Then push it a little further away, by a slice of ordinary noise."
+    ],
+    [
+     269.369,
+     276.302,
+     "A common yardstick is the average true range, or ATR: the average daily distance from high to low, including gaps."
+    ]
+   ],
+   "end": 276.302
+  },
+  {
+   "start": 277.052,
+   "sents": [
+    [
+     277.052,
+     283.345,
+     "s is the direction: plus one for a long, so the stop goes below, and minus one for a short, so it goes above."
+    ],
+    [
+     283.625,
+     289.023,
+     "b is the buffer, a fraction of the ATR, often between 0.1 and 0.5."
+    ]
+   ],
+   "end": 289.023
+  },
+  {
+   "start": 289.773,
+   "sents": [
+    [
+     289.773,
+     292.93,
+     "In our example, the ATR is 65 pips."
+    ],
+    [
+     293.21,
+     297.434,
+     "A quarter of that is 16.25, rounded to 16 pips."
+    ],
+    [
+     297.714,
+     303.687,
+     "So the stop is 1.0780 minus 16 pips: 1.0764."
+    ]
+   ],
+   "end": 303.687
+  },
+  {
+   "start": 304.987,
+   "sents": [
+    [
+     304.987,
+     308.849,
+     "The stop distance, D, is entry minus stop: 86 pips."
+    ],
+    [
+     309.129,
+     311.326,
+     "You didn't choose it to feel comfortable."
+    ],
+    [
+     311.606,
+     313.547,
+     "It fell out of the analysis."
+    ]
+   ],
+   "end": 313.547
+  },
+  {
+   "start": 314.297,
+   "sents": [
+    [
+     314.297,
+     318.308,
+     "Now one sanity check: the stop distance measured in ATRs."
+    ],
+    [
+     318.588,
+     321.873,
+     "86 over 65 is 1.32."
+    ]
+   ],
+   "end": 321.873
+  },
+  {
+   "start": 322.623,
+   "sents": [
+    [
+     322.623,
+     326.378,
+     "An ordinary day travels about one ATR from high to low."
+    ],
+    [
+     326.658,
+     333.058,
+     "A stop only 0.3 ATR from entry can be hit by a quiet morning, so its stop-outs are mostly noise."
+    ]
+   ],
+   "end": 333.058
+  },
+  {
+   "start": 333.808,
+   "sents": [
+    [
+     333.808,
+     340.912,
+     "If the distance comes out well under half an ATR, your entry is too far from invalidation, or your timeframe is wrong."
+    ],
+    [
+     341.192,
+     344.179,
+     "The fix is a better entry, not a tighter stop."
+    ]
+   ],
+   "end": 344.179
+  },
+  {
+   "start": 344.929,
+   "sents": [
+    [
+     344.929,
+     346.017,
+     "Try one."
+    ],
+    [
+     346.297,
+     348.494,
+     "Long gold at 2,400."
+    ],
+    [
+     348.774,
+     351.782,
+     "Invalidation at 2,370."
+    ],
+    [
+     352.062,
+     356.563,
+     "The ATR is 28 dollars, and the buffer is a quarter of an ATR."
+    ],
+    [
+     356.843,
+     360.129,
+     "Where's the stop, and how many ATRs away is it?"
+    ],
+    [
+     360.409,
+     362.094,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 362.094,
+   "ask": {
+    "q": "Long gold at 2,400, invalidation 2,370, ATR $28, buffer 0.25 ATR. Where's the stop, and how far in ATRs?",
+    "at": 362.094,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 371.844,
+   "sents": [
+    [
+     371.844,
+     376.9,
+     "A quarter of 28 is 7 dollars, so the stop is 2,363."
+    ],
+    [
+     377.18,
+     383.239,
+     "That's 37 dollars from entry, and 37 over 28 is 1.32 ATR."
+    ],
+    [
+     383.519,
+     385.567,
+     "Outside ordinary noise."
+    ]
+   ],
+   "end": 385.567
+  },
+  {
+   "start": 386.867,
+   "sents": [
+    [
+     386.867,
+     388.595,
+     "Step three, the target."
+    ],
+    [
+     388.875,
+     391.157,
+     "It should also come from the analysis."
+    ]
+   ],
+   "end": 391.157
+  },
+  {
+   "start": 391.907,
+   "sents": [
+    [
+     391.907,
+     398.542,
+     "It could be the model's fair value, a distance the volatility forecast says is reachable, or a measured range level."
+    ]
+   ],
+   "end": 398.542
+  },
+  {
+   "start": 399.292,
+   "sents": [
+    [
+     399.292,
+     401.852,
+     "It's: where my reason says price is going."
+    ],
+    [
+     402.132,
+     404.308,
+     "Not: how much would make me happy."
+    ]
+   ],
+   "end": 404.308
+  },
+  {
+   "start": 405.058,
+   "sents": [
+    [
+     405.058,
+     409.325,
+     "In our example, the spread analysis points to 1.1000."
+    ],
+    [
+     409.605,
+     412.527,
+     "That's 150 pips above entry."
+    ]
+   ],
+   "end": 412.527
+  },
+  {
+   "start": 413.277,
+   "sents": [
+    [
+     413.277,
+     419.293,
+     "Many plans use two targets: take part off at the first, and let the rest run with the stop moved to entry."
+    ],
+    [
+     419.573,
+     422.005,
+     "The trade management class covers that."
+    ]
+   ],
+   "end": 422.005
+  },
+  {
+   "start": 423.305,
+   "sents": [
+    [
+     423.305,
+     424.393,
+     "Step four."
+    ],
+    [
+     424.673,
+     429.153,
+     "With entry, stop and target fixed, measure the reward in units of the risk."
+    ],
+    [
+     429.433,
+     430.863,
+     "That's Tharp's R."
+    ]
+   ],
+   "end": 430.863
+  },
+  {
+   "start": 431.613,
+   "sents": [
+    [
+     431.613,
+     436.093,
+     "Our target is 150 pips away and our stop is 86."
+    ],
+    [
+     436.373,
+     438.762,
+     "So R is 1.74."
+    ],
+    [
+     439.042,
+     442.541,
+     "The target is worth 1.74 stop distances."
+    ]
+   ],
+   "end": 442.541
+  },
+  {
+   "start": 443.291,
+   "sents": [
+    [
+     443.291,
+     445.979,
+     "Now, how often must you win to break even?"
+    ],
+    [
+     446.259,
+     452.296,
+     "If a win pays R and a loss costs one, the average result is p times R, minus one minus p."
+    ],
+    [
+     452.576,
+     455.925,
+     "Set that to zero, and p is one over one plus R."
+    ]
+   ],
+   "end": 455.925
+  },
+  {
+   "start": 456.675,
+   "sents": [
+    [
+     456.675,
+     462.094,
+     "For our trade that's one over 2.74: 36.4 percent, before costs."
+    ],
+    [
+     462.374,
+     466.171,
+     "A 2R target breaks even at 33.3 percent."
+    ],
+    [
+     466.451,
+     471.401,
+     "1R needs 50 percent, and 0.5R needs 66.7."
+    ]
+   ],
+   "end": 471.401
+  },
+  {
+   "start": 472.151,
+   "sents": [
+    [
+     472.151,
+     477.377,
+     "Whether your analysis really wins that often is the subject of the expected value class."
+    ]
+   ],
+   "end": 477.377
+  },
+  {
+   "start": 478.677,
+   "sents": [
+    [
+     478.677,
+     481.173,
+     "That break-even rate ignores costs."
+    ],
+    [
+     481.453,
+     482.563,
+     "Try this."
+    ],
+    [
+     482.843,
+     487.045,
+     "A plan has a stop 40 pips away and a target 60 pips away."
+    ],
+    [
+     487.325,
+     489.843,
+     "What win rate breaks even before costs?"
+    ],
+    [
+     490.123,
+     492.32,
+     "And with a 2-pip round-trip cost?"
+    ],
+    [
+     492.6,
+     494.285,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 494.285,
+   "ask": {
+    "q": "Stop 40 pips, target 60 pips. Break-even win rate before costs? With a 2-pip round-trip cost?",
+    "at": 494.285,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 504.035,
+   "sents": [
+    [
+     504.035,
+     508.003,
+     "Before costs, R is 60 over 40, which is 1.5."
+    ],
+    [
+     508.283,
+     511.078,
+     "One over 2.5 is 40 percent."
+    ]
+   ],
+   "end": 511.078
+  },
+  {
+   "start": 511.828,
+   "sents": [
+    [
+     511.828,
+     515.817,
+     "With costs, a win nets 58 pips and a loss costs 42."
+    ],
+    [
+     516.097,
+     520.044,
+     "Break-even is 42 over 100: 42 percent."
+    ],
+    [
+     520.324,
+     523.14,
+     "Costs raised the bar by two percentage points."
+    ]
+   ],
+   "end": 523.14
+  },
+  {
+   "start": 523.89,
+   "sents": [
+    [
+     523.89,
+     526.194,
+     "Costs bite hardest on tight stops."
+    ],
+    [
+     526.474,
+     531.231,
+     "A 1.5-pip spread is 7.5 percent of a 20-pip stop."
+    ],
+    [
+     531.511,
+     534.519,
+     "On an 86-pip stop, it's under 2 percent."
+    ]
+   ],
+   "end": 534.519
+  },
+  {
+   "start": 535.819,
+   "sents": [
+    [
+     535.819,
+     537.569,
+     "Step five, the size."
+    ],
+    [
+     537.849,
+     540.11,
+     "Only now does the money come in."
+    ],
+    [
+     540.39,
+     547.153,
+     "Pick what you'll lose if the stop is hit: a fraction, r, of your equity, E, typically a quarter of a percent to one percent."
+    ]
+   ],
+   "end": 547.153
+  },
+  {
+   "start": 547.903,
+   "sents": [
+    [
+     547.903,
+     551.956,
+     "How much to risk is its own question, covered in the drawdowns class."
+    ],
+    [
+     552.236,
+     557.356,
+     "Here, half a percent of 100,000 dollars: 500 dollars."
+    ]
+   ],
+   "end": 557.356
+  },
+  {
+   "start": 558.106,
+   "sents": [
+    [
+     558.106,
+     563.461,
+     "Divide by what one lot loses over the stop: 86 pips, times the value of a pip."
+    ],
+    [
+     563.741,
+     567.645,
+     "For a standard lot of EUR/USD in a dollar account, that's 10 dollars."
+    ]
+   ],
+   "end": 567.645
+  },
+  {
+   "start": 568.395,
+   "sents": [
+    [
+     568.395,
+     572.597,
+     "500 over 860 is 0.581."
+    ],
+    [
+     572.877,
+     577.357,
+     "Round down, to 0.58 lots, so the risk never goes over the plan."
+    ]
+   ],
+   "end": 577.357
+  },
+  {
+   "start": 578.107,
+   "sents": [
+    [
+     578.107,
+     581.862,
+     "So if you're wrong, you lose $498.80."
+    ],
+    [
+     582.142,
+     589.075,
+     "If the target is hit, you make 0.58 times 150 times 10: 870 dollars."
+    ]
+   ],
+   "end": 589.075
+  },
+  {
+   "start": 590.375,
+   "sents": [
+    [
+     590.375,
+     592.957,
+     "Picture 10 sweets you're allowed to lose."
+    ],
+    [
+     593.237,
+     596.031,
+     "On a long, risky step, you bet fewer sweets."
+    ],
+    [
+     596.311,
+     597.975,
+     "On a short one, more."
+    ],
+    [
+     598.255,
+     601.349,
+     "Either way, the most you can lose is the same 10."
+    ]
+   ],
+   "end": 601.349
+  },
+  {
+   "start": 602.099,
+   "sents": [
+    [
+     602.099,
+     607.283,
+     "Now suppose your analysis put invalidation at 1.0700 instead."
+    ],
+    [
+     607.563,
+     609.973,
+     "Same buffer, same half-percent risk."
+    ],
+    [
+     610.253,
+     611.576,
+     "How many lots?"
+    ],
+    [
+     611.856,
+     613.477,
+     "Pause and decide."
+    ]
+   ],
+   "end": 613.477,
+   "ask": {
+    "q": "Invalidation at 1.0700 instead of 1.0780. Same buffer, same 0.5% risk. How many lots?",
+    "at": 613.477,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 622.227,
+   "sents": [
+    [
+     622.227,
+     627.966,
+     "The stop moves to 1.0684, so the distance is 166 pips."
+    ],
+    [
+     628.246,
+     634.305,
+     "500 over 1,660 is 0.301, so 0.30 lots."
+    ],
+    [
+     634.585,
+     642.051,
+     "The stop roughly doubled, the size roughly halved, and the loss if wrong is still about 500 dollars: 498."
+    ]
+   ],
+   "end": 642.051
+  },
+  {
+   "start": 642.801,
+   "sents": [
+    [
+     642.801,
+     644.401,
+     "And look at the target."
+    ],
+    [
+     644.681,
+     649.46,
+     "150 pips is now less than one stop distance: under 1R."
+    ],
+    [
+     649.74,
+     653.239,
+     "A wider honest stop can tell you the trade isn't worth taking."
+    ]
+   ],
+   "end": 653.239
+  },
+  {
+   "start": 653.989,
+   "sents": [
+    [
+     653.989,
+     655.119,
+     "One more."
+    ],
+    [
+     655.399,
+     660.221,
+     "Your honest invalidation is 150 pips away, and that loss scares you."
+    ],
+    [
+     660.501,
+     661.845,
+     "What do you change?"
+    ],
+    [
+     662.125,
+     663.746,
+     "Pause and decide."
+    ]
+   ],
+   "end": 663.746,
+   "ask": {
+    "q": "Your honest invalidation is 150 pips away and the loss scares you. What do you change?",
+    "at": 663.746,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 671.496,
+   "sents": [
+    [
+     671.496,
+     673.267,
+     "The size, not the stop."
+    ],
+    [
+     673.547,
+     680.245,
+     "Cut the lots so 150 pips costs an amount you accept, or wait for an entry closer to invalidation."
+    ],
+    [
+     680.525,
+     685.048,
+     "Pulling the stop in to 50 pips just gets you out while the thesis is still alive."
+    ]
+   ],
+   "end": 685.048
+  },
+  {
+   "start": 686.348,
+   "sents": [
+    [
+     686.348,
+     688.695,
+     "Here's the whole plan in one place."
+    ],
+    [
+     688.975,
+     694.159,
+     "The view: EUR/USD should recover toward 1.1000 over about three weeks."
+    ],
+    [
+     694.439,
+     696.999,
+     "Long from 1.0850."
+    ]
+   ],
+   "end": 696.999
+  },
+  {
+   "start": 697.749,
+   "sents": [
+    [
+     697.749,
+     702.869,
+     "Invalidation 1.0780, stop 1.0764."
+    ]
+   ],
+   "end": 702.869
+  },
+  {
+   "start": 703.619,
+   "sents": [
+    [
+     703.619,
+     709.315,
+     "Target 1.1000 at 1.74R, and 0.58 lots."
+    ]
+   ],
+   "end": 709.315
+  },
+  {
+   "start": 710.065,
+   "sents": [
+    [
+     710.065,
+     711.729,
+     "Two lines finish it."
+    ],
+    [
+     712.009,
+     718.153,
+     "The time stop: the thesis is about three weeks, so exit after 15 sessions if neither level is hit."
+    ]
+   ],
+   "end": 718.153
+  },
+  {
+   "start": 718.903,
+   "sents": [
+    [
+     718.903,
+     720.289,
+     "And the gap line."
+    ],
+    [
+     720.569,
+     727.609,
+     "If a weekend gap opened at 1.0700, the stop would fill there, not at 1.0764."
+    ],
+    [
+     727.889,
+     734.588,
+     "That's 150 pips: a loss of 870 dollars, 1.74 times the plan."
+    ]
+   ],
+   "end": 734.588
+  },
+  {
+   "start": 735.338,
+   "sents": [
+    [
+     735.338,
+     739.221,
+     "If that number is unacceptable, cut the size before the weekend."
+    ],
+    [
+     739.501,
+     743.895,
+     "The full lesson has a calculator that opens on exactly these inputs."
+    ]
+   ],
+   "end": 743.895
+  },
+  {
+   "start": 745.195,
+   "sents": [
+    [
+     745.195,
+     748.993,
+     "Now the same steps on a new trade, at 10 dollars a pip per lot."
+    ],
+    [
+     749.273,
+     756.654,
+     "Short GBP/USD at 1.2700, invalidation at 1.2780, ATR 80 pips."
+    ]
+   ],
+   "end": 756.654
+  },
+  {
+   "start": 757.404,
+   "sents": [
+    [
+     757.404,
+     766.172,
+     "A quarter-ATR buffer is 20 pips, so the stop goes above, at 1.2800: 100 pips, or 1.25 ATR."
+    ],
+    [
+     766.452,
+     774.623,
+     "The target, 1.2550, is 150 pips away, so R is 1.5 and break-even is 40 percent."
+    ],
+    [
+     774.903,
+     778.188,
+     "Risking 400 dollars: 0.40 lots."
+    ]
+   ],
+   "end": 778.188
+  },
+  {
+   "start": 778.938,
+   "sents": [
+    [
+     778.938,
+     781.498,
+     "Round three is yours, in the full lesson."
+    ],
+    [
+     781.778,
+     788.733,
+     "One hint: its stop ends up 0.87 ATR away, outside half an ATR of noise, but only just."
+    ]
+   ],
+   "end": 788.733
+  },
+  {
+   "start": 790.033,
+   "sents": [
+    [
+     790.033,
+     791.462,
+     "Back to our trade."
+    ],
+    [
+     791.742,
+     796.201,
+     "A second trader has the same view, but says: I only want to risk 20 pips."
+    ],
+    [
+     796.481,
+     799.339,
+     "So the stop goes at 1.0830."
+    ]
+   ],
+   "end": 799.339
+  },
+  {
+   "start": 800.089,
+   "sents": [
+    [
+     800.089,
+     805.551,
+     "That's 0.31 ATR from entry, inside the shaded band of ordinary noise."
+    ],
+    [
+     805.831,
+     809.649,
+     "Nothing about the thesis has changed at 1.0830."
+    ]
+   ],
+   "end": 809.649
+  },
+  {
+   "start": 810.399,
+   "sents": [
+    [
+     810.399,
+     815.455,
+     "On paper, R looks great: 150 over 20 is 7.5."
+    ],
+    [
+     815.735,
+     820.535,
+     "But many of the losses will just be the market breathing, so the real hit rate collapses."
+    ]
+   ],
+   "end": 820.535
+  },
+  {
+   "start": 821.285,
+   "sents": [
+    [
+     821.285,
+     823.269,
+     "Here's how that can play out."
+    ],
+    [
+     823.549,
+     828.819,
+     "An ordinary first morning dips through 1.0830, and the trader is stopped out."
+    ],
+    [
+     829.099,
+     832.427,
+     "Then price goes on to do exactly what the analysis said."
+    ]
+   ],
+   "end": 832.427
+  },
+  {
+   "start": 833.177,
+   "sents": [
+    [
+     833.177,
+     840.75,
+     "The analysis stop sits at 1.0764, 1.32 ATR away, just past where the thesis fails."
+    ],
+    [
+     841.03,
+     844.145,
+     "A stop-out there means something: the reason was wrong."
+    ],
+    [
+     844.425,
+     849.502,
+     "And the size shrinks to 0.58 lots, so the loss is still 500 dollars."
+    ]
+   ],
+   "end": 849.502
+  },
+  {
+   "start": 850.252,
+   "sents": [
+    [
+     850.252,
+     851.532,
+     "That's the trap."
+    ],
+    [
+     851.812,
+     855.737,
+     "A tight stop feels like discipline, and it makes R look spectacular."
+    ],
+    [
+     856.017,
+     861.82,
+     "But a stop inside the noise changes the win rate, not just the risk, so the impressive R is fiction."
+    ]
+   ],
+   "end": 861.82
+  },
+  {
+   "start": 863.12,
+   "sents": [
+    [
+     863.12,
+     865.573,
+     "Here's a day the stop wasn't the exit."
+    ],
+    [
+     865.853,
+     876.093,
+     "In September 2011, the Swiss National Bank, the SNB, set a minimum of 1.20 francs per euro, and promised unlimited purchases to defend it."
+    ]
+   ],
+   "end": 876.093
+  },
+  {
+   "start": 876.843,
+   "sents": [
+    [
+     876.843,
+     881.195,
+     "For over three years, EUR/CHF sat just above 1.20."
+    ],
+    [
+     881.475,
+     885.145,
+     "Many traders went long near the floor, with a stop a little below."
+    ],
+    [
+     885.425,
+     889.009,
+     "The floor couldn't break, they thought, so the stop was cheap insurance."
+    ]
+   ],
+   "end": 889.009
+  },
+  {
+   "start": 889.759,
+   "sents": [
+    [
+     889.759,
+     895.647,
+     "On the morning of 15 January 2015, the SNB dropped the floor without warning."
+    ],
+    [
+     895.927,
+     901.964,
+     "The franc jumped in minutes, and EUR/CHF briefly traded well below parity, one franc per euro."
+    ]
+   ],
+   "end": 901.964
+  },
+  {
+   "start": 902.714,
+   "sents": [
+    [
+     902.714,
+     905.082,
+     "There was almost no market in between."
+    ],
+    [
+     905.362,
+     911.015,
+     "Stop orders just under 1.20 were filled far lower, wherever the next real price was."
+    ]
+   ],
+   "end": 911.015
+  },
+  {
+   "start": 911.765,
+   "sents": [
+    [
+     911.765,
+     917.781,
+     "Losses were many times what the plans allowed, and some retail clients ended with negative balances."
+    ],
+    [
+     918.061,
+     924.909,
+     "The UK arm of the broker Alpari went into insolvency, and FXCM needed an emergency rescue loan."
+    ]
+   ],
+   "end": 924.909
+  },
+  {
+   "start": 925.659,
+   "sents": [
+    [
+     925.659,
+     927.985,
+     "The lesson isn't: never use stops."
+    ],
+    [
+     928.265,
+     930.227,
+     "The invalidation was right."
+    ],
+    [
+     930.507,
+     933.771,
+     "What failed was the idea that the stop would fill near it."
+    ],
+    [
+     934.051,
+     936.633,
+     "A stop is an order, not a guarantee."
+    ]
+   ],
+   "end": 936.633
+  },
+  {
+   "start": 937.933,
+   "sents": [
+    [
+     937.933,
+     945.741,
+     "Now put yourself on the 14th of January 2015, long EUR/CHF just above the floor, stop a little below."
+    ],
+    [
+     946.021,
+     948.901,
+     "Below 1.20, your thesis is dead."
+    ],
+    [
+     949.181,
+     951.058,
+     "How do you size the trade?"
+    ],
+    [
+     951.338,
+     952.831,
+     "Pause and pick one."
+    ]
+   ],
+   "end": 952.831,
+   "ask": {
+    "q": "Long EUR/CHF just above the 1.20 floor: size to the stop, add a gap line, skip, or remove the stop?",
+    "at": 952.831,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 961.581,
+   "sents": [
+    [
+     961.581,
+     964.205,
+     "A assumes the stop fills near its level."
+    ],
+    [
+     964.485,
+     969.008,
+     "If the floor goes, a big position turns a small planned loss into a huge one."
+    ],
+    [
+     969.288,
+     974.344,
+     "D turns an analysis into a belief: with no exit, there's no maximum loss at all."
+    ]
+   ],
+   "end": 974.344
+  },
+  {
+   "start": 975.094,
+   "sents": [
+    [
+     975.094,
+     977.334,
+     "C is safe, and sometimes right."
+    ],
+    [
+     977.614,
+     979.641,
+     "But the thesis may be sound."
+    ],
+    [
+     979.921,
+     981.798,
+     "The problem is the size."
+    ]
+   ],
+   "end": 981.798
+  },
+  {
+   "start": 982.548,
+   "sents": [
+    [
+     982.548,
+     984.041,
+     "B is the plan."
+    ],
+    [
+     984.321,
+     989.655,
+     "Keep the floor as invalidation, and add a gap line: the loss if price jumps far past the stop."
+    ],
+    [
+     989.935,
+     994.863,
+     "Size so that loss is one you can survive, which usually means a much smaller position."
+    ]
+   ],
+   "end": 994.863
+  },
+  {
+   "start": 996.163,
+   "sents": [
+    [
+     996.163,
+     998.189,
+     "How do professionals use this?"
+    ],
+    [
+     998.469,
+     1005.403,
+     "First, the stop, and often the target, go in as orders at entry, so the plan runs without a fresh decision under stress."
+    ]
+   ],
+   "end": 1005.403
+  },
+  {
+   "start": 1006.153,
+   "sents": [
+    [
+     1006.153,
+     1008.307,
+     "Second, everything is in R."
+    ],
+    [
+     1008.587,
+     1015.969,
+     "Results are logged as plus 1.7R, minus 1R, and so on, so trades of different sizes compare directly."
+    ],
+    [
+     1016.249,
+     1020.579,
+     "A minus 2.4R loss flags a stop that wasn't honoured, or a gap."
+    ]
+   ],
+   "end": 1020.579
+  },
+  {
+   "start": 1021.329,
+   "sents": [
+    [
+     1021.329,
+     1025.767,
+     "Third, time stops: many desks exit at the horizon, whatever the result."
+    ]
+   ],
+   "end": 1025.767
+  },
+  {
+   "start": 1026.517,
+   "sents": [
+    [
+     1026.517,
+     1028.714,
+     "Fourth, event and gap lines."
+    ],
+    [
+     1028.994,
+     1036.375,
+     "Before a central-bank meeting, a data release or a weekend, risk managers ask: what's the loss if price opens beyond the stop?"
+    ],
+    [
+     1036.655,
+     1039.237,
+     "They size to that number, not to the stop."
+    ]
+   ],
+   "end": 1039.237
+  },
+  {
+   "start": 1040.537,
+   "sents": [
+    [
+     1040.537,
+     1043.395,
+     "Here's the card to fill in before every trade."
+    ],
+    [
+     1043.675,
+     1046.598,
+     "If you can't fill in a line, you don't have a trade yet."
+    ]
+   ],
+   "end": 1046.598
+  },
+  {
+   "start": 1047.348,
+   "sents": [
+    [
+     1047.348,
+     1049.759,
+     "One: the thesis, in one sentence."
+    ],
+    [
+     1050.039,
+     1052.492,
+     "Two: the invalidation level, and why."
+    ],
+    [
+     1052.772,
+     1056.847,
+     "If the only reason is: that's what I can afford, go back to line one."
+    ]
+   ],
+   "end": 1056.847
+  },
+  {
+   "start": 1057.597,
+   "sents": [
+    [
+     1057.597,
+     1060.541,
+     "Three: the stop and its distance in ATRs."
+    ],
+    [
+     1060.821,
+     1064.277,
+     "Well under half an ATR means wait for a better entry."
+    ],
+    [
+     1064.557,
+     1066.903,
+     "Four: the targets and the time stop."
+    ]
+   ],
+   "end": 1066.903
+  },
+  {
+   "start": 1067.653,
+   "sents": [
+    [
+     1067.653,
+     1070.149,
+     "Five: R and the break-even hit rate."
+    ],
+    [
+     1070.429,
+     1073.416,
+     "Six: the size, rounded down, and the gap line."
+    ]
+   ],
+   "end": 1073.416
+  },
+  {
+   "start": 1074.166,
+   "sents": [
+    [
+     1074.166,
+     1075.915,
+     "Seven: a timestamp."
+    ],
+    [
+     1076.195,
+     1078.521,
+     "Written at this time, before entry."
+    ],
+    [
+     1078.801,
+     1082.897,
+     "Later, a decision journal grades this card, not the profit or loss."
+    ]
+   ],
+   "end": 1082.897
+  },
+  {
+   "start": 1084.197,
+   "sents": [
+    [
+     1084.197,
+     1085.946,
+     "Where do plans go wrong?"
+    ],
+    [
+     1086.226,
+     1088.85,
+     "First: stop from pain, size from hope."
+    ],
+    [
+     1089.13,
+     1093.567,
+     "Lots first, then a stop that keeps the loss comfortable, so it lands in the noise."
+    ]
+   ],
+   "end": 1093.567
+  },
+  {
+   "start": 1094.317,
+   "sents": [
+    [
+     1094.317,
+     1097.176,
+     "Second: the stop exactly at the obvious level."
+    ],
+    [
+     1097.456,
+     1101.189,
+     "Round numbers and prior lows attract stops and brief overshoots."
+    ],
+    [
+     1101.469,
+     1103.283,
+     "Put it beyond, with a buffer."
+    ]
+   ],
+   "end": 1103.283
+  },
+  {
+   "start": 1104.033,
+   "sents": [
+    [
+     1104.033,
+     1106.614,
+     "Third: moving the stop away once you're in."
+    ],
+    [
+     1106.894,
+     1109.774,
+     "That's a new, unplanned trade with a bigger loss."
+    ],
+    [
+     1110.054,
+     1114.427,
+     "Move a stop only toward profit, and only by a rule written in the plan."
+    ]
+   ],
+   "end": 1114.427
+  },
+  {
+   "start": 1115.177,
+   "sents": [
+    [
+     1115.177,
+     1118.655,
+     "Fourth: a 5R target the analysis can't justify."
+    ],
+    [
+     1118.935,
+     1122.647,
+     "Its tiny break-even rate means nothing if it never gets hit."
+    ]
+   ],
+   "end": 1122.647
+  },
+  {
+   "start": 1123.397,
+   "sents": [
+    [
+     1123.397,
+     1127.194,
+     "Fifth: ignoring costs in R, which hurts most on tight stops."
+    ],
+    [
+     1127.474,
+     1130.546,
+     "And sixth: treating the stop as a guaranteed exit."
+    ],
+    [
+     1130.826,
+     1134.303,
+     "Gaps, pegs and thin markets fill stops far beyond their level."
+    ]
+   ],
+   "end": 1134.303
+  },
+  {
+   "start": 1135.603,
+   "sents": [
+    [
+     1135.603,
+     1137.587,
+     "What has this desk tested?"
+    ],
+    [
+     1137.867,
+     1141.345,
+     "First, does writing the plan before the trade improve results?"
+    ],
+    [
+     1141.625,
+     1143.523,
+     "That hasn't been tested here."
+    ],
+    [
+     1143.803,
+     1147.259,
+     "There's no sample of plan-first versus plan-later trades."
+    ]
+   ],
+   "end": 1147.259
+  },
+  {
+   "start": 1148.009,
+   "sents": [
+    [
+     1148.009,
+     1157.951,
+     "The lesson sets out how to test it: alternate weeks between plans written first and levels set later, at least 100 trades in each, and compare average R after costs."
+    ]
+   ],
+   "end": 1157.951
+  },
+  {
+   "start": 1158.701,
+   "sents": [
+    [
+     1158.701,
+     1161.175,
+     "Second, a stop that ignored the structure."
+    ],
+    [
+     1161.455,
+     1164.634,
+     "The desk tested stacked confluence zones as entries."
+    ],
+    [
+     1164.914,
+     1170.034,
+     "On thirty-minute bars they lost money over 83k trades, in both halves."
+    ],
+    [
+     1170.314,
+     1172.661,
+     "On four-hour bars, a coin flip."
+    ],
+    [
+     1172.941,
+     1177.826,
+     "And the 8-pip stop, against about 46 pips of structure, tripled the stop-outs."
+    ]
+   ],
+   "end": 1177.826
+  },
+  {
+   "start": 1178.576,
+   "sents": [
+    [
+     1178.576,
+     1180.987,
+     "The zones had no edge either way."
+    ],
+    [
+     1181.267,
+     1184.808,
+     "The ledger's conclusion: don't revive them with a different stop."
+    ]
+   ],
+   "end": 1184.808
+  },
+  {
+   "start": 1185.558,
+   "sents": [
+    [
+     1185.558,
+     1186.966,
+     "Third, targets."
+    ],
+    [
+     1187.246,
+     1202.393,
+     "Across eight instruments and about 2,500 London sessions each, once price had reached the median daily band by 10:30 UK, the odds of reaching the 75th-percentile band before the close were 2.3 to 2.7 times the ordinary odds."
+    ],
+    [
+     1202.673,
+     1203.953,
+     "That held up."
+    ]
+   ],
+   "end": 1203.953
+  },
+  {
+   "start": 1204.703,
+   "sents": [
+    [
+     1204.703,
+     1208.777,
+     "Blue is the ordinary odds, green is after the median band was reached."
+    ],
+    [
+     1209.057,
+     1214.433,
+     "And once reached, the median band was the day's extreme in only 4 to 10 percent of sessions."
+    ],
+    [
+     1214.713,
+     1217.145,
+     "It's a target guide, never an entry."
+    ],
+    [
+     1217.425,
+     1220.135,
+     "The ledger still says the same as the lesson."
+    ]
+   ],
+   "end": 1220.135
+  },
+  {
+   "start": 1221.435,
+   "sents": [
+    [
+     1221.435,
+     1222.651,
+     "Let's recap."
+    ],
+    [
+     1222.931,
+     1227.837,
+     "Invalidation comes from the reason for the trade: the price where the thesis is wrong."
+    ],
+    [
+     1228.117,
+     1231.723,
+     "The stop goes just beyond it, outside the ordinary noise."
+    ]
+   ],
+   "end": 1231.723
+  },
+  {
+   "start": 1232.473,
+   "sents": [
+    [
+     1232.473,
+     1234.051,
+     "Size comes last."
+    ],
+    [
+     1234.331,
+     1239.622,
+     "Lots are the money at risk divided by the stop distance times the pip value, rounded down."
+    ],
+    [
+     1239.902,
+     1242.633,
+     "Fear goes in the size, never in the stop."
+    ]
+   ],
+   "end": 1242.633
+  },
+  {
+   "start": 1243.383,
+   "sents": [
+    [
+     1243.383,
+     1251.447,
+     "R sets the bar: break-even is one over one plus R, and 1.74R needs 36.4 percent before costs."
+    ],
+    [
+     1251.727,
+     1257.359,
+     "And a stop is an order, not a guarantee, so around pegs, events and weekends, size for the gap."
+    ]
+   ],
+   "end": 1257.359
+  },
+  {
+   "start": 1258.109,
+   "sents": [
+    [
+     1258.109,
+     1262.269,
+     "The full lesson has the trade-plan calculator and three practice rounds."
+    ],
+    [
+     1262.549,
+     1263.978,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1263.978
+  }
+ ]
+}
