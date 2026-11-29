@@ -1,0 +1,3512 @@
+{
+ "slug": "institutional-capm",
+ "title": "CAPM and beta, from scratch",
+ "lesson": "lessons/institutional-capm.html",
+ "minutes": 20,
+ "blurb": "Why one number, beta, is supposed to set every asset's return, how to work it out by hand, and why real stocks don't sit on the line.",
+ "sources": [
+  "lessons/institutional-capm.html",
+  "js/deskEvidence.js: hedge-method-comparison (related; the lesson itself is CONCEPT, no ledger entry for CAPM)"
+ ],
+ "scenes": [
+  {
+   "title": "Paid for the jumpiness",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture the whole stock market as one big crowd. Some days it has a good day, and everything rises. Some days it has a bad day, and everything falls.",
+     "do": [
+      {
+       "icon": "crowd",
+       "name": "crowd",
+       "x": 60,
+       "y": 60,
+       "s": 1.1,
+       "label": "the whole market",
+       "tone": "blue"
+      },
+      {
+       "icon": "up",
+       "name": "up",
+       "x": 330,
+       "y": 70,
+       "s": 0.9,
+       "label": "good day",
+       "tone": "green"
+      },
+      {
+       "icon": "dn",
+       "name": "down",
+       "x": 520,
+       "y": 70,
+       "s": 0.9,
+       "label": "bad day",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now look at one asset. Some assets are twice as jumpy as the market: up more on good days, down more on bad ones. Some move just like it. And some don't care what the market does at all.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 40,
+       "y": 240,
+       "w": 220,
+       "h": 90,
+       "text": "twice as jumpy",
+       "sub": "β = 2",
+       "tone": "red"
+      },
+      {
+       "box": "b1",
+       "x": 290,
+       "y": 240,
+       "w": 220,
+       "h": 90,
+       "text": "moves with it",
+       "sub": "β = 1",
+       "tone": "blue"
+      },
+      {
+       "box": "b0",
+       "x": 540,
+       "y": 240,
+       "w": 220,
+       "h": 90,
+       "text": "doesn't care",
+       "sub": "β = 0",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That jumpiness has a name: beta. And here's the big idea. You should only get paid extra, above the safe return, for jumpiness tied to the whole market. That's the one risk nobody can get rid of by simply holding more things.",
+     "do": [
+      {
+       "note": "big",
+       "x": 400,
+       "y": 380,
+       "text": "paid only for risk you can't diversify away",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The model built on that idea is the Capital Asset Pricing Model, CAPM for short.",
+     "speak": "The model built on that idea is the Capital Asset Pricing Model, cap M for short.",
+     "do": [
+      {
+       "note": "nm",
+       "x": 400,
+       "y": 425,
+       "text": "the Capital Asset Pricing Model (CAPM)",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The question Markowitz left open",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In our Markowitz class, we built the single best portfolio, given every asset's expected return and how they all move together. But that method never says where the expected returns come from.",
+     "do": [
+      {
+       "box": "mk",
+       "x": 40,
+       "y": 70,
+       "w": 330,
+       "h": 100,
+       "text": "Markowitz, 1952",
+       "sub": "best mix, GIVEN the returns",
+       "tone": "blue"
+      },
+      {
+       "box": "q",
+       "x": 430,
+       "y": 70,
+       "w": 330,
+       "h": 100,
+       "text": "but where do the",
+       "sub": "expected returns come from?",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "mk",
+        "q"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Black-Litterman's answer was: start from what the market's own weights imply. CAPM asks the same question one step further back.",
+     "speak": "Black-Litterman's answer was: start from what the market's own weights imply. cap M asks the same question one step further back.",
+     "do": [
+      {
+       "note": "bl",
+       "x": 400,
+       "y": 205,
+       "text": "Black-Litterman: start from the market's weights",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Suppose markets are in balance, and every investor is a rational optimiser with the same beliefs. What return must each asset offer, just to keep supply and demand for it in balance?",
+     "do": [
+      {
+       "box": "ap",
+       "x": 140,
+       "y": 235,
+       "w": 520,
+       "h": 80,
+       "text": "asset pricing, not portfolio building",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "William Sharpe in 1964, and John Lintner in 1965, answered it independently. Every later factor model either extends their answer or was written to fix it.",
+     "do": [
+      {
+       "box": "sl",
+       "x": 140,
+       "y": 335,
+       "w": 520,
+       "h": 90,
+       "text": "Sharpe 1964 · Lintner 1965",
+       "sub": "one factor: the market",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 1: same beliefs, same portfolio",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A quick reminder from the Markowitz class. Every mix of risky assets has a risk and an expected return. The best mixes trace a curve, called the efficient frontier.",
+     "do": [
+      {
+       "chart": "f",
+       "x": 40,
+       "y": 70,
+       "w": 430,
+       "h": 350,
+       "title": "expected return vs risk",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        12
+       ],
+       "yt": [
+        [
+         2,
+         "2%"
+        ],
+        [
+         7,
+         "7%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "total risk σ"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "fr",
+       "chart": "f",
+       "pts": [
+        [
+         4.74,
+         1.0
+        ],
+        [
+         4.51,
+         1.25
+        ],
+        [
+         4.29,
+         1.5
+        ],
+        [
+         4.07,
+         1.75
+        ],
+        [
+         3.87,
+         2.0
+        ],
+        [
+         3.69,
+         2.25
+        ],
+        [
+         3.52,
+         2.5
+        ],
+        [
+         3.37,
+         2.75
+        ],
+        [
+         3.24,
+         3.0
+        ],
+        [
+         3.14,
+         3.25
+        ],
+        [
+         3.06,
+         3.5
+        ],
+        [
+         3.02,
+         3.75
+        ],
+        [
+         3.0,
+         4.0
+        ],
+        [
+         3.02,
+         4.25
+        ],
+        [
+         3.06,
+         4.5
+        ],
+        [
+         3.14,
+         4.75
+        ],
+        [
+         3.24,
+         5.0
+        ],
+        [
+         3.37,
+         5.25
+        ],
+        [
+         3.52,
+         5.5
+        ],
+        [
+         3.69,
+         5.75
+        ],
+        [
+         3.87,
+         6.0
+        ],
+        [
+         4.07,
+         6.25
+        ],
+        [
+         4.29,
+         6.5
+        ],
+        [
+         4.51,
+         6.75
+        ],
+        [
+         4.74,
+         7.0
+        ],
+        [
+         4.98,
+         7.25
+        ],
+        [
+         5.23,
+         7.5
+        ],
+        [
+         5.49,
+         7.75
+        ],
+        [
+         5.74,
+         8.0
+        ],
+        [
+         6.01,
+         8.25
+        ],
+        [
+         6.27,
+         8.5
+        ],
+        [
+         6.55,
+         8.75
+        ],
+        [
+         6.82,
+         9.0
+        ],
+        [
+         7.1,
+         9.25
+        ],
+        [
+         7.37,
+         9.5
+        ]
+       ],
+       "tone": "blue",
+       "label": "efficient frontier",
+       "lat": [
+        7.4,
+        3.2
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now add a risk-free asset, one that pays a fixed return with no risk at all. Draw a straight line from it that just touches the curve. The point it touches is called the tangency portfolio, and that line is the best trade-off on offer.",
+     "do": [
+      {
+       "dot": "rf",
+       "chart": "f",
+       "at": [
+        0,
+        2
+       ],
+       "text": "risk-free",
+       "dx": 10,
+       "dy": 18,
+       "anchor": "start"
+      },
+      {
+       "series": "cm",
+       "chart": "f",
+       "pts": [
+        [
+         0,
+         2
+        ],
+        [
+         9.49,
+         12
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "t",
+       "chart": "f",
+       "at": [
+        4.74,
+        7
+       ],
+       "text": "tangency",
+       "tone": "amber",
+       "dx": 12,
+       "dy": 20,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "CAPM adds one assumption. Every investor shares exactly the same beliefs about returns, and about how assets move together.",
+     "speak": "cap M adds one assumption. Every investor shares exactly the same beliefs about returns, and about how assets move together.",
+     "do": [
+      {
+       "icon": "p1",
+       "name": "person",
+       "x": 500,
+       "y": 70,
+       "s": 0.6,
+       "label": "you",
+       "tone": "blue"
+      },
+      {
+       "icon": "p2",
+       "name": "person",
+       "x": 595,
+       "y": 70,
+       "s": 0.6,
+       "label": "me",
+       "tone": "blue"
+      },
+      {
+       "icon": "p3",
+       "name": "person",
+       "x": 690,
+       "y": 70,
+       "s": 0.6,
+       "label": "them",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So every investor's optimiser spits out the very same tangency portfolio.",
+     "do": [
+      {
+       "box": "same",
+       "x": 500,
+       "y": 250,
+       "w": 270,
+       "h": 100,
+       "text": "same beliefs",
+       "sub": "→ same tangency portfolio",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "p2",
+        "same"
+       ],
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 2: two-fund separation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A cautious investor holds mostly the risk-free asset, and a little of the tangency portfolio. A bold investor borrows at the risk-free rate, to hold more than 100 percent of it.",
+     "do": [
+      {
+       "chart": "g",
+       "x": 40,
+       "y": 70,
+       "w": 430,
+       "h": 350,
+       "title": "everyone lives on the straight line",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        12
+       ],
+       "yt": [
+        [
+         2,
+         "2%"
+        ],
+        [
+         7,
+         "7%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "total risk σ"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "fr",
+       "chart": "g",
+       "pts": [
+        [
+         4.74,
+         1.0
+        ],
+        [
+         4.51,
+         1.25
+        ],
+        [
+         4.29,
+         1.5
+        ],
+        [
+         4.07,
+         1.75
+        ],
+        [
+         3.87,
+         2.0
+        ],
+        [
+         3.69,
+         2.25
+        ],
+        [
+         3.52,
+         2.5
+        ],
+        [
+         3.37,
+         2.75
+        ],
+        [
+         3.24,
+         3.0
+        ],
+        [
+         3.14,
+         3.25
+        ],
+        [
+         3.06,
+         3.5
+        ],
+        [
+         3.02,
+         3.75
+        ],
+        [
+         3.0,
+         4.0
+        ],
+        [
+         3.02,
+         4.25
+        ],
+        [
+         3.06,
+         4.5
+        ],
+        [
+         3.14,
+         4.75
+        ],
+        [
+         3.24,
+         5.0
+        ],
+        [
+         3.37,
+         5.25
+        ],
+        [
+         3.52,
+         5.5
+        ],
+        [
+         3.69,
+         5.75
+        ],
+        [
+         3.87,
+         6.0
+        ],
+        [
+         4.07,
+         6.25
+        ],
+        [
+         4.29,
+         6.5
+        ],
+        [
+         4.51,
+         6.75
+        ],
+        [
+         4.74,
+         7.0
+        ],
+        [
+         4.98,
+         7.25
+        ],
+        [
+         5.23,
+         7.5
+        ],
+        [
+         5.49,
+         7.75
+        ],
+        [
+         5.74,
+         8.0
+        ],
+        [
+         6.01,
+         8.25
+        ],
+        [
+         6.27,
+         8.5
+        ],
+        [
+         6.55,
+         8.75
+        ],
+        [
+         6.82,
+         9.0
+        ],
+        [
+         7.1,
+         9.25
+        ],
+        [
+         7.37,
+         9.5
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "series": "cm",
+       "chart": "g",
+       "pts": [
+        [
+         0,
+         2
+        ],
+        [
+         9.49,
+         12
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "t",
+       "chart": "g",
+       "at": [
+        4.74,
+        7
+       ],
+       "text": "T",
+       "tone": "amber",
+       "dx": 12,
+       "dy": 18,
+       "anchor": "start"
+      },
+      {
+       "dot": "ca",
+       "chart": "g",
+       "at": [
+        1.6,
+        3.69
+       ],
+       "text": "cautious",
+       "tone": "green",
+       "dx": 10,
+       "dy": 20,
+       "anchor": "start"
+      },
+      {
+       "dot": "bo",
+       "chart": "g",
+       "at": [
+        8.0,
+        10.43
+       ],
+       "text": "bold",
+       "tone": "red",
+       "dx": 12,
+       "dy": 20,
+       "anchor": "start"
+      },
+      {
+       "box": "c",
+       "x": 500,
+       "y": 75,
+       "w": 270,
+       "h": 90,
+       "text": "cautious",
+       "sub": "lends: mostly risk-free",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "b",
+       "x": 500,
+       "y": 180,
+       "w": 270,
+       "h": 90,
+       "text": "bold",
+       "sub": "borrows: over 100% of T",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. The cautious investor and the bold one: do they hold different mixes of risky assets? Pause and decide.",
+     "ask": {
+      "q": "Cautious and bold investors: do they hold different mixes of RISKY assets?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "No. The risky part is the exact same portfolio, just scaled up or down. Only the amount of lending or borrowing differs. That's the two-fund separation theorem: everyone holds just two funds, the risk-free asset and one risky portfolio.",
+     "do": [
+      {
+       "box": "tf",
+       "x": 500,
+       "y": 290,
+       "w": 270,
+       "h": 120,
+       "text": "two-fund\nseparation",
+       "sub": "risk-free + 1 risky fund",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 3: it has to be the market",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now put the steps together. Every investor holds a scaled copy of the same one risky portfolio, and nothing else. So what must that portfolio be?",
+     "do": [
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 50,
+       "y": 55,
+       "s": 1.0,
+       "label": "every investor",
+       "tone": "blue"
+      },
+      {
+       "box": "one",
+       "x": 330,
+       "y": 80,
+       "w": 430,
+       "h": 80,
+       "text": "one common risky portfolio",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "cr",
+        "one"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every share of every company has to be owned by someone. If a stock were left out, or held at the wrong weight, nobody would be holding the shares that actually exist. In balance, that can't happen.",
+     "do": [
+      {
+       "box": "own",
+       "x": 40,
+       "y": 215,
+       "w": 720,
+       "h": 90,
+       "text": "every share must be owned by someone",
+       "sub": "leave a stock out, and its shares go unheld",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the common portfolio must hold every risky asset, in proportion to its market value. That's called the market portfolio. The tangency portfolio and the market have become the same thing.",
+     "do": [
+      {
+       "box": "mp",
+       "x": 40,
+       "y": 325,
+       "w": 720,
+       "h": 95,
+       "text": "tangency portfolio = the market portfolio",
+       "sub": "every risky asset, at its market-value weight",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 4: the CAPM equation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The last step is a short piece of algebra, which the lesson names but doesn't fully derive. If no nudge to any one asset's weight can improve the market portfolio, then each asset's reward must be in proportion to how much it adds to the market's risk. Out comes one equation.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 75,
+       "size": 40,
+       "parts": [
+        [
+         "E[Rᵢ]",
+         "lhs"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "Rf",
+         "rf",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "βᵢ",
+         "b",
+         null,
+         true
+        ],
+        [
+         " (E[Rm] − Rf)",
+         "prem",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "lhs",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Start with the floor. An asset with no exposure to the market should earn only the risk-free rate. In our example, that's 2 percent.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "rf"
+      },
+      {
+       "hl": "e",
+       "part": "rf",
+       "tone": "blue"
+      },
+      {
+       "box": "rf",
+       "x": 40,
+       "y": 150,
+       "w": 230,
+       "h": 90,
+       "text": "Rf: risk-free",
+       "sub": "the floor: 2%",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Add the market risk premium: the extra return investors demand for holding risky assets at all. Our toy market averages 7 percent, so the premium is 7 minus 2: 5 points.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "p",
+        "prem"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "prem",
+       "tone": "green"
+      },
+      {
+       "box": "pr",
+       "x": 285,
+       "y": 150,
+       "w": 250,
+       "h": 90,
+       "text": "E[Rm] − Rf: premium",
+       "sub": "7 − 2 = 5 points",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Then scale that premium by beta, the market risk this asset carries. Risk that belongs to one asset alone, the kind you can diversify away, earns nothing.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "b"
+      },
+      {
+       "hl": "e",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "box": "bb",
+       "x": 550,
+       "y": 150,
+       "w": 210,
+       "h": 90,
+       "text": "β: exposure",
+       "sub": "the only paid risk",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "And on the left, E of R i: the expected return asset i must offer, to be worth holding. The whole prediction lives in that one number, beta.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "lh",
+       "x": 40,
+       "y": 275,
+       "w": 720,
+       "h": 90,
+       "text": "E[Rᵢ]: the return asset i must offer",
+       "sub": "everything hangs on one number per asset: β",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading beta",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Read it in plain words. A beta of zero means no exposure to market moves, so the asset earns just the risk-free rate: 2 percent.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 50,
+       "y": 60,
+       "w": 450,
+       "h": 360,
+       "title": "what CAPM says each beta must earn",
+       "xd": [
+        -0.5,
+        2.5
+       ],
+       "yd": [
+        0,
+        14
+       ],
+       "yt": [
+        [
+         2,
+         "2%"
+        ],
+        [
+         7,
+         "7%"
+        ],
+        [
+         12,
+         "12%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "β 0"
+        ],
+        [
+         1,
+         "β 1"
+        ],
+        [
+         2,
+         "β 2"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "r0",
+       "chart": "r",
+       "data": [
+        [
+         0,
+         2,
+         "2%",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "x0",
+       "x": 530,
+       "y": 70,
+       "w": 240,
+       "h": 80,
+       "text": "β 0 → 2%",
+       "sub": "just the floor",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A beta of one moves exactly with the market, so it earns the market's own return: 2 plus 5, which is 7 percent.",
+     "do": [
+      {
+       "bars": "r1",
+       "chart": "r",
+       "data": [
+        [
+         1,
+         7,
+         "7%",
+         "green"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "x1",
+       "x": 530,
+       "y": 170,
+       "w": 240,
+       "h": 80,
+       "text": "β 1 → 7%",
+       "sub": "the market's return",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Your turn. An asset with a beta of 2 is twice as exposed to market swings as the market itself. What return does CAPM say it needs? Pause and work it out.",
+     "speak": "Your turn. An asset with a beta of 2 is twice as exposed to market swings as the market itself. What return does cap M say it needs? Pause and work it out.",
+     "ask": {
+      "q": "Risk-free 2%, market premium 5 points. What return must a beta-2 asset offer?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "x2",
+       "x": 530,
+       "y": 270,
+       "w": 240,
+       "h": 80,
+       "text": "β 2",
+       "sub": "needs how much?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "12 percent: 2, plus 2 times 5. Twice the market premium, on top of the risk-free rate. And notice the three bars sit on one straight line.",
+     "do": [
+      {
+       "sub": "x2",
+       "text": "2 + 2 × 5 = 12%"
+      },
+      {
+       "bars": "r2",
+       "chart": "r",
+       "data": [
+        [
+         2,
+         12,
+         "12%",
+         "amber"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "series": "ln",
+       "chart": "r",
+       "pts": [
+        [
+         -0.3,
+         0.5
+        ],
+        [
+         2.3,
+         13.5
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Beta is a regression slope",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So where does beta come from? It's how much the asset moves together with the market, divided by how much the market moves on its own.",
+     "do": [
+      {
+       "eq": "be",
+       "x": 400,
+       "y": 60,
+       "size": 34,
+       "parts": [
+        [
+         "β = ",
+         "b"
+        ],
+        [
+         "Cov(Rᵢ, Rm)",
+         "cov",
+         "blue"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "Var(Rm)",
+         "var",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's Asset A from the coming worked example, plotted against the market. The best-fit line through the points has a slope of one half. That slope is A's beta.",
+     "do": [
+      {
+       "chart": "s",
+       "x": 40,
+       "y": 110,
+       "w": 390,
+       "h": 310,
+       "title": "Asset A vs the market, 5 years",
+       "xd": [
+        -5,
+        17
+       ],
+       "yd": [
+        -3,
+        11
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5%"
+        ],
+        [
+         10,
+         "10%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         8,
+         "8%"
+        ],
+        [
+         15,
+         "15%"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      },
+      {
+       "series": "fit",
+       "chart": "s",
+       "pts": [
+        [
+         -4,
+         -1
+        ],
+        [
+         16,
+         9
+        ]
+       ],
+       "tone": "amber",
+       "label": "slope 0.5",
+       "lat": [
+        10,
+        8.6
+       ]
+      },
+      {
+       "dot": "d0",
+       "chart": "s",
+       "at": [
+        8,
+        5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d1",
+       "chart": "s",
+       "at": [
+        -3,
+        -0.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d2",
+       "chart": "s",
+       "at": [
+        15,
+        8.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d3",
+       "chart": "s",
+       "at": [
+        6,
+        4
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d4",
+       "chart": "s",
+       "at": [
+        9,
+        5.5
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's not a new formula. It's exactly the slope from our correlation and regression class: covariance over variance, with the market's return playing the part of X.",
+     "do": [
+      {
+       "box": "pr",
+       "x": 450,
+       "y": 120,
+       "w": 320,
+       "h": 90,
+       "text": "the regression class's slope",
+       "sub": "β̂ = Cov(X,Y) / Var(X)",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Written as a regression, the asset's excess return, its return above the risk-free rate, is alpha, plus beta times the market's excess return, plus noise. Alpha is the part beta doesn't explain, and epsilon is each year's leftover wobble.",
+     "do": [
+      {
+       "hide": "be"
+      },
+      {
+       "eq": "rg",
+       "x": 400,
+       "y": 60,
+       "size": 30,
+       "parts": [
+        [
+         "Rᵢ − Rf = ",
+         "y"
+        ],
+        [
+         "α",
+         "a",
+         "red"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "β",
+         "b",
+         "amber"
+        ],
+        [
+         " (Rm − Rf) + ",
+         "x"
+        ],
+        [
+         "ε",
+         "e",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "CAPM adds only one thing on top of the arithmetic: an economic claim that this slope sets the return the asset deserves.",
+     "speak": "cap M adds only one thing on top of the arithmetic: an economic claim that this slope sets the return the asset deserves.",
+     "do": [
+      {
+       "box": "cl",
+       "x": 450,
+       "y": 240,
+       "w": 320,
+       "h": 110,
+       "text": "CAPM's one extra claim:\nthis slope sets the\nreturn you deserve",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two lines that get confused",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two lines in CAPM get mixed up all the time. Both put expected return up the side. The difference is along the bottom.",
+     "speak": "Two lines in cap M get mixed up all the time. Both put expected return up the side. The difference is along the bottom.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 345,
+       "h": 300,
+       "title": "Capital Market Line",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        12
+       ],
+       "yt": [
+        [
+         2,
+         "2%"
+        ],
+        [
+         7,
+         "7%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "total risk σ"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "chart": "m",
+       "x": 415,
+       "y": 70,
+       "w": 345,
+       "h": 300,
+       "title": "Security Market Line",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        13
+       ],
+       "yt": [
+        [
+         2,
+         "2%"
+        ],
+        [
+         7,
+         "7%"
+        ],
+        [
+         12,
+         "12%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "β 1"
+        ],
+        [
+         2,
+         "β 2"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "The Capital Market Line plots return against total risk, sigma, the standard deviation. Only efficient portfolios sit on it: blends of the risk-free asset and the market. Its slope is the market's Sharpe ratio, its return per unit of risk.",
+     "do": [
+      {
+       "series": "cm",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         2
+        ],
+        [
+         9.49,
+         12
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "mk",
+       "chart": "c",
+       "at": [
+        4.74,
+        7
+       ],
+       "text": "market",
+       "tone": "blue",
+       "dx": 10,
+       "dy": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "n1",
+       "x": 212,
+       "y": 405,
+       "text": "total risk σ · efficient portfolios only",
+       "size": 17,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The Security Market Line plots return against beta alone. Every correctly priced asset sits on it, even one badly diversified stock. It's the CAPM equation drawn as a line: it starts at the risk-free rate, and its slope is the market premium.",
+     "speak": "The Security Market Line plots return against beta alone. Every correctly priced asset sits on it, even one badly diversified stock. It's the cap M equation drawn as a line: it starts at the risk-free rate, and its slope is the market premium.",
+     "do": [
+      {
+       "series": "sm",
+       "chart": "m",
+       "pts": [
+        [
+         0,
+         2
+        ],
+        [
+         2,
+         12
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "m1",
+       "chart": "m",
+       "at": [
+        1,
+        7
+       ],
+       "text": "market",
+       "tone": "amber",
+       "dx": 10,
+       "dy": 20,
+       "anchor": "start"
+      },
+      {
+       "note": "n2",
+       "x": 588,
+       "y": 405,
+       "text": "β only · every priced asset",
+       "size": 17,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A test for you. A colleague plots one poorly diversified stock against total risk, and says it should sit on the Capital Market Line. What's wrong with that? Pause and decide.",
+     "ask": {
+      "q": "One poorly diversified stock, plotted against total risk σ. Should it sit on the Capital Market Line?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "That line only describes efficient portfolios. A single stock carries its own risk, which isn't paid for, so it sits to the right of the line. The line that makes a pricing claim about that stock is the Security Market Line, against beta.",
+     "do": [
+      {
+       "dot": "one",
+       "chart": "c",
+       "at": [
+        8.2,
+        4.5
+       ],
+       "text": "one stock",
+       "tone": "red",
+       "dx": 0,
+       "dy": 24,
+       "anchor": "middle"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 435,
+       "text": "a single stock sits right of the CML; the SML is the one that prices it",
+       "size": 17,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The assumptions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "CAPM leans on a short list of assumptions. First, a single period: investors choose a portfolio once, for one horizon, and hold it. Second, identical expectations: everyone agrees on every expected return, variance and covariance.",
+     "speak": "cap M leans on a short list of assumptions. First, a single period: investors choose a portfolio once, for one horizon, and hold it. Second, identical expectations: everyone agrees on every expected return, variance and covariance.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what CAPM assumes",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 90,
+       "text": "single period",
+       "sub": "choose once, hold, no rebalancing",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "a2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 90,
+       "text": "identical expectations",
+       "sub": "everyone agrees on every number",
+       "tone": "purple",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Third, no taxes or trading costs: trading is free and instant. Fourth, anyone can borrow or lend as much as they like at the risk-free rate. That's what makes the straight line possible.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 90,
+       "text": "no taxes or costs",
+       "sub": "free, instant, frictionless",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "box": "a4",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 90,
+       "text": "unlimited borrowing",
+       "sub": "as much as you like at Rf",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Every one of these is known to be false. Investors disagree all the time. Trading costs money. And almost nobody can borrow at the risk-free rate, let alone in unlimited size.",
+     "do": [
+      {
+       "box": "f",
+       "x": 40,
+       "y": 285,
+       "w": 720,
+       "h": 65,
+       "text": "every one is known to be false",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And that's the point. CAPM is a deliberately stripped-down baseline: the simplest model that still makes a specific, testable prediction for every asset.",
+     "speak": "And that's the point. cap M is a deliberately stripped-down baseline: the simplest model that still makes a specific, testable prediction for every asset.",
+     "do": [
+      {
+       "note": "pt",
+       "x": 400,
+       "y": 395,
+       "text": "a clean baseline with a testable prediction",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the market",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Time for numbers. Here's a toy universe, made up for illustration: a market index, three assets, five years of returns, and a risk-free rate of 2 percent.",
+     "do": [
+      {
+       "note": "h0",
+       "x": 300,
+       "y": 70,
+       "text": "year 1",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "note": "h1",
+       "x": 390,
+       "y": 70,
+       "text": "year 2",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "note": "h2",
+       "x": 480,
+       "y": 70,
+       "text": "year 3",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "note": "h3",
+       "x": 570,
+       "y": 70,
+       "text": "year 4",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "note": "h4",
+       "x": 660,
+       "y": 70,
+       "text": "year 5",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "note": "ml",
+       "x": 40,
+       "y": 110,
+       "text": "Market (%)",
+       "size": 21,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "note": "m0",
+       "x": 300,
+       "y": 110,
+       "text": "8",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "m1",
+       "x": 390,
+       "y": 110,
+       "text": "−3",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "m2",
+       "x": 480,
+       "y": 110,
+       "text": "15",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "m3",
+       "x": 570,
+       "y": 110,
+       "text": "6",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "m4",
+       "x": 660,
+       "y": 110,
+       "text": "9",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "al",
+       "x": 40,
+       "y": 150,
+       "text": "Asset A (%)",
+       "size": 21,
+       "anchor": "start"
+      },
+      {
+       "note": "a0",
+       "x": 300,
+       "y": 150,
+       "text": "5",
+       "size": 21
+      },
+      {
+       "note": "a1",
+       "x": 390,
+       "y": 150,
+       "text": "−0.5",
+       "size": 21
+      },
+      {
+       "note": "a2",
+       "x": 480,
+       "y": 150,
+       "text": "8.5",
+       "size": 21
+      },
+      {
+       "note": "a3",
+       "x": 570,
+       "y": 150,
+       "text": "4",
+       "size": 21
+      },
+      {
+       "note": "a4",
+       "x": 660,
+       "y": 150,
+       "text": "5.5",
+       "size": 21
+      },
+      {
+       "note": "bl",
+       "x": 40,
+       "y": 190,
+       "text": "Asset B (%)",
+       "size": 21,
+       "anchor": "start"
+      },
+      {
+       "note": "b0",
+       "x": 300,
+       "y": 190,
+       "text": "15",
+       "size": 21
+      },
+      {
+       "note": "b1",
+       "x": 390,
+       "y": 190,
+       "text": "−1.5",
+       "size": 21
+      },
+      {
+       "note": "b2",
+       "x": 480,
+       "y": 190,
+       "text": "25.5",
+       "size": 21
+      },
+      {
+       "note": "b3",
+       "x": 570,
+       "y": 190,
+       "text": "12",
+       "size": 21
+      },
+      {
+       "note": "b4",
+       "x": 660,
+       "y": 190,
+       "text": "16.5",
+       "size": 21
+      },
+      {
+       "note": "cl",
+       "x": 40,
+       "y": 230,
+       "text": "Asset C (%)",
+       "size": 21,
+       "anchor": "start"
+      },
+      {
+       "note": "c0",
+       "x": 300,
+       "y": 230,
+       "text": "4.4",
+       "size": 21
+      },
+      {
+       "note": "c1",
+       "x": 390,
+       "y": 230,
+       "text": "−4.4",
+       "size": 21
+      },
+      {
+       "note": "c2",
+       "x": 480,
+       "y": 230,
+       "text": "10",
+       "size": 21
+      },
+      {
+       "note": "c3",
+       "x": 570,
+       "y": 230,
+       "text": "2.8",
+       "size": 21
+      },
+      {
+       "note": "c4",
+       "x": 660,
+       "y": 230,
+       "text": "5.2",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "First, the market's average. 8, minus 3, 15, 6 and 9 add up to 35. Divided by 5 years, that's 7 percent.",
+     "do": [
+      {
+       "note": "avh",
+       "x": 745,
+       "y": 70,
+       "text": "average",
+       "size": 17,
+       "tone": "blue"
+      },
+      {
+       "note": "av",
+       "x": 745,
+       "y": 110,
+       "text": "7",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Next, how far each year sits from that average: 1, minus 10, 8, minus 1, and 2.",
+     "do": [
+      {
+       "note": "dvl",
+       "x": 40,
+       "y": 300,
+       "text": "market − 7",
+       "size": 21,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "note": "dv0",
+       "x": 300,
+       "y": 300,
+       "text": "1",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "dv1",
+       "x": 390,
+       "y": 300,
+       "text": "−10",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "dv2",
+       "x": 480,
+       "y": 300,
+       "text": "8",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "dv3",
+       "x": 570,
+       "y": 300,
+       "text": "−1",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "dv4",
+       "x": 660,
+       "y": 300,
+       "text": "2",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Square them: 1, 100, 64, 1 and 4. They add to 170. Divided by 5, the market's variance is 34. That's the bottom of the beta fraction.",
+     "do": [
+      {
+       "note": "sql",
+       "x": 40,
+       "y": 340,
+       "text": "squared",
+       "size": 21,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "sq0",
+       "x": 300,
+       "y": 340,
+       "text": "1",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "sq1",
+       "x": 390,
+       "y": 340,
+       "text": "100",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "sq2",
+       "x": 480,
+       "y": 340,
+       "text": "64",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "sq3",
+       "x": 570,
+       "y": 340,
+       "text": "1",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "sq4",
+       "x": 660,
+       "y": 340,
+       "text": "4",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "vr",
+       "x": 400,
+       "y": 400,
+       "text": "170 ÷ 5 = 34 = Var(market)",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: beta",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now Asset A. Its average is 4.5 percent. So its distances from average are: 0.5, minus 5, 4, minus 0.5, and 1.",
+     "speak": "Now Asset A. Its average is 4 point five percent. So its distances from average are: nought point five, minus 5, 4, minus nought point five, and 1.",
+     "do": [
+      {
+       "note": "mdl",
+       "x": 40,
+       "y": 80,
+       "text": "market − 7",
+       "size": 21,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "note": "md0",
+       "x": 300,
+       "y": 80,
+       "text": "1",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "md1",
+       "x": 390,
+       "y": 80,
+       "text": "−10",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "md2",
+       "x": 480,
+       "y": 80,
+       "text": "8",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "md3",
+       "x": 570,
+       "y": 80,
+       "text": "−1",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "md4",
+       "x": 660,
+       "y": 80,
+       "text": "2",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "adl",
+       "x": 40,
+       "y": 120,
+       "text": "A − 4.5",
+       "size": 21,
+       "anchor": "start",
+       "tone": "purple"
+      },
+      {
+       "note": "ad0",
+       "x": 300,
+       "y": 120,
+       "text": "0.5",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "note": "ad1",
+       "x": 390,
+       "y": 120,
+       "text": "−5",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "note": "ad2",
+       "x": 480,
+       "y": 120,
+       "text": "4",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "note": "ad3",
+       "x": 570,
+       "y": 120,
+       "text": "−0.5",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "note": "ad4",
+       "x": 660,
+       "y": 120,
+       "text": "1",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Multiply each pair, year by year: 0.5, 50, 32, 0.5 and 2. They add to 85. Divided by 5, the covariance of A with the market is 17.",
+     "speak": "Multiply each pair, year by year: nought point five, 50, 32, nought point five and 2. They add to 85. Divided by 5, the covariance of A with the market is 17.",
+     "do": [
+      {
+       "note": "prl",
+       "x": 40,
+       "y": 160,
+       "text": "multiplied",
+       "size": 21,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "note": "pr0",
+       "x": 300,
+       "y": 160,
+       "text": "0.5",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "pr1",
+       "x": 390,
+       "y": 160,
+       "text": "50",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "pr2",
+       "x": 480,
+       "y": 160,
+       "text": "32",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "pr3",
+       "x": 570,
+       "y": 160,
+       "text": "0.5",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "pr4",
+       "x": 660,
+       "y": 160,
+       "text": "2",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "cv",
+       "x": 400,
+       "y": 215,
+       "text": "85 ÷ 5 = 17 = Cov(A, market)",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So A's beta is 17 over 34: 0.5. Half as jumpy as the market.",
+     "speak": "So A's beta is 17 over 34: nought point five. Half as jumpy as the market.",
+     "do": [
+      {
+       "eq": "ba",
+       "x": 400,
+       "y": 270,
+       "size": 34,
+       "parts": [
+        [
+         "β",
+         "b"
+        ],
+        [
+         "A",
+         "s"
+        ],
+        [
+         " = 17 / 34 = ",
+         "f"
+        ],
+        [
+         "0.50",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Your turn. B and C follow the same steps. B's covariance with the market comes out at 51. What's B's beta? Pause and work it out.",
+     "ask": {
+      "q": "Var(market) = 34. B's covariance with the market is 51. What is B's beta?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "51 over 34 is 1.5. And C's covariance is 27.2, so its beta is 0.8.",
+     "speak": "51 over 34 is 1 point five. And C's covariance is 27 point two, so its beta is nought point eight.",
+     "do": [
+      {
+       "box": "bb",
+       "x": 40,
+       "y": 320,
+       "w": 340,
+       "h": 80,
+       "text": "βB = 51 / 34 = 1.50",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "bc",
+       "x": 420,
+       "y": 320,
+       "w": 340,
+       "h": 80,
+       "text": "βC = 27.2 / 34 = 0.80",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Predicted versus earned",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now CAPM's prediction for each asset: 2, plus beta times 5. A should earn 4.5 percent. B should earn 9.5. And C should earn 6.",
+     "speak": "Now cap M's prediction for each asset: 2, plus beta times 5. A should earn 4 point five percent. B should earn 9 point five. And C should earn 6.",
+     "do": [
+      {
+       "note": "h0",
+       "x": 90,
+       "y": 70,
+       "text": "asset",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "h1",
+       "x": 220,
+       "y": 70,
+       "text": "beta",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "h2",
+       "x": 390,
+       "y": 70,
+       "text": "CAPM says",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "h3",
+       "x": 560,
+       "y": 70,
+       "text": "earned",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "h4",
+       "x": 700,
+       "y": 70,
+       "text": "alpha",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "f",
+       "x": 390,
+       "y": 95,
+       "text": "2 + β × 5",
+       "size": 16,
+       "tone": "blue"
+      },
+      {
+       "note": "a0",
+       "x": 90,
+       "y": 140,
+       "text": "A",
+       "size": 22
+      },
+      {
+       "note": "a1",
+       "x": 220,
+       "y": 140,
+       "text": "0.50",
+       "size": 22
+      },
+      {
+       "note": "a2",
+       "x": 390,
+       "y": 140,
+       "text": "4.5%",
+       "size": 22
+      },
+      {
+       "note": "b0",
+       "x": 90,
+       "y": 190,
+       "text": "B",
+       "size": 22
+      },
+      {
+       "note": "b1",
+       "x": 220,
+       "y": 190,
+       "text": "1.50",
+       "size": 22
+      },
+      {
+       "note": "b2",
+       "x": 390,
+       "y": 190,
+       "text": "9.5%",
+       "size": 22
+      },
+      {
+       "note": "c0",
+       "x": 90,
+       "y": 240,
+       "text": "C",
+       "size": 22
+      },
+      {
+       "note": "c1",
+       "x": 220,
+       "y": 240,
+       "text": "0.80",
+       "size": 22
+      },
+      {
+       "note": "c2",
+       "x": 390,
+       "y": 240,
+       "text": "6.0%",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Then what each actually earned, on average over the five years. A: 4.5 percent. B: 13.5. C: 3.6.",
+     "speak": "Then what each actually earned, on average over the five years. A: 4 point five percent. B: 13 point five. C: 3 point six.",
+     "do": [
+      {
+       "note": "ae",
+       "x": 560,
+       "y": 140,
+       "text": "4.5%",
+       "size": 22
+      },
+      {
+       "note": "be",
+       "x": 560,
+       "y": 190,
+       "text": "13.5%",
+       "size": 22
+      },
+      {
+       "note": "ce",
+       "x": 560,
+       "y": 240,
+       "text": "3.6%",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A question. B was predicted 9.5 percent, and earned 13.5. What do we call that gap, and what does CAPM's own theory say it should be? Pause and decide.",
+     "speak": "A question. B was predicted 9 point five percent, and earned 13 point five. What do we call that gap, and what does cap M's own theory say it should be? Pause and decide.",
+     "ask": {
+      "q": "B: predicted 9.5%, earned 13.5%. What is the 4-point gap called, and what should it be under CAPM?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "That 4 point gap is alpha: the part of the return that beta doesn't explain. CAPM says beta is a complete summary of the risk that's paid, so every alpha should be zero. A has zero. B has plus 4. C has minus 2.4.",
+     "speak": "That 4 point gap is alpha: the part of the return that beta doesn't explain. cap M says beta is a complete summary of the risk that's paid, so every alpha should be zero. A has zero. B has plus 4. C has minus 2 point four.",
+     "do": [
+      {
+       "note": "aa",
+       "x": 700,
+       "y": 140,
+       "text": "0.0",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "note": "ba",
+       "x": 700,
+       "y": 190,
+       "text": "+4.0",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "ca",
+       "x": 700,
+       "y": 240,
+       "text": "−2.4",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "note": "al",
+       "x": 400,
+       "y": 305,
+       "text": "alpha = earned − predicted   (CAPM: it should be 0)",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In this toy, A's returns were built as a pure, scaled copy of the market, so beta captures everything about it. B and C were not. That leftover is exactly what a skilled manager, or a bigger model, is trying to explain.",
+     "do": [
+      {
+       "box": "lo",
+       "x": 90,
+       "y": 335,
+       "w": 620,
+       "h": 90,
+       "text": "A: pure copy of the market → α = 0",
+       "sub": "B and C: a leftover beta can't explain",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Alpha on the line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's draw it on the Security Market Line. Beta along the bottom, expected return up the side. The line starts at 2 percent and climbs 5 points for each unit of beta.",
+     "do": [
+      {
+       "chart": "l",
+       "x": 60,
+       "y": 55,
+       "w": 680,
+       "h": 370,
+       "title": "the Security Market Line: E[R] = 2% + β × 5%",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        15
+       ],
+       "yt": [
+        [
+         2,
+         "2%"
+        ],
+        [
+         7,
+         "7%"
+        ],
+        [
+         12,
+         "12%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "β 0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1.0"
+        ],
+        [
+         1.5,
+         "1.5"
+        ],
+        [
+         2,
+         "2.0"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "sml",
+       "chart": "l",
+       "pts": [
+        [
+         0,
+         2
+        ],
+        [
+         2,
+         12
+        ]
+       ],
+       "tone": "blue",
+       "label": "SML",
+       "lat": [
+        1.85,
+        10.4
+       ]
+      },
+      {
+       "dot": "rf",
+       "chart": "l",
+       "at": [
+        0,
+        2
+       ],
+       "text": "risk-free 2%",
+       "dx": 12,
+       "dy": -12,
+       "anchor": "start"
+      },
+      {
+       "dot": "mk",
+       "chart": "l",
+       "at": [
+        1,
+        7
+       ],
+       "text": "market, β 1",
+       "dx": 12,
+       "dy": 22,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Asset A, beta 0.5, earned 4.5 percent. It sits right on the line.",
+     "speak": "Asset A, beta nought point five, earned 4 point five percent. It sits right on the line.",
+     "do": [
+      {
+       "dot": "A",
+       "chart": "l",
+       "at": [
+        0.5,
+        4.5
+       ],
+       "text": "A · α 0",
+       "tone": "green",
+       "dx": -12,
+       "dy": -12,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Asset B, beta 1.5, should earn 9.5 but earned 13.5. It sits 4 points above the line.",
+     "speak": "Asset B, beta 1 point five, should earn 9 point five but earned 13 point five. It sits 4 points above the line.",
+     "do": [
+      {
+       "series": "gb",
+       "chart": "l",
+       "pts": [
+        [
+         1.5,
+         9.5
+        ],
+        [
+         1.5,
+         13.5
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "dot": "B",
+       "chart": "l",
+       "at": [
+        1.5,
+        13.5
+       ],
+       "text": "B · α +4.0",
+       "tone": "amber",
+       "dx": -12,
+       "dy": -6,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Asset C, beta 0.8, should earn 6 but earned 3.6. It sits 2.4 points below.",
+     "speak": "Asset C, beta nought point eight, should earn 6 but earned 3 point six. It sits 2 point four points below.",
+     "do": [
+      {
+       "series": "gc",
+       "chart": "l",
+       "pts": [
+        [
+         0.8,
+         6
+        ],
+        [
+         0.8,
+         3.6
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "dot": "C",
+       "chart": "l",
+       "at": [
+        0.8,
+        3.6
+       ],
+       "text": "C · α −2.4",
+       "tone": "red",
+       "dx": 12,
+       "dy": 22,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So alpha is just the vertical distance to the line. CAPM says every asset should sit on it. Being off it, either way, is what the rest of the factor models try to explain.",
+     "speak": "So alpha is just the vertical distance to the line. cap M says every asset should sit on it. Being off it, either way, is what the rest of the factor models try to explain.",
+     "do": [
+      {
+       "note": "al",
+       "x": 330,
+       "y": 140,
+       "text": "alpha = the vertical gap to the line",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Change the risk-free rate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The full lesson has a calculator to play with. Start with Asset A, with a risk-free rate of 2 percent. Beta is 0.5, predicted and earned are both 4.5, and alpha is exactly zero.",
+     "speak": "The full lesson has a calculator to play with. Start with Asset A, with a risk-free rate of 2 percent. Beta is nought point five, predicted and earned are both 4 point five, and alpha is exactly zero.",
+     "do": [
+      {
+       "box": "st",
+       "x": 120,
+       "y": 60,
+       "w": 560,
+       "h": 90,
+       "text": "Asset A at Rf = 2%",
+       "sub": "β 0.5 · predicted 4.5% · earned 4.5% · α 0",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now change only the risk-free rate, from 2 to 4 percent. What alpha does A show now? Pause and work it out.",
+     "ask": {
+      "q": "Same Asset A, but the risk-free rate is now 4%. What is A's alpha?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "Minus 1 percent. Beta stays at 0.5, because it only depends on how the returns move together. But the prediction becomes 4, plus 0.5 times 7 minus 4. That's 5.5 percent.",
+     "speak": "Minus 1 percent. Beta stays at nought point five, because it only depends on how the returns move together. But the prediction becomes 4, plus nought point five times 7 minus 4. That's 5 point five percent.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 205,
+       "size": 34,
+       "parts": [
+        [
+         "4",
+         "rf",
+         "blue"
+        ],
+        [
+         " + ",
+         "a"
+        ],
+        [
+         "0.5",
+         "b",
+         "amber"
+        ],
+        [
+         " × (7 − 4)",
+         "pr",
+         "green"
+        ],
+        [
+         " = 5.5%",
+         "v"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A still averaged 4.5, so its alpha is 4.5 minus 5.5: minus 1. And set the risk-free rate to zero, and alpha flips to plus 1.",
+     "speak": "A still averaged 4 point five, so its alpha is 4 point five minus 5 point five: minus 1. And set the risk-free rate to zero, and alpha flips to plus 1.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 270,
+       "size": 32,
+       "parts": [
+        [
+         "α = 4.5 − 5.5 = ",
+         "a"
+        ],
+        [
+         "−1.0%",
+         "v",
+         "red"
+        ]
+       ]
+      },
+      {
+       "box": "z",
+       "x": 160,
+       "y": 305,
+       "w": 480,
+       "h": 65,
+       "text": "Rf = 0:  0 + 0.5 × 7 = 3.5%  →  α = +1.0%",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The lesson: alpha is always measured against a chosen benchmark and risk-free rate. Change them, and the skill changes too.",
+     "do": [
+      {
+       "note": "m",
+       "x": 400,
+       "y": 410,
+       "text": "alpha depends on the yardstick you choose",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: Fama and French",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "CAPM makes a promise: tell me one number, beta, and I'll tell you exactly how much extra return you deserve. People checked that promise against decades of real stock returns.",
+     "speak": "cap M makes a promise: tell me one number, beta, and I'll tell you exactly how much extra return you deserve. People checked that promise against decades of real stock returns.",
+     "do": [
+      {
+       "box": "pm",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 80,
+       "text": "the promise: beta alone sets the return",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The classic study is Fama and French, in 1992: The Cross-Section of Expected Stock Returns. They sorted real stocks by beta, and compared average returns across the groups. The link was strikingly weak: nowhere near the straight line CAPM predicts.",
+     "speak": "The classic study is Fama and French, in 1992: The Cross Section of Expected Stock Returns. They sorted real stocks by beta, and compared average returns across the groups. The link was strikingly weak: nowhere near the straight line cap M predicts.",
+     "do": [
+      {
+       "box": "ff",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 90,
+       "text": "Fama & French, 1992",
+       "sub": "sorted by beta: a strikingly weak link to returns",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two other things lined up much better. Size: small companies earned more than large ones with a similar beta. And value: stocks with a high book value, compared with their market price, earned more than growth stocks with a similar beta.",
+     "do": [
+      {
+       "box": "sz",
+       "x": 40,
+       "y": 270,
+       "w": 350,
+       "h": 90,
+       "text": "size",
+       "sub": "small beat large, same β",
+       "tone": "amber"
+      },
+      {
+       "box": "vl",
+       "x": 410,
+       "y": 270,
+       "w": 350,
+       "h": 90,
+       "text": "value",
+       "sub": "cheap-to-book beat growth",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's one of the most replicated results in asset pricing. Beta is a useful clue, but nowhere near the whole story. That gap is why people built bigger models with more factors, starting with the next lesson, Fama-French and Carhart.",
+     "speak": "It's one of the most replicated results in asset pricing. Beta is a useful clue, but nowhere near the whole story. That gap is why people built bigger models with more factors, starting with the next lesson, Fama French and Carhart.",
+     "do": [
+      {
+       "note": "nx",
+       "x": 400,
+       "y": 400,
+       "text": "beta: a real clue, not the whole story → Fama-French & Carhart",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cost of equity, not a trading signal",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "CAPM's most common real-world use isn't picking stocks at all. It's corporate finance: estimating a company's cost of equity.",
+     "speak": "cap M's most common real-world use isn't picking stocks at all. It's corporate finance: estimating a company's cost of equity.",
+     "do": [
+      {
+       "icon": "fa",
+       "name": "factory",
+       "x": 50,
+       "y": 60,
+       "s": 1.0,
+       "label": "a company",
+       "tone": "blue"
+      },
+      {
+       "box": "ce",
+       "x": 220,
+       "y": 75,
+       "w": 540,
+       "h": 80,
+       "text": "what return do its shareholders need?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A finance team regresses the stock on a broad index to get its beta. They plug it into the line, with a chosen risk-free rate and premium, and read off a required return. That feeds the weighted average cost of capital: the discount rate for valuing future cash flows, or the hurdle a project must clear.",
+     "do": [
+      {
+       "box": "st",
+       "x": 220,
+       "y": 170,
+       "w": 540,
+       "h": 90,
+       "text": "β → the line → required return",
+       "sub": "→ cost of capital, the hurdle rate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It's the return investors need for that risk, not a forecast of next quarter.",
+     "do": [
+      {
+       "note": "nf",
+       "x": 490,
+       "y": 290,
+       "text": "a required return, not a forecast",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For currencies, it doesn't translate cleanly. There's no single market portfolio of every currency at its market weight, nothing like a global stock index. So CAPM stays a concept here, not a part of the desk's own FX logic.",
+     "speak": "For currencies, it doesn't translate cleanly. There's no single market portfolio of every currency at its market weight, nothing like a global stock index. So cap M stays a concept here, not a part of the desk's own F X logic.",
+     "do": [
+      {
+       "icon": "gl",
+       "name": "globe",
+       "x": 50,
+       "y": 300,
+       "s": 0.95,
+       "label": "currencies",
+       "tone": "red"
+      },
+      {
+       "box": "fx",
+       "x": 220,
+       "y": 320,
+       "w": 540,
+       "h": 90,
+       "text": "FX: no obvious market portfolio",
+       "sub": "so CAPM stays a concept here",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The model moved into practice fast. In 1968, Michael Jensen used it to judge mutual funds, and Jensen's alpha became the standard measure of skill.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 30,
+       "y": 60,
+       "w": 175,
+       "h": 90,
+       "text": "1964-65",
+       "sub": "Sharpe, Lintner: β",
+       "tone": "blue",
+       "size": 18
+      },
+      {
+       "box": "y2",
+       "x": 215,
+       "y": 60,
+       "w": 175,
+       "h": 90,
+       "text": "1968",
+       "sub": "Jensen's alpha",
+       "tone": "amber",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "By the 1970s, brokers published beta estimates for listed stocks, and the market portfolio logic sat under the first index funds. Sharpe shared the 1990 Nobel prize for the model.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 400,
+       "y": 60,
+       "w": 175,
+       "h": 90,
+       "text": "1970s",
+       "sub": "betas published",
+       "tone": "blue",
+       "size": 18
+      },
+      {
+       "box": "y4",
+       "x": 585,
+       "y": 60,
+       "w": 185,
+       "h": 90,
+       "text": "1990",
+       "sub": "Nobel for Sharpe",
+       "tone": "green",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Today, beta is the first number a desk checks. It sizes the hedge on a stock book: short an index instrument, sized by the book's overall beta.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 65,
+       "text": "hedge: short the index, sized by the book's β",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It splits a fund's return into a market part, beta times the market's actual return, and everything else, which is alpha. And it's a quick first screen for how defensive or aggressive a stock would be.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 40,
+       "y": 255,
+       "w": 720,
+       "h": 65,
+       "text": "attribution: β × market  +  alpha",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 335,
+       "w": 720,
+       "h": 65,
+       "text": "screen: defensive or aggressive?",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "None of these needs CAPM's pricing claim to be true. Beta, as a measured sensitivity, is useful on its own terms.",
+     "speak": "None of these needs cap M's pricing claim to be true. Beta, as a measured sensitivity, is useful on its own terms.",
+     "do": [
+      {
+       "note": "nn",
+       "x": 400,
+       "y": 428,
+       "text": "useful even if the pricing claim fails",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A manager with four points of alpha",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a drill, made up for illustration. A manager's fund looks just like Asset B. Over five years, its beta was 1.5 and it averaged 13.5 percent, against a market average of 7 and a risk-free rate of 2.",
+     "speak": "Here's a drill, made up for illustration. A manager's fund looks just like Asset B. Over five years, its beta was 1 point five and it averaged 13 point five percent, against a market average of 7 and a risk-free rate of 2.",
+     "do": [
+      {
+       "box": "fd",
+       "x": 40,
+       "y": 55,
+       "w": 720,
+       "h": 90,
+       "text": "the fund: β 1.5, averaged 13.5%, five years",
+       "sub": "mostly small, cheap-looking companies",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "CAPM predicts 9.5, so the pitch is four points of alpha a year. And the fund holds mostly small, cheap-looking companies. Do you pay for that alpha? Pause and decide.",
+     "speak": "cap M predicts 9 point five, so the pitch is four points of alpha a year. And the fund holds mostly small, cheap-looking companies. Do you pay for that alpha? Pause and decide.",
+     "ask": {
+      "q": "A beta-1.5 fund of small, cheap stocks shows 4 points of CAPM alpha. Do you pay for it?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 90,
+       "text": "pay: 4 points is skill",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 90,
+       "text": "re-measure with size\nand value; longer record",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 270,
+       "w": 350,
+       "h": 90,
+       "text": "hedge the β with\nindex futures, keep rest",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 270,
+       "w": 350,
+       "h": 90,
+       "text": "reject: the assumptions\nare false",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The lesson's answer: re-measure the alpha after adding size and value, and ask for a much longer record. One factor can't separate skill from pay for a risk CAPM leaves out, or from luck in five yearly numbers.",
+     "speak": "The lesson's answer: re-measure the alpha after adding size and value, and ask for a much longer record. One factor can't separate skill from pay for a risk cap M leaves out, or from luck in five yearly numbers.",
+     "do": [
+      {
+       "pulse": "o2"
+      },
+      {
+       "dim": "o1"
+      },
+      {
+       "dim": "o4"
+      }
+     ]
+    },
+    {
+     "say": "Hedging out the beta is sensible engineering, but it doesn't say whether what's left is skill. And rejecting the alpha because the assumptions are false throws away a real measurement. Small and value tilts are exactly what showed up as CAPM alpha in the data.",
+     "speak": "Hedging out the beta is sensible engineering, but it doesn't say whether what's left is skill. And rejecting the alpha because the assumptions are false throws away a real measurement. Small and value tilts are exactly what showed up as cap M alpha in the data.",
+     "do": [
+      {
+       "dim": "o3"
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 405,
+       "text": "a small-value tilt can look like CAPM alpha",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common mistakes. One: confusing the two lines. Plotting a single stock against total risk and expecting it on the Capital Market Line is simply the wrong chart.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 105,
+       "text": "CML vs SML",
+       "sub": "a single stock goes on the SML",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: treating a positive alpha as proof of skill. It could be real mispricing, pay for a risk the model leaves out, or just noise in a short sample. One alpha number settles none of that.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 105,
+       "text": "alpha ≠ skill",
+       "sub": "skill, missing risk, or noise",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: treating beta as a fixed constant. A beta measured over past years drifts, as a company's business or debt changes, or the market itself changes. The Kalman filter lesson builds a beta that is allowed to move.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 105,
+       "text": "beta drifts",
+       "sub": "past β ≠ a fixed constant",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: forgetting the assumptions. Using the line where investors clearly disagree, or can't borrow at the risk-free rate, is using it outside the conditions it was built on. Many complaints that CAPM doesn't work are really complaints that its assumptions don't hold there.",
+     "speak": "Four: forgetting the assumptions. Using the line where investors clearly disagree, or can't borrow at the risk-free rate, is using it outside the conditions it was built on. Many complaints that cap M doesn't work are really complaints that its assumptions don't hold there.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 105,
+       "text": "the assumptions",
+       "sub": "outside them, the line can fail",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 350,
+       "text": "\"CAPM doesn't work\" often means",
+       "size": 22
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 385,
+       "text": "\"its assumptions don't hold here\"",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk found? CAPM's pricing model itself isn't built or tested here. The lesson is marked as a concept, and the evidence ledger has no entry for it.",
+     "speak": "What has this desk found? cap M's pricing model itself isn't built or tested here. The lesson is marked as a concept, and the evidence ledger has no entry for it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 70,
+       "text": "CAPM pricing: not tested here (a concept)",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "But the desk does run the same regression. Its beta estimator fits rolling least-squares betas for each currency pair. Not against one market, but against three macro stand-ins, for the dollar, for rates, and for the VIX, each read from a currency pair.",
+     "speak": "But the desk does run the same regression. Its beta estimator fits rolling least squares betas for each currency pair. Not against one market, but against three macro stand-ins, for the dollar, for rates, and for the vix, each read from a currency pair.",
+     "do": [
+      {
+       "box": "be",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 90,
+       "text": "desk betas: same Cov / Var slope",
+       "sub": "vs three macro stand-ins: dollar, rates, VIX",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Those betas feed a rebalancer that manages exposure. Hedging, not pricing. You can see them on the Factor Betas tab of the Correlation Lab.",
+     "do": [
+      {
+       "note": "cl",
+       "x": 400,
+       "y": 262,
+       "text": "hedging, not pricing · Correlation Lab, Factor Betas tab",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One related desk test looked at beta as a hedge ratio, on 12 hedge pairs, over about 2,450 days out of sample. A beta that weights recent days more removed about 1.1 points more variance than the plain 60-day beta, on all 12 sets. That held up, but only by a small margin.",
+     "speak": "One related desk test looked at beta as a hedge ratio, on 12 hedge pairs, over about 2,450 days out of sample. A beta that weights recent days more removed about 1 point one points more variance than the plain 60 day beta, on all 12 sets. That held up, but only by a small margin.",
+     "do": [
+      {
+       "box": "hm",
+       "x": 40,
+       "y": 285,
+       "w": 720,
+       "h": 85,
+       "text": "recency-weighted β beat the 60-day β",
+       "sub": "+1.1 points of variance removed, 12 of 12: held up, small margin",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A Kalman filter beta, the drifting beta from the pitfalls, did no better than the plain 60-day one. And which partner you hedged with mattered far more than the method. That's variance on daily bars, not profit, and no costs. Description, not advice.",
+     "speak": "A Kalman filter beta, the drifting beta from the pitfalls, did no better than the plain 60 day one. And which partner you hedged with mattered far more than the method. That's variance on daily bars, not profit, and no costs. Description, not advice.",
+     "do": [
+      {
+       "note": "km",
+       "x": 400,
+       "y": 395,
+       "text": "Kalman β: no better than 60-day · the partner matters more",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 428,
+       "text": "variance, not profit · no costs · description, not advice",
+       "size": 17
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. If everyone holds the same best portfolio, it has to be the market. Then each asset's return is the risk-free rate, plus beta times the market premium.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 85,
+       "text": "E[R] = Rf + β × market premium",
+       "sub": "everyone holds the market → one number per asset",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Beta is just a regression slope: covariance over variance. What beta doesn't explain is alpha, and CAPM says it should be zero.",
+     "speak": "Beta is just a regression slope: covariance over variance. What beta doesn't explain is alpha, and cap M says it should be zero.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 85,
+       "text": "β = Cov / Var, a regression slope",
+       "sub": "the leftover is alpha; CAPM says 0",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "In real data, beta alone misses a lot: small and value stocks earned more than their betas said. So CAPM is a baseline, not the answer. But beta is still the first hedge ratio, and the first risk number, on any desk.",
+     "speak": "In real data, beta alone misses a lot: small and value stocks earned more than their betas said. So cap M is a baseline, not the answer. But beta is still the first hedge ratio, and the first risk number, on any desk.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 85,
+       "text": "a baseline: beta misses size and value",
+       "sub": "still the first hedge and risk number",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the calculator, three practice rounds, and the self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the calculator, practice rounds and self-test",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

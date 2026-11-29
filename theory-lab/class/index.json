@@ -365,6 +365,13 @@
    "lesson": "lessons/implied-vol-smile-skew.html"
   },
   {
+   "slug": "institutional-capm",
+   "title": "CAPM and beta, from scratch",
+   "minutes": 20,
+   "blurb": "Why one number, beta, is supposed to set every asset's return, how to work it out by hand, and why real stocks don't sit on the line.",
+   "lesson": "lessons/institutional-capm.html"
+  },
+  {
    "slug": "institutional-fama-french-carhart",
    "title": "Fama-French and Carhart, from scratch",
    "minutes": 19,
