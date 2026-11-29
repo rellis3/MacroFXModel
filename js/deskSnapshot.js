@@ -194,6 +194,7 @@ export const FULL_EXCLUDED = [
   { path: 'fx-fair-value', why: 'about 85 KB; the model re-runs from stored prices and keeps its own forward record (fx_fair_value_log_v1)' },
   { path: 'release-reactions', why: 'about 200 KB; every live reaction is already in release_reaction_log_v1' },
   { path: 'lead-lag', why: 'about 135 KB of statistics recomputed from stored prices' },
+  { path: 'cb-pricing', why: 'meeting-by-meeting pricing rebuilt by js/terminal/cbPricingCore.js from cb-expectations and cb-path/boe (both captured in FULL), the policy rates and the hand-kept calendars' },
   { path: 'policy-extra', why: 'the FOMC clock and the priced path gap, rebuilt from the schedule and from cb-expectations (which the FULL snapshot already holds)' },
   { path: 'rates-extra', why: 'the JGB shock card, 5y5y and core PCE, fiscal events and Treasury auctions, rebuilt from their own stored feeds; auction results are kept by TreasuryDirect' },
   { path: 'markets-extra', why: 'connectedness, commodity coupling, range-line coverage, policy uncertainty, SKEW history, trend basket and option-wall distance, each rebuilt from daily series and bars held elsewhere' },

@@ -49,3 +49,14 @@ test('the card: a row per bank that opens the currency card; nothing at all when
   assert.equal(summaryHtml(rows({ ccys: ['USD'] })), '');
   assert.equal(summaryHtml([]), '');
 });
+
+test('the next-meeting cell carries the chance priced at that meeting (js/terminal/cbPricingCore.js nextPriced), naming the date when it is another meeting', () => {
+  const board = { banks: [{ id: 'fomc', ccy: 'USD', bank: 'Fed', status: 'read', read: { score: 0 }, next: { date: '2026-12-09', days: 10 } }, { id: 'ecb', ccy: 'EUR', bank: 'ECB', status: 'read', read: { score: 0 }, next: { date: '2026-12-10', days: 11 } }] };
+  const priced = { USD: { date: '2026-12-09', text: '72% chance of a 25bp hike' }, EUR: { date: '2026-12-17', text: 'no move priced' } };
+  const r = rows({ ccys: ['USD', 'EUR', 'NZD'], board, priced });
+  assert.deepEqual(r[0].nextPriced, { date: '2026-12-09', text: '72% chance of a 25bp hike' });
+  assert.equal(r[2].nextPriced, null, 'no pricing source: nothing is filled in');
+  const h = summaryHtml(r);
+  assert.match(h, /9 Dec · in 10 days<br><span[^>]*>72% chance of a 25bp hike<\/span>/);
+  assert.match(h, />17 Dec: no move priced</);
+});

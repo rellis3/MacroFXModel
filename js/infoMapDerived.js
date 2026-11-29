@@ -1162,6 +1162,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/boePathView.js",
+     "js/terminal/cbPricingCore.js",
      "js/terminal/jarvisViewRatePaths.js",
      "js/terminal/macroSubtabs.js",
      "js/terminal/ratePathsCore.js",
@@ -1250,11 +1251,20 @@ export const DERIVED = {
       "skill": "rates_cb",
       "maxAgeH": 72
      }
+    },
+    {
+     "route": "/api/cb-pricing",
+     "exists": true,
+     "pack": null
     }
    ],
    "modules": [
     {
      "file": "js/cbMeetingPath.js",
+     "exists": true
+    },
+    {
+     "file": "js/terminal/cbPricingCore.js",
      "exists": true
     }
    ],
@@ -1263,11 +1273,13 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/cbBoardCore.js",
      "js/terminal/cbBoardView.js",
+     "js/terminal/cbPricingCore.js",
      "js/terminal/cbSummaryCore.js",
      "js/terminal/ccyCardCore.js",
      "js/terminal/dataAge.js",
      "js/terminal/helixFactCheckCore.js",
      "js/terminal/jarvisViewRatePaths.js",
+     "js/terminal/macroSubtabs.js",
      "js/terminal/mapLayers.js",
      "js/terminal/ratePathsCore.js",
      "js/terminal/terminalTabs.js"
@@ -4900,6 +4912,7 @@ export const DERIVED = {
     "terminal": [
      "desk-terminal.html",
      "js/terminal/cbBoardView.js",
+     "js/terminal/cbPricingCore.js",
      "js/terminal/cbSummaryCore.js",
      "js/terminal/dataAge.js",
      "js/terminal/helixFactCheckCore.js",
