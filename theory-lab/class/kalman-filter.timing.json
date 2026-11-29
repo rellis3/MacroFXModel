@@ -1,0 +1,2189 @@
+{
+ "slug": "kalman-filter",
+ "hash": "fc0f629d",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1281.635,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.523,
+     "Let's start with a problem traders have every day."
+    ],
+    [
+     5.803,
+     9.92,
+     "You hold one asset, and you hedge it with another one that tends to move with it."
+    ]
+   ],
+   "end": 9.92
+  },
+  {
+   "start": 10.67,
+   "sents": [
+    [
+     10.67,
+     14.894,
+     "Maybe a currency pair and a rate spread, or a stock and its sector fund."
+    ],
+    [
+     15.174,
+     19.334,
+     "You want one number: when A moves one unit, how far does B tend to move?"
+    ],
+    [
+     19.614,
+     21.385,
+     "Call that number beta."
+    ]
+   ],
+   "end": 21.385
+  },
+  {
+   "start": 22.135,
+   "sents": [
+    [
+     22.135,
+     27.233,
+     "A hedge ratio is that kind of number: how many units of A you need to hedge one unit of B."
+    ]
+   ],
+   "end": 27.233
+  },
+  {
+   "start": 27.983,
+   "sents": [
+    [
+     27.983,
+     33.039,
+     "The standard way to get it is a regression over a lookback window, say the last sixty days."
+    ],
+    [
+     33.319,
+     37.138,
+     "That's ordinary least squares, or OLS, the line of best fit."
+    ],
+    [
+     37.418,
+     41.471,
+     "You get one number, and you treat it as fixed until you re-run it tomorrow."
+    ]
+   ],
+   "end": 41.471
+  },
+  {
+   "start": 42.771,
+   "sents": [
+    [
+     42.771,
+     45.033,
+     "Two things are quietly wrong with that."
+    ],
+    [
+     45.313,
+     48.235,
+     "First, look at how much weight each past day gets."
+    ],
+    [
+     48.515,
+     51.203,
+     "Every day inside the window counts the same."
+    ],
+    [
+     51.483,
+     53.83,
+     "Every day outside counts for nothing."
+    ]
+   ],
+   "end": 53.83
+  },
+  {
+   "start": 54.58,
+   "sents": [
+    [
+     54.58,
+     57.481,
+     "So yesterday counts the same as two months ago."
+    ],
+    [
+     57.761,
+     64.695,
+     "And day sixty-one disappears completely the moment it rolls out, even though nothing in the world changed at that boundary."
+    ]
+   ],
+   "end": 64.695
+  },
+  {
+   "start": 65.445,
+   "sents": [
+    [
+     65.445,
+     67.77,
+     "That produces a real artefact."
+    ],
+    [
+     68.05,
+     70.567,
+     "Here's a simulated sixty-day beta."
+    ],
+    [
+     70.847,
+     72.959,
+     "The true beta never changes."
+    ],
+    [
+     73.239,
+     77.933,
+     "But one odd day sits in the window, and when it falls out the back, the estimate jumps."
+    ]
+   ],
+   "end": 77.933
+  },
+  {
+   "start": 78.683,
+   "sents": [
+    [
+     78.683,
+     81.584,
+     "Second, and deeper: real relationships drift."
+    ],
+    [
+     81.864,
+     85.149,
+     "Correlations widen and narrow with the macro regime."
+    ]
+   ],
+   "end": 85.149
+  },
+  {
+   "start": 85.899,
+   "sents": [
+    [
+     85.899,
+     92.022,
+     "So a window gives you a number that's either frozen, too slow to react, or re-fit from scratch, too jumpy."
+    ],
+    [
+     92.302,
+     94.307,
+     "We want something in between."
+    ]
+   ],
+   "end": 94.307
+  },
+  {
+   "start": 95.607,
+   "sents": [
+    [
+     95.607,
+     97.933,
+     "Here's the picture to keep in your head."
+    ],
+    [
+     98.213,
+     100.197,
+     "You're tracking a boat at night."
+    ],
+    [
+     100.477,
+     101.821,
+     "You can't see it."
+    ],
+    [
+     102.101,
+     105.258,
+     "All you get is a noisy radar ping, once a minute."
+    ]
+   ],
+   "end": 105.258
+  },
+  {
+   "start": 106.008,
+   "sents": [
+    [
+     106.008,
+     110.253,
+     "Boats don't teleport, so before the next ping you guess it's about where it was."
+    ],
+    [
+     110.533,
+     113.2,
+     "You're a bit less sure, though, because time has passed."
+    ],
+    [
+     113.48,
+     115.037,
+     "That's the predict step."
+    ]
+   ],
+   "end": 115.037
+  },
+  {
+   "start": 115.787,
+   "sents": [
+    [
+     115.787,
+     117.473,
+     "Then the ping arrives."
+    ],
+    [
+     117.753,
+     120.867,
+     "You don't jump straight to it, because radar is noisy."
+    ],
+    [
+     121.147,
+     122.875,
+     "You don't ignore it either."
+    ],
+    [
+     123.155,
+     125.289,
+     "You move part of the way towards it."
+    ],
+    [
+     125.569,
+     127.211,
+     "That's the update step."
+    ]
+   ],
+   "end": 127.211
+  },
+  {
+   "start": 127.961,
+   "sents": [
+    [
+     127.961,
+     131.353,
+     "That fraction, how far you move, is called the Kalman gain."
+    ],
+    [
+     131.633,
+     134.279,
+     "Do it every minute, and you get a smooth track."
+    ]
+   ],
+   "end": 134.279
+  },
+  {
+   "start": 135.029,
+   "sents": [
+    [
+     135.029,
+     138.335,
+     "A drifting hedge ratio is exactly the same problem."
+    ],
+    [
+     138.615,
+     142.178,
+     "Replace the boat's position with a number you can't see directly."
+    ]
+   ],
+   "end": 142.178
+  },
+  {
+   "start": 143.478,
+   "sents": [
+    [
+     143.478,
+     145.099,
+     "Now the real thing."
+    ],
+    [
+     145.379,
+     148.025,
+     "A Kalman filter rests on two equations."
+    ],
+    [
+     148.305,
+     151.355,
+     "One describes the thing you care about but can't see."
+    ],
+    [
+     151.635,
+     154.814,
+     "The other describes what you can see, with noise on it."
+    ]
+   ],
+   "end": 154.814
+  },
+  {
+   "start": 155.564,
+   "sents": [
+    [
+     155.564,
+     157.804,
+     "The first is the state equation."
+    ],
+    [
+     158.084,
+     161.604,
+     "x is the hidden true value today, the true hedge ratio."
+    ],
+    [
+     161.884,
+     163.569,
+     "You never observe it."
+    ]
+   ],
+   "end": 163.569
+  },
+  {
+   "start": 164.319,
+   "sents": [
+    [
+     164.319,
+     169.994,
+     "Read it as: today's true ratio equals yesterday's, plus a small random nudge, called w."
+    ]
+   ],
+   "end": 169.994
+  },
+  {
+   "start": 170.744,
+   "sents": [
+    [
+     170.744,
+     172.749,
+     "The nudge has no direction."
+    ],
+    [
+     173.029,
+     175.227,
+     "It's as likely to push up as down."
+    ],
+    [
+     175.507,
+     179.219,
+     "But it has a typical size, set by Q, the process variance."
+    ],
+    [
+     179.499,
+     182.784,
+     "Large Q says the relationship can change quickly."
+    ],
+    [
+     183.064,
+     185.325,
+     "Small Q says it barely creeps."
+    ]
+   ],
+   "end": 185.325
+  },
+  {
+   "start": 186.075,
+   "sents": [
+    [
+     186.075,
+     189.446,
+     "Today equals yesterday plus noise, and nothing else."
+    ],
+    [
+     189.726,
+     191.625,
+     "That's called a random walk."
+    ],
+    [
+     191.905,
+     195.446,
+     "Hold on to this: it's a modelling choice, not a law of nature."
+    ],
+    [
+     195.726,
+     197.155,
+     "We'll come back to it."
+    ]
+   ],
+   "end": 197.155
+  },
+  {
+   "start": 198.455,
+   "sents": [
+    [
+     198.455,
+     201.058,
+     "The second is the observation equation."
+    ],
+    [
+     201.338,
+     204.325,
+     "It links the hidden number to something you can measure."
+    ]
+   ],
+   "end": 204.325
+  },
+  {
+   "start": 205.075,
+   "sents": [
+    [
+     205.075,
+     208.744,
+     "y is what you actually get: say, today's move in asset B."
+    ],
+    [
+     209.024,
+     211.349,
+     "H links the hidden ratio to it."
+    ],
+    [
+     211.629,
+     214.957,
+     "In the hedge case, H is today's move in asset A."
+    ]
+   ],
+   "end": 214.957
+  },
+  {
+   "start": 215.707,
+   "sents": [
+    [
+     215.707,
+     219.718,
+     "Then v is the gap: everything the straight-line link doesn't explain."
+    ],
+    [
+     219.998,
+     222.665,
+     "Unrelated news, small trading noise."
+    ],
+    [
+     222.945,
+     226.123,
+     "Its size is set by R, the observation variance."
+    ]
+   ],
+   "end": 226.123
+  },
+  {
+   "start": 226.873,
+   "sents": [
+    [
+     226.873,
+     231.183,
+     "Think of a bathroom scale that jiggles a pound or two each time you step on."
+    ],
+    [
+     231.463,
+     235.367,
+     "A shaky scale is a big R: don't overreact to one weird reading."
+    ]
+   ],
+   "end": 235.367
+  },
+  {
+   "start": 236.117,
+   "sents": [
+    [
+     236.117,
+     237.866,
+     "So: two noise settings."
+    ],
+    [
+     238.146,
+     240.258,
+     "Q, how much the truth drifts."
+    ],
+    [
+     240.538,
+     242.735,
+     "R, how noisy each reading is."
+    ],
+    [
+     243.015,
+     245.021,
+     "Keep them apart in your head."
+    ]
+   ],
+   "end": 245.021
+  },
+  {
+   "start": 246.321,
+   "sents": [
+    [
+     246.321,
+     251.355,
+     "With those two equations, the filter is just two steps, run once for every new reading."
+    ],
+    [
+     251.635,
+     253.193,
+     "Step one, predict."
+    ],
+    [
+     253.473,
+     256.886,
+     "We call our estimate x hat, the x with a little hat on."
+    ]
+   ],
+   "end": 256.886
+  },
+  {
+   "start": 257.636,
+   "sents": [
+    [
+     257.636,
+     264.036,
+     "Because the state is a random walk, with no built-in drift, the best guess for today is simply yesterday's estimate."
+    ],
+    [
+     264.316,
+     265.895,
+     "Predict no change."
+    ]
+   ],
+   "end": 265.895
+  },
+  {
+   "start": 266.645,
+   "sents": [
+    [
+     266.645,
+     268.991,
+     "The second line is the important one."
+    ],
+    [
+     269.271,
+     271.831,
+     "P is how unsure we are, a variance."
+    ],
+    [
+     272.111,
+     275.695,
+     "Before we look at today's data, it grows by exactly Q."
+    ]
+   ],
+   "end": 275.695
+  },
+  {
+   "start": 276.445,
+   "sents": [
+    [
+     276.445,
+     281.075,
+     "Time has passed, the truth may have wandered, so we admit our guess has gone a bit stale."
+    ],
+    [
+     281.355,
+     287.712,
+     "That inflation is what keeps the filter willing to move when new data arrives, instead of growing over-confident."
+    ]
+   ],
+   "end": 287.712
+  },
+  {
+   "start": 289.012,
+   "sents": [
+    [
+     289.012,
+     290.633,
+     "Step two, update."
+    ],
+    [
+     290.913,
+     292.748,
+     "Today's reading arrives."
+    ],
+    [
+     293.028,
+     295.716,
+     "Let's build the update one piece at a time."
+    ],
+    [
+     295.996,
+     297.617,
+     "Start with the prediction."
+    ],
+    [
+     297.897,
+     300.457,
+     "With no new data, that's the best guess."
+    ]
+   ],
+   "end": 300.457
+  },
+  {
+   "start": 301.207,
+   "sents": [
+    [
+     301.207,
+     305.581,
+     "Now add the surprise: what you saw, minus what the prediction said you'd see."
+    ],
+    [
+     305.861,
+     308.783,
+     "Its proper name is the innovation, written e."
+    ]
+   ],
+   "end": 308.783
+  },
+  {
+   "start": 309.533,
+   "sents": [
+    [
+     309.533,
+     313.8,
+     "But adding all of the surprise would mean trusting the noisy reading completely."
+    ],
+    [
+     314.08,
+     316.192,
+     "So take only a fraction of it."
+    ],
+    [
+     316.472,
+     319.011,
+     "That fraction is the Kalman gain, K."
+    ]
+   ],
+   "end": 319.011
+  },
+  {
+   "start": 319.761,
+   "sents": [
+    [
+     319.761,
+     321.297,
+     "How big a fraction?"
+    ],
+    [
+     321.577,
+     327.678,
+     "The gain is the prediction's uncertainty over the total uncertainty: prediction, plus reading noise R."
+    ]
+   ],
+   "end": 327.678
+  },
+  {
+   "start": 328.428,
+   "sents": [
+    [
+     328.428,
+     332.033,
+     "With H equal to one, that's simply P over P plus R."
+    ],
+    [
+     332.313,
+     334.553,
+     "A number between nought and one."
+    ],
+    [
+     334.833,
+     337.052,
+     "Unsure prediction, big gain."
+    ],
+    [
+     337.332,
+     339.444,
+     "Noisy reading, small gain."
+    ]
+   ],
+   "end": 339.444
+  },
+  {
+   "start": 340.194,
+   "sents": [
+    [
+     340.194,
+     341.794,
+     "Here's one for you."
+    ],
+    [
+     342.074,
+     346.938,
+     "Suppose each reading is extremely noisy, so R is huge compared with Q."
+    ],
+    [
+     347.218,
+     348.989,
+     "What happens to the gain?"
+    ],
+    [
+     349.269,
+     350.89,
+     "Pause and decide."
+    ]
+   ],
+   "end": 350.89,
+   "ask": {
+    "q": "R (reading noise) is huge compared with Q. What happens to the Kalman gain K?",
+    "at": 350.89,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 357.64,
+   "sents": [
+    [
+     357.64,
+     359.304,
+     "It heads towards nought."
+    ],
+    [
+     359.584,
+     364.448,
+     "Each reading is mostly noise and the truth barely drifts, so the filter barely moves."
+    ]
+   ],
+   "end": 364.448
+  },
+  {
+   "start": 365.748,
+   "sents": [
+    [
+     365.748,
+     368.052,
+     "So the full update is two lines."
+    ],
+    [
+     368.332,
+     372.385,
+     "The new estimate is the prediction, plus the gain times the surprise."
+    ]
+   ],
+   "end": 372.385
+  },
+  {
+   "start": 373.135,
+   "sents": [
+    [
+     373.135,
+     378.511,
+     "And the uncertainty shrinks: the new P is one minus K times H, times the predicted P."
+    ],
+    [
+     378.791,
+     381.138,
+     "We've learned something, so we're more sure."
+    ]
+   ],
+   "end": 381.138
+  },
+  {
+   "start": 381.888,
+   "sents": [
+    [
+     381.888,
+     384.747,
+     "Think of a good detective weighing a fresh tip."
+    ],
+    [
+     385.027,
+     387.672,
+     "Already unsure, and the tip is reliable?"
+    ],
+    [
+     387.952,
+     389.403,
+     "Believe it a lot."
+    ],
+    [
+     389.683,
+     392.157,
+     "Already confident, and the tip is shaky?"
+    ],
+    [
+     392.437,
+     393.696,
+     "Barely budge."
+    ],
+    [
+     393.976,
+     397.453,
+     "The gain is that instinct, turned into an exact formula."
+    ]
+   ],
+   "end": 397.453
+  },
+  {
+   "start": 398.203,
+   "sents": [
+    [
+     398.203,
+     404.305,
+     "This is why a Kalman filter isn't just an exponential moving average, an EMA, with a fancy name."
+    ],
+    [
+     404.585,
+     408.531,
+     "An EMA uses one smoothing constant, chosen in advance."
+    ],
+    [
+     408.811,
+     414.635,
+     "The Kalman gain is derived, and it's worked out fresh at every step, because P changes every step."
+    ]
+   ],
+   "end": 414.635
+  },
+  {
+   "start": 415.935,
+   "sents": [
+    [
+     415.935,
+     417.962,
+     "Let's run it with real numbers."
+    ],
+    [
+     418.242,
+     420.375,
+     "We're tracking a hedge ratio."
+    ],
+    [
+     420.655,
+     429.637,
+     "Our starting estimate is 1.20, and we're deliberately unsure: P is 0.0400, a standard deviation of 0.20."
+    ]
+   ],
+   "end": 429.637
+  },
+  {
+   "start": 430.387,
+   "sents": [
+    [
+     430.387,
+     438.728,
+     "We believe the true ratio drifts only slightly per day: Q is 0.0009, a standard deviation of 0.03."
+    ],
+    [
+     439.008,
+     446.347,
+     "A single day's reading is fairly noisy: R is 0.0100, a standard deviation of 0.10."
+    ],
+    [
+     446.627,
+     451.192,
+     "And H is one, so each reading is a direct, noisy read on the ratio."
+    ]
+   ],
+   "end": 451.192
+  },
+  {
+   "start": 451.942,
+   "sents": [
+    [
+     451.942,
+     459.899,
+     "Predict: the estimate stays 1.20, and P grows by Q, from 0.0400 to 0.0409."
+    ]
+   ],
+   "end": 459.899
+  },
+  {
+   "start": 460.649,
+   "sents": [
+    [
+     460.649,
+     463.487,
+     "Day one's reading is 1.35."
+    ],
+    [
+     463.767,
+     469.292,
+     "The surprise is 1.35 minus 1.20, which is 0.15."
+    ],
+    [
+     469.572,
+     477.081,
+     "The total uncertainty is 0.0409 plus 0.0100, which is 0.0509."
+    ]
+   ],
+   "end": 477.081
+  },
+  {
+   "start": 477.831,
+   "sents": [
+    [
+     477.831,
+     484.317,
+     "So the gain is 0.0409 over 0.0509, about 0.804."
+    ],
+    [
+     484.597,
+     493.237,
+     "And the estimate moves eighty percent of the way: 1.20 plus 0.804 times 0.15, about 1.321."
+    ]
+   ],
+   "end": 493.237
+  },
+  {
+   "start": 493.987,
+   "sents": [
+    [
+     493.987,
+     497.763,
+     "Then the uncertainty shrinks, to about 0.0080."
+    ],
+    [
+     498.043,
+     502.693,
+     "The gain was big because we started unsure, so the filter leaned on the new data."
+    ]
+   ],
+   "end": 502.693
+  },
+  {
+   "start": 503.993,
+   "sents": [
+    [
+     503.993,
+     505.103,
+     "Day two."
+    ],
+    [
+     505.383,
+     507.601,
+     "The reading is 1.30."
+    ],
+    [
+     507.881,
+     509.993,
+     "We change no settings at all."
+    ],
+    [
+     510.273,
+     514.348,
+     "Will the gain be bigger or smaller than day one's 0.804?"
+    ],
+    [
+     514.628,
+     516.249,
+     "Pause and decide."
+    ]
+   ],
+   "end": 516.249,
+   "ask": {
+    "q": "Day 2, same Q and R, reading 1.30. Is the gain bigger or smaller than Day 1's 0.804?",
+    "at": 516.249,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 522.999,
+   "sents": [
+    [
+     522.999,
+     524.045,
+     "Smaller."
+    ],
+    [
+     524.325,
+     529.637,
+     "Predict first: yesterday's answer, 1.321, becomes today's starting guess."
+    ],
+    [
+     529.917,
+     536.317,
+     "P grows to 0.0080 plus 0.0009, which is 0.0089."
+    ]
+   ],
+   "end": 536.317
+  },
+  {
+   "start": 537.067,
+   "sents": [
+    [
+     537.067,
+     542.848,
+     "The surprise is 1.30 minus 1.321: minus 0.021."
+    ],
+    [
+     543.128,
+     546.605,
+     "The total uncertainty is 0.0189."
+    ],
+    [
+     546.885,
+     553.499,
+     "So the gain is 0.0089 over 0.0189, about 0.471."
+    ]
+   ],
+   "end": 553.499
+  },
+  {
+   "start": 554.249,
+   "sents": [
+    [
+     554.249,
+     557.79,
+     "The estimate barely moves, to about 1.311."
+    ],
+    [
+     558.07,
+     561.697,
+     "And P shrinks again, to about 0.0047."
+    ]
+   ],
+   "end": 561.697
+  },
+  {
+   "start": 562.447,
+   "sents": [
+    [
+     562.447,
+     563.961,
+     "Look at what happened."
+    ],
+    [
+     564.241,
+     570.791,
+     "The gain fell from 0.804 to 0.471 in one step, with nobody touching a setting."
+    ],
+    [
+     571.071,
+     574.015,
+     "It fell only because P shrank after day one."
+    ],
+    [
+     574.295,
+     578.028,
+     "The prior is now more trustworthy compared with one noisy reading."
+    ]
+   ],
+   "end": 578.028
+  },
+  {
+   "start": 579.328,
+   "sents": [
+    [
+     579.328,
+     582.699,
+     "Keep running the recursion, and here's the gain, day by day."
+    ],
+    [
+     582.979,
+     585.155,
+     "It drops fast, then levels off."
+    ]
+   ],
+   "end": 585.155
+  },
+  {
+   "start": 585.905,
+   "sents": [
+    [
+     585.905,
+     589.233,
+     "It settles at about 0.26, a steady state."
+    ],
+    [
+     589.513,
+     592.926,
+     "And that level is set only by the ratio of Q to R."
+    ],
+    [
+     593.206,
+     598.454,
+     "Here Q over R is 0.09, a small ratio, so the steady gain is low."
+    ]
+   ],
+   "end": 598.454
+  },
+  {
+   "start": 599.204,
+   "sents": [
+    [
+     599.204,
+     604.601,
+     "Once it has some history, the filter trusts its running estimate much more than any single reading."
+    ]
+   ],
+   "end": 604.601
+  },
+  {
+   "start": 605.351,
+   "sents": [
+    [
+     605.351,
+     607.037,
+     "And here's the payoff."
+    ],
+    [
+     607.317,
+     611.071,
+     "That steady gain is the filter's own effective window length."
+    ],
+    [
+     611.351,
+     614.018,
+     "Nobody set a sixty-day lookback anywhere."
+    ],
+    [
+     614.298,
+     616.602,
+     "It fell out of two variance settings."
+    ]
+   ],
+   "end": 616.602
+  },
+  {
+   "start": 617.902,
+   "sents": [
+    [
+     617.902,
+     619.481,
+     "Now you try one."
+    ],
+    [
+     619.761,
+     628.465,
+     "Day one again, everything the same, except the readings are four times noisier: R is 0.0400 instead of 0.0100."
+    ],
+    [
+     628.745,
+     630.43,
+     "What's day one's gain?"
+    ],
+    [
+     630.71,
+     632.395,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 632.395,
+   "ask": {
+    "q": "Day 1 again, but R = 0.0400 (four times noisier). What is the gain K?",
+    "at": 632.395,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 639.145,
+   "sents": [
+    [
+     639.145,
+     641.257,
+     "About 0.506."
+    ],
+    [
+     641.537,
+     645.42,
+     "The prediction's uncertainty is still 0.0409."
+    ],
+    [
+     645.7,
+     654.361,
+     "So the gain is 0.0409 over 0.0409 plus 0.0400, which is 0.0809."
+    ]
+   ],
+   "end": 654.361
+  },
+  {
+   "start": 655.111,
+   "sents": [
+    [
+     655.111,
+     661.874,
+     "Now the estimate moves only about half way, to about 1.276 instead of 1.321."
+    ],
+    [
+     662.154,
+     664.394,
+     "Noisier readings, smaller gain."
+    ]
+   ],
+   "end": 664.394
+  },
+  {
+   "start": 665.144,
+   "sents": [
+    [
+     665.144,
+     671.373,
+     "Go the other way, with a very clean reading, R of 0.0010, and the gain jumps towards one."
+    ]
+   ],
+   "end": 671.373
+  },
+  {
+   "start": 672.673,
+   "sents": [
+    [
+     672.673,
+     674.551,
+     "Here's the deep idea."
+    ],
+    [
+     674.831,
+     678.244,
+     "This update isn't just similar to Bayesian updating."
+    ],
+    [
+     678.524,
+     680.615,
+     "It is Bayesian updating."
+    ],
+    [
+     680.895,
+     685.076,
+     "If you watched the Bayesian inference class, you'll recognise the three parts."
+    ]
+   ],
+   "end": 685.076
+  },
+  {
+   "start": 685.826,
+   "sents": [
+    [
+     685.826,
+     688.685,
+     "A prior is what you believe before the evidence."
+    ],
+    [
+     688.965,
+     693.295,
+     "So which part of the filter is the prior: the prediction, or today's reading?"
+    ],
+    [
+     693.575,
+     695.197,
+     "Pause and decide."
+    ]
+   ],
+   "end": 695.197,
+   "ask": {
+    "q": "Which part of the Kalman filter plays the role of the prior: the prediction, or today's reading?",
+    "at": 695.197,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 701.947,
+   "sents": [
+    [
+     701.947,
+     703.141,
+     "The prediction."
+    ],
+    [
+     703.421,
+     706.899,
+     "The bell curve around x hat, with spread P, is the prior."
+    ],
+    [
+     707.179,
+     713.344,
+     "The observation equation, how likely today's reading is for each possible true value, is the likelihood."
+    ],
+    [
+     713.624,
+     716.397,
+     "And the updated estimate is the posterior."
+    ]
+   ],
+   "end": 716.397
+  },
+  {
+   "start": 717.147,
+   "sents": [
+    [
+     717.147,
+     721.585,
+     "Normally Bayes' rule needs a hard integral, the evidence term from that class."
+    ],
+    [
+     721.865,
+     723.955,
+     "Here there's a lucky shortcut."
+    ],
+    [
+     724.235,
+     731.723,
+     "A bell-curve prior, and a bell-curve likelihood linked in a straight line, give a bell-curve posterior, with simple closed-form formulas."
+    ],
+    [
+     732.003,
+     734.371,
+     "That property is called conjugacy."
+    ]
+   ],
+   "end": 734.371
+  },
+  {
+   "start": 735.121,
+   "sents": [
+    [
+     735.121,
+     738.279,
+     "And then today's posterior becomes tomorrow's prior."
+    ],
+    [
+     738.559,
+     741.716,
+     "That's why it can run instantly, every day, forever."
+    ]
+   ],
+   "end": 741.716
+  },
+  {
+   "start": 743.016,
+   "sents": [
+    [
+     743.016,
+     745.384,
+     "Let's watch it work over sixty days."
+    ],
+    [
+     745.664,
+     749.888,
+     "This is simulated, so we can show the true hidden ratio, the dashed line."
+    ],
+    [
+     750.168,
+     752.301,
+     "In real life you'd never see it."
+    ]
+   ],
+   "end": 752.301
+  },
+  {
+   "start": 753.051,
+   "sents": [
+    [
+     753.051,
+     755.441,
+     "Here are the noisy daily readings."
+    ],
+    [
+     755.721,
+     758.899,
+     "They bounce around the truth by about a tenth either way."
+    ]
+   ],
+   "end": 758.899
+  },
+  {
+   "start": 759.649,
+   "sents": [
+    [
+     759.649,
+     763.148,
+     "And here's the Kalman estimate, with its uncertainty band."
+    ],
+    [
+     763.428,
+     766.159,
+     "Each reading nudges it, by that day's gain."
+    ]
+   ],
+   "end": 766.159
+  },
+  {
+   "start": 766.909,
+   "sents": [
+    [
+     766.909,
+     768.466,
+     "Notice the band."
+    ],
+    [
+     768.746,
+     774.549,
+     "It starts wide, when there's little history, then narrows within a few days as the filter grows confident."
+    ],
+    [
+     774.829,
+     778.583,
+     "The estimate follows the drift up, without copying every bounce."
+    ]
+   ],
+   "end": 778.583
+  },
+  {
+   "start": 779.883,
+   "sents": [
+    [
+     779.883,
+     781.227,
+     "Now a question."
+    ],
+    [
+     781.507,
+     786.435,
+     "What if Q is huge compared with R: the truth jumps around a lot, and readings are clean?"
+    ],
+    [
+     786.715,
+     788.486,
+     "What happens to the gain?"
+    ],
+    [
+     788.766,
+     790.387,
+     "Pause and decide."
+    ]
+   ],
+   "end": 790.387,
+   "ask": {
+    "q": "Q is huge compared with R (the truth moves a lot, readings are clean). What happens to the gain?",
+    "at": 790.387,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 797.137,
+   "sents": [
+    [
+     797.137,
+     798.801,
+     "It heads towards one."
+    ],
+    [
+     799.081,
+     806.1,
+     "Any old estimate goes stale fast, and each reading is trustworthy, so the filter moves almost all the way to each new reading."
+    ],
+    [
+     806.38,
+     808.727,
+     "It basically tracks the raw readings."
+    ]
+   ],
+   "end": 808.727
+  },
+  {
+   "start": 809.477,
+   "sents": [
+    [
+     809.477,
+     813.125,
+     "Here's the same blend run with a fixed gain of 0.9."
+    ],
+    [
+     813.405,
+     815.602,
+     "It's fast, but it chases noise."
+    ]
+   ],
+   "end": 815.602
+  },
+  {
+   "start": 816.352,
+   "sents": [
+    [
+     816.352,
+     818.891,
+     "And here's a fixed gain of 0.1."
+    ],
+    [
+     819.171,
+     821.88,
+     "Smooth, but slow to react to the real drift."
+    ]
+   ],
+   "end": 821.88
+  },
+  {
+   "start": 822.63,
+   "sents": [
+    [
+     822.63,
+     825.425,
+     "That's the trade-off the trust dial controls."
+    ],
+    [
+     825.705,
+     828.755,
+     "The Kalman filter doesn't hand you the dial directly."
+    ],
+    [
+     829.035,
+     831.083,
+     "It sets it from Q and R."
+    ]
+   ],
+   "end": 831.083
+  },
+  {
+   "start": 832.383,
+   "sents": [
+    [
+     832.383,
+     834.047,
+     "Where did this come from?"
+    ],
+    [
+     834.327,
+     840.045,
+     "Rudolf Kálmán published it in 1960, for control and guidance engineering."
+    ]
+   ],
+   "end": 840.045
+  },
+  {
+   "start": 840.795,
+   "sents": [
+    [
+     840.795,
+     843.739,
+     "Its first famous job was the Apollo program."
+    ],
+    [
+     844.019,
+     851.549,
+     "It ran in the guidance computer, fusing noisy sensor readings into a reliable estimate of the spacecraft's position and speed."
+    ]
+   ],
+   "end": 851.549
+  },
+  {
+   "start": 852.299,
+   "sents": [
+    [
+     852.299,
+     857.249,
+     "It reached economics once people treated a regression coefficient as a hidden state."
+    ],
+    [
+     857.529,
+     862.521,
+     "Andrew Harvey's 1989 book made it part of the standard toolkit."
+    ]
+   ],
+   "end": 862.521
+  },
+  {
+   "start": 863.271,
+   "sents": [
+    [
+     863.271,
+     865.617,
+     "Then markets took it up on two fronts."
+    ],
+    [
+     865.897,
+     871.657,
+     "On rates, the yield curve's level, slope and curvature became hidden states read off noisy bond yields."
+    ],
+    [
+     871.937,
+     876.972,
+     "Diebold, Rudebusch and Aruoba's 2006 model is the reference case."
+    ]
+   ],
+   "end": 876.972
+  },
+  {
+   "start": 877.722,
+   "sents": [
+    [
+     877.722,
+     888.261,
+     "In statistical arbitrage, a 2005 paper called Pairs Trading, by Elliott, van der Hoek and Malcolm, modelled the spread as a hidden mean-reverting state, observed with noise."
+    ]
+   ],
+   "end": 888.261
+  },
+  {
+   "start": 889.011,
+   "sents": [
+    [
+     889.011,
+     894.472,
+     "Today it's the default way a desk tracks a drifting hedge ratio or beta in a pairs book."
+    ]
+   ],
+   "end": 894.472
+  },
+  {
+   "start": 895.772,
+   "sents": [
+    [
+     895.772,
+     901.02,
+     "In finance, the main use is exactly what we built: time-varying parameter estimation."
+    ],
+    [
+     901.3,
+     906.932,
+     "Take a number you'd normally get from a fixed regression, and track it as a drifting hidden state instead."
+    ]
+   ],
+   "end": 906.932
+  },
+  {
+   "start": 907.682,
+   "sents": [
+    [
+     907.682,
+     916.962,
+     "Ernest Chan's practitioner book does this for pairs: track the hedge ratio between two cointegrated instruments with a Kalman filter, instead of a rolling regression."
+    ]
+   ],
+   "end": 916.962
+  },
+  {
+   "start": 917.712,
+   "sents": [
+    [
+     917.712,
+     923.365,
+     "The spread that comes out is what the cointegration and mean-reversion classes turn into an entry signal."
+    ]
+   ],
+   "end": 923.365
+  },
+  {
+   "start": 924.115,
+   "sents": [
+    [
+     924.115,
+     925.929,
+     "One boundary to know."
+    ],
+    [
+     926.209,
+     934.934,
+     "This plain filter is the best possible estimator only when the state really follows a straight-line equation, and both noises are truly bell-shaped."
+    ],
+    [
+     935.214,
+     942.382,
+     "For bent, nonlinear links, people use extensions: the Extended Kalman Filter, EKF, and the Unscented, UKF."
+    ]
+   ],
+   "end": 942.382
+  },
+  {
+   "start": 943.682,
+   "sents": [
+    [
+     943.682,
+     945.047,
+     "Now the traps."
+    ],
+    [
+     945.327,
+     950.789,
+     "The biggest one: treating Q and R as free knobs, and grid-searching them until the backtest looks good."
+    ]
+   ],
+   "end": 950.789
+  },
+  {
+   "start": 951.539,
+   "sents": [
+    [
+     951.539,
+     955.997,
+     "The whole appeal was swapping an arbitrary window length for a principled recursion."
+    ],
+    [
+     956.277,
+     958.496,
+     "But Q and R are choices too."
+    ],
+    [
+     958.776,
+     962.509,
+     "Tune them for the best result, and you haven't escaped overfitting."
+    ],
+    [
+     962.789,
+     965.157,
+     "You've moved it somewhere harder to see."
+    ]
+   ],
+   "end": 965.157
+  },
+  {
+   "start": 965.907,
+   "sents": [
+    [
+     965.907,
+     968.915,
+     "Second trap: confusing adaptive with reactive."
+    ],
+    [
+     969.195,
+     973.441,
+     "Set Q too large compared with R, and the steady gain approaches one."
+    ],
+    [
+     973.721,
+     976.622,
+     "The estimate whipsaws with every noisy print."
+    ],
+    [
+     976.902,
+     978.673,
+     "That's not more adaptive."
+    ],
+    [
+     978.953,
+     980.318,
+     "It's under-damped."
+    ]
+   ],
+   "end": 980.318
+  },
+  {
+   "start": 981.068,
+   "sents": [
+    [
+     981.068,
+     982.497,
+     "Here's a question."
+    ],
+    [
+     982.777,
+     987.257,
+     "People call both a Kalman beta and a sixty-day rolling beta adaptive."
+    ],
+    [
+     987.537,
+     989.18,
+     "Are they the same thing?"
+    ],
+    [
+     989.46,
+     991.081,
+     "Pause and decide."
+    ]
+   ],
+   "end": 991.081,
+   "ask": {
+    "q": "A Kalman beta and a 60-day rolling beta are both called 'adaptive'. Are they the same thing?",
+    "at": 991.081,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 997.831,
+   "sents": [
+    [
+     997.831,
+     998.685,
+     "No."
+    ],
+    [
+     998.965,
+     1005.642,
+     "The rolling window gives every day inside equal weight and every day outside zero: a hard cut-off you chose."
+    ],
+    [
+     1005.922,
+     1013.325,
+     "The Kalman filter fades old information gradually, and its memory comes from Q over R, and can even change step to step."
+    ],
+    [
+     1013.605,
+     1018.021,
+     "The two can look quite different, especially right after a real regime break."
+    ]
+   ],
+   "end": 1018.021
+  },
+  {
+   "start": 1019.321,
+   "sents": [
+    [
+     1019.321,
+     1023.481,
+     "Remember the state equation: today equals yesterday, plus a nudge."
+    ],
+    [
+     1023.761,
+     1026.769,
+     "What is that actually assuming about the hedge ratio?"
+    ],
+    [
+     1027.049,
+     1028.67,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1028.67,
+   "ask": {
+    "q": "What does 'x = yesterday's x + w' assume about the hedge ratio?",
+    "at": 1028.67,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 1035.42,
+   "sents": [
+    [
+     1035.42,
+     1037.447,
+     "It assumes a random walk."
+    ],
+    [
+     1037.727,
+     1042.719,
+     "No trend pulling it up or down, and no mean reversion pulling it back to a home value."
+    ],
+    [
+     1042.999,
+     1047.244,
+     "Just a random nudge each step, and given time it can wander anywhere."
+    ]
+   ],
+   "end": 1047.244
+  },
+  {
+   "start": 1047.994,
+   "sents": [
+    [
+     1047.994,
+     1051.493,
+     "But a cointegrating slope might well have more structure than that."
+    ],
+    [
+     1051.773,
+     1058.962,
+     "Then a mean-reverting state equation, like the Ornstein-Uhlenbeck form from the mean-reversion class, may be the more honest choice."
+    ],
+    [
+     1059.242,
+     1061.503,
+     "That needs testing, not assuming."
+    ]
+   ],
+   "end": 1061.503
+  },
+  {
+   "start": 1062.253,
+   "sents": [
+    [
+     1062.253,
+     1065.539,
+     "And the bell-curve assumption can fail in ways that matter."
+    ],
+    [
+     1065.819,
+     1068.379,
+     "Real returns often have fat tails."
+    ],
+    [
+     1068.659,
+     1073.629,
+     "The filter is then still a reasonable estimator, but no longer provably the best."
+    ],
+    [
+     1073.909,
+     1077.429,
+     "And its uncertainty, P, can understate real tail risk."
+    ]
+   ],
+   "end": 1077.429
+  },
+  {
+   "start": 1078.729,
+   "sents": [
+    [
+     1078.729,
+     1081.225,
+     "Let's practise on an illustrative Monday."
+    ],
+    [
+     1081.505,
+     1088.375,
+     "After the two worked days, the estimate is 1.311, with uncertainty about 0.0047."
+    ],
+    [
+     1088.655,
+     1093.348,
+     "This morning's reading comes in at 1.60, far above anything you've seen."
+    ]
+   ],
+   "end": 1093.348
+  },
+  {
+   "start": 1094.098,
+   "sents": [
+    [
+     1094.098,
+     1095.805,
+     "You've got four choices."
+    ],
+    [
+     1096.085,
+     1098.687,
+     "Move the hedge straight to 1.60."
+    ],
+    [
+     1098.967,
+     1101.143,
+     "Run the update as specified."
+    ],
+    [
+     1101.423,
+     1105.562,
+     "Raise Q until the filter would have caught this, then re-run the backtest."
+    ],
+    [
+     1105.842,
+     1107.975,
+     "Or ignore it as an outlier."
+    ],
+    [
+     1108.255,
+     1109.706,
+     "Which would you do?"
+    ],
+    [
+     1109.986,
+     1111.607,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1111.607,
+   "ask": {
+    "q": "Reading 1.60 against an estimate of 1.311. Which choice: jump to 1.60, run the update, raise Q, or ignore it?",
+    "at": 1111.607,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 1118.357,
+   "sents": [
+    [
+     1118.357,
+     1119.744,
+     "Run the update."
+    ],
+    [
+     1120.024,
+     1127.704,
+     "The prediction's uncertainty is 0.0047 plus 0.0009, which is 0.0056."
+    ],
+    [
+     1127.984,
+     1134.981,
+     "So the gain is about 0.36, and the estimate moves about a third of the way, to roughly 1.415."
+    ]
+   ],
+   "end": 1134.981
+  },
+  {
+   "start": 1135.731,
+   "sents": [
+    [
+     1135.731,
+     1141.235,
+     "Jumping to 1.60 is a gain of one: trusting a single noisy reading completely."
+    ],
+    [
+     1141.515,
+     1147.233,
+     "Raising Q is tuning on the answer you want, and it makes the filter chase every print from now on."
+    ]
+   ],
+   "end": 1147.233
+  },
+  {
+   "start": 1147.983,
+   "sents": [
+    [
+     1147.983,
+     1151.353,
+     "Ignoring it is cautious, and right if it was a bad print."
+    ],
+    [
+     1151.633,
+     1156.647,
+     "But if the relationship really moved, you've thrown away the only new information you have."
+    ],
+    [
+     1156.927,
+     1161.748,
+     "One wild reading can't drag it all the way, but several in a row can move it steadily."
+    ]
+   ],
+   "end": 1161.748
+  },
+  {
+   "start": 1163.048,
+   "sents": [
+    [
+     1163.048,
+     1165.459,
+     "What did this desk's own tests find?"
+    ],
+    [
+     1165.739,
+     1171.285,
+     "The lesson's status box says the Kalman filter isn't built or tested for hedge ratios here."
+    ],
+    [
+     1171.565,
+     1173.72,
+     "That box is now out of date."
+    ]
+   ],
+   "end": 1173.72
+  },
+  {
+   "start": 1174.47,
+   "sents": [
+    [
+     1174.47,
+     1180.529,
+     "A later test compared ways of sizing a hedge, Kalman among them, against the desk's sixty-day ratio."
+    ],
+    [
+     1180.809,
+     1185.31,
+     "Twelve target and hedge sets, across gold, stock indices and currencies."
+    ],
+    [
+     1185.59,
+     1191.499,
+     "About 2,450 days, each ratio built only from data before the day it hedges."
+    ]
+   ],
+   "end": 1191.499
+  },
+  {
+   "start": 1192.249,
+   "sents": [
+    [
+     1192.249,
+     1200.655,
+     "The Kalman ratio removed about the same daily variance as the plain sixty-day ratio: about a fifth of a percentage point less, within noise."
+    ],
+    [
+     1200.935,
+     1202.919,
+     "It added nothing reliable."
+    ]
+   ],
+   "end": 1202.919
+  },
+  {
+   "start": 1203.669,
+   "sents": [
+    [
+     1203.669,
+     1209.557,
+     "The one method that held up, by a small margin, was a recency-weighted regression, EWMA."
+    ],
+    [
+     1209.837,
+     1214.871,
+     "It removed about 1.1 percentage points more, and was better on all twelve sets."
+    ],
+    [
+     1215.151,
+     1218.117,
+     "And the choice of pair mattered far more than the method."
+    ]
+   ],
+   "end": 1218.117
+  },
+  {
+   "start": 1218.867,
+   "sents": [
+    [
+     1218.867,
+     1220.339,
+     "Read it carefully."
+    ],
+    [
+     1220.619,
+     1224.672,
+     "That's variance removed, not profit, with no costs, on daily bars."
+    ],
+    [
+     1224.952,
+     1227.875,
+     "It doesn't say the Kalman filter can't help anywhere."
+    ],
+    [
+     1228.155,
+     1232.208,
+     "It says that here, on this test, it wasn't shown to beat the plain ratio."
+    ]
+   ],
+   "end": 1232.208
+  },
+  {
+   "start": 1233.508,
+   "sents": [
+    [
+     1233.508,
+     1234.724,
+     "Let's recap."
+    ],
+    [
+     1235.004,
+     1237.329,
+     "Each step is predict, then update."
+    ],
+    [
+     1237.609,
+     1241.663,
+     "Predict: carry the estimate forward, and grow its uncertainty by Q."
+    ],
+    [
+     1241.943,
+     1246.935,
+     "Update: move part of the way towards the reading, by the gain, then shrink the uncertainty."
+    ]
+   ],
+   "end": 1246.935
+  },
+  {
+   "start": 1247.685,
+   "sents": [
+    [
+     1247.685,
+     1252.655,
+     "The gain is derived, not chosen: prediction uncertainty over total uncertainty."
+    ],
+    [
+     1252.935,
+     1257.821,
+     "It's Bayes' rule, one day at a time, and it settles at a level set by Q over R."
+    ],
+    [
+     1258.101,
+     1260.085,
+     "No window length anywhere."
+    ]
+   ],
+   "end": 1260.085
+  },
+  {
+   "start": 1260.835,
+   "sents": [
+    [
+     1260.835,
+     1263.096,
+     "But Q and R are still choices."
+    ],
+    [
+     1263.376,
+     1267.515,
+     "Tune them on the backtest, and the window-length overfit is just hiding."
+    ],
+    [
+     1267.795,
+     1272.317,
+     "And on this desk's hedge test, Kalman didn't beat the plain sixty-day ratio."
+    ]
+   ],
+   "end": 1272.317
+  },
+  {
+   "start": 1273.067,
+   "sents": [
+    [
+     1273.067,
+     1277.526,
+     "The full lesson has the live calculator, practice rounds and the Monday drill."
+    ],
+    [
+     1277.806,
+     1279.235,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1279.235
+  }
+ ]
+}
