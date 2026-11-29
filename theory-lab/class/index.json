@@ -22,6 +22,13 @@
    "lesson": "lessons/action-edge-after-costs.html"
   },
   {
+   "slug": "action-edge-decay",
+   "title": "When an edge has stopped working, from scratch",
+   "minutes": 23,
+   "blurb": "A losing streak feels like proof the system is broken. It almost never is: test the whole record, know how many trades it takes, and set an alarm before you go live.",
+   "lesson": "lessons/action-edge-decay.html"
+  },
+  {
    "slug": "action-expected-value",
    "title": "Thinking in expected value, from scratch",
    "minutes": 20,

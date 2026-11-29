@@ -1,0 +1,4898 @@
+{
+ "slug": "action-edge-decay",
+ "title": "When an edge has stopped working, from scratch",
+ "lesson": "lessons/action-edge-decay.html",
+ "minutes": 23,
+ "blurb": "A losing streak feels like proof the system is broken. It almost never is: test the whole record, know how many trades it takes, and set an alarm before you go live.",
+ "sources": [
+  "lessons/action-edge-decay.html",
+  "js/deskEvidence.js: yield-spread-sleeve (context: did not survive the point-in-time re-run), backtest-artifacts"
+ ],
+ "scenes": [
+  {
+   "title": "A smoke alarm needs a threshold",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a smoke alarm that goes off every time you make toast. It's useless. You take the battery out, and then it misses the real fire.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a smoke alarm needs a threshold",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "toast",
+       "name": "fire",
+       "x": 60,
+       "y": 75,
+       "s": 0.85,
+       "label": "toast",
+       "tone": "amber"
+      },
+      {
+       "box": "low",
+       "x": 200,
+       "y": 85,
+       "w": 260,
+       "h": 80,
+       "text": "set too low",
+       "sub": "toast sets it off",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "An alarm that only goes off when the kitchen is fully ablaze is useless too.",
+     "do": [
+      {
+       "icon": "blaze",
+       "name": "fire",
+       "x": 60,
+       "y": 215,
+       "s": 0.85,
+       "label": "real fire",
+       "tone": "red"
+      },
+      {
+       "box": "high",
+       "x": 200,
+       "y": 225,
+       "w": 260,
+       "h": 80,
+       "text": "set too high",
+       "sub": "fire caught late",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A good alarm keeps false alarms rare and catches real fires quickly. But you can't have both perfectly. Lower the threshold and you get more toast alarms. Raise it and real fires take longer to notice.",
+     "do": [
+      {
+       "box": "trade",
+       "x": 500,
+       "y": 145,
+       "w": 270,
+       "h": 100,
+       "text": "fast or quiet",
+       "sub": "pick one first",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "low",
+        "trade"
+       ],
+       "tone": "chalk"
+      },
+      {
+       "arrow": [
+        "high",
+        "trade"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "Watching a trading edge is the same problem. An edge just means a system that wins a bit more than chance. Every loss is a little smoke, and most of it is toast.",
+     "do": [
+      {
+       "note": "job",
+       "x": 400,
+       "y": 360,
+       "text": "every loss is smoke · most smoke is toast",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Get it wrong one way, and you abandon a good edge in its first ordinary slump. Get it wrong the other way, and you keep paying for an edge that crowding or higher costs has already removed. So you decide in advance how much smoke counts as a fire.",
+     "do": [
+      {
+       "note": "both",
+       "x": 400,
+       "y": 405,
+       "text": "switch off too early, or too late: decide in advance",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From factories to fund managers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "These tools came from factories. A factory needs to know when a machine drifts out of tolerance, without stopping the line for every odd part.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "is the manager unlucky, or has the skill gone?",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "icon": "fac",
+       "name": "factory",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "quality control",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Abraham Wald built the sequential test in the 1940s. In 1954 Page built on it to make the cumulative-sum chart: CUSUM for short.",
+     "speak": "Abraham Wald built the sequential test in the nineteen forties. In nineteen fifty four Page built on it to make the cumulative-sum chart: cue sum for short.",
+     "do": [
+      {
+       "box": "y40",
+       "x": 220,
+       "y": 90,
+       "w": 250,
+       "h": 90,
+       "text": "1940s · Wald",
+       "sub": "the sequential test",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "y54",
+       "x": 500,
+       "y": 90,
+       "w": 250,
+       "h": 90,
+       "text": "1954 · Page",
+       "sub": "the CUSUM chart",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Money managers had the same problem. A manager has had a bad year: fire them, or hold? A year is too short to separate skill from luck.",
+     "do": [
+      {
+       "box": "y03",
+       "x": 220,
+       "y": 220,
+       "w": 530,
+       "h": 90,
+       "text": "2003 · Philips, Yashchin & Stein",
+       "sub": "CUSUM to watch active managers",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In 2003 Philips, Yashchin and Stein set out a CUSUM for watching managers. Any trading rule works the same way. The live trades are the factory's parts, and the tested win rate is the tolerance.",
+     "speak": "In two thousand and three Philips, Yash chin and Stein set out a cue sum for watching managers. Any trading rule works the same way. The live trades are the factory's parts, and the tested win rate is the tolerance.",
+     "do": [
+      {
+       "note": "map",
+       "x": 400,
+       "y": 370,
+       "text": "live trades = parts · tested win rate = tolerance",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A system that looks broken",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the case we'll follow. A EUR/USD system, tested at a 55% win rate on data it was not built on. That's called out of sample.",
+     "speak": "Here's the case we'll follow. A euro dollar system, tested at a 55 percent win rate on data it was not built on. That's called out of sample.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "our running example",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "test",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "tested: 55% wins",
+       "sub": "average win = average loss",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Its average win is the same size as its average loss. So it breaks even at 50%. Anything above that makes money.",
+     "speak": "Its average win is the same size as its average loss. So it breaks even at 50 percent. Anything above that makes money.",
+     "do": [
+      {
+       "box": "be",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "break-even: 50%",
+       "sub": "the coin-flip line",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Live, it has taken 180 trades and won 88 of them. That's 48.9%. The first 120 trades went roughly to plan. The last 60 went badly, and it has just lost seven in a row.",
+     "speak": "Live, it has taken 180 trades and won 88 of them. That's 48 point nine percent. The first 120 trades went roughly to plan. The last 60 went badly, and it has just lost seven in a row.",
+     "do": [
+      {
+       "box": "live",
+       "x": 60,
+       "y": 220,
+       "w": 680,
+       "h": 100,
+       "text": "live: 88 wins in 180 trades (48.9%)",
+       "sub": "and seven losses in a row",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Is it broken? Hold that question.",
+     "do": [
+      {
+       "note": "hold",
+       "x": 400,
+       "y": 385,
+       "text": "is it broken?",
+       "size": 30,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Streaks: compute, don't read",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with the streak, because it's the part that hurts. Call the win rate p, and the loss rate q, which is one minus p. Here q is 0.45.",
+     "speak": "Start with the streak, because it's the part that hurts. Call the win rate p, and the loss rate q, which is one minus p. Here q is nought point four five.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how rare is a run of 7 losses?",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "eq": "qk",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "P(7 in a row, from one trade) = ",
+         "l"
+        ],
+        [
+         "0.45",
+         "q",
+         "red",
+         true
+        ],
+        [
+         "⁷",
+         "k",
+         "red",
+         true
+        ],
+        [
+         " ≈ 0.0037",
+         "v",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "qk",
+       "part": "q"
+      },
+      {
+       "hl": "qk",
+       "part": "q",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A run of seven losses starting at one particular trade has probability q to the power seven. That's 0.0037, about 1 in 268. It sounds terrifying.",
+     "speak": "A run of seven losses starting at one particular trade has probability q to the power seven. That's nought point nought nought three seven, about 1 in 268. It sounds terrifying.",
+     "do": [
+      {
+       "reveal": "qk",
+       "part": [
+        "k",
+        "v"
+       ]
+      },
+      {
+       "hl": "qk",
+       "part": "v",
+       "tone": "amber"
+      },
+      {
+       "box": "rare",
+       "x": 250,
+       "y": 170,
+       "w": 300,
+       "h": 80,
+       "text": "about 1 in 268",
+       "sub": "from one given trade",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But you didn't pick the trade in advance. The run could start anywhere in the record. So here's the question. In 180 trades at a 55% win rate, what's the chance of a run of seven or more losses somewhere? Pause and decide.",
+     "speak": "But you didn't pick the trade in advance. The run could start anywhere in the record. So here's the question. In 180 trades at a 55 percent win rate, what's the chance of a run of seven or more losses somewhere? Pause and decide.",
+     "ask": {
+      "q": "At 55% wins, what's the chance of a run of 7+ losses somewhere in 180 trades?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "qk"
+      }
+     ]
+    },
+    {
+     "say": "About 31%. Roughly one live record in three has a run like that. Over 300 trades, it's 46%. The drawdowns lesson shows the short recursion behind it.",
+     "speak": "About 31 percent. Roughly one live record in three has a run like that. Over 300 trades, it's 46 percent. The drawdowns lesson shows the short recursion behind it.",
+     "do": [
+      {
+       "box": "some",
+       "x": 60,
+       "y": 290,
+       "w": 320,
+       "h": 100,
+       "text": "in 180 trades: 30.6%",
+       "sub": "about 1 record in 3",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "some3",
+       "x": 420,
+       "y": 290,
+       "w": 320,
+       "h": 100,
+       "text": "in 300 trades: 46.0%",
+       "sub": "nearly a coin flip",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "An edge and no edge look alike",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the uncomfortable part. Here is the chance of a losing run of at least k, somewhere in 180 trades, for our system at 55%.",
+     "speak": "Now the uncomfortable part. Here is the chance of a losing run of at least k, somewhere in 180 trades, for our system at 55 percent.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "longest losing run in 180 trades",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "chart": "sk",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 330,
+       "title": "chance of a losing run of k or more, 180 trades",
+       "xd": [
+        3,
+        14
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         75,
+         "75%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         12,
+         "12"
+        ],
+        [
+         14,
+         "14 losses"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "s55",
+       "chart": "sk",
+       "pts": [
+        [
+         3,
+         100.0
+        ],
+        [
+         4,
+         98.87
+        ],
+        [
+         5,
+         85.08
+        ],
+        [
+         6,
+         56.28
+        ],
+        [
+         7,
+         30.57
+        ],
+        [
+         8,
+         14.96
+        ],
+        [
+         9,
+         6.97
+        ],
+        [
+         10,
+         3.17
+        ],
+        [
+         11,
+         1.43
+        ],
+        [
+         12,
+         0.64
+        ],
+        [
+         13,
+         0.29
+        ],
+        [
+         14,
+         0.13
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 1600,
+       "label": "edge: 55%",
+       "lat": [
+        4.3,
+        62
+       ],
+       "ldy": 0
+      },
+      {
+       "dot": "d7",
+       "chart": "sk",
+       "at": [
+        7,
+        30.6
+       ],
+       "text": "7 losses: 30.6%",
+       "dx": -14,
+       "dy": 22,
+       "anchor": "end",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And here is the same curve for a system with no edge at all, a pure coin flip.",
+     "do": [
+      {
+       "series": "s50",
+       "chart": "sk",
+       "pts": [
+        [
+         3,
+         100.0
+        ],
+        [
+         4,
+         99.86
+        ],
+        [
+         5,
+         95.19
+        ],
+        [
+         6,
+         76.53
+        ],
+        [
+         7,
+         50.54
+        ],
+        [
+         8,
+         29.21
+        ],
+        [
+         9,
+         15.68
+        ],
+        [
+         10,
+         8.09
+        ],
+        [
+         11,
+         4.1
+        ],
+        [
+         12,
+         2.06
+        ],
+        [
+         13,
+         1.03
+        ],
+        [
+         14,
+         0.51
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "dash": true,
+       "ms": 1600,
+       "label": "no edge: 50%",
+       "lat": [
+        9.6,
+        32
+       ],
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "The two curves sit only about one loss apart. An edge and no edge produce streaks of almost the same length.",
+     "do": [
+      {
+       "note": "gap",
+       "x": 560,
+       "y": 120,
+       "text": "about one loss apart",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So a streak is a fact about the shape of the record, not its average. It tells you about variance, the size of the ups and downs, not about the edge. On its own, our seven-loss run is not evidence.",
+     "do": [
+      {
+       "note": "msg",
+       "x": 560,
+       "y": 160,
+       "text": "streaks show variance, not edge",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Test the whole record",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The question that does carry information is this. Is the whole live record still consistent with the tested edge? Let's build the test one piece at a time.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the record test, one piece at a time",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 120,
+       "size": 40,
+       "parts": [
+        [
+         "z = ",
+         "l"
+        ],
+        [
+         "(W − n p₀)",
+         "top",
+         "blue",
+         true
+        ],
+        [
+         " ÷ ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "√(n p₀ q₀)",
+         "bot",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, what the tested edge expects. n is the number of trades, and p nought is the tested win rate. 180 times 0.55 is 99 wins.",
+     "speak": "First, what the tested edge expects. n is the number of trades, and p nought is the tested win rate. 180 times nought point five five is 99 wins.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 50,
+       "y": 190,
+       "w": 220,
+       "h": 90,
+       "text": "n p₀ = 99",
+       "sub": "expected wins",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Subtract that from the wins you actually have, called W. 88 minus 99 is minus 11. The record is 11 wins short.",
+     "do": [
+      {
+       "reveal": "z",
+       "part": "top"
+      },
+      {
+       "hl": "z",
+       "part": "top",
+       "tone": "blue"
+      },
+      {
+       "box": "e2",
+       "x": 290,
+       "y": 190,
+       "w": 220,
+       "h": 90,
+       "text": "88 − 99 = −11",
+       "sub": "the shortfall",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now divide by the noise: how far luck alone typically moves the win count after 180 trades. It's the square root of n times p nought times q nought. Here that's about 6.67 wins.",
+     "speak": "Now divide by the noise: how far luck alone typically moves the win count after 180 trades. It's the square root of n times p nought times q nought. Here that's about 6 point six seven wins.",
+     "do": [
+      {
+       "reveal": "z",
+       "part": [
+        "d",
+        "bot"
+       ]
+      },
+      {
+       "hl": "z",
+       "part": "bot",
+       "tone": "purple"
+      },
+      {
+       "box": "e3",
+       "x": 530,
+       "y": 190,
+       "w": 220,
+       "h": 90,
+       "text": "√44.55 ≈ 6.67",
+       "sub": "the noise",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So z is minus 11 over 6.67: minus 1.65. The record is 1.65 typical swings below what the edge expects.",
+     "speak": "So zed is minus 11 over 6 point six seven: minus 1 point six five. The record is 1 point six five typical swings below what the edge expects.",
+     "do": [
+      {
+       "hl": "z"
+      },
+      {
+       "eq": "zv",
+       "x": 400,
+       "y": 345,
+       "size": 40,
+       "parts": [
+        [
+         "z = −11 ÷ 6.67 = ",
+         "l"
+        ],
+        [
+         "−1.65",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One detail. The test compares the live record with the tested number, not with zero. And if you measure trades in R, profit in units of the amount risked, the same test works on the average R.",
+     "do": [
+      {
+       "note": "rv",
+       "x": 400,
+       "y": 410,
+       "text": "compare with the tested edge, not with zero",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Green, amber, red",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A z score needs a rule. So we set three bands, written down before the system goes live.",
+     "speak": "A zed score needs a rule. So we set three bands, written down before the system goes live.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "bands set before you go live",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "chart": "bd",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 200,
+       "title": "record test z",
+       "xd": [
+        -3.2,
+        0.6
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [],
+       "xt": [
+        [
+         -3,
+         "−3"
+        ],
+        [
+         -2.33,
+         "−2.33"
+        ],
+        [
+         -1.28,
+         "−1.28"
+        ],
+        [
+         0,
+         "0"
+        ]
+       ],
+       "pl": 20
+      },
+      {
+       "gap": "gr",
+       "chart": "bd",
+       "top": [
+        [
+         -1.28,
+         1
+        ],
+        [
+         0.6,
+         1
+        ]
+       ],
+       "bot": [
+        [
+         -1.28,
+         0
+        ],
+        [
+         0.6,
+         0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.25
+      },
+      {
+       "note": "lg",
+       "chart": "bd",
+       "at": [
+        -0.35,
+        0.75
+       ],
+       "text": "GREEN",
+       "tone": "green",
+       "size": 24,
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "Above minus 1.28: green. No evidence of decay. Below minus 1.28 is roughly one-in-ten territory if nothing has changed.",
+     "speak": "Above minus 1 point two eight: green. No evidence of decay. Below minus 1 point two eight is roughly one-in-ten territory if nothing has changed.",
+     "do": [
+      {
+       "gap": "am",
+       "chart": "bd",
+       "top": [
+        [
+         -2.33,
+         1
+        ],
+        [
+         -1.28,
+         1
+        ]
+       ],
+       "bot": [
+        [
+         -2.33,
+         0
+        ],
+        [
+         -1.28,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.3
+      },
+      {
+       "note": "la",
+       "chart": "bd",
+       "at": [
+        -1.8,
+        0.75
+       ],
+       "text": "AMBER",
+       "tone": "amber",
+       "size": 24,
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "Between minus 1.28 and minus 2.33: amber. Halve the size and review. At or below minus 2.33, which is one-in-a-hundred territory: red. Stop, and re-test.",
+     "speak": "Between minus 1 point two eight and minus 2 point three three: amber. Halve the size and review. At or below minus 2 point three three, which is one-in-a-hundred territory: red. Stop, and re-test.",
+     "do": [
+      {
+       "gap": "rd",
+       "chart": "bd",
+       "top": [
+        [
+         -3.2,
+         1
+        ],
+        [
+         -2.33,
+         1
+        ]
+       ],
+       "bot": [
+        [
+         -3.2,
+         0
+        ],
+        [
+         -2.33,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.25
+      },
+      {
+       "note": "lr",
+       "chart": "bd",
+       "at": [
+        -2.8,
+        0.75
+       ],
+       "text": "RED",
+       "tone": "red",
+       "size": 24,
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "Our system, at minus 1.65, lands in amber. Suggestive, not conclusive.",
+     "speak": "Our system, at minus 1 point six five, lands in amber. Suggestive, not conclusive.",
+     "do": [
+      {
+       "dot": "us",
+       "chart": "bd",
+       "at": [
+        -1.65,
+        0.35
+       ],
+       "text": "ours: −1.65",
+       "tone": "purple",
+       "r": 7,
+       "dx": 0,
+       "dy": -18,
+       "anchor": "middle"
+      },
+      {
+       "note": "sug",
+       "x": 400,
+       "y": 325,
+       "text": "amber: halve size, review",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Try one. A system tested at 60% wins has won 105 of its first 200 live trades. What's z, and which band? Pause and work it out.",
+     "speak": "Try one. A system tested at 60 percent wins has won 105 of its first 200 live trades. What's zed, and which band? Pause and work it out.",
+     "ask": {
+      "q": "Tested 60%, live 105 wins of 200. What is z, and which band?",
+      "wait": 10
+     },
+     "do": []
+    },
+    {
+     "say": "Expected is 200 times 0.6: 120. The noise is the square root of 200 times 0.6 times 0.4: 6.93. So z is minus 15 over 6.93, minus 2.17. Amber, close to red.",
+     "speak": "Expected is 200 times nought point six: 120. The noise is the square root of 200 times nought point six times nought point four: 6 point nine three. So zed is minus 15 over 6 point nine three, minus 2 point one seven. Amber, close to red.",
+     "do": [
+      {
+       "box": "q1",
+       "x": 170,
+       "y": 360,
+       "w": 460,
+       "h": 70,
+       "text": "(105 − 120) ÷ 6.93 = −2.17",
+       "sub": "amber, close to red",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How many trades before you can tell",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So why didn't our record give a clear answer? Because 180 trades can barely tell. Fix two things first. The false-alarm rate, alpha: how often you switch off a healthy edge, say 5%. And the power: how often you catch a dead one, say 80%.",
+     "speak": "So why didn't our record give a clear answer? Because 180 trades can barely tell. Fix two things first. The false-alarm rate, alpha: how often you switch off a healthy edge, say 5 percent. And the power: how often you catch a dead one, say 80 percent.",
+     "do": [
+      {
+       "box": "al",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "false alarm α = 5%",
+       "sub": "zα = 1.645",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how many trades does it take?",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "pw",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "power = 80%",
+       "sub": "zβ = 0.842",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Each comes with a number from the normal curve, 1.645 and 0.842. They go on top of the formula, each times its noise.",
+     "speak": "Each comes with a number from the normal curve, 1 point six four five and nought point eight four two. They go on top of the formula, each times its noise.",
+     "do": [
+      {
+       "eq": "n",
+       "x": 400,
+       "y": 240,
+       "size": 30,
+       "parts": [
+        [
+         "n ≈ ( ",
+         "o"
+        ],
+        [
+         "zα√(p₀q₀) + zβ√(p₁q₁)",
+         "top",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "(p₀ − p₁)",
+         "bot",
+         "amber",
+         true
+        ],
+        [
+         " )²",
+         "c",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "n",
+       "part": "top",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Underneath is the size of the decay: the tested rate, p nought, minus the decayed rate, p one. And the whole thing is squared.",
+     "do": [
+      {
+       "reveal": "n",
+       "part": [
+        "d",
+        "bot",
+        "c"
+       ]
+      },
+      {
+       "hl": "n",
+       "part": "bot",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That square is the painful part. Halve the size of the decay, and the trades needed roughly quadruple.",
+     "do": [
+      {
+       "hl": "n"
+      },
+      {
+       "note": "sq",
+       "x": 400,
+       "y": 320,
+       "text": "halve the decay → about 4× the trades",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of a coin that's a tiny bit unfair. Flip it ten times and you can't tell. Flip it a thousand times and you start to. An edge is just a slightly unfair coin.",
+     "do": [
+      {
+       "icon": "cn",
+       "name": "coin",
+       "x": 365,
+       "y": 335,
+       "s": 0.7,
+       "tone": "amber",
+       "sym": "?",
+       "label": "a slightly unfair coin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Thin edges are invisible",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are the answers, at a 5% false alarm and 80% power. Telling 63% from a coin-flip 50% takes about 88 trades.",
+     "speak": "Here are the answers, at a 5 percent false alarm and 80 percent power. Telling 63 percent from a coin-flip 50 percent takes about 88 trades.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "trades needed to tell a decay from luck",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "chart": "nt",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 310,
+       "title": "tested → decayed",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        4200
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1000,
+         "1,000"
+        ],
+        [
+         2000,
+         "2,000"
+        ],
+        [
+         3000,
+         "3,000"
+        ],
+        [
+         4000,
+         "4,000"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "63→50"
+        ],
+        [
+         2,
+         "60→50"
+        ],
+        [
+         3,
+         "55→50"
+        ],
+        [
+         4,
+         "55→52"
+        ],
+        [
+         5,
+         "52→50"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "b1",
+       "chart": "nt",
+       "data": [
+        [
+         1,
+         88,
+         "88",
+         "green"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "60% to 50%: about 151. And our case, 55% to 50%: about 615.",
+     "speak": "60 percent to 50 percent: about 151. And our case, 55 percent to 50 percent: about 615.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "nt",
+       "data": [
+        [
+         2,
+         151,
+         "151",
+         "blue"
+        ],
+        [
+         3,
+         615,
+         "615",
+         "amber"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "A smaller fall, 55% to 52%, takes about 1,706. And 52% to 50% takes about 3,861. Measured in R instead, it's the same story: a fall of 0.1R per trade needs about 619 trades.",
+     "speak": "A smaller fall, 55 percent to 52 percent, takes about seventeen hundred and six. And 52 percent to 50 percent takes about three thousand eight hundred and sixty one. Measured in R instead, it's the same story: a fall of nought point one R per trade needs about 619 trades.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "nt",
+       "data": [
+        [
+         4,
+         1706,
+         "1,706",
+         "red"
+        ],
+        [
+         5,
+         3861,
+         "3,861",
+         "red"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. To tell 55% from 50% you need about 615 trades. What does that mean for a strategy that trades 100 times a year? Pause and decide.",
+     "speak": "Here's a question. To tell 55 percent from 50 percent you need about 615 trades. What does that mean for a strategy that trades 100 times a year? Pause and decide.",
+     "ask": {
+      "q": "615 trades needed. What does that mean for a strategy trading 100 times a year?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "About six years. The live record can't rescue a bad research decision, so the out-of-sample test before launch carries most of the weight.",
+     "do": [
+      {
+       "note": "six",
+       "x": 300,
+       "y": 175,
+       "text": "100 a year → about six years",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "CUSUM: an alarm on every trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Testing the record every month has a hidden cost: every look is another chance of a false alarm. Page's CUSUM looks after every trade, with a known false-alarm rate.",
+     "speak": "Testing the record every month has a hidden cost: every look is another chance of a false alarm. Page's cue sum looks after every trade, with a known false-alarm rate.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "give every trade a score",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each trade gets a score, called lambda. It's the log of how much likelier that outcome is if the edge has decayed to p one, than if it's still p nought.",
+     "do": [
+      {
+       "eq": "lam",
+       "x": 400,
+       "y": 100,
+       "size": 30,
+       "parts": [
+        [
+         "λ = ",
+         "l"
+        ],
+        [
+         "ln(p₁/p₀) if a win",
+         "w",
+         "green"
+        ],
+        [
+         ",  ",
+         "c"
+        ],
+        [
+         "ln(q₁/q₀) if a loss",
+         "lo",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "lam",
+       "part": "w",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For 55% against 50%, a win scores minus 0.095. A win is a little evidence the edge is still there.",
+     "speak": "For 55 percent against 50 percent, a win scores minus nought point nought nine five. A win is a little evidence the edge is still there.",
+     "do": [
+      {
+       "box": "sw",
+       "x": 80,
+       "y": 150,
+       "w": 290,
+       "h": 80,
+       "text": "win: −0.095",
+       "sub": "a little less worry",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A loss scores plus 0.105. A little evidence the edge has gone.",
+     "speak": "A loss scores plus nought point one nought five. A little evidence the edge has gone.",
+     "do": [
+      {
+       "reveal": "lam",
+       "part": "lo"
+      },
+      {
+       "hl": "lam",
+       "part": "lo",
+       "tone": "red"
+      },
+      {
+       "box": "sl",
+       "x": 430,
+       "y": 150,
+       "w": 290,
+       "h": 80,
+       "text": "loss: +0.105",
+       "sub": "a little more worry",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Keep a running sum, S t. Add each trade's score, but never let the sum go below zero. When it reaches a threshold h, chosen in advance, the alarm goes off.",
+     "do": [
+      {
+       "hl": "lam"
+      },
+      {
+       "eq": "S",
+       "x": 400,
+       "y": 300,
+       "size": 32,
+       "parts": [
+        [
+         "Sₜ = ",
+         "l"
+        ],
+        [
+         "max(0, ",
+         "mx",
+         "amber"
+        ],
+        [
+         "Sₜ₋₁ + λₜ",
+         "s",
+         "blue"
+        ],
+        [
+         ")",
+         "r",
+         "amber"
+        ],
+        [
+         "     alarm when Sₜ ≥ h",
+         "h",
+         "red",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Why the floor at zero? Pause and decide.",
+     "ask": {
+      "q": "Why is the CUSUM's running sum never allowed below zero?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "reveal": "S",
+       "part": "h"
+      },
+      {
+       "hl": "S",
+       "part": [
+        "mx",
+        "r"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Without the floor, a long good stretch would bank so much credit that a later decay would take forever to show. The floor makes the sum forget old wins. It measures evidence of a fall since the record last looked healthy.",
+     "do": [
+      {
+       "hl": "S"
+      },
+      {
+       "note": "fl",
+       "x": 400,
+       "y": 380,
+       "text": "the floor forgets old wins, so it reacts to a recent change",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Watching the alarm",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's one simulated record. The system wins 55% for its first 200 trades. Then, without telling anyone, it drops to 50%.",
+     "speak": "Here's one simulated record. The system wins 55 percent for its first 200 trades. Then, without telling anyone, it drops to 50 percent.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "one simulated record, change at trade 200",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "chart": "eq",
+       "x": 50,
+       "y": 62,
+       "w": 700,
+       "h": 170,
+       "title": "cumulative R",
+       "xd": [
+        0,
+        600
+       ],
+       "yd": [
+        -10,
+        46
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "+20"
+        ],
+        [
+         40,
+         "+40"
+        ]
+       ],
+       "xt": [],
+       "zero": true,
+       "pl": 46
+      },
+      {
+       "series": "eqs",
+       "chart": "eq",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         6,
+         0
+        ],
+        [
+         9,
+         -1
+        ],
+        [
+         12,
+         0
+        ],
+        [
+         15,
+         -3
+        ],
+        [
+         18,
+         -2
+        ],
+        [
+         21,
+         1
+        ],
+        [
+         24,
+         4
+        ],
+        [
+         27,
+         1
+        ],
+        [
+         30,
+         0
+        ],
+        [
+         33,
+         3
+        ],
+        [
+         36,
+         4
+        ],
+        [
+         39,
+         7
+        ],
+        [
+         42,
+         8
+        ],
+        [
+         45,
+         7
+        ],
+        [
+         48,
+         6
+        ],
+        [
+         51,
+         9
+        ],
+        [
+         54,
+         8
+        ],
+        [
+         57,
+         11
+        ],
+        [
+         60,
+         14
+        ],
+        [
+         63,
+         17
+        ],
+        [
+         66,
+         18
+        ],
+        [
+         69,
+         17
+        ],
+        [
+         72,
+         16
+        ],
+        [
+         75,
+         19
+        ],
+        [
+         78,
+         20
+        ],
+        [
+         81,
+         21
+        ],
+        [
+         84,
+         18
+        ],
+        [
+         87,
+         19
+        ],
+        [
+         90,
+         16
+        ],
+        [
+         93,
+         17
+        ],
+        [
+         96,
+         18
+        ],
+        [
+         99,
+         17
+        ],
+        [
+         102,
+         20
+        ],
+        [
+         105,
+         21
+        ],
+        [
+         108,
+         22
+        ],
+        [
+         111,
+         25
+        ],
+        [
+         114,
+         26
+        ],
+        [
+         117,
+         25
+        ],
+        [
+         120,
+         26
+        ],
+        [
+         123,
+         23
+        ],
+        [
+         126,
+         22
+        ],
+        [
+         129,
+         23
+        ],
+        [
+         132,
+         22
+        ],
+        [
+         135,
+         23
+        ],
+        [
+         138,
+         24
+        ],
+        [
+         141,
+         23
+        ],
+        [
+         144,
+         22
+        ],
+        [
+         147,
+         21
+        ],
+        [
+         150,
+         22
+        ],
+        [
+         153,
+         21
+        ],
+        [
+         156,
+         20
+        ],
+        [
+         159,
+         19
+        ],
+        [
+         162,
+         20
+        ],
+        [
+         165,
+         19
+        ],
+        [
+         168,
+         18
+        ],
+        [
+         171,
+         19
+        ],
+        [
+         174,
+         20
+        ],
+        [
+         177,
+         19
+        ],
+        [
+         180,
+         20
+        ],
+        [
+         183,
+         21
+        ],
+        [
+         186,
+         20
+        ],
+        [
+         189,
+         19
+        ],
+        [
+         192,
+         18
+        ],
+        [
+         195,
+         19
+        ],
+        [
+         198,
+         22
+        ],
+        [
+         201,
+         23
+        ],
+        [
+         204,
+         24
+        ],
+        [
+         207,
+         25
+        ],
+        [
+         210,
+         28
+        ],
+        [
+         213,
+         29
+        ],
+        [
+         216,
+         28
+        ],
+        [
+         219,
+         31
+        ],
+        [
+         222,
+         30
+        ],
+        [
+         225,
+         29
+        ],
+        [
+         228,
+         28
+        ],
+        [
+         231,
+         25
+        ],
+        [
+         234,
+         24
+        ],
+        [
+         237,
+         23
+        ],
+        [
+         240,
+         24
+        ],
+        [
+         243,
+         23
+        ],
+        [
+         246,
+         22
+        ],
+        [
+         249,
+         21
+        ],
+        [
+         252,
+         20
+        ],
+        [
+         255,
+         17
+        ],
+        [
+         258,
+         18
+        ],
+        [
+         261,
+         19
+        ],
+        [
+         264,
+         18
+        ],
+        [
+         267,
+         19
+        ],
+        [
+         270,
+         18
+        ],
+        [
+         273,
+         19
+        ],
+        [
+         276,
+         22
+        ],
+        [
+         279,
+         23
+        ],
+        [
+         282,
+         24
+        ],
+        [
+         285,
+         25
+        ],
+        [
+         288,
+         22
+        ],
+        [
+         291,
+         21
+        ],
+        [
+         294,
+         18
+        ],
+        [
+         297,
+         19
+        ],
+        [
+         300,
+         18
+        ],
+        [
+         303,
+         19
+        ],
+        [
+         306,
+         18
+        ],
+        [
+         309,
+         19
+        ],
+        [
+         312,
+         20
+        ],
+        [
+         315,
+         21
+        ],
+        [
+         318,
+         20
+        ],
+        [
+         321,
+         19
+        ],
+        [
+         324,
+         18
+        ],
+        [
+         327,
+         19
+        ],
+        [
+         330,
+         20
+        ],
+        [
+         333,
+         19
+        ],
+        [
+         336,
+         20
+        ],
+        [
+         339,
+         21
+        ],
+        [
+         342,
+         24
+        ],
+        [
+         345,
+         27
+        ],
+        [
+         348,
+         26
+        ],
+        [
+         351,
+         25
+        ],
+        [
+         354,
+         24
+        ],
+        [
+         357,
+         25
+        ],
+        [
+         360,
+         22
+        ],
+        [
+         363,
+         21
+        ],
+        [
+         366,
+         22
+        ],
+        [
+         369,
+         23
+        ],
+        [
+         372,
+         26
+        ],
+        [
+         375,
+         29
+        ],
+        [
+         378,
+         28
+        ],
+        [
+         381,
+         29
+        ],
+        [
+         384,
+         32
+        ],
+        [
+         387,
+         29
+        ],
+        [
+         390,
+         28
+        ],
+        [
+         393,
+         29
+        ],
+        [
+         396,
+         28
+        ],
+        [
+         399,
+         27
+        ],
+        [
+         402,
+         28
+        ],
+        [
+         405,
+         27
+        ],
+        [
+         408,
+         26
+        ],
+        [
+         411,
+         27
+        ],
+        [
+         414,
+         26
+        ],
+        [
+         417,
+         25
+        ],
+        [
+         420,
+         24
+        ],
+        [
+         423,
+         25
+        ],
+        [
+         426,
+         24
+        ],
+        [
+         429,
+         23
+        ],
+        [
+         432,
+         24
+        ],
+        [
+         435,
+         25
+        ],
+        [
+         438,
+         28
+        ],
+        [
+         441,
+         25
+        ],
+        [
+         444,
+         24
+        ],
+        [
+         447,
+         23
+        ],
+        [
+         450,
+         24
+        ],
+        [
+         453,
+         25
+        ],
+        [
+         456,
+         22
+        ],
+        [
+         459,
+         23
+        ],
+        [
+         462,
+         22
+        ],
+        [
+         465,
+         19
+        ],
+        [
+         468,
+         18
+        ],
+        [
+         471,
+         19
+        ],
+        [
+         474,
+         22
+        ],
+        [
+         477,
+         21
+        ],
+        [
+         480,
+         20
+        ],
+        [
+         483,
+         17
+        ],
+        [
+         486,
+         14
+        ],
+        [
+         489,
+         15
+        ],
+        [
+         492,
+         16
+        ],
+        [
+         495,
+         17
+        ],
+        [
+         498,
+         16
+        ],
+        [
+         501,
+         15
+        ],
+        [
+         504,
+         16
+        ],
+        [
+         507,
+         17
+        ],
+        [
+         510,
+         16
+        ],
+        [
+         513,
+         19
+        ],
+        [
+         516,
+         18
+        ],
+        [
+         519,
+         15
+        ],
+        [
+         522,
+         14
+        ],
+        [
+         525,
+         17
+        ],
+        [
+         528,
+         18
+        ],
+        [
+         531,
+         21
+        ],
+        [
+         534,
+         22
+        ],
+        [
+         537,
+         23
+        ],
+        [
+         540,
+         20
+        ],
+        [
+         543,
+         19
+        ],
+        [
+         546,
+         18
+        ],
+        [
+         549,
+         19
+        ],
+        [
+         552,
+         18
+        ],
+        [
+         555,
+         17
+        ],
+        [
+         558,
+         16
+        ],
+        [
+         561,
+         17
+        ],
+        [
+         564,
+         16
+        ],
+        [
+         567,
+         17
+        ],
+        [
+         570,
+         18
+        ],
+        [
+         573,
+         17
+        ],
+        [
+         576,
+         16
+        ],
+        [
+         579,
+         15
+        ],
+        [
+         582,
+         14
+        ],
+        [
+         585,
+         13
+        ],
+        [
+         588,
+         14
+        ],
+        [
+         591,
+         15
+        ],
+        [
+         594,
+         18
+        ],
+        [
+         597,
+         19
+        ],
+        [
+         600,
+         20
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.2,
+       "ms": 2400
+      },
+      {
+       "series": "chg1",
+       "chart": "eq",
+       "pts": [
+        [
+         200,
+         -10
+        ],
+        [
+         200,
+         44
+        ]
+       ],
+       "tone": "purple",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "The equity line, the running profit, climbs and then stops climbing. But in the moment, the flat part just looks like an ordinary slump.",
+     "do": [
+      {
+       "note": "ch",
+       "chart": "eq",
+       "at": [
+        200,
+        36
+       ],
+       "text": "the change",
+       "dx": 8,
+       "dy": 0,
+       "tone": "purple",
+       "size": 18,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Now the CUSUM underneath. Before the change it bobs up and down near zero.",
+     "speak": "Now the cue sum underneath. Before the change it bobs up and down near zero.",
+     "do": [
+      {
+       "chart": "cu",
+       "x": 50,
+       "y": 245,
+       "w": 700,
+       "h": 185,
+       "title": "CUSUM",
+       "xd": [
+        0,
+        600
+       ],
+       "yd": [
+        0,
+        3.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         200,
+         "200"
+        ],
+        [
+         400,
+         "400"
+        ],
+        [
+         600,
+         "600 trades"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "hl",
+       "chart": "cu",
+       "pts": [
+        [
+         0,
+         3
+        ],
+        [
+         600,
+         3
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "alarm level h = 3",
+       "lat": [
+        60,
+        3
+       ],
+       "ldy": -12
+      },
+      {
+       "series": "cus",
+       "chart": "cu",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         2,
+         0.0
+        ],
+        [
+         4,
+         0.105
+        ],
+        [
+         6,
+         0.316
+        ],
+        [
+         8,
+         0.527
+        ],
+        [
+         10,
+         0.336
+        ],
+        [
+         12,
+         0.346
+        ],
+        [
+         14,
+         0.557
+        ],
+        [
+         16,
+         0.768
+        ],
+        [
+         18,
+         0.577
+        ],
+        [
+         20,
+         0.386
+        ],
+        [
+         22,
+         0.196
+        ],
+        [
+         24,
+         0.005
+        ],
+        [
+         26,
+         0.216
+        ],
+        [
+         28,
+         0.427
+        ],
+        [
+         30,
+         0.437
+        ],
+        [
+         32,
+         0.246
+        ],
+        [
+         34,
+         0.055
+        ],
+        [
+         36,
+         0.105
+        ],
+        [
+         38,
+         0.0
+        ],
+        [
+         40,
+         0.0
+        ],
+        [
+         42,
+         0.01
+        ],
+        [
+         44,
+         0.02
+        ],
+        [
+         46,
+         0.231
+        ],
+        [
+         48,
+         0.241
+        ],
+        [
+         50,
+         0.05
+        ],
+        [
+         52,
+         0.0
+        ],
+        [
+         54,
+         0.211
+        ],
+        [
+         56,
+         0.02
+        ],
+        [
+         58,
+         0.0
+        ],
+        [
+         60,
+         0.0
+        ],
+        [
+         62,
+         0.0
+        ],
+        [
+         64,
+         0.0
+        ],
+        [
+         66,
+         0.01
+        ],
+        [
+         68,
+         0.221
+        ],
+        [
+         70,
+         0.231
+        ],
+        [
+         72,
+         0.241
+        ],
+        [
+         74,
+         0.05
+        ],
+        [
+         76,
+         0.0
+        ],
+        [
+         78,
+         0.01
+        ],
+        [
+         80,
+         0.02
+        ],
+        [
+         82,
+         0.105
+        ],
+        [
+         84,
+         0.316
+        ],
+        [
+         86,
+         0.326
+        ],
+        [
+         88,
+         0.336
+        ],
+        [
+         90,
+         0.547
+        ],
+        [
+         92,
+         0.557
+        ],
+        [
+         94,
+         0.366
+        ],
+        [
+         96,
+         0.376
+        ],
+        [
+         98,
+         0.386
+        ],
+        [
+         100,
+         0.396
+        ],
+        [
+         102,
+         0.206
+        ],
+        [
+         104,
+         0.015
+        ],
+        [
+         106,
+         0.025
+        ],
+        [
+         108,
+         0.105
+        ],
+        [
+         110,
+         0.0
+        ],
+        [
+         112,
+         0.0
+        ],
+        [
+         114,
+         0.01
+        ],
+        [
+         116,
+         0.02
+        ],
+        [
+         118,
+         0.03
+        ],
+        [
+         120,
+         0.04
+        ],
+        [
+         122,
+         0.251
+        ],
+        [
+         124,
+         0.462
+        ],
+        [
+         126,
+         0.472
+        ],
+        [
+         128,
+         0.281
+        ],
+        [
+         130,
+         0.291
+        ],
+        [
+         132,
+         0.502
+        ],
+        [
+         134,
+         0.311
+        ],
+        [
+         136,
+         0.321
+        ],
+        [
+         138,
+         0.331
+        ],
+        [
+         140,
+         0.341
+        ],
+        [
+         142,
+         0.351
+        ],
+        [
+         144,
+         0.562
+        ],
+        [
+         146,
+         0.572
+        ],
+        [
+         148,
+         0.582
+        ],
+        [
+         150,
+         0.592
+        ],
+        [
+         152,
+         0.803
+        ],
+        [
+         154,
+         0.612
+        ],
+        [
+         156,
+         0.823
+        ],
+        [
+         158,
+         1.034
+        ],
+        [
+         160,
+         0.843
+        ],
+        [
+         162,
+         0.853
+        ],
+        [
+         164,
+         0.863
+        ],
+        [
+         166,
+         0.873
+        ],
+        [
+         168,
+         1.084
+        ],
+        [
+         170,
+         1.094
+        ],
+        [
+         172,
+         1.104
+        ],
+        [
+         174,
+         0.914
+        ],
+        [
+         176,
+         0.924
+        ],
+        [
+         178,
+         0.934
+        ],
+        [
+         180,
+         0.944
+        ],
+        [
+         182,
+         0.954
+        ],
+        [
+         184,
+         0.964
+        ],
+        [
+         186,
+         0.974
+        ],
+        [
+         188,
+         1.185
+        ],
+        [
+         190,
+         0.994
+        ],
+        [
+         192,
+         1.205
+        ],
+        [
+         194,
+         1.215
+        ],
+        [
+         196,
+         1.024
+        ],
+        [
+         198,
+         0.834
+        ],
+        [
+         200,
+         0.844
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.2,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "After the change it climbs more often than it falls. A few hundred trades later, it reaches h equals 3, and the alarm goes off. That's one roll of the dice; another record could trip it sooner or later.",
+     "do": [
+      {
+       "series": "cus2",
+       "chart": "cu",
+       "pts": [
+        [
+         200,
+         0.844
+        ],
+        [
+         202,
+         0.653
+        ],
+        [
+         204,
+         0.663
+        ],
+        [
+         206,
+         0.673
+        ],
+        [
+         208,
+         0.482
+        ],
+        [
+         210,
+         0.292
+        ],
+        [
+         212,
+         0.302
+        ],
+        [
+         214,
+         0.312
+        ],
+        [
+         216,
+         0.322
+        ],
+        [
+         218,
+         0.131
+        ],
+        [
+         220,
+         0.141
+        ],
+        [
+         222,
+         0.151
+        ],
+        [
+         224,
+         0.362
+        ],
+        [
+         226,
+         0.372
+        ],
+        [
+         228,
+         0.382
+        ],
+        [
+         230,
+         0.593
+        ],
+        [
+         232,
+         0.804
+        ],
+        [
+         234,
+         0.814
+        ],
+        [
+         236,
+         1.024
+        ],
+        [
+         238,
+         0.834
+        ],
+        [
+         240,
+         0.844
+        ],
+        [
+         242,
+         0.854
+        ],
+        [
+         244,
+         0.864
+        ],
+        [
+         246,
+         1.075
+        ],
+        [
+         248,
+         1.085
+        ],
+        [
+         250,
+         1.295
+        ],
+        [
+         252,
+         1.306
+        ],
+        [
+         254,
+         1.516
+        ],
+        [
+         256,
+         1.526
+        ],
+        [
+         258,
+         1.536
+        ],
+        [
+         260,
+         1.346
+        ],
+        [
+         262,
+         1.556
+        ],
+        [
+         264,
+         1.567
+        ],
+        [
+         266,
+         1.376
+        ],
+        [
+         268,
+         1.587
+        ],
+        [
+         270,
+         1.597
+        ],
+        [
+         272,
+         1.607
+        ],
+        [
+         274,
+         1.416
+        ],
+        [
+         276,
+         1.225
+        ],
+        [
+         278,
+         1.236
+        ],
+        [
+         280,
+         1.246
+        ],
+        [
+         282,
+         1.055
+        ],
+        [
+         284,
+         1.065
+        ],
+        [
+         286,
+         1.075
+        ],
+        [
+         288,
+         1.286
+        ],
+        [
+         290,
+         1.496
+        ],
+        [
+         292,
+         1.507
+        ],
+        [
+         294,
+         1.717
+        ],
+        [
+         296,
+         1.727
+        ],
+        [
+         298,
+         1.737
+        ],
+        [
+         300,
+         1.747
+        ],
+        [
+         302,
+         1.757
+        ],
+        [
+         304,
+         1.768
+        ],
+        [
+         306,
+         1.778
+        ],
+        [
+         308,
+         1.788
+        ],
+        [
+         310,
+         1.597
+        ],
+        [
+         312,
+         1.607
+        ],
+        [
+         314,
+         1.416
+        ],
+        [
+         316,
+         1.426
+        ],
+        [
+         318,
+         1.637
+        ],
+        [
+         320,
+         1.848
+        ],
+        [
+         322,
+         1.657
+        ],
+        [
+         324,
+         1.868
+        ],
+        [
+         326,
+         1.677
+        ],
+        [
+         328,
+         1.687
+        ],
+        [
+         330,
+         1.697
+        ],
+        [
+         332,
+         1.708
+        ],
+        [
+         334,
+         1.918
+        ],
+        [
+         336,
+         1.728
+        ],
+        [
+         338,
+         1.537
+        ],
+        [
+         340,
+         1.547
+        ],
+        [
+         342,
+         1.356
+        ],
+        [
+         344,
+         1.166
+        ],
+        [
+         346,
+         1.176
+        ],
+        [
+         348,
+         1.186
+        ],
+        [
+         350,
+         1.397
+        ],
+        [
+         352,
+         1.206
+        ],
+        [
+         354,
+         1.417
+        ],
+        [
+         356,
+         1.427
+        ],
+        [
+         358,
+         1.437
+        ],
+        [
+         360,
+         1.648
+        ],
+        [
+         362,
+         1.658
+        ],
+        [
+         364,
+         1.868
+        ],
+        [
+         366,
+         1.678
+        ],
+        [
+         368,
+         1.487
+        ],
+        [
+         370,
+         1.497
+        ],
+        [
+         372,
+         1.307
+        ],
+        [
+         374,
+         1.116
+        ],
+        [
+         376,
+         1.126
+        ],
+        [
+         378,
+         1.136
+        ],
+        [
+         380,
+         1.146
+        ],
+        [
+         382,
+         0.955
+        ],
+        [
+         384,
+         0.765
+        ],
+        [
+         386,
+         0.976
+        ],
+        [
+         388,
+         1.186
+        ],
+        [
+         390,
+         1.196
+        ],
+        [
+         392,
+         1.206
+        ],
+        [
+         394,
+         1.016
+        ],
+        [
+         396,
+         1.226
+        ],
+        [
+         398,
+         1.237
+        ],
+        [
+         400,
+         1.247
+        ],
+        [
+         402,
+         1.257
+        ],
+        [
+         404,
+         1.267
+        ],
+        [
+         406,
+         1.477
+        ],
+        [
+         408,
+         1.487
+        ],
+        [
+         410,
+         1.498
+        ],
+        [
+         412,
+         1.508
+        ],
+        [
+         414,
+         1.518
+        ],
+        [
+         416,
+         1.728
+        ],
+        [
+         418,
+         1.738
+        ],
+        [
+         420,
+         1.748
+        ],
+        [
+         422,
+         1.758
+        ],
+        [
+         424,
+         1.769
+        ],
+        [
+         426,
+         1.779
+        ],
+        [
+         428,
+         1.789
+        ],
+        [
+         430,
+         1.799
+        ],
+        [
+         432,
+         1.809
+        ],
+        [
+         434,
+         1.618
+        ],
+        [
+         436,
+         1.628
+        ],
+        [
+         438,
+         1.438
+        ],
+        [
+         440,
+         1.648
+        ],
+        [
+         442,
+         1.859
+        ],
+        [
+         444,
+         1.869
+        ],
+        [
+         446,
+         1.879
+        ],
+        [
+         448,
+         1.889
+        ],
+        [
+         450,
+         1.899
+        ],
+        [
+         452,
+         1.909
+        ],
+        [
+         454,
+         1.919
+        ],
+        [
+         456,
+         2.13
+        ],
+        [
+         458,
+         2.14
+        ],
+        [
+         460,
+         2.15
+        ],
+        [
+         462,
+         2.16
+        ],
+        [
+         464,
+         2.371
+        ],
+        [
+         466,
+         2.582
+        ],
+        [
+         468,
+         2.592
+        ],
+        [
+         470,
+         2.401
+        ],
+        [
+         472,
+         2.411
+        ],
+        [
+         474,
+         2.22
+        ],
+        [
+         476,
+         2.231
+        ],
+        [
+         478,
+         2.441
+        ],
+        [
+         480,
+         2.451
+        ],
+        [
+         482,
+         2.662
+        ],
+        [
+         484,
+         2.873
+        ],
+        [
+         486,
+         3.083
+        ],
+        [
+         486,
+         3.083
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.2,
+       "ms": 2000
+      },
+      {
+       "dot": "al",
+       "chart": "cu",
+       "at": [
+        486,
+        3
+       ],
+       "text": "alarm",
+       "tone": "red",
+       "r": 7,
+       "dx": 0,
+       "dy": -16,
+       "anchor": "middle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Choosing the threshold",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Choosing h is the smoke-alarm trade-off. The lesson simulated 40,000 records for each setting, tested at 55% against a break-even 50%.",
+     "speak": "Choosing h is the smoke-alarm trade-off. The lesson simulated forty thousand records for each setting, tested at 55 percent against a break-even 50 percent.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "choosing h: fast or quiet",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "chart": "hh",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 300,
+       "title": "",
+       "xd": [
+        1.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         75,
+         "75%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         2,
+         "h = 2"
+        ],
+        [
+         3,
+         "h = 3"
+        ],
+        [
+         4,
+         "h = 4"
+        ],
+        [
+         5,
+         "h = 5"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "In red, false alarms within 300 trades when the edge is fine. At h equals 2, 21%. At 3, 3.5%. At 4, 0.5%. At 5, almost never.",
+     "speak": "In red, false alarms within 300 trades when the edge is fine. At h equals 2, 21 percent. At 3, 3 point five percent. At 4, nought point five percent. At 5, almost never.",
+     "do": [
+      {
+       "bars": "fa",
+       "chart": "hh",
+       "data": [
+        [
+         1.82,
+         21.1,
+         "21%",
+         "red"
+        ],
+        [
+         2.82,
+         3.5,
+         "3.5%",
+         "red"
+        ],
+        [
+         3.82,
+         0.5,
+         "0.5%",
+         "red"
+        ],
+        [
+         4.82,
+         0.05,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 34
+      }
+     ]
+    },
+    {
+     "say": "In green, how often a real fall to 50% is caught within 1,000 trades. At 2, 99.6%. At 3, 95%. At 4, 86.5%. At 5, 73.6%.",
+     "speak": "In green, how often a real fall to 50 percent is caught within a thousand trades. At 2, 99 point six percent. At 3, 95 percent. At 4, 86 point five percent. At 5, 73 point six percent.",
+     "do": [
+      {
+       "bars": "cg",
+       "chart": "hh",
+       "data": [
+        [
+         2.18,
+         99.6,
+         "99.6%",
+         "green"
+        ],
+        [
+         3.18,
+         95.4,
+         "95%",
+         "green"
+        ],
+        [
+         4.18,
+         86.5,
+         "86.5%",
+         "green"
+        ],
+        [
+         5.18,
+         73.6,
+         "73.6%",
+         "green"
+        ]
+       ],
+       "bw": 34
+      },
+      {
+       "note": "lg1",
+       "x": 400,
+       "y": 392,
+       "text": "red: false alarm in 300 trades · green: real decay caught in 1,000",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Your turn. You lower the threshold from 4 to 2 to catch decay faster. What do you pay? Pause and decide.",
+     "ask": {
+      "q": "You lower h from 4 to 2 to catch decay faster. What do you pay?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "False alarms. The chance a healthy system trips the alarm within 300 trades rises from about 0.5% to about 21%. The typical time to catch a real decay falls from about 475 trades to about 194. Faster and quieter can't both improve.",
+     "speak": "False alarms. The chance a healthy system trips the alarm within 300 trades rises from about nought point five percent to about 21 percent. The typical time to catch a real decay falls from about 475 trades to about 194. Faster and quieter can't both improve.",
+     "do": [
+      {
+       "pulse": "fa"
+      }
+     ]
+    },
+    {
+     "say": "No setting is fast and quiet, because a five-point fall in win rate is small. What the table buys you is honesty: you know in advance what to expect.",
+     "do": [
+      {
+       "note": "hon",
+       "x": 400,
+       "y": 422,
+       "text": "the table buys honesty, not speed",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One number for the whole record",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The CUSUM's scores come from a likelihood ratio. Applied to the whole record, it says how many times likelier the record is if the edge has decayed.",
+     "speak": "The cue sum's scores come from a likelihood ratio. Applied to the whole record, it says how many times likelier the record is if the edge has decayed.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the likelihood ratio",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "eq": "lr",
+       "x": 400,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "LR = ",
+         "l"
+        ],
+        [
+         "(p₁/p₀)",
+         "w",
+         "green"
+        ],
+        [
+         "^W",
+         "we",
+         "green"
+        ],
+        [
+         "  ×  ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "(q₁/q₀)",
+         "lo",
+         "red",
+         true
+        ],
+        [
+         "^(n−W)",
+         "le",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "lr",
+       "part": [
+        "w",
+        "we"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One factor for every win, and one for every loss.",
+     "do": [
+      {
+       "reveal": "lr",
+       "part": [
+        "x",
+        "lo",
+        "le"
+       ]
+      },
+      {
+       "hl": "lr",
+       "part": [
+        "lo",
+        "le"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "For our system: 0.50 over 0.55, to the power 88, times 0.50 over 0.45, to the power 92. That comes to 3.7. The record is 3.7 times likelier if the edge has gone.",
+     "speak": "For our system: nought point five nought over nought point five five, to the power 88, times nought point five nought over nought point four five, to the power 92. That comes to 3 point seven. The record is 3 point seven times likelier if the edge has gone.",
+     "do": [
+      {
+       "hl": "lr"
+      },
+      {
+       "box": "lv",
+       "x": 200,
+       "y": 170,
+       "w": 400,
+       "h": 80,
+       "text": "LR = 3.7",
+       "sub": "for “decayed”",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "An LR above 1 favours decayed. To use it, multiply your starting odds by it. That's Bayes' rule in one line, as in the Base Rates First lesson.",
+     "speak": "An L R above 1 favours decayed. To use it, multiply your starting odds by it. That's Bayes' rule in one line, as in the Base Rates First lesson.",
+     "do": [
+      {
+       "eq": "by",
+       "x": 400,
+       "y": 310,
+       "size": 30,
+       "parts": [
+        [
+         "odds after = ",
+         "l"
+        ],
+        [
+         "odds before",
+         "p",
+         "blue"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "LR",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A strategy that passed an honest out-of-sample test deserves odds in its favour. The live record moves those odds by the LR, and no more.",
+     "speak": "A strategy that passed an honest out-of-sample test deserves odds in its favour. The live record moves those odds by the L R, and no more.",
+     "do": [
+      {
+       "note": "nm",
+       "x": 400,
+       "y": 390,
+       "text": "the record moves your odds by LR, no more",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A decay verdict",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the full verdict on our system, step by step. One: the streak. Seven losses in 180 trades happens 30.6% of the time at 55%. Not evidence on its own.",
+     "speak": "Now the full verdict on our system, step by step. One: the streak. Seven losses in 180 trades happens 30 point six percent of the time at 55 percent. Not evidence on its own.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 50,
+       "text": "1 · streak: 30.6% likely anyway → not evidence",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two: the record. z is minus 1.65, a one-sided p of about 0.05. Amber.",
+     "speak": "Two: the record. zed is minus 1 point six five, a one-sided p of about nought point nought five. Amber.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 40,
+       "y": 120,
+       "w": 720,
+       "h": 50,
+       "text": "2 · record: z = −1.65, p ≈ 0.05 → amber",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Three: the odds. The LR is 3.7. From even odds, that's a 79% chance the edge has gone. But the system passed an honest out-of-sample test. Give it starting odds of 3 to 1 that it's real, and the chance it has gone is about 55%. A coin flip, not a verdict.",
+     "speak": "Three: the odds. The L R is 3 point seven. From even odds, that's a 79 percent chance the edge has gone. But the system passed an honest out-of-sample test. Give it starting odds of 3 to 1 that it's real, and the chance it has gone is about 55 percent. A coin flip, not a verdict.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 40,
+       "y": 178,
+       "w": 720,
+       "h": 50,
+       "text": "3 · LR 3.7: even odds → 79% · 3 : 1 prior → 55%",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: could 180 trades even tell? The power to detect 55% falling to 50% is only about 38% with 180 trades. You'd need about 615 for 80%.",
+     "speak": "Four: could 180 trades even tell? The power to detect 55 percent falling to 50 percent is only about 38 percent with 180 trades. You'd need about 615 for 80 percent.",
+     "do": [
+      {
+       "box": "v4",
+       "x": 40,
+       "y": 236,
+       "w": 720,
+       "h": 50,
+       "text": "4 · power with 180 trades: about 38% → a weak test",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Five: the CUSUM, with h equals 3. The bad last 60 trades alone add 39 losses times 0.105, minus 21 wins times 0.095. That's plus 2.11: close to the alarm, not over it.",
+     "speak": "Five: the cue sum, with h equals 3. The bad last 60 trades alone add 39 losses times nought point one nought five, minus 21 wins times nought point nought nine five. That's plus 2 point one one: close to the alarm, not over it.",
+     "do": [
+      {
+       "box": "v5",
+       "x": 40,
+       "y": 294,
+       "w": 720,
+       "h": 50,
+       "text": "5 · CUSUM ≥ 39×0.105 − 21×0.095 = 2.11 < 3",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Six: the decision. Amber. Halve the size now, and look for a cause you can name: wider spreads, worse fills, a data or code change, a market the backtest never saw. Red, stop and re-test, if the CUSUM reaches 3 or z falls to minus 2.33. Back to green and full size if z recovers above minus 1.28.",
+     "speak": "Six: the decision. Amber. Halve the size now, and look for a cause you can name: wider spreads, worse fills, a data or code change, a market the backtest never saw. Red, stop and re-test, if the cue sum reaches 3 or zed falls to minus 2 point three three. Back to green and full size if zed recovers above minus 1 point two eight.",
+     "do": [
+      {
+       "box": "v6",
+       "x": 40,
+       "y": 352,
+       "w": 720,
+       "h": 50,
+       "text": "6 · AMBER: half size, find a cause",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 420,
+       "text": "red: CUSUM 3 or z −2.33 · green: z above −1.28",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try the likelihood ratio yourself. A system tested at 60% has won 52 of 100 live trades. Its z is minus 1.63.",
+     "speak": "Try the likelihood ratio yourself. A system tested at 60 percent has won 52 of 100 live trades. Its zed is minus 1 point six three.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "t1",
+       "x": 100,
+       "y": 80,
+       "w": 600,
+       "h": 90,
+       "text": "tested 60% · live 52 wins of 100",
+       "sub": "z = −8 ÷ 4.90 = −1.63",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Against a decayed rate of 50%, the LR is 0.5 over 0.6, to the power 52, times 0.5 over 0.4, to the power 48. Roughly what is it? Pause and estimate.",
+     "speak": "Against a decayed rate of 50 percent, the L R is nought point five over nought point six, to the power 52, times nought point five over nought point four, to the power 48. Roughly what is it? Pause and estimate.",
+     "ask": {
+      "q": "Tested 60%, live 52 of 100. LR = (0.5/0.6)^52 × (0.5/0.4)^48. Roughly how big?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 225,
+       "size": 30,
+       "parts": [
+        [
+         "LR = (0.5/0.6)⁵² × (0.5/0.4)⁴⁸ = ",
+         "l"
+        ],
+        [
+         "3.42",
+         "v",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 3.42: three and a half times likelier under decayed.",
+     "speak": "About 3 point four two: three and a half times likelier under decayed.",
+     "do": [
+      {
+       "reveal": "t",
+       "part": "v"
+      },
+      {
+       "pulse": "t"
+      }
+     ]
+    },
+    {
+     "say": "And notice this. A system tested at 55% that sits exactly at break-even, 60 wins in 120, has a z of minus 1.10. Its record is still less than twice as likely under decayed.",
+     "speak": "And notice this. A system tested at 55 percent that sits exactly at break-even, 60 wins in 120, has a zed of minus 1 point one nought. Its record is still less than twice as likely under decayed.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 100,
+       "text": "55% tested · 60 of 120 live",
+       "sub": "z = −1.10 · LR under 2",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Write the rule first",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson turns all this into a review you fill in before the strategy goes live.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the decay review",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Before launch, the reference: the tested win rate, the break-even, trades per year, and the trades needed to see a fall to break-even.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "before launch: reference",
+       "sub": "p₀, break-even, trades needed",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then the alarm: choose h for a false-alarm rate you can live with. And write down the streak length to expect, so it doesn't frighten you.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "before launch: the alarm",
+       "sub": "h, and the expected streak",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every trade, update the CUSUM. If it reaches h: red, stop. Every month, record z and the LR, and read the bands.",
+     "speak": "Every trade, update the cue sum. If it reaches h: red, stop. Every month, record zed and the L R, and read the bands.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 80,
+       "text": "every trade: CUSUM",
+       "sub": "reaches h → red",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 80,
+       "text": "every month: z and LR",
+       "sub": "green · amber · red",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On amber or red, look for a cause: costs and fills, data or code changes, the kind of market, and crowding. Is everyone trading this now?",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 270,
+       "w": 350,
+       "h": 80,
+       "text": "amber or red: find a cause",
+       "sub": "costs, data, regime, crowding",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And never fix it on the live sample. No re-tuning settings on the losing stretch. A relaunch needs a fresh out-of-sample test, and a fresh review.",
+     "do": [
+      {
+       "box": "p6",
+       "x": 410,
+       "y": 270,
+       "w": 350,
+       "h": 80,
+       "text": "never re-fit on the loss",
+       "sub": "relaunch = fresh test",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "pp",
+       "x": 400,
+       "y": 395,
+       "text": "write the rule first, then act on the rule",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How edges die",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So why do edges die at all? Think of a fishing spot. It can stop working because other people found it and caught all the fish.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "edges decay for a reason you can name",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "icon": "fish",
+       "name": "crowd",
+       "x": 60,
+       "y": 70,
+       "s": 0.85,
+       "label": "others found the spot",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "You can't tell from one bad afternoon. But if you write down every trip, you can see when the spot has really gone quiet.",
+     "do": [
+      {
+       "box": "fs",
+       "x": 230,
+       "y": 80,
+       "w": 520,
+       "h": 80,
+       "text": "one bad afternoon proves nothing",
+       "sub": "a written log of every trip does",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The chain runs like this. The edge is published or crowded, or its regime ends. The edge per trade shrinks, but costs don't. A pre-set test on the live trades catches it.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 200,
+       "w": 170,
+       "h": 80,
+       "text": "cause",
+       "sub": "crowded, published",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "k2",
+       "x": 220,
+       "y": 200,
+       "w": 170,
+       "h": 80,
+       "text": "live record",
+       "sub": "edge shrinks",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "k3",
+       "x": 410,
+       "y": 200,
+       "w": 170,
+       "h": 80,
+       "text": "decay test",
+       "sub": "CUSUM + z",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "k4",
+       "x": 600,
+       "y": 200,
+       "w": 170,
+       "h": 80,
+       "text": "decision",
+       "sub": "amber / red",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "k1",
+        "k2"
+       ],
+       "tone": "chalk"
+      },
+      {
+       "arrow": [
+        "k2",
+        "k3"
+       ],
+       "tone": "chalk"
+      },
+      {
+       "arrow": [
+        "k3",
+        "k4"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "Publication is a real cause. In 2016 McLean and Pontiff studied 97 published variables that predicted stock returns. Returns were 26% lower out of sample, and 58% lower after publication.",
+     "speak": "Publication is a real cause. In twenty sixteen McLean and Pontiff studied 97 published variables that predicted stock returns. Returns were 26 percent lower out of sample, and 58 percent lower after publication.",
+     "do": [
+      {
+       "box": "mp",
+       "x": 130,
+       "y": 310,
+       "w": 540,
+       "h": 80,
+       "text": "97 published effects, McLean & Pontiff 2016",
+       "sub": "−26% out of sample · −58% after publication",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "They read the bigger drop as investors trading on what they'd read. And the decay was usually partial, not a switch from on to off.",
+     "do": [
+      {
+       "note": "pt",
+       "x": 400,
+       "y": 420,
+       "text": "decay is usually partial, not on → off",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: August 2007",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real episode: the second week of August 2007. Many quantitative long-short equity funds, running different models, took sudden, severe losses in the same few days. The broad market moved relatively little.",
+     "speak": "Now a real episode: the second week of August two thousand and seven. Many quantitative long-short equity funds, running different models, took sudden, severe losses in the same few days. The broad market moved relatively little.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the quant quake, August 2007",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "icon": "q",
+       "name": "warn",
+       "x": 60,
+       "y": 75,
+       "s": 0.8,
+       "label": "worst days ever",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Imagine it's your fund that week. Do you: A, liquidate today. B, cut to a size you can survive under a pre-set rule, and judge decay separately on the long record. C, hold full size. Or D, re-fit the model on this week's data. Pause and decide.",
+     "ask": {
+      "q": "Your quant fund has its worst days ever while the market barely moves. A, B, C or D?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "chip": "o1",
+       "x": 300,
+       "y": 110,
+       "text": "A · liquidate today",
+       "tone": "red"
+      },
+      {
+       "chip": "o2",
+       "x": 560,
+       "y": 110,
+       "text": "B · cut to survive, judge later",
+       "tone": "green"
+      },
+      {
+       "chip": "o3",
+       "x": 300,
+       "y": 160,
+       "text": "C · hold full size",
+       "tone": "amber"
+      },
+      {
+       "chip": "o4",
+       "x": 560,
+       "y": 160,
+       "text": "D · re-fit on this week",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "B. Funds were hit hardest on the 7th and 8th of August. Losses continued on the 9th, when the S&P 500 fell nearly 3%. Much of the loss reversed on Friday the 10th. But some funds had already cut near the worst point.",
+     "speak": "B. Funds were hit hardest on the 7th and 8th of August. Losses continued on the 9th, when the S and P five hundred fell nearly 3 percent. Much of the loss reversed on Friday the 10th. But some funds had already cut near the worst point.",
+     "do": [
+      {
+       "pulse": "o2"
+      },
+      {
+       "dim": "o1"
+      },
+      {
+       "dim": "o3"
+      },
+      {
+       "dim": "o4"
+      },
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 210,
+       "w": 340,
+       "h": 80,
+       "text": "7–9 Aug: heavy losses",
+       "sub": "10 Aug: much of it reversed",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Khandani and Lo later explained it as a crowded unwind. Many funds held similar positions, and the rapid selling of large portfolios pushed prices against all of them at once.",
+     "speak": "Khan daani and Lo later explained it as a crowded unwind. Many funds held similar positions, and the rapid selling of large portfolios pushed prices against all of them at once.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 420,
+       "y": 210,
+       "w": 340,
+       "h": 80,
+       "text": "the shock: crowded unwind",
+       "sub": "not decay, and much came back",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "They also found something slower. Their stand-in strategy's returns had been falling for years, as more money chased similar trades. So funds used more leverage, which made the unwind more violent.",
+     "do": [
+      {
+       "box": "d3",
+       "x": 40,
+       "y": 310,
+       "w": 720,
+       "h": 70,
+       "text": "the decay: years of shrinking returns underneath",
+       "sub": "visible only over years of data",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Both kinds of stopped working, in one episode. A rule that only watched the last week would have read them exactly backwards.",
+     "do": [
+      {
+       "note": "bw",
+       "x": 400,
+       "y": 418,
+       "text": "a last-week rule reads both backwards",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use this",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners use this? First, power before launch: know how many trades it would take. If the answer is five years, the research has to be right.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "power before launch",
+       "sub": "know the trades needed",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, graded responses. Cutting size on amber limits the cost of being wrong in either direction.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "graded responses",
+       "sub": "amber cuts, red stops",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third, replay the live period through the backtest. If the backtest also loses there, it's the market. If it wins, the gap is execution, data or code. Not decay.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 100,
+       "text": "replay the live dates",
+       "sub": "market, or our own plumbing?",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, name the mechanism. An alarm plus a named cause is a much stronger case than either alone.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 100,
+       "text": "name the mechanism",
+       "sub": "alarm + cause beats either",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the common mistakes. Judging by the streak: it's the most vivid part of the record and the least informative.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "where decay calls go wrong",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "judging by the streak",
+       "sub": "use the whole record",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Testing against zero instead of the tested edge. Still profitable can hide a fall from 60% to 52%.",
+     "speak": "Testing against zero instead of the tested edge. Still profitable can hide a fall from 60 percent to 52 percent.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "testing against zero",
+       "sub": "60% → 52% still profits",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Looking every week with a fixed 5% test. After a year of weekly looks, a healthy system will very likely fail once.",
+     "speak": "Looking every week with a fixed 5 percent test. After a year of weekly looks, a healthy system will very likely fail once.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 80,
+       "text": "weekly 5% tests",
+       "sub": "each look = a false-alarm chance",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Expecting a quick answer, when a small decay takes hundreds of trades to show.",
+     "do": [
+      {
+       "box": "f4",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 80,
+       "text": "expecting it fast",
+       "sub": "hundreds of trades, not weeks",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Ignoring clustering. Real losses bunch together in bad markets, so streaks run longer than the formulas say. Treat every number here as the optimistic case.",
+     "do": [
+      {
+       "box": "f5",
+       "x": 40,
+       "y": 270,
+       "w": 350,
+       "h": 80,
+       "text": "ignoring clustering",
+       "sub": "the formulas are optimistic",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And re-fitting on the loss. Tuning settings until the live stretch looks good is fitting the worst sample you have. It resets nothing.",
+     "do": [
+      {
+       "box": "f6",
+       "x": 410,
+       "y": 270,
+       "w": 350,
+       "h": 80,
+       "text": "re-fitting on the loss",
+       "sub": "tuning on the worst sample",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Finally, what our own desk found. The claim that a losing streak means the edge has decayed has not been tested here. No desk strategy has run live long enough for a full decay test.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what the desk found",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "“a streak means decay”: not tested here",
+       "sub": "no desk strategy has a full live cycle yet",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson uses the desk's yield-spread sleeve as an example: 63% win, which would take about 88 live trades to tell from 50%. But that box is out of date in one place. The ledger says the sleeve did not hold up on an honest re-run.",
+     "speak": "The lesson uses the desk's yield-spread sleeve as an example: 63 percent win, which would take about 88 live trades to tell from 50 percent. But that box is out of date in one place. The ledger says the sleeve did not hold up on an honest re-run.",
+     "do": [
+      {
+       "box": "ys",
+       "x": 40,
+       "y": 170,
+       "w": 720,
+       "h": 80,
+       "text": "yield-spread sleeve: did not hold up",
+       "sub": "re-run: win 46%, profit factor 1.08 · not trading",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Using only data that was really known on each day, its win rate was 46% and its profit factor 1.08, not 63% and 2.2. It isn't trading, so there's no live record to test. Treat the 63% as a worked-example number only.",
+     "speak": "Using only data that was really known on each day, its win rate was 46 percent and its profit factor 1 point nought eight, not 63 percent and 2 point two. It isn't trading, so there's no live record to test. Treat the 63 percent as a worked-example number only.",
+     "do": [
+      {
+       "note": "ys2",
+       "x": 400,
+       "y": 272,
+       "text": "lesson box out of date: the sleeve is context, not validated",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's the last question. A strategy's backtest won 80% of trades. Live, it has won 42% from the very first trade. Is that decay? Pause and decide.",
+     "speak": "Here's the last question. A strategy's backtest won 80 percent of trades. Live, it has won 42 percent from the very first trade. Is that decay? Pause and decide.",
+     "ask": {
+      "q": "Backtest won 80%; live has won 42% from the very first trade. Is that decay?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Almost certainly not. A gap that big from day one points at the backtest. On our desk, one Fibonacci-level system won 85.7% in its backtest and 39.6% live. Another system's whole edge came from stops that weren't live for the first hour.",
+     "speak": "Almost certainly not. A gap that big from day one points at the backtest. On our desk, one Fibonacci-level system won 85 point seven percent in its backtest and 39 point six percent live. Another system's whole edge came from stops that weren't live for the first hour.",
+     "do": [
+      {
+       "box": "ba",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 80,
+       "text": "backtest 85.7% → live 39.6%",
+       "sub": "an edge that was never there, not one that decayed",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A decay test assumes the tested number was real. So replay the live period through the backtest first, and check what it could see at the time.",
+     "do": [
+      {
+       "note": "rp",
+       "x": 400,
+       "y": 415,
+       "text": "replay the live period first",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Streaks are not verdicts. At 55%, a run of seven turns up in 180 trades about 31% of the time, edge or no edge.",
+     "speak": "Let's recap. Streaks are not verdicts. At 55 percent, a run of seven turns up in 180 trades about 31 percent of the time, edge or no edge.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 80,
+       "text": "streaks show variance, not edge",
+       "sub": "7 losses in 180 at 55%: about 31%",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Test the whole record against the tested edge, with z and the likelihood ratio. And know in advance how many trades it takes: 615 to tell 55% from 50%.",
+     "speak": "Test the whole record against the tested edge, with zed and the likelihood ratio. And know in advance how many trades it takes: 615 to tell 55 percent from 50 percent.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 80,
+       "text": "z on the whole record · trades needed first",
+       "sub": "55% → 50%: about 615 trades",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Let a CUSUM watch every trade, with h chosen from the trade-off table, not from how you feel. Amber halves the size and looks for a cause. Red stops and sends the idea back for a fresh test.",
+     "speak": "Let a cue sum watch every trade, with h chosen from the trade-off table, not from how you feel. Amber halves the size and looks for a cause. Red stops and sends the idea back for a fresh test.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 80,
+       "text": "CUSUM alarm · green, amber, red",
+       "sub": "write the rule first, never re-fit on the loss",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the decay simulator, the record checker and the review template. Write down what broken means before you go live. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: decay simulator, record checker, review template",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
