@@ -407,6 +407,13 @@
    "lesson": "lessons/institutional-avellaneda-stoikov.html"
   },
   {
+   "slug": "institutional-barra-risk-models",
+   "title": "Barra-style risk models, from scratch",
+   "minutes": 19,
+   "blurb": "What a commercial factor risk model really is, what's public and what's secret, and how one position's risk splits into factor bets and its own leftover.",
+   "lesson": "lessons/institutional-barra-risk-models.html"
+  },
+  {
    "slug": "institutional-bipower-variation",
    "title": "Bipower variation, from scratch",
    "minutes": 19,
