@@ -28,6 +28,12 @@ test('tiltHtml: now against the issue, with the turn', () => {
   assert.match(h, /turned bearish at 11:00/);
   assert.match(tiltHtml(bei, 'XAUUSD'), /Bullish \+0\.60/);   // the engine calls gold GOLD
   assert.equal(tiltHtml(bei, 'EURUSD'), '');
+  // one voice (owner 2026-11-29): the tilt is evidence against the book's call, with no up/down colour of its own
+  const long = { dir: 1, rating: 'LONG', source: 'book', why: '' };
+  assert.match(tiltHtml(bei, 'GBPJPY', { call: long }), /hourly tilt \(bias engine\): disagrees \(Bearish −0\.55 now \(11:00\)\)/);
+  assert.match(tiltHtml(bei, 'GBPJPY', { call: { dir: -1, source: 'book' } }), /hourly tilt \(bias engine\): agrees/);
+  assert.match(tiltHtml(bei, 'GBPJPY', { call: { dir: 0, source: 'book', why: 'No edge today.' } }), /leans short \([^)]*\)\); the book is flat because no edge today\./);
+  assert.doesNotMatch(tiltHtml(bei, 'GBPJPY', { call: long }), /class="(up|dn)"/);
 });
 
 test('ccyHtml and stripHtml', () => {

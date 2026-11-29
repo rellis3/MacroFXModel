@@ -99,11 +99,11 @@ test('the Macro grid: a cell per driver (contribution, missing, n/a), heat in th
 test('the Pair card: any cross, both legs side by side; an asset shows its driver table; the Replay card', () => {
   const r = rec(), v = V.marketView(r, 'CHFNZD');
   const h = V.pairCardHtml(v, { date: '2026-11-13', footnote: r.footnote });
-  assert.match(h, /Bias engine · CHFNZD/); assert.match(h, /class="be-legs"/); assert.match(h, /<b class="mono">CHF<\/b>/); assert.match(h, /<b class="mono">NZD<\/b>/);
+  assert.match(h, /Bias engine against the book · CHFNZD/); assert.match(h, /class="be-legs"/); assert.match(h, /<b class="mono">CHF<\/b>/); assert.match(h, /<b class="mono">NZD<\/b>/);
   assert.match(V.pairCardHtml(V.marketView(r, 'GOLD')), /be-table/);
   assert.equal(V.pairCardHtml(null), '');
   const rp = V.replayHtml(V.marketView(r, 'EURUSD'), { date: '2026-11-13', asOf: ISSUE });
-  assert.match(rp, /Macro tilt: /); assert.match(rp, /2026-11-13/); assert.ok(!rp.includes('panel.asset.beflip') && !rp.includes(r.markets.EURUSD.flip));
+  assert.match(rp, /Bias engine read \(an input to the book, not its call\): /); assert.doesNotMatch(rp, /chip (up|dn) be-chip/); assert.match(rp, /2026-11-13/); assert.ok(!rp.includes('panel.asset.beflip') && !rp.includes(r.markets.EURUSD.flip));
   assert.equal(V.replayHtml(null), '');
 });
 
@@ -114,9 +114,15 @@ test('text is escaped', () => {
 
 test('fallbackChip: a flat or missing desk call shows the engine lean; a real call or no engine read shows nothing', () => {
   const bear = { dir: 'BEARISH', strength: 3, score: -0.6 }, neut = { dir: 'NEUTRAL', score: 0.1 };
-  assert.match(V.fallbackChip(bear, 'FLAT'), /Desk call neutral . engine leans Bearish 3\/10/);
-  assert.match(V.fallbackChip(bear, undefined), /No desk view today . engine leans Bearish 3\/10/);
-  assert.match(V.fallbackChip(neut, 'FLAT'), /engine also neutral/);
+  // one voice (owner 2026-11-29): the card reads FLAT; the engine shows only as evidence, with the book's reason for being flat
+  const flat = { rating: 'FLAT', dir: 0, why: 'No edge: the rate gap and the trend disagree. More text.' };
+  const fb = V.fallbackChip(bear, flat);
+  assert.match(fb, />bias engine: leans short \(Bearish 3\/10, −0\.60\); the book is flat because no edge: the rate gap and the trend disagree\.</);
+  assert.doesNotMatch(fb, /chip (up|dn)/, 'no colour of its own');
+  assert.match(V.fallbackChip(bear, 'FLAT'), /bias engine: leans short/, 'a bare rating still works');
+  assert.match(V.fallbackChip(bear, null), /bias engine: reads short \(Bearish 3\/10, −0\.60\); the book has no call here/);
+  assert.match(V.fallbackChip(neut, flat), /bias engine: agrees \(Neutral, \+0\.10\)/);
+  assert.equal(V.fallbackChip(bear, { rating: 'LONG', dir: 1 }), '');
   assert.equal(V.fallbackChip(bear, 'LONG'), '');
   assert.equal(V.fallbackChip(null, 'FLAT'), '');
   assert.equal(V.fallbackChip({ dir: null }, 'FLAT'), '');
@@ -132,4 +138,23 @@ test('the Macro section: plain weight names, the oldest input per row, the desk 
   const capped = { ...r, risk: { score: -2, coverage: 1, drivers: ['vixLevel', 'vixTerm', 'credit', 'spxTrend'].map(k => ({ key: k, label: k, d: -2, contrib: -0.5, reading: 'x' })) } };
   assert.match(V.macroSectionHtml(capped), /Every risk input is at its cap/);
   assert.doesNotMatch(V.macroSectionHtml(r), /Every risk input is at its cap/);
+});
+
+// owner 2026-11-29, one voice: the engine is evidence under the book's call, never a ranking, ring or colour of its own
+test('one voice: the Overview strip leads with the book, the engine says agrees / disagrees; the pair and full blocks carry one evidence row', () => {
+  const r = rec(), usd = r.currencies.USD, e = V.engineSign(usd) || 1;
+  const ccy = { USD: { bias: e > 0 ? 2 : -2 }, EUR: { bias: e > 0 ? -1 : 1 } };
+  const s = V.evidenceStripHtml(r, { deskRanking: ['USD', 'EUR'], ccy });
+  assert.match(s, /The book's currencies · bias engine as evidence/);
+  assert.match(s, /Bias engine agrees with the book on \d of \d currencies/);
+  assert.ok(s.indexOf('data-ccy="USD"') < s.indexOf('data-ccy="EUR"'), "the book's order");
+  assert.match(s, /data-ccy="USD"[^]*?book (bullish|bearish)[^]*?data-ev="(agrees|stands aside)"/);
+  assert.doesNotMatch(s, /vbar|Currency ranking/, 'no engine bars, no engine ranking');
+  assert.equal(V.evidenceStripHtml(null), '');
+  const p = V.pairCardHtml(V.marketView(r, 'USDJPY'), { call: { dir: 1, rating: 'LONG', source: 'book', why: '' } });
+  assert.match(p, /Bias engine against the book · USDJPY/); assert.match(p, /bias engine: (agrees|disagrees|stands aside)/);
+  assert.doesNotMatch(p.split('</div>')[0], /chip (up|dn) be-chip/);
+  const f = V.fullBlockHtml(usd, { call: { dir: e, source: 'book' }, ccy: true });
+  assert.match(f, /Bias engine against the book/); assert.match(f, /bias engine: (agrees|stands aside)/); assert.match(f, /engine reads/); assert.doesNotMatch(f, /tilt differs/);
+  assert.match(V.fullBlockHtml(usd, { call: null, ccy: true }), /the book has no call here/);
 });

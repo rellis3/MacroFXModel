@@ -138,13 +138,16 @@ export function thenNowHtml(o) {
     if (m.dayType && m.dayType !== 'quiet') since.push(`${m.dayType} so far`);
   }
   if (o.tape?.label) since.push(`tape ${o.tape.label}${o.tape.since ? ` since ${new Date(o.tape.since).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })}` : ''}`);
-  if (o.tilt?.turned) since.push(`macro tilt turned ${o.tilt.turned}`);
+  if (o.tilt?.turned) since.push(`hourly tilt (bias engine, an input) turned ${o.tilt.turned}`);
   const nl = nearestLevels(o.rows, m?.last);
   const lvl = r => `${px(r.price)} (${r.labels.join(' · ')}${fin(r.dU) ? `, ${sg(r.dU)}u` : ''})`;
   const plan = planLevels(c);
   const change = [nl.above ? `above: ${lvl(nl.above)}` : '', nl.below ? `below: ${lvl(nl.below)}` : ''].filter(Boolean);
   const row = (k, v, cls = '') => `<div class="ct-tn-row"><span class="lbl">${k}</span><span class="${cls}">${v}</span></div>`;
-  return `<div class="ct-tn">${c ? row('Morning', `<b>${E(WORD[c.rating] ?? c.rating ?? 'no call')}</b>${c.conviction ? `, ${E(c.conviction)} conviction` : ''}: ${E(tidyText(firstSentence(c.why)))}`) : row('Morning', '<span class="muted">no desk card for this market today</span>')}
+  // c is the current card (book + session updates, js/terminal/callOfRecord.js): a changed card shows the morning as written, then the call now
+  const u = c?.update;
+  return `<div class="ct-tn">${c ? row('Morning', `<b>${E(WORD[u ? u.was : c.rating] ?? (u ? u.was : c.rating) ?? 'no call')}</b>${c.conviction ? `, ${E(c.conviction)} conviction` : ''}: ${E(tidyText(firstSentence(c.why)))}`) : row('Morning', '<span class="muted">no desk card for this market today</span>')}
+${u ? row('Call now', `<b>${E(WORD[c.rating] ?? c.rating)}</b>${fin(c.size) ? ` ${E(c.size)}` : ''} <span class="muted">(${E(u.label ?? 'session update')}): ${E(tidyText(firstSentence(u.why)))}</span>`, 'gold') : ''}
 ${m ? row('Since', E(since.join(' · ')), o.against?.length ? 'gold' : '') : ''}
 ${change.length ? row('Next levels', E(change.join(' · '))) : ''}
 ${fin(plan.invalid) && c ? row('Plan out', planOut(px(plan.invalid), tidyText(c.plan?.invalidation ?? c.invalidation ?? '')), 'muted') : ''}</div>`;
