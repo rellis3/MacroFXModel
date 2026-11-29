@@ -806,6 +806,13 @@
    "lesson": "lessons/nlp-trading-signals-sentiment.html"
   },
   {
+   "slug": "numerical-integration",
+   "title": "Numerical integration, from scratch",
+   "minutes": 19,
+   "blurb": "Why prices are areas, how trapezoids and Simpson's parabolas measure them, and why many dimensions force Monte Carlo. No maths background needed.",
+   "lesson": "lessons/numerical-integration.html"
+  },
+  {
    "slug": "open-interest-walls-max-pain",
    "title": "Open interest walls and max pain, from scratch",
    "minutes": 19,
