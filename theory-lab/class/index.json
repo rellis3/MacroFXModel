@@ -1,6 +1,13 @@
 {
  "classes": [
   {
+   "slug": "action-expected-value",
+   "title": "Thinking in expected value, from scratch",
+   "minutes": 20,
+   "blurb": "Why a high win rate means nothing on its own: expected value in R, the break-even win rate, why moving the target can't create an edge, and how to build an honest probability from a small sample. No maths background needed.",
+   "lesson": "lessons/action-expected-value.html"
+  },
+  {
    "slug": "action-vol-to-size",
    "title": "From a volatility forecast to a position size",
    "minutes": 20,
