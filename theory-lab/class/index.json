@@ -80,7 +80,7 @@
   {
    "slug": "extreme-value-theory",
    "title": "Extreme value theory and tail risk, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Why your worst day so far isn't your worst possible day, and how peaks-over-threshold says something honest about the losses you haven't seen. No maths background needed.",
    "lesson": "lessons/extreme-value-theory.html"
   },
