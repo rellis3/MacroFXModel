@@ -1,0 +1,2899 @@
+{
+ "slug": "institutional-hill-estimator",
+ "title": "The Hill estimator, from scratch",
+ "lesson": "lessons/institutional-hill-estimator.html",
+ "minutes": 18,
+ "blurb": "How to put one number on how fat a tail is, by sorting the worst days, averaging a log-ratio and flipping it, and why the answer swings with how many days you use.",
+ "sources": [
+  "lessons/institutional-hill-estimator.html",
+  "js/deskEvidence.js: no ledger entry for the Hill estimator (lesson has a code-status badge only, no desk test)"
+ ],
+ "scenes": [
+  {
+   "title": "A portrait or a ruler",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine you want to know how scary a dog is. You could commission a detailed portrait: every tooth, every muscle, the whole animal.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two ways to size up a tail",
+       "size": 26
+      },
+      {
+       "box": "p",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "the portrait",
+       "size": 24,
+       "sub": "every detail, slow to make",
+       "tone": "blue"
+      },
+      {
+       "icon": "i1",
+       "name": "scroll",
+       "x": 175,
+       "y": 190,
+       "s": 0.7,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Or you could hold up a ruler and read off one number. Not the whole dog. Just one honest measurement, taken in seconds.",
+     "do": [
+      {
+       "box": "r",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "the ruler",
+       "size": 24,
+       "sub": "one number, almost free",
+       "tone": "amber"
+      },
+      {
+       "icon": "i2",
+       "name": "scales",
+       "x": 555,
+       "y": 190,
+       "s": 0.7,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Risk people have the same choice about the tail of a return series. The tail is the far end, where the worst days live.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 300,
+       "text": "the tail: where the worst days live",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The portrait is a full fitted tail model, from the Extreme Value Theory class. The ruler is today's tool: the Hill estimator. It answers one question. How heavy is this tail?",
+     "do": [
+      {
+       "box": "q",
+       "x": 140,
+       "y": 345,
+       "w": 520,
+       "h": 70,
+       "text": "how heavy is this tail?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where we left off",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Quick reminder from the Extreme Value Theory class. Historical VaR and CVaR break down far out in the tail, because there are so few points out there.",
+     "speak": "Quick reminder from the Extreme Value Theory class. Historical var and see var break down far out in the tail, because there are so few points out there.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a reminder from the EVT class",
+       "size": 26
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "far out in the tail, history runs out of points",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fix was peaks over a threshold. Pick a high bar, and fit a Generalized Pareto Distribution, a GPD, to everything past it.",
+     "speak": "The fix was peaks over a threshold. Pick a high bar, and fit a Generalized Pareto Distribution, a G P D, to everything past it.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 80,
+       "text": "fit a GPD past a threshold",
+       "size": 22,
+       "sub": "two numbers: a shape ξ and a scale β",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Its shape number, xi, said what kind of tail it is. Above zero, heavy. Zero, exponential. Below zero, bounded. And with xi above zero, it lets you push a VaR past anything you've seen.",
+     "speak": "Its shape number, xi, said what kind of tail it is. Above zero, heavy. Zero, exponential. Below zero, bounded. And with xi above zero, it lets you push a var past anything you've seen.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 285,
+       "w": 225,
+       "h": 90,
+       "text": "ξ > 0",
+       "size": 22,
+       "sub": "heavy",
+       "tone": "red"
+      },
+      {
+       "box": "c2",
+       "x": 287,
+       "y": 285,
+       "w": 225,
+       "h": 90,
+       "text": "ξ = 0",
+       "size": 22,
+       "sub": "exponential",
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 535,
+       "y": 285,
+       "w": 225,
+       "h": 90,
+       "text": "ξ < 0",
+       "size": 22,
+       "sub": "bounded",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Hill asks a narrower question with far less machinery. No scale number, no numerical fitting, no full distribution. Just a sort, a handful of logarithms, and one division.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "Hill: a sort, some logs, one division",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the history. In 1963, Benoit Mandelbrot argued that price changes have tails far heavier than the normal bell curve.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how fat is this tail, really?",
+       "size": 26
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 80,
+       "w": 225,
+       "h": 120,
+       "text": "1963",
+       "size": 20,
+       "sub": "Mandelbrot: fat tails",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But risk models kept assuming the bell curve. There was no simple, low-assumption way to measure how heavy a tail is. Without that number, a desk can't say if a five-sigma loss comes once a millennium, or once a decade.",
+     "speak": "But risk models kept assuming the bell curve. There was no simple, low assumption way to measure how heavy a tail is. Without that number, a desk can't say if a five sigma loss comes once a millennium, or once a decade.",
+     "do": [
+      {
+       "box": "w",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 80,
+       "text": "five-sigma loss: once a millennium, or once a decade?",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 1975, the statistician Bruce Hill gave a one-line estimator for the tail's exponent.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 287,
+       "y": 80,
+       "w": 225,
+       "h": 120,
+       "text": "1975",
+       "size": 20,
+       "sub": "Hill's estimator",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In 1991, Jansen and de Vries applied it to stock returns. Later studies found daily stock tail indices clustering around three. People call it the inverse cubic law. It fed the case for extreme-value methods in market risk during the 1990s.",
+     "speak": "In 1991, Jansen and de Vreese applied it to stock returns. Later studies found daily stock tail indices clustering around three. People call it the inverse cubic law. It fed the case for extreme value methods in market risk during the 1990s.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 535,
+       "y": 80,
+       "w": 225,
+       "h": 120,
+       "text": "1991 onward",
+       "size": 20,
+       "sub": "stock tails ≈ 3",
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 260,
+       "text": "the \"inverse cubic law\": tail index ≈ 3",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A power-law tail",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, what are we measuring? Say a loss bigger than x has a chance that shrinks like x to the power minus alpha, far out in the tail.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the number Hill measures: the tail index α",
+       "size": 26
+      },
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 110,
+       "size": 42,
+       "parts": [
+        [
+         "P(X > x)",
+         "l",
+         "blue"
+        ],
+        [
+         " ≈ ",
+         "e"
+        ],
+        [
+         "C",
+         "c"
+        ],
+        [
+         " · x",
+         "x"
+        ],
+        [
+         "⁻ᵅ",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's a power law. C is just a constant. Alpha, the tail index, is the number we want. Statisticians call this a regularly varying tail.",
+     "do": [
+      {
+       "hl": "p",
+       "part": "a",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "α: the tail index · \"regularly varying\" tail",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A big alpha means the chance dies off fast as losses grow: a thin tail. A small alpha means it dies off slowly: a fat tail.",
+     "do": [
+      {
+       "hl": "p"
+      },
+      {
+       "box": "th",
+       "x": 40,
+       "y": 210,
+       "w": 340,
+       "h": 90,
+       "text": "big α",
+       "size": 22,
+       "sub": "thin: big losses die off fast",
+       "tone": "green"
+      },
+      {
+       "box": "fa",
+       "x": 420,
+       "y": 210,
+       "w": 340,
+       "h": 90,
+       "text": "small α",
+       "size": 22,
+       "sub": "fat tail: big losses linger",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And two cut-offs matter. Once alpha is two or below, the variance doesn't even exist. Once it's one or below, neither does the average. A risk number built on variance stops meaning much.",
+     "do": [
+      {
+       "box": "m",
+       "x": 140,
+       "y": 325,
+       "w": 520,
+       "h": 90,
+       "text": "α ≤ 2: no variance · α ≤ 1: no mean",
+       "size": 22,
+       "sub": "the same cut-offs EVT states with ξ",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step one: sort the losses",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the estimator, one piece at a time. Step one: sort your losses from smallest to biggest.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "building the Hill estimator, step one",
+       "size": 26
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "X₍₁₎ ≤ X₍₂₎ ≤ … ≤ ",
+         "a",
+         "amber"
+        ],
+        [
+         "X₍ₙ₎",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "These are called order statistics. X with a little n is the single biggest loss. The one before it is the second biggest, and so on down.",
+     "do": [
+      {
+       "hl": "s",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 165,
+       "text": "X₍ₙ₎ = the biggest loss · X₍ₙ₋₁₎ = the next one",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then pick a number k: how many of the biggest losses you'll trust as genuinely in the tail. In the lesson's example, k is five.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "box": "k",
+       "x": 140,
+       "y": 205,
+       "w": 520,
+       "h": 90,
+       "text": "k = how many top losses to use",
+       "size": 22,
+       "sub": "the one knob this whole lesson is about",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The next one down, the k plus one-th biggest, becomes the reference point. With k equal to five, that's the sixth biggest.",
+     "speak": "The next one down, the k plus one th biggest, becomes the reference point. With k equal to five, that's the sixth biggest.",
+     "do": [
+      {
+       "box": "r",
+       "x": 140,
+       "y": 320,
+       "w": 520,
+       "h": 90,
+       "text": "reference = the (k+1)-th biggest",
+       "size": 22,
+       "sub": "with k = 5: the 6th biggest loss",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step two: measure from a reference",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step two. Measure each of the top k losses against that reference. How many times bigger is it? Then take the log.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step two: a log-ratio for each top loss",
+       "size": 26
+      },
+      {
+       "eq": "l",
+       "x": 400,
+       "y": 115,
+       "size": 38,
+       "parts": [
+        [
+         "ln",
+         "ln",
+         "purple"
+        ],
+        [
+         "( ",
+         "o"
+        ],
+        [
+         "X₍ₙ₋ᵢ₊₁₎",
+         "top",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "X₍ₙ₋ₖ₎",
+         "ref",
+         "amber"
+        ],
+        [
+         " )",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top is the i-th biggest loss. As i runs from one to k, it sweeps the biggest, then the second biggest, down to the k-th.",
+     "do": [
+      {
+       "hl": "l",
+       "part": "top",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 175,
+       "text": "top: the i-th biggest loss, for i = 1 to k",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Underneath is the reference. It plays the same role as the threshold u in the EVT class. The difference is that it's picked by rank, not by a fixed level.",
+     "speak": "Underneath is the reference. It plays the same role as the threshold u in the E V T class. The difference is that it's picked by rank, not by a fixed level.",
+     "do": [
+      {
+       "hl": "l",
+       "part": "ref",
+       "tone": "amber"
+      },
+      {
+       "box": "u",
+       "x": 140,
+       "y": 205,
+       "w": 520,
+       "h": 90,
+       "text": "the reference is a threshold",
+       "size": 22,
+       "sub": "chosen by rank, not by a fixed level",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why the log? Logs turn how many times bigger into a plain distance that's easy to average. With the lesson's numbers, the biggest loss is 187 and the reference is 98. So the first term is the log of 187 over 98, which is 0.6461.",
+     "speak": "Why the log? Logs turn how many times bigger into a plain distance that's easy to average. With the lesson's numbers, the biggest loss is 187 and the reference is 98. So the first term is the log of 187 over 98, which is nought point six four six one.",
+     "do": [
+      {
+       "hl": "l",
+       "part": "ln",
+       "tone": "purple"
+      },
+      {
+       "box": "e",
+       "x": 140,
+       "y": 320,
+       "w": 520,
+       "h": 90,
+       "text": "ln(187 ÷ 98) = ln(1.9082)",
+       "size": 22,
+       "sub": "= 0.6461",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step three: average, then flip",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step three. Add up the k log-distances and divide by k. That's their average.",
+     "speak": "Step three. Add up the k log distances and divide by k. That's their average.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "steps three and four: average, then flip",
+       "size": 26
+      },
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 120,
+       "size": 32,
+       "parts": [
+        [
+         "α̂ₖ = [ ",
+         "f",
+         "green",
+         true
+        ],
+        [
+         "(1/k) Σ",
+         "avg",
+         "amber"
+        ],
+        [
+         " ln(X₍ₙ₋ᵢ₊₁₎ ÷ X₍ₙ₋ₖ₎)",
+         "lr"
+        ],
+        [
+         " ]⁻¹",
+         "inv",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 180,
+       "text": "the average of the k log-ratios",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Step four. Flip it: one divided by that average. That's the Hill estimate of the tail index, alpha hat. The hat just means an estimate from data.",
+     "do": [
+      {
+       "reveal": "h",
+       "part": [
+        "f",
+        "inv"
+       ]
+      },
+      {
+       "hl": "h",
+       "part": [
+        "f",
+        "inv"
+       ],
+       "tone": "green"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 180,
+       "text": "flip it: α̂ = 1 ÷ average",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Why does flipping make sense? Picture a tail that gets thin fast. Its top losses aren't much bigger than the reference. Small distances. Flip a small average and you get a big alpha hat: thin tail.",
+     "do": [
+      {
+       "hl": "h"
+      },
+      {
+       "box": "th",
+       "x": 40,
+       "y": 220,
+       "w": 340,
+       "h": 120,
+       "text": "thin tail\nsmall distances",
+       "size": 22,
+       "sub": "→ big α̂",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A tail that stays fat gives big distances. Flip a big average and you get a small alpha hat: fat tail. That's the whole estimator. No optimiser, no model beyond a power-law tail.",
+     "speak": "A tail that stays fat gives big distances. Flip a big average and you get a small alpha hat: fat tail. That's the whole estimator. No optimiser, no model beyond a power law tail.",
+     "do": [
+      {
+       "box": "fa",
+       "x": 420,
+       "y": 220,
+       "w": 340,
+       "h": 120,
+       "text": "fat tail\nbig distances",
+       "size": 22,
+       "sub": "→ small α̂",
+       "tone": "red"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 390,
+       "text": "a sort, k logs, a sum, a division",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why logs give the exponent",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where does this come from? Suppose the tail is exactly Pareto above some point u. Then the chance a loss beyond u is bigger than x is x over u, to the power minus alpha.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why averaging log-ratios recovers α",
+       "size": 26
+      },
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 105,
+       "size": 34,
+       "parts": [
+        [
+         "P(X > x | X > u) = ",
+         "l"
+        ],
+        [
+         "(x ÷ u)",
+         "r",
+         "blue"
+        ],
+        [
+         "⁻ᵅ",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A short calculation shows that the log of x over u is then exponentially distributed, with rate alpha. The exponential is the simple shape of waiting times: lots of small values, a few big ones.",
+     "do": [
+      {
+       "chart": "e",
+       "x": 60,
+       "y": 150,
+       "w": 400,
+       "h": 250,
+       "title": "ln(X ÷ u): exponential, rate α",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        3.2
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "ed",
+       "chart": "e",
+       "pts": [
+        [
+         0.0,
+         3.0
+        ],
+        [
+         0.05,
+         2.5821
+        ],
+        [
+         0.1,
+         2.2225
+        ],
+        [
+         0.15,
+         1.9129
+        ],
+        [
+         0.2,
+         1.6464
+        ],
+        [
+         0.25,
+         1.4171
+        ],
+        [
+         0.3,
+         1.2197
+        ],
+        [
+         0.35,
+         1.0498
+        ],
+        [
+         0.4,
+         0.9036
+        ],
+        [
+         0.45,
+         0.7777
+        ],
+        [
+         0.5,
+         0.6694
+        ],
+        [
+         0.55,
+         0.5761
+        ],
+        [
+         0.6,
+         0.4959
+        ],
+        [
+         0.65,
+         0.4268
+        ],
+        [
+         0.7,
+         0.3674
+        ],
+        [
+         0.75,
+         0.3162
+        ],
+        [
+         0.8,
+         0.2722
+        ],
+        [
+         0.85,
+         0.2342
+        ],
+        [
+         0.9,
+         0.2016
+        ],
+        [
+         0.95,
+         0.1735
+        ],
+        [
+         1.0,
+         0.1494
+        ],
+        [
+         1.05,
+         0.1286
+        ],
+        [
+         1.1,
+         0.1106
+        ],
+        [
+         1.15,
+         0.0952
+        ],
+        [
+         1.2,
+         0.082
+        ],
+        [
+         1.25,
+         0.0706
+        ],
+        [
+         1.3,
+         0.0607
+        ],
+        [
+         1.35,
+         0.0523
+        ],
+        [
+         1.4,
+         0.045
+        ],
+        [
+         1.45,
+         0.0387
+        ],
+        [
+         1.5,
+         0.0333
+        ],
+        [
+         1.55,
+         0.0287
+        ],
+        [
+         1.6,
+         0.0247
+        ],
+        [
+         1.65,
+         0.0213
+        ],
+        [
+         1.7,
+         0.0183
+        ],
+        [
+         1.75,
+         0.0157
+        ],
+        [
+         1.8,
+         0.0135
+        ],
+        [
+         1.85,
+         0.0117
+        ],
+        [
+         1.9,
+         0.01
+        ],
+        [
+         1.95,
+         0.0086
+        ],
+        [
+         2.0,
+         0.0074
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "And the textbook best estimate of an exponential's rate, the maximum-likelihood estimate, is just one over the sample average.",
+     "speak": "And the textbook best estimate of an exponential's rate, the maximum likelihood estimate, is just one over the sample average.",
+     "do": [
+      {
+       "box": "m",
+       "x": 490,
+       "y": 160,
+       "w": 280,
+       "h": 110,
+       "text": "best estimate\nof the rate",
+       "size": 22,
+       "sub": "1 ÷ the average",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So Hill is exactly that, with the reference loss acting as u. And it's justified more widely too, for any regularly varying tail, not only an exact Pareto.",
+     "do": [
+      {
+       "box": "h",
+       "x": 490,
+       "y": 290,
+       "w": 280,
+       "h": 110,
+       "text": "Hill = that estimate",
+       "size": 22,
+       "sub": "on the top k log-ratios",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two units, one fact",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now connect it to the EVT class. There, a heavy tail had a GPD shape xi above zero. Here, we have a tail index alpha.",
+     "speak": "Now connect it to the E V T class. There, a heavy tail had a G P D shape xi above zero. Here, we have a tail index alpha.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "α and ξ: the same fact, two units",
+       "size": 26
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "Hill gives",
+       "size": 23,
+       "sub": "the tail index α",
+       "tone": "blue"
+      },
+      {
+       "box": "x",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "a GPD fit gives",
+       "size": 23,
+       "sub": "the shape ξ",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "For the heavy-tailed case they're tied exactly. Xi is one over alpha. Not roughly, exactly, by definition.",
+     "speak": "For the heavy tailed case they're tied exactly. Xi is one over alpha. Not roughly, exactly, by definition.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 235,
+       "size": 44,
+       "parts": [
+        [
+         "ξ = ",
+         "l",
+         "amber"
+        ],
+        [
+         "1 ÷ α",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's one from the lesson's self-test. A Hill estimate says alpha hat is about 2.9. A GPD fit on the same tail says xi hat is about 0.34. Do those disagree? Pause and decide.",
+     "speak": "Here's one from the lesson's self-test. A Hill estimate says alpha hat is about 2 point nine. A G P D fit on the same tail says xi hat is about nought point three four. Do those disagree? Pause and decide.",
+     "ask": {
+      "q": "Hill says α̂ ≈ 2.9; a GPD fit on the same tail says ξ̂ ≈ 0.34. Do they disagree?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. One over 2.9 is about 0.34. They're two units for one fact, not two competing estimates. An alpha of three is a xi of a third.",
+     "speak": "No. One over 2 point nine is about nought point three four. They're two units for one fact, not two competing estimates. An alpha of three is a xi of a third.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 140,
+       "y": 300,
+       "w": 520,
+       "h": 90,
+       "text": "α̂ ≈ 2.9 and ξ̂ ≈ 0.34 agree",
+       "size": 22,
+       "sub": "1 ÷ 2.9 ≈ 0.34",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One more difference. Hill only needs a regularly varying tail. Every heavy GPD tail is one of those, but plenty of tails are regularly varying without being a GPD. So Hill's assumption is the weaker one.",
+     "speak": "One more difference. Hill only needs a regularly varying tail. Every heavy G P D tail is one of those, but plenty of tails are regularly varying without being a G P D. So Hill's assumption is the weaker one.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "Hill assumes less than a GPD fit",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: six losses",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do the lesson's worked example by hand. Six daily losses, in basis points, already sorted from biggest to smallest. A basis point is a hundredth of a percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "six toy daily losses (bp), largest first",
+       "size": 26
+      },
+      {
+       "chart": "v",
+       "x": 60,
+       "y": 70,
+       "w": 460,
+       "h": 350,
+       "title": "",
+       "xd": [
+        0.4,
+        6.6
+       ],
+       "yd": [
+        0,
+        215
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         200,
+         "200 bp"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "bars": "vb",
+       "chart": "v",
+       "data": [
+        [
+         1,
+         187,
+         "187",
+         "blue"
+        ],
+        [
+         2,
+         152,
+         "152",
+         "blue"
+        ],
+        [
+         3,
+         134,
+         "134",
+         "blue"
+        ],
+        [
+         4,
+         121,
+         "121",
+         "blue"
+        ],
+        [
+         5,
+         109,
+         "109",
+         "blue"
+        ],
+        [
+         6,
+         98,
+         "98",
+         "blue"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "187, 152, 134, 121, 109 and 98. These are made up so the arithmetic is exact. They are not from any real market.",
+     "do": [
+      {
+       "box": "toy",
+       "x": 550,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "toy numbers",
+       "size": 22,
+       "sub": "not real data",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Take k equal to five. The top five feed the sum. The sixth, 98, is the reference that every one of them is measured against.",
+     "do": [
+      {
+       "bars": "rb",
+       "chart": "v",
+       "data": [
+        [
+         6,
+         98,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 40
+      },
+      {
+       "series": "ref",
+       "chart": "v",
+       "pts": [
+        [
+         0.5,
+         98
+        ],
+        [
+         6.5,
+         98
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 600
+      },
+      {
+       "box": "k5",
+       "x": 550,
+       "y": 200,
+       "w": 220,
+       "h": 110,
+       "text": "k = 5",
+       "size": 24,
+       "sub": "reference: 98",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the answer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the five log-ratios. The log of 187 over 98 is 0.6461. Then 0.4389, 0.3129, 0.2108, and for 109 over 98, 0.1064.",
+     "speak": "Now the five log ratios. The log of 187 over 98 is nought point six four six one. Then nought point four three eight nine, nought point three one two nine, nought point two one nought eight, and for 109 over 98, nought point one nought six four.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "ln(loss ÷ 98) for the top five",
+       "size": 26
+      },
+      {
+       "chart": "l",
+       "x": 40,
+       "y": 70,
+       "w": 440,
+       "h": 330,
+       "title": "",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        0.75
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.5,
+         "0.50"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "187"
+        ],
+        [
+         2,
+         "152"
+        ],
+        [
+         3,
+         "134"
+        ],
+        [
+         4,
+         "121"
+        ],
+        [
+         5,
+         "109"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "lb",
+       "chart": "l",
+       "data": [
+        [
+         1,
+         0.6461,
+         "0.6461",
+         "purple"
+        ],
+        [
+         2,
+         0.4389,
+         "0.4389",
+         "purple"
+        ],
+        [
+         3,
+         0.3129,
+         "0.3129",
+         "purple"
+        ],
+        [
+         4,
+         0.2108,
+         "0.2108",
+         "purple"
+        ],
+        [
+         5,
+         0.1064,
+         "0.1064",
+         "purple"
+        ]
+       ],
+       "bw": 44
+      }
+     ]
+    },
+    {
+     "say": "Add them: 1.7151. Divide by k, five. The average is 0.3430.",
+     "speak": "Add them: 1 point seven one five one. Divide by k, five. The average is nought point three four three nought.",
+     "do": [
+      {
+       "series": "avg",
+       "chart": "l",
+       "pts": [
+        [
+         3.55,
+         0.343
+        ],
+        [
+         5.55,
+         0.343
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "ms": 700
+      },
+      {
+       "box": "s",
+       "x": 510,
+       "y": 80,
+       "w": 260,
+       "h": 100,
+       "text": "sum 1.7151",
+       "size": 22,
+       "sub": "÷ 5 = 0.3430",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Flip it. One over 0.3430 is about 2.92. That's alpha hat. And xi hat, one over that, is 0.343.",
+     "speak": "Flip it. One over nought point three four three nought is about 2 point nine two. That's alpha hat. And xi hat, one over that, is nought point three four three.",
+     "do": [
+      {
+       "box": "a",
+       "x": 510,
+       "y": 200,
+       "w": 260,
+       "h": 100,
+       "text": "α̂₅ ≈ 2.92",
+       "size": 24,
+       "sub": "ξ̂₅ ≈ 0.343",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "How should we read it? A xi of about 0.34 sits in the heavy-tailed zone. A real, moderate fat tail. But still well short of the xi of a half or more where the variance blows up.",
+     "speak": "How should we read it? A xi of about nought point three four sits in the heavy tailed zone. A real, moderate fat tail. But still well short of the xi of a half or more where the variance blows up.",
+     "do": [
+      {
+       "box": "r",
+       "x": 510,
+       "y": 320,
+       "w": 260,
+       "h": 100,
+       "text": "moderately fat",
+       "size": 22,
+       "sub": "short of ξ ≥ 0.5",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, with self-test question two from the lesson. Four losses, largest first: 240, 210, 175 and 150. Use k equal to three.",
+     "speak": "Your turn, with self test question two from the lesson. Four losses, largest first: 240, 210, 175 and 150. Use k equal to three.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "practice: 240, 210, 175, 150 with k = 3",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Which loss is the reference? Then take three logs, average them, and flip. Pause and work it out.",
+     "ask": {
+      "q": "Losses 240, 210, 175, 150 with k = 3. What is α̂?",
+      "wait": 10
+     },
+     "do": []
+    },
+    {
+     "say": "The reference is the fourth value, 150. The logs are 0.4700, 0.3365 and 0.1542.",
+     "speak": "The reference is the fourth value, 150. The logs are nought point four seven nought nought, nought point three three six five and nought point one five four two.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 90,
+       "text": "reference = 150",
+       "size": 21,
+       "sub": "ln(240÷150) = 0.4700 · ln(210÷150) = 0.3365 · ln(175÷150) = 0.1542",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They sum to 0.9606. The average over three is 0.3202. So alpha hat is about 3.12, and xi hat is about 0.32.",
+     "speak": "They sum to nought point nine six nought six. The average over three is nought point three two nought two. So alpha hat is about 3 point one two, and xi hat is about nought point three two.",
+     "do": [
+      {
+       "box": "b",
+       "x": 140,
+       "y": 200,
+       "w": 520,
+       "h": 100,
+       "text": "sum 0.9606 · average 0.3202",
+       "size": 23,
+       "sub": "α̂ ≈ 3.12 · ξ̂ ≈ 0.32",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has three more practice rounds, with less help each time.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 350,
+       "text": "more rounds in the full lesson",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same data, different k",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the six losses. With k equal to five, alpha hat was about 2.92.",
+     "speak": "Back to the six losses. With k equal to five, alpha hat was about 2 point nine two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same six losses, a different k",
+       "size": 26
+      },
+      {
+       "box": "a5",
+       "x": 140,
+       "y": 80,
+       "w": 520,
+       "h": 70,
+       "text": "k = 5  →  α̂ ≈ 2.92",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Keep the same list, but use k equal to four, so 109 becomes the reference. Does alpha hat fall, stay about the same, or rise? Pause and decide.",
+     "ask": {
+      "q": "Same six losses, k = 4 (109 is now the reference). Does α̂ fall, stay at 2.92, or rise?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "It rises, to about 3.38. The four log-ratios against 109 sum to 1.1832, an average of 0.2958, and one over that is about 3.38.",
+     "speak": "It rises, to about 3 point three eight. The four log ratios against 109 sum to 1 point one eight three two, an average of nought point two nine five eight, and one over that is about 3 point three eight.",
+     "do": [
+      {
+       "box": "a4",
+       "x": 140,
+       "y": 170,
+       "w": 520,
+       "h": 70,
+       "text": "k = 4  →  α̂ ≈ 3.38",
+       "size": 23,
+       "sub": "average 0.2958",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Keep going. k of three gives 3.92. Two gives 4.35. One gives 4.83. Same six numbers, five different answers.",
+     "speak": "Keep going. k of three gives 3 point nine two. Two gives 4 point three five. One gives 4 point eight three. Same six numbers, five different answers.",
+     "do": [
+      {
+       "hide": "a5"
+      },
+      {
+       "hide": "a4"
+      },
+      {
+       "chart": "b",
+       "x": 120,
+       "y": 75,
+       "w": 560,
+       "h": 300,
+       "title": "α̂ at each k, same six losses",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        5.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "k=1"
+        ],
+        [
+         2,
+         "k=2"
+        ],
+        [
+         3,
+         "k=3"
+        ],
+        [
+         4,
+         "k=4"
+        ],
+        [
+         5,
+         "k=5"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "kb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         4.83,
+         "4.83",
+         "amber"
+        ],
+        [
+         2,
+         4.35,
+         "4.35",
+         "amber"
+        ],
+        [
+         3,
+         3.92,
+         "3.92",
+         "amber"
+        ],
+        [
+         4,
+         3.38,
+         "3.38",
+         "amber"
+        ],
+        [
+         5,
+         2.92,
+         "2.92",
+         "green"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "That drift is the choice-of-k problem in miniature. And it's the heart of the next scene.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "the answer depends on how many points you trust",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Too few, or too many",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's picture. Ask how tall the biggest kids in a school are, on average.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how tall are the biggest kids?",
+       "size": 26
+      },
+      {
+       "icon": "k0",
+       "name": "person",
+       "x": 50,
+       "y": 70,
+       "s": 0.75
+      },
+      {
+       "icon": "k1",
+       "name": "person",
+       "x": 138,
+       "y": 77,
+       "s": 0.72
+      },
+      {
+       "icon": "k2",
+       "name": "person",
+       "x": 226,
+       "y": 84,
+       "s": 0.69
+      },
+      {
+       "icon": "k3",
+       "name": "person",
+       "x": 314,
+       "y": 91,
+       "s": 0.66
+      },
+      {
+       "icon": "k4",
+       "name": "person",
+       "x": 402,
+       "y": 98,
+       "s": 0.63
+      },
+      {
+       "icon": "k5",
+       "name": "person",
+       "x": 490,
+       "y": 105,
+       "s": 0.6
+      },
+      {
+       "icon": "k6",
+       "name": "person",
+       "x": 578,
+       "y": 112,
+       "s": 0.5700000000000001
+      },
+      {
+       "icon": "k7",
+       "name": "person",
+       "x": 666,
+       "y": 119,
+       "s": 0.54
+      }
+     ]
+    },
+    {
+     "say": "Ask about only the top two kids, and one growth spurt swings your answer wildly. That's k too small: high variance, meaning noisy.",
+     "do": [
+      {
+       "box": "s",
+       "x": 40,
+       "y": 230,
+       "w": 340,
+       "h": 110,
+       "text": "k too small",
+       "size": 22,
+       "sub": "a handful of points: noisy",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Ask about the top 200, and you've stopped talking about the biggest kids at all. You're describing everyone. That's k too large: bias. Ordinary days creep in and pull alpha hat away from the truth.",
+     "do": [
+      {
+       "box": "l",
+       "x": 420,
+       "y": 230,
+       "w": 340,
+       "h": 110,
+       "text": "k too large",
+       "size": 22,
+       "sub": "ordinary days creep in: biased",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This is exactly the EVT class's threshold problem, in different units. There, too high a bar starved the fit, and too low a bar let ordinary days in. Choosing k is choosing u, measured in ranks.",
+     "speak": "This is exactly the E V T class's threshold problem, in different units. There, too high a bar starved the fit, and too low a bar let ordinary days in. Choosing k is choosing u, measured in ranks.",
+     "do": [
+      {
+       "box": "u",
+       "x": 140,
+       "y": 360,
+       "w": 520,
+       "h": 70,
+       "text": "choosing k = choosing u, in ranks",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Hill plot",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Practitioners draw this trade-off as a Hill plot. Compute alpha hat at every k across a range, and plot it against k.",
+     "speak": "Practitioners draw this trade off as a Hill plot. Compute alpha hat at every k across a range, and plot it against k.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a Hill plot: α̂ against k",
+       "size": 26
+      },
+      {
+       "chart": "h",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 310,
+       "title": "simulated: 300 draws, true α = 3",
+       "xd": [
+        1.5,
+        27.5
+       ],
+       "yd": [
+        1.5,
+        4.5
+       ],
+       "yt": [
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         2,
+         "k=2"
+        ],
+        [
+         7,
+         "7"
+        ],
+        [
+         12,
+         "12"
+        ],
+        [
+         17,
+         "17"
+        ],
+        [
+         22,
+         "22"
+        ],
+        [
+         27,
+         "27"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "The lesson uses 300 simulated draws from a Pareto tail whose true alpha is three. It's simulated, so here, and only here, we know the right answer.",
+     "do": [
+      {
+       "series": "tr",
+       "chart": "h",
+       "pts": [
+        [
+         1.5,
+         3
+        ],
+        [
+         27.5,
+         3
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "ms": 600,
+       "label": "true α = 3",
+       "lat": [
+        27.3,
+        3
+       ],
+       "lanchor": "end",
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "Watch alpha hat. For small k it jumps around above three, reaching 4.25 at k of six. Add one more point, and at k of seven it falls to 2.18.",
+     "speak": "Watch alpha hat. For small k it jumps around above three, reaching 4 point two five at k of six. Add one more point, and at k of seven it falls to 2 point one eight.",
+     "do": [
+      {
+       "series": "hp",
+       "chart": "h",
+       "pts": [
+        [
+         2,
+         3.531
+        ],
+        [
+         3,
+         2.94
+        ],
+        [
+         4,
+         3.887
+        ],
+        [
+         5,
+         3.863
+        ],
+        [
+         6,
+         4.252
+        ],
+        [
+         7,
+         2.182
+        ],
+        [
+         8,
+         2.143
+        ],
+        [
+         9,
+         2.166
+        ],
+        [
+         10,
+         2.27
+        ],
+        [
+         11,
+         1.733
+        ],
+        [
+         12,
+         1.808
+        ],
+        [
+         13,
+         1.873
+        ],
+        [
+         14,
+         2.004
+        ],
+        [
+         15,
+         1.849
+        ],
+        [
+         16,
+         1.868
+        ],
+        [
+         17,
+         1.982
+        ],
+        [
+         18,
+         1.992
+        ],
+        [
+         19,
+         1.916
+        ],
+        [
+         20,
+         1.923
+        ],
+        [
+         21,
+         1.931
+        ],
+        [
+         22,
+         1.975
+        ],
+        [
+         23,
+         2.04
+        ],
+        [
+         24,
+         2.109
+        ],
+        [
+         25,
+         2.162
+        ],
+        [
+         26,
+         2.151
+        ],
+        [
+         27,
+         2.173
+        ]
+       ],
+       "tone": "red",
+       "ms": 1800,
+       "width": 3
+      },
+      {
+       "dot": "d6",
+       "chart": "h",
+       "at": [
+        6,
+        4.252
+       ],
+       "text": "4.25",
+       "tone": "red",
+       "dx": 12,
+       "dy": 0,
+       "anchor": "start"
+      },
+      {
+       "dot": "d7",
+       "chart": "h",
+       "at": [
+        7,
+        2.182
+       ],
+       "text": "2.18",
+       "tone": "red",
+       "dx": 10,
+       "dy": 18,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "After that it wanders near two, as low as 1.73, and never settles on the true three. Practitioners call this the Hill horror plot. And it's the normal case, not an edge case.",
+     "speak": "After that it wanders near two, as low as 1 point seven three, and never settles on the true three. Practitioners call this the Hill horror plot. And it's the normal case, not an edge case.",
+     "do": [
+      {
+       "dot": "d11",
+       "chart": "h",
+       "at": [
+        11,
+        1.733
+       ],
+       "text": "1.73",
+       "tone": "red",
+       "dx": 12,
+       "dy": 12,
+       "anchor": "start"
+      },
+      {
+       "box": "hh",
+       "x": 40,
+       "y": 385,
+       "w": 720,
+       "h": 50,
+       "text": "no formula picks the right k: show the whole range",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why use something this crude?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If a full GPD fit gives you more, why does anyone still use Hill? The lesson gives three reasons.",
+     "speak": "If a full G P D fit gives you more, why does anyone still use Hill? The lesson gives three reasons.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three reasons Hill is still standard",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One: a weaker assumption. It only needs a power-law-like tail. It never commits to the tail being a GPD.",
+     "speak": "One: a weaker assumption. It only needs a power law like tail. It never commits to the tail being a G P D.",
+     "do": [
+      {
+       "box": "a",
+       "x": 30,
+       "y": 80,
+       "w": 235,
+       "h": 200,
+       "text": "weaker\nassumption",
+       "size": 22,
+       "sub": "power-law tail only",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: trivial to compute. A sort, k logarithms, a sum, a division. No optimiser, no convergence to check.",
+     "do": [
+      {
+       "box": "b",
+       "x": 283,
+       "y": 80,
+       "w": 235,
+       "h": 200,
+       "text": "trivial to\ncompute",
+       "size": 22,
+       "sub": "sort, logs, divide",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three: known behaviour. Under the right conditions, as the sample grows, alpha hat homes in on the truth, and its spread shrinks roughly like alpha squared over k. So more points mean less noise, as long as they're still tail points.",
+     "do": [
+      {
+       "box": "c",
+       "x": 535,
+       "y": 80,
+       "w": 235,
+       "h": 200,
+       "text": "known\nbehaviour",
+       "size": 22,
+       "sub": "variance ≈ α² ÷ k",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Those last words matter. The neat shrinking is a large-sample result. It's no promise for any single k on real data.",
+     "speak": "Those last words matter. The neat shrinking is a large sample result. It's no promise for any single k on real data.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 330,
+       "text": "a large-sample result, not a promise at one k",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Only the exponent",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now for what all that costs. Here's another self-test question. What can a fitted GPD do that the plain Hill estimator can't? Pause and decide.",
+     "speak": "Now for what all that costs. Here's another self test question. What can a fitted G P D do that the plain Hill estimator can't? Pause and decide.",
+     "ask": {
+      "q": "What can a fitted GPD do that the plain Hill estimator cannot?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what Hill can't give you",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "A fitted GPD gives a shape and a scale. With the threshold and how often it's crossed, that plugs into a closed-form VaR and CVaR, at any confidence level, even past anything you've seen.",
+     "speak": "A fitted G P D gives a shape and a scale. With the threshold and how often it's crossed, that plugs into a closed form var and see var, at any confidence level, even past anything you've seen.",
+     "do": [
+      {
+       "box": "g",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 160,
+       "text": "a fitted GPD\nshape + scale",
+       "size": 22,
+       "sub": "→ VaR, CVaR at any level",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Hill gives only the exponent. It tells you the tail is heavy or light. It doesn't tell you the size of a one-in-a-thousand loss.",
+     "speak": "Hill gives only the exponent. It tells you the tail is heavy or light. It doesn't tell you the size of a one in a thousand loss.",
+     "do": [
+      {
+       "box": "h",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 160,
+       "text": "plain Hill\nthe exponent only",
+       "size": 22,
+       "sub": "→ no loss level",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Later work bolted quantile tools on top of Hill-type estimates. But that's extra machinery, not the plain formula. Think of Hill as a quick smoke alarm, not a full inspection report.",
+     "speak": "Later work bolted quantile tools on top of Hill type estimates. But that's extra machinery, not the plain formula. Think of Hill as a quick smoke alarm, not a full inspection report.",
+     "do": [
+      {
+       "icon": "al",
+       "name": "warn",
+       "x": 210,
+       "y": 270,
+       "s": 0.9,
+       "tone": "amber",
+       "label": "smoke alarm"
+      },
+      {
+       "icon": "ir",
+       "name": "scroll",
+       "x": 500,
+       "y": 270,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "inspection report"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A screen before the full fit",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do desks use it? As a cheap screen. Compute alpha hat, at a couple of sensible k values, across a list of FX pairs, and rank them by how heavy their tails look.",
+     "speak": "So how do desks use it? As a cheap screen. Compute alpha hat, at a couple of sensible k values, across a list of F X pairs, and rank them by how heavy their tails look.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "illustrative numbers only, not real output",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "chart": "r",
+       "x": 40,
+       "y": 70,
+       "w": 440,
+       "h": 330,
+       "title": "α̂ by kind of currency",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        5.2
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "calm major"
+        ],
+        [
+         2,
+         "G10 cross"
+        ],
+        [
+         3,
+         "EM / commodity"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "two",
+       "chart": "r",
+       "pts": [
+        [
+         0.4,
+         2
+        ],
+        [
+         3.6,
+         2
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "note": "l2",
+       "chart": "r",
+       "at": [
+        1.5,
+        2
+       ],
+       "text": "α = 2",
+       "size": 18,
+       "tone": "red",
+       "dy": -10
+      }
+     ]
+    },
+    {
+     "say": "In the lesson's made-up table, a calm major pair comes out near 4.5: a thinner tail. A typical G10 cross near 3.0. A crisis-prone emerging-market or commodity currency near 1.8, close to the zone where variance breaks.",
+     "speak": "In the lesson's made up table, a calm major pair comes out near 4 point five: a thinner tail. A typical G ten cross near 3 point nought. A crisis prone emerging market or commodity currency near 1 point eight, close to the zone where variance breaks.",
+     "do": [
+      {
+       "bars": "rb",
+       "chart": "r",
+       "data": [
+        [
+         1,
+         4.5,
+         "4.5",
+         "green"
+        ],
+        [
+         2,
+         3.0,
+         "3.0",
+         "blue"
+        ],
+        [
+         3,
+         1.8,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "note": "l18",
+       "chart": "r",
+       "at": [
+        3,
+        1.0
+       ],
+       "text": "1.8",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Picture a risk desk with a dozen names and little time. Hill on each name's top 20 to 40 daily losses runs on all twelve in the time it takes to fit one careful GPD.",
+     "speak": "Picture a risk desk with a dozen names and little time. Hill on each name's top 20 to 40 daily losses runs on all twelve in the time it takes to fit one careful G P D.",
+     "do": [
+      {
+       "box": "d",
+       "x": 510,
+       "y": 80,
+       "w": 260,
+       "h": 140,
+       "text": "a dozen names\nHill on all twelve",
+       "size": 21,
+       "sub": "≈ one careful GPD",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Flag the fat-tailed names for a proper GPD fit and closer scrutiny. Don't spend the effort on names whose tails already look thin. It's a diagnostic, not a risk number to trade off.",
+     "speak": "Flag the fat tailed names for a proper G P D fit and closer scrutiny. Don't spend the effort on names whose tails already look thin. It's a diagnostic, not a risk number to trade off.",
+     "do": [
+      {
+       "box": "f",
+       "x": 510,
+       "y": 240,
+       "w": 260,
+       "h": 140,
+       "text": "flag the fat ones",
+       "size": 21,
+       "sub": "then fit those properly",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One currency at 1.8",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's scenario drill, built on that illustrative table. You screen a watchlist. The emerging-market currency comes back at 1.8, at the one k you happened to pick. All three names are risked with a normal-curve VaR.",
+     "speak": "Here's the lesson's scenario drill, built on that illustrative table. You screen a watchlist. The emerging market currency comes back at 1 point eight, at the one k you happened to pick. All three names are risked with a normal curve var.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustrative screening run",
+       "size": 26
+      },
+      {
+       "box": "s",
+       "x": 140,
+       "y": 80,
+       "w": 520,
+       "h": 80,
+       "text": "EM currency: α̂ = 1.8 at one k",
+       "size": 22,
+       "sub": "all three risked with a normal VaR",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Your options: use 1.8 as its risk number and cut the position. Recheck across k and sub-samples, then fit a full GPD to it first. Fit full GPDs to all three now. Or declare its variance infinite. What do you do next? Pause and decide.",
+     "speak": "Your options: use 1 point eight as its risk number and cut the position. Recheck across k and sub-samples, then fit a full G P D to it first. Fit full G P Ds to all three now. Or declare its variance infinite. What do you do next? Pause and decide.",
+     "ask": {
+      "q": "The EM currency's α̂ is 1.8 at one k. What do you do next?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "Recheck, then fit. One estimate at one k can swing a long way. Check that 1.8 is stable, then spend the expensive fitting on the name that looks fattest.",
+     "speak": "Recheck, then fit. One estimate at one k can swing a long way. Check that 1 point eight is stable, then spend the expensive fitting on the name that looks fattest.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 185,
+       "w": 720,
+       "h": 70,
+       "text": "recheck across k and sub-samples, then fit a GPD to it first",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Why not the others? Alpha is an exponent, not a loss level, so there's nothing to size against. Fitting all three skips the point of a cheap screen. And one Hill number isn't proof of infinite variance. On the simulated sample, with a true alpha of three, it ran from 4.25 down to 1.73.",
+     "speak": "Why not the others? Alpha is an exponent, not a loss level, so there's nothing to size against. Fitting all three skips the point of a cheap screen. And one Hill number isn't proof of infinite variance. On the simulated sample, with a true alpha of three, it ran from 4 point two five down to 1 point seven three.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 280,
+       "w": 225,
+       "h": 110,
+       "text": "size on 1.8",
+       "size": 20,
+       "sub": "it's not a loss level",
+       "tone": "red"
+      },
+      {
+       "box": "x2",
+       "x": 287,
+       "y": 280,
+       "w": 225,
+       "h": 110,
+       "text": "fit all three",
+       "size": 20,
+       "sub": "skips the screen",
+       "tone": "amber"
+      },
+      {
+       "box": "x3",
+       "x": 535,
+       "y": 280,
+       "w": 225,
+       "h": 110,
+       "text": "\"infinite variance\"",
+       "size": 20,
+       "sub": "one number isn't proof",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways the Hill estimator quietly goes wrong.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where Hill quietly goes wrong",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One: the horror plot is the normal case. Reporting one alpha hat at one k hides exactly the instability the estimator is famous for.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "one k, one number",
+       "size": 22,
+       "sub": "hides the horror plot",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: it assumes a power-law tail, it doesn't check for one. Feed it an exponential or bounded tail and it still prints a number. But there's no true alpha for that number to aim at. A GPD fit, by contrast, lets xi come out zero or negative.",
+     "speak": "Two: it assumes a power law tail, it doesn't check for one. Feed it an exponential or bounded tail and it still prints a number. But there's no true alpha for that number to aim at. A G P D fit, by contrast, lets xi come out zero or negative.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "it never refuses",
+       "size": 22,
+       "sub": "a number with no target",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: it assumes independent draws, and real returns cluster in calm and wild spells. One volatile episode can fill the top k and skew alpha hat, without the long-run tail changing at all.",
+     "speak": "Three: it assumes independent draws, and real returns cluster in calm and wild spells. One volatile episode can fill the top k and skew alpha hat, without the long run tail changing at all.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 255,
+       "w": 340,
+       "h": 150,
+       "text": "returns cluster",
+       "size": 22,
+       "sub": "one wild spell fills the top k",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: a confident-looking number isn't a validated one. Check it across k, across sub-samples, and against a genuinely different estimator, the GPD fit, on the same data.",
+     "speak": "Four: a confident looking number isn't a validated one. Check it across k, across sub samples, and against a genuinely different estimator, the G P D fit, on the same data.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 420,
+       "y": 255,
+       "w": 340,
+       "h": 150,
+       "text": "confident ≠ validated",
+       "size": 22,
+       "sub": "across k, sub-samples, a GPD",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "In this repo's code",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What about this repo? A correct Hill estimator already exists. It's in the file extremesCore, the same file that backs the live tail fit.",
+     "speak": "What about this repo? A correct Hill estimator already exists. It's in the file extremes core, the same file that backs the live tail fit.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what's actually in this repo's code",
+       "size": 26
+      },
+      {
+       "box": "h",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "hillEstimator(xs, k)",
+       "size": 21,
+       "sub": "correct, same α and ξ = 1/α",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It uses this lesson's exact formula. Its own comment even warns that it's sensitive to k, so read it across a range of k, not at one.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 210,
+       "y": 265,
+       "text": "\"read it across a k-range\"",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But nothing in the live code calls it. Its neighbours in the same file, the GPD and peaks-over-threshold fits, are wired in. They feed the Analytics Desk's per-instrument tail view, and a band-break check in the forecast coverage code.",
+     "speak": "But nothing in the live code calls it. Its neighbours in the same file, the G P D and peaks over threshold fits, are wired in. They feed the Analytics Desk's per instrument tail view, and a band break check in the forecast coverage code.",
+     "do": [
+      {
+       "box": "g",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "fitGPD, potFit",
+       "size": 21,
+       "sub": "live: Analytics Desk tail view",
+       "tone": "green"
+      },
+      {
+       "box": "u",
+       "x": 40,
+       "y": 300,
+       "w": 340,
+       "h": 90,
+       "text": "Hill",
+       "size": 22,
+       "sub": "defined, but unused",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On the site, the Analytics Desk shows each instrument's live GPD shape, xi, on daily losses, in its Tail card. A Hill xi hat on the same losses would be the cheap cross-check for that number.",
+     "speak": "On the site, the Analytics Desk shows each instrument's live G P D shape, xi, on daily losses, in its Tail card. A Hill xi hat on the same losses would be the cheap cross-check for that number.",
+     "do": [
+      {
+       "box": "c",
+       "x": 420,
+       "y": 300,
+       "w": 340,
+       "h": 90,
+       "text": "cross-check idea",
+       "size": 22,
+       "sub": "Hill ξ̂ beside the GPD ξ",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what did the desk's own tests find? Here, the honest answer is: it hasn't been tested here.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "n",
+       "x": 140,
+       "y": 80,
+       "w": 520,
+       "h": 90,
+       "text": "Hill estimator: not tested here",
+       "size": 23,
+       "sub": "no entry in the desk's evidence ledger",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's status badge is about the code, not about a result. A ready-made estimator sits unused beside the live GPD fit. The current evidence ledger has no Hill test either way, so nothing has been found, and nothing has been ruled out.",
+     "speak": "The lesson's status badge is about the code, not about a result. A ready made estimator sits unused beside the live G P D fit. The current evidence ledger has no Hill test either way, so nothing has been found, and nothing has been ruled out.",
+     "do": [
+      {
+       "box": "b",
+       "x": 140,
+       "y": 195,
+       "w": 520,
+       "h": 90,
+       "text": "status: candidate",
+       "size": 22,
+       "sub": "code exists · no result either way",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Would a Hill pre-screen save real effort, or just add a second unchecked number to look at? That's a question to answer with a test before wiring it in, not to assert. And like every tail measure here, it speaks to size, never direction.",
+     "speak": "Would a Hill pre screen save real effort, or just add a second unchecked number to look at? That's a question to answer with a test before wiring it in, not to assert. And like every tail measure here, it speaks to size, never direction.",
+     "do": [
+      {
+       "box": "q",
+       "x": 140,
+       "y": 310,
+       "w": 520,
+       "h": 100,
+       "text": "would a Hill screen help?",
+       "size": 22,
+       "sub": "test it first · size, not direction",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The Hill estimator sorts the losses, takes the top k, averages the log of each against the next one down, and flips the average.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 28
+      },
+      {
+       "box": "r1",
+       "x": 30,
+       "y": 80,
+       "w": 235,
+       "h": 200,
+       "text": "sort, log, flip",
+       "size": 22,
+       "sub": "α̂ = 1 ÷ average",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Its alpha is the GPD shape, inverted. Xi is one over alpha. And it gives only that exponent: no loss level, no VaR.",
+     "speak": "Its alpha is the G P D shape, inverted. Xi is one over alpha. And it gives only that exponent: no loss level, no var.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 283,
+       "y": 80,
+       "w": 235,
+       "h": 200,
+       "text": "ξ = 1 ÷ α",
+       "size": 22,
+       "sub": "exponent, not VaR",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the answer swings with k. Too few points is noisy, too many is biased. So always show it across a range, as a quick screen before a full fit.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 535,
+       "y": 80,
+       "w": 235,
+       "h": 200,
+       "text": "never one k",
+       "size": 22,
+       "sub": "show the Hill plot",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live Hill plot, a calculator for your own numbers, and the self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 340,
+       "text": "full lesson: The Hill Estimator, in the Theory Lab",
+       "size": 22
+      },
+      {
+       "note": "e2",
+       "x": 400,
+       "y": 385,
+       "text": "Thanks for watching.",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
