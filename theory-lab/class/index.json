@@ -505,6 +505,13 @@
    "lesson": "lessons/institutional-pin.html"
   },
   {
+   "slug": "institutional-reality-check-spa",
+   "title": "White's Reality Check and Hansen's SPA test, from scratch",
+   "minutes": 16,
+   "blurb": "Is your best backtest real, or just the luckiest of many tries? Replay history with no edge anywhere and see. No statistics background needed.",
+   "lesson": "lessons/institutional-reality-check-spa.html"
+  },
+  {
    "slug": "institutional-roll-spread-estimator",
    "title": "Roll's spread estimator, from scratch",
    "minutes": 16,

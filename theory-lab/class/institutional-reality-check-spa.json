@@ -1,0 +1,2933 @@
+{
+ "slug": "institutional-reality-check-spa",
+ "title": "White's Reality Check and Hansen's SPA test, from scratch",
+ "lesson": "lessons/institutional-reality-check-spa.html",
+ "minutes": 16,
+ "blurb": "Is your best backtest real, or just the luckiest of many tries? Replay history with no edge anywhere and see. No statistics background needed.",
+ "sources": [
+  "lessons/institutional-reality-check-spa.html",
+  "js/validationDesk.js: realityCheck (lesson desk box out of date)"
+ ],
+ "scenes": [
+  {
+   "title": "Did I just get lucky?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Say you test five versions of a trading strategy over the same sixteen periods. Momentum comes out on top.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "five versions, sixteen periods: who won?",
+       "size": 26
+      },
+      {
+       "chart": "c1",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 290,
+       "title": "average return per period, %",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        -0.3,
+        0.6
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.2,
+         "−0.2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "Momentum"
+        ],
+        [
+         2,
+         "Mean-Rev"
+        ],
+        [
+         3,
+         "Carry"
+        ],
+        [
+         4,
+         "Breakout"
+        ],
+        [
+         5,
+         "Contrarian"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "b1",
+       "chart": "c1",
+       "data": [
+        [
+         1,
+         0.469,
+         "A 0.47",
+         "green"
+        ],
+        [
+         2,
+         -0.006,
+         "B −0.01",
+         "blue"
+        ],
+        [
+         3,
+         0.156,
+         "C 0.16",
+         "blue"
+        ],
+        [
+         4,
+         -0.013,
+         "D −0.01",
+         "blue"
+        ],
+        [
+         5,
+         -0.163,
+         "E −0.16",
+         "blue"
+        ]
+       ],
+       "bw": 56
+      }
+     ]
+    },
+    {
+     "say": "Can you trust it? That depends on a question most people skip.",
+     "do": [
+      {
+       "note": "q1",
+       "x": 400,
+       "y": 390,
+       "text": "can you trust the winner?",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "How good would the best of five look if none of them had any edge at all?",
+     "do": [
+      {
+       "hide": "q1"
+      },
+      {
+       "note": "q2",
+       "x": 400,
+       "y": 390,
+       "text": "how good is the best of five when nobody has an edge?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This class answers it with two tests. White's Reality Check, from 2000, and Hansen's SPA test, from 2005.",
+     "speak": "This class answers it with two tests. White's Reality Check, from 2000, and Hansen's S P A test, from 2005.",
+     "do": [
+      {
+       "note": "q3",
+       "x": 400,
+       "y": 428,
+       "text": "White's Reality Check (2000) · Hansen's SPA test (2005)",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Run the lottery again",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You've met this problem before, in the Deflated Sharpe class. The best of many tries looks good, partly because you tried many times.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "two ways to price luck",
+       "size": 26
+      },
+      {
+       "icon": "crowd",
+       "name": "crowd",
+       "x": 340,
+       "y": 62,
+       "s": 1.2,
+       "label": "50 lottery players",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Picture 50 lottery players, and one wins big. The deflated Sharpe's route is a shortcut. Assume winnings follow a bell curve, plug in a count and a spread, and work out how big the luckiest one should be.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 230,
+       "w": 340,
+       "h": 130,
+       "text": "Shortcut: a formula",
+       "sub": "bell curve + N + a spread",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "White's Reality Check and Hansen's test take the direct route. You still have every player's actual results. So replay the draw, over and over, in a world where nobody has an edge.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 420,
+       "y": 230,
+       "w": 340,
+       "h": 130,
+       "text": "Direct: replay the draw",
+       "sub": "replay real results, no edge",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Count how often the replayed winner does at least as well as the real one. No bell curve is assumed, because the real data supplies its own shape.",
+     "do": [
+      {
+       "note": "d3",
+       "x": 400,
+       "y": 400,
+       "text": "how often does luck's winner match the real one?",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five kids, five coins",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the same idea for a five year old. Five kids each flip their own coin 16 times. One kid gets the most heads. Is that kid's coin secretly weighted?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "is the winning coin weighted?",
+       "size": 26
+      },
+      {
+       "icon": "k0",
+       "name": "coin",
+       "x": 55,
+       "y": 70,
+       "s": 0.85,
+       "label": "kid 1",
+       "sym": "?",
+       "tone": null
+      },
+      {
+       "icon": "k1",
+       "name": "coin",
+       "x": 200,
+       "y": 70,
+       "s": 0.85,
+       "label": "kid 2",
+       "sym": "?",
+       "tone": null
+      },
+      {
+       "icon": "k2",
+       "name": "coin",
+       "x": 345,
+       "y": 70,
+       "s": 0.85,
+       "label": "kid 3",
+       "sym": "?",
+       "tone": "amber"
+      },
+      {
+       "icon": "k3",
+       "name": "coin",
+       "x": 490,
+       "y": 70,
+       "s": 0.85,
+       "label": "kid 4",
+       "sym": "?",
+       "tone": null
+      },
+      {
+       "icon": "k4",
+       "name": "coin",
+       "x": 635,
+       "y": 70,
+       "s": 0.85,
+       "label": "kid 5",
+       "sym": "?",
+       "tone": null
+      }
+     ]
+    },
+    {
+     "say": "To check, without any coin-flipping theory, hand out five fair coins. Run the same contest and write down the winning score.",
+     "do": [
+      {
+       "box": "k5",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 62,
+       "text": "five FAIR coins, 16 flips each: write down the best score",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now repeat that whole contest thousands of times. If fair coins often reach your real winner's score, nothing is suspicious. Fair coins do that all the time when five kids compete.",
+     "do": [
+      {
+       "box": "k6",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 62,
+       "text": "repeat thousands of times: how often does fair luck reach it?",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That's the whole idea. Don't do the maths by formula. Run the fair contest for real, many times, and see how often it beats what you saw.",
+     "do": [
+      {
+       "note": "k7",
+       "x": 400,
+       "y": 405,
+       "text": "run the fair contest for real, many times",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "These tests were built for one job: trading-rule research. Researchers test hundreds of rules on the same history and report the best one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "is the best backtest just the luckiest?",
+       "size": 26
+      },
+      {
+       "box": "h0",
+       "x": 40,
+       "y": 64,
+       "w": 720,
+       "h": 62,
+       "text": "hundreds of rules, one history: report the best",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Halbert White published the Reality Check in 2000. It bootstraps the whole set of rules that were tried, not just the winner.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 140,
+       "w": 230,
+       "h": 120,
+       "text": "White, 2000",
+       "sub": "Reality Check",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Sullivan, Timmermann & White applied it to about 7,800 technical trading rules on a century of Dow Jones data. The best rule's apparent edge did not survive out of sample.",
+     "speak": "Sullivan, Timmermann and White applied it to about 7,800 technical trading rules on a century of Dow Jones data. The best rule's apparent edge did not survive out of sample.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 285,
+       "y": 140,
+       "w": 230,
+       "h": 120,
+       "text": "~7,800 rules",
+       "sub": "a century of Dow data",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "note": "h2n",
+       "x": 400,
+       "y": 285,
+       "text": "the best rule's edge did not survive out of sample",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then Peter Hansen's SPA test, in 2005, made the check more powerful, by not letting obviously bad rules widen the bar.",
+     "speak": "Then Peter Hansen's S P A test, in 2005, made the check more powerful, by not letting obviously bad rules widen the bar.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 530,
+       "y": 140,
+       "w": 230,
+       "h": 120,
+       "text": "Hansen, 2005",
+       "sub": "SPA: more power",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Today, alongside deflated Sharpe ratios and false-discovery controls, these tests decide whether the best of many backtests is worth real capital. They sit at the test stage of the pipeline.",
+     "do": [
+      {
+       "chip": "p0",
+       "x": 90,
+       "y": 350,
+       "text": "Data",
+       "tone": null
+      },
+      {
+       "chip": "p1",
+       "x": 214,
+       "y": 350,
+       "text": "Model",
+       "tone": null
+      },
+      {
+       "chip": "p2",
+       "x": 338,
+       "y": 350,
+       "text": "Signal",
+       "tone": null
+      },
+      {
+       "chip": "p3",
+       "x": 462,
+       "y": 350,
+       "text": "Test",
+       "tone": "amber"
+      },
+      {
+       "chip": "p4",
+       "x": 586,
+       "y": 350,
+       "text": "Size & risk",
+       "tone": null
+      },
+      {
+       "chip": "p5",
+       "x": 710,
+       "y": 350,
+       "text": "Execute",
+       "tone": null
+      },
+      {
+       "note": "pn",
+       "x": 400,
+       "y": 405,
+       "text": "the gate before capital",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Excess over a benchmark",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths, one piece at a time. You have N candidate strategies: the whole sweep, every lookback, every variant. Each has a return in each of the same T periods.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "step 1: each candidate against a benchmark",
+       "size": 26
+      },
+      {
+       "box": "x0",
+       "x": 140,
+       "y": 64,
+       "w": 520,
+       "h": 56,
+       "text": "N candidates  ×  T periods of returns",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Start with the excess return. d, for candidate k in period t, is that candidate's return minus the benchmark's return in the same period.",
+     "do": [
+      {
+       "eq": "e5",
+       "x": 400,
+       "y": 180,
+       "size": 40,
+       "parts": [
+        [
+         "d[k,t]",
+         "d",
+         "amber"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "R[k,t]",
+         "r",
+         null,
+         true
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "bench[t]",
+         "b",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e5",
+       "part": "d",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "R k t is what candidate k really earned in period t. And the benchmark is something you name up front.",
+     "do": [
+      {
+       "reveal": "e5",
+       "part": [
+        "r",
+        "m",
+        "b"
+       ]
+      },
+      {
+       "hl": "e5",
+       "part": "b",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Zero asks: is any candidate better than nothing? Buy-and-hold asks: better than doing nothing active? The strategy already running asks: better than what's deployed?",
+     "do": [
+      {
+       "hl": "e5"
+      },
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 240,
+       "w": 225,
+       "h": 86,
+       "text": "zero",
+       "sub": "better than nothing?",
+       "size": 22
+      },
+      {
+       "box": "x2",
+       "x": 287,
+       "y": 240,
+       "w": 225,
+       "h": 86,
+       "text": "buy-and-hold",
+       "sub": "better than passive?",
+       "size": 22
+      },
+      {
+       "box": "x3",
+       "x": 535,
+       "y": 240,
+       "w": 225,
+       "h": 86,
+       "text": "incumbent",
+       "sub": "vs what's deployed?",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Then average each candidate over its T periods. That's d bar k, the candidate's own sample mean excess return. In our worked panel the benchmark is zero.",
+     "do": [
+      {
+       "note": "x4",
+       "x": 400,
+       "y": 380,
+       "text": "d̄[k] = the average of d[k,t] over all T periods",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The statistic: the winner's mean",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "White's null hypothesis, the claim the test tries to knock down, is this. No candidate truly beats the benchmark. Any apparent winner is just the luckiest of N noisy draws.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "step 2: the test statistic",
+       "size": 26
+      },
+      {
+       "box": "n0",
+       "x": 40,
+       "y": 64,
+       "w": 720,
+       "h": 80,
+       "text": "Null: every candidate's true mean excess return ≤ 0",
+       "sub": "the winner is just the luckiest of N",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The test statistic is V bar: the largest of the N sample means. Why the largest? Because the winner is what you would report.",
+     "do": [
+      {
+       "eq": "e6",
+       "x": 400,
+       "y": 205,
+       "size": 42,
+       "parts": [
+        [
+         "V̄",
+         "v",
+         "amber"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "max over k",
+         "mx",
+         "amber"
+        ],
+        [
+         " of ",
+         "o"
+        ],
+        [
+         "d̄[k]",
+         "dk",
+         null
+        ]
+       ]
+      },
+      {
+       "hl": "e6",
+       "part": [
+        "v",
+        "mx"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the max is taken across every candidate actually run, not just the one you reported.",
+     "do": [
+      {
+       "hl": "e6",
+       "part": "mx",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 262,
+       "text": "every candidate you ran, junk included",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In our panel, V bar is the max of 0.469, −0.006, 0.156, −0.013 and −0.163. That's 0.469, from Momentum.",
+     "speak": "In our panel, V bar is the max of nought point four six nine, minus nought point nought nought six, nought point one five six, minus nought point nought one three and minus nought point one six three. That's nought point four six nine, from Momentum.",
+     "do": [
+      {
+       "hl": "e6"
+      },
+      {
+       "box": "n2",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 90,
+       "text": "V̄ = max(0.469, −0.006, 0.156, −0.013, −0.163)",
+       "sub": "= 0.469, Momentum",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why a textbook bar fails",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One strategy's mean could be judged with a textbook t-test, if its returns were independent over time. So why is a textbook critical value the wrong tool for V bar? Pause and decide.",
+     "ask": {
+      "q": "Why can't a textbook normal critical value judge V̄, the best of N means?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "why not just use a textbook cut-off?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Two problems stack up. First, financial returns are usually autocorrelated: each period is linked to the last. So the usual square-root-of-T standard error is wrong, even for one series.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 86,
+       "text": "1. Returns are linked over time",
+       "sub": "the usual √T standard error is wrong, even for one series",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, and this is the new problem, V bar is a maximum across candidates that move together. Variations on a theme share the same bets, like adjacent lookbacks or related entry filters.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 40,
+       "y": 172,
+       "w": 720,
+       "h": 86,
+       "text": "2. A max over candidates that move together",
+       "sub": "variations on a theme share the same market bets",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "There's no simple formula for the maximum of many linked things. So White stops looking for one. He bootstraps the distribution of V bar itself, from the real data.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 40,
+       "y": 274,
+       "w": 720,
+       "h": 86,
+       "text": "So: bootstrap the distribution of V̄ itself",
+       "sub": "the real data's own links come along for free",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One shared reshuffle",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The Bootstrapping class built the tool we need: the stationary block bootstrap of Politis and Romano. It resamples history in chunks of consecutive periods.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "step 3: replay history in chunks",
+       "size": 26
+      },
+      {
+       "note": "ol",
+       "x": 400,
+       "y": 82,
+       "text": "the real order: periods 1 to 16",
+       "size": 20
+      },
+      {
+       "box": "o0",
+       "x": 49,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "1",
+       "size": 18
+      },
+      {
+       "box": "o1",
+       "x": 93,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "2",
+       "size": 18
+      },
+      {
+       "box": "o2",
+       "x": 137,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "3",
+       "size": 18
+      },
+      {
+       "box": "o3",
+       "x": 181,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "4",
+       "size": 18
+      },
+      {
+       "box": "o4",
+       "x": 225,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "5",
+       "size": 18
+      },
+      {
+       "box": "o5",
+       "x": 269,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "6",
+       "size": 18
+      },
+      {
+       "box": "o6",
+       "x": 313,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "7",
+       "size": 18
+      },
+      {
+       "box": "o7",
+       "x": 357,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "8",
+       "size": 18
+      },
+      {
+       "box": "o8",
+       "x": 401,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "9",
+       "size": 18
+      },
+      {
+       "box": "o9",
+       "x": 445,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "10",
+       "size": 18
+      },
+      {
+       "box": "o10",
+       "x": 489,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "11",
+       "size": 18
+      },
+      {
+       "box": "o11",
+       "x": 533,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "12",
+       "size": 18
+      },
+      {
+       "box": "o12",
+       "x": 577,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "13",
+       "size": 18
+      },
+      {
+       "box": "o13",
+       "x": 621,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "14",
+       "size": 18
+      },
+      {
+       "box": "o14",
+       "x": 665,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "15",
+       "size": 18
+      },
+      {
+       "box": "o15",
+       "x": 709,
+       "y": 98,
+       "w": 42,
+       "h": 40,
+       "text": "16",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "The chunk lengths are random, with an average length called l. Here l is 2. Short streaks inside a chunk survive the reshuffle. This replay drew 7 chunks.",
+     "do": [
+      {
+       "note": "rl",
+       "x": 400,
+       "y": 182,
+       "text": "one replay: same 16 slots, filled chunk by chunk",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "r0",
+       "x": 49,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "3",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 93,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "12",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 137,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "5",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "r3",
+       "x": 181,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "6",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "r4",
+       "x": 225,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "8",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "r5",
+       "x": 269,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "9",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "r6",
+       "x": 313,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "10",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "r7",
+       "x": 357,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "10",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "r8",
+       "x": 401,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "11",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "r9",
+       "x": 445,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "12",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "r10",
+       "x": 489,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "13",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "r11",
+       "x": 533,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "14",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "r12",
+       "x": 577,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "9",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "r13",
+       "x": 621,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "10",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "r14",
+       "x": 665,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "11",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "r15",
+       "x": 709,
+       "y": 198,
+       "w": 42,
+       "h": 40,
+       "text": "7",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "White makes two changes. The first: one shared path of periods, applied to all N candidates at once.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 266,
+       "w": 720,
+       "h": 62,
+       "text": "the same reshuffled periods for A, B, C, D and E",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Why does that matter? If two strategies had a bad week from the same market move, that bad week stays shared in the replay. It isn't scattered independently across the candidates.",
+     "do": [
+      {
+       "note": "s2",
+       "x": 400,
+       "y": 370,
+       "text": "a shared bad week stays shared",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recentre, then take the max",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second change enforces the null. Before replaying, take away each candidate's own real mean. In the replay world, every candidate has exactly zero edge, by construction.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "step 4: one replay = one draw of luck's best",
+       "size": 26
+      },
+      {
+       "eq": "e9",
+       "x": 400,
+       "y": 130,
+       "size": 36,
+       "parts": [
+        [
+         "V̄*[b]",
+         "v",
+         "amber"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "max over k",
+         "mx",
+         null,
+         true
+        ],
+        [
+         " ( ",
+         "o",
+         null,
+         true
+        ],
+        [
+         "d̄*[k,b]",
+         "ds",
+         null,
+         true
+        ],
+        [
+         " − d̄[k]",
+         "dm",
+         null,
+         true
+        ],
+        [
+         " )",
+         "c",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "d bar star is candidate k's mean on replay number b. Subtracting its real mean, d bar k, removes the edge.",
+     "do": [
+      {
+       "reveal": "e9",
+       "part": [
+        "o",
+        "ds",
+        "dm",
+        "c"
+       ]
+      },
+      {
+       "hl": "e9",
+       "part": [
+        "ds",
+        "dm"
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 62,
+       "text": "replayed mean minus real mean: nobody has an edge",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Then take the largest of those N replayed means, exactly as the real statistic does. That's one replay of V bar, built from pure luck.",
+     "do": [
+      {
+       "reveal": "e9",
+       "part": "mx"
+      },
+      {
+       "hl": "e9",
+       "part": [
+        "v",
+        "mx"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "r2",
+       "x": 40,
+       "y": 266,
+       "w": 720,
+       "h": 62,
+       "text": "take the max, as the real statistic does",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Do it B times. The lesson uses 5,000. Our first three replays gave 0.31, 0.09 and 0.31.",
+     "speak": "Do it B times. The lesson uses 5,000. Our first three replays gave nought point three one, nought point nought nine and nought point three one.",
+     "do": [
+      {
+       "hl": "e9"
+      },
+      {
+       "chip": "q0",
+       "x": 220,
+       "y": 370,
+       "text": "replay 1: 0.31",
+       "tone": "amber"
+      },
+      {
+       "chip": "q1",
+       "x": 370,
+       "y": 370,
+       "text": "replay 2: 0.09",
+       "tone": "amber"
+      },
+      {
+       "chip": "q2",
+       "x": 520,
+       "y": 370,
+       "text": "replay 3: 0.31",
+       "tone": "amber"
+      },
+      {
+       "chip": "q3",
+       "x": 680,
+       "y": 370,
+       "text": "… × 5,000"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Counting: the p-value",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now count. The p-value is the share of replays where luck's winner matched or beat the real winner.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "step 5: count how often luck matched you",
+       "size": 26
+      },
+      {
+       "eq": "e10",
+       "x": 400,
+       "y": 140,
+       "size": 40,
+       "parts": [
+        [
+         "p",
+         "p",
+         "green"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "( 1 + ",
+         "a",
+         null,
+         true
+        ],
+        [
+         "#{ V̄* ≥ V̄ }",
+         "n",
+         "amber"
+        ],
+        [
+         " )",
+         "a2",
+         null,
+         true
+        ],
+        [
+         " / ",
+         "sl"
+        ],
+        [
+         "( 1 + B )",
+         "bb",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e10",
+       "part": "n",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The hash sign means: how many of the B replays reached the real V bar. Divide by the number of replays.",
+     "do": [
+      {
+       "reveal": "e10",
+       "part": "bb"
+      },
+      {
+       "hl": "e10",
+       "part": [
+        "n",
+        "bb"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 62,
+       "text": "#{…} = replays that reached the real V̄",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The plus ones are the Davison–Hinkley correction. They stop a p-value reading as exactly zero, since no finite replay can prove that.",
+     "speak": "The plus ones are the Davison Hinkley correction. They stop a p-value reading as exactly zero, since no finite replay can prove that.",
+     "do": [
+      {
+       "reveal": "e10",
+       "part": [
+        "a",
+        "a2"
+       ]
+      },
+      {
+       "hl": "e10",
+       "part": [
+        "a",
+        "a2",
+        "bb"
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 40,
+       "y": 276,
+       "w": 720,
+       "h": 62,
+       "text": "+1 on top and bottom: p never reads exactly 0",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A small p means the real best would be rare even in a world with no edge anywhere. A large p means it's exactly what N noisy candidates produce anyway.",
+     "do": [
+      {
+       "hl": "e10"
+      },
+      {
+       "note": "c3",
+       "x": 220,
+       "y": 385,
+       "text": "small p: rare under pure luck",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "c4",
+       "x": 580,
+       "y": 385,
+       "text": "large p: luck does this",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The worked panel",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Time for the lesson's worked panel. Five toy strategies, 16 periods each, benchmark zero. Every number is a percent return per period.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "the worked panel: five strategies, 16 periods",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "A, Momentum, has a real edge. B, D and E are ordinary noise.",
+     "do": [
+      {
+       "box": "wA",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 52,
+       "text": "A Momentum  ·  mean 0.469  ·  s 0.394  ·  Sharpe 1.19",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "wB",
+       "x": 40,
+       "y": 126,
+       "w": 720,
+       "h": 52,
+       "text": "B Mean-Rev  ·  mean −0.006  ·  s 0.552  ·  Sharpe −0.01",
+       "tone": null,
+       "size": 21
+      },
+      {
+       "box": "wD",
+       "x": 40,
+       "y": 246,
+       "w": 720,
+       "h": 52,
+       "text": "D Breakout  ·  mean −0.013  ·  s 1.089  ·  Sharpe −0.01",
+       "tone": null,
+       "size": 21
+      },
+      {
+       "box": "wE",
+       "x": 40,
+       "y": 306,
+       "w": 720,
+       "h": 52,
+       "text": "E Contrarian  ·  mean −0.163  ·  s 0.502  ·  Sharpe −0.32",
+       "tone": null,
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And C, Carry, is noise too. It just happened to have unusually small swings over this short sample.",
+     "do": [
+      {
+       "box": "wC",
+       "x": 40,
+       "y": 186,
+       "w": 720,
+       "h": 52,
+       "text": "C Carry  ·  mean 0.156  ·  s 0.168  ·  Sharpe 0.93",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "For each one we compute the mean, and s, the standard deviation: the typical size of the wobble around that mean. The Sharpe here is simply mean divided by s, not annualised.",
+     "do": [
+      {
+       "note": "wn",
+       "x": 400,
+       "y": 395,
+       "text": "Sharpe = mean ÷ s (per period, not annualised)",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Carry trap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Look at Carry. Its Sharpe is 0.93, not far behind Momentum's 1.19. Is Carry a winner too? Pause and decide.",
+     "speak": "Look at Carry. Its Sharpe is nought point nine three, not far behind Momentum's one point one nine. Is Carry a winner too? Pause and decide.",
+     "ask": {
+      "q": "Carry's Sharpe (0.93) is close to Momentum's (1.19). Is Carry a real winner too?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "Carry's Sharpe looks almost as good",
+       "size": 26
+      },
+      {
+       "box": "tA",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 120,
+       "text": "A  Momentum",
+       "sub": "Sharpe 1.19",
+       "tone": "green",
+       "size": 26
+      },
+      {
+       "box": "tC",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 120,
+       "text": "C  Carry",
+       "sub": "Sharpe 0.93",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "No, and this is the trap. Carry's Sharpe is high only because its s came out tiny, 0.168. A Sharpe rewards low wobble just as much as a real mean edge.",
+     "speak": "No, and this is the trap. Carry's Sharpe is high only because its s came out tiny, nought point one six eight. A Sharpe rewards low wobble just as much as a real mean edge.",
+     "do": [
+      {
+       "eq": "e12",
+       "x": 590,
+       "y": 235,
+       "size": 28,
+       "parts": [
+        [
+         "0.156 ÷ ",
+         "m"
+        ],
+        [
+         "0.168",
+         "s",
+         "red"
+        ],
+        [
+         " = 0.93",
+         "r"
+        ]
+       ]
+      },
+      {
+       "hl": "e12",
+       "part": "s",
+       "tone": "red"
+      },
+      {
+       "note": "nA",
+       "x": 210,
+       "y": 235,
+       "text": "0.469 ÷ 0.394 = 1.19",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "Look at the means instead. Carry's is 0.156. Momentum's is 0.469. Carry's edge is barely a third the size.",
+     "speak": "Look at the means instead. Carry's is nought point one five six. Momentum's is nought point four six nine. Carry's edge is barely a third the size.",
+     "do": [
+      {
+       "hl": "e12",
+       "part": "m",
+       "tone": "amber"
+      },
+      {
+       "box": "t3",
+       "x": 40,
+       "y": 285,
+       "w": 720,
+       "h": 62,
+       "text": "mean: Momentum 0.469  vs  Carry 0.156, a third the size",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A researcher scanning for the best Sharpe would notice Carry. But the statistic the Reality Check tests is the mean, not the ratio.",
+     "do": [
+      {
+       "hl": "e12"
+      },
+      {
+       "note": "t4",
+       "x": 400,
+       "y": 395,
+       "text": "the test looks at the mean, not the Sharpe",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Luck's best of five",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now run it: mean block length 2, one shared path, 5,000 replays. Here's the pile of luck's best-of-five, from a world with no edge anywhere.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "5,000 replays of luck's best of five",
+       "size": 26
+      },
+      {
+       "chart": "h",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 300,
+       "title": "how many replays",
+       "xd": [
+        -0.1,
+        0.6
+       ],
+       "yd": [
+        0,
+        1300
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1000"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.3,
+         "0.3"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.5,
+         "0.5"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "hb",
+       "chart": "h",
+       "data": [
+        [
+         -0.06,
+         0,
+         "",
+         "blue"
+        ],
+        [
+         -0.02,
+         72,
+         "",
+         "blue"
+        ],
+        [
+         0.02,
+         819,
+         "",
+         "blue"
+        ],
+        [
+         0.06,
+         1112,
+         "",
+         "blue"
+        ],
+        [
+         0.1,
+         1148,
+         "",
+         "blue"
+        ],
+        [
+         0.14,
+         648,
+         "",
+         "blue"
+        ],
+        [
+         0.18,
+         441,
+         "",
+         "blue"
+        ],
+        [
+         0.22,
+         314,
+         "",
+         "blue"
+        ],
+        [
+         0.26,
+         158,
+         "",
+         "blue"
+        ],
+        [
+         0.3,
+         134,
+         "",
+         "blue"
+        ],
+        [
+         0.34,
+         63,
+         "",
+         "blue"
+        ],
+        [
+         0.38,
+         42,
+         "",
+         "blue"
+        ],
+        [
+         0.42,
+         25,
+         "",
+         "blue"
+        ],
+        [
+         0.46,
+         11,
+         "",
+         "blue"
+        ],
+        [
+         0.5,
+         5,
+         "",
+         "blue"
+        ],
+        [
+         0.54,
+         5,
+         "",
+         "blue"
+        ],
+        [
+         0.58,
+         1,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 34,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "Most replays land well below 0.3. Pure luck, five times over, usually doesn't get far.",
+     "speak": "Most replays land well below nought point three. Pure luck, five times over, usually doesn't get far.",
+     "do": [
+      {
+       "note": "h1",
+       "x": 400,
+       "y": 395,
+       "text": "luck's best of five: mostly below 0.3 % per period",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Momentum's real mean, 0.469, sits out in the thin tail. About three replays in a thousand reached it. So p for White's test is about 0.003: a real edge, on this sample.",
+     "speak": "Momentum's real mean, nought point four six nine, sits out in the thin tail. About three replays in a thousand reached it. So p for White's test is about nought point nought nought three: a real edge, on this sample.",
+     "do": [
+      {
+       "hide": "h1"
+      },
+      {
+       "series": "lA",
+       "chart": "h",
+       "pts": [
+        [
+         0.469,
+         0
+        ],
+        [
+         0.469,
+         1150
+        ]
+       ],
+       "tone": "green",
+       "dash": true
+      },
+      {
+       "note": "hA",
+       "chart": "h",
+       "at": [
+        0.469,
+        1150
+       ],
+       "dx": 0,
+       "dy": -12,
+       "text": "Momentum 0.469 · p ≈ 0.003",
+       "size": 19,
+       "tone": "green",
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "Carry's mean, 0.156, sits inside the pile. Luck's best of five reached it about one replay in four. p is about 0.24: noise.",
+     "speak": "Carry's mean, nought point one five six, sits inside the pile. Luck's best of five reached it about one replay in four. p is about nought point two four: noise.",
+     "do": [
+      {
+       "series": "lC",
+       "chart": "h",
+       "pts": [
+        [
+         0.156,
+         0
+        ],
+        [
+         0.156,
+         900
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "note": "hC",
+       "chart": "h",
+       "at": [
+        0.156,
+        900
+       ],
+       "dx": 20,
+       "dy": -12,
+       "text": "Carry 0.156 · p ≈ 0.24",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Carry's tidy Sharpe did not make it a real winner. An impressive Sharpe and a real edge are two different claims.",
+     "do": [
+      {
+       "note": "h2",
+       "x": 400,
+       "y": 400,
+       "text": "an impressive Sharpe ≠ a real edge",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "White's weak spot",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "White's test is correct, but it has a weak spot. Suppose you add a pile of obviously terrible strategies. In the replay, each is recentred to zero edge. What happens to the bar the real winner must clear? Pause and decide.",
+     "ask": {
+      "q": "Junk candidates are recentred to zero edge in White's replay. What does that do to the bar the real winner must clear?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "what do junk candidates do to the bar?",
+       "size": 26
+      },
+      {
+       "box": "j0",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 62,
+       "text": "add 20 clearly terrible strategies to the test",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The bar rises. Recentred at zero, every junk candidate gets a fresh shot at being the replay's best, even though it clearly never could have been.",
+     "do": [
+      {
+       "box": "j1",
+       "x": 40,
+       "y": 142,
+       "w": 720,
+       "h": 62,
+       "text": "each one gets a fresh shot at the replay's max",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "More junk widens luck's pile and pushes the bar higher. The test loses power to spot a real winner, just because it was tested alongside the losers.",
+     "do": [
+      {
+       "box": "j2",
+       "x": 40,
+       "y": 218,
+       "w": 720,
+       "h": 62,
+       "text": "wider pile → higher bar → less power",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Think of a footrace where three of ten runners tripped and walked the whole way. Imagining a rerun where they might have won is silly. Real evidence already says they weren't competitive.",
+     "do": [
+      {
+       "icon": "f1",
+       "name": "person",
+       "x": 120,
+       "y": 296,
+       "s": 0.8,
+       "label": "runners",
+       "tone": "green"
+      },
+      {
+       "icon": "f2",
+       "name": "warn",
+       "x": 600,
+       "y": 296,
+       "s": 0.8,
+       "label": "tripped and walked",
+       "tone": "red"
+      },
+      {
+       "note": "f3",
+       "x": 400,
+       "y": 350,
+       "text": "don't let them 'win' the rerun",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hansen's fix 1: studentise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Hansen's SPA test, Superior Predictive Ability, keeps White's whole bootstrap engine and makes two changes. The first: studentise before taking the max.",
+     "speak": "Hansen's S P A test, Superior Predictive Ability, keeps White's whole bootstrap engine and makes two changes. The first: studentise before taking the max.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "SPA change 1: divide by each one's own noise",
+       "size": 26
+      },
+      {
+       "eq": "e15",
+       "x": 400,
+       "y": 120,
+       "size": 40,
+       "parts": [
+        [
+         "t[k]",
+         "t",
+         "amber"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "d̄[k]",
+         "d",
+         null,
+         true
+        ],
+        [
+         " ÷ ",
+         "dv",
+         null,
+         true
+        ],
+        [
+         "( s[k] / √T )",
+         "se",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Divide each candidate's mean by its own standard error: its s divided by the square root of T. It's the same reasoning a Sharpe ratio uses, applied across the whole candidate set.",
+     "do": [
+      {
+       "reveal": "e15",
+       "part": [
+        "d",
+        "dv",
+        "se"
+       ]
+      },
+      {
+       "hl": "e15",
+       "part": "se",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Our T is 16, so the square root is 4. Momentum: 0.469 divided by 0.394 over 4 gives 4.75. Carry gives 3.72. Contrarian gives −1.30.",
+     "speak": "Our T is 16, so the square root is 4. Momentum: nought point four six nine divided by nought point three nine four over 4 gives four point seven five. Carry gives three point seven two. Contrarian gives minus one point three nought.",
+     "do": [
+      {
+       "hl": "e15"
+      },
+      {
+       "box": "z1",
+       "x": 40,
+       "y": 190,
+       "w": 225,
+       "h": 90,
+       "text": "A Momentum",
+       "sub": "t = 4.75",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "z2",
+       "x": 287,
+       "y": 190,
+       "w": 225,
+       "h": 90,
+       "text": "C Carry",
+       "sub": "t = 3.72",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "z3",
+       "x": 535,
+       "y": 190,
+       "w": 225,
+       "h": 90,
+       "text": "E Contrarian",
+       "sub": "t = −1.30",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "SPA's statistic, Z, is the largest of these. Z is 4.75, Momentum again. Now a quiet candidate and a wild one stand on the same footing.",
+     "speak": "S P A's statistic, Z, is the largest of these. Z is four point seven five, Momentum again. Now a quiet candidate and a wild one stand on the same footing.",
+     "do": [
+      {
+       "note": "z4",
+       "x": 400,
+       "y": 330,
+       "text": "Z = max of the t's = 4.75 (Momentum)",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "note": "z5",
+       "x": 400,
+       "y": 385,
+       "text": "B and D: t = −0.05 each",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hansen's fix 2: bench the losers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second change stops clear losers padding the null. Each candidate gets its own recentring point, g k.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "SPA change 2: clear losers keep their own mean",
+       "size": 26
+      },
+      {
+       "eq": "e16",
+       "x": 400,
+       "y": 112,
+       "size": 30,
+       "parts": [
+        [
+         "g[k] = ",
+         "g",
+         "amber"
+        ],
+        [
+         "d̄[k] if t[k] < −1",
+         "lo",
+         "red",
+         true
+        ],
+        [
+         "  ·  ",
+         "sep",
+         null,
+         true
+        ],
+        [
+         "0 otherwise",
+         "ok",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A contender, anything not clearly bad, gets the benefit of the doubt: recentred at zero, like White. A candidate more than one of its own standard errors below zero keeps its own negative mean in the replay.",
+     "do": [
+      {
+       "reveal": "e16",
+       "part": [
+        "lo",
+        "sep",
+        "ok"
+       ]
+      },
+      {
+       "hl": "e16",
+       "part": [
+        "lo",
+        "ok"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That cut-off of one is the lesson's simplified rule. Hansen's paper uses a threshold that shrinks slowly as T grows.",
+     "do": [
+      {
+       "hl": "e16"
+      },
+      {
+       "note": "g1",
+       "x": 400,
+       "y": 160,
+       "text": "c = 1 here; Hansen's own threshold shrinks slowly with T",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Each replay then adds g back and divides by the standard error, before taking the max.",
+     "do": [
+      {
+       "eq": "e16b",
+       "x": 400,
+       "y": 222,
+       "size": 26,
+       "parts": [
+        [
+         "Z*[b] = max ",
+         "z"
+        ],
+        [
+         "( d̄*[k,b] − d̄[k] + g[k] )",
+         "n",
+         "amber"
+        ],
+        [
+         " ÷ s.e.[k]",
+         "d",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In our panel, only Contrarian, at −1.30, is flagged. It can't drift up and pretend it might have won. The result: p for SPA is about 0.0002, against about 0.003 for White. Same data, more confidence.",
+     "speak": "In our panel, only Contrarian, at minus one point three nought, is flagged. It can't drift up and pretend it might have won. The result: p for S P A is about nought point nought nought nought two, against about nought point nought nought three for White. Same data, more confidence.",
+     "do": [
+      {
+       "box": "g2",
+       "x": 40,
+       "y": 270,
+       "w": 340,
+       "h": 90,
+       "text": "White: p ≈ 0.003",
+       "sub": "V̄ = 0.469",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "box": "g3",
+       "x": 420,
+       "y": 270,
+       "w": 340,
+       "h": 90,
+       "text": "SPA: p ≈ 0.0002",
+       "sub": "Z = 4.75",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "That's why SPA is called the modern successor to White's test, not a rival. It reuses the same engine and repairs one known source of lost power.",
+     "speak": "That's why S P A is called the modern successor to White's test, not a rival. It reuses the same engine and repairs one known source of lost power.",
+     "do": [
+      {
+       "note": "g4",
+       "x": 400,
+       "y": 400,
+       "text": "SPA = White's engine, with the power leak fixed",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: two winners",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, with the lesson's first practice round. T is 25 periods. A has mean 0.30 and s 0.60. B has mean 0.20 and s 0.25.",
+     "speak": "Your turn, with the lesson's first practice round. T is 25 periods. A has mean nought point three nought and s nought point six nought. B has mean nought point two nought and s nought point two five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "practice: which candidate does each test pick?",
+       "size": 26
+      },
+      {
+       "box": "y0",
+       "x": 40,
+       "y": 66,
+       "w": 340,
+       "h": 90,
+       "text": "A: mean 0.30",
+       "sub": "s = 0.60",
+       "size": 24
+      },
+      {
+       "box": "y1",
+       "x": 420,
+       "y": 66,
+       "w": 340,
+       "h": 90,
+       "text": "B: mean 0.20",
+       "sub": "s = 0.25",
+       "size": 24
+      },
+      {
+       "note": "y2",
+       "x": 400,
+       "y": 185,
+       "text": "T = 25, so √T = 5",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Which candidate does White's test start from, and which does SPA start from? Pause and work it out.",
+     "speak": "Which candidate does White's test start from, and which does S P A start from? Pause and work it out.",
+     "ask": {
+      "q": "T = 25. A: mean 0.30, s 0.60. B: mean 0.20, s 0.25. Which candidate is White's V̄, and which is SPA's Z?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "White uses the largest mean, so V bar is 0.30, from A.",
+     "speak": "White uses the largest mean, so V bar is nought point three nought, from A.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 40,
+       "y": 220,
+       "w": 340,
+       "h": 80,
+       "text": "White: V̄ = 0.30",
+       "sub": "from A",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "SPA divides first. t for A is 0.30 over 0.12, which is 2.5. t for B is 0.20 over 0.05, which is 4.0. So Z is 4.0, from B.",
+     "speak": "S P A divides first. t for A is nought point three nought over nought point one two, which is two point five. t for B is nought point two nought over nought point nought five, which is four point nought. So Z is four point nought, from B.",
+     "do": [
+      {
+       "box": "y4",
+       "x": 420,
+       "y": 220,
+       "w": 340,
+       "h": 80,
+       "text": "SPA: Z = 4.0",
+       "sub": "t_A = 2.5,  t_B = 4.0: from B",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The two tests can start from different winners. A big mean and a big mean relative to its own noise are different things.",
+     "do": [
+      {
+       "note": "y5",
+       "x": 400,
+       "y": 360,
+       "text": "different questions, different winners",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the ways these tests quietly get misused. First, and most important: the candidate set you declare has to be the real one, junk and all.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "common pitfalls",
+       "size": 26
+      },
+      {
+       "box": "p0",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 70,
+       "text": "The declared set must be the real set",
+       "sub": "every candidate that was in contention, junk included",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, treating a small p as proof of a tradable edge. Passing says the result is unlikely to be best-of-N luck on this sample. It says nothing about costs, regime shifts, or data the search never touched. A true out-of-sample check is still required.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 70,
+       "text": "A small p is not proof",
+       "sub": "costs, regime shift and out-of-sample are separate hurdles",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Third, forgetting the benchmark is a choice. Switching it can change which candidate is even the winner.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 234,
+       "w": 720,
+       "h": 70,
+       "text": "The benchmark is a choice",
+       "sub": "name it up front: it can change who wins",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Fourth, reading not significant as definitely fake. A modest real edge over 16 periods may simply not have enough data yet. That's why a sound rule, this desk's included, wants at least 30 trades before reading a result either way.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 318,
+       "w": 720,
+       "h": 70,
+       "text": "Not significant ≠ fake",
+       "sub": "a short record is 'not yet distinguishable', not an epitaph",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fifty variants, five tested",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's review drill. You swept 50 variants. 45 looked poor, so you dropped them. A Reality Check on the five you kept gives p of 0.003. A colleague wants capital behind it this week. Is that p-value trustworthy? Pause and decide.",
+     "speak": "Here's the lesson's review drill. You swept 50 variants. 45 looked poor, so you dropped them. A Reality Check on the five you kept gives p of nought point nought nought three. A colleague wants capital behind it this week. Is that p-value trustworthy? Pause and decide.",
+     "ask": {
+      "q": "50 variants run, 45 dropped, the best of the remaining 5 passes a Reality Check at p = 0.003. Trust it?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "50 variants swept, 5 submitted",
+       "size": 26
+      },
+      {
+       "box": "v0",
+       "x": 40,
+       "y": 66,
+       "w": 340,
+       "h": 100,
+       "text": "45 dropped",
+       "sub": "they looked poor",
+       "tone": "red",
+       "size": 24
+      },
+      {
+       "box": "v1",
+       "x": 420,
+       "y": 66,
+       "w": 340,
+       "h": 100,
+       "text": "5 tested",
+       "sub": "best: p = 0.003",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "No. The test answered: is the best of these five real? But the search was fifty wide. The replay never saw how many chances luck really had.",
+     "do": [
+      {
+       "cross": "v1"
+      },
+      {
+       "box": "v2",
+       "x": 40,
+       "y": 186,
+       "w": 720,
+       "h": 62,
+       "text": "right answer to the wrong question: 5, not 50",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Rerun on all fifty, SPA ideally, since it stops the 45 weak variants padding the null. Then check the survivor on data the search never touched.",
+     "speak": "Rerun on all fifty, S P A ideally, since it stops the 45 weak variants padding the null. Then check the survivor on data the search never touched.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 40,
+       "y": 262,
+       "w": 720,
+       "h": 62,
+       "text": "rerun on all 50 (SPA), then a true out-of-sample check",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And no formula can catch the dropped 45 after the fact. This is a discipline problem, not a statistical one.",
+     "do": [
+      {
+       "note": "v4",
+       "x": 400,
+       "y": 380,
+       "text": "a discipline problem, not a statistical one",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "These are gatekeeping tools. They're applied once, near the end of research, to the full honest set of everything tried. They're not a routine line on every tearsheet.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "how practitioners use it",
+       "size": 26
+      },
+      {
+       "box": "u0",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 70,
+       "text": "A gate at the end",
+       "sub": "once, on the full honest set of everything tried",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A team treats 'my best variant beats the incumbent' as unverified, until it clears this test against the whole sweep.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 70,
+       "text": "'Best beats incumbent' is a claim to test",
+       "sub": "against the entire sweep, not just the winner",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "SPA has become the default, because it recovers power without giving up anything White got right.",
+     "speak": "S P A has become the default, because it recovers power without giving up anything White got right.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 40,
+       "y": 234,
+       "w": 720,
+       "h": 70,
+       "text": "SPA is the default today",
+       "sub": "more power, nothing lost",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The inputs come from walk-forward backtests: honest return histories. The survivors then go to the deflated Sharpe and multiple-testing checks, and on to sizing with the Kelly criterion.",
+     "do": [
+      {
+       "chip": "u3",
+       "x": 150,
+       "y": 360,
+       "text": "walk-forward returns"
+      },
+      {
+       "chip": "u4",
+       "x": 400,
+       "y": 360,
+       "text": "Reality Check / SPA",
+       "tone": "amber"
+      },
+      {
+       "chip": "u5",
+       "x": 650,
+       "y": 360,
+       "text": "DSR, then sizing"
+      },
+      {
+       "arrow": [
+        "u3",
+        "u4"
+       ]
+      },
+      {
+       "arrow": [
+        "u4",
+        "u5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What this desk has",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What does this desk have? The lesson's desk box says it has a real stationary block bootstrap, in its stats core, used across several tools. But every use tests one strategy or one statistic at a time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "what this desk has",
+       "size": 26
+      },
+      {
+       "box": "a0",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 66,
+       "text": "A real stationary block bootstrap (statsCore.js)",
+       "sub": "but each use tests one strategy at a time",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The one best-of-N correction it describes, the volatility-reversion test over four horizons, uses a Bonferroni adjustment. That's honest, but more conservative, and it isn't a bootstrap of the max.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 140,
+       "w": 720,
+       "h": 66,
+       "text": "Best of 4 horizons: a Bonferroni adjustment",
+       "sub": "honest and conservative, not a bootstrap of the max",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And the desk's own self-assessment names the sharp version of this problem as unresolved: optimiser headlines picked as the best of about 600 random configs per pair.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 40,
+       "y": 218,
+       "w": 720,
+       "h": 66,
+       "text": "Best of ~600 configs per pair: named, unresolved",
+       "sub": "purged CV and a deflated Sharpe are the named fixes",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One update: that lesson box is now out of date. The validation desk has since gained a White's Reality Check, on the stationary bootstrap. There's no SPA test yet, and the evidence book holds no result from it so far.",
+     "speak": "One update: that lesson box is now out of date. The validation desk has since gained a White's Reality Check, on the stationary bootstrap. There's no S P A test yet, and the evidence book holds no result from it so far.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 40,
+       "y": 296,
+       "w": 720,
+       "h": 66,
+       "text": "Update: the lesson box is out of date",
+       "sub": "validationDesk.js now has White's Reality Check; no SPA yet",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Strategy Lab runs twelve strategies through one harness. That leaderboard is exactly the kind of panel these tests are built to bootstrap.",
+     "do": [
+      {
+       "note": "a4",
+       "x": 400,
+       "y": 400,
+       "text": "Strategy Lab's 12-strategy leaderboard: a ready-made panel",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. White's Reality Check asks whether the best of N strategies beats a benchmark, or is just luck's best. Its statistic is the winner's mean, V bar.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "q1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 86,
+       "text": "Test the winner against luck's best",
+       "sub": "V̄ = max of the N means; replay with no edge, one shared path",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Hansen's SPA test divides each candidate by its own noise, and keeps clear losers at their own mean. Same data, more power. In our panel, Momentum survived both, and Carry's tidy Sharpe did not make it real.",
+     "speak": "Hansen's S P A test divides each candidate by its own noise, and keeps clear losers at their own mean. Same data, more power. In our panel, Momentum survived both, and Carry's tidy Sharpe did not make it real.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 60,
+       "y": 174,
+       "w": 680,
+       "h": 86,
+       "text": "SPA: studentise, bench the clear losers",
+       "sub": "Momentum p ≈ 0.003 / 0.0002;  Carry p ≈ 0.24",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And both tests are only as honest as the candidate set you feed them. Show them everything you tried, then still check on fresh data.",
+     "do": [
+      {
+       "box": "q3",
+       "x": 60,
+       "y": 278,
+       "w": 680,
+       "h": 86,
+       "text": "Only as honest as the candidate set",
+       "sub": "everything you tried, then an out-of-sample check",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live bootstrap you can run on this panel, three practice rounds and the further reading. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: live bootstrap, practice rounds and further reading",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
