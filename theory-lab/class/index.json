@@ -904,6 +904,13 @@
    "lesson": "lessons/purchasing-power-parity.html"
   },
   {
+   "slug": "q-learning-temporal-difference",
+   "title": "Q-learning and TD learning, from scratch",
+   "minutes": 20,
+   "blurb": "Learn values from a fills log with no map of the market: the TD error, the Q-learning update worked by hand on a flat/long/short book, off-policy versus SARSA, and why exploring and shrinking steps matter. No maths background needed.",
+   "lesson": "lessons/q-learning-temporal-difference.html"
+  },
+  {
    "slug": "qe-qt-balance-sheet",
    "title": "QE and QT, from scratch",
    "minutes": 21,
