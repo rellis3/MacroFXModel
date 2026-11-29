@@ -57,6 +57,13 @@
    "lesson": "lessons/action-vol-to-size.html"
   },
   {
+   "slug": "alpha-beta-separation",
+   "title": "Alpha vs beta separation, from scratch",
+   "minutes": 17,
+   "blurb": "How to split any return into a market ride you could buy cheaply (beta) and the leftover skill (alpha), how hedging keeps only the alpha, and how that broke in 2008.",
+   "lesson": "lessons/alpha-beta-separation.html"
+  },
+  {
    "slug": "arima-var",
    "title": "ARIMA and VAR, from scratch",
    "minutes": 20,

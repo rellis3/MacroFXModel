@@ -1,0 +1,2791 @@
+{
+ "slug": "alpha-beta-separation",
+ "title": "Alpha vs beta separation, from scratch",
+ "lesson": "lessons/alpha-beta-separation.html",
+ "minutes": 17,
+ "blurb": "How to split any return into a market ride you could buy cheaply (beta) and the leftover skill (alpha), how hedging keeps only the alpha, and how that broke in 2008.",
+ "sources": [
+  "lessons/alpha-beta-separation.html",
+  "js/deskEvidence.js: spread-sleeve-factor-audit (verdict context, demoted from validated 2026-10-17), yield-spread-sleeve (the 2Y stream it hedged)"
+ ],
+ "scenes": [
+  {
+   "title": "The rising tide",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a harbour. When the tide comes in, every boat in it rises, whether anyone is rowing or not.",
+     "do": [
+      {
+       "icon": "tide",
+       "name": "up",
+       "x": 60,
+       "y": 70,
+       "s": 1.0,
+       "label": "the tide: the market",
+       "tone": "blue"
+      },
+      {
+       "icon": "boat",
+       "name": "ship",
+       "x": 330,
+       "y": 70,
+       "s": 1.0,
+       "label": "your boat: a strategy",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Say the tide rises 10 percent, and your boat rises 12. Was that your rowing, or were you just sitting a bit higher on the same tide?",
+     "do": [
+      {
+       "box": "q",
+       "x": 560,
+       "y": 80,
+       "w": 200,
+       "h": 90,
+       "text": "tide +10%",
+       "sub": "boat +12%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The tide's share has a name: beta. It's measurable, and anyone can buy it directly. Whatever is left after you honestly subtract the tide is alpha, the actual rowing.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 250,
+       "w": 320,
+       "h": 90,
+       "text": "beta: the tide",
+       "sub": "anyone can buy it",
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 420,
+       "y": 250,
+       "w": 320,
+       "h": 90,
+       "text": "alpha: the rowing",
+       "sub": "what's left over",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's warning: most of what looks like skill in a rising market is beta wearing a costume.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 395,
+       "text": "most 'skill' in a rising market is beta in a costume",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why one number isn't enough",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Ask a trader how they did this year, and the single number almost never tells you enough.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why a headline return can mislead",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A stock strategy made 18 percent in a year the market made 16. That may not be skill at all. It may just hold a slightly more aggressive version of the market, in a year the market went up.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "made 18%",
+       "sub": "market made 16%",
+       "tone": "green"
+      },
+      {
+       "note": "s1n",
+       "x": 210,
+       "y": 210,
+       "text": "maybe just a bolder market bet",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "And a macro strategy that lost money in a fearful, risk-off quarter may not have failed. It may have carried the same exposure every other risky asset carried that quarter.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "lost money",
+       "sub": "in a risk-off quarter",
+       "tone": "red"
+      },
+      {
+       "note": "s2n",
+       "x": 590,
+       "y": 210,
+       "text": "maybe just the same exposure",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Here's one to think about. A manager made 20 percent. The market made 15. Is that 5 points of skill? Pause and decide.",
+     "ask": {
+      "q": "Manager 20%, market 15%. Is the gap of 5 points the manager's skill?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "m",
+       "x": 150,
+       "y": 255,
+       "w": 500,
+       "h": 80,
+       "text": "manager 20% · market 15%",
+       "sub": "5 points of skill?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Not yet. First you have to ask how much of the 20 was just riding the market. We'll see later that, for this manager, the honest answer is about 2 points of skill, not 5.",
+     "do": [
+      {
+       "sub": "m",
+       "text": "first: how much was the ride?"
+      },
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 385,
+       "text": "spoiler: about 2 points, not 5",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Excess returns",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before any maths, one small step. We don't use raw returns. We use excess returns: the return minus the risk-free rate.",
+     "do": [
+      {
+       "eq": "x",
+       "x": 400,
+       "y": 80,
+       "size": 36,
+       "parts": [
+        [
+         "excess return",
+         "ex",
+         "amber"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "return",
+         "ret"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "risk-free rate",
+         "rf",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The risk-free rate is what you'd earn on cash, safely, with no risk at all. In the lesson's example it's 4 percent.",
+     "do": [
+      {
+       "icon": "cash",
+       "name": "piggy",
+       "x": 70,
+       "y": 150,
+       "s": 1.0,
+       "label": "cash: 4%, no risk",
+       "tone": "blue",
+       "sym": "%"
+      },
+      {
+       "hl": "x",
+       "part": "rf",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Why subtract it? Because anyone can earn it without taking any risk. So only the part above it is a reward for taking risk.",
+     "do": [
+      {
+       "box": "why",
+       "x": 260,
+       "y": 160,
+       "w": 500,
+       "h": 90,
+       "text": "only the part above cash",
+       "sub": "is a reward for taking risk",
+       "tone": "amber"
+      },
+      {
+       "hl": "x",
+       "part": "ex",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So a market that made 15 percent, with cash at 4, beat cash by 11 points. That 11 is the market's excess return.",
+     "do": [
+      {
+       "hl": "x"
+      },
+      {
+       "box": "mk",
+       "x": 260,
+       "y": 290,
+       "w": 500,
+       "h": 90,
+       "text": "market 15% − cash 4%",
+       "sub": "= 11 points of excess return",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 1: the ride",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now we build the main equation, one piece at a time. On the left, the strategy's excess return. On the right, we start with the ride.",
+     "do": [
+      {
+       "eq": "E",
+       "x": 400,
+       "y": 80,
+       "size": 40,
+       "parts": [
+        [
+         "R − Rf",
+         "lhs",
+         "purple"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "α",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "β",
+         "b"
+        ],
+        [
+         "(Rm − Rf)",
+         "m"
+        ],
+        [
+         " + ",
+         "p2",
+         null,
+         true
+        ],
+        [
+         "ε",
+         "e",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "E",
+       "part": [
+        "lhs",
+        "b",
+        "m"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "key",
+       "x": 400,
+       "y": 128,
+       "text": "R = strategy · Rm = market · Rf = cash",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "This part is the market's excess return, the 11 points we just found.",
+     "do": [
+      {
+       "hl": "E",
+       "part": "m",
+       "tone": "green"
+      },
+      {
+       "box": "mm",
+       "x": 40,
+       "y": 150,
+       "w": 340,
+       "h": 90,
+       "text": "market over cash",
+       "sub": "15 − 4 = 11 points",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And beta is the multiplier: how many units of market risk one unit of the strategy carries. A beta of 1 moves with the market. A beta of 1.2 moves 1.2 times as much.",
+     "speak": "And beta is the multiplier: how many units of market risk one unit of the strategy carries. A beta of 1 moves with the market. A beta of 1 point two moves 1 point two times as much.",
+     "do": [
+      {
+       "hl": "E",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "box": "bb",
+       "x": 420,
+       "y": 150,
+       "w": 340,
+       "h": 90,
+       "text": "β: the multiplier",
+       "sub": "units of market risk carried",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For the lesson's manager, beta is 1.2. So the ride is 1.2 times 11, which is 13.2 percent. That's the part that just tracks the market.",
+     "speak": "For the lesson's manager, beta is 1 point two. So the ride is 1 point two times 11, which is 13 point two percent. That's the part that just tracks the market.",
+     "do": [
+      {
+       "hl": "E",
+       "part": [
+        "b",
+        "m"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "ride",
+       "x": 150,
+       "y": 285,
+       "w": 500,
+       "h": 100,
+       "text": "the ride: 1.2 × 11%",
+       "sub": "= 13.2%",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 2: alpha and the noise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, add alpha. Alpha is the average return left over once the ride has been taken away, year after year. For our manager, about 2 percent a year.",
+     "do": [
+      {
+       "eq": "E",
+       "x": 400,
+       "y": 80,
+       "size": 40,
+       "parts": [
+        [
+         "R − Rf",
+         "lhs",
+         "purple"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "α",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "β",
+         "b"
+        ],
+        [
+         "(Rm − Rf)",
+         "m"
+        ],
+        [
+         " + ",
+         "p2",
+         null,
+         true
+        ],
+        [
+         "ε",
+         "e",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "E",
+       "part": [
+        "a",
+        "p1"
+       ]
+      },
+      {
+       "hl": "E",
+       "part": "a",
+       "tone": "amber"
+      },
+      {
+       "box": "aa",
+       "x": 40,
+       "y": 150,
+       "w": 340,
+       "h": 100,
+       "text": "α: the leftover",
+       "sub": "about 2% a year",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This leftover has a formal name: Jensen's alpha, after the economist who introduced it in 1968.",
+     "do": [
+      {
+       "note": "j",
+       "x": 210,
+       "y": 280,
+       "text": "a.k.a. Jensen's alpha (1968)",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Last, add epsilon, the noise. It's whatever the market alone does not explain in any one period. It's supposed to be unrelated to the market.",
+     "do": [
+      {
+       "reveal": "E",
+       "part": [
+        "p2",
+        "e"
+       ]
+      },
+      {
+       "hl": "E",
+       "part": "e",
+       "tone": "purple"
+      },
+      {
+       "box": "ee",
+       "x": 420,
+       "y": 150,
+       "w": 340,
+       "h": 100,
+       "text": "ε: the noise",
+       "sub": "unrelated to the market (we hope)",
+       "tone": "purple",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So any return splits into three pieces: alpha, the skill. Beta times the market, the ride. And epsilon, the luck of that period.",
+     "do": [
+      {
+       "hl": "E"
+      },
+      {
+       "box": "three",
+       "x": 100,
+       "y": 320,
+       "w": 600,
+       "h": 80,
+       "text": "skill + ride + luck",
+       "sub": "α + β(market) + ε",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The picture: slope and intercept",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is what that equation looks like as a picture. Each dot is one period: the market's excess return along the bottom, the strategy's up the side. These points are made up, for illustration.",
+     "do": [
+      {
+       "chart": "sc",
+       "x": 40,
+       "y": 60,
+       "w": 430,
+       "h": 365,
+       "title": "strategy vs market (illustrative)",
+       "xd": [
+        -22,
+        24
+       ],
+       "yd": [
+        -26,
+        32
+       ],
+       "yt": [
+        [
+         -20,
+         "−20"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         -20,
+         "−20"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      },
+      {
+       "dot": "p0",
+       "chart": "sc",
+       "at": [
+        -18,
+        -20.4
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p1",
+       "chart": "sc",
+       "at": [
+        -12,
+        -10.29
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p2",
+       "chart": "sc",
+       "at": [
+        -9,
+        -9.73
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p3",
+       "chart": "sc",
+       "at": [
+        -6,
+        -6.56
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p4",
+       "chart": "sc",
+       "at": [
+        -3,
+        -5.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p5",
+       "chart": "sc",
+       "at": [
+        -1,
+        -0.29
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p6",
+       "chart": "sc",
+       "at": [
+        2,
+        8.53
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p7",
+       "chart": "sc",
+       "at": [
+        4,
+        8.12
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p8",
+       "chart": "sc",
+       "at": [
+        6,
+        12.92
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p9",
+       "chart": "sc",
+       "at": [
+        9,
+        13.29
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p10",
+       "chart": "sc",
+       "at": [
+        11,
+        16.22
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p11",
+       "chart": "sc",
+       "at": [
+        14,
+        18.9
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p12",
+       "chart": "sc",
+       "at": [
+        17,
+        15.01
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p13",
+       "chart": "sc",
+       "at": [
+        21,
+        29.79
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Draw the best-fit straight line through them. Its slope is beta: tilt it, and you change how strongly the strategy follows the market.",
+     "do": [
+      {
+       "series": "fit",
+       "chart": "sc",
+       "pts": [
+        [
+         -21,
+         -23.2
+        ],
+        [
+         23,
+         29.6
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "sl",
+       "x": 490,
+       "y": 70,
+       "w": 280,
+       "h": 90,
+       "text": "slope = β",
+       "sub": "here 1.2",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Where the line crosses zero on the market axis, its height is alpha. That's what the strategy earns on a day the market goes nowhere.",
+     "do": [
+      {
+       "dot": "ai",
+       "chart": "sc",
+       "at": [
+        0,
+        2
+       ],
+       "text": "α at market = 0",
+       "tone": "amber",
+       "dx": 10,
+       "dy": 26,
+       "anchor": "start"
+      },
+      {
+       "box": "ic",
+       "x": 490,
+       "y": 180,
+       "w": 280,
+       "h": 90,
+       "text": "intercept = α",
+       "sub": "here 2",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The slope is calculated exactly as in our regression primer: the covariance of the two, divided by the variance of the market. The dots' scatter around the line is epsilon.",
+     "do": [
+      {
+       "box": "cv",
+       "x": 490,
+       "y": 290,
+       "w": 280,
+       "h": 110,
+       "text": "β = Cov(R, Rm)\n÷ Var(Rm)",
+       "sub": "scatter = ε",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your grade and the class curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has a school version of this. Your test score goes up and down with the class average. How much of your grade came from the curve, and how much from you actually knowing the material?",
+     "do": [
+      {
+       "icon": "crowd",
+       "name": "crowd",
+       "x": 60,
+       "y": 60,
+       "s": 1.0,
+       "label": "the class average",
+       "tone": "blue"
+      },
+      {
+       "icon": "me",
+       "name": "person",
+       "x": 330,
+       "y": 60,
+       "s": 1.0,
+       "label": "your score",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Beta says how tightly your score tracks the class average. A high beta means you basically move with everyone else.",
+     "do": [
+      {
+       "box": "cb",
+       "x": 40,
+       "y": 230,
+       "w": 340,
+       "h": 90,
+       "text": "β: tracking the curve",
+       "sub": "high β = move with everyone",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Alpha is what your score does that the class average alone can't explain. That's the part that is genuinely yours.",
+     "do": [
+      {
+       "box": "ca",
+       "x": 420,
+       "y": 230,
+       "w": 340,
+       "h": 90,
+       "text": "α: genuinely yours",
+       "sub": "what the curve can't explain",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Beta is cheap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two things fall out of this equation straight away. The first: beta is cheap.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "fact one: beta is cheap",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Once you know the beta, you can copy that whole piece of the return yourself, by holding beta times as much of the market. An index future, which is a contract that tracks a whole stock index, or a cheap index fund called an ETF.",
+     "speak": "Once you know the beta, you can copy that whole piece of the return yourself, by holding beta times as much of the market. An index future, which is a contract that tracks a whole stock index, or a cheap index fund called an E T F.",
+     "do": [
+      {
+       "icon": "fut",
+       "name": "scroll",
+       "x": 80,
+       "y": 80,
+       "s": 0.9,
+       "label": "index future",
+       "tone": "blue"
+      },
+      {
+       "icon": "etf",
+       "name": "coin",
+       "x": 260,
+       "y": 80,
+       "s": 0.9,
+       "label": "index ETF",
+       "tone": "blue",
+       "sym": "$"
+      },
+      {
+       "box": "cp",
+       "x": 440,
+       "y": 90,
+       "w": 320,
+       "h": 90,
+       "text": "copy the ride yourself",
+       "sub": "no skill required",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "No skill needed, so no manager's fee is justified for it.",
+     "do": [
+      {
+       "note": "nf",
+       "x": 600,
+       "y": 210,
+       "text": "so: no fee for this part",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Alpha is the part that's genuinely hard to get. It's what a big investor, an allocator, is really paying a manager for.",
+     "do": [
+      {
+       "box": "pay",
+       "x": 120,
+       "y": 270,
+       "w": 560,
+       "h": 100,
+       "text": "pay a fee only for alpha",
+       "sub": "the part a passive position couldn't give you",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Beta is hedgeable",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second fact: beta can be hedged away. To hedge means to take an opposite position that cancels a risk you don't want.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "fact two: beta is hedgeable",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "eq": "Q",
+       "x": 400,
+       "y": 85,
+       "size": 36,
+       "parts": [
+        [
+         "R − Rf",
+         "l"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "α",
+         "a"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "β(Rm − Rf)",
+         "b",
+         "amber"
+        ],
+        [
+         " + ",
+         "p2"
+        ],
+        [
+         "ε",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "You hold the strategy, with its beta of 1.2. How much of the market should you sell short to cancel the ride? Pause and decide.",
+     "speak": "You hold the strategy, with its beta of 1 point two. How much of the market should you sell short to cancel the ride? Pause and decide.",
+     "ask": {
+      "q": "A strategy has beta 1.2. How much of the market do you short to cancel its ride?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "hs",
+       "x": 150,
+       "y": 140,
+       "w": 500,
+       "h": 80,
+       "text": "long the strategy, β = 1.2",
+       "sub": "short how much market?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "1.2 times the position. Selling short means you profit when the market falls and lose when it rises: the exact opposite of the ride.",
+     "speak": "1 point two times the position. Selling short means you profit when the market falls and lose when it rises: the exact opposite of the ride.",
+     "do": [
+      {
+       "sub": "hs",
+       "text": "short 1.2 × the position"
+      },
+      {
+       "eq": "Hd",
+       "x": 400,
+       "y": 270,
+       "size": 34,
+       "parts": [
+        [
+         "(R − Rf)",
+         "s"
+        ],
+        [
+         " − ",
+         "m1",
+         "red"
+        ],
+        [
+         "β(Rm − Rf)",
+         "h",
+         "red"
+        ],
+        [
+         " = ",
+         "eq",
+         null,
+         true
+        ],
+        [
+         "α + ε",
+         "res",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "Hd",
+       "part": [
+        "m1",
+        "h"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Subtract the ride from the strategy. The two beta terms cancel, and what's left is alpha plus noise.",
+     "do": [
+      {
+       "reveal": "Hd",
+       "part": [
+        "eq",
+        "res"
+       ]
+      },
+      {
+       "hl": "Hd",
+       "part": "res",
+       "tone": "green"
+      },
+      {
+       "hl": "Q",
+       "part": "b",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's a market-neutral version of the very same strategy. In expectation, it keeps only the alpha, and that's before the costs of the hedge.",
+     "do": [
+      {
+       "hl": "Hd"
+      },
+      {
+       "note": "mn",
+       "x": 400,
+       "y": 360,
+       "text": "market-neutral: α + noise, before hedge costs",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The hedge dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of the hedge as a dial. At zero percent hedged, the strategy keeps its full beta of 1.2.",
+     "speak": "Think of the hedge as a dial. At zero percent hedged, the strategy keeps its full beta of 1 point two.",
+     "do": [
+      {
+       "chart": "hd",
+       "x": 40,
+       "y": 60,
+       "w": 430,
+       "h": 365,
+       "title": "the fitted line, more and more hedged",
+       "xd": [
+        -22,
+        24
+       ],
+       "yd": [
+        -26,
+        32
+       ],
+       "yt": [
+        [
+         -20,
+         "−20"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         -20,
+         "−20"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      },
+      {
+       "dot": "p0",
+       "chart": "hd",
+       "at": [
+        -18,
+        -20.4
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p1",
+       "chart": "hd",
+       "at": [
+        -12,
+        -10.29
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p2",
+       "chart": "hd",
+       "at": [
+        -9,
+        -9.73
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p3",
+       "chart": "hd",
+       "at": [
+        -6,
+        -6.56
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p4",
+       "chart": "hd",
+       "at": [
+        -3,
+        -5.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p5",
+       "chart": "hd",
+       "at": [
+        -1,
+        -0.29
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p6",
+       "chart": "hd",
+       "at": [
+        2,
+        8.53
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p7",
+       "chart": "hd",
+       "at": [
+        4,
+        8.12
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p8",
+       "chart": "hd",
+       "at": [
+        6,
+        12.92
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p9",
+       "chart": "hd",
+       "at": [
+        9,
+        13.29
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p10",
+       "chart": "hd",
+       "at": [
+        11,
+        16.22
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p11",
+       "chart": "hd",
+       "at": [
+        14,
+        18.9
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p12",
+       "chart": "hd",
+       "at": [
+        17,
+        15.01
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p13",
+       "chart": "hd",
+       "at": [
+        21,
+        29.79
+       ],
+       "tone": "blue"
+      },
+      {
+       "series": "h0",
+       "chart": "hd",
+       "pts": [
+        [
+         -21,
+         -23.2
+        ],
+        [
+         23,
+         29.6
+        ]
+       ],
+       "tone": "red",
+       "label": "0% hedged",
+       "lat": [
+        6,
+        24
+       ]
+      },
+      {
+       "box": "d0",
+       "x": 490,
+       "y": 70,
+       "w": 280,
+       "h": 80,
+       "text": "0% hedged",
+       "sub": "net β = 1.2",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Turn it to half. You short 0.6 of the market. The line flattens, and the net beta is 0.6.",
+     "speak": "Turn it to half. You short nought point six of the market. The line flattens, and the net beta is nought point six.",
+     "do": [
+      {
+       "dim": "p0"
+      },
+      {
+       "dim": "p1"
+      },
+      {
+       "dim": "p2"
+      },
+      {
+       "dim": "p3"
+      },
+      {
+       "dim": "p4"
+      },
+      {
+       "dim": "p5"
+      },
+      {
+       "dim": "p6"
+      },
+      {
+       "dim": "p7"
+      },
+      {
+       "dim": "p8"
+      },
+      {
+       "dim": "p9"
+      },
+      {
+       "dim": "p10"
+      },
+      {
+       "dim": "p11"
+      },
+      {
+       "dim": "p12"
+      },
+      {
+       "dim": "p13"
+      },
+      {
+       "series": "h5",
+       "chart": "hd",
+       "pts": [
+        [
+         -21,
+         -10.6
+        ],
+        [
+         23,
+         15.8
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "box": "d5",
+       "x": 490,
+       "y": 165,
+       "w": 280,
+       "h": 80,
+       "text": "50% hedged",
+       "sub": "net β = 0.6",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Turn it all the way. The line goes flat at the height of alpha. Whatever the market does, the hedged stream expects about 2 percent, plus noise.",
+     "do": [
+      {
+       "series": "h1",
+       "chart": "hd",
+       "pts": [
+        [
+         -21,
+         2
+        ],
+        [
+         23,
+         2
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "d1",
+       "x": 490,
+       "y": 260,
+       "w": 280,
+       "h": 80,
+       "text": "100% hedged",
+       "sub": "net β = 0, keeps ≈ 2%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The net beta is simply 1.2 times one minus the fraction you hedged.",
+     "speak": "The net beta is simply 1 point two times one minus the fraction you hedged.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 630,
+       "y": 385,
+       "text": "net β = 1.2 × (1 − hedged)",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Portable alpha",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Once the alpha is cut loose from the market, it doesn't have to stay on that market. This is called portable alpha.",
+     "do": [
+      {
+       "box": "pa",
+       "x": 270,
+       "y": 70,
+       "w": 260,
+       "h": 90,
+       "text": "isolated α",
+       "sub": "hedged, β = 0",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You can leave it with no market exposure at all. Or you can buy, separately, whatever market exposure you actually want, and carry the alpha on top: bonds, a different stock index, or just cash.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 240,
+       "w": 220,
+       "h": 80,
+       "text": "+ bonds",
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 290,
+       "y": 240,
+       "w": 220,
+       "h": 80,
+       "text": "+ other index",
+       "tone": "blue"
+      },
+      {
+       "box": "o3",
+       "x": 540,
+       "y": 240,
+       "w": 220,
+       "h": 80,
+       "text": "+ cash",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "pa",
+        "o1"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "pa",
+        "o2"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "pa",
+        "o3"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In the school picture, it's like taking your true skill score to a harder class, an easier class, or no class at all. The skill didn't change. It's just no longer glued to the one setting where it was measured.",
+     "do": [
+      {
+       "note": "sk",
+       "x": 400,
+       "y": 380,
+       "text": "same skill, carried to a different class",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: a 20% year",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example in full. A manager made 20 percent in a year the S&P 500 made 15. Cash paid 4 percent.",
+     "speak": "Now the lesson's worked example in full. A manager made 20 percent in a year the S and P 500 made 15. Cash paid 4 percent.",
+     "do": [
+      {
+       "chart": "w",
+       "x": 40,
+       "y": 60,
+       "w": 470,
+       "h": 365,
+       "title": "a 20% year, taken apart (%)",
+       "xd": [
+        0.3,
+        5.7
+       ],
+       "yd": [
+        0,
+        22
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "cash"
+        ],
+        [
+         2,
+         "ride"
+        ],
+        [
+         3,
+         "α"
+        ],
+        [
+         4,
+         "noise"
+        ],
+        [
+         5,
+         "total"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "box": "in",
+       "x": 530,
+       "y": 70,
+       "w": 240,
+       "h": 110,
+       "text": "made 20%\nS&P 15%",
+       "sub": "cash 4%",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The regression on monthly returns gives a beta of 1.2, and an alpha of about 2 percent a year. First, the cash: 4 percent.",
+     "speak": "The regression on monthly returns gives a beta of 1 point two, and an alpha of about 2 percent a year. First, the cash: 4 percent.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "w",
+       "data": [
+        [
+         1,
+         4,
+         "4",
+         "blue"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "Then the ride. 1.2 times 15 minus 4, which is 1.2 times 11: 13.2 percent.",
+     "speak": "Then the ride. 1 point two times 15 minus 4, which is 1 point two times 11: 13 point two percent.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "w",
+       "data": [
+        [
+         2,
+         13.2,
+         "13.2",
+         "red"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "Then the alpha, 2 percent. 4 plus 13.2 plus 2 is 19.2 percent. That's very close to the 20 they actually made. The last 0.8 is noise, the luck of that one year.",
+     "speak": "Then the alpha, 2 percent. 4 plus 13 point two plus 2 is 19 point two percent. That's very close to the 20 they actually made. The last nought point eight is noise, the luck of that one year.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "w",
+       "data": [
+        [
+         3,
+         2,
+         "2",
+         "amber"
+        ],
+        [
+         4,
+         0.8,
+         "0.8",
+         "purple"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "box": "sum",
+       "x": 530,
+       "y": 200,
+       "w": 240,
+       "h": 110,
+       "text": "4 + 13.2 + 2",
+       "sub": "= 19.2%, noise 0.8",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So the manager's genuine, hard-won contribution was the 2 percent, not the 20. Most of the 20 was a ride anyone could have bought with an index future.",
+     "do": [
+      {
+       "bars": "b5",
+       "chart": "w",
+       "data": [
+        [
+         5,
+         20,
+         "20",
+         "green"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "box": "sk",
+       "x": 530,
+       "y": 325,
+       "w": 240,
+       "h": 90,
+       "text": "skill ≈ 2%",
+       "sub": "not 20%",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Keeping just the 2%",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "To keep only that 2 percent, short S&P futures worth 1.2 times the position.",
+     "speak": "To keep only that 2 percent, short S and P futures worth 1.2 times the position.",
+     "do": [
+      {
+       "box": "l",
+       "x": 40,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "long the strategy",
+       "sub": "β = 1.2",
+       "tone": "blue"
+      },
+      {
+       "box": "s",
+       "x": 460,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "short S&P futures",
+       "sub": "1.2 × the position",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The combined beta is now 1.2 minus 1.2: zero. What's left, in expectation, is the 2 percent alpha stream.",
+     "speak": "The combined beta is now 1 point two minus 1 point two: zero. What's left, in expectation, is the 2 percent alpha stream.",
+     "do": [
+      {
+       "box": "n",
+       "x": 200,
+       "y": 210,
+       "w": 400,
+       "h": 90,
+       "text": "1.2 − 1.2 = 0",
+       "sub": "≈ 2% a year left",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "l",
+        "n"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "s",
+        "n"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Before the costs, mind you: the financing and borrowing costs of the short. And notice: the hedge doesn't create any new return. It leaves roughly the same 2 percent, not more.",
+     "do": [
+      {
+       "note": "rp",
+       "x": 400,
+       "y": 345,
+       "text": "a repackaging, not a source of edge",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So this only helps once a real alpha already exists. The Kelly Criterion lesson has the same catch: it needs an edge that's already proven.",
+     "do": [
+      {
+       "note": "kl",
+       "x": 400,
+       "y": 395,
+       "text": "it needs a real alpha to start with",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same 20%, stronger market",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's test the idea. Same manager, same 20 percent, same beta of 1.2, cash still 4. But this time, the market made 25 percent, not 15. How big is the ride? Pause and work it out.",
+     "speak": "Let's test the idea. Same manager, same 20 percent, same beta of 1 point two, cash still 4. But this time, the market made 25 percent, not 15. How big is the ride? Pause and work it out.",
+     "ask": {
+      "q": "Beta 1.2, market 25%, cash 4%. How big is the ride, beta times (market − cash)?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 90,
+       "text": "made 20% · market 25% · cash 4%",
+       "sub": "β = 1.2: how big is the ride?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "25.2 percent. 1.2 times 21. Add 4 percent cash and 2 percent alpha, and this strategy should have made 31.2 percent.",
+     "speak": "25 point two percent. 1 point two times 21. Add 4 percent cash and 2 percent alpha, and this strategy should have made 31 point two percent.",
+     "do": [
+      {
+       "box": "r",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "ride: 1.2 × 21 = 25.2%",
+       "sub": "expected: 4 + 25.2 + 2 = 31.2%",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "It made 20. So the leftover, the residual, is minus 11.2 percent.",
+     "speak": "It made 20. So the leftover, the residual, is minus 11 point two percent.",
+     "do": [
+      {
+       "box": "e",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "residual: 20 − 31.2",
+       "sub": "= −11.2%",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Identical headline number, opposite verdict. Against a strong market, a strategy that carries 1.2 times the market risk should have done far better.",
+     "speak": "Identical headline number, opposite verdict. Against a strong market, a strategy that carries 1 point two times the market risk should have done far better.",
+     "do": [
+      {
+       "note": "v",
+       "x": 400,
+       "y": 360,
+       "text": "same 20%, opposite verdict",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: rounds 1 and 2",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has practice rounds. Round one: a strategy made 14 percent, the market made 10, cash 3. Beta 0.8, alpha 3. The ride is 0.8 times 7, which is 5.6. Rebuilt, that's 3 plus 5.6 plus 3: 11.6. So the residual is 14 minus 11.6: 2.4 percent.",
+     "speak": "The lesson has practice rounds. Round one: a strategy made 14 percent, the market made 10, cash 3. Beta nought point eight, alpha 3. The ride is nought point eight times 7, which is 5 point six. Rebuilt, that's 3 plus 5 point six plus 3: 11 point six. So the residual is 14 minus 11 point six: 2 point four percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "practice rounds from the lesson",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 90,
+       "text": "14% · market 10% · cash 3% · β 0.8 · α 3",
+       "sub": "ride 5.6 · rebuilt 11.6 · residual 2.4",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Round two is harder. A strategy made 9 percent, in a year the market lost 5 percent. Cash 2, beta 1.5, alpha 1. What's the ride this time? Pause and work it out.",
+     "speak": "Round two is harder. A strategy made 9 percent, in a year the market lost 5 percent. Cash 2, beta 1 point five, alpha 1. What's the ride this time? Pause and work it out.",
+     "ask": {
+      "q": "Beta 1.5, market −5%, cash 2%. What is the ride, beta times (market − cash)?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "r2",
+       "x": 40,
+       "y": 185,
+       "w": 720,
+       "h": 90,
+       "text": "9% · market −5% · cash 2% · β 1.5 · α 1",
+       "sub": "ride = ?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Minus 10.5 percent. The market was 7 points below cash, and 1.5 times minus 7 is minus 10.5. Rebuilt, that's 2 minus 10.5 plus 1: minus 7.5. It actually made 9, so the residual is plus 16.5.",
+     "speak": "Minus 10 point five percent. The market was 7 points below cash, and 1 point five times minus 7 is minus 10 point five. Rebuilt, that's 2 minus 10 point five plus 1: minus 7 point five. It actually made 9, so the residual is plus 16 point five.",
+     "do": [
+      {
+       "sub": "r2",
+       "text": "ride −10.5 · rebuilt −7.5 · residual +16.5"
+      }
+     ]
+    },
+    {
+     "say": "A high-beta book that rose in a falling market got there on the residual, the luck term, not on its 1 percent alpha.",
+     "do": [
+      {
+       "box": "les",
+       "x": 120,
+       "y": 310,
+       "w": 560,
+       "h": 90,
+       "text": "it rose on the residual",
+       "sub": "not on its 1% alpha",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Round 3: ahead, but no skill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Round three. A strategy made 25 percent in a year the market made 20, with cash at 5. Beta 1.4, alpha zero.",
+     "speak": "Round three. A strategy made 25 percent in a year the market made 20, with cash at 5. Beta 1 point four, alpha zero.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 90,
+       "text": "25% · market 20% · cash 5% · β 1.4 · α 0",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The ride is 1.4 times 15, which is 21. Rebuilt: 5 plus 21 plus nothing is 26. The residual is 25 minus 26: minus 1.",
+     "speak": "The ride is 1 point four times 15, which is 21. Rebuilt: 5 plus 21 plus nothing is 26. The residual is 25 minus 26: minus 1.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "ride 21 · rebuilt 26",
+       "sub": "residual −1",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And to hedge it, you'd short 1.4 times the position.",
+     "speak": "And to hedge it, you'd short 1 point four times the position.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "hedge",
+       "sub": "short 1.4 × position",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Five points ahead of the market, and none of it was skill. It was simply carrying more market risk in a good year.",
+     "do": [
+      {
+       "note": "v",
+       "x": 400,
+       "y": 360,
+       "text": "5 points ahead, none of it skill",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "An FX trader, taken apart",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It works for currencies too, with a different market factor. Picture a trader whose euro-dollar book did very well in a volatile, risk-off quarter.",
+     "speak": "It works for currencies too, with a different market factor. Picture a trader whose euro dollar book did very well in a volatile, risk off quarter.",
+     "do": [
+      {
+       "icon": "tr",
+       "name": "person",
+       "x": 60,
+       "y": 60,
+       "s": 1.0,
+       "label": "FX trader: a great quarter",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But a simple basket trade did well too: short the risk-on currencies, long the dollar. A factor like that is what a PCA read on a basket of pairs surfaces first, as PC1, the biggest common move.",
+     "speak": "But a simple basket trade did well too: short the risk-on currencies, long the dollar. A factor like that is what a P C A read on a basket of pairs surfaces first, as P C one, the biggest common move.",
+     "do": [
+      {
+       "box": "f",
+       "x": 330,
+       "y": 70,
+       "w": 430,
+       "h": 100,
+       "text": "short risk-on, long dollar",
+       "sub": "the common factor (PC1)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Regress the trader on that factor, and you find a large beta and only a small alpha on top.",
+     "do": [
+      {
+       "box": "bb",
+       "x": 60,
+       "y": 240,
+       "w": 330,
+       "h": 90,
+       "text": "large β to the factor",
+       "sub": "anyone could buy it",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "aa",
+       "x": 410,
+       "y": 240,
+       "w": 330,
+       "h": 90,
+       "text": "small α on top",
+       "sub": "the part worth paying for",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "That small alpha is the part to judge, and to size, on its own, hedged against the factor rather than left riding on it.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "judge the alpha hedged, not riding the factor",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "2008: the set-up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, a time it actually happened. Through the mid-2000s, portable alpha became popular with US pension plans.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: portable alpha, 2008",
+       "size": 25,
+       "tone": "red"
+      },
+      {
+       "icon": "pen",
+       "name": "bank",
+       "x": 340,
+       "y": 60,
+       "s": 0.9,
+       "label": "pension plan",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They held their stock market beta through index futures or swaps. Those need only a slice of the money, put up as margin, a deposit against losses.",
+     "do": [
+      {
+       "box": "bl",
+       "x": 40,
+       "y": 200,
+       "w": 330,
+       "h": 110,
+       "text": "beta leg",
+       "sub": "futures: only a margin slice",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The rest of the cash went into an alpha source: hedge funds, funds of hedge funds, or enhanced cash and credit strategies, meant to earn a little more than the cost of the futures.",
+     "do": [
+      {
+       "box": "al",
+       "x": 430,
+       "y": 200,
+       "w": 330,
+       "h": 110,
+       "text": "alpha leg",
+       "sub": "hedge funds, credit",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "pen",
+        "bl"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "pen",
+        "al"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On paper, it's our equation run in reverse: pick the beta you want, and attach an alpha found somewhere else.",
+     "do": [
+      {
+       "note": "rv",
+       "x": 400,
+       "y": 370,
+       "text": "pick a β, bolt on an α from elsewhere",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "2008: both legs lose",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 2008, the S&P 500 fell by more than a third. The beta leg did what beta does: it lost roughly what the index lost. That part was expected.",
+     "speak": "In 2008, the S and P 500 fell by more than a third. The beta leg did what beta does: it lost roughly what the index lost. That part was expected.",
+     "do": [
+      {
+       "box": "sh",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 70,
+       "text": "2008: the S&P 500 falls by more than a third",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two things were not. First, futures settle in cash as they go, so the falling market brought margin calls, demands for more cash, every day.",
+     "do": [
+      {
+       "box": "m",
+       "x": 40,
+       "y": 165,
+       "w": 340,
+       "h": 110,
+       "text": "1. daily margin calls",
+       "sub": "cash needed now",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But the money meant to cover them sat in hedge funds that paid out only monthly or quarterly. Some put up gates and stopped paying out at all for a while.",
+     "do": [
+      {
+       "box": "g",
+       "x": 420,
+       "y": 165,
+       "w": 340,
+       "h": 110,
+       "text": "cash locked away",
+       "sub": "quarterly payouts, gates",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "m",
+        "g"
+       ],
+       "tone": "red",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Second, the alpha leg was not independent of the market. Hedge fund indices had one of their worst years on record, and credit strategies lost money too.",
+     "do": [
+      {
+       "box": "two",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 70,
+       "text": "2. the 'alpha' leg lost in the same crisis",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So plans lost on both legs at once, and some had to sell other assets at bad prices to meet the calls.",
+     "do": [
+      {
+       "note": "both",
+       "x": 400,
+       "y": 410,
+       "text": "losses on both legs · forced selling",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's simple version: you rented a car, the beta, with a small deposit, and lent the rest of your money to a friend for a bit extra, the alpha. The car got dented, and the rental shop wants cash now. But your friend lost money in the same storm, and can't pay you back yet.",
+     "do": [
+      {
+       "icon": "car",
+       "name": "key",
+       "x": 70,
+       "y": 60,
+       "s": 0.9,
+       "label": "rented car: β",
+       "tone": "blue"
+      },
+      {
+       "icon": "fr",
+       "name": "person",
+       "x": 330,
+       "y": 60,
+       "s": 0.9,
+       "label": "friend's loan: α",
+       "tone": "amber"
+      },
+      {
+       "icon": "st",
+       "name": "bolt",
+       "x": 590,
+       "y": 60,
+       "s": 0.9,
+       "label": "the same storm",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In maths terms, the model assumes two things. Epsilon is unrelated to the market, and the hedge is frictionless. 2008 broke both.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 210,
+       "w": 340,
+       "h": 100,
+       "text": "ε unrelated to market",
+       "sub": "broke: credit + liquidity",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "a2",
+       "x": 420,
+       "y": 210,
+       "w": 340,
+       "h": 100,
+       "text": "frictionless hedge",
+       "sub": "broke: daily cash vs months",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The residual hid extra betas, to credit and to liquidity, that a one-factor regression never saw. And a regression fitted on calm years reports a clean beta and a clean alpha, and says nothing about either problem.",
+     "do": [
+      {
+       "note": "hb",
+       "x": 400,
+       "y": 360,
+       "text": "hidden betas the one-factor model never measured",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: autumn 2008",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson ends this section with a drill. You run a plan like this in autumn 2008. Futures want cash margin every day. The hedge fund money is down, pays out quarterly, and some funds are gated. What do you do?",
+     "ask": {
+      "q": "Daily margin calls, gated hedge funds. Wait, add futures, cut to a fundable size, or close everything?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 80,
+       "text": "A: wait for redemptions",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 80,
+       "text": "B: add more futures",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 160,
+       "w": 350,
+       "h": 80,
+       "text": "C: cut to a fundable size",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 160,
+       "w": 350,
+       "h": 80,
+       "text": "D: close all futures now",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Waiting fails, because margin is due now, and the redemptions arrive in months, if at all. Adding futures fails too. The alpha leg is clearly not uncorrelated, and you'd just get bigger calls.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o2"
+      }
+     ]
+    },
+    {
+     "say": "Closing everything stops the cash drain, but locks in the loss and leaves the plan with the wrong stock exposure.",
+     "do": [
+      {
+       "dim": "o4"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's answer is C. Treat the two legs as one exposure, and cut the futures to a size your truly liquid money can fund.",
+     "do": [
+      {
+       "pulse": "o3"
+      },
+      {
+       "box": "c",
+       "x": 40,
+       "y": 275,
+       "w": 720,
+       "h": 100,
+       "text": "treat both legs as one exposure",
+       "sub": "size the overlay to the cash you can actually raise",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Big investors run this exact regression on every manager, before deciding how much to pay for what. A manager whose outperformance is mostly beta in disguise is just an expensive way to buy an index.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 90,
+       "text": "mostly beta = an expensive index",
+       "sub": "regress every manager before paying",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And portable alpha lets them mix and match. Hold bond-market beta, say, while still capturing a stock picker's genuine alpha, instead of being forced to take the stock market too as a package deal.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 90,
+       "text": "bond β",
+       "sub": "bought cheaply, separately",
+       "tone": "blue"
+      },
+      {
+       "box": "u3",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 90,
+       "text": "+ stock picker's α",
+       "sub": "hedged market-neutral",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "None of this works unless the alpha is a real, statistically defensible number, and not a lucky sample.",
+     "do": [
+      {
+       "note": "u4",
+       "x": 400,
+       "y": 330,
+       "text": "only if the alpha is real",
+       "size": 28,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways it goes wrong. One: a noisy intercept. A positive alpha from a short or noisy sample can be impossible to tell from zero. Check its standard error, and remember the multiple testing warning if you screened many managers to find this one.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 80,
+       "text": "noisy alpha",
+       "sub": "check its standard error",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: beta drifts. Say you sized the hedge to a beta of 1.2, but today's true beta is 1.5. How much market risk is still in the book? Pause and work it out.",
+     "speak": "Two: beta drifts. Say you sized the hedge to a beta of 1 point two, but today's true beta is 1 point five. How much market risk is still in the book? Pause and work it out.",
+     "ask": {
+      "q": "Hedge sized to beta 1.2, true beta now 1.5. How much beta is left in the book?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 80,
+       "text": "drifting beta",
+       "sub": "hedged 1.2, true 1.5",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "0.3 of a beta: 1.5 minus 1.2. You're under-hedged, and the very risk the hedge was meant to remove is back. The Kalman filter lesson's adaptive estimate is the principled fix.",
+     "speak": "nought point three of a beta: 1 point five minus 1 point two. You're under-hedged, and the very risk the hedge was meant to remove is back. The Kalman filter lesson's adaptive estimate is the principled fix.",
+     "do": [
+      {
+       "sub": "p2",
+       "text": "1.5 − 1.2 = 0.3 β left"
+      }
+     ]
+    },
+    {
+     "say": "Three: backtest inflation. Alpha measured only on the data a strategy was built on is the classic in-sample trap. Four: hedging isn't free. The deliverable alpha is the regression's alpha minus financing, borrowing and slippage.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "backtest inflation",
+       "sub": "in-sample alpha",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "hedging isn't free",
+       "sub": "α minus costs",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Has the desk tried this? Once, on its yield-spread currency sleeves. It regressed them on the factors that all six dollar pairs share, and hedged those factors out.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 80,
+       "text": "spread sleeves, shared dollar factors hedged out",
+       "sub": "ledger: spread-sleeve-factor-audit",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "On the original backtest, hedging raised the out-of-sample Sharpe ratio, combined 0.98 to 1.36, and cut the swings by about 60 percent. About 55 percent of the raw book's risk was factor risk that did not pay.",
+     "speak": "On the original backtest, hedging raised the out of sample Sharpe ratio, combined nought point nine eight to 1 point three six, and cut the swings by about 60 percent. About 55 percent of the raw book's risk was factor risk that did not pay.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 80,
+       "text": "original run: Sharpe 0.98 → 1.36, swings −60%",
+       "sub": "55% of risk was unpaid factor risk",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But the ledger has since corrected it. The 2-year sleeve it hedged does not hold up on point-in-time data, with a Sharpe of 0.09. So every number in that audit is unconfirmed until it's re-run.",
+     "speak": "But the ledger has since corrected it. The two year sleeve it hedged does not hold up on point in time data, with a Sharpe of nought point nought nine. So every number in that audit is unconfirmed until it's re-run.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 255,
+       "w": 720,
+       "h": 80,
+       "text": "corrected: the 2-year stream fails point-in-time",
+       "sub": "Sharpe 0.09 · every number above unconfirmed",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And the hedge could leave a net dollar bet in the book, so whether it's relative value, not a dollar bet, is unconfirmed too. The ledger files it as context, not a validated result. The lesson's badge says this hasn't been computed for any desk strategy, but this audit is one try; it just isn't trustworthy yet. Description, not advice.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 370,
+       "text": "verdict: context, not validated",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "note": "d2",
+       "x": 400,
+       "y": 410,
+       "text": "net dollar exposure not ruled out · description, not advice",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Any return splits into a ride on the market, beta, and a leftover, alpha, plus noise. Beta is the slope of the regression; alpha is the intercept.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 65,
+       "w": 680,
+       "h": 85,
+       "text": "R − Rf = α + β(Rm − Rf) + ε",
+       "sub": "slope = the ride, intercept = the skill",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Beta is cheap, and it's hedgeable: short beta units of the market and only alpha plus noise is left, which you can carry onto any other exposure. But that's a repackaging, not a new edge.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 85,
+       "text": "short β of the market → α + noise",
+       "sub": "portable, but only a repackaging",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And the residual can hide betas the regression never saw. In 2008, credit and liquidity sank both legs at once.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 265,
+       "w": 680,
+       "h": 85,
+       "text": "the leftover can hide other betas",
+       "sub": "2008: credit and liquidity",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator, the practice rounds, and the self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: calculator, practice rounds, self-test",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
