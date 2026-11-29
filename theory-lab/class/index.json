@@ -848,6 +848,13 @@
    "lesson": "lessons/qe-qt-balance-sheet.html"
   },
   {
+   "slug": "quantile-regression",
+   "title": "Quantile regression, from scratch",
+   "minutes": 20,
+   "blurb": "How a lopsided penalty turns an ordinary fitted line into a line through the bad tail, and why that shows risk the average hides. No maths background needed.",
+   "lesson": "lessons/quantile-regression.html"
+  },
+  {
    "slug": "random-matrix-theory",
    "title": "Random Matrix Theory, from scratch",
    "minutes": 18,
