@@ -1,0 +1,6069 @@
+{
+ "slug": "arima-var",
+ "title": "ARIMA and VAR, from scratch",
+ "lesson": "lessons/arima-var.html",
+ "minutes": 20,
+ "blurb": "A longer memory for one series, then several series modelled together, and what Granger causality does and doesn't mean. No maths background needed.",
+ "sources": [
+  "lessons/arima-var.html",
+  "js/deskEvidence.js: spread-leads-fx-hours, rates-spread-asset-lead, rate-diff-nq-leadlag"
+ ],
+ "scenes": [
+  {
+   "title": "Two blind spots",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the mean reversion class, one series was pulled back toward one average. One number, phi, said how strongly.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where we start: AR(1)",
+       "size": 26
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "Xₜ = c + ",
+         "a"
+        ],
+        [
+         "φ Xₜ₋₁",
+         "p",
+         "amber"
+        ],
+        [
+         " + εₜ",
+         "e"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 160,
+       "text": "today = a constant + a fraction of yesterday + a fresh shock",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That model is useful. But it has two blind spots built into it.",
+     "do": []
+    },
+    {
+     "say": "First, it only remembers yesterday. Nothing further back counts.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 210,
+       "w": 340,
+       "h": 110,
+       "text": "blind spot 1",
+       "size": 22,
+       "sub": "remembers one day only",
+       "tone": "red"
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 335,
+       "w": 340,
+       "h": 80,
+       "text": "fix: ARIMA",
+       "size": 22,
+       "sub": "a longer memory",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Second, it only knows about one series. There's no second variable in it, nothing that could lead or follow.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 210,
+       "w": 340,
+       "h": 110,
+       "text": "blind spot 2",
+       "size": 22,
+       "sub": "knows one series only",
+       "tone": "red"
+      },
+      {
+       "box": "f2",
+       "x": 420,
+       "y": 335,
+       "w": 340,
+       "h": 80,
+       "text": "fix: VAR",
+       "size": 22,
+       "sub": "several series together",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "This class fixes both. ARIMA gives one series a longer memory. VAR models several series at once. We'll take them in turn.",
+     "speak": "This class fixes both. arima gives one series a longer memory. V A R models several series at once. We'll take them in turn.",
+     "do": [
+      {
+       "pulse": "f1"
+      },
+      {
+       "pulse": "f2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The ball on a rubber band",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a ball tied to a post by a rubber band. Random pushes jostle it, and the band pulls it back. That's the simple model.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one ball, one post, one rubber band",
+       "size": 24
+      },
+      {
+       "box": "post",
+       "x": 60,
+       "y": 90,
+       "w": 90,
+       "h": 60,
+       "text": "post",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "chip": "ball",
+       "x": 320,
+       "y": 105,
+       "text": "ball",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "ball",
+        "post"
+       ],
+       "label": "band pulls back",
+       "tone": "blue",
+       "dash": true,
+       "bend": -40
+      }
+     ]
+    },
+    {
+     "say": "ARIMA adds two pieces of physics. First, a fading echo. A push from a few moments ago can still nudge the ball now, even after it's back near the post.",
+     "speak": "arima adds two pieces of physics. First, a fading echo. A push from a few moments ago can still nudge the ball now, even after it's back near the post.",
+     "do": [
+      {
+       "box": "m",
+       "x": 420,
+       "y": 80,
+       "w": 350,
+       "h": 90,
+       "text": "fading echo of past pushes",
+       "size": 20,
+       "sub": "= the MA part",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Second, sometimes the post itself is sliding across the floor. Pulling back toward a moving post makes no sense. So you track the post's drift and take it out first.",
+     "do": [
+      {
+       "box": "i",
+       "x": 420,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "the post is sliding",
+       "size": 20,
+       "sub": "= difference first: the I",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "VAR is a different picture. Two balls, each on its own post, and also tied to each other by a second band.",
+     "speak": "V A R is a different picture. Two balls, each on its own post, and also tied to each other by a second band.",
+     "do": [
+      {
+       "chip": "bx",
+       "x": 80,
+       "y": 330,
+       "text": "ball X",
+       "tone": "blue"
+      },
+      {
+       "chip": "by",
+       "x": 260,
+       "y": 330,
+       "text": "ball Y",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "bx",
+        "by"
+       ],
+       "label": "a second band",
+       "tone": "red",
+       "bend": -30
+      },
+      {
+       "box": "v",
+       "x": 420,
+       "y": 300,
+       "w": 350,
+       "h": 100,
+       "text": "two balls, linked",
+       "size": 22,
+       "sub": "= VAR",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Tug one, and the other may feel it a moment later. You can't tell which way the band pulls by watching one ball alone.",
+     "do": [
+      {
+       "pulse": "bx"
+      },
+      {
+       "pulse": "by"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A longer memory: AR(p)",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with memory. AR(1) says today is a constant, plus a fraction of yesterday, plus a fresh shock, epsilon: a surprise with no pattern.",
+     "speak": "Start with memory. A R one says today is a constant, plus a fraction of yesterday, plus a fresh shock, epsilon: a surprise with no pattern.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from one lag to p lags",
+       "size": 26
+      },
+      {
+       "eq": "a1",
+       "x": 400,
+       "y": 100,
+       "size": 30,
+       "parts": [
+        [
+         "Xₜ = c + φ₁Xₜ₋₁ + εₜ",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now let today depend on several past days, each with its own weight: phi one for yesterday, phi two for the day before, up to phi p for p days back.",
+     "do": [
+      {
+       "dim": "a1"
+      },
+      {
+       "eq": "ap",
+       "x": 400,
+       "y": 170,
+       "size": 30,
+       "parts": [
+        [
+         "Xₜ = c + ",
+         "c"
+        ],
+        [
+         "φ₁Xₜ₋₁",
+         "l1",
+         "amber"
+        ],
+        [
+         " + ",
+         "p1"
+        ],
+        [
+         "φ₂Xₜ₋₂",
+         "l2",
+         "amber"
+        ],
+        [
+         " + … + ",
+         "p2"
+        ],
+        [
+         "φₚXₜ₋ₚ",
+         "lp",
+         "amber"
+        ],
+        [
+         " + εₜ",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's AR(p), an autoregressive model of order p. Autoregressive just means the series is regressed on its own past.",
+     "speak": "That's A R p, an autoregressive model of order p. Autoregressive just means the series is regressed on its own past.",
+     "do": [
+      {
+       "box": "d",
+       "x": 200,
+       "y": 220,
+       "w": 400,
+       "h": 80,
+       "text": "AR(p)",
+       "size": 22,
+       "sub": "p = how many past days enter",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's the subtle part. Each phi measures what that day adds once you already know all the days in between. Not simply whether it's correlated with today.",
+     "do": [
+      {
+       "hl": "ap",
+       "part": "l2",
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 330,
+       "text": "φ₂: what two days ago adds, once you know yesterday",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That what's-new question is exactly what the PACF measures, the plot from the stationarity class. So the PACF is how you choose p.",
+     "speak": "That what's-new question is exactly what the P A C F measures, the plot from the stationarity class. So the P A C F is how you choose p.",
+     "do": [
+      {
+       "hl": "ap"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 380,
+       "text": "the PACF reads off p",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading p off the PACF",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the textbook picture of an AR(2), a series that remembers two days.",
+     "speak": "Here's the textbook picture of an A R two, a series that remembers two days.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a textbook AR(2): the fingerprint",
+       "size": 24
+      },
+      {
+       "chart": "pa",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 260,
+       "title": "PACF: what each lag adds",
+       "xd": [
+        0.3,
+        12.7
+       ],
+       "yd": [
+        -0.3,
+        1.15
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         12,
+         "12 lags"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "chart": "ac",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 260,
+       "title": "ACF: the total link",
+       "xd": [
+        0.3,
+        12.7
+       ],
+       "yd": [
+        -0.3,
+        1.15
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         12,
+         "12 lags"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "The PACF shows real spikes at lags one and two, then drops to zero. It cuts off at two, so p is two.",
+     "speak": "The P A C F shows real spikes at lags one and two, then drops to zero. It cuts off at two, so p is two.",
+     "do": [
+      {
+       "bars": "pab",
+       "chart": "pa",
+       "data": [
+        [
+         1,
+         0.714,
+         "",
+         "amber"
+        ],
+        [
+         2,
+         0.3,
+         "",
+         "amber"
+        ],
+        [
+         3,
+         -0.0,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         -0.0,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         -0.0,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         -0.0,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         -0.0,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 14
+      },
+      {
+       "note": "pan",
+       "chart": "pa",
+       "at": [
+        7,
+        0.62
+       ],
+       "text": "cuts off after 2",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The ACF looks different. It fades away slowly, well past lag two, because the memory is passed along the chain of days.",
+     "speak": "The A C F looks different. It fades away slowly, well past lag two, because the memory is passed along the chain of days.",
+     "do": [
+      {
+       "bars": "acb",
+       "chart": "ac",
+       "data": [
+        [
+         1,
+         0.714,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         0.657,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         0.543,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.469,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.397,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.339,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.289,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.246,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         0.21,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.179,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         0.152,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         0.13,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 14
+      },
+      {
+       "note": "acn",
+       "chart": "ac",
+       "at": [
+        8.5,
+        0.85
+       ],
+       "text": "fades slowly",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the rule is: PACF cuts off, ACF decays. Wherever the PACF stops is how far back the model needs to remember.",
+     "speak": "So the rule is: P A C F cuts off, A C F decays. Wherever the P A C F stops is how far back the model needs to remember.",
+     "do": [
+      {
+       "note": "r",
+       "x": 400,
+       "y": 380,
+       "text": "AR(p): PACF cuts off after p · ACF decays",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The other memory: MA(q)",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "AR only remembers past levels: where the series was. Some series carry a second kind of memory: past surprises.",
+     "speak": "A R only remembers past levels: where the series was. Some series carry a second kind of memory: past surprises.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a memory of past shocks",
+       "size": 26
+      },
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "Xₜ = εₜ",
+         "e"
+        ],
+        [
+         " + θ₁εₜ₋₁",
+         "t1",
+         null,
+         true
+        ],
+        [
+         " + θ₂εₜ₋₂ + …",
+         "tq",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's the moving-average model. Today is this period's shock, plus a weight theta one on last period's shock, up to theta q on the shock q periods back.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "t1",
+        "tq"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": [
+        "t1",
+        "tq"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "mn",
+       "x": 400,
+       "y": 160,
+       "text": "MA(q): up to q past shocks enter",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of a heater. An AR term is the room that's slow to cool after the heater's been on. The level itself is still off.",
+     "speak": "Think of a heater. An A R term is the room that's slow to cool after the heater's been on. The level itself is still off.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 70,
+       "y": 200,
+       "s": 0.8,
+       "tone": "red",
+       "label": ""
+      },
+      {
+       "box": "ar",
+       "x": 170,
+       "y": 205,
+       "w": 230,
+       "h": 110,
+       "text": "AR: the room",
+       "size": 22,
+       "sub": "still warm",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "An MA term is an echo. The heater is off and the room is back to normal, but a loud noise it made is still bouncing off the walls for a moment.",
+     "speak": "An M A term is an echo. The heater is off and the room is back to normal, but a loud noise it made is still bouncing off the walls for a moment.",
+     "do": [
+      {
+       "icon": "mg",
+       "name": "megaphone",
+       "x": 430,
+       "y": 200,
+       "s": 0.8,
+       "tone": "amber",
+       "label": ""
+      },
+      {
+       "box": "ma",
+       "x": 530,
+       "y": 205,
+       "w": 230,
+       "h": 110,
+       "text": "MA: the echo",
+       "size": 22,
+       "sub": "a passing ripple",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two channels: the level, and the ripple of a shock.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "AR: past levels  ·  MA: past shocks",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Level or echo?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the difference as a picture. Hit each model with a single shock, and watch what's left of it over the next few periods.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one shock, two kinds of memory (illustration)",
+       "size": 22
+      },
+      {
+       "chart": "ia",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 220,
+       "title": "AR: what's left of the shock",
+       "xd": [
+        -0.7,
+        7.7
+       ],
+       "yd": [
+        0,
+        1.1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "shock"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         7,
+         "7"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "chart": "im",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 220,
+       "title": "MA(1): what's left of the shock",
+       "xd": [
+        -0.7,
+        7.7
+       ],
+       "yd": [
+        0,
+        1.1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "shock"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         7,
+         "7"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "The AR response fades gradually, because each day inherits part of the day before. The MA response stops dead after q periods. Here q is one.",
+     "speak": "The A R response fades gradually, because each day inherits part of the day before. The M A response stops dead after q periods. Here q is one.",
+     "do": [
+      {
+       "bars": "iab",
+       "chart": "ia",
+       "data": [
+        [
+         0,
+         1.0,
+         "",
+         "blue"
+        ],
+        [
+         1,
+         0.7,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         0.49,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         0.343,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.24,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.168,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.118,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.082,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 16
+      },
+      {
+       "bars": "imb",
+       "chart": "im",
+       "data": [
+        [
+         0,
+         1.0,
+         "",
+         "amber"
+        ],
+        [
+         1,
+         0.6,
+         "",
+         "amber"
+        ],
+        [
+         2,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         3,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         4,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         5,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         6,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         7,
+         0.0,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 16
+      }
+     ]
+    },
+    {
+     "say": "In markets: a price slowly closing a gap to fair value is AR-like. A news shock that passes through by the next bar, but leaves a liquidity gap nudging returns for a bar or two, is MA-like.",
+     "speak": "In markets: a price slowly closing a gap to fair value is A R-like. A news shock that passes through by the next bar, but leaves a liquidity gap nudging returns for a bar or two, is M A-like.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 30,
+       "y": 310,
+       "w": 360,
+       "h": 90,
+       "text": "slow gap closing",
+       "size": 21,
+       "sub": "AR-like",
+       "tone": "blue"
+      },
+      {
+       "box": "x2",
+       "x": 410,
+       "y": 310,
+       "w": 360,
+       "h": 90,
+       "text": "a shock's short echo",
+       "size": 21,
+       "sub": "MA-like",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Quick check. In your own words, what's the practical difference between an AR term and an MA term? Pause and decide.",
+     "speak": "Quick check. In your own words, what's the practical difference between an A R term and an M A term? Pause and decide.",
+     "ask": {
+      "q": "What's the practical difference between an AR term and an MA term?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "An AR term ties today to past levels, where the series has been. An MA term ties today to past shocks, how big recent surprises were. The echo can linger after the level has reverted, and a real series can carry both.",
+     "speak": "An A R term ties today to past levels, where the series has been. An M A term ties today to past shocks, how big recent surprises were. The echo can linger after the level has reverted, and a real series can carry both.",
+     "do": [
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 425,
+       "text": "AR = past levels · MA = past shocks · a series can have both",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four shapes to match",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For MA, the fingerprint flips. Here's a textbook MA(2). Now it's the ACF that cuts off after lag two, and the PACF that decays.",
+     "speak": "For M A, the fingerprint flips. Here's a textbook M A two. Now it's the A C F that cuts off after lag two, and the P A C F that decays.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a textbook MA(2): the flipped fingerprint",
+       "size": 24
+      },
+      {
+       "chart": "mp",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 230,
+       "title": "PACF",
+       "xd": [
+        0.3,
+        12.7
+       ],
+       "yd": [
+        -0.4,
+        0.8
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.3,
+         "−0.3"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         12,
+         "12 lags"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "chart": "mc",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 230,
+       "title": "ACF",
+       "xd": [
+        0.3,
+        12.7
+       ],
+       "yd": [
+        -0.4,
+        0.8
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.3,
+         "−0.3"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         12,
+         "12 lags"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "mpb",
+       "chart": "mp",
+       "data": [
+        [
+         1,
+         0.538,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         -0.116,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         -0.088,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.087,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         -0.026,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         -0.01,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.014,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         -0.005,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         -0.001,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.002,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         -0.001,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         -0.0,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 14
+      },
+      {
+       "bars": "mcb",
+       "chart": "mc",
+       "data": [
+        [
+         1,
+         0.538,
+         "",
+         "amber"
+        ],
+        [
+         2,
+         0.207,
+         "",
+         "amber"
+        ],
+        [
+         3,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         0.0,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         0.0,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 14
+      },
+      {
+       "note": "mcn",
+       "chart": "mc",
+       "at": [
+        7.5,
+        0.55
+       ],
+       "text": "cuts off after 2",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Put all four shapes side by side. Pure AR: the PACF cuts off and the ACF decays. Pure MA: the ACF cuts off and the PACF decays.",
+     "speak": "Put all four shapes side by side. Pure A R: the P A C F cuts off and the A C F decays. Pure M A: the A C F cuts off and the P A C F decays.",
+     "do": [
+      {
+       "hide": "mp"
+      },
+      {
+       "hide": "mc"
+      },
+      {
+       "hide": "mpb"
+      },
+      {
+       "hide": "mcb"
+      },
+      {
+       "hide": "mcn"
+      },
+      {
+       "hide": "t"
+      },
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 40,
+       "text": "the four shapes (identification)",
+       "size": 26
+      },
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "PACF cuts off\nACF decays",
+       "size": 22,
+       "sub": "→ pure AR(p)",
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "ACF cuts off\nPACF decays",
+       "size": 22,
+       "sub": "→ pure MA(q)",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If both decay gradually, with no sharp cutoff anywhere, it's a mixed model with both kinds of memory, called ARMA.",
+     "speak": "If both decay gradually, with no sharp cutoff anywhere, it's a mixed model with both kinds of memory, called arma.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 40,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "both decay\ngradually",
+       "size": 22,
+       "sub": "→ mixed ARMA(p,q)",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And if neither cuts off at all, the series is probably still not stationary. Difference it again before you trust either plot.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 410,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "neither cuts off\nat all",
+       "size": 22,
+       "sub": "→ not stationary yet",
+       "tone": "red"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "matching these shapes is step one of the recipe",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The sliding post: differencing",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Everything so far assumes the series is stationary. Same mean, same size of swings, same lag pattern, whatever the date. Most raw prices fail that. They trend, with no fixed mean to come back to.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a trending price: no fixed home",
+       "size": 26
+      },
+      {
+       "line": "lvl",
+       "points": [
+        [
+         48.0,
+         212.0
+        ],
+        [
+         50.4,
+         211.9
+        ],
+        [
+         52.7,
+         209.7
+        ],
+        [
+         55.1,
+         208.6
+        ],
+        [
+         57.4,
+         210.2
+        ],
+        [
+         59.8,
+         210.0
+        ],
+        [
+         62.1,
+         210.4
+        ],
+        [
+         64.5,
+         209.9
+        ],
+        [
+         66.8,
+         211.5
+        ],
+        [
+         69.2,
+         210.9
+        ],
+        [
+         71.5,
+         210.4
+        ],
+        [
+         73.9,
+         208.2
+        ],
+        [
+         76.3,
+         207.6
+        ],
+        [
+         78.6,
+         206.7
+        ],
+        [
+         81.0,
+         208.1
+        ],
+        [
+         83.3,
+         205.2
+        ],
+        [
+         85.7,
+         207.2
+        ],
+        [
+         88.0,
+         205.6
+        ],
+        [
+         90.4,
+         205.7
+        ],
+        [
+         92.7,
+         206.4
+        ],
+        [
+         95.1,
+         206.9
+        ],
+        [
+         97.4,
+         207.4
+        ],
+        [
+         99.8,
+         206.6
+        ],
+        [
+         102.2,
+         206.5
+        ],
+        [
+         104.5,
+         204.4
+        ],
+        [
+         106.9,
+         206.3
+        ],
+        [
+         109.2,
+         206.0
+        ],
+        [
+         111.6,
+         206.8
+        ],
+        [
+         113.9,
+         205.6
+        ],
+        [
+         116.3,
+         207.7
+        ],
+        [
+         118.6,
+         207.9
+        ],
+        [
+         121.0,
+         207.3
+        ],
+        [
+         123.3,
+         208.8
+        ],
+        [
+         125.7,
+         207.3
+        ],
+        [
+         128.1,
+         206.8
+        ],
+        [
+         130.4,
+         205.3
+        ],
+        [
+         132.8,
+         203.9
+        ],
+        [
+         135.1,
+         204.8
+        ],
+        [
+         137.5,
+         205.4
+        ],
+        [
+         139.8,
+         205.4
+        ],
+        [
+         142.2,
+         204.2
+        ],
+        [
+         144.5,
+         202.9
+        ],
+        [
+         146.9,
+         203.4
+        ],
+        [
+         149.2,
+         203.9
+        ],
+        [
+         151.6,
+         204.5
+        ],
+        [
+         154.0,
+         204.9
+        ],
+        [
+         156.3,
+         204.9
+        ],
+        [
+         158.7,
+         204.7
+        ],
+        [
+         161.0,
+         202.0
+        ],
+        [
+         163.4,
+         202.3
+        ],
+        [
+         165.7,
+         202.4
+        ],
+        [
+         168.1,
+         201.6
+        ],
+        [
+         170.4,
+         202.4
+        ],
+        [
+         172.8,
+         202.5
+        ],
+        [
+         175.1,
+         202.2
+        ],
+        [
+         177.5,
+         201.0
+        ],
+        [
+         179.9,
+         202.3
+        ],
+        [
+         182.2,
+         200.4
+        ],
+        [
+         184.6,
+         200.5
+        ],
+        [
+         186.9,
+         200.0
+        ],
+        [
+         189.3,
+         198.7
+        ],
+        [
+         191.6,
+         197.6
+        ],
+        [
+         194.0,
+         196.1
+        ],
+        [
+         196.3,
+         195.6
+        ],
+        [
+         198.7,
+         195.4
+        ],
+        [
+         201.0,
+         194.7
+        ],
+        [
+         203.4,
+         195.6
+        ],
+        [
+         205.8,
+         193.9
+        ],
+        [
+         208.1,
+         194.5
+        ],
+        [
+         210.5,
+         195.6
+        ],
+        [
+         212.8,
+         192.9
+        ],
+        [
+         215.2,
+         192.8
+        ],
+        [
+         217.5,
+         193.9
+        ],
+        [
+         219.9,
+         191.4
+        ],
+        [
+         222.2,
+         191.5
+        ],
+        [
+         224.6,
+         190.0
+        ],
+        [
+         226.9,
+         190.7
+        ],
+        [
+         229.3,
+         190.7
+        ],
+        [
+         231.7,
+         192.4
+        ],
+        [
+         234.0,
+         194.3
+        ],
+        [
+         236.4,
+         195.2
+        ],
+        [
+         238.7,
+         195.0
+        ],
+        [
+         241.1,
+         193.7
+        ],
+        [
+         243.4,
+         190.6
+        ],
+        [
+         245.8,
+         191.5
+        ],
+        [
+         248.1,
+         190.0
+        ],
+        [
+         250.5,
+         190.5
+        ],
+        [
+         252.8,
+         190.3
+        ],
+        [
+         255.2,
+         191.8
+        ],
+        [
+         257.6,
+         193.2
+        ],
+        [
+         259.9,
+         193.8
+        ],
+        [
+         262.3,
+         194.9
+        ],
+        [
+         264.6,
+         194.6
+        ],
+        [
+         267.0,
+         195.2
+        ],
+        [
+         269.3,
+         193.4
+        ],
+        [
+         271.7,
+         192.9
+        ],
+        [
+         274.0,
+         192.5
+        ],
+        [
+         276.4,
+         190.8
+        ],
+        [
+         278.7,
+         189.9
+        ],
+        [
+         281.1,
+         189.7
+        ],
+        [
+         283.5,
+         189.5
+        ],
+        [
+         285.8,
+         189.4
+        ],
+        [
+         288.2,
+         187.8
+        ],
+        [
+         290.5,
+         186.6
+        ],
+        [
+         292.9,
+         185.9
+        ],
+        [
+         295.2,
+         184.7
+        ],
+        [
+         297.6,
+         185.0
+        ],
+        [
+         299.9,
+         184.1
+        ],
+        [
+         302.3,
+         185.5
+        ],
+        [
+         304.6,
+         183.6
+        ],
+        [
+         307.0,
+         183.2
+        ],
+        [
+         309.4,
+         182.7
+        ],
+        [
+         311.7,
+         181.7
+        ],
+        [
+         314.1,
+         181.4
+        ],
+        [
+         316.4,
+         181.4
+        ],
+        [
+         318.8,
+         179.7
+        ],
+        [
+         321.1,
+         179.3
+        ],
+        [
+         323.5,
+         180.1
+        ],
+        [
+         325.8,
+         179.3
+        ],
+        [
+         328.2,
+         181.0
+        ],
+        [
+         330.5,
+         178.8
+        ],
+        [
+         332.9,
+         178.7
+        ],
+        [
+         335.3,
+         178.3
+        ],
+        [
+         337.6,
+         175.4
+        ],
+        [
+         340.0,
+         172.6
+        ],
+        [
+         342.3,
+         172.1
+        ],
+        [
+         344.7,
+         171.1
+        ],
+        [
+         347.0,
+         169.6
+        ],
+        [
+         349.4,
+         167.3
+        ],
+        [
+         351.7,
+         167.2
+        ],
+        [
+         354.1,
+         166.7
+        ],
+        [
+         356.4,
+         165.0
+        ],
+        [
+         358.8,
+         164.4
+        ],
+        [
+         361.2,
+         163.2
+        ],
+        [
+         363.5,
+         162.2
+        ],
+        [
+         365.9,
+         163.2
+        ],
+        [
+         368.2,
+         163.9
+        ],
+        [
+         370.6,
+         166.7
+        ],
+        [
+         372.9,
+         166.8
+        ],
+        [
+         375.3,
+         164.9
+        ],
+        [
+         377.6,
+         165.9
+        ],
+        [
+         380.0,
+         164.2
+        ],
+        [
+         382.3,
+         162.7
+        ],
+        [
+         384.7,
+         162.5
+        ],
+        [
+         387.1,
+         162.2
+        ],
+        [
+         389.4,
+         161.8
+        ],
+        [
+         391.8,
+         162.5
+        ],
+        [
+         394.1,
+         162.6
+        ],
+        [
+         396.5,
+         162.3
+        ],
+        [
+         398.8,
+         161.3
+        ],
+        [
+         401.2,
+         160.1
+        ],
+        [
+         403.5,
+         160.7
+        ],
+        [
+         405.9,
+         159.4
+        ],
+        [
+         408.2,
+         160.0
+        ],
+        [
+         410.6,
+         159.9
+        ],
+        [
+         412.9,
+         159.2
+        ],
+        [
+         415.3,
+         158.9
+        ],
+        [
+         417.7,
+         158.8
+        ],
+        [
+         420.0,
+         158.2
+        ],
+        [
+         422.4,
+         158.5
+        ],
+        [
+         424.7,
+         159.0
+        ],
+        [
+         427.1,
+         159.0
+        ],
+        [
+         429.4,
+         157.5
+        ],
+        [
+         431.8,
+         157.4
+        ],
+        [
+         434.1,
+         154.8
+        ],
+        [
+         436.5,
+         154.3
+        ],
+        [
+         438.8,
+         157.5
+        ],
+        [
+         441.2,
+         157.7
+        ],
+        [
+         443.6,
+         155.5
+        ],
+        [
+         445.9,
+         155.2
+        ],
+        [
+         448.3,
+         155.4
+        ],
+        [
+         450.6,
+         156.1
+        ],
+        [
+         453.0,
+         154.3
+        ],
+        [
+         455.3,
+         152.8
+        ],
+        [
+         457.7,
+         151.7
+        ],
+        [
+         460.0,
+         150.9
+        ],
+        [
+         462.4,
+         149.0
+        ],
+        [
+         464.7,
+         147.7
+        ],
+        [
+         467.1,
+         148.9
+        ],
+        [
+         469.5,
+         147.7
+        ],
+        [
+         471.8,
+         147.2
+        ],
+        [
+         474.2,
+         147.0
+        ],
+        [
+         476.5,
+         145.8
+        ],
+        [
+         478.9,
+         145.5
+        ],
+        [
+         481.2,
+         148.6
+        ],
+        [
+         483.6,
+         146.5
+        ],
+        [
+         485.9,
+         145.0
+        ],
+        [
+         488.3,
+         144.9
+        ],
+        [
+         490.6,
+         145.0
+        ],
+        [
+         493.0,
+         144.5
+        ],
+        [
+         495.4,
+         145.7
+        ],
+        [
+         497.7,
+         145.0
+        ],
+        [
+         500.1,
+         145.0
+        ],
+        [
+         502.4,
+         145.1
+        ],
+        [
+         504.8,
+         145.9
+        ],
+        [
+         507.1,
+         146.4
+        ],
+        [
+         509.5,
+         144.8
+        ],
+        [
+         511.8,
+         143.0
+        ],
+        [
+         514.2,
+         142.1
+        ],
+        [
+         516.5,
+         141.8
+        ],
+        [
+         518.9,
+         142.6
+        ],
+        [
+         521.3,
+         141.4
+        ],
+        [
+         523.6,
+         139.3
+        ],
+        [
+         526.0,
+         140.9
+        ],
+        [
+         528.3,
+         139.2
+        ],
+        [
+         530.7,
+         141.4
+        ],
+        [
+         533.0,
+         141.5
+        ],
+        [
+         535.4,
+         140.8
+        ],
+        [
+         537.7,
+         142.1
+        ],
+        [
+         540.1,
+         143.6
+        ],
+        [
+         542.4,
+         143.1
+        ],
+        [
+         544.8,
+         141.8
+        ],
+        [
+         547.2,
+         142.0
+        ],
+        [
+         549.5,
+         140.2
+        ],
+        [
+         551.9,
+         140.8
+        ],
+        [
+         554.2,
+         138.4
+        ],
+        [
+         556.6,
+         138.0
+        ],
+        [
+         558.9,
+         137.4
+        ],
+        [
+         561.3,
+         136.4
+        ],
+        [
+         563.6,
+         135.8
+        ],
+        [
+         566.0,
+         133.3
+        ],
+        [
+         568.3,
+         130.4
+        ],
+        [
+         570.7,
+         129.5
+        ],
+        [
+         573.1,
+         129.4
+        ],
+        [
+         575.4,
+         130.5
+        ],
+        [
+         577.8,
+         131.1
+        ],
+        [
+         580.1,
+         130.8
+        ],
+        [
+         582.5,
+         130.6
+        ],
+        [
+         584.8,
+         130.4
+        ],
+        [
+         587.2,
+         130.1
+        ],
+        [
+         589.5,
+         129.2
+        ],
+        [
+         591.9,
+         130.5
+        ],
+        [
+         594.2,
+         131.4
+        ],
+        [
+         596.6,
+         129.8
+        ],
+        [
+         599.0,
+         128.5
+        ],
+        [
+         601.3,
+         128.8
+        ],
+        [
+         603.7,
+         127.0
+        ],
+        [
+         606.0,
+         127.5
+        ],
+        [
+         608.4,
+         127.5
+        ],
+        [
+         610.7,
+         129.4
+        ],
+        [
+         613.1,
+         128.1
+        ],
+        [
+         615.4,
+         127.8
+        ],
+        [
+         617.8,
+         126.3
+        ],
+        [
+         620.1,
+         125.1
+        ],
+        [
+         622.5,
+         124.7
+        ],
+        [
+         624.9,
+         124.2
+        ],
+        [
+         627.2,
+         122.6
+        ],
+        [
+         629.6,
+         122.4
+        ],
+        [
+         631.9,
+         122.3
+        ],
+        [
+         634.3,
+         121.9
+        ],
+        [
+         636.6,
+         120.7
+        ],
+        [
+         639.0,
+         119.3
+        ],
+        [
+         641.3,
+         116.7
+        ],
+        [
+         643.7,
+         116.5
+        ],
+        [
+         646.0,
+         114.7
+        ],
+        [
+         648.4,
+         115.1
+        ],
+        [
+         650.8,
+         114.1
+        ],
+        [
+         653.1,
+         113.6
+        ],
+        [
+         655.5,
+         111.3
+        ],
+        [
+         657.8,
+         110.2
+        ],
+        [
+         660.2,
+         110.4
+        ],
+        [
+         662.5,
+         109.4
+        ],
+        [
+         664.9,
+         108.6
+        ],
+        [
+         667.2,
+         108.7
+        ],
+        [
+         669.6,
+         108.7
+        ],
+        [
+         671.9,
+         109.4
+        ],
+        [
+         674.3,
+         105.8
+        ],
+        [
+         676.7,
+         105.3
+        ],
+        [
+         679.0,
+         103.9
+        ],
+        [
+         681.4,
+         104.9
+        ],
+        [
+         683.7,
+         105.8
+        ],
+        [
+         686.1,
+         105.6
+        ],
+        [
+         688.4,
+         105.4
+        ],
+        [
+         690.8,
+         104.2
+        ],
+        [
+         693.1,
+         105.0
+        ],
+        [
+         695.5,
+         104.0
+        ],
+        [
+         697.8,
+         101.9
+        ],
+        [
+         700.2,
+         102.6
+        ],
+        [
+         702.6,
+         101.2
+        ],
+        [
+         704.9,
+         101.9
+        ],
+        [
+         707.3,
+         101.2
+        ],
+        [
+         709.6,
+         100.4
+        ],
+        [
+         712.0,
+         98.0
+        ],
+        [
+         714.3,
+         98.5
+        ],
+        [
+         716.7,
+         97.9
+        ],
+        [
+         719.0,
+         96.4
+        ],
+        [
+         721.4,
+         97.4
+        ],
+        [
+         723.7,
+         97.0
+        ],
+        [
+         726.1,
+         97.7
+        ],
+        [
+         728.5,
+         98.2
+        ],
+        [
+         730.8,
+         97.0
+        ],
+        [
+         733.2,
+         95.9
+        ],
+        [
+         735.5,
+         92.5
+        ],
+        [
+         737.9,
+         90.5
+        ],
+        [
+         740.2,
+         88.7
+        ],
+        [
+         742.6,
+         88.5
+        ],
+        [
+         744.9,
+         88.5
+        ],
+        [
+         747.3,
+         88.0
+        ],
+        [
+         749.6,
+         90.3
+        ],
+        [
+         752.0,
+         88.0
+        ]
+       ],
+       "tone": "red",
+       "width": 2.4,
+       "ms": 1600
+      },
+      {
+       "note": "ln",
+       "x": 60,
+       "y": 90,
+       "text": "price level (simulated)",
+       "size": 20,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Picture a hot air balloon steadily climbing while it bounces. The climb drowns out the bounce. But look at the change in height each minute, and the bounce appears.",
+     "do": [
+      {
+       "icon": "bal",
+       "name": "rocket",
+       "x": 60,
+       "y": 112,
+       "s": 0.55,
+       "tone": "amber",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "say": "That's differencing. Take each value minus the one before. Delta X t equals X t minus X t minus one.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 235,
+       "size": 30,
+       "parts": [
+        [
+         "ΔXₜ = Xₜ − Xₜ₋₁",
+         "a"
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "line": "dif",
+       "points": [
+        [
+         48.0,
+         324.6
+        ],
+        [
+         50.4,
+         290.9
+        ],
+        [
+         52.7,
+         309.3
+        ],
+        [
+         55.1,
+         351.5
+        ],
+        [
+         57.4,
+         321.5
+        ],
+        [
+         59.8,
+         332.9
+        ],
+        [
+         62.2,
+         318.7
+        ],
+        [
+         64.5,
+         350.9
+        ],
+        [
+         66.9,
+         317.0
+        ],
+        [
+         69.3,
+         317.1
+        ],
+        [
+         71.6,
+         292.5
+        ],
+        [
+         74.0,
+         315.6
+        ],
+        [
+         76.3,
+         312.1
+        ],
+        [
+         78.7,
+         348.8
+        ],
+        [
+         81.1,
+         280.1
+        ],
+        [
+         83.4,
+         356.6
+        ],
+        [
+         85.8,
+         301.2
+        ],
+        [
+         88.2,
+         327.5
+        ],
+        [
+         90.5,
+         337.6
+        ],
+        [
+         92.9,
+         333.5
+        ],
+        [
+         95.2,
+         333.8
+        ],
+        [
+         97.6,
+         314.5
+        ],
+        [
+         100.0,
+         323.5
+        ],
+        [
+         102.3,
+         294.2
+        ],
+        [
+         104.7,
+         355.0
+        ],
+        [
+         107.1,
+         321.5
+        ],
+        [
+         109.4,
+         337.8
+        ],
+        [
+         111.8,
+         307.2
+        ],
+        [
+         114.1,
+         360.3
+        ],
+        [
+         116.5,
+         327.7
+        ],
+        [
+         118.9,
+         317.6
+        ],
+        [
+         121.2,
+         348.7
+        ],
+        [
+         123.6,
+         303.4
+        ],
+        [
+         126.0,
+         318.2
+        ],
+        [
+         128.3,
+         303.0
+        ],
+        [
+         130.7,
+         303.8
+        ],
+        [
+         133.0,
+         339.4
+        ],
+        [
+         135.4,
+         336.1
+        ],
+        [
+         137.8,
+         325.2
+        ],
+        [
+         140.1,
+         307.7
+        ],
+        [
+         142.5,
+         305.8
+        ],
+        [
+         144.9,
+         334.5
+        ],
+        [
+         147.2,
+         332.6
+        ],
+        [
+         149.6,
+         336.1
+        ],
+        [
+         151.9,
+         332.2
+        ],
+        [
+         154.3,
+         325.8
+        ],
+        [
+         156.7,
+         323.9
+        ],
+        [
+         159.0,
+         283.7
+        ],
+        [
+         161.4,
+         330.7
+        ],
+        [
+         163.8,
+         326.7
+        ],
+        [
+         166.1,
+         313.0
+        ],
+        [
+         168.5,
+         338.9
+        ],
+        [
+         170.8,
+         328.2
+        ],
+        [
+         173.2,
+         321.2
+        ],
+        [
+         175.6,
+         307.2
+        ],
+        [
+         177.9,
+         345.6
+        ],
+        [
+         180.3,
+         296.3
+        ],
+        [
+         182.7,
+         327.9
+        ],
+        [
+         185.0,
+         318.3
+        ],
+        [
+         187.4,
+         305.9
+        ],
+        [
+         189.7,
+         309.3
+        ],
+        [
+         192.1,
+         302.0
+        ],
+        [
+         194.5,
+         318.3
+        ],
+        [
+         196.8,
+         321.8
+        ],
+        [
+         199.2,
+         315.6
+        ],
+        [
+         201.6,
+         339.7
+        ],
+        [
+         203.9,
+         299.2
+        ],
+        [
+         206.3,
+         335.7
+        ],
+        [
+         208.6,
+         344.6
+        ],
+        [
+         211.0,
+         283.7
+        ],
+        [
+         213.4,
+         323.9
+        ],
+        [
+         215.7,
+         343.1
+        ],
+        [
+         218.1,
+         287.5
+        ],
+        [
+         220.5,
+         327.5
+        ],
+        [
+         222.8,
+         302.0
+        ],
+        [
+         225.2,
+         336.7
+        ],
+        [
+         227.5,
+         326.0
+        ],
+        [
+         229.9,
+         352.4
+        ],
+        [
+         232.3,
+         356.5
+        ],
+        [
+         234.6,
+         339.4
+        ],
+        [
+         237.0,
+         322.9
+        ],
+        [
+         239.4,
+         306.8
+        ],
+        [
+         241.7,
+         276.9
+        ],
+        [
+         244.1,
+         340.4
+        ],
+        [
+         246.4,
+         302.9
+        ],
+        [
+         248.8,
+         332.5
+        ],
+        [
+         251.2,
+         324.2
+        ],
+        [
+         253.5,
+         348.6
+        ],
+        [
+         255.9,
+         348.6
+        ],
+        [
+         258.3,
+         335.7
+        ],
+        [
+         260.6,
+         343.3
+        ],
+        [
+         263.0,
+         321.5
+        ],
+        [
+         265.3,
+         334.3
+        ],
+        [
+         267.7,
+         298.5
+        ],
+        [
+         270.1,
+         318.6
+        ],
+        [
+         272.4,
+         318.4
+        ],
+        [
+         274.8,
+         300.6
+        ],
+        [
+         277.2,
+         311.9
+        ],
+        [
+         279.5,
+         322.1
+        ],
+        [
+         281.9,
+         323.1
+        ],
+        [
+         284.2,
+         323.7
+        ],
+        [
+         286.6,
+         301.7
+        ],
+        [
+         289.0,
+         307.1
+        ],
+        [
+         291.3,
+         314.7
+        ],
+        [
+         293.7,
+         306.8
+        ],
+        [
+         296.1,
+         331.4
+        ],
+        [
+         298.4,
+         312.1
+        ],
+        [
+         300.8,
+         347.3
+        ],
+        [
+         303.1,
+         296.7
+        ],
+        [
+         305.5,
+         319.8
+        ],
+        [
+         307.9,
+         318.1
+        ],
+        [
+         310.2,
+         310.4
+        ],
+        [
+         312.6,
+         321.6
+        ],
+        [
+         315.0,
+         326.1
+        ],
+        [
+         317.3,
+         299.6
+        ],
+        [
+         319.7,
+         319.3
+        ],
+        [
+         322.0,
+         338.2
+        ],
+        [
+         324.4,
+         313.4
+        ],
+        [
+         326.8,
+         352.7
+        ],
+        [
+         329.1,
+         291.1
+        ],
+        [
+         331.5,
+         324.6
+        ],
+        [
+         333.9,
+         320.6
+        ],
+        [
+         336.2,
+         280.0
+        ],
+        [
+         338.6,
+         282.0
+        ],
+        [
+         340.9,
+         319.3
+        ],
+        [
+         343.3,
+         310.0
+        ],
+        [
+         345.7,
+         301.4
+        ],
+        [
+         348.0,
+         290.6
+        ],
+        [
+         350.4,
+         323.8
+        ],
+        [
+         352.8,
+         319.0
+        ],
+        [
+         355.1,
+         299.0
+        ],
+        [
+         357.5,
+         316.5
+        ],
+        [
+         359.8,
+         307.6
+        ],
+        [
+         362.2,
+         310.3
+        ],
+        [
+         364.6,
+         342.3
+        ],
+        [
+         366.9,
+         337.2
+        ],
+        [
+         369.3,
+         369.9
+        ],
+        [
+         371.7,
+         326.2
+        ],
+        [
+         374.0,
+         296.9
+        ],
+        [
+         376.4,
+         341.8
+        ],
+        [
+         378.7,
+         298.8
+        ],
+        [
+         381.1,
+         303.1
+        ],
+        [
+         383.5,
+         322.4
+        ],
+        [
+         385.8,
+         321.6
+        ],
+        [
+         388.2,
+         319.9
+        ],
+        [
+         390.6,
+         337.2
+        ],
+        [
+         392.9,
+         326.6
+        ],
+        [
+         395.3,
+         322.3
+        ],
+        [
+         397.6,
+         310.2
+        ],
+        [
+         400.0,
+         306.9
+        ],
+        [
+         402.4,
+         335.1
+        ],
+        [
+         404.7,
+         306.3
+        ],
+        [
+         407.1,
+         335.7
+        ],
+        [
+         409.4,
+         324.5
+        ],
+        [
+         411.8,
+         314.7
+        ],
+        [
+         414.2,
+         321.9
+        ],
+        [
+         416.5,
+         323.8
+        ],
+        [
+         418.9,
+         316.5
+        ],
+        [
+         421.3,
+         331.6
+        ],
+        [
+         423.6,
+         333.4
+        ],
+        [
+         426.0,
+         325.2
+        ],
+        [
+         428.3,
+         303.8
+        ],
+        [
+         430.7,
+         323.3
+        ],
+        [
+         433.1,
+         286.5
+        ],
+        [
+         435.4,
+         317.5
+        ],
+        [
+         437.8,
+         376.0
+        ],
+        [
+         440.2,
+         329.5
+        ],
+        [
+         442.5,
+         290.9
+        ],
+        [
+         444.9,
+         321.3
+        ],
+        [
+         447.2,
+         329.5
+        ],
+        [
+         449.6,
+         337.5
+        ],
+        [
+         452.0,
+         297.2
+        ],
+        [
+         454.3,
+         303.0
+        ],
+        [
+         456.7,
+         309.1
+        ],
+        [
+         459.1,
+         313.6
+        ],
+        [
+         461.4,
+         295.0
+        ],
+        [
+         463.8,
+         306.4
+        ],
+        [
+         466.1,
+         344.0
+        ],
+        [
+         468.5,
+         307.3
+        ],
+        [
+         470.9,
+         318.3
+        ],
+        [
+         473.2,
+         323.5
+        ],
+        [
+         475.6,
+         307.4
+        ],
+        [
+         478.0,
+         320.9
+        ],
+        [
+         480.3,
+         375.3
+        ],
+        [
+         482.7,
+         292.9
+        ],
+        [
+         485.0,
+         302.4
+        ],
+        [
+         487.4,
+         323.7
+        ],
+        [
+         489.8,
+         328.3
+        ],
+        [
+         492.1,
+         317.3
+        ],
+        [
+         494.5,
+         345.0
+        ],
+        [
+         496.9,
+         315.8
+        ],
+        [
+         499.2,
+         325.7
+        ],
+        [
+         501.6,
+         327.9
+        ],
+        [
+         503.9,
+         338.4
+        ],
+        [
+         506.3,
+         333.9
+        ],
+        [
+         508.7,
+         301.1
+        ],
+        [
+         511.0,
+         297.0
+        ],
+        [
+         513.4,
+         312.2
+        ],
+        [
+         515.8,
+         322.3
+        ],
+        [
+         518.1,
+         337.5
+        ],
+        [
+         520.5,
+         308.3
+        ],
+        [
+         522.8,
+         291.9
+        ],
+        [
+         525.2,
+         351.1
+        ],
+        [
+         527.6,
+         299.9
+        ],
+        [
+         529.9,
+         361.2
+        ],
+        [
+         532.3,
+         327.7
+        ],
+        [
+         534.7,
+         314.4
+        ],
+        [
+         537.0,
+         346.5
+        ],
+        [
+         539.4,
+         349.3
+        ],
+        [
+         541.7,
+         318.0
+        ],
+        [
+         544.1,
+         305.4
+        ],
+        [
+         546.5,
+         330.2
+        ],
+        [
+         548.8,
+         296.8
+        ],
+        [
+         551.2,
+         335.7
+        ],
+        [
+         553.6,
+         289.3
+        ],
+        [
+         555.9,
+         319.2
+        ],
+        [
+         558.3,
+         317.1
+        ],
+        [
+         560.6,
+         310.2
+        ],
+        [
+         563.0,
+         315.6
+        ],
+        [
+         565.4,
+         287.6
+        ],
+        [
+         567.7,
+         281.0
+        ],
+        [
+         570.1,
+         311.4
+        ],
+        [
+         572.5,
+         324.5
+        ],
+        [
+         574.8,
+         343.0
+        ],
+        [
+         577.2,
+         335.3
+        ],
+        [
+         579.5,
+         321.3
+        ],
+        [
+         581.9,
+         323.3
+        ],
+        [
+         584.3,
+         322.2
+        ],
+        [
+         586.6,
+         321.3
+        ],
+        [
+         589.0,
+         312.4
+        ],
+        [
+         591.4,
+         346.2
+        ],
+        [
+         593.7,
+         340.3
+        ],
+        [
+         596.1,
+         300.9
+        ],
+        [
+         598.4,
+         306.1
+        ],
+        [
+         600.8,
+         331.3
+        ],
+        [
+         603.2,
+         297.7
+        ],
+        [
+         605.5,
+         333.8
+        ],
+        [
+         607.9,
+         326.1
+        ],
+        [
+         610.3,
+         354.9
+        ],
+        [
+         612.6,
+         305.9
+        ],
+        [
+         615.0,
+         321.6
+        ],
+        [
+         617.3,
+         301.8
+        ],
+        [
+         619.7,
+         308.4
+        ],
+        [
+         622.1,
+         319.6
+        ],
+        [
+         624.4,
+         318.4
+        ],
+        [
+         626.8,
+         299.4
+        ],
+        [
+         629.2,
+         324.3
+        ],
+        [
+         631.5,
+         324.1
+        ],
+        [
+         633.9,
+         320.0
+        ],
+        [
+         636.2,
+         306.4
+        ],
+        [
+         638.6,
+         304.2
+        ],
+        [
+         641.0,
+         286.0
+        ],
+        [
+         643.3,
+         322.5
+        ],
+        [
+         645.7,
+         297.8
+        ],
+        [
+         648.1,
+         332.9
+        ],
+        [
+         650.4,
+         309.8
+        ],
+        [
+         652.8,
+         318.5
+        ],
+        [
+         655.1,
+         288.9
+        ],
+        [
+         657.5,
+         309.5
+        ],
+        [
+         659.9,
+         328.9
+        ],
+        [
+         662.2,
+         310.1
+        ],
+        [
+         664.6,
+         314.3
+        ],
+        [
+         667.0,
+         326.4
+        ],
+        [
+         669.3,
+         326.0
+        ],
+        [
+         671.7,
+         337.9
+        ],
+        [
+         674.0,
+         270.0
+        ],
+        [
+         676.4,
+         318.1
+        ],
+        [
+         678.8,
+         302.7
+        ],
+        [
+         681.1,
+         341.9
+        ],
+        [
+         683.5,
+         340.5
+        ],
+        [
+         685.9,
+         323.3
+        ],
+        [
+         688.2,
+         323.3
+        ],
+        [
+         690.6,
+         305.8
+        ],
+        [
+         692.9,
+         338.9
+        ],
+        [
+         695.3,
+         310.6
+        ],
+        [
+         697.7,
+         292.7
+        ],
+        [
+         700.0,
+         337.3
+        ],
+        [
+         702.4,
+         303.8
+        ],
+        [
+         704.8,
+         338.1
+        ],
+        [
+         707.1,
+         314.2
+        ],
+        [
+         709.5,
+         313.8
+        ],
+        [
+         711.8,
+         288.6
+        ],
+        [
+         714.2,
+         333.2
+        ],
+        [
+         716.6,
+         317.4
+        ],
+        [
+         718.9,
+         301.4
+        ],
+        [
+         721.3,
+         342.0
+        ],
+        [
+         723.7,
+         320.7
+        ],
+        [
+         726.0,
+         336.5
+        ],
+        [
+         728.4,
+         333.4
+        ],
+        [
+         730.7,
+         308.0
+        ],
+        [
+         733.1,
+         307.7
+        ],
+        [
+         735.5,
+         273.2
+        ],
+        [
+         737.8,
+         295.3
+        ],
+        [
+         740.2,
+         296.9
+        ],
+        [
+         742.6,
+         323.6
+        ],
+        [
+         744.9,
+         326.0
+        ],
+        [
+         747.3,
+         318.0
+        ],
+        [
+         749.6,
+         362.3
+        ],
+        [
+         752.0,
+         290.2
+        ]
+       ],
+       "tone": "green",
+       "width": 1.6,
+       "ms": 1600
+      },
+      {
+       "note": "dn",
+       "x": 40,
+       "y": 236,
+       "text": "daily changes",
+       "size": 20,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Do it once and you're working with daily changes instead of levels. That's d equals one, and most daily financial series need only that.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 392,
+       "w": 340,
+       "h": 52,
+       "text": "d = 1: usually enough",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Needing d equals two is rare. It's usually a sign the transformation was chosen badly, not a real property of the data.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 420,
+       "y": 392,
+       "w": 340,
+       "h": 52,
+       "text": "d = 2: rare, a warning",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Difference before you read",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the trap. Read the ACF of a raw, trending price, and every lag looks significant, forever.",
+     "speak": "Here's the trap. Read the A C F of a raw, trending price, and every lag looks significant, forever.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the same series, two ACFs",
+       "size": 26
+      },
+      {
+       "chart": "rl",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 240,
+       "title": "ACF of the raw level",
+       "xd": [
+        0.3,
+        12.7
+       ],
+       "yd": [
+        -0.3,
+        1.05
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         12,
+         "12 lags"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "gap": "rlb",
+       "chart": "rl",
+       "top": [
+        [
+         0.3,
+         0.11316065276116663
+        ],
+        [
+         12.7,
+         0.11316065276116663
+        ]
+       ],
+       "bot": [
+        [
+         0.3,
+         -0.11316065276116663
+        ],
+        [
+         12.7,
+         -0.11316065276116663
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.18
+      },
+      {
+       "bars": "rlb",
+       "chart": "rl",
+       "data": [
+        [
+         1,
+         0.989,
+         "",
+         "red"
+        ],
+        [
+         2,
+         0.979,
+         "",
+         "red"
+        ],
+        [
+         3,
+         0.969,
+         "",
+         "red"
+        ],
+        [
+         4,
+         0.958,
+         "",
+         "red"
+        ],
+        [
+         5,
+         0.947,
+         "",
+         "red"
+        ],
+        [
+         6,
+         0.937,
+         "",
+         "red"
+        ],
+        [
+         7,
+         0.926,
+         "",
+         "red"
+        ],
+        [
+         8,
+         0.916,
+         "",
+         "red"
+        ],
+        [
+         9,
+         0.906,
+         "",
+         "red"
+        ],
+        [
+         10,
+         0.896,
+         "",
+         "red"
+        ],
+        [
+         11,
+         0.886,
+         "",
+         "red"
+        ],
+        [
+         12,
+         0.877,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 14
+      }
+     ]
+    },
+    {
+     "say": "That isn't a pattern. It's the fingerprint of a series that isn't stationary. No cutoff can ever show up.",
+     "do": [
+      {
+       "note": "rln",
+       "x": 210,
+       "y": 330,
+       "text": "never cuts off",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Difference it, and the ACF falls inside the noise band, the shaded strip where a bar is too small to trust. Now there's something honest to read.",
+     "speak": "Difference it, and the A C F falls inside the noise band, the shaded strip where a bar is too small to trust. Now there's something honest to read.",
+     "do": [
+      {
+       "chart": "rd",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 240,
+       "title": "ACF of the daily changes",
+       "xd": [
+        0.3,
+        12.7
+       ],
+       "yd": [
+        -0.3,
+        1.05
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         12,
+         "12 lags"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "gap": "rdb",
+       "chart": "rd",
+       "top": [
+        [
+         0.3,
+         0.11316065276116663
+        ],
+        [
+         12.7,
+         0.11316065276116663
+        ]
+       ],
+       "bot": [
+        [
+         0.3,
+         -0.11316065276116663
+        ],
+        [
+         12.7,
+         -0.11316065276116663
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.18
+      },
+      {
+       "bars": "rdb",
+       "chart": "rd",
+       "data": [
+        [
+         1,
+         -0.065,
+         "",
+         "green"
+        ],
+        [
+         2,
+         0.082,
+         "",
+         "green"
+        ],
+        [
+         3,
+         -0.018,
+         "",
+         "green"
+        ],
+        [
+         4,
+         -0.075,
+         "",
+         "green"
+        ],
+        [
+         5,
+         -0.038,
+         "",
+         "green"
+        ],
+        [
+         6,
+         -0.038,
+         "",
+         "green"
+        ],
+        [
+         7,
+         -0.016,
+         "",
+         "green"
+        ],
+        [
+         8,
+         0.003,
+         "",
+         "green"
+        ],
+        [
+         9,
+         0.04,
+         "",
+         "green"
+        ],
+        [
+         10,
+         0.046,
+         "",
+         "green"
+        ],
+        [
+         11,
+         -0.03,
+         "",
+         "green"
+        ],
+        [
+         12,
+         0.011,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 14
+      }
+     ]
+    },
+    {
+     "say": "So how do you choose d? Check stationarity, formally with a unit-root test such as Augmented Dickey-Fuller. If it fails, difference once and test again, until it passes.",
+     "speak": "So how do you choose d? Check stationarity, formally with a unit-root test such as Augmented Dickey Fuller. If it fails, difference once and test again, until it passes.",
+     "do": [
+      {
+       "box": "u",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 80,
+       "text": "test → difference → test again",
+       "size": 22,
+       "sub": "d = the number of differences it took",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ARIMA(p, d, q), assembled",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's assemble the whole thing, one piece at a time. Start from AR(1).",
+     "speak": "Now let's assemble the whole thing, one piece at a time. Start from A R one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "watch the formula build",
+       "size": 24
+      },
+      {
+       "eq": "f1",
+       "x": 400,
+       "y": 80,
+       "size": 26,
+       "parts": [
+        [
+         "Xₜ = c + ",
+         "c"
+        ],
+        [
+         "φ₁Xₜ₋₁",
+         "x",
+         "amber"
+        ],
+        [
+         " + εₜ",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Give it p lags of the level. That's AR(p).",
+     "speak": "Give it p lags of the level. That's A R p.",
+     "do": [
+      {
+       "dim": "f1"
+      },
+      {
+       "eq": "f2",
+       "x": 400,
+       "y": 130,
+       "size": 26,
+       "parts": [
+        [
+         "Xₜ = c + ",
+         "c"
+        ],
+        [
+         "Σ φᵢXₜ₋ᵢ",
+         "x",
+         "amber"
+        ],
+        [
+         " + εₜ",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add q past shocks. That's ARMA(p,q): the AR piece remembers past levels, the MA piece past shocks.",
+     "speak": "Add q past shocks. That's arma p q: the A R piece remembers past levels, the M A piece past shocks.",
+     "do": [
+      {
+       "dim": "f2"
+      },
+      {
+       "eq": "f3",
+       "x": 400,
+       "y": 180,
+       "size": 26,
+       "parts": [
+        [
+         "Xₜ = c + ",
+         "c"
+        ],
+        [
+         "Σ φᵢXₜ₋ᵢ",
+         "ar",
+         "blue"
+        ],
+        [
+         " + εₜ",
+         "e"
+        ],
+        [
+         " + Σ θⱼεₜ₋ⱼ",
+         "x",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Why mix them? Parsimony: as few moving parts as you can. A series that needs a pure AR of order ten is often described just as well by ARMA(1,1). Fewer weights means less overfitting, which is fitting noise and mistaking it for pattern.",
+     "speak": "Why mix them? Parsimony: as few moving parts as you can. A series that needs a pure A R of order ten is often described just as well by arma one one. Fewer weights means less overfitting, which is fitting noise and mistaking it for pattern.",
+     "do": [
+      {
+       "box": "pa",
+       "x": 40,
+       "y": 300,
+       "w": 340,
+       "h": 90,
+       "text": "AR(10)",
+       "size": 22,
+       "sub": "10 weights to fit",
+       "tone": "red"
+      },
+      {
+       "box": "pb",
+       "x": 420,
+       "y": 300,
+       "w": 340,
+       "h": 90,
+       "text": "ARMA(1,1)",
+       "size": 22,
+       "sub": "2 weights, often as good",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then run the whole machine on the series differenced d times. That's ARIMA(p,d,q).",
+     "speak": "Then run the whole machine on the series differenced d times. That's arima p d q.",
+     "do": [
+      {
+       "hide": "pa"
+      },
+      {
+       "hide": "pb"
+      },
+      {
+       "dim": "f3"
+      },
+      {
+       "eq": "f4",
+       "x": 400,
+       "y": 232,
+       "size": 28,
+       "parts": [
+        [
+         "Δᵈ",
+         "d",
+         "green"
+        ],
+        [
+         "Xₜ = c + Σ φᵢ",
+         "a"
+        ],
+        [
+         "Δᵈ",
+         "d2",
+         "green"
+        ],
+        [
+         "Xₜ₋ᵢ + εₜ + Σ θⱼεₜ₋ⱼ",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Three numbers to choose. p, the AR order, read off the PACF. d, the number of differences, from a unit-root check. q, the MA order, read off the ACF.",
+     "speak": "Three numbers to choose. p, the A R order, read off the P A C F. d, the number of differences, from a unit-root check. q, the M A order, read off the A C F.",
+     "do": [
+      {
+       "box": "p",
+       "x": 40,
+       "y": 280,
+       "w": 225,
+       "h": 110,
+       "text": "p",
+       "size": 26,
+       "sub": "PACF cutoff",
+       "tone": "blue"
+      },
+      {
+       "box": "dd",
+       "x": 288,
+       "y": 280,
+       "w": 225,
+       "h": 110,
+       "text": "d",
+       "size": 26,
+       "sub": "unit-root check",
+       "tone": "green"
+      },
+      {
+       "box": "q",
+       "x": 536,
+       "y": 280,
+       "w": 225,
+       "h": 110,
+       "text": "q",
+       "size": 26,
+       "sub": "ACF cutoff",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And both plots are always read on the differenced series, never on the raw one.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 418,
+       "text": "read the ACF and PACF after differencing",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Box-Jenkins loop",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Choosing p, d and q has a recipe, from George Box and Gwilym Jenkins in 1970. It's a loop, not a single formula.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Box-Jenkins: identify, estimate, check, revise",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Step one, identify. Difference until stationary, then match the ACF and PACF shapes to propose p and q.",
+     "speak": "Step one, identify. Difference until stationary, then match the A C F and P A C F shapes to propose p and q.",
+     "do": [
+      {
+       "box": "i",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 120,
+       "text": "1. identify",
+       "size": 22,
+       "sub": "shapes → p, d, q",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step two, estimate. Fit the weights, for example by maximum likelihood: the values that make the data you saw most probable.",
+     "do": [
+      {
+       "box": "e",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 120,
+       "text": "2. estimate",
+       "size": 22,
+       "sub": "fit the weights",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "i",
+        "e"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Step three, check. The leftovers, called residuals, should look like pure noise. A Ljung-Box test checks formally for any pattern left in them.",
+     "speak": "Step three, check. The leftovers, called residuals, should look like pure noise. A Young Box test checks formally for any pattern left in them.",
+     "do": [
+      {
+       "box": "c",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 120,
+       "text": "3. check",
+       "size": 22,
+       "sub": "Ljung-Box test",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "e",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "If a pattern is left, go back and revise p or q. Round and round, until the residuals are clean.",
+     "do": [
+      {
+       "box": "r",
+       "x": 290,
+       "y": 270,
+       "w": 220,
+       "h": 100,
+       "text": "revise",
+       "size": 22,
+       "sub": "change p or q",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c",
+        "r"
+       ],
+       "tone": "red",
+       "label": "pattern left"
+      },
+      {
+       "arrow": [
+        "r",
+        "i"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "ARIMA is the model. Box-Jenkins is the recipe for choosing it from the data. Picking between close candidates is the subject of the model selection class, on AIC and BIC.",
+     "speak": "arima is the model. Box Jenkins is the recipe for choosing it from the data. Picking between close candidates is the subject of the model selection class, on A I C and B I C.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "ARIMA = the model · Box-Jenkins = the recipe",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: walking the loop",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's walk the loop. A first series needed one difference. On its changes, the PACF spikes once at lag one, and the ACF decays. That's the AR(1) fingerprint: ARIMA(1,1,0).",
+     "speak": "Let's walk the loop. A first series needed one difference. On its changes, the P A C F spikes once at lag one, and the A C F decays. That's the A R one fingerprint: arima one one zero.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "walking the loop",
+       "size": 26
+      },
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 70,
+       "w": 280,
+       "h": 90,
+       "text": "series 1",
+       "size": 22,
+       "sub": "→ ARIMA(1,1,0)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now a second series. It also needed one difference. Here's the PACF of its daily changes.",
+     "speak": "Now a second series. It also needed one difference. Here's the P A C F of its daily changes.",
+     "do": [
+      {
+       "chart": "we",
+       "x": 350,
+       "y": 65,
+       "w": 420,
+       "h": 250,
+       "title": "PACF of series 2's changes (simulated)",
+       "xd": [
+        0.3,
+        12.7
+       ],
+       "yd": [
+        -0.25,
+        0.6
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.5,
+         "0.5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         12,
+         "12 lags"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "gap": "web",
+       "chart": "we",
+       "top": [
+        [
+         0.3,
+         0.08765386471799175
+        ],
+        [
+         12.7,
+         0.08765386471799175
+        ]
+       ],
+       "bot": [
+        [
+         0.3,
+         -0.08765386471799175
+        ],
+        [
+         12.7,
+         -0.08765386471799175
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.18
+      },
+      {
+       "bars": "web",
+       "chart": "we",
+       "data": [
+        [
+         1,
+         0.518,
+         "",
+         "amber"
+        ],
+        [
+         2,
+         0.302,
+         "",
+         "amber"
+        ],
+        [
+         3,
+         -0.001,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.032,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.058,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         -0.011,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.009,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.015,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         -0.044,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.002,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         0.055,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         -0.007,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 16
+      }
+     ]
+    },
+    {
+     "say": "Two spikes, at lags one and two, then a cutoff. The ACF, not shown, decays smoothly over many lags. Which model do you write down first? Pause and decide.",
+     "speak": "Two spikes, at lags one and two, then a cutoff. The A C F, not shown, decays smoothly over many lags. Which model do you write down first? Pause and decide.",
+     "ask": {
+      "q": "PACF spikes at lags 1 and 2 then cuts off; the ACF decays. The series needed one difference. Which model first?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "ARIMA(2,1,0). Two AR lags, because the PACF stops after two. One difference, because that's what the model is fitted to. No MA term, because the ACF doesn't cut off.",
+     "speak": "arima two one zero. Two A R lags, because the P A C F stops after two. One difference, because that's what the model is fitted to. No M A term, because the A C F doesn't cut off.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 40,
+       "y": 180,
+       "w": 280,
+       "h": 90,
+       "text": "series 2",
+       "size": 22,
+       "sub": "→ ARIMA(2,1,0)",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then you check. Suppose a Ljung-Box test on the residuals still finds a pattern at lag three. The model is telling you it isn't done.",
+     "speak": "Then you check. Suppose a Young Box test on the residuals still finds a pattern at lag three. The model is telling you it isn't done.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 40,
+       "y": 290,
+       "w": 280,
+       "h": 90,
+       "text": "Ljung-Box",
+       "size": 22,
+       "sub": "pattern left at lag 3",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So you go round again. Try AR(3), or a mixed ARMA term that explains lag three more cheaply. Then re-estimate and re-check. That loop is what doing Box-Jenkins properly means.",
+     "speak": "So you go round again. Try A R three, or a mixed arma term that explains lag three more cheaply. Then re-estimate and re-check. That loop is what doing Box Jenkins properly means.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "identify → estimate → check → revise, until clean",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two series at once",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second blind spot. A question from our own macro notes: does the German minus US yield spread lead the euro-dollar rate, or the reverse, or both?",
+     "speak": "Now the second blind spot. A question from our own macro notes: does the German minus U S yield spread lead the euro-dollar rate, or the reverse, or both?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "does the spread lead the currency, or the reverse?",
+       "size": 24
+      },
+      {
+       "box": "x",
+       "x": 40,
+       "y": 120,
+       "w": 290,
+       "h": 110,
+       "text": "X",
+       "size": 22,
+       "sub": "DE minus US yield spread",
+       "tone": "blue"
+      },
+      {
+       "box": "y",
+       "x": 470,
+       "y": 120,
+       "w": 290,
+       "h": 110,
+       "text": "Y",
+       "size": 22,
+       "sub": "EUR/USD",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A yield spread is just the gap between two countries' interest rates on government bonds.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 270,
+       "text": "yield spread = the gap between two countries' bond yields",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The usual move regresses EUR/USD on yesterday's spread. That can only find one arrow: the one it was set up to look for.",
+     "speak": "The usual move regresses euro dollar on yesterday's spread. That can only find one arrow: the one it was set up to look for.",
+     "do": [
+      {
+       "arrow": [
+        "x",
+        "y"
+       ],
+       "label": "X's past → Y?",
+       "tone": "blue",
+       "bend": -30,
+       "id": "xy"
+      }
+     ]
+    },
+    {
+     "say": "It can't check the other way: does yesterday's currency move help predict today's spread?",
+     "do": [
+      {
+       "arrow": [
+        "y",
+        "x"
+       ],
+       "label": "Y's past → X?",
+       "tone": "red",
+       "bend": -30,
+       "dash": true,
+       "id": "yx"
+      }
+     ]
+    },
+    {
+     "say": "A vector autoregression, or VAR, fits both directions at once, from the same data. That's the honest way to find out whether the link runs one way, both ways, or not at all.",
+     "speak": "A vector autoregression, or V A R, fits both directions at once, from the same data. That's the honest way to find out whether the link runs one way, both ways, or not at all.",
+     "do": [
+      {
+       "hide": "d"
+      },
+      {
+       "box": "v",
+       "x": 200,
+       "y": 320,
+       "w": 400,
+       "h": 90,
+       "text": "VAR",
+       "size": 24,
+       "sub": "checks both arrows together",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The VAR(1) equations",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the simplest VAR: two series, one lag. Each series is regressed on its own past and on the other one's past.",
+     "speak": "Here's the simplest V A R: two series, one lag. Each series is regressed on its own past and on the other one's past.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a two-series VAR(1)",
+       "size": 26
+      },
+      {
+       "eq": "vx",
+       "x": 400,
+       "y": 105,
+       "size": 34,
+       "parts": [
+        [
+         "Xₜ = ",
+         "l"
+        ],
+        [
+         "a₁₁Xₜ₋₁",
+         "a11"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "a₁₂Yₜ₋₁",
+         "a12"
+        ],
+        [
+         " + ε₁,ₜ",
+         "e"
+        ]
+       ]
+      },
+      {
+       "eq": "vy",
+       "x": 400,
+       "y": 170,
+       "size": 34,
+       "parts": [
+        [
+         "Yₜ = ",
+         "l"
+        ],
+        [
+         "a₂₁Xₜ₋₁",
+         "a21"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "a₂₂Yₜ₋₁",
+         "a22"
+        ],
+        [
+         " + ε₂,ₜ",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "a11 and a22 are each series' own AR(1) weight. Does X's past predict X? Does Y's past predict Y?",
+     "speak": "a one one and a two two are each series' own A R one weight. Does X's past predict X? Does Y's past predict Y?",
+     "do": [
+      {
+       "hl": "vx",
+       "part": "a11",
+       "tone": "green"
+      },
+      {
+       "hl": "vy",
+       "part": "a22",
+       "tone": "green"
+      },
+      {
+       "box": "o",
+       "x": 40,
+       "y": 215,
+       "w": 230,
+       "h": 100,
+       "text": "a11, a22",
+       "size": 22,
+       "sub": "own past",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "a12 is the cross effect of Y's past on X. Does yesterday's currency help predict today's spread?",
+     "speak": "a one two is the cross effect of Y's past on X. Does yesterday's currency help predict today's spread?",
+     "do": [
+      {
+       "hl": "vx",
+       "part": "a12",
+       "tone": "red"
+      },
+      {
+       "hl": "vy"
+      },
+      {
+       "box": "c1",
+       "x": 285,
+       "y": 215,
+       "w": 230,
+       "h": 100,
+       "text": "a12",
+       "size": 22,
+       "sub": "Y's past → X",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "a21 is the cross effect of X's past on Y. Does yesterday's spread help predict today's currency?",
+     "speak": "a two one is the cross effect of X's past on Y. Does yesterday's spread help predict today's currency?",
+     "do": [
+      {
+       "hl": "vx"
+      },
+      {
+       "hl": "vy",
+       "part": "a21",
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 530,
+       "y": 215,
+       "w": 230,
+       "h": 100,
+       "text": "a21",
+       "size": 22,
+       "sub": "X's past → Y",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "All four are estimated together, plus two intercepts. With more lags or series, each lag gets a grid of weights, a matrix, as in the linear algebra class.",
+     "do": [
+      {
+       "hl": "vy"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 345,
+       "text": "more series or lags: one weight matrix per lag",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. Suppose a12 comes out at about zero, but a21 is large and clearly significant. What does that tell you? Pause and decide.",
+     "speak": "Your turn. Suppose a one two comes out at about zero, but a two one is large and clearly significant. What does that tell you? Pause and decide.",
+     "ask": {
+      "q": "a12 ≈ 0, but a21 is large and significant. What does that tell you?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "X leads Y, and not the reverse. Yesterday's X helps forecast today's Y. Yesterday's Y adds nothing for X. A one-way lead, with no feedback loop.",
+     "do": [
+      {
+       "cross": "c1"
+      },
+      {
+       "pulse": "c2"
+      },
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 400,
+       "text": "X leads Y · no feedback the other way",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Granger causality",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The standard test built on a VAR is Granger causality, from Clive Granger in 1969.",
+     "speak": "The standard test built on a V A R is Granger causality, from Clive Granger in 1969.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "does X's past improve the forecast of Y?",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "To test whether X Granger-causes Y, fit two models of Y. The restricted one uses only Y's own past. The unrestricted one adds X's past.",
+     "speak": "To test whether X Granger causes Y, fit two models of Y. The restricted one uses only Y's own past. The unrestricted one adds X's past.",
+     "do": [
+      {
+       "box": "r",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 100,
+       "text": "restricted",
+       "size": 22,
+       "sub": "Y from Y's past only",
+       "tone": "blue"
+      },
+      {
+       "box": "u",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 100,
+       "text": "unrestricted",
+       "size": 21,
+       "sub": "Y from Y's past + X's past",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "An F-test asks whether adding X's past improves the fit by more than chance. If it does, X is said to Granger-cause Y.",
+     "speak": "An F test asks whether adding X's past improves the fit by more than chance. If it does, X is said to Granger cause Y.",
+     "do": [
+      {
+       "arrow": [
+        "r",
+        "u"
+       ]
+      },
+      {
+       "note": "ft",
+       "x": 400,
+       "y": 196,
+       "text": "F-test: does adding X's past beat chance?",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Careful with the word. A rooster crows just before sunrise. By this narrow test, the rooster Granger-causes the sunrise.",
+     "speak": "Careful with the word. A rooster crows just before sunrise. By this narrow test, the rooster Granger causes the sunrise.",
+     "do": [
+      {
+       "icon": "rs",
+       "name": "megaphone",
+       "x": 70,
+       "y": 222,
+       "s": 0.8,
+       "tone": "amber",
+       "label": "rooster"
+      },
+      {
+       "icon": "sun",
+       "name": "globe",
+       "x": 280,
+       "y": 222,
+       "s": 0.8,
+       "tone": "blue",
+       "label": "sunrise"
+      },
+      {
+       "arrow": [
+        "rs",
+        "sun"
+       ],
+       "label": "comes first",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Of course it doesn't. The Earth's rotation drives both. A hidden common driver, hitting two series at slightly different times, can produce the same result.",
+     "do": [
+      {
+       "box": "h",
+       "x": 440,
+       "y": 226,
+       "w": 320,
+       "h": 110,
+       "text": "hidden driver",
+       "size": 21,
+       "sub": "moves both, at different times",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So read Granger-causes as: X's history helps forecast Y. Never as: X makes Y happen.",
+     "speak": "So read Granger causes as: X's history helps forecast Y. Never as: X makes Y happen.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "Granger = helps the forecast, not makes it happen",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where did these tools come from? Before the 1970s, forecasters leaned on big structural models. They were hard to estimate, and often beaten by naive forecasts.",
+     "speak": "Where did these tools come from? Before the nineteen seventies, forecasters leaned on big structural models. They were hard to estimate, and often beaten by naive forecasts.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "beating the random walk, or finding out you can't",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "In 1970, Box and Jenkins gave them a disciplined single-series recipe, first built for industrial forecasting and control.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 30,
+       "y": 75,
+       "w": 360,
+       "h": 100,
+       "text": "1970: Box & Jenkins",
+       "size": 22,
+       "sub": "a recipe for one series",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 1980, Christopher Sims brought the VAR to macroeconomics, letting the data show how a few variables move each other, instead of assuming it. Its impulse responses show how a shock spreads through the system.",
+     "speak": "In 1980, Christopher Sims brought the V A R to macroeconomics, letting the data show how a few variables move each other, instead of assuming it. Its impulse responses show how a shock spreads through the system.",
+     "do": [
+      {
+       "box": "y2",
+       "x": 410,
+       "y": 75,
+       "w": 360,
+       "h": 100,
+       "text": "1980: Sims's VAR",
+       "size": 22,
+       "sub": "let the data show the links",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Through the 1980s, Robert Litterman's Bayesian VARs at the Minneapolis Fed became a working forecasting tool. Today VARs are standard at central banks.",
+     "speak": "Through the nineteen eighties, Robert Litterman's Bayesian V A Rs at the Minneapolis Fed became a working forecasting tool. Today V A Rs are standard at central banks.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 30,
+       "y": 195,
+       "w": 360,
+       "h": 100,
+       "text": "1980s: Litterman",
+       "size": 22,
+       "sub": "Bayesian VARs at a Fed bank",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And in 1983, Meese and Rogoff set the bar for currencies. Out of sample, exchange-rate models, VARs included, did not beat a random walk. Out of sample means on data the model never saw while it was being fitted.",
+     "speak": "And in 1983, Meese and Rogoff set the bar for currencies. Out of sample, exchange-rate models, V A Rs included, did not beat a random walk. Out of sample means on data the model never saw while it was being fitted.",
+     "do": [
+      {
+       "box": "y4",
+       "x": 410,
+       "y": 195,
+       "w": 360,
+       "h": 100,
+       "text": "1983: Meese & Rogoff",
+       "size": 21,
+       "sub": "FX: random walk not beaten",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On a desk today, ARIMA is the honest floor. If a fancier model can't beat a properly fitted ARIMA at the same horizon, it hasn't shown it adds anything. VARs map how a rate gap, an inflation surprise or a risk shock feeds into a currency over the following weeks.",
+     "speak": "On a desk today, arima is the honest floor. If a fancier model can't beat a properly fitted arima at the same horizon, it hasn't shown it adds anything. V A Rs map how a rate gap, an inflation surprise or a risk shock feeds into a currency over the following weeks.",
+     "do": [
+      {
+       "box": "y5",
+       "x": 30,
+       "y": 320,
+       "w": 740,
+       "h": 100,
+       "text": "on a desk",
+       "size": 22,
+       "sub": "ARIMA = the benchmark · VAR = the map of how shocks spread",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One Tuesday in February",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the case behind this lesson, from our own macro notes. On Tuesday the 17th of February 2026, the German minus US yield spread fell steadily, while EUR/USD stayed in a range.",
+     "speak": "Here's the case behind this lesson, from our own macro notes. On Tuesday the 17th of February 2026, the German minus U S yield spread fell steadily, while euro dollar stayed in a range.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a narrated episode, February 2026",
+       "size": 24
+      },
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 75,
+       "w": 260,
+       "h": 110,
+       "text": "Tue 17 Feb\nspread falls",
+       "size": 21,
+       "sub": "EUR/USD flat",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On the Wednesday, EUR/USD sold off hard. It was read as: the spread led the currency by about a day.",
+     "speak": "On the Wednesday, euro dollar sold off hard. It was read as: the spread led the currency by about a day.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 500,
+       "y": 75,
+       "w": 260,
+       "h": 110,
+       "text": "Wed 18 Feb\nEUR/USD",
+       "size": 21,
+       "sub": "sells off hard",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "d1",
+        "d2"
+       ],
+       "label": "~24h lead?"
+      }
+     ]
+    },
+    {
+     "say": "It's a real observation. But it's one episode told as a story, not a tested relationship with a known lag and a known direction.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 215,
+       "text": "one episode ≠ a tested relationship",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The formal version: a VAR(2) on daily changes in the two-year spread and EUR/USD log returns, both stationary, with Granger tests in both directions.",
+     "speak": "The formal version: a VA R two on daily changes in the two-year spread and euro dollar log returns, both stationary, with Granger tests in both directions.",
+     "do": [
+      {
+       "box": "f",
+       "x": 40,
+       "y": 245,
+       "w": 720,
+       "h": 80,
+       "text": "VAR(2) on changes → Granger both ways",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Suppose the spread came back Granger-causing the currency at a two-day lag, and not the reverse. That would give a direction and a timing window. But this is the lesson's illustration, not a result.",
+     "do": [
+      {
+       "box": "h",
+       "x": 40,
+       "y": 340,
+       "w": 720,
+       "h": 80,
+       "text": "suppose: spread → FX at 2 days, not back",
+       "size": 21,
+       "sub": "an illustration, not a fitted result",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "So now what?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Say that illustrative result did come back. What would you do with it?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the spread Granger-causes EUR/USD. Now what?",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Trade it at full size on the full-sample fit? No. Granger is a forecasting claim, not a mechanism, and a full sample can hide a stretch where the link reverses.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "trade it at full size",
+       "size": 22,
+       "sub": "forecast ≠ mechanism",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Refit on raw levels to get a stronger fit? No. Trending levels invite a mirage called spurious regression, which we'll meet in a moment.",
+     "do": [
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "refit on raw levels",
+       "size": 22,
+       "sub": "invites a mirage",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Use the spread only as a same-day check? Safe, but it throws away the one useful thing the test found: the two-day window.",
+     "do": [
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "same-day check only",
+       "size": 22,
+       "sub": "wastes the timing",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The sound answer: treat the spread as a candidate leading indicator. Then test that timing out of sample, across regimes, against a random walk. A Granger result is a reason to test a timing rule, not proof that one works.",
+     "do": [
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "a candidate to test",
+       "size": 21,
+       "sub": "out of sample, vs random walk",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfalls: mirages and too many knobs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the traps. First, spurious regression. Fit these models to raw trending levels, and you can get a high R-squared and significant-looking weights that are pure mirage. Granger and Newbold showed this in 1974.",
+     "speak": "Now the traps. First, spurious regression. Fit these models to raw trending levels, and you can get a high R squared and significant-looking weights that are pure mirage. Granger and Newbold showed this in 1974.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pitfall 1: spurious regression",
+       "size": 26
+      },
+      {
+       "box": "s",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "trending levels → impressive fit, nothing real",
+       "size": 21,
+       "sub": "the I step and the stationarity check stop this",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, too many knobs. Why is a VAR with many series and lags a bigger overfitting risk than a single-series AR with the same number of lags? Pause and decide.",
+     "speak": "Second, too many knobs. Why is a V A R with many series and lags a bigger overfitting risk than a single-series A R with the same number of lags? Pause and decide.",
+     "ask": {
+      "q": "Why does a VAR with many series overfit faster than an AR(p) with the same lags?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 180,
+       "text": "pitfall 2: too many knobs",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "An AR(p) has p weights, so the count grows in a straight line with the lags. A VAR needs a full k by k grid of weights for every lag. That's k² × p.",
+     "speak": "An A R p has p weights, so the count grows in a straight line with the lags. A V A R needs a full k by k grid of weights for every lag. That's k squared times p.",
+     "do": [
+      {
+       "chart": "kp",
+       "x": 60,
+       "y": 205,
+       "w": 460,
+       "h": 225,
+       "title": "weights in a VAR(4) with k series = k² × 4",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        115
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "k=1"
+        ],
+        [
+         2,
+         "k=2"
+        ],
+        [
+         3,
+         "k=3"
+        ],
+        [
+         4,
+         "k=4"
+        ],
+        [
+         5,
+         "k=5"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "kpb",
+       "chart": "kp",
+       "data": [
+        [
+         1,
+         4,
+         "4",
+         null
+        ],
+        [
+         2,
+         16,
+         "16",
+         null
+        ],
+        [
+         3,
+         36,
+         "36",
+         null
+        ],
+        [
+         4,
+         64,
+         "64",
+         null
+        ],
+        [
+         5,
+         100,
+         "100",
+         "red"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Five series with four lags already needs about a hundred weights: 5 × 5 × 4. Daily data gives a few thousand rows at best. Each extra series squares the growth.",
+     "speak": "Five series with four lags already needs about a hundred weights: 5 times 5 times 4. Daily data gives a few thousand rows at best. Each extra series squares the growth.",
+     "do": [
+      {
+       "box": "k",
+       "x": 545,
+       "y": 250,
+       "w": 220,
+       "h": 120,
+       "text": "5 × 5 × 4",
+       "size": 24,
+       "sub": "= 100 weights",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfalls: cause, ties and regimes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Third, Granger is not cause. A shared macro shock hitting both series with different delays gives a clean Granger result, with no direct link between them at all.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three more traps",
+       "size": 26
+      },
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 95,
+       "text": "3. Granger is not cause",
+       "size": 22,
+       "sub": "a shared shock can fake the arrow",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, tied pairs. Two series that each wander but stay tied in the long run are cointegrated. Difference both, and you throw that tie away. As in the cointegration class, use a vector error-correction model, a VECM, which keeps the long-run link as its own term.",
+     "speak": "Fourth, tied pairs. Two series that each wander but stay tied in the long run are cointegrated. Difference both, and you throw that tie away. As in the cointegration class, use a vector error-correction model, a V E C M, which keeps the long-run link as its own term.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 185,
+       "w": 720,
+       "h": 95,
+       "text": "4. cointegrated? use a VECM",
+       "size": 22,
+       "sub": "differencing both throws the long-run tie away",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fifth, regimes. A lead-lag fitted over one period is not promised in the next. Flights to safety, central bank intervention, extreme positioning or geopolitical shocks can break it. One full-sample number can hide a reversal.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 295,
+       "w": 720,
+       "h": 95,
+       "text": "5. regimes change",
+       "size": 22,
+       "sub": "one full-sample number can hide a reversal",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Finally, our own desk tests. The lesson's box says no lead-lag fit like this has been run here yet. That box is out of date: the question has since been tested several ways.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "what our tests found (the ledger, not the old lesson box)",
+       "size": 22
+      },
+      {
+       "note": "o",
+       "x": 400,
+       "y": 66,
+       "text": "lesson box \"no such fit run here yet\": out of date",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First: does the German minus US ten-year spread lead EUR/USD by hours? Hourly bars, 2012 to 2026. The same-hour link was about −0.3, every year. One hour ahead, no bigger than chance. Two to forty-eight hours ahead, zero. The February case is one episode.",
+     "speak": "First: does the German minus U S ten-year spread lead euro dollar by hours? Hourly bars, 2012 to 2026. The same-hour link was about minus nought point three, every year. One hour ahead, no bigger than chance. Two to forty-eight hours ahead, zero. The February case is one episode.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 30,
+       "y": 85,
+       "w": 740,
+       "h": 95,
+       "text": "spread leads EUR/USD by hours?  nothing found",
+       "size": 21,
+       "sub": "same hour ≈ −0.3 every year · +1h to +48h ≈ 0",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, a wider search. Yield spreads and rate futures against thirty-four markets, in five framings, each with a placebo. Zero results survived correction. A spread move explains the same day. It doesn't announce the next.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 30,
+       "y": 190,
+       "w": 740,
+       "h": 95,
+       "text": "spreads lead 34 markets?  nothing found",
+       "size": 21,
+       "sub": "5 framings · 0 cells survive correction",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, an actual Granger test: the US minus Europe short-rate gap against the Nasdaq. A p-value of 0.028 in the first half became 0.92 on fresh data. The reverse direction was real but tiny, a fraction of a tick, gone within fifteen minutes.",
+     "speak": "Third, an actual Granger test: the U S minus Europe short-rate gap against the Nasdaq. A p value of nought point nought two eight in the first half became nought point nine two on fresh data. The reverse direction was real but tiny, a fraction of a tick, gone within fifteen minutes.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 30,
+       "y": 295,
+       "w": 740,
+       "h": 95,
+       "text": "rate gap Granger-causes Nasdaq?  nothing found",
+       "size": 21,
+       "sub": "p 0.028 → 0.92 on fresh data",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So, much like Meese and Rogoff: on our data these spreads describe the same hour or day. They haven't been shown to lead. That's description, not advice.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "same-day description, not a lead · not advice",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. ARIMA: difference until the series is stationary, then give it p past levels and q past shocks.",
+     "speak": "Let's recap. arima: difference until the series is stationary, then give it p past levels and q past shocks.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 90,
+       "text": "ARIMA: difference first, then",
+       "size": 22,
+       "sub": "p past levels + q past shocks",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Box-Jenkins: read p, d and q off the data, with the PACF, the ACF and a unit-root test, and loop until the residuals are clean.",
+     "speak": "Box Jenkins: read p, d and q off the data, with the P A C F, the A C F and a unit-root test, and loop until the residuals are clean.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 90,
+       "text": "Box-Jenkins: read p, d, q off the data",
+       "size": 22,
+       "sub": "identify → estimate → check → revise",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "VAR and Granger: model the series together, so you can see both arrows. And remember that Granger means a forecasting gain, not a cause, and that in FX the random walk is the bar to beat.",
+     "speak": "V A R and Granger: model the series together, so you can see both arrows. And remember that Granger means a forecasting gain, not a cause, and that in F X the random walk is the bar to beat.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 285,
+       "w": 680,
+       "h": 90,
+       "text": "VAR + Granger: both arrows at once",
+       "size": 21,
+       "sub": "a forecasting gain, not a cause · beat the random walk",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the derivations, the scenario drill and the self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 410,
+       "text": "full lesson: derivations, the drill and the self-test",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
