@@ -5075,6 +5075,12 @@ async function _deskRun(trigger, job, mode = 'full') {
     pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases,
     trackRecord: await _ascTrackRecord(),   // the analyst scorecard for the rulings: null unless service analystScorecardFeedback is on (prereg A10)
     bookRisk: _bkrDraftRead,   // §9ak: factor exposure, VaR and scenarios on the draft book, for the risk desk and the Head
+    // the price when the book is published, for the code-built plans (js/planBuilder.js): OANDA mids, one batch call
+    prices: async names => {
+      const ids = names.filter(n => _dsOanda[n]), q = ids.length ? await _fetchSpreads(ids.map(n => _dsOanda[n])) : null, out = {};
+      for (const n of ids) { const p = q?.pairs?.[_dsOanda[n]]; if (Number.isFinite(p?.bid) && Number.isFinite(p?.ask)) out[n] = (p.bid + p.ask) / 2; }
+      return out;
+    },
     exposureCap: Number(process.env.DESK_EXPOSURE_CAP ?? 4),   // per-currency cap in normal-size units; 0 turns it off
     styleExamples: _deskStyleExamples(await _nlLoad().catch(() => []) ?? []),   // the latest regular issues, so the desk edition matches their voice
     parseJson: (txt, label) => _parseModelJson(txt, label),

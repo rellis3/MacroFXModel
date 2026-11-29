@@ -330,6 +330,19 @@ Owner decision, 2026-11-05. No hypothesis test had been run; one eligible day ex
    It describes only. It never changes a rating, a size or the direction H1 scores.
 
 **What is unchanged.** H1–H5, the gate, the arms, the scoring unit (A17) and the judgement date. The control's own role file (`control_single.md`, item 4) gets the same shape rule, so both arms read the same instruction and H2 stays a fair comparison. The trade watcher and the paper trades already require the first target to be ahead of the entry; they are description and are not covered by this prereg. The desk is scored as operated, by role version.
+### A19 — 2026-11-29 — PRE-RESULTS — the plan's numbers are built by code; the Head writes the call
+Owner decision, 2026-11-29 ("single voice across the entire site").
+
+**Why.** A18's rule was given to the model and the check only described. On 2026-11-27, 7 of 16 sized cards still failed the check: zones spanning the whole expected day (USDJPY 158.95-159.62, its top the first target), invalidations inside the zone, and GOLD already through its invalidation at publication (06:53) because the lines hang off the 00:00 UTC open. A plan that contradicts itself was published and shown on every page.
+
+**Changes.**
+1. **`js/planBuilder.js`** builds every sized card's entry zone, invalidation and first target from today's forecast lines and the OANDA mid when the book is published: long, zone = down p50-p75 (cut at the price if inside it; the slice left to p90 once past p75), invalidation = down p90 (a quarter u past the zone when the zone reaches p90), first target = up p50; short mirrored. Price through the invalidation, or the first target already traded, or no lines: `plan.state = 'no-entry'` with the reason, and the call stands. The Head's own plan is kept as `modelPlan`.
+2. **`head_of_desk.md`** item 4: the Head no longer writes plan prices; it gives `timing` and, in the why, the condition that would make it stand aside. `rolesHash` changes.
+3. **`js/tradeWatch.js` cardPlan** skips a no-entry card.
+
+**Unchanged.** Ratings, conviction, sizes and the direction H1 scores. The single-prompt control's book gets the same built plans, so both arms are still on one rule (H2 stays a fair comparison). The paper trades and the trade watcher read the built plan from this date, so the paper record before and after 2026-11-29 is on different plans and is not pooled across the date. The asset desks still write zones in their drafts (inputs to the Head); option walls and swing levels they cite are not used by the builder.
+
+
 ---
 
 ## RESULTS — not run

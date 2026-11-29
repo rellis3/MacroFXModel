@@ -25,6 +25,7 @@ import { newsletterSections } from './deskNewsletter.js';
 import { validateNewsletterIssue, validateRedTeam, validateEconomist } from './deskSchemas.js';
 import { playbookText } from './releasePlaybook.js';
 import { checkBook } from './planCheck.js';
+import { buildBookPlans } from './planBuilder.js';
 import { createHash } from 'node:crypto';
 
 export const DESK_RUN_VERSION = 1;
@@ -105,7 +106,7 @@ async function pool(items, limit, fn) {
  * roles: parsed role files (js/deskRoles.js parseRole), analysts plus one with id head_of_desk.
  * Returns the run record that the server saves and the pages read.
  */
-export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null }) {
+export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null }) {
   if (!pack?.skills) throw new Error('no desk pack to run on');
   const head = roles.find(r => r.id === 'head_of_desk');
   if (!head) throw new Error('role head_of_desk is missing');
@@ -175,10 +176,16 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
   // The per-currency exposure cap (js/deskExposure.js): arithmetic on the Head's sizes, after the model.
   // Today's forecast lines in price on every card (arithmetic, js/deskRoles.js priceLadder), for the newsletter's
   // ladder charts and the page.
+  let px = {};   // the price at publication, shared by the Head's book and the control's (code-built plans, prereg A19)
   if (headOut.ok) {
     const gd = groupData(pack, allInstruments());
     for (const [n, c] of Object.entries(headOut.book.instruments)) if (gd[n]?.levels) c.levels = gd[n].levels;
-    checkBook(headOut.book.instruments);   // the plan's shape against the lines (js/planCheck.js, prereg A18): described, never changes a card
+    // Owner 2026-11-29 (single voice): the Head decides the call, code builds the plan's numbers from the lines and the price at publication
+    // (js/planBuilder.js), so a plan cannot contradict itself. The Head's own plan is kept as modelPlan. `prices` is an async
+    // (instrument names) -> { name: mid } from the server; without it the open stands in and each plan says so.
+    try { px = prices ? (await prices(Object.keys(headOut.book.instruments))) ?? {} : {}; } catch { px = {}; }
+    buildBookPlans(headOut.book.instruments, px);
+    checkBook(headOut.book.instruments);   // the plan's shape against the lines (js/planCheck.js, prereg A18); a built plan passes by construction
   }
   if (headOut.ok && exposureCap > 0) {
     const capped = capExposure(headOut.book.instruments, { cap: exposureCap });
@@ -225,7 +232,7 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
     const r = await ask({ callModel, parseJson, retryDelayMs, task: TASK[ctl.tier], system, prompt, maxTokens: CAPS.control, label: 'desk:control',
       validate: o => validateHeadBook(o, allInstruments()) });
     control = { ok: r.ok, book: r.value ?? null, errors: r.errors ?? [], attempts: r.attempts };
-    if (control.ok) { const gd = groupData(pack, allInstruments()); for (const [n, c] of Object.entries(control.book.instruments)) if (gd[n]?.levels) c.levels = gd[n].levels; checkBook(control.book.instruments); }
+    if (control.ok) { const gd = groupData(pack, allInstruments()); for (const [n, c] of Object.entries(control.book.instruments)) if (gd[n]?.levels) c.levels = gd[n].levels; if (!Object.keys(px).length && prices) { try { px = (await prices(Object.keys(control.book.instruments))) ?? {}; } catch { px = {}; } } buildBookPlans(control.book.instruments, px); checkBook(control.book.instruments); }
   }
   onProgress({ stage: 'head', ok: headOut.ok, label: 'head of desk done' });
   const usage = { in: 0, out: 0 };
