@@ -183,6 +183,13 @@
    "lesson": "lessons/fed-corridor-iorb-srf-discount-window.html"
   },
   {
+   "slug": "foundation-algebra-functions",
+   "title": "Algebra and functions, from scratch",
+   "minutes": 20,
+   "blurb": "Balance scales, input-output machines, lines and curves, and running a formula backwards to find a rate. No maths background needed.",
+   "lesson": "lessons/foundation-algebra-functions.html"
+  },
+  {
    "slug": "four-markets-four-questions",
    "title": "Four markets, four questions, from scratch",
    "minutes": 20,

@@ -1,0 +1,3367 @@
+{
+ "slug": "foundation-algebra-functions",
+ "title": "Algebra and functions, from scratch",
+ "lesson": "lessons/foundation-algebra-functions.html",
+ "minutes": 20,
+ "blurb": "Balance scales, input-output machines, lines and curves, and running a formula backwards to find a rate. No maths background needed.",
+ "sources": [
+  "lessons/foundation-algebra-functions.html",
+  "js/deskEvidence.js: none (concept lesson, not a market claim)"
+ ],
+ "scenes": [
+  {
+   "title": "A balance scale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a balance scale, sitting perfectly level. On the left pan there are two bags of the same unknown weight, plus three kilos. On the right pan, eleven kilos.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a balance scale, perfectly level",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 340,
+       "y": 70,
+       "s": 1.2,
+       "tone": "amber"
+      },
+      {
+       "box": "L",
+       "x": 50,
+       "y": 230,
+       "w": 270,
+       "h": 90,
+       "text": "left pan",
+       "size": 22,
+       "sub": "2 bags + 3 kilos",
+       "tone": "blue"
+      },
+      {
+       "box": "R",
+       "x": 480,
+       "y": 230,
+       "w": 270,
+       "h": 90,
+       "text": "right pan",
+       "size": 22,
+       "sub": "11 kilos",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "We want to know what one bag weighs. There's only one rule. Whatever you do to one pan, you do to the other, and the scale stays level.",
+     "do": [
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 380,
+       "text": "the rule: same thing to both sides",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So take three kilos off both sides. Now two bags balance eight kilos.",
+     "do": [
+      {
+       "sub": "L",
+       "text": "2 bags"
+      },
+      {
+       "sub": "R",
+       "text": "8 kilos"
+      },
+      {
+       "pulse": "L"
+      },
+      {
+       "pulse": "R"
+      }
+     ]
+    },
+    {
+     "say": "Then halve both sides. One bag balances four kilos. That's all that solving for x ever means. Keep the scale level, and peel away everything that isn't the unknown.",
+     "do": [
+      {
+       "sub": "L",
+       "text": "1 bag"
+      },
+      {
+       "sub": "R",
+       "text": "4 kilos"
+      },
+      {
+       "pulse": "L"
+      },
+      {
+       "pulse": "R"
+      },
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 420,
+       "text": "one bag = 4 kilos",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The scale in symbols",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now write the scale in symbols. Call the weight of one bag x. Two bags is two x, plus three, and the equals sign says the two sides balance.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the same scale, in symbols",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 110,
+       "size": 48,
+       "parts": [
+        [
+         "2x",
+         "x2"
+        ],
+        [
+         " + 3",
+         "p3"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "11",
+         "r"
+        ]
+       ]
+      },
+      {
+       "hl": "e1",
+       "part": "is",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 160,
+       "text": "the equals sign is the level scale",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First, take three away from both sides. Two x equals eight.",
+     "do": [
+      {
+       "hl": "e1",
+       "part": "p3",
+       "tone": "red"
+      },
+      {
+       "note": "m1",
+       "x": 150,
+       "y": 235,
+       "text": "− 3 from both sides",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "eq": "e2",
+       "x": 470,
+       "y": 240,
+       "size": 44,
+       "parts": [
+        [
+         "2x",
+         "a"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "8",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then divide both sides by two. x equals four.",
+     "do": [
+      {
+       "hl": "e1",
+       "part": "x2",
+       "tone": "red"
+      },
+      {
+       "note": "m2",
+       "x": 150,
+       "y": 330,
+       "text": "÷ 2 on both sides",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "eq": "e3",
+       "x": 470,
+       "y": 335,
+       "size": 44,
+       "parts": [
+        [
+         "x",
+         "a"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "4",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Why take the three away first, and not halve first? Because you undo things in reverse order. To build the left side, someone doubled x, and then added three. So the three comes off first. It's like taking off your shoes before your socks.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 415,
+       "text": "undo in reverse order: last step first",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Forwards and backwards",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole idea in one picture. Think of two x plus three as a machine. Put in four. It doubles it, to eight. Then it adds three, to eleven.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the machine 2x + 3, forwards",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a4",
+       "x": 60,
+       "y": 90,
+       "w": 130,
+       "h": 70,
+       "text": "4",
+       "size": 30,
+       "tone": "blue"
+      },
+      {
+       "box": "a8",
+       "x": 335,
+       "y": 90,
+       "w": 130,
+       "h": 70,
+       "text": "8",
+       "size": 30,
+       "tone": "blue"
+      },
+      {
+       "box": "a11",
+       "x": 610,
+       "y": 90,
+       "w": 130,
+       "h": 70,
+       "text": "11",
+       "size": 30,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "a4",
+        "a8"
+       ],
+       "label": "× 2",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "a8",
+        "a11"
+       ],
+       "label": "+ 3",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now run it backwards. Start from eleven. Undo the last step first: take away three, to get eight. Then halve it, and you're back at four.",
+     "do": [
+      {
+       "box": "b11",
+       "x": 610,
+       "y": 260,
+       "w": 130,
+       "h": 70,
+       "text": "11",
+       "size": 30,
+       "tone": "green"
+      },
+      {
+       "box": "b8",
+       "x": 335,
+       "y": 260,
+       "w": 130,
+       "h": 70,
+       "text": "8",
+       "size": 30,
+       "tone": "green"
+      },
+      {
+       "box": "b4",
+       "x": 60,
+       "y": 260,
+       "w": 130,
+       "h": 70,
+       "text": "4",
+       "size": 30,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "b11",
+        "b8"
+       ],
+       "label": "− 3",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "b8",
+        "b4"
+       ],
+       "label": "÷ 2",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That bottom row is exactly how we solved the equation. And written as a machine of its own, take away three then halve, it has a name. It's called the inverse. We'll come back to it.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "the bottom row is a machine too: (x − 3) ÷ 2",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does this matter? Every later lesson hands you a formula, and expects you to read it as a machine, and to rearrange it for the piece you need.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why this matters",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A volatility formula gives you sigma, the size of price swings, from prices. A sizing question asks the reverse: for a target sigma, what position size? Same move: isolate the thing you want.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 130,
+       "text": "Every 'solve for X'",
+       "size": 20,
+       "sub": "a rate, an equity, an implied input",
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 130,
+       "text": "Curving up or down",
+       "size": 21,
+       "sub": "the seed of convexity, later",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Curving up or curving down, on a simple graph, is the same idea as convexity in options later on. Chaining machines together is how nested formulas work. And running a pricing formula backwards is what implied volatility literally is.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 240,
+       "w": 350,
+       "h": 130,
+       "text": "Chaining machines",
+       "size": 21,
+       "sub": "composition: nested formulas",
+       "tone": "amber"
+      },
+      {
+       "box": "c4",
+       "x": 410,
+       "y": 240,
+       "w": 350,
+       "h": 130,
+       "text": "Running it backwards",
+       "size": 21,
+       "sub": "inverses: implied volatility",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Expand, factor, rearrange",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three moves cover almost everything you'll need. The first is expanding. A times the bracket b plus c means a times each thing inside: a b plus a c.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three moves",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 48,
+       "parts": [
+        [
+         "a(b + c)",
+         "f"
+        ],
+        [
+         "  =  ",
+         "is",
+         null,
+         true
+        ],
+        [
+         "ab + ac",
+         "x",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "f",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Multiplying out the bracket like that is called expanding.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "is",
+        "x"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "x",
+       "tone": "green"
+      },
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 180,
+       "text": "expand →  multiply the bracket out",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The second move is factoring, the same thing read the other way. You spot the common piece, a, and pull it back out in front of a bracket.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "f",
+       "tone": "purple"
+      },
+      {
+       "note": "fa",
+       "x": 400,
+       "y": 220,
+       "text": "← factor: pull the common a back out",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The third is rearranging, which you've just done on the scale. A linear equation, with plain x, takes one or two moves. A quadratic has x squared as well as x, so x appears twice, and a single division won't free it.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "lin",
+       "x": 40,
+       "y": 270,
+       "w": 345,
+       "h": 120,
+       "text": "Linear\nmx + c = y",
+       "size": 22,
+       "sub": "one or two moves",
+       "tone": "blue"
+      },
+      {
+       "box": "quad",
+       "x": 415,
+       "y": 270,
+       "w": 345,
+       "h": 120,
+       "text": "Quadratic\nax² + bx + c = 0",
+       "size": 22,
+       "sub": "needs factoring or a formula",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: rearrange",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Here's y equals three x minus seven. Rearrange it, so x is on its own. Remember: undo the last step first. Pause and work it out.",
+     "ask": {
+      "q": "Rearrange y = 3x − 7 to get x on its own.",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 110,
+       "size": 46,
+       "parts": [
+        [
+         "y",
+         "y"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "3x",
+         "x3"
+        ],
+        [
+         " − 7",
+         "m7"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The last thing done to x was take away seven. So add seven to both sides. y plus seven equals three x.",
+     "do": [
+      {
+       "hl": "e1",
+       "part": "m7",
+       "tone": "red"
+      },
+      {
+       "note": "m1",
+       "x": 140,
+       "y": 205,
+       "text": "+ 7 both sides",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "eq": "e2",
+       "x": 470,
+       "y": 210,
+       "size": 42,
+       "parts": [
+        [
+         "y + 7",
+         "a"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "3x",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then divide both sides by three. x equals y plus seven, all over three.",
+     "do": [
+      {
+       "hl": "e1",
+       "part": "x3",
+       "tone": "red"
+      },
+      {
+       "note": "m2",
+       "x": 140,
+       "y": 295,
+       "text": "÷ 3 both sides",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "eq": "e3",
+       "x": 470,
+       "y": 300,
+       "size": 42,
+       "parts": [
+        [
+         "x",
+         "a"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "(y + 7) ÷ 3",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And a good habit: check it. Put that back into three x minus seven. Three times the bracket over three is just y plus seven, and taking away seven leaves y. It works.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "note": "ck",
+       "x": 400,
+       "y": 395,
+       "text": "check: 3 × (y + 7) ÷ 3 − 7 = y  ✓",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A function is a machine",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a completely different kind of object. A function is like a vending machine. You press a button, and it always gives you back exactly one thing.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a function is a machine",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chip": "in",
+       "x": 90,
+       "y": 120,
+       "text": "input x",
+       "tone": "blue"
+      },
+      {
+       "box": "m",
+       "x": 280,
+       "y": 85,
+       "w": 240,
+       "h": 100,
+       "text": "machine f",
+       "size": 24,
+       "sub": "square it, add 1",
+       "tone": "amber"
+      },
+      {
+       "chip": "out",
+       "x": 640,
+       "y": 120,
+       "text": "output",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "in",
+        "m"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "m",
+        "out"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "We write it like this: f of x equals x squared plus one.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 250,
+       "size": 46,
+       "parts": [
+        [
+         "f",
+         "nm"
+        ],
+        [
+         "(x)",
+         "in"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "x² + 1",
+         "rule"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The f is the name of the machine. The x in brackets is a placeholder, whatever you're about to feed in. And the right-hand side is the rule.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "nm",
+       "tone": "amber"
+      },
+      {
+       "note": "nn",
+       "x": 300,
+       "y": 300,
+       "text": "f: the name",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "end"
+      },
+      {
+       "hl": "f",
+       "part": [
+        "nm",
+        "in"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "ni",
+       "x": 400,
+       "y": 330,
+       "text": "f(x): the output for input x",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "nr",
+       "x": 510,
+       "y": 300,
+       "text": "the rule",
+       "size": 20,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Feed in three. Three squared is nine, plus one is ten. Feed in minus one. Minus one squared is one, plus one is two.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 360,
+       "w": 310,
+       "h": 64,
+       "text": "f(3) = 3² + 1 = 10",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "r2",
+       "x": 420,
+       "y": 360,
+       "w": 310,
+       "h": 64,
+       "text": "f(−1) = (−1)² + 1 = 2",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Notice the difference. In an equation, x is one unknown number to find. In a function, x is a slot. You only get a number once you plug one in.",
+     "do": [
+      {
+       "pulse": "f"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One input, one output",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The rule that makes something a function is: one input, exactly one output. A vending machine that sometimes gives two different snacks for the same button is broken.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one input, exactly one output",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So here's a test. Is y squared equals x a function of x? Try feeding in x equals nine. Pause and decide.",
+     "ask": {
+      "q": "Is y² = x a function of x? Try x = 9.",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 46,
+       "parts": [
+        [
+         "y² = x",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "No. With x equals nine, y could be three, because three squared is nine. But y could also be minus three, because minus three squared is nine too. One input, two outputs. That breaks the rule.",
+     "do": [
+      {
+       "chip": "nine",
+       "x": 80,
+       "y": 220,
+       "text": "x = 9",
+       "tone": "blue"
+      },
+      {
+       "box": "mm",
+       "x": 260,
+       "y": 190,
+       "w": 230,
+       "h": 90,
+       "text": "y² = x",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "chip": "o1",
+       "x": 620,
+       "y": 175,
+       "text": "y = 3",
+       "tone": "red"
+      },
+      {
+       "chip": "o2",
+       "x": 620,
+       "y": 275,
+       "text": "y = −3",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "nine",
+        "mm"
+       ]
+      },
+      {
+       "arrow": [
+        "mm",
+        "o1"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "mm",
+        "o2"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "two",
+       "x": 400,
+       "y": 340,
+       "text": "two outputs for one input: not a function",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fix is to promise to take only the positive root. y equals the square root of x gives one answer for each input. That's a genuine function.",
+     "do": [
+      {
+       "box": "fix",
+       "x": 200,
+       "y": 365,
+       "w": 400,
+       "h": 64,
+       "text": "y = √x  (positive root only)",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Domain and range",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two more words. The domain is what the machine is allowed to eat. The range is what it can actually spit out.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "domain: what it eats · range: what it gives",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Take one over x. You can't divide by zero, so zero isn't allowed in. Every other number is fine. And the output can never be exactly zero.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 95,
+       "text": "f(x) = 1 ÷ x",
+       "size": 22,
+       "sub": "eats: any number except 0  ·  gives: never exactly 0",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The square root of x. With ordinary numbers, there's no square root of a negative. So the domain is zero and above, and the output is never negative either.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 40,
+       "y": 195,
+       "w": 720,
+       "h": 95,
+       "text": "f(x) = √x",
+       "size": 22,
+       "sub": "eats: 0 and above only  ·  gives: never negative",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And x squared. Squaring never breaks, so it eats every number. But a square is never negative, so negative outputs are simply impossible. Both limits matter before you trust a formula's output.",
+     "do": [
+      {
+       "box": "d3",
+       "x": 40,
+       "y": 310,
+       "w": 720,
+       "h": 95,
+       "text": "f(x) = x²",
+       "size": 22,
+       "sub": "eats: every number  ·  gives: 0 and above only",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Straight lines",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's draw some machines. The simplest kind is a straight line, y equals m x plus c. Picture it as: start somewhere, then step up by the same amount every time.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 40,
+       "size": 34,
+       "parts": [
+        [
+         "y = ",
+         "y"
+        ],
+        [
+         "m",
+         "m"
+        ],
+        [
+         "x + ",
+         "x"
+        ],
+        [
+         "c",
+         "c"
+        ]
+       ]
+      },
+      {
+       "chart": "ch",
+       "x": 40,
+       "y": 75,
+       "w": 430,
+       "h": 350,
+       "title": "y = 2x + 3",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        0,
+        14
+       ],
+       "yt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         7,
+         "7"
+        ],
+        [
+         11,
+         "11"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "ln",
+       "chart": "ch",
+       "pts": [
+        [
+         0,
+         3
+        ],
+        [
+         5,
+         13
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200
+      }
+     ]
+    },
+    {
+     "say": "c is the intercept, where you start. It's the value of y when x is zero, where the line crosses the vertical axis. For our machine, two x plus three, that's three. You read it straight off the formula.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "c",
+       "tone": "green"
+      },
+      {
+       "dot": "d0",
+       "chart": "ch",
+       "at": [
+        0,
+        3
+       ],
+       "text": "start: 3",
+       "dx": 40,
+       "dy": 0,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "box": "bc",
+       "x": 490,
+       "y": 90,
+       "w": 280,
+       "h": 90,
+       "text": "c = 3",
+       "size": 22,
+       "sub": "where it starts, at x = 0",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "m is the slope, the step size. It's how much y changes each time x goes up by one. Rise over run. Take two points on the line. From x of zero to x of four, y goes from three to eleven.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "m",
+       "tone": "amber"
+      },
+      {
+       "dot": "d4",
+       "chart": "ch",
+       "at": [
+        4,
+        11
+       ],
+       "text": "(4, 11)",
+       "dx": -14,
+       "dy": -6,
+       "anchor": "end",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's a rise of eight over a run of four. Eight divided by four is two. The slope is two, and on a straight line it never changes.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "bm",
+       "x": 490,
+       "y": 200,
+       "w": 280,
+       "h": 110,
+       "text": "m = Δy ÷ Δx",
+       "size": 22,
+       "sub": "= (11 − 3) ÷ (4 − 0) = 2",
+       "tone": "amber"
+      },
+      {
+       "note": "cn",
+       "x": 630,
+       "y": 360,
+       "text": "Δ means \"change in\"",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When the steps change",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What happens if the step size stops being constant? Then the graph bends. A quadratic, y equals a x squared plus b x plus c, has a squared term, and its graph is a curve called a parabola.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "when the step size changes, the graph bends",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "pc",
+       "x": 40,
+       "y": 75,
+       "w": 470,
+       "h": 350,
+       "title": "y = x² ÷ 5",
+       "xd": [
+        -5,
+        5
+       ],
+       "yd": [
+        0,
+        5.5
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "xt": [
+        [
+         -5,
+         "−5"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "p",
+       "chart": "pc",
+       "pts": [
+        [
+         -5.0,
+         5.0
+        ],
+        [
+         -4.75,
+         4.513
+        ],
+        [
+         -4.5,
+         4.05
+        ],
+        [
+         -4.25,
+         3.612
+        ],
+        [
+         -4.0,
+         3.2
+        ],
+        [
+         -3.75,
+         2.812
+        ],
+        [
+         -3.5,
+         2.45
+        ],
+        [
+         -3.25,
+         2.112
+        ],
+        [
+         -3.0,
+         1.8
+        ],
+        [
+         -2.75,
+         1.512
+        ],
+        [
+         -2.5,
+         1.25
+        ],
+        [
+         -2.25,
+         1.012
+        ],
+        [
+         -2.0,
+         0.8
+        ],
+        [
+         -1.75,
+         0.613
+        ],
+        [
+         -1.5,
+         0.45
+        ],
+        [
+         -1.25,
+         0.312
+        ],
+        [
+         -1.0,
+         0.2
+        ],
+        [
+         -0.75,
+         0.113
+        ],
+        [
+         -0.5,
+         0.05
+        ],
+        [
+         -0.25,
+         0.013
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.25,
+         0.013
+        ],
+        [
+         0.5,
+         0.05
+        ],
+        [
+         0.75,
+         0.113
+        ],
+        [
+         1.0,
+         0.2
+        ],
+        [
+         1.25,
+         0.312
+        ],
+        [
+         1.5,
+         0.45
+        ],
+        [
+         1.75,
+         0.613
+        ],
+        [
+         2.0,
+         0.8
+        ],
+        [
+         2.25,
+         1.012
+        ],
+        [
+         2.5,
+         1.25
+        ],
+        [
+         2.75,
+         1.512
+        ],
+        [
+         3.0,
+         1.8
+        ],
+        [
+         3.25,
+         2.112
+        ],
+        [
+         3.5,
+         2.45
+        ],
+        [
+         3.75,
+         2.812
+        ],
+        [
+         4.0,
+         3.2
+        ],
+        [
+         4.25,
+         3.612
+        ],
+        [
+         4.5,
+         4.05
+        ],
+        [
+         4.75,
+         4.513
+        ],
+        [
+         5.0,
+         5.0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "Here's x squared over five. Near the bottom it's almost flat. Further out it gets steep. Its slope is different at every point. That's exactly what curving means, and exactly what a straight line never does.",
+     "do": [
+      {
+       "dot": "fl",
+       "chart": "pc",
+       "at": [
+        0,
+        0
+       ],
+       "text": "almost flat",
+       "dy": -30,
+       "tone": "blue"
+      },
+      {
+       "dot": "stp",
+       "chart": "pc",
+       "at": [
+        4.5,
+        4.05
+       ],
+       "text": "steep",
+       "dx": -14,
+       "dy": 0,
+       "anchor": "end",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Polynomial is the family name for formulas built from x, x squared, x cubed and so on, added together. The degree is the highest power in the mix. A straight line is degree one. A quadratic is degree two.",
+     "do": [
+      {
+       "box": "poly",
+       "x": 535,
+       "y": 90,
+       "w": 230,
+       "h": 130,
+       "text": "polynomial",
+       "size": 22,
+       "sub": "x, x², x³ … added",
+       "tone": "blue"
+      },
+      {
+       "box": "deg",
+       "x": 535,
+       "y": 240,
+       "w": 230,
+       "h": 150,
+       "text": "degree\n= highest power",
+       "size": 21,
+       "sub": "line 1 · quadratic 2",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bowl or dome",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three things to read off any graph. Slope: uphill is positive, downhill is negative, flat ground is zero. Intercept: where it crosses the axis. And the third, concavity: which way the curve bends.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "reading a graph: slope, intercept, bend",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chip": "s1",
+       "x": 120,
+       "y": 85,
+       "text": "uphill: +",
+       "tone": "green"
+      },
+      {
+       "chip": "s2",
+       "x": 330,
+       "y": 85,
+       "text": "downhill: −",
+       "tone": "red"
+      },
+      {
+       "chip": "s3",
+       "x": 560,
+       "y": 85,
+       "text": "flat: 0",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If a is positive, the curve bends up like the inside of a bowl. Its slope keeps increasing. It would hold water if it rained. That's called convex.",
+     "do": [
+      {
+       "chart": "bw",
+       "x": 40,
+       "y": 130,
+       "w": 340,
+       "h": 260,
+       "title": "a > 0: a bowl (convex)",
+       "xd": [
+        -2,
+        2
+       ],
+       "yd": [
+        -4.4,
+        4.4
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "series": "bs",
+       "chart": "bw",
+       "pts": [
+        [
+         -2.0,
+         4.0
+        ],
+        [
+         -1.9,
+         3.61
+        ],
+        [
+         -1.8,
+         3.24
+        ],
+        [
+         -1.7,
+         2.89
+        ],
+        [
+         -1.6,
+         2.56
+        ],
+        [
+         -1.5,
+         2.25
+        ],
+        [
+         -1.4,
+         1.96
+        ],
+        [
+         -1.3,
+         1.69
+        ],
+        [
+         -1.2,
+         1.44
+        ],
+        [
+         -1.1,
+         1.21
+        ],
+        [
+         -1.0,
+         1.0
+        ],
+        [
+         -0.9,
+         0.81
+        ],
+        [
+         -0.8,
+         0.64
+        ],
+        [
+         -0.7,
+         0.49
+        ],
+        [
+         -0.6,
+         0.36
+        ],
+        [
+         -0.5,
+         0.25
+        ],
+        [
+         -0.4,
+         0.16
+        ],
+        [
+         -0.3,
+         0.09
+        ],
+        [
+         -0.2,
+         0.04
+        ],
+        [
+         -0.1,
+         0.01
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.1,
+         0.01
+        ],
+        [
+         0.2,
+         0.04
+        ],
+        [
+         0.3,
+         0.09
+        ],
+        [
+         0.4,
+         0.16
+        ],
+        [
+         0.5,
+         0.25
+        ],
+        [
+         0.6,
+         0.36
+        ],
+        [
+         0.7,
+         0.49
+        ],
+        [
+         0.8,
+         0.64
+        ],
+        [
+         0.9,
+         0.81
+        ],
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.1,
+         1.21
+        ],
+        [
+         1.2,
+         1.44
+        ],
+        [
+         1.3,
+         1.69
+        ],
+        [
+         1.4,
+         1.96
+        ],
+        [
+         1.5,
+         2.25
+        ],
+        [
+         1.6,
+         2.56
+        ],
+        [
+         1.7,
+         2.89
+        ],
+        [
+         1.8,
+         3.24
+        ],
+        [
+         1.9,
+         3.61
+        ],
+        [
+         2.0,
+         4.0
+        ]
+       ],
+       "tone": "green",
+       "ms": 1200
+      }
+     ]
+    },
+    {
+     "say": "If a is negative, it bends down like an upside-down bowl, a dome. Its slope keeps decreasing, and water rolls straight off. That's called concave.",
+     "do": [
+      {
+       "chart": "dm",
+       "x": 420,
+       "y": 130,
+       "w": 340,
+       "h": 260,
+       "title": "a < 0: a dome (concave)",
+       "xd": [
+        -2,
+        2
+       ],
+       "yd": [
+        -4.4,
+        4.4
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "pl": 40
+      },
+      {
+       "series": "ds",
+       "chart": "dm",
+       "pts": [
+        [
+         -2.0,
+         -4.0
+        ],
+        [
+         -1.9,
+         -3.61
+        ],
+        [
+         -1.8,
+         -3.24
+        ],
+        [
+         -1.7,
+         -2.89
+        ],
+        [
+         -1.6,
+         -2.56
+        ],
+        [
+         -1.5,
+         -2.25
+        ],
+        [
+         -1.4,
+         -1.96
+        ],
+        [
+         -1.3,
+         -1.69
+        ],
+        [
+         -1.2,
+         -1.44
+        ],
+        [
+         -1.1,
+         -1.21
+        ],
+        [
+         -1.0,
+         -1.0
+        ],
+        [
+         -0.9,
+         -0.81
+        ],
+        [
+         -0.8,
+         -0.64
+        ],
+        [
+         -0.7,
+         -0.49
+        ],
+        [
+         -0.6,
+         -0.36
+        ],
+        [
+         -0.5,
+         -0.25
+        ],
+        [
+         -0.4,
+         -0.16
+        ],
+        [
+         -0.3,
+         -0.09
+        ],
+        [
+         -0.2,
+         -0.04
+        ],
+        [
+         -0.1,
+         -0.01
+        ],
+        [
+         0.0,
+         -0.0
+        ],
+        [
+         0.1,
+         -0.01
+        ],
+        [
+         0.2,
+         -0.04
+        ],
+        [
+         0.3,
+         -0.09
+        ],
+        [
+         0.4,
+         -0.16
+        ],
+        [
+         0.5,
+         -0.25
+        ],
+        [
+         0.6,
+         -0.36
+        ],
+        [
+         0.7,
+         -0.49
+        ],
+        [
+         0.8,
+         -0.64
+        ],
+        [
+         0.9,
+         -0.81
+        ],
+        [
+         1.0,
+         -1.0
+        ],
+        [
+         1.1,
+         -1.21
+        ],
+        [
+         1.2,
+         -1.44
+        ],
+        [
+         1.3,
+         -1.69
+        ],
+        [
+         1.4,
+         -1.96
+        ],
+        [
+         1.5,
+         -2.25
+        ],
+        [
+         1.6,
+         -2.56
+        ],
+        [
+         1.7,
+         -2.89
+        ],
+        [
+         1.8,
+         -3.24
+        ],
+        [
+         1.9,
+         -3.61
+        ],
+        [
+         2.0,
+         -4.0
+        ]
+       ],
+       "tone": "red",
+       "ms": 1200
+      }
+     ]
+    },
+    {
+     "say": "Try one without drawing anything. Does y equals minus two x squared plus three curve up, or down? Pause and decide.",
+     "ask": {
+      "q": "Does y = −2x² + 3 curve up or down? How do you know without plotting?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 420,
+       "text": "y = −2x² + 3: up or down?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Down. The number in front of x squared is minus two. It's negative, so it's a dome. No plotting needed. The sign of a alone decides the bend. Later in the course, convexity is this exact same bowl versus dome picture, in fancier clothes.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 420,
+       "text": "a = −2 is negative → a dome, concave",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Chaining machines",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now we can join machines together. It's called composition, and it's an assembly line. The input goes through one machine, and whatever comes out goes straight into the next.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "composition: an assembly line",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 95,
+       "size": 36,
+       "parts": [
+        [
+         "(f ∘ g)(x)",
+         "c"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "f(g(x))",
+         "n"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take f, which squares, and g, which adds one. f of g of x means: run g first, because it's closest to x. Then run f on whatever g gave back. Feed in two. g makes it three, and f squares that to nine.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "n",
+       "tone": "amber"
+      },
+      {
+       "chip": "x1",
+       "x": 40,
+       "y": 170,
+       "text": "2",
+       "tone": "blue"
+      },
+      {
+       "box": "g1",
+       "x": 130,
+       "y": 150,
+       "w": 170,
+       "h": 70,
+       "text": "g: add 1",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "chip": "m1",
+       "x": 360,
+       "y": 170,
+       "text": "3",
+       "tone": "blue"
+      },
+      {
+       "box": "f1",
+       "x": 450,
+       "y": 150,
+       "w": 170,
+       "h": 70,
+       "text": "f: square",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "chip": "y1",
+       "x": 690,
+       "y": 170,
+       "text": "9",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "x1",
+        "g1"
+       ]
+      },
+      {
+       "arrow": [
+        "g1",
+        "m1"
+       ]
+      },
+      {
+       "arrow": [
+        "m1",
+        "f1"
+       ]
+      },
+      {
+       "arrow": [
+        "f1",
+        "y1"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now swap the order. g of f of two. f squares two to four, and then g adds one to make five. Nine and five. The order matters.",
+     "do": [
+      {
+       "chip": "x2",
+       "x": 40,
+       "y": 280,
+       "text": "2",
+       "tone": "blue"
+      },
+      {
+       "box": "f2",
+       "x": 130,
+       "y": 260,
+       "w": 170,
+       "h": 70,
+       "text": "f: square",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "chip": "m2",
+       "x": 360,
+       "y": 280,
+       "text": "4",
+       "tone": "blue"
+      },
+      {
+       "box": "g2",
+       "x": 450,
+       "y": 260,
+       "w": 170,
+       "h": 70,
+       "text": "g: add 1",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "chip": "y2",
+       "x": 690,
+       "y": 280,
+       "text": "5",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "x2",
+        "f2"
+       ]
+      },
+      {
+       "arrow": [
+        "f2",
+        "m2"
+       ]
+      },
+      {
+       "arrow": [
+        "m2",
+        "g2"
+       ]
+      },
+      {
+       "arrow": [
+        "g2",
+        "y2"
+       ]
+      },
+      {
+       "note": "om",
+       "x": 400,
+       "y": 380,
+       "text": "f(g(2)) = 9, but g(f(2)) = 5: order matters",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. Now let f square, and let g take away two. Work out f of g of five, and g of f of five. Are they equal? Pause and work it out.",
+     "ask": {
+      "q": "f(x) = x², g(x) = x − 2. Compute f(g(5)) and g(f(5)). Equal?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "hide": "om"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 410,
+       "text": "f(x) = x², g(x) = x − 2:  f(g(5)) and g(f(5))?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "f of g of five: g takes two away from five, giving three, and f squares it to nine. g of f of five: f squares five to twenty-five, and g takes two away, giving twenty-three. Nine and twenty-three. Not equal. Always work from the innermost machine outward.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "note": "a",
+       "x": 400,
+       "y": 410,
+       "text": "f(g(5)) = f(3) = 9  ·  g(f(5)) = g(25) = 23",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The undo button",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Remember the bottom row of our picture? That's the inverse. The inverse of f, written f with a little minus one, is the machine that exactly undoes f. If f turns four into eleven, its inverse turns eleven back into four.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the inverse: the undo button",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 100,
+       "size": 40,
+       "parts": [
+        [
+         "f⁻¹",
+         "inv",
+         "amber"
+        ],
+        [
+         "(f(x)) = x",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Careful: that little minus one is just a label. It doesn't mean one divided by f.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 150,
+       "text": "f⁻¹ is a name, not 1 ÷ f",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's the recipe to find one. Write y equals f of x. Swap x and y. Then rearrange for y again. For two x plus three: y equals two x plus three. Swap, to get x equals two y plus three.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 190,
+       "w": 210,
+       "h": 80,
+       "text": "y = 2x + 3",
+       "size": 22,
+       "sub": "write it out",
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 295,
+       "y": 190,
+       "w": 210,
+       "h": 80,
+       "text": "x = 2y + 3",
+       "size": 22,
+       "sub": "swap x and y",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now rearrange: take three away, then halve. y equals x minus three, all over two. Subtract three and divide by two. That's exactly how you undo multiply by two, then add three.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 550,
+       "y": 190,
+       "w": 210,
+       "h": 80,
+       "text": "y = (x − 3) ÷ 2",
+       "size": 22,
+       "sub": "rearrange",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      },
+      {
+       "note": "same",
+       "x": 400,
+       "y": 305,
+       "text": "finding an inverse = rearranging an equation",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Not every machine has an inverse. Take x squared, over all numbers. Two and minus two both give four. So given only the output four, there's no way to know which input it came from. Allow only x of zero or more, and the problem goes away.",
+     "do": [
+      {
+       "box": "no",
+       "x": 120,
+       "y": 340,
+       "w": 560,
+       "h": 85,
+       "text": "x²: 2 and −2 both give 4",
+       "size": 22,
+       "sub": "no clean undo, unless only x ≥ 0 is allowed",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the setup",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real formula. If you watched the classes on time value of money, or returns and compounding, you've met this one. It's the compound interest formula.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: solve for the rate",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 52,
+       "parts": [
+        [
+         "FV",
+         "fv"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "P",
+         "p"
+        ],
+        [
+         " (1 + r)ⁿ",
+         "br"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "P is the money you start with. r is the rate per period. n is the number of periods. And FV is the future value, what it grows into.",
+     "speak": "P is the money you start with. r is the rate per period. n is the number of periods. And F V is the future value, what it grows into.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "p",
+       "tone": "blue"
+      },
+      {
+       "note": "np",
+       "x": 200,
+       "y": 190,
+       "text": "P: the start",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "hl": "e",
+       "part": [
+        "p",
+        "br"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "nr",
+       "x": 400,
+       "y": 220,
+       "text": "r: the rate · n: periods",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "nf",
+       "x": 610,
+       "y": 190,
+       "text": "FV: what it grows to",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here are the numbers. $1,000 grows to $1,276.28 in five years. What yearly rate does that imply? The rate is buried inside a bracket, and the bracket is raised to a power. We want r on its own.",
+     "speak": "Here are the numbers. one thousand dollars grows to one thousand two hundred and seventy six dollars and twenty eight cents in five years. What yearly rate does that imply? The rate is buried inside a bracket, and the bracket is raised to a power. We want r on its own.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "br",
+       "tone": "amber"
+      },
+      {
+       "box": "nums",
+       "x": 150,
+       "y": 270,
+       "w": 500,
+       "h": 80,
+       "text": "P = $1,000  ·  FV = $1,276.28  ·  n = 5",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Same discipline as the scale. The last thing done to the bracket was multiply by P. So undo that first. Divide both sides by P. 1,276.28 divided by 1,000 is 1.27628. That's the growth factor.",
+     "speak": "Same discipline as the scale. The last thing done to the bracket was multiply by P. So undo that first. Divide both sides by P. one thousand two hundred and seventy six point two eight divided by 1,000 is 1 point two seven six two eight. That's the growth factor.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 400,
+       "size": 34,
+       "parts": [
+        [
+         "FV ÷ P",
+         "a",
+         "amber"
+        ],
+        [
+         "  =  (1 + r)ⁿ  ",
+         "b"
+        ],
+        [
+         "= 1.27628",
+         "c",
+         "green"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: undo the power",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, undo the power. Raising to the power one over n is the undo button for raising to the power n. It means: take the n-th root. You already know one case. A square root undoes squaring.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "undo the power, then the + 1",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 40,
+       "parts": [
+        [
+         "(FV ÷ P)",
+         "a"
+        ],
+        [
+         "^(1/n)",
+         "pw",
+         "amber"
+        ],
+        [
+         "  =  1 + r",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Over five years, that's the fifth root of 1.27628, which is 1.05.",
+     "speak": "Over five years, that's the fifth root of 1 point two seven six two eight, which is 1 point nought five.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "pw",
+       "tone": "amber"
+      },
+      {
+       "box": "rt",
+       "x": 200,
+       "y": 160,
+       "w": 400,
+       "h": 70,
+       "text": "(1.27628)^(1/5) = 1.05",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Finally, take one from both sides. r equals 1.05 minus one, which is 0.05. Five percent a year. Every move was the same thing to both sides, from the outside in.",
+     "speak": "Finally, take one from both sides. r equals 1 point nought five minus one, which is nought point nought five. Five percent a year. Every move was the same thing to both sides, from the outside in.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 290,
+       "size": 36,
+       "parts": [
+        [
+         "r = ",
+         "a"
+        ],
+        [
+         "(FV ÷ P)^(1/n) − 1",
+         "b"
+        ],
+        [
+         " = 5%",
+         "c",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And check it, running forwards. $1,000 times 1.05 to the fifth gives $1,276.28. It matches exactly.",
+     "speak": "And check it, running forwards. one thousand dollars times 1 point nought five to the fifth gives one thousand two hundred and seventy six dollars and twenty eight cents. It matches exactly.",
+     "do": [
+      {
+       "note": "ck",
+       "x": 400,
+       "y": 370,
+       "text": "check: 1,000 × 1.05⁵ = 1,276.28  ✓",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now try one. Keep $1,000 and five years. But say the money grows to $1,610.51. What yearly rate is that? A hint: 1.1 multiplied by itself five times is 1.61051. Pause and decide.",
+     "speak": "Now try one. Keep one thousand dollars and five years. But say the money grows to one thousand six hundred and ten dollars and fifty one cents. What yearly rate is that? A hint: 1 point one multiplied by itself five times is 1 point six one nought five one. Pause and decide.",
+     "ask": {
+      "q": "$1,000 grows to $1,610.51 in 5 years. What yearly rate?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "hide": "t"
+      },
+      {
+       "hide": "e"
+      },
+      {
+       "hide": "rt"
+      },
+      {
+       "hide": "e3"
+      },
+      {
+       "hide": "ck"
+      },
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 40,
+       "text": "predict first",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "q",
+       "x": 120,
+       "y": 90,
+       "w": 560,
+       "h": 90,
+       "text": "$1,000 → $1,610.51 in 5 years",
+       "size": 22,
+       "sub": "hint: 1.1 × 1.1 × 1.1 × 1.1 × 1.1 = 1.61051",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Ten percent. The growth factor is 1,610.51 over 1,000, which is 1.61051. Its fifth root is 1.1. Take away one, and you get 0.10, or ten percent. And if the money shrank below $1,000, the same steps would give a negative rate.",
+     "speak": "Ten percent. The growth factor is one thousand six hundred and ten point five one over 1,000, which is 1 point six one nought five one. Its fifth root is 1 point one. Take away one, and you get nought point one nought, or ten percent. And if the money shrank below one thousand dollars, the same steps would give a negative rate.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 220,
+       "w": 200,
+       "h": 90,
+       "text": "1.61051",
+       "size": 22,
+       "sub": "growth factor",
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 300,
+       "y": 220,
+       "w": 200,
+       "h": 90,
+       "text": "1.1",
+       "size": 22,
+       "sub": "fifth root",
+       "tone": "amber"
+      },
+      {
+       "box": "s3",
+       "x": 560,
+       "y": 220,
+       "w": 200,
+       "h": 90,
+       "text": "10%",
+       "size": 22,
+       "sub": "take away 1",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      },
+      {
+       "note": "neg",
+       "x": 400,
+       "y": 380,
+       "text": "FV below $1,000 → a negative rate",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Solving for the equity",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a trading formula. Leverage means a broker lets you control more than you put up. Twenty to one means each dollar of your own money controls twenty dollars of position.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a leverage formula, run backwards",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 105,
+       "size": 34,
+       "parts": [
+        [
+         "size",
+         "s"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "equity",
+         "eq",
+         "amber"
+        ],
+        [
+         " × leverage ÷ price",
+         "lp"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Position size, in units, is your equity times the leverage, divided by the price. Equity is your account money, the thing we want. Say you want 10,000 units of something priced at $1.20, with 20:1 leverage. How much equity do you need? Pause and decide.",
+     "speak": "Position size, in units, is your equity times the leverage, divided by the price. Equity is your account money, the thing we want. Say you want 10,000 units of something priced at one dollar and twenty cents, with twenty to one leverage. How much equity do you need? Pause and decide.",
+     "ask": {
+      "q": "10,000 units at $1.20 with 20:1 leverage. How much equity do you need?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "hl": "e",
+       "part": "eq",
+       "tone": "amber"
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 150,
+       "w": 170,
+       "h": 70,
+       "text": "$600",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 223,
+       "y": 150,
+       "w": 170,
+       "h": 70,
+       "text": "$12,000",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 407,
+       "y": 150,
+       "w": 170,
+       "h": 70,
+       "text": "$240,000",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "c4",
+       "x": 590,
+       "y": 150,
+       "w": 170,
+       "h": 70,
+       "text": "$500",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Rearrange. Multiply both sides by the price, then divide both sides by the leverage. Equity is size times price, over leverage. 10,000 times $1.20 is $12,000. Divided by twenty, that's $600.",
+     "speak": "Rearrange. Multiply both sides by the price, then divide both sides by the leverage. Equity is size times price, over leverage. 10,000 times one dollar and twenty cents is twelve thousand dollars. Divided by twenty, that's six hundred dollars.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 275,
+       "size": 32,
+       "parts": [
+        [
+         "equity = ",
+         "a"
+        ],
+        [
+         "10,000 × 1.20 ÷ 20",
+         "b"
+        ],
+        [
+         " = $600",
+         "c",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hide": "c1"
+      },
+      {
+       "box": "c1g",
+       "x": 40,
+       "y": 150,
+       "w": 170,
+       "h": 70,
+       "text": "$600 ✓",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The other answers are the usual slips. $12,000 is the full position, with no leverage at all. $240,000 multiplies by the leverage instead of dividing. And $500 forgets the price.",
+     "speak": "The other answers are the usual slips. twelve thousand dollars is the full position, with no leverage at all. two hundred and forty thousand dollars multiplies by the leverage instead of dividing. And five hundred dollars forgets the price.",
+     "do": [
+      {
+       "cross": "c2"
+      },
+      {
+       "cross": "c3"
+      },
+      {
+       "cross": "c4"
+      }
+     ]
+    },
+    {
+     "say": "Then check it forwards. $600 times twenty, divided by $1.20, gives back 10,000 units. Put your answer back into the original formula. That's the safe habit.",
+     "speak": "Then check it forwards. six hundred dollars times twenty, divided by one dollar and twenty cents, gives back 10,000 units. Put your answer back into the original formula. That's the safe habit.",
+     "do": [
+      {
+       "note": "ck",
+       "x": 400,
+       "y": 345,
+       "text": "check: 600 × 20 ÷ 1.20 = 10,000 units  ✓",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "note": "il",
+       "x": 400,
+       "y": 405,
+       "text": "an illustrative example, not a real account",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach trading? Markets quote one thing, and traders think in another. A bond trades at a price. But two bonds can only be compared through the yield each price implies. To get it, you run the pricing formula backwards.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 85,
+       "text": "bonds: a price → the yield it implies",
+       "size": 22,
+       "sub": "dealers long used printed tables of yield against price",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For options, the pricing formula arrived with Black and Scholes in 1973. In 1976, Henry Latané and Richard Rendleman solved it for the volatility instead of the price. That's implied volatility, and it became the way options are quoted. Interbank FX options trade in vol, and the premium is worked out afterwards.",
+     "speak": "For options, the pricing formula arrived with Black and Scholes in 1973. In 1976, Henry Lattanay and Richard Rendleman solved it for the volatility instead of the price. That's implied volatility, and it became the way options are quoted. Interbank F X options trade in vol, and the premium is worked out afterwards.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 85,
+       "text": "1976: options solved backwards for volatility",
+       "size": 22,
+       "sub": "Latané and Rendleman: implied volatility",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the moves themselves are old. The word algebra comes from a handbook written in Baghdad around 820, by al-Khwarizmi, partly for trade. Its title talks about restoring and balancing. That's our scale.",
+     "speak": "And the moves themselves are old. The word algebra comes from a handbook written in Baghdad around 820, by al Khwarizmi, partly for trade. Its title talks about restoring and balancing. That's our scale.",
+     "do": [
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 60,
+       "y": 280,
+       "s": 0.9,
+       "tone": "green"
+      },
+      {
+       "box": "b3",
+       "x": 200,
+       "y": 285,
+       "w": 560,
+       "h": 85,
+       "text": "around 820: al-Khwarizmi, Baghdad",
+       "size": 22,
+       "sub": "\"restoring and balancing\": the scale we began with",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every pricing model, risk formula and sizing rule is a function. A model is built to turn inputs into a price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "fw",
+       "x": 40,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "model: inputs → price",
+       "size": 22,
+       "sub": "the way it's written",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A trader has the price, and wants the input that would have produced it: a rate, an implied volatility, a required return. That's an inverse problem. Interviews test exactly this skill, because it sits underneath calibration and volatility surface building.",
+     "do": [
+      {
+       "box": "bw",
+       "x": 430,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "trader: price → input",
+       "size": 22,
+       "sub": "the inverse problem",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "fw",
+        "bw"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "rb",
+       "x": 400,
+       "y": 200,
+       "text": "run it backwards",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The other habit is reading slope and bend at a glance. A steepening yield curve, an accelerating drawdown, a payoff that bends near a strike price. Underneath, each one asks: is the slope rising or falling?",
+     "do": [
+      {
+       "box": "g1",
+       "x": 40,
+       "y": 230,
+       "w": 225,
+       "h": 80,
+       "text": "steepening curve",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "g2",
+       "x": 287,
+       "y": 230,
+       "w": 225,
+       "h": 80,
+       "text": "faster drawdown",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "g3",
+       "x": 535,
+       "y": 230,
+       "w": 225,
+       "h": 80,
+       "text": "bending payoff",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Convexity, duration and gamma are this same idea, renamed for a particular job.",
+     "do": [
+      {
+       "note": "ren",
+       "x": 400,
+       "y": 370,
+       "text": "convexity · duration · gamma = slope and bend, renamed",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common slips. First, doing something to only one side. Take a term off the left and forget the right, and the equation stops being true at once.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 150,
+       "text": "one side only",
+       "size": 22,
+       "sub": "both pans, every time",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, mixing up a function's name with its output. f is the machine. f of x is one output, for one input.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 150,
+       "text": "f versus f(x)",
+       "size": 22,
+       "sub": "machine versus one output",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, assuming every function has an inverse. x squared doesn't, unless you allow only x of zero or more. That detail comes back whenever a later formula has a square or a square root.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 255,
+       "w": 345,
+       "h": 150,
+       "text": "every f has an inverse",
+       "size": 22,
+       "sub": "x² doesn't, unless x ≥ 0",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And fourth, mixing up the order of composition. f of g of x and g of f of x are usually different. Work from the inside out.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 415,
+       "y": 255,
+       "w": 345,
+       "h": 150,
+       "text": "composition order",
+       "size": 22,
+       "sub": "inside out: f(g(x)) ≠ g(f(x))",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What did our tests find? Nothing to test, honestly. This lesson is a concept. It hasn't been built or tested here as a trading idea, and it isn't a market claim.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why traders care",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "c",
+       "x": 90,
+       "y": 80,
+       "w": 620,
+       "h": 90,
+       "text": "a concept, not a market claim",
+       "size": 22,
+       "sub": "not built or tested in this repo as a trading idea",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It's the toolkit. Every yield, implied volatility and position size you'll read is a formula run backwards. Cases with roots and powers, like the compound interest one, are worth practising now, before formulas get longer.",
+     "do": [
+      {
+       "box": "u",
+       "x": 90,
+       "y": 200,
+       "w": 620,
+       "h": 90,
+       "text": "every yield, implied vol and size",
+       "size": 22,
+       "sub": "is a formula run backwards",
+       "tone": "amber"
+      },
+      {
+       "note": "nx",
+       "x": 400,
+       "y": 350,
+       "text": "next: logs and exponentials, the undo buttons for growth",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. An equation is a level scale. Do the same thing to both sides, and undo the last step first.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "Same to both sides · undo the last step first",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A function is a machine: one input, exactly one output. It has a domain it can eat and a range it can give. A straight line has a constant slope, and a curve's slope changes. Bowl or dome is the seed of convexity.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "A function is a machine · lines steady, curves bend",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Machines chain together, and the order matters. An inverse runs a machine backwards, which is just rearranging. That's how a price becomes a rate, a yield or an implied volatility.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "Chain in order · invert = rearrange = solve backwards",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live slope chart, a rate calculator and more practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: a live slope chart, a rate calculator, practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
