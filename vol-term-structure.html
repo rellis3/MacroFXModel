@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vol Term Structure</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--card2:#1c2330;--border:#30363d;--text:#e6edf3;--text2:#9da7b3;--text3:#6e7681;
+    --good:#10b981;--warn:#d29922;--bad:#f85149;--blue:#4f7df0;--good-bg:rgba(16,185,129,.12);--warn-bg:rgba(210,153,34,.12);--bad-bg:rgba(248,81,73,.12);--blue-bg:rgba(79,125,240,.12);
+    --s1:#6b93ff;--s2:#f0883e;--s3:#9da7b3;--grid:rgba(240,246,252,.08)}
+  @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f6f8fa;--card:#fff;--card2:#f0f3f6;--border:#d0d7de;--text:#1f2328;--text2:#57606a;--text3:#6e7781;--s1:#2f5fd0;--s2:#c4561a;--s3:#6e7781;--grid:rgba(31,35,40,.08)}}
+  :root[data-theme="light"]{--bg:#f6f8fa;--card:#fff;--card2:#f0f3f6;--border:#d0d7de;--text:#1f2328;--text2:#57606a;--text3:#6e7781;--s1:#2f5fd0;--s2:#c4561a;--s3:#6e7781;--grid:rgba(31,35,40,.08)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:13px/1.55 -apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:60px}
+  a{color:var(--blue);text-decoration:none}
+  code{font-size:11.5px;background:var(--card2);border-radius:4px;padding:1px 4px;word-break:break-all}
+  .hdr{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hdr h1{font-size:17px;font-weight:700}.hdr .sp{flex:1}.hdr .st{font-size:11px;color:var(--text3)}
+  .hbtn{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600}
+  .wrap{max-width:980px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;min-width:0}
+  .card h2{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+  .card h3{font-size:13px;font-weight:700;margin:14px 0 6px}
+  .lead{font-size:15px;font-weight:600;line-height:1.45;margin-bottom:8px}
+  .p{color:var(--text2);margin-bottom:8px}
+  .p b{color:var(--text)}
+  ul.p{padding-left:18px}
+  .chip{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700}
+  .c-done{background:var(--good-bg);color:var(--good)}.c-fail{background:var(--bad-bg);color:var(--bad)}
+  .c-wait{background:var(--card2);color:var(--text3)}.c-explo{background:var(--warn-bg);color:var(--warn)}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+  .step{border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--card2)}
+  .step b{display:block;margin-bottom:4px}
+  .tw{overflow-x:auto;max-width:100%}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:6px 8px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.wrapc{white-space:normal}
+  .note{font-size:11.5px;color:var(--text3);margin-top:6px}
+  .look{font-size:12px;color:var(--text2);margin-top:6px;border-left:3px solid var(--blue);padding-left:8px}
+  .four{display:grid;grid-template-columns:1fr;gap:8px}
+  .part{border-left:3px solid var(--border);padding:2px 0 2px 10px}
+  .part .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);font-weight:700}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+  .tab{background:var(--card2);border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer}
+  .tab[aria-pressed="true"]{border-color:var(--blue);color:var(--text);background:var(--blue-bg)}
+  .chart{position:relative;width:100%}
+  .chart svg{width:100%;height:auto;display:block;overflow:visible}
+  .chart text{fill:var(--text3);font-size:11px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:4px 0}
+  .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+  .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:11.5px;color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.25);display:none;white-space:nowrap;z-index:5}
+  .qbox{border:1px solid var(--warn);background:var(--warn-bg);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .qbox h2{color:var(--warn)}
+  .qbox ol{padding-left:18px;color:var(--text2)}.qbox li{margin-bottom:8px}.qbox li b{color:var(--text)}
+  dl.gl{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:6px 12px}
+  dl.gl dt{font-weight:700}dl.gl dd{color:var(--text2)}
+  @media (max-width:560px){dl.gl{grid-template-columns:1fr}dl.gl dd{margin-bottom:6px}}
+  .err{color:var(--bad)}
+  .diagram text{fill:var(--text2);font-size:12px}
+  .diagram .t{fill:var(--text);font-weight:700}
+</style>
+</head>
+<body>
+<div id="commandHub"></div>
+<div class="hdr">
+  <h1>Vol term structure: Phase 1</h1>
+  <span class="chip c-explo">exploratory, not pre-registered</span>
+  <span class="sp"></span>
+  <span class="st" id="stamp">loading…</span>
+  <a class="hbtn" href="surprise-size.html">Surprise size</a>
+  <a class="hbtn" href="evidence.html">Evidence Book</a>
+</div>
+<div class="wrap">
+
+  <div class="card">
+    <h2>Where we are</h2>
+    <div class="lead">The data passed its checks, but the time-of-day adjustment did not pass its own flatness test, so I stopped before measuring speed and acceleration.</div>
+    <div class="p">Step A1 is done: ten years of 1-minute prices for EURUSD, GBPUSD, gold and NQ were turned into volatility at six horizons. The data is clean enough to use. Step A2 removed most of the "it's always busy at 13:30" effect (the day's busy-to-quiet ratio fell from about 32–54× to 1.7–3.0×), but the rule I set before running was 1.5× or better, and every instrument missed it. What is left is mostly a few very large data surprises plus some releases the adjustment under-weights. Next: you decide whether I fix the adjustment (my recommendation, about half a day of work) or move on with it as it is. A3 and A4 have not started, and nothing here tests whether vol predicts anything yet.</div>
+    <div class="steps">
+      <div class="step"><b>A1 · Build the vol surface</b><span class="chip c-done">done</span></div>
+      <div class="step"><b>A2 · Remove the time-of-day pattern</b><span class="chip c-fail">built, check failed</span></div>
+      <div class="step"><b>A3 · Speed and acceleration</b><span class="chip c-wait">not started</span></div>
+      <div class="step"><b>A4 · Vol states and transitions</b><span class="chip c-wait">not started</span></div>
+    </div>
+    <div class="note">Programme: <code>plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md</code> (the plan, built from C.OG's message: "from 1-5 min all the way to 1-4 weeks… first derivatives… second derivative"). Register row <code>vol-term-structure-surface</code>. Data window 2016-10-03 to 2026-08-20; the lockbox after 2026-08-21 is untouched.</div>
+  </div>
+
+  <div class="card">
+    <h2>The idea in one picture</h2>
+    <div class="p">C.OG's message says to measure volatility (how much price is moving) over several time windows at once, from a few minutes to a few weeks, then watch how fast it is changing (speed) and whether that change is itself speeding up (acceleration). When short-term vol jumps well above the longer-term norm, a "vol event" may be starting. This phase only builds the measuring tools. Whether they predict anything is a later, pre-registered test.</div>
+    <div class="chart diagram" id="dgIdea"></div>
+    <div class="look">Read left to right: the same price history measured over a short window (top) and a long window (bottom). A burst shows up first in the short window; the gap between the two is what the book calls the "slope".</div>
+  </div>
+
+  <!-- A1 -->
+  <div class="card" id="a1">
+    <h2>Step A1 · Build the vol surface <span class="chip c-done">done</span></h2>
+    <div class="four">
+      <div class="part"><div class="k">What we did</div><div class="p">For each instrument we took every 1-minute price from 2016 to August 2026 and measured how much price moved over the last 5 minutes, 30 minutes, 2 hours, 1 day, 1 week and 4 weeks (realised vol: add up the squared 1-minute moves in the window). A day runs 00:00 to 22:00 London. We then checked the data for holes, double entries and clock-change errors.</div></div>
+      <div class="part"><div class="k">What we found</div><div class="p" id="a1found"></div></div>
+      <div class="part"><div class="k">Why it matters</div><div class="p">The data is safe to build on. Two things carry forward. First, the "missing minutes" are quiet minutes when price didn't move, so treating them as zero movement is correct. Second, the US data spike moves from 13:30 to 12:30 London in the 3–4 weeks a year when the US and UK change their clocks on different dates, so the next step has to follow New York time in the afternoon.</div></div>
+    </div>
+    <h3>Daily vol over ten years</h3>
+    <div class="tabs" id="tabsA1"></div>
+    <div class="legend"><span><i style="background:var(--s3)"></i>one day's vol</span><span><i style="background:var(--s1)"></i>4-week average (per day)</span></div>
+    <div class="chart" id="chA1"></div>
+    <div class="look">Look for the big regimes: the 2020 Covid spike, the 2022 rate-shock year, and how the 4-week line (blue) lags the daily spikes. That lag is exactly the gap between horizons the programme wants to read.</div>
+    <h3>The clock check</h3>
+    <div class="chart" id="chClock"></div>
+    <div class="look">EURUSD, how busy each London minute is around midday, compared with the day's average. In normal weeks the US data spike is at 13:30 London; in the clock-mismatch weeks it is at 12:30. The data's clock is right, and the adjustment has to follow New York time in the afternoon.</div>
+    <div class="part" style="margin-top:12px"><div class="k">Evidence</div>
+      <div class="tw"><table id="tbA1"></table></div>
+      <div class="note" id="a1notes"></div>
+      <div class="note">Files: <a href="analysis/output/vol-term-structure-surface/REPORT.md">REPORT.md</a> · <code>analysis/output/vol-term-structure-surface/tables/a1_gate0_&lt;INSTR&gt;.json</code> (all checks) · <code>tables/a1_surface_daily_&lt;INSTR&gt;.csv</code> (daily RV, bipower, Parkinson, 1w, 4w) · script <code>scripts/vol-term-structure/a1_surface.py</code>.</div>
+    </div>
+  </div>
+
+  <!-- A2 -->
+  <div class="card" id="a2">
+    <h2>Step A2 · Remove the time-of-day pattern <span class="chip c-fail">built, check failed</span></h2>
+    <div class="four">
+      <div class="part"><div class="k">What we did</div><div class="p">Markets are always busier at the London open, at 13:30 US data and at the New York open, so raw 5-minute vol mostly tells you the time. We divided each minute's move by how big that minute usually is (deseasonalising: taking out the predictable daily rhythm), using only past data. That covers the time of day, the weekday, and scheduled releases by type (payrolls, CPI, FOMC, central banks, others). What is left should be "unusual" movement only.</div></div>
+      <div class="part"><div class="k">What we found</div><div class="p" id="a2found"></div></div>
+      <div class="part"><div class="k">Why it matters</div><div class="p">If the adjustment leaves a bump at 13:30, then later "vol is igniting" signals will fire more at 13:30 just because it is 13:30. The NQ daily-cycle check (0.149 against a limit of 0.05) says that is still happening on NQ, and partly on gold. Speed and acceleration built on this would partly be measuring the clock again, which is why I stopped here instead of going on to A3.</div></div>
+    </div>
+    <h3>The day's shape, before and after</h3>
+    <div class="tabs" id="tabsA2"></div>
+    <div class="legend"><span><i style="background:var(--s2)"></i>before: raw</span><span><i style="background:var(--s1)"></i>after: adjusted</span><span><i style="background:var(--s3)"></i>target: flat at 1</span></div>
+    <div class="chart" id="chA2"></div>
+    <div class="look">How busy each 5 minutes of the London day is compared with that day's average, over ~2,550 days (log scale, so equal steps are equal ratios). Orange is the raw market rhythm: quiet Asia, the 07:00–08:00 London open, the 13:30 spike. Blue is after the adjustment. It should hug the grey line at 1, and mostly does, but notice the leftover blip at 13:30 and, on NQ, around the 14:30 open and 21:00 close.</div>
+    <h3>Two example days (EURUSD, June 2025)</h3>
+    <div class="tabs" id="tabsEx"></div>
+    <div class="legend"><span><i style="background:var(--s2)"></i>raw 30-minute vol</span><span><i style="background:var(--s1)"></i>adjusted 30-minute vol</span><span><i style="background:var(--s3)"></i>usual level (last 20 days)</span></div>
+    <div class="chart" id="chEx"></div>
+    <div class="look" id="exLook"></div>
+    <div class="part" style="margin-top:12px"><div class="k">What did not work</div>
+      <ul class="p">
+        <li><b>The flatness rule failed everywhere.</b> The rule set before the run was "busiest 5 minutes ÷ quietest 5 minutes ≤ 1.5". Results: EURUSD 1.75, GBPUSD 1.75, gold 1.69, NQ 3.02.</li>
+        <li><b>A few huge surprise days.</b> Drop the top 1% of days and the 13:30 slot falls to 1.09 (EURUSD), 1.14 (GBPUSD) and 1.34 (NQ). No adjustment based on the past can know a surprise will be big; another study here found that surprise size, not timing, drives the next 30 minutes.</li>
+        <li><b>Medium-impact US releases are under-weighted.</b> They are pooled across all clock times (13:30 jobless claims with 15:30 oil inventories and Fed speeches), so the 13:30 ones get too small a factor. They account for 41–84% of the leftover bump.</li>
+        <li><b>The calendar misses some releases.</b> 13–49% of the leftover sits on days with no listed release at 13:30 (lower-impact releases at the same minute aren't loaded). The ECB press conference (13:30 London) is also under-adjusted (2.9× on its 70 days).</li>
+        <li><b>My smoothing blurs sharp steps.</b> I averaged each minute with its 2 neighbours on each side, which smears the NQ 14:30 cash open and 21:00 close. That's why NQ is the worst.</li>
+        <li><b>I changed the method once after seeing results</b> (run 1: four broad release classes, Major only, EURUSD 1.63; run 2: eight release types plus medium-impact releases, 1.75). Run 2 is cleaner in the mismatch weeks (9.1 → 4.5) but not flatter overall. Both runs are recorded.</li>
+      </ul>
+    </div>
+    <div class="part" style="margin-top:6px"><div class="k">Evidence</div>
+      <div class="tw"><table id="tbA2"></table></div>
+      <div class="note">Files: <code>tables/a2_validation_&lt;INSTR&gt;.json</code> (all variants N = 20/60/120, mismatch weeks, daily-cycle check, release factors) · <code>tables/a2_profile_5m_&lt;INSTR&gt;.csv</code> (the chart above) · <code>tables/a2_diag_release_&lt;INSTR&gt;.json</code> (what the worst bucket is made of) · scripts <code>a2_seasonal.py</code>, <code>a2_diag_release.py</code>. The rule and the revision log are written in the header of <code>a2_seasonal.py</code>.</div>
+    </div>
+  </div>
+
+  <!-- A3 -->
+  <div class="card" id="a3">
+    <h2>Step A3 · Level, slope, speed and acceleration <span class="chip c-wait">not started</span></h2>
+    <div class="four">
+      <div class="part"><div class="k">What we will do</div><div class="p">For each horizon: where vol sits against its own past year (level), short vol minus long vol (slope), how fast vol is changing (speed), and whether that change is speeding up (acceleration). We'll try a small family of smoothing choices, check how much the four overlap, and confirm each one can be computed live without changing after the fact.</div></div>
+      <div class="part"><div class="k">What we found</div><div class="p">Nothing yet. It is blocked by A2.</div></div>
+      <div class="part"><div class="k">Why it matters</div><div class="p">This is the first cheap place the idea can fail. If acceleration turns out to be mostly speed and level in disguise, it isn't a separate signal and gets dropped. The only earlier second-derivative test in this repo (VIX, daily) found nothing.</div></div>
+      <div class="part"><div class="k">Evidence</div><div class="p">The settings are already fixed in <code>scripts/vol-term-structure/common.py</code>: horizons 5m/30m/2h/1d/1w/4w; slope pairs 5m/2h, 30m/1d, 2h/1w, 1d/4w; lag ½, 1 or 2 × the horizon; smoothing 3, 5 or 10 steps.</div></div>
+    </div>
+    <div class="chart diagram" id="dgSpeed"></div>
+    <div class="look">An illustration, not data: the same vol line (top), its speed (middle) and its acceleration (bottom). Acceleration turns down before vol peaks. That early turn is what C.OG's "second derivative" would be looking for, and whether it holds up in real data, beyond noise, is what A3 checks.</div>
+  </div>
+
+  <!-- A4 -->
+  <div class="card" id="a4">
+    <h2>Step A4 · Vol states and how they change <span class="chip c-wait">not started</span></h2>
+    <div class="four">
+      <div class="part"><div class="k">What we will do</div><div class="p">Sort every moment into one of four states by whether short-term and long-term vol are each high or low against their own history. Then count how often each state turns into each other state (the transition matrix), and how long each state usually lasts. Descriptive only: no profit or forecast is scored here.</div></div>
+      <div class="part"><div class="k">What we found</div><div class="p">Nothing yet. It is blocked by A2 (and uses A3's speed tags).</div></div>
+      <div class="part"><div class="k">Why it matters</div><div class="p">C.OG says "the change between volatility regimes offers big opportunities". This step gives the plain map of which state tends to follow which, and that becomes the hypothesis for the pre-registered forecast test (A5).</div></div>
+      <div class="part"><div class="k">Evidence</div><div class="p">The definitions are in the book, §5 A4.</div></div>
+    </div>
+    <div class="chart diagram" id="dgMap"></div>
+    <div class="look">The planned map. Typical path to look for: compression → ignition → expansion → cooling → compression.</div>
+  </div>
+
+  <div class="qbox">
+    <h2>Questions for the owner</h2>
+    <ol>
+      <li><b>A2 failed its own flatness rule. Which way?</b> (a) <i>Recommended:</i> one more fix round (release factor keyed by release type <i>and</i> clock time, lower-impact releases at the US data minutes loaded, no smoothing across the NQ open and close), and judge flatness with the mean <i>and</i> a trimmed mean that ignores the top 1% of days. Same 1.5 rule. If that fails, stop the 5-minute horizon and start A3 from 30 minutes. (b) Accept today's adjustment and go on to A3, with a label saying 13:30 and the NQ open and close are still partly seasonal. (c) Change the rule.</li>
+      <li><b>Should surprise days count against flatness?</b> A seasonal adjustment can't know that today's CPI will be a shock. I'd propose judging flatness without the top 1% of days and keeping the full-mean figure as a second number, so a big surprise still reads as "unusual vol", which is what the programme wants to detect.</li>
+      <li><b>Lower-impact releases.</b> Loading every "Standard" release at the US data minutes would roughly double the calendar. OK to use them for the adjustment only?</li>
+      <li><b>Gold's weekday effect</b> looks large lately (Mondays about 1.3×, Wednesdays about 0.8× the average). Keep the weekday factor trailing one year, as now, or shorten it?</li>
+      <li><b>The integrity script</b> (<code>node scripts/data_integrity.mjs</code>) hung for 90 minutes on this laptop with no output, and I stopped it. Its last report (2026-11-14) and a direct file check agree that the M1 cache ends 2026-08-20 23:59 UTC. Do you want that script looked at separately?</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Plain-English glossary</h2>
+    <dl class="gl">
+      <dt>Volatility (vol)</dt><dd>How much price is moving, regardless of direction.</dd>
+      <dt>Realised vol</dt><dd>Vol measured from what price actually did: add up the squared 1-minute moves in a window and take the square root. Not a forecast.</dd>
+      <dt>Horizon</dt><dd>The length of the window vol is measured over (5 minutes … 4 weeks).</dd>
+      <dt>Vol surface / term structure</dt><dd>Vol at all the horizons side by side. "Term structure" is the shape across horizons: short-term busier than long-term, or the other way round.</dd>
+      <dt>Slope</dt><dd>Short-horizon vol compared with long-horizon vol (as a ratio). A big positive slope = short-term vol has jumped above the norm.</dd>
+      <dt>Speed</dt><dd>How fast vol is rising or falling (the first derivative, smoothed).</dd>
+      <dt>Acceleration</dt><dd>Whether that speed is itself increasing or decreasing (the second derivative). A rising vol whose speed is fading has negative acceleration.</dd>
+      <dt>Bipower variation</dt><dd>A second way to measure vol that ignores single jumps. The gap between the two shows how much of a day's movement came from one-off jumps (about 5–7% on a typical day here).</dd>
+      <dt>Parkinson estimator</dt><dd>Vol estimated from just the day's high and low. Used as a cross-check: if minute-based vol and high-low vol keep a steady ratio over the years, the minute data is consistent.</dd>
+      <dt>Deseasonalise</dt><dd>Take out the predictable rhythm (time of day, weekday, scheduled releases) so what is left is unusual movement.</dd>
+      <dt>Trailing / no lookahead</dt><dd>Every number on a date uses only data from before it, as it would have been live.</dd>
+      <dt>Clock-mismatch weeks</dt><dd>The 3–4 weeks a year when the US and UK clocks change on different dates, so US events land an hour earlier in London time.</dd>
+      <dt>Transition matrix</dt><dd>A table of "if we are in state X now, how often are we in state Y next".</dd>
+      <dt>Dwell time</dt><dd>How long a state usually lasts once entered.</dd>
+      <dt>Lockbox</dt><dd>Data after 2026-08-21 kept unseen, for one final honest test at the end.</dd>
+      <dt>Exploratory</dt><dd>A look at the data that was not registered in advance. It can suggest a hypothesis but can never count as a tested result.</dd>
+    </dl>
+  </div>
+</div>
+<script src="js/commandHub.js"></script>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const f = (x, d = 2) => (x == null || !isFinite(x)) ? '–' : (+x).toFixed(d);
+const pc = (x, d = 1) => (x == null || !isFinite(x)) ? '–' : (100 * x).toFixed(d) + '%';
+const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const INS = ['EURUSD', 'GBPUSD', 'GOLD', 'NQ'];
+const NAME = { EURUSD: 'EURUSD', GBPUSD: 'GBPUSD', GOLD: 'Gold', NQ: 'NQ (Nasdaq CFD)' };
+
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+// Generic line chart: series = [{name, color, xs, ys, dash}], opts = {xFmt, yFmt, logY, ylabel, xlabel, xTicks, yTicks, h}
+function lineChart(host, series, o) {
+  host.innerHTML = '';
+  const W = 900, H = o.h || 300, L = 56, R = 14, T = 12, B = 42;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.aria || '' }, host);
+  const all = series.flatMap(s => s.ys.filter(v => v != null && isFinite(v) && (!o.logY || v > 0)));
+  let y0 = o.yMin ?? Math.min(...all), y1 = o.yMax ?? Math.max(...all);
+  const tf = v => o.logY ? Math.log(v) : v;
+  if (!o.logY) { const pad = (y1 - y0) * 0.05; y0 = o.yMin ?? Math.max(0, y0 - pad); y1 += pad; }
+  const xs = series[0].xs, x0 = o.xMin ?? xs[0], x1 = o.xMax ?? xs[xs.length - 1];
+  const X = x => L + (x - x0) / (x1 - x0) * (W - L - R);
+  const Y = y => T + (1 - (tf(y) - tf(y0)) / (tf(y1) - tf(y0))) * (H - T - B);
+  const yt = o.yTicks || (() => { const n = 5, s = (y1 - y0) / n; return Array.from({ length: n + 1 }, (_, i) => y0 + i * s); })();
+  for (const v of yt) { if (v < y0 || v > y1) continue; el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: 'var(--grid)' }, svg); const t = el('text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }, svg); t.textContent = (o.yFmt || (z => f(z, 1)))(v); }
+  for (const v of (o.xTicks || [])) { const t = el('text', { x: X(v), y: H - B + 16, 'text-anchor': 'middle' }, svg); t.textContent = (o.xFmt || String)(v); el('line', { x1: X(v), x2: X(v), y1: H - B, y2: H - B + 4, stroke: 'var(--border)' }, svg); }
+  el('line', { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: 'var(--border)' }, svg);
+  if (o.xlabel) { const t = el('text', { x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle' }, svg); t.textContent = o.xlabel; }
+  if (o.ylabel) { const t = el('text', { x: 12, y: (T + H - B) / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${(T + H - B) / 2})` }, svg); t.textContent = o.ylabel; }
+  for (const s of series) {
+    let d = '', pen = false;
+    s.xs.forEach((x, i) => { const v = s.ys[i]; if (v == null || !isFinite(v) || (o.logY && v <= 0)) { pen = false; return; } d += (pen ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(Math.min(Math.max(v, y0), y1)).toFixed(1); pen = true; });
+    el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.w || 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.dash || '', opacity: s.op || 1 }, svg);
+  }
+  // hover
+  const tip = document.createElement('div'); tip.className = 'tip'; host.appendChild(tip);
+  const cross = el('line', { y1: T, y2: H - B, stroke: 'var(--text3)', 'stroke-dasharray': '3 3', opacity: 0 }, svg);
+  const hit = el('rect', { x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent' }, svg);
+  hit.addEventListener('mousemove', ev => {
+    const bb = svg.getBoundingClientRect(); const px = (ev.clientX - bb.left) / bb.width * W;
+    const xv = x0 + (px - L) / (W - L - R) * (x1 - x0);
+    let i = 0, best = Infinity; xs.forEach((x, j) => { const dd = Math.abs(x - xv); if (dd < best) { best = dd; i = j; } });
+    cross.setAttribute('x1', X(xs[i])); cross.setAttribute('x2', X(xs[i])); cross.setAttribute('opacity', 1);
+    tip.innerHTML = `<b>${(o.tipX || o.xFmt || String)(xs[i])}</b><br>` + series.filter(s => !s.noTip).map(s => `<span style="color:${s.color}">■</span> ${s.name}: ${(o.tipFmt || (z => f(z, 2)))(s.ys[i])}`).join('<br>');
+    tip.style.display = 'block'; const hx = (X(xs[i]) / W) * bb.width; tip.style.left = Math.min(hx + 12, bb.width - 190) + 'px'; tip.style.top = '8px';
+  });
+  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('opacity', 0); });
+}
+
+function tabs(host, keys, label, on) {
+  host.innerHTML = '';
+  keys.forEach((k, i) => { const b = document.createElement('button'); b.className = 'tab'; b.textContent = label(k); b.setAttribute('aria-pressed', i === 0); b.onclick = () => { host.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-pressed', false)); b.setAttribute('aria-pressed', true); on(k); }; host.appendChild(b); });
+  on(keys[0]);
+}
+
+// ---------- diagrams (illustrations, not data) ----------
+function dgIdea() {
+  const host = document.getElementById('dgIdea'); const W = 900, H = 220;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Short and long window vol around a burst' }, host);
+  const n = 120, burst = i => (i > 70 && i < 82 ? 3.2 : 1) * (1 + 0.25 * Math.sin(i * 1.7));
+  const raw = Array.from({ length: n }, (_, i) => burst(i));
+  const sm = k => raw.map((_, i) => { const a = raw.slice(Math.max(0, i - k + 1), i + 1); return a.reduce((s, v) => s + v, 0) / a.length; });
+  const s5 = sm(4), s60 = sm(40);
+  const X = i => 60 + i / (n - 1) * (W - 90);
+  const row = (arr, top, h, color, lab) => { const mx = 3.4; let d = ''; arr.forEach((v, i) => d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + (top + h - v / mx * h).toFixed(1)); el('path', { d, fill: 'none', stroke: color, 'stroke-width': 2.2 }, svg); const t = el('text', { x: 8, y: top + h / 2 + 4, class: 't' }, svg); t.textContent = lab; };
+  row(s5, 14, 80, 'var(--s2)', 'short');
+  row(s60, 118, 80, 'var(--s1)', 'long');
+  el('rect', { x: X(70), y: 8, width: X(82) - X(70), height: 196, fill: 'var(--warn-bg)' }, svg);
+  const t1 = el('text', { x: X(76), y: 214, 'text-anchor': 'middle' }, svg); t1.textContent = 'a burst of activity';
+  const t2 = el('text', { x: X(86), y: 30 }, svg); t2.textContent = 'short window reacts fast';
+  const t3 = el('text', { x: X(86), y: 140 }, svg); t3.textContent = 'long window barely moves (the "baseline")';
+}
+function dgSpeed() {
+  const host = document.getElementById('dgSpeed'); const W = 900, H = 260;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Illustration of vol, speed and acceleration' }, host);
+  const n = 200, v = Array.from({ length: n }, (_, i) => 1 + 2 * Math.exp(-Math.pow((i - 110) / 28, 2)));
+  const d1 = v.map((x, i) => i ? x - v[i - 1] : 0), d2 = d1.map((x, i) => i ? x - d1[i - 1] : 0);
+  const X = i => 110 + i / (n - 1) * (W - 130);
+  const row = (arr, top, h, color, lab, zero) => { const mx = Math.max(...arr.map(Math.abs)); let d = ''; arr.forEach((x, i) => d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + (zero ? top + h / 2 - x / mx * h / 2 : top + h - (x - 1) / 2 * h).toFixed(1)); if (zero) el('line', { x1: X(0), x2: X(n - 1), y1: top + h / 2, y2: top + h / 2, stroke: 'var(--grid)' }, svg); el('path', { d, fill: 'none', stroke: color, 'stroke-width': 2.2 }, svg); const t = el('text', { x: 6, y: top + h / 2 + 4, class: 't' }, svg); t.textContent = lab; };
+  row(v, 8, 64, 'var(--s3)', 'vol (level)');
+  row(d1, 92, 64, 'var(--s1)', 'speed', true);
+  row(d2, 176, 64, 'var(--s2)', 'acceleration', true);
+  const pk = 110, ac = d2.indexOf(Math.max(...d2));
+  let zc = ac; while (zc < pk && d2[zc] > 0) zc++;          // where acceleration turns negative, before the peak
+  el('line', { x1: X(pk), x2: X(pk), y1: 4, y2: 244, stroke: 'var(--text3)', 'stroke-dasharray': '4 4' }, svg);
+  const t = el('text', { x: X(pk) + 60, y: 30 }, svg); t.textContent = '← vol peaks here';
+  el('line', { x1: X(zc), x2: X(zc), y1: 92, y2: 244, stroke: 'var(--s2)', 'stroke-dasharray': '2 3' }, svg);
+  const t2 = el('text', { x: X(zc) - 6, y: 254, 'text-anchor': 'end' }, svg); t2.textContent = 'acceleration turns negative here, while vol is still rising';
+}
+function dgMap() {
+  const host = document.getElementById('dgMap'); const W = 900, H = 250;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'The planned 2 by 2 vol state map' }, host);
+  const cells = [['compression', 'short low · long low', 'quiet everywhere', 0, 1], ['ignition', 'short HIGH · long low', 'something just started', 1, 1], ['established expansion', 'short HIGH · long HIGH', 'a busy regime', 1, 0], ['cooling', 'short low · long HIGH', 'after the event', 0, 0]];
+  const x0 = 230, y0 = 10, cw = 300, ch = 105;
+  for (const [n, a, b, cx, cy] of cells) {
+    el('rect', { x: x0 + cx * (cw + 10), y: y0 + cy * (ch + 10), width: cw, height: ch, rx: 10, fill: 'var(--card2)', stroke: 'var(--border)' }, svg);
+    const t = el('text', { x: x0 + cx * (cw + 10) + 14, y: y0 + cy * (ch + 10) + 30, class: 't' }, svg); t.textContent = n;
+    const u = el('text', { x: x0 + cx * (cw + 10) + 14, y: y0 + cy * (ch + 10) + 54 }, svg); u.textContent = a;
+    const w = el('text', { x: x0 + cx * (cw + 10) + 14, y: y0 + cy * (ch + 10) + 76 }, svg); w.textContent = b;
+  }
+  const l1 = el('text', { x: x0 - 12, y: y0 + ch / 2 + 4, 'text-anchor': 'end' }, svg); l1.textContent = 'long-term vol high';
+  const l2 = el('text', { x: x0 - 12, y: y0 + ch * 1.5 + 14, 'text-anchor': 'end' }, svg); l2.textContent = 'long-term vol low';
+  const l3 = el('text', { x: x0 + cw / 2, y: H - 4, 'text-anchor': 'middle' }, svg); l3.textContent = 'short-term vol low';
+  const l4 = el('text', { x: x0 + cw * 1.5 + 10, y: H - 4, 'text-anchor': 'middle' }, svg); l4.textContent = 'short-term vol high';
+}
+
+(async () => {
+  dgIdea(); dgSpeed(); dgMap();
+  let D;
+  try { const r = await fetch('analysis/output/vol-term-structure-surface/page_data.json', { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); D = await r.json(); }
+  catch (e) { document.getElementById('stamp').innerHTML = '<span class="err">data not found: ' + e.message + '</span>'; return; }
+  document.getElementById('stamp').textContent = 'built ' + D.generated + ' · ' + D.label;
+  const I = D.instruments;
+
+  // ---- A1 ----
+  const g = n => I[n].gate0;
+  document.getElementById('a1found').innerHTML = `About <b>${g('EURUSD').sessions_in_window.toLocaleString()} trading days per instrument</b> (Oct 2016 to 20 Aug 2026), <b>no duplicate minutes</b>, and minute-based vol tracks the high-low range at a steady ratio every year (${INS.map(n => `${NAME[n]} ${f(g(n).median_ratio_rv_park)}`).join(', ')}). Real gaps during the London and New York hours are rare (${INS.map(n => pc(g(n).long_gap_share, 2)).join(' / ')} of days), mostly the same two broker outages (12 May 2022, 20 May 2024). Two of my own checks failed as written, and both are explained in the Evidence below: quiet years have more "missing" minutes, and Fridays in the clock-change weeks look short. On a typical day only about ${pc(g('NQ').median_jump_share, 0)}–${pc(g('GBPUSD').median_jump_share, 0)} of movement comes from single jumps.`;
+  tabs(document.getElementById('tabsA1'), INS, n => NAME[n], n => {
+    const d = I[n].daily, xs = d.date.map(s => +new Date(s));
+    const yrs = []; for (let y = 2017; y <= 2026; y++) yrs.push(+new Date(y + '-01-01'));
+    lineChart(document.getElementById('chA1'), [
+      { name: "one day's vol", color: 'var(--s3)', xs, ys: d.vol_1d, w: 1, op: .7 },
+      { name: '4-week average per day', color: 'var(--s1)', xs, ys: d.vol_4w_per_day, w: 2.2 }],
+      { xTicks: yrs, xFmt: t => new Date(t).getFullYear(), tipX: t => new Date(t).toISOString().slice(0, 10), ylabel: "day's vol, % of price", xlabel: 'date (every 5th session)', yFmt: v => f(v, 1) + '%', tipFmt: v => f(v, 2) + '%', aria: 'Daily realised vol over ten years' });
+  });
+  const cc = g('EURUSD').clock_check;
+  (() => { // clock check as a small two-bar comparison
+    const host = document.getElementById('chClock'); host.innerHTML = '';
+    const W = 900, H = 200, svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Where the US data spike sits in London time' }, host);
+    svg.classList.add('diagram');
+    const rows = [['normal weeks', cc.normal_peak_1230_1330], [`clock-mismatch weeks (${cc.n_mismatch_sessions} days)`, cc.mismatch_peak_1230_1330]];
+    const mx = Math.max(...rows.flatMap(r => r[1])), x0 = 290, bw = 380;
+    rows.forEach(([lab, [a, b]], i) => {
+      const y = 10 + i * 95; const t = el('text', { x: 8, y: y + 40, class: 't' }, svg); t.textContent = lab;
+      [[a, '12:30'], [b, '13:30']].forEach(([v, tl], j) => {
+        const yy = y + j * 36, w = Math.max(2, v / mx * bw);
+        const lt = el('text', { x: x0 - 8, y: yy + 22, 'text-anchor': 'end' }, svg); lt.textContent = tl + ' London';
+        el('rect', { x: x0, y: yy + 6, width: w, height: 24, rx: 4, fill: v === Math.max(a, b) ? 'var(--s1)' : 'var(--s3)' }, svg);
+        const tt = el('text', { x: x0 + w + 8, y: yy + 23 }, svg); tt.textContent = `${f(v, 1)}× the day's average`;
+      });
+    });
+  })();
+  const rowsA1 = [['Trading days kept (2016-10 → 2026-08-20)', n => g(n).sessions_in_window.toLocaleString()],
+    ['Days dropped (under half the minutes)', n => g(n).dropped_low_coverage.map(x => x[0]).join(', ')],
+    ['Duplicate minutes', n => g(n).duplicates],
+    ['Minute vol ÷ high-low vol (median)', n => f(g(n).median_ratio_rv_park, 3)],
+    ['…lowest and highest year', n => { const v = Object.values(I[n].by_year).map(y => y.median_ratio_rv_park); return f(Math.min(...v)) + ' – ' + f(Math.max(...v)); }],
+    ['Worst year for missing minutes', n => { const e = Object.entries(I[n].by_year).filter(([y]) => y >= 2017 && y <= 2025).sort((a, b) => b[1].missing_minute_share - a[1].missing_minute_share)[0]; return e[0] + ': ' + pc(e[1].missing_minute_share); }],
+    ['Days with a ≥15-min gap, 07–17 London', n => pc(g(n).long_gap_share, 2)],
+    ['Clock-change days that look short', n => I[n].dst_fail.length],
+    ['Spike-and-reverse minutes (kept)', n => g(n).spike_reverse_candidates],
+    ['Share of movement from jumps (median day)', n => pc(g(n).median_jump_share)],
+    ['Largest single minute', n => { const m = g(n).top_abs_moves[0]; return `${m.date} ${m.london_time}: ${f(m.r_pct)}%`; }]];
+  document.getElementById('tbA1').innerHTML = `<thead><tr><th>Check</th>${INS.map(n => `<th>${NAME[n]}</th>`).join('')}</tr></thead><tbody>` + rowsA1.map(([l, fn]) => `<tr><td>${l}</td>${INS.map(n => `<td>${fn(n)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  document.getElementById('a1notes').innerHTML = `Rules set before running: no duplicates <b>(pass)</b>; each year 2017–25 keeps ≥95% of days <b>(pass)</b> and misses ≤5% of minutes <b>(fails: 2019 for FX and gold, 2017 for NQ; the missing minutes are Asian and late-New-York minutes with no tick, so no price move)</b>; days next to clock changes as complete as their neighbours ±5% <b>(fails on 2–5 days each: all Fridays in clock-mismatch weeks, when New York closes an hour earlier in London time)</b>; minute vol ÷ high-low vol within ±15% of its median every year <b>(pass)</b>. Added after the first run and labelled so: ≥15-minute gaps in liquid hours on ≤1% of days <b>(pass)</b>. The largest minutes are real events (GBPUSD flash crash 7 Oct 2016, the Brexit vote, NQ on the Oct 2022 CPI), so the spike screen lists them but removes nothing. The local M1 cache ends 20 Aug 2026 23:59 UTC; the 21 Aug 2026 session is a 1-hour stub and is dropped.`;
+
+  // ---- A2 ----
+  const a2 = n => I[n].a2, v60 = n => a2(n).variants['60'];
+  document.getElementById('a2found').innerHTML = `The adjustment takes out most of the rhythm: the busiest 5 minutes ÷ the quietest 5 minutes fell from <b>${INS.map(n => f(a2(n).before.max_min_5m, 0) + '×').join(' / ')}</b> to <b>${INS.map(n => f(v60(n).after.max_min_5m) + '×').join(' / ')}</b> (${INS.map(n => NAME[n]).join(' / ')}). A payroll or CPI minute that was about 13× an average minute is now about 1.1×. But the rule was 1.5× or better, and <b>none of the four passes</b>. Most of the day is flat to within about ±12–15%; what's left sits at 13:30 London on all four, and on NQ also around the 14:30 open and the 21:00 close.`;
+  tabs(document.getElementById('tabsA2'), INS, n => NAME[n], n => {
+    const p = I[n].profile;
+    lineChart(document.getElementById('chA2'), [
+      { name: 'before (raw)', color: 'var(--s2)', xs: p.london_min, ys: p.before },
+      { name: 'after (adjusted)', color: 'var(--s1)', xs: p.london_min, ys: p.after, w: 2.4 },
+      { name: 'flat target', color: 'var(--s3)', xs: p.london_min, ys: p.london_min.map(() => 1), dash: '5 4', w: 1.5, noTip: true }],
+      { logY: true, yMin: 0.15, yMax: 12, yTicks: [0.25, 0.5, 1, 2, 4, 8], yFmt: v => v + '×', xTicks: [0, 180, 360, 420, 480, 720, 810, 870, 1080, 1260], xFmt: hm, tipX: m => hm(m) + ' London', tipFmt: v => f(v, 2) + '×', xlabel: 'time of day, London', ylabel: 'busyness vs the day average', h: 320, aria: 'Average busyness by time of day before and after adjustment' });
+  });
+  const exs = D.examples;
+  tabs(document.getElementById('tabsEx'), exs.map((_, i) => i), i => `${exs[i].date}: ${exs[i].label}`, i => {
+    const e = exs[i];
+    lineChart(document.getElementById('chEx'), [
+      { name: 'raw 30-min vol', color: 'var(--s2)', xs: e.minute, ys: e.vol30_raw_bp },
+      { name: 'adjusted 30-min vol', color: 'var(--s1)', xs: e.minute, ys: e.vol30_ds_bp, w: 2.4 },
+      { name: 'usual level', color: 'var(--s3)', xs: e.minute, ys: e.minute.map(() => e.baseline_bp), dash: '5 4', w: 1.5 }],
+      { yMin: 0, xTicks: [0, 180, 360, 480, 720, 810, 1080, 1260], xFmt: hm, tipX: m => hm(m) + ' London', tipFmt: v => f(v, 2) + ' bp', xlabel: 'time of day, London', ylabel: 'vol per minute, basis points', h: 280, aria: 'Example day: raw versus adjusted 30-minute vol' });
+    const mr = Math.max(...e.vol30_raw_bp.filter(x => x != null)), md = Math.max(...e.vol30_ds_bp.filter(x => x != null));
+    document.getElementById('exLook').innerHTML = i === 0
+      ? `US payrolls, 6 June 2025 (139k against 130k expected, a near-miss). Raw vol (orange) jumps to <b>${f(mr / e.baseline_bp, 1)}×</b> its usual level just after 13:30, but payroll days always do that. Once the usual payroll spike is removed (blue), the day never goes above <b>${f(md / e.baseline_bp, 1)}×</b> normal: by the standards of payroll days, an ordinary one. This is the point of A2.`
+      : `Wednesday 4 June 2025: no big release at 13:30, but US ADP jobs missed badly at 13:15 (37k against 115k expected). Raw and adjusted vol (orange and blue) both reach about <b>${f(md / e.baseline_bp, 1)}×</b> normal around 13:30–13:40, because nothing about that time of day predicts it. The adjusted series flags it as genuinely unusual, which is the kind of move the programme wants to detect.`;
+  });
+  const rowsA2 = [['Busiest ÷ quietest 5 min, before', n => f(a2(n).before.max_min_5m, 1) + '×'],
+    ['…after (main, 60-day memory)', n => `<b>${f(v60(n).after.max_min_5m)}×</b>`],
+    ['…after, 20- / 120-day memory', n => f(a2(n).variants['20'].after.max_min_5m) + ' / ' + f(a2(n).variants['120'].after.max_min_5m)],
+    ['Pass the 1.5× rule?', n => a2(n).flat_main ? '<span class="chip c-done">yes</span>' : '<span class="chip c-fail">no</span>'],
+    ['95th ÷ 5th percentile bucket, after', n => f(v60(n).after.p95_p5_5m)],
+    ['Worst bucket after', n => hm(v60(n).after.argmax_5m) + ' London'],
+    ['…without the top 1% of days', n => f(I[n].diag.bucket_mean_without_top1pct_sessions) + '×'],
+    ['Release minute, before → after', n => f(v60(n).release_minute_mean_norm_r2.before, 1) + '× → ' + f(v60(n).release_minute_mean_norm_r2.after) + '×'],
+    ['Clock-mismatch weeks, 95th÷5th after (NY clock / London only)', n => f(v60(n).mismatch_weeks.after_hybrid_clock.p95_p5_5m) + ' / ' + f(v60(n).mismatch_weeks.after_london_clock_only.p95_p5_5m)],
+    ['Daily-cycle bump, before → after (limit 0.05)', n => f(v60(n).acf_before.bump_1session, 3) + ' → ' + f(v60(n).acf_after.bump_1session, 3)],
+    ['Release clusters used', n => v60(n).n_release_clusters.toLocaleString()],
+    ['Days scored', n => a2(n).variants && I[n].a2 && D.instruments[n].gate0.sessions_in_window.toLocaleString()]];
+  document.getElementById('tbA2').innerHTML = `<thead><tr><th>Measure</th>${INS.map(n => `<th>${NAME[n]}</th>`).join('')}</tr></thead><tbody>` + rowsA2.map(([l, fn]) => `<tr><td class="wrapc">${l}</td>${INS.map(n => `<td>${fn(n)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+})();
+</script>
+</body>
+</html>
