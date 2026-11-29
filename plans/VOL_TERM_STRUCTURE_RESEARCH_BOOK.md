@@ -87,6 +87,26 @@ we sweep those choices as families and correct for the search.
 | The four earlier tests Claude cited had to be shown with ids, files and numbers | §2 gives ledger ids, prereg paths and results for every related test, plus four more that turned up while checking |
 | Split into three tracks (forecast / resolution / application) so a good vol forecast isn't mistaken for a trading edge | Adopted: Tracks A, B, C, with gates between them |
 
+3. A ChatGPT version of the same programme (owner upload, 2026-11-29, "Volatility State, Transition & Resolution
+   Research Programme" v1.0) mostly matches this book. These parts of it were adopted:
+
+| From the ChatGPT plan | Where it went |
+|---|---|
+| Gate 0 (data) and Gate 1 (the state can be measured reliably in real time) before any forecast test | §1 decision tree, A1, A3 |
+| State the exact quantity being differentiated (vol level, the short/long ratio, or a standardised score) | A3 (both are carried, named separately) |
+| A readable 2×2 map: compression / ignition / established expansion / cooling | A4 |
+| Calibration of the P50/P75/P90 quantile forecasts, not just a point loss | A5 |
+| GARCH(1,1) on the benchmark ladder | A5 |
+| An explicit *ambiguous* label instead of forcing one when barriers are hit in the same bar | B2 |
+| A price-only / momentum baseline in Track B, since an ignition is a move that has already happened | B3, B5 |
+| Add context feature groups one at a time and measure each increment | B4 |
+| Interpretable models first (frequency tables → multinomial logit → GAM), with calibration plots | B3 |
+| Overlapping labels: purging and embargo in walk-forward splits | §4 |
+| Check that the lockbox really hasn't been touched before the final step | §4 |
+| More questions for C.OG (estimator, normalisation, the output form, the intended use) | §9 |
+
+   Its "verify the prior experiments" caution is answered by §2.
+
 ---
 
 ## 1. Hypotheses
@@ -101,6 +121,9 @@ Each track has a null we try to keep, and a gate that has to be passed before th
 
 **Decision tree:**
 
+- Gate 0, data: coverage, duplicates, DST seams, rolls and bad ticks pass the A1 checks, or fix the data first.
+- Gate 1, state: the A3 variables can be computed in real time with no revision and are stable to small changes in
+  smoothing. Otherwise keep only the ones that are.
 - A fails → stop. Record the null, decomposed by component (rule: a null gets decomposed).
 - A passes, B fails → the result is a **sizing and filter layer** (M1, "an information layer"). Go to C1-C2 only.
   Don't build a direction engine.
@@ -166,6 +189,11 @@ results file.
   (item 2).
 - **Point-in-time everything:** seasonal profiles, percentiles and thresholds from trailing data only (item 4). A
   full-sample percentile is lookahead.
+- **Overlap:** intraday features and forward windows overlap heavily, so bars are not independent observations.
+  Use session-block / date-clustered bootstrap, and purge plus embargo (at least the longest label horizon) between
+  walk-forward folds. Report effective n (independent sessions or events) next to raw n.
+- **Lockbox check:** before the final step, confirm in `forge/LOCKBOX_PROTOCOL.md` (and its access log, if any) which
+  instruments' post-2026-08-21 sessions are still untouched. A lockbox someone has already looked at is not a lockbox.
 - **Calendar:** `calendar_events.csv` (→ 2026-07-02) + `calendar_events_nasdaq.csv` (2026-07-03 →), via
   `load_calendar()`. Note the open RE-RUN row `ff-calendar-2023-date-shift`: don't use FF tags for 2023+ until it's
   fixed.
@@ -214,6 +242,10 @@ For each horizon h, from deseasonalised RV:
 | Slope `S_{a,b}` | log RV_a − log RV_b for short a, long b (registered pairs: 5m/2h, 30m/1d, 2h/1w, 1d/4w) | short-term vol against the baseline (M6) |
 | Speed `V_h` | EMA-smoothed Δ log RV_h over lag ℓ | rate of change (M3) |
 | Acceleration `A_h` | Δ of `V_h` over the same lag, smoothed | how fast the rate of change is changing (M4) |
+| Slope speed / acceleration `V^S`, `A^S` | the same two operations applied to the slope `S_{a,b}` rather than to one horizon's level | how fast short vol is pulling away from (or back to) its baseline |
+
+Always state which series is differentiated. `V_h` (speed of one horizon's vol) and `V^S` (speed of the short/long
+gap) are different variables and are logged as separate members of the family.
 
 - Smoothing span and lag are a **family to sweep** (e.g. ℓ ∈ {h/2, h, 2h}, EMA span ∈ {3, 5, 10} steps). Each choice is
   logged in the prereg and counted in the multiplicity correction.
@@ -227,7 +259,17 @@ For each horizon h, from deseasonalised RV:
 
 ### A4. Regime map and transitions (M5)
 
-- Discretise the state: level tercile × slope sign (above/below its own noise threshold) × speed sign gives 18 cells,
+- Readable first cut (short horizon vs long horizon, each high/low against its own percentile history):
+
+| Short | Long | Name |
+|---|---|---|
+| low | low | compression |
+| high | low | ignition / local shock |
+| high | high | established expansion |
+| low | high | cooling / post-event |
+
+  Each cell then gets a speed tag (rising / falling / flat beyond the noise threshold) and an acceleration tag.
+- Finer version: level tercile × slope sign (above/below its own noise threshold) × speed sign gives 18 cells,
   or fewer if A3 shows that some variables are redundant.
 - Per instrument and pooled: a **transition matrix** at each horizon step, plus how long each state lasts (dwell
   time) and the typical paths (e.g. calm/flat → calm/rising → high/rising → high/falling).
@@ -242,10 +284,14 @@ Targets, each at the matching forward horizon:
    This reuses the `vmc-nq-vol-transition` target.
 
 Models, nested:
-- B0 persistence; **B1 HAR-RV** on the same six horizons (deseasonalised); B2 the production / runbook forecaster for
+- B0 persistence; B0b GARCH(1,1) (the live layer's own model family); **B1 HAR-RV** on the same six horizons (deseasonalised); B2 the production / runbook forecaster for
   the daily cell (HAR-CJ+GVZ for gold); B3 for NQ, B1 + VIX9D/VIX.
 - M1 = benchmark + slope terms (nonlinear: decile dummies or a spline, since linear slope is already inside HAR);
   M2 = M1 + speed; M3 = M2 + acceleration.
+
+Also score the P50/P75/P90 range quantiles: pinball loss, plus calibration (does a p75 get passed about 25% of the
+time, *by state cell*?). The known failure of the export ladder is regime-conditional miss (`plans/VOL_EXHAUSTION_RUNBOOK.md`),
+and a state variable that fixes calibration by regime is useful even if average loss barely moves.
 
 **Gate (to fix exactly in the prereg):** M1 or M2 beats its benchmark out of sample by a pre-set skill margin (e.g.
 ≥1% QLIKE or ≥1% Brier skill) in **both** halves, on at least 3 of 4 core instruments, after Holm across the family.
@@ -296,15 +342,22 @@ Continuous measures recorded alongside the labels:
 - Variance ratio VR(q) over H.
 - MFE and MAE in σ_H from the real M1 path.
 
-Under the worst-case order rule, if both barriers fall in the same bar, the adverse one counts first. Report the
-optimistic order as a sensitivity only.
+If both barriers fall in the same M1 bar, the event is labelled **ambiguous** and counted, not forced into a class.
+Report the ambiguous share. For trade scoring in Track C, the worst-case order (adverse first) is the headline and the
+optimistic order is a sensitivity.
 
 ### B3. Conditional distributions: "what tends to lead to what"
 
 - For each ignition, the state just before it (from A3): level, slope at other horizon pairs, speed and acceleration
   of the ignition slope, and the longer-horizon trend (1d/1w return in σ).
-- Read the **distribution** of labels and continuous measures by state cell, against the placebo-ignition mix and the
-  unconditional ignition mix. Multinomial model on discovery data, scored on validation data.
+- Read the **distribution** of labels and continuous measures by state cell, with counts and intervals, against:
+  1. the unconditional ignition mix;
+  2. placebo ignitions (same hour, same level);
+  3. a **price-only baseline**: the same labels predicted from the ignition-window return and pace alone. An ignition
+     is a move that has already happened, so the vol state has to add something beyond the move itself.
+- Model order: frequency tables → multinomial logit → GAM if the relationships look non-linear. Fit on discovery data,
+  score on validation data with log loss, Brier and reliability by probability bucket. Flexible models (boosting) only
+  once labels and features are frozen.
 - Candidate separators, to register ahead of time (none of them proven):
   - acceleration sign at ignition (accelerating vs already decelerating);
   - level when the ignition starts (an ignition from calm vs from already-high vol);
@@ -320,10 +373,18 @@ optimistic order as a sensitivity only.
   credit spreads (HYG), DXY or VIX inside the ignition window. Ask whether the ignition is confirmed cross-asset or is
   isolated to one instrument. The source has to be point-in-time intraday for this to count; daily-close data can only
   set the regime.
+- **Add context groups one at a time** and measure each increment over the vol-only model:
+  1. session;
+  2. price structure (VWAP distance and slope, prior-session high/low, sweeps);
+  3. jump/event;
+  4. cross-asset/macro;
+  5. positioning (COT, OI: slow, regime only).
+  A group that doesn't add is dropped. Never credit the vol idea with a combined model's skill.
 
 ### B5. Gate
 
-Resolution mix in at least one pre-registered state cell differs from the placebo mix (e.g. continuation share
+Resolution mix in at least one pre-registered state cell differs from the placebo mix **and** beats the price-only
+baseline out of sample (e.g. continuation share
 ±8pp, or a chi-square at Holm-adjusted p) in both halves and on at least 2 of 4 core instruments.
 
 - Pass → C3 opens for those cells only.
@@ -378,6 +439,11 @@ Answers narrow the search families, which cuts the multiplicity penalty.
 4. When you say "characteristics … point to mean reversion vs continuation", which kind are they: the vol path itself
    (accelerating vs decelerating), cross-asset confirmation, where price sits against your lines, or all of these?
 5. What holding horizon do you judge "breakout" or "mean reversion" over?
+6. How do you estimate vol at each horizon (realised variance, a range estimator, ATR, HAR), and do you put the
+   horizons on one scale before comparing them?
+7. Do you differentiate the vol level itself, or the short/long ratio?
+8. What does the layer output: a distribution, a regime label, or a lean?
+9. Is it mainly for forecasting, filtering trades, sizing, or all three?
 
 ---
 
@@ -386,3 +452,4 @@ Answers narrow the search families, which cuts the multiplicity penalty.
 | Date | Entry |
 |---|---|
 | 2026-11-29 | Book started from the owner's DM with C.OG, Claude's `/cog` answer and a second AI's review. §2 checked against the Evidence Book. Data access blocked in this cloud session (no M1 cache, OANDA 401). Nothing run. |
+| 2026-11-29 | Folded in the useful parts of a ChatGPT version of the plan (§0.3 item 3): Gates 0-1, the 2×2 state map, quantile calibration, GARCH benchmark, ambiguous label, price-only baseline, stepwise context groups, purge/embargo, lockbox check, extra C.OG questions. |
