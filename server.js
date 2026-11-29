@@ -5072,6 +5072,17 @@ async function _deskRun(trigger, job, mode = 'full') {
     const [ev, ca] = await Promise.all(['events', 'calendar-ahead'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 60_000 })));
     releases = _rpUpcoming(_calDedupe([...(Array.isArray(ev.json) ? ev.json : ev.json?.events ?? []), ...(ca.json?.rows ?? [])]), rows, Date.now());
   } catch (e) { console.warn('[desk-run] releases ahead:', e.message); }
+  // prereg A20: the last book before today, as its session updates left it, so a call stands unless an input changed (js/deskStability.js)
+  let yesterday = null;
+  try {
+    const last = (await _drLoadIndex()).filter(r => r.date < pack.date && r.headOk).at(-1);
+    const prev = last ? await _drLoad(last.date) : null;
+    if (prev?.head?.ok) {
+      const view = _duLiveView(prev.head.book, await _duLoad(prev.date).catch(() => ({})));
+      const instruments = Object.fromEntries(Object.entries(prev.head.book.instruments).map(([n, c]) => [n, { rating: view[n]?.rating ?? c.rating, size: view[n]?.size ?? c.size ?? null }]));
+      yesterday = { date: prev.date, book: { currencies: prev.head.book.currencies, instruments } };
+    }
+  } catch (e) { console.warn('[desk-run] yesterday:', e.message); }
   // single voice (prereg A19): the bias engine and the Bias process are inputs the Head reconciles with, not rival calls on the site
   let engines = [];
   try {
@@ -5079,7 +5090,7 @@ async function _deskRun(trigger, job, mode = 'full') {
     engines = _deskEngineSections(be.json, bp.json);
   } catch (e) { console.warn('[desk-run] engines:', e.message); }
   const run = await _runDesk({
-    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines,
+    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday,
     trackRecord: await _ascTrackRecord(),   // the analyst scorecard for the rulings: null unless service analystScorecardFeedback is on (prereg A10)
     bookRisk: _bkrDraftRead,   // §9ak: factor exposure, VaR and scenarios on the draft book, for the risk desk and the Head
     // the price when the book is published, for the code-built plans (js/planBuilder.js): OANDA mids, one batch call

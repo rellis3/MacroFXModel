@@ -25,7 +25,9 @@ For each instrument:
    close prices, at most one p50 move wide (the distance from the open to the p50 line). If price has already passed
    the p50 line on your side, give no zone and say so: chasing is not a plan.
 
-Use FLAT when the legs cancel or the asset evidence argues against the leg read.
+Use FLAT when the legs cancel or the asset evidence argues against the leg read. FLAT means no view; it is not "no
+entry today". A range already used, a session that is spent or a missing options read is a reason for a smaller size or
+no zone, not for FLAT: keep the direction (prereg A20; code marks the plan "no entry today" where the price has run).
 
 NOK and SEK (EURNOK, EURSEK, USDNOK, USDSEK, in the FX crosses group; prereg A13). The currency debate covers only the
 eight, so the krone and krona have no ruling of their own. Read these pairs from:

@@ -344,6 +344,19 @@ Owner decision, 2026-11-29 ("single voice across the entire site").
 **Unchanged.** Ratings, conviction, sizes and the direction H1 scores. The single-prompt control's book gets the same built plans, so both arms are still on one rule (H2 stays a fair comparison). The paper trades and the trade watcher read the built plan from this date, so the paper record before and after 2026-11-29 is on different plans and is not pooled across the date. The asset desks still write zones in their drafts (inputs to the Head); option walls and swing levels they cite are not used by the builder.
 
 
+### A20 — 2026-11-29 — PRE-RESULTS — a call stands until an input changes it
+
+**Why.** Over the 10 mornings 16-27 Nov 2026 the Head's book changed 187 ratings: 180 moves into or out of FLAT and 7 long/short reversals; 128 more cards changed size only. By the first matching cause: 75 followed a change in a leg's currency bias, 27 a USD bias change, 64 went FLAT or back for a reason about the day ("range already used", "session spent", "no options read"), and 21 changed on the same inputs. Over the next three sessions the new call beat the old one 91 times in 168 (no better than chance); the same-input changes 7 in 18. The currency biases changed 36 times, 26 of them across or to/from 0 (JPY 7, CAD 6, GBP 5, CHF 4); JPY went 0, +1, -1, -1, +1, +1, -1, 0, +1, -1 while USD/JPY held a 1% range and the same inputs were cited on both sides; three sessions on, the currency followed the change 17 times in 33. SILVER went short, flat, short, flat, short, flat, short while it fell 15%. Exploratory (one sample, n small); the numbers motivate the rule, they are not a test of it.
+
+**Changes.**
+1. **`js/deskStability.js`**: the last book before today, with its session updates applied, goes to the Currency Manager (its currency biases) and the Head (biases and cards). In code, after the Head: a currency bias that changes side (-, 0, +) or a card whose direction changes (long, flat, short) without `changedBecause` (the input that changed since yesterday) keeps yesterday's direction; the change is recorded under `book.stability.held` and in the card's why. Size is never held (a held card keeps today's size; 0 = no new position today). Strength and size changes are free.
+2. **Schema**: `changedBecause` on currencies and cards (optional; kept when given).
+3. **Role files**: `head_of_desk.md` item 7, `currency_manager.md` (yesterday's biases, name the changed input), `asset_desk.md` (FLAT means no view, not "no entry today"). `rolesHash` changes.
+
+**Unchanged.** The direction H1 scores and the scoring method. The single-prompt control gets no yesterday and no hold, so from this date H2 compares a held book against an unheld control; H2 rows are not pooled across the date.
+
+**Watch (descriptive, no threshold set here).** Count of held changes per morning, the share of cards whose direction changes day to day, and the reasons given in `changedBecause`; a held change that the next three sessions favour is logged against the rule.
+
 ---
 
 ## RESULTS — not run
