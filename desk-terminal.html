@@ -960,7 +960,14 @@ function alertsHtml() {
   const heldTxt = e => `(${esc(String(e.held ?? '').replace(/\s*\(logged, not sent\)\s*/, '') || 'held back')}: shown here, not sent to Telegram)`;
   const lastChange = (a.log ?? []).map(e => Date.parse(e.at)).filter(Number.isFinite).sort((x, y) => y - x)[0];
   return `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">Desk alerts</span><span class="r">${a.muted ? '<span class="chip">telegram muted</span> ' : ''}<span class="muted">${a.watching} states watched · checked every ${a.everyMin} min${a.lastRun?.at ? `, last ${esc(lt(Date.parse(a.lastRun.at)))}` : ''} · last change ${lastChange ? esc(lt(lastChange)) : 'none yet'}</span></span></div>
-${(a.alerting ?? []).length ? `<div class="drv">${a.alerting.map(x => `<span class="chip gold" title="since ${esc(lt(Date.parse(x.since)))}">${esc(keyTxt(x.key))} · ${esc(STATE[x.state] ?? x.state)}</span>`).join(' ')}</div>` : ''}
+${(() => {
+  // feed:* states (js/deskAlerts.js, data-health) are one per data feed: a working feed is not an alert, and the stopped ones are summed into ONE chip
+  // (2026-11-29: ~200 'FEED · KV · LIVE' chips filled the panel). The full list lives under the DATA pill.
+  const all = a.alerting ?? [], feeds = all.filter(x => String(x.key).startsWith('feed:')), rest = all.filter(x => !String(x.key).startsWith('feed:'));
+  const stopped = feeds.filter(x => x.state === 'stopped'), chips = rest.map(x => `<span class="chip gold" title="since ${esc(lt(Date.parse(x.since)))}">${esc(keyTxt(x.key))} · ${esc(STATE[x.state] ?? x.state)}</span>`);
+  if (stopped.length) chips.push(`<span class="chip gold" title="${esc(stopped.map(x => String(x.key).slice(5)).join(', '))}: see the DATA pill">Data feeds · ${stopped.length} stopped</span>`);
+  return chips.length ? `<div class="drv">${chips.join(' ')}</div>` : '';
+})()}
 ${(a.log ?? []).length ? `<table style="margin-top:6px"><tbody>${a.log.slice(0, 8).map(e => `<tr><td class="mono muted" style="width:96px">${esc(lt(Date.parse(e.at)))}</td><td>${e.text}${e.send ? '' : ` <span class="muted" style="font-size:11px">${heldTxt(e)}</span>`}</td></tr>`).join('')}</tbody></table>` : '<p class="muted" style="font-size:12px">No state changes yet: the first check records a baseline silently.</p>'}
 <p class="muted" style="font-size:12px">One Telegram line per state change, deduped and rate-limited. Context, not a signal.</p></div>`;
 }
