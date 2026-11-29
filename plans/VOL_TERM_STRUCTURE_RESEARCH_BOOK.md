@@ -518,3 +518,28 @@ won't change after the result.
 
 **Cost.** About 30-45 minutes on the laptop (A2 for four instruments plus the checks); the page and report are
 updated afterwards. Nothing is scored against future prices.
+
+**Owner go, 2026-11-29:** "Do my A2 again and check the data is perfect." Run 3 goes ahead exactly as briefed above,
+after the data checks below.
+
+### Run 3 data checks brief (added at the owner's request, written before running)
+
+**What we are testing.** Whether the prices and the release calendar that A2 relies on are right, using checks A1
+did not do. A1 checked the price file against itself; these check it against a second, independently downloaded copy
+and check the calendar against the market's own reaction.
+
+| Check | What it asks | Why | Pass rule (fixed now) |
+|---|---|---|---|
+| D1 second source | Does every minute's mid close in the research file match the separate bid/ask download (`data/m1_bidask`, read only up to 2026-08-20)? | Two independent downloads agreeing is the strongest evidence that a price is real | ≥ 99% of minutes present in both files; of those, ≥ 99.9% match within 1e-6 (relative) |
+| D2 bar sanity | Is every bar possible (prices > 0, high ≥ open/close ≥ low)? | An impossible bar is a corrupt row | zero violations |
+| D3 frozen feed | Are there runs of ≥ 30 minutes with an unchanged price in 07:00-17:00 London? | A frozen feed looks like calm, and would read as low vol | on ≤ 0.2% of sessions (holidays excepted) |
+| D4 bid/ask | Is ask ≥ bid on every minute? | A crossed quote is a bad tick | zero crossed minutes |
+| D5 calendar clock | For each release type and year, is the busiest minute within ±90 minutes of the listed time at the listed minute (offset 0 or +1)? | If the calendar's clock is off by an hour in some years (as the ForexFactory file was), the release factor fixes the wrong minutes | every type × year with ≥ 5 releases peaks at 0 or +1 |
+| D6 calendar coverage | How many releases per year per currency and impact level? | A year with half the usual releases means missing rows, which would leave 13:30 under-adjusted | no year below 50% of that series' median (2026 pro rata) |
+
+**What each outcome leads to.** All pass → A2 run 3's result can be trusted. Any fail → it's reported first and fixed if
+it can be, before A2 run 3 is judged.
+
+**One idea worth learning.** "Perfect data" is never provable. What we can do is have the data fail in specific,
+named ways and see whether it does. Cross-checking against an independent copy, and against how the market actually
+reacted, catches errors that checking a file against itself never will.
