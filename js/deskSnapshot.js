@@ -228,6 +228,10 @@ export const FULL_EXCLUDED = [
   { path: 'helix/scores', why: 'owner-only: a reader of helix/scores/<date>.json, written once a day by the helixScore job; the file is the record' },
   { path: 'helix/scorecard', why: 'owner-only: a reader of helix/scores/_summary.json, the rolling calibration the helixScore job rewrites; the file is the record' },
   { path: 'helix/score', why: 'owner-only POST that runs the evening scorer now; it writes helix/scores/<date>.json, nothing to snapshot' },
+  // Helix fact check (js/helixMemoryRoutes.js, 2026-11-28): the programmes' numbers held against second sources; its own R2 files (helix/factcheck/) are the record
+  { path: 'helix/factcheck/pre', why: 'owner-only: the pre-air fact check, rebuilt every 30 minutes from other routes and Yahoo/Cboe closes; its last result is kept in R2 helix/factcheck/_pre.json' },
+  { path: 'helix/factcheck', why: 'owner-only: a reader (and POST runner) of helix/factcheck/<date>.json, written once a day with the 22:10 score; the file is the record' },
+  { path: 'helix/calibration', why: 'owner-only: the monthly calibration report, computed on request from helix/scores/_summary.json and helix/factcheck/_summary.json in R2' },
   { path: 'helix/media', why: 'owner-only list of the H.E.L.I.X. videos and podcast episodes (the Media tab); the archive itself is the record, in R2 helix/media/videos.json and helix/podcast/index.json' },
   { path: 'helix/broadcasts', why: 'owner-only: the last published broadcasts, already kept in KV helix_published_v1; the Media tab reads the fuller R2 archive' },
   // the H.E.L.I.X. podcast (js/jarvis/helixPodcast.js, 2026-11-28): push-auth or owner routes the laptop's podcast builder calls; the episodes themselves are the record (R2 helix/podcast/)

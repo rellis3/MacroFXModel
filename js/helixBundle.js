@@ -9,6 +9,7 @@ import { asOfOf, staleOf } from './terminal/helixFetch.js';
 import { dailyRanges, VOL_MARKETS } from './terminal/jarvisVolCore.js';
 import { HEAD_KEYS } from './terminal/broadcastHeadline.js';
 import { cleanClaims } from './terminal/helixScoreCore.js';
+import { cleanFacts } from './terminal/helixFactCheckCore.js';
 
 const r = (v, d = 3) => (Number.isFinite(v) ? +v.toFixed(d) : null);
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o?.[k] !== undefined).map(k => [k, o[k]]));
@@ -38,6 +39,9 @@ export const BUNDLE_FEEDS = [
   { id: 'fxCarry', url: '/api/fx-carry', trim: j => ({ asOf: j?.financing?.asOf ?? j?.last ?? null, last: j?.last ?? null, current: j?.current ?? null, carry: (j?.haircut?.rows ?? []).map(x => pick(x, ['pair', 'ccy', 'interbankDiffPct', 'oandaCarryPct'])) }), maxBytes: 12_000 },
   { id: 'fundingRead', url: '/api/funding-read?spark=0', trim: j => ({ ...pick(j, ['ok', 'builtAt', 'flags', 'evidence', 'line']), items: (j?.items ?? []).map(x => pick(x, ['id', 'group', 'label', 'unit', 'state', 'text'])) }) },
   { id: 'eventImpact', url: '/api/vol-forecast/event-impact', trim: null, maxBytes: 40_000 },
+  // FACT CHECK and SCORE FEEDBACK (owner-only, js/helixMemoryRoutes.js): the numbers a second source disputes right now, and the rolling scorecard the wording reads
+  { id: 'factcheck', url: '/api/helix/factcheck/pre', trim: j => ({ ok: j?.ok !== false, at: j?.at ?? null, counts: j?.counts ?? null, disputed: Array.isArray(j?.disputed) ? j.disputed.slice(0, 30) : [] }) },
+  { id: 'scorecard', url: '/api/helix/scorecard', trim: j => ({ ok: j?.ok !== false, summary: j?.summary ? { to: j.summary.to ?? null, days: j.summary.days ?? {}, kinds: j.summary.kinds ?? {} } : null }), maxBytes: 60_000 },
   { id: 'releaseReactions', url: '/api/release-reactions', trim: j => ({ ok: j?.ok, at: j?.lastRun?.at ?? null, live: (j?.live ?? []).slice(-6).map(x => pick(x, ['key', 'country', 'ccy', 'event', 'at', 'surprise', 'label30', 'label240'])), recent: (j?.recent ?? []).slice(0, 8).map(x => pick(x, ['key', 'country', 'event', 'at', 'surprise', 'label30', 'label240'])) }) },
 ];
 /** Blocks the server builds itself (no self-fetch): the new G10 and funding boards, roll health, the intraday stress line, the ICE dollar index. */
@@ -87,7 +91,7 @@ export function cleanRun(body, { now = Date.now() } = {}) {
   const bytes = JSON.stringify(body).length; if (bytes > RECORD_MAX_BYTES) return { ok: false, error: `record too large (${Math.round(bytes / 1000)} KB, limit ${RECORD_MAX_BYTES / 1000} KB)` };
   const part = /^[a-z]{3,12}$/.test(String(body.part ?? '')) ? body.part : 'morning';
   const plan = (Array.isArray(body.plan) ? body.plan : []).slice(0, 200).map(x => ({ kind: clip(x?.kind, 24), id: clip(x?.id, 40), title: clip(x?.title, 120), view: clip(x?.view, 40), text: clip(x?.text, 2000) }));
-  return { ok: true, date, part, run: { savedAt: new Date(now).toISOString(), mode: clip(body.mode, 16), part, headline: body.headline ?? null, inputs: body.inputs ?? null, plan, sceneCount: plan.length, claims: cleanClaims(body.claims), degraded: Array.isArray(body.degraded) ? body.degraded.slice(0, 40) : [], watcher: body.watcher ?? null } };
+  return { ok: true, date, part, run: { savedAt: new Date(now).toISOString(), mode: clip(body.mode, 16), part, headline: body.headline ?? null, inputs: body.inputs ?? null, plan, sceneCount: plan.length, claims: cleanClaims(body.claims), facts: cleanFacts(body.facts), factcheck: body.factcheck && Array.isArray(body.factcheck.disputed) ? { at: clip(body.factcheck.at, 40), disputed: body.factcheck.disputed.slice(0, 20).map(d => ({ kind: clip(d?.kind, 16), key: clip(d?.key, 24), date: clip(d?.date, 10), value: Number.isFinite(+d?.value) ? +d.value : null, second: Number.isFinite(+d?.second) ? +d.second : null })) } : null, degraded: Array.isArray(body.degraded) ? body.degraded.slice(0, 40) : [], watcher: body.watcher ?? null } };
 }
 /** Merge one run into the day's file: { date, updatedAt, runs: { <part>: latest run }, count: { <part>: n } }. Earlier parts of the day are kept. */
 export function mergeDayRecord(prev, date, part, run) {

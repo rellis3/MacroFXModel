@@ -5,15 +5,24 @@
 //   GET  /api/helix/scores?date=YYYY-MM-DD     owner-only: the day's score file (helix/scores/<date>.json)
 //   GET  /api/helix/scorecard                  owner-only: the rolling calibration (helix/scores/_summary.json): hit-rate per claim kind with n and a 95% Wilson interval
 //   POST /api/helix/score?force=1              owner-only: score today now (the close is the live session, so only today's London date can be scored)
+//   GET  /api/helix/factcheck/pre              owner-only: PRE-AIR fact check: the programmes' feeds against independent second sources; { disputed } is what must not be spoken (cached 20 min)
+//   GET  /api/helix/factcheck?date=YYYY-MM-DD  owner-only: POST-AIR fact check of that day's spoken numbers (helix/factcheck/<date>.json, written with the 22:10 score)
+//   POST /api/helix/factcheck                  owner-only: run today's post-air fact check now
+//   GET  /api/helix/calibration                owner-only: the monthly calibration report: per claim kind hit rate, n, interval, trend and wording level; fact-check disagreements per feed
+// FACT CHECK (js/terminal/helixFactCheckCore.js): second sources are ones the server already reads, no paid API: Yahoo daily closes (FX, futures, cash indices, ^FVX/^TNX/^TYX),
+// Cboe's VIX close, the Atlanta Fed tracker (/api/fed-path) against the ZQ strip (/api/cb-expectations). The pre-air result is also kept at helix/factcheck/_pre.json for the podcast.
 // The job (service 'helixScore'): every 10 minutes; from 22:10 London it scores the day once, from the live session's close. DESCRIPTION ONLY: calibration of what Helix said, not a
 // trading record; no P&L. Caches are bounded (a 160-day LRU of parsed records, one key listing, one summary).
 import { scoreDay, closeRows, mergeSummary, CLAIM_KINDS, cleanClaims } from './terminal/helixScoreCore.js';
 import { diaryDay, searchDiary, dateRange } from './terminal/helixDiaryCore.js';
+import { checkFeeds, checkRecord, mergeFactSummary, YAHOO_TICKERS, MARKET_SECOND, FEEDS } from './terminal/helixFactCheckCore.js';
+import { calibrationReport } from './terminal/helixConfidence.js';
 
 export const SCORE_AT_MINS = 22 * 60 + 10;      // 22:10 London: after the 22:00 FX close, before the vol forecaster's next London day
 export const SUMMARY_KEY = 'helix/scores/_summary.json';
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const dayKey = d => `helix/days/${d}.json`, scoreKey = d => `helix/scores/${d}.json`;
+const dayKey = d => `helix/days/${d}.json`, scoreKey = d => `helix/scores/${d}.json`, factKey = d => `helix/factcheck/${d}.json`;
+export const FACT_SUMMARY_KEY = 'helix/factcheck/_summary.json', FACT_PRE_KEY = 'helix/factcheck/_pre.json';
 // one formatter, made once (Intl.DateTimeFormat holds native memory: never make one per call or per bar)
 const LON = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 /** London date and minutes past midnight at ms. */
@@ -33,7 +42,8 @@ export function lru(cap = 160, now = () => Date.now()) {
 }
 
 export function mountHelixMemory(app, deps) {
-  const { ownerOnly, r2GetJSON, r2PutJSON, r2ListKeys = async () => [], r2Ok = () => true, sessionStatus = async () => null, selfJson = async () => null, svcInterval = null, now = () => Date.now(), log = console } = deps;
+  const { ownerOnly, r2GetJSON, r2PutJSON, r2ListKeys = async () => [], r2Ok = () => true, sessionStatus = async () => null, selfJson = async () => null, svcInterval = null, now = () => Date.now(), log = console,
+    yahooDaily = null, cboeDaily = null } = deps;
   const cache = lru(160, now);
   const todayOf = () => londonClock(now()).date;
   const getRec = async (key, date) => {
@@ -86,7 +96,63 @@ export function mountHelixMemory(app, deps) {
     })();
     return running;
   }
-  if (svcInterval) svcInterval(() => tick().catch(e => log.warn?.('[helix-score]', e.message)));
+  // ── the FACT CHECK (pre-air every 30 minutes from 06:00 to 22:00 London; post-air with the 22:10 score) ──
+  // second sources: one bounded cache per ticker (13 Yahoo tickers, 30 days each, 30 min) and one VIX history (the last 60 Cboe closes, 3 h)
+  const yCache = new Map(); let vixCache = { at: 0, pts: null };
+  const yahoo = async t => { const h = yCache.get(t); if (h && now() - h.at < 30 * 60e3) return h.pts; let pts = h?.pts ?? null; try { pts = yahooDaily ? (await yahooDaily(t, 30)).slice(-30) : null; } catch (e) { /* keep the last good copy */ } yCache.set(t, { at: now(), pts }); return pts; };
+  async function secondSources(feeds) {
+    const S = { yahoo: {}, cboe: {}, fedPath: feeds.fedPath ?? null };
+    for (let i = 0; i < YAHOO_TICKERS.length; i += 4) await Promise.all(YAHOO_TICKERS.slice(i, i + 4).map(async t => { S.yahoo[t] = await yahoo(t); }));
+    if (!vixCache.pts || now() - vixCache.at > 3 * 3600e3) { try { vixCache = { at: now(), pts: cboeDaily ? (await cboeDaily('VIX')).slice(-60) : null }; } catch (e) { vixCache = { at: now(), pts: vixCache.pts }; } }
+    S.cboe.VIX = vixCache.pts;
+    return S;
+  }
+  const drillKeys = Object.values(MARKET_SECOND).map(m => m.drill).join(',');
+  async function primaryFeeds() {
+    const get = async p => { try { const j = await selfJson(p); return j?.ok === false ? null : j; } catch (e) { return null; } };
+    const [drill, rates, credit, fred, cbx, fedPath, g10] = await Promise.all([get(`/api/drill-series?keys=${drillKeys}&tail=15`), get('/api/rates-board'), get('/api/credit-board'),
+      get('/api/fredhistory?keys=vix'), get('/api/cb-expectations'), get('/api/fed-path'), get('/api/g10-rates')]);
+    return { drill, rates, credit, vix: fred?.vix ?? null, cbx, fedPath, g10 };
+  }
+  let pre = null, preAt = 0, preRun = null, lastPost = null;
+  const publicPre = p => { if (!p) return p; const { S: _s, ...rest } = p; return rest; };
+  async function runPre({ force = false } = {}) {
+    if (!force && pre && now() - preAt < 20 * 60e3) return pre;
+    if (preRun) return preRun;
+    preRun = (async () => {
+      try {
+        const feeds = await primaryFeeds(), S = await secondSources(feeds);
+        pre = { ok: true, ...checkFeeds(feeds, S, { now: now() }), S }; preAt = now();
+        if (r2Ok()) await r2PutJSON(FACT_PRE_KEY, publicPre(pre)).catch(e => log.warn?.('[helix-factcheck] pre store', e.message));
+        return pre;
+      } finally { preRun = null; }
+    })();
+    return preRun;
+  }
+  async function factCheckDate(date) {
+    if (!r2Ok()) return { ok: false, why: 'R2 not configured' };
+    const rec = await r2GetJSON(dayKey(date)).catch(() => null); if (!rec) return { ok: true, noRecord: true, date };
+    const p = await runPre({ force: true }), day = checkRecord(rec, p.S, { feedCheck: publicPre(p), now: now() });
+    await r2PutJSON(factKey(date), day);
+    const prev = await r2GetJSON(FACT_SUMMARY_KEY).catch(() => null), summary = mergeFactSummary(prev, day, { now: now() });
+    await r2PutJSON(FACT_SUMMARY_KEY, summary);
+    cache.set(factKey(date), day, 120e3); cache.set(FACT_SUMMARY_KEY, summary, 600e3); lastPost = { date, at: day.at, counts: day.counts, disputedFeeds: day.disputedFeeds };
+    if (day.disputedFeeds.length) log.warn?.(`[helix-factcheck] ${date}: second sources disagree with ${day.disputedFeeds.join(', ')}`);
+    return { ok: true, date, wrote: factKey(date), counts: day.counts, disputedFeeds: day.disputedFeeds };
+  }
+  let lastFact = null;
+  async function factTick() {
+    const { date, mins } = londonClock(now());
+    if (mins >= 6 * 60 && mins < 22 * 60 && now() - preAt >= 30 * 60e3) await runPre({ force: true });
+    if (mins >= SCORE_AT_MINS && lastScored === date && lastFact !== date) { const r = await factCheckDate(date); if (r.ok) lastFact = date; }
+  }
+  /** Feed health for /api/services: the feeds a second source disagrees with, now (pre-air) and in the last post-air check. */
+  function feedHealth() {
+    const p = publicPre(pre), flagged = p ? Object.entries(p.byFeed ?? {}).filter(([, v]) => v.disagrees > 0).map(([k]) => k) : [];
+    return { feeds: FEEDS, preAt: p?.at ?? null, flagged, disputed: (p?.disputed ?? []).slice(0, 10), lastPost,
+      note: 'Helix fact check: each programme feed held against an independent second source; a flagged feed disagreed beyond tolerance. Description check only.' };
+  }
+  if (svcInterval) svcInterval(() => tick().then(() => factTick()).catch(e => log.warn?.('[helix-score]', e.message)));
 
   // ── routes (owner only) ──
   const bad = (res, error) => res.status(400).json({ ok: false, error });
@@ -135,5 +201,28 @@ export function mountHelixMemory(app, deps) {
     try { const date = todayOf(), r = await scoreDate(date, { force: req.query.force === '1' }); if (r.ok && !r.noRecord) lastScored = date; res.json(r); }
     catch (e) { log.warn?.('[helix-score]', e.message); res.status(500).json({ ok: false, error: e.message }); }
   });
-  return { scoreDate, tick, storedDates };
+  app.get('/api/helix/factcheck/pre', ownerOnly, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try { res.json(publicPre(await runPre({ force: req.query.force === '1' }))); }
+    catch (e) { log.warn?.('[helix-factcheck]', e.message); res.status(500).json({ ok: false, error: e.message }); }
+  });
+  app.get('/api/helix/factcheck', ownerOnly, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const date = String(req.query.date ?? ''); if (!ISO.test(date)) return bad(res, 'date=YYYY-MM-DD');
+    try { const j = await getRec(factKey(date), date); res.json(j ? { ok: true, ...j } : { ok: false, error: 'not checked (the fact check runs with the 22:10 London score)' }); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
+  app.post('/api/helix/factcheck', ownerOnly, async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try { res.json(await factCheckDate(todayOf())); } catch (e) { log.warn?.('[helix-factcheck]', e.message); res.status(500).json({ ok: false, error: e.message }); }
+  });
+  app.get('/api/helix/calibration', ownerOnly, async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      let s = cache.get(SUMMARY_KEY); if (s === undefined) { s = r2Ok() ? await r2GetJSON(SUMMARY_KEY).catch(() => null) : null; cache.set(SUMMARY_KEY, s, 600e3); }
+      let f = cache.get(FACT_SUMMARY_KEY); if (f === undefined) { f = r2Ok() ? await r2GetJSON(FACT_SUMMARY_KEY).catch(() => null) : null; cache.set(FACT_SUMMARY_KEY, f, 600e3); }
+      res.json({ ok: true, ...calibrationReport(s, f, { now: now() }), feedHealth: feedHealth() });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
+  return { scoreDate, tick, storedDates, runPre, factCheckDate, factTick, feedHealth };
 }

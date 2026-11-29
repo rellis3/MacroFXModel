@@ -37789,9 +37789,12 @@ try {
 } catch (e) { console.warn('[helix] routes not mounted:', e.message); }
 // Helix memory (js/helixMemoryRoutes.js): the evening self-scoring of what the broadcast said (service helixScore, from 22:10 London, into helix/scores/<date>.json and the rolling
 // helix/scores/_summary.json) and the owner-only diary routes (/api/helix/{diary,diary/search,scores,scorecard,score}). Description calibration only, no P&L, no model call.
+// It also runs the Helix FACT CHECK (/api/helix/{factcheck/pre,factcheck,calibration}): the programmes' numbers against second sources the server already reads (Yahoo, Cboe).
+let _helixMemory = null;
 try {
-  mountHelixMemory(app, {
+  _helixMemory = mountHelixMemory(app, {
     ownerOnly: _ownerOnly, r2GetJSON: _r2GetJSON, r2PutJSON: _r2PutJSON, r2ListKeys: _r2ListKeys, r2Ok: _r2Ok, sessionStatus: () => getSessionStatus(),
+    yahooDaily: (ticker, days) => _fetchYahooDaily(ticker, days), cboeDaily: sym => _fetchCboe(sym),
     selfJson: async p => { const r = await fetch(`http://127.0.0.1:${PORT}${p}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30_000) }); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); },
     svcInterval: fn => svcInterval('helixScore', fn, 10 * 60_000),
   });
@@ -46552,6 +46555,7 @@ app.get('/api/services', (req, res) => {
     window: { from: view.window.from, to: view.window.to, days: view.window.days },
     persistence: view.persistence,
     ratesLegs: _ccHealthView(),      // IBKR futures roll guard (rates-legs/_health.json): flagged roots = stale bars, or in the roll window with no next-contract bars
+    helixFactCheck: (() => { try { return _helixMemory?.feedHealth?.() ?? null; } catch (e) { return null; } })(),      // feeds a second source disagrees with (js/helixMemoryRoutes.js)
     services: rows,
   });
 });
