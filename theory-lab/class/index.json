@@ -1100,6 +1100,13 @@
    "lesson": "lessons/transfer-entropy-causality.html"
   },
   {
+   "slug": "trend-cycle-filters",
+   "title": "Trend and cycle filters, from scratch",
+   "minutes": 20,
+   "blurb": "How the Hodrick-Prescott filter splits a series into trend and cycle, why its λ must be rescaled for each frequency, why its newest point misleads (the 1970s), and what band-pass filters do instead. No maths background needed.",
+   "lesson": "lessons/trend-cycle-filters.html"
+  },
+  {
    "slug": "variance-risk-premium",
    "title": "The variance risk premium, from scratch",
    "minutes": 20,
