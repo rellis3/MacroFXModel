@@ -372,6 +372,13 @@
    "lesson": "lessons/institutional-apt.html"
   },
   {
+   "slug": "institutional-avellaneda-stoikov",
+   "title": "Avellaneda-Stoikov market making, from scratch",
+   "minutes": 18,
+   "blurb": "Why a market maker holding inventory quotes around a shifted price, not the mid: the reservation price, the two-part spread, and the skew that walks you back to flat.",
+   "lesson": "lessons/institutional-avellaneda-stoikov.html"
+  },
+  {
    "slug": "institutional-bipower-variation",
    "title": "Bipower variation, from scratch",
    "minutes": 19,
