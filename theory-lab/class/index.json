@@ -428,6 +428,13 @@
    "lesson": "lessons/merton-jump-diffusion.html"
   },
   {
+   "slug": "model-selection-aic-bic",
+   "title": "Choosing model size with AIC and BIC, from scratch",
+   "minutes": 15,
+   "blurb": "Why more knobs always fit better, and how AIC and BIC charge rent for each one. One worked example, two judges, no maths background needed.",
+   "lesson": "lessons/model-selection-aic-bic.html"
+  },
+  {
    "slug": "multiple-testing",
    "title": "Multiple testing, from scratch",
    "minutes": 20,

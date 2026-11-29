@@ -1,0 +1,3327 @@
+{
+ "slug": "model-selection-aic-bic",
+ "title": "Choosing model size with AIC and BIC, from scratch",
+ "lesson": "lessons/model-selection-aic-bic.html",
+ "minutes": 15,
+ "blurb": "Why more knobs always fit better, and how AIC and BIC charge rent for each one. One worked example, two judges, no maths background needed.",
+ "sources": [
+  "lessons/model-selection-aic-bic.html",
+  "js/deskEvidence.js: no entry for AIC/BIC (none used)"
+ ],
+ "scenes": [
+  {
+   "title": "Connect the dots",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a game from school: connect the dots. Here are eight dots. They sit roughly along a straight line, with a little noise, a little random wobble.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "connect the dots",
+       "size": 28
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 66,
+       "w": 680,
+       "h": 306,
+       "xd": [
+        0.5,
+        8.5
+       ],
+       "yd": [
+        -0.5,
+        6.5
+       ],
+       "pl": 44,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ]
+      },
+      {
+       "dot": "d0",
+       "chart": "c",
+       "at": [
+        1.0,
+        1.53
+       ],
+       "text": ""
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        2.0,
+        1.77
+       ],
+       "text": ""
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        3.0,
+        1.43
+       ],
+       "text": ""
+      },
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        4.0,
+        3.29
+       ],
+       "text": ""
+      },
+      {
+       "dot": "d4",
+       "chart": "c",
+       "at": [
+        5.0,
+        1.9
+       ],
+       "text": ""
+      },
+      {
+       "dot": "d5",
+       "chart": "c",
+       "at": [
+        6.0,
+        4.58
+       ],
+       "text": ""
+      },
+      {
+       "dot": "d6",
+       "chart": "c",
+       "at": [
+        7.0,
+        4.22
+       ],
+       "text": ""
+      },
+      {
+       "dot": "d7",
+       "chart": "c",
+       "at": [
+        8.0,
+        4.88
+       ],
+       "text": ""
+      }
+     ]
+    },
+    {
+     "say": "A straight line has two knobs: where it starts and how steep it is. It passes near the dots, but misses most of them by a little.",
+     "do": [
+      {
+       "series": "ln",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.129
+        ],
+        [
+         8,
+         4.773
+        ]
+       ],
+       "tone": "blue",
+       "label": "straight line: 2 knobs",
+       "lat": [
+        2.6,
+        2.8619883202409286
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now give a curve eight knobs, one per dot. It can pass through every single dot exactly. A perfect fit, zero error. But that's no evidence of real structure. It's just what happens when you have as many knobs as dots.",
+     "do": [
+      {
+       "series": "wg",
+       "chart": "c",
+       "pts": [
+        [
+         1.0,
+         1.533
+        ],
+        [
+         1.05,
+         2.879
+        ],
+        [
+         1.1,
+         3.925
+        ],
+        [
+         1.15,
+         4.71
+        ],
+        [
+         1.2,
+         5.268
+        ],
+        [
+         1.25,
+         5.629
+        ],
+        [
+         1.3,
+         5.823
+        ],
+        [
+         1.35,
+         5.876
+        ],
+        [
+         1.4,
+         5.811
+        ],
+        [
+         1.45,
+         5.649
+        ],
+        [
+         1.5,
+         5.411
+        ],
+        [
+         1.55,
+         5.114
+        ],
+        [
+         1.6,
+         4.772
+        ],
+        [
+         1.65,
+         4.4
+        ],
+        [
+         1.7,
+         4.01
+        ],
+        [
+         1.75,
+         3.611
+        ],
+        [
+         1.8,
+         3.214
+        ],
+        [
+         1.85,
+         2.825
+        ],
+        [
+         1.9,
+         2.452
+        ],
+        [
+         1.95,
+         2.1
+        ],
+        [
+         2.0,
+         1.773
+        ],
+        [
+         2.05,
+         1.475
+        ],
+        [
+         2.1,
+         1.207
+        ],
+        [
+         2.15,
+         0.973
+        ],
+        [
+         2.2,
+         0.774
+        ],
+        [
+         2.25,
+         0.609
+        ],
+        [
+         2.3,
+         0.478
+        ],
+        [
+         2.35,
+         0.382
+        ],
+        [
+         2.4,
+         0.319
+        ],
+        [
+         2.45,
+         0.288
+        ],
+        [
+         2.5,
+         0.287
+        ],
+        [
+         2.55,
+         0.314
+        ],
+        [
+         2.6,
+         0.367
+        ],
+        [
+         2.65,
+         0.443
+        ],
+        [
+         2.7,
+         0.541
+        ],
+        [
+         2.75,
+         0.658
+        ],
+        [
+         2.8,
+         0.79
+        ],
+        [
+         2.85,
+         0.936
+        ],
+        [
+         2.9,
+         1.093
+        ],
+        [
+         2.95,
+         1.257
+        ],
+        [
+         3.0,
+         1.428
+        ],
+        [
+         3.05,
+         1.601
+        ],
+        [
+         3.1,
+         1.775
+        ],
+        [
+         3.15,
+         1.948
+        ],
+        [
+         3.2,
+         2.117
+        ],
+        [
+         3.25,
+         2.28
+        ],
+        [
+         3.3,
+         2.437
+        ],
+        [
+         3.35,
+         2.584
+        ],
+        [
+         3.4,
+         2.721
+        ],
+        [
+         3.45,
+         2.846
+        ],
+        [
+         3.5,
+         2.958
+        ],
+        [
+         3.55,
+         3.057
+        ],
+        [
+         3.6,
+         3.142
+        ],
+        [
+         3.65,
+         3.212
+        ],
+        [
+         3.7,
+         3.267
+        ],
+        [
+         3.75,
+         3.307
+        ],
+        [
+         3.8,
+         3.332
+        ],
+        [
+         3.85,
+         3.342
+        ],
+        [
+         3.9,
+         3.338
+        ],
+        [
+         3.95,
+         3.32
+        ],
+        [
+         4.0,
+         3.29
+        ],
+        [
+         4.05,
+         3.247
+        ],
+        [
+         4.1,
+         3.193
+        ],
+        [
+         4.15,
+         3.129
+        ],
+        [
+         4.2,
+         3.056
+        ],
+        [
+         4.25,
+         2.976
+        ],
+        [
+         4.3,
+         2.89
+        ],
+        [
+         4.35,
+         2.799
+        ],
+        [
+         4.4,
+         2.706
+        ],
+        [
+         4.45,
+         2.611
+        ],
+        [
+         4.5,
+         2.516
+        ],
+        [
+         4.55,
+         2.422
+        ],
+        [
+         4.6,
+         2.332
+        ],
+        [
+         4.65,
+         2.247
+        ],
+        [
+         4.7,
+         2.168
+        ],
+        [
+         4.75,
+         2.097
+        ],
+        [
+         4.8,
+         2.036
+        ],
+        [
+         4.85,
+         1.984
+        ],
+        [
+         4.9,
+         1.944
+        ],
+        [
+         4.95,
+         1.918
+        ],
+        [
+         5.0,
+         1.904
+        ],
+        [
+         5.05,
+         1.906
+        ],
+        [
+         5.1,
+         1.923
+        ],
+        [
+         5.15,
+         1.955
+        ],
+        [
+         5.2,
+         2.004
+        ],
+        [
+         5.25,
+         2.07
+        ],
+        [
+         5.3,
+         2.151
+        ],
+        [
+         5.35,
+         2.249
+        ],
+        [
+         5.4,
+         2.363
+        ],
+        [
+         5.45,
+         2.493
+        ],
+        [
+         5.5,
+         2.637
+        ],
+        [
+         5.55,
+         2.795
+        ],
+        [
+         5.6,
+         2.965
+        ],
+        [
+         5.65,
+         3.147
+        ],
+        [
+         5.7,
+         3.338
+        ],
+        [
+         5.75,
+         3.538
+        ],
+        [
+         5.8,
+         3.743
+        ],
+        [
+         5.85,
+         3.953
+        ],
+        [
+         5.9,
+         4.164
+        ],
+        [
+         5.95,
+         4.375
+        ],
+        [
+         6.0,
+         4.582
+        ],
+        [
+         6.05,
+         4.784
+        ],
+        [
+         6.1,
+         4.978
+        ],
+        [
+         6.15,
+         5.161
+        ],
+        [
+         6.2,
+         5.329
+        ],
+        [
+         6.25,
+         5.481
+        ],
+        [
+         6.3,
+         5.614
+        ],
+        [
+         6.35,
+         5.724
+        ],
+        [
+         6.4,
+         5.809
+        ],
+        [
+         6.45,
+         5.867
+        ],
+        [
+         6.5,
+         5.894
+        ],
+        [
+         6.55,
+         5.89
+        ],
+        [
+         6.6,
+         5.852
+        ],
+        [
+         6.65,
+         5.778
+        ],
+        [
+         6.7,
+         5.668
+        ],
+        [
+         6.75,
+         5.52
+        ],
+        [
+         6.8,
+         5.334
+        ],
+        [
+         6.85,
+         5.11
+        ],
+        [
+         6.9,
+         4.849
+        ],
+        [
+         6.95,
+         4.553
+        ],
+        [
+         7.0,
+         4.224
+        ],
+        [
+         7.05,
+         3.865
+        ],
+        [
+         7.1,
+         3.48
+        ],
+        [
+         7.15,
+         3.074
+        ],
+        [
+         7.2,
+         2.653
+        ],
+        [
+         7.25,
+         2.225
+        ],
+        [
+         7.3,
+         1.798
+        ],
+        [
+         7.35,
+         1.383
+        ],
+        [
+         7.4,
+         0.991
+        ],
+        [
+         7.45,
+         0.634
+        ],
+        [
+         7.5,
+         0.329
+        ],
+        [
+         7.55,
+         0.092
+        ],
+        [
+         7.6,
+         -0.059
+        ],
+        [
+         7.65,
+         -0.102
+        ],
+        [
+         7.7,
+         -0.015
+        ],
+        [
+         7.75,
+         0.229
+        ],
+        [
+         7.8,
+         0.658
+        ],
+        [
+         7.85,
+         1.301
+        ],
+        [
+         7.9,
+         2.194
+        ],
+        [
+         7.95,
+         3.372
+        ],
+        [
+         8.0,
+         4.875
+        ]
+       ],
+       "tone": "red",
+       "label": "curve: 8 knobs",
+       "lat": [
+        5.2,
+        5.9
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "perfect fit = as many knobs as dots",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's the test that matters. A new dot arrives, one neither line has seen.",
+     "do": [
+      {
+       "hide": "n1"
+      },
+      {
+       "dot": "nw",
+       "chart": "c",
+       "at": [
+        7.5,
+        4.8
+       ],
+       "text": "new dot",
+       "tone": "amber",
+       "r": 8,
+       "dx": -14,
+       "dy": -18,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "The straight line lands close to it. The wiggly curve misses by a mile. It spent its extra knobs chasing this sample's noise, not the real relationship.",
+     "do": [
+      {
+       "pulse": "nw"
+      },
+      {
+       "dot": "cw",
+       "chart": "c",
+       "at": [
+        7.5,
+        0.33
+       ],
+       "text": "curve's guess",
+       "tone": "red",
+       "r": 6,
+       "dx": -14,
+       "dy": 4,
+       "anchor": "end"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "line: close · curve: far off",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the question of this whole class is: how many knobs is too many? AIC and BIC are the two standard ways to put a number on that.",
+     "speak": "So the question of this whole class is: how many knobs is too many? A I C and B I C are the two standard ways to put a number on that.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 432,
+       "text": "how many knobs is too many?",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "More pieces always match closer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's another picture. Give someone a three-piece jigsaw of a photo, and they can match it roughly.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "more pieces always match closer",
+       "size": 28
+      },
+      {
+       "box": "j3",
+       "x": 40,
+       "y": 90,
+       "w": 290,
+       "h": 90,
+       "text": "3-piece jigsaw",
+       "sub": "matches roughly",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Give them a three-hundred-piece version and they can trace every tiny detail. Even the random smudges on the photo that were never part of the picture.",
+     "do": [
+      {
+       "box": "j300",
+       "x": 470,
+       "y": 90,
+       "w": 290,
+       "h": 90,
+       "text": "300-piece jigsaw",
+       "sub": "matches every smudge too",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "j3",
+        "j300"
+       ],
+       "label": "more"
+      }
+     ]
+    },
+    {
+     "say": "That isn't because they understand the picture better. More pieces simply let you match anything more closely.",
+     "do": [
+      {
+       "box": "j0",
+       "x": 120,
+       "y": 230,
+       "w": 560,
+       "h": 80,
+       "text": "a closer match, not a truer picture",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In a model, a piece is a parameter: a free number the fitting is allowed to choose. And every model you'll meet has this dial. How many lags, how many factors, how many regimes.",
+     "do": [
+      {
+       "box": "j1",
+       "x": 120,
+       "y": 340,
+       "w": 560,
+       "h": 80,
+       "text": "parameter = a free number the fit chooses",
+       "sub": "lags · factors · regimes",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why raw fit always votes bigger",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A question from the lesson's self-test. Why does raw fit always favour the model with more parameters, even parameters that describe nothing real? Pause and decide.",
+     "speak": "A question from the lesson's self-test. Why does raw fit always favour the model with more parameters, even parameters that describe nothing real? Pause and decide.",
+     "ask": {
+      "q": "Why does raw fit always favour a model with more parameters, even useless ones?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "why raw fit always votes bigger",
+       "size": 28
+      },
+      {
+       "box": "ma",
+       "x": 60,
+       "y": 90,
+       "w": 300,
+       "h": 90,
+       "text": "Model A",
+       "sub": "1 lag",
+       "tone": "blue"
+      },
+      {
+       "box": "mb",
+       "x": 440,
+       "y": 90,
+       "w": 300,
+       "h": 90,
+       "text": "Model B",
+       "sub": "A + 3 extra lags",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Because the bigger model contains the smaller one. Set Model B's three extra coefficients to zero, and you get Model A back, exactly.",
+     "do": [
+      {
+       "arrow": [
+        "mb",
+        "ma"
+       ],
+       "label": "extras = 0",
+       "bend": -30,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So B can always match A's fit. And it can usually do slightly better, by nudging the extras away from zero to chase whatever pattern is in this sample, real or pure noise.",
+     "do": [
+      {
+       "eq": "ne",
+       "x": 400,
+       "y": 270,
+       "size": 40,
+       "parts": [
+        [
+         "ln L̂(B)",
+         "lb",
+         "purple"
+        ],
+        [
+         "  ≥  ",
+         "ge",
+         "amber"
+        ],
+        [
+         "ln L̂(A)",
+         "la",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 320,
+       "text": "whenever B nests A",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "It's the same reason R squared can never fall when you add a predictor, from the regression primer. A mechanical fact about searching a bigger space. Not evidence the extras mean anything.",
+     "do": [
+      {
+       "hl": "ne",
+       "part": "ge",
+       "tone": "amber"
+      },
+      {
+       "box": "rr",
+       "x": 120,
+       "y": 350,
+       "w": 560,
+       "h": 66,
+       "text": "same reason R² never falls",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Likelihood and deviance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before the fix, two words. The likelihood is the probability the model gives to the data you actually saw.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "likelihood and deviance",
+       "size": 28
+      },
+      {
+       "box": "l1",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 76,
+       "text": "likelihood L",
+       "sub": "how probable the model says your actual data was",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Fitting means choosing the parameters that make it as large as possible. That best value is called L hat. We take its natural log, so higher still means a better fit.",
+     "do": [
+      {
+       "box": "l2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 76,
+       "text": "L̂ = the largest it can be;  ln L̂: higher = better fit",
+       "sub": "a purely in-sample notion of fitting well",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now flip it over and double it: minus two log L hat. That's called the deviance. It's a badness-of-fit score, so lower is better.",
+     "do": [
+      {
+       "eq": "dv",
+       "x": 400,
+       "y": 300,
+       "size": 40,
+       "parts": [
+        [
+         "deviance = ",
+         "d"
+        ],
+        [
+         "−2",
+         "m2",
+         "amber"
+        ],
+        [
+         " ln L̂",
+         "ll"
+        ]
+       ]
+      },
+      {
+       "hl": "dv",
+       "part": "m2",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On its own, the deviance can't choose a model size. As you add parameters, it can only fall or stay flat.",
+     "do": [
+      {
+       "hl": "dv"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 370,
+       "text": "deviance only falls as k grows",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Charge rent for every knob",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So here's the fix. Charge rent for every parameter. A model has to buy more fit than it pays in rent.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "charge rent for every knob",
+       "size": 28
+      },
+      {
+       "icon": "key",
+       "name": "key",
+       "x": 340,
+       "y": 70,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "rent per parameter"
+      }
+     ]
+    },
+    {
+     "say": "Both AIC and BIC have the same shape: the deviance plus a penalty that rises with the number of parameters, called k. Lower total is better.",
+     "speak": "Both A I C and B I C have the same shape: the deviance plus a penalty that rises with the number of parameters, called k. Lower total is better.",
+     "do": [
+      {
+       "eq": "sh",
+       "x": 400,
+       "y": 250,
+       "size": 40,
+       "parts": [
+        [
+         "score = ",
+         "s"
+        ],
+        [
+         "penalty(k)",
+         "pen",
+         "amber"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "deviance",
+         "dev",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Instead of asking: does this parameter help the fit? The answer to that is always yes, weakly. They ask: does it help by more than the going rate for a free parameter?",
+     "do": [
+      {
+       "hl": "sh",
+       "part": "pen",
+       "tone": "amber"
+      },
+      {
+       "box": "q1",
+       "x": 60,
+       "y": 310,
+       "w": 330,
+       "h": 90,
+       "text": "helps the fit?",
+       "sub": "always yes",
+       "tone": "red"
+      },
+      {
+       "box": "q2",
+       "x": 410,
+       "y": 310,
+       "w": 330,
+       "h": 90,
+       "text": "helps more than rent?",
+       "sub": "a real decision",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The two criteria differ only in how much rent they charge.",
+     "do": [
+      {
+       "hl": "sh"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "AIC: grading your own homework",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, AIC, from Akaike in the early nineteen seventies. His question was: which model will predict new data best?",
+     "speak": "First, A I C, from Akaike in the early nineteen seventies. His question was: which model will predict new data best?",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "AIC: grading your own homework",
+       "size": 28
+      },
+      {
+       "icon": "scroll",
+       "name": "scroll",
+       "x": 60,
+       "y": 75,
+       "s": 0.85,
+       "tone": "blue",
+       "label": "own homework"
+      },
+      {
+       "box": "h1",
+       "x": 220,
+       "y": 85,
+       "w": 520,
+       "h": 76,
+       "text": "a model always looks better",
+       "sub": "on the data it was fitted to",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A model always looks a bit better on its own data than it will on new data. It's grading its own homework. Akaike showed the size of that flattering bias is about k, the number of parameters.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 220,
+       "y": 180,
+       "w": 520,
+       "h": 76,
+       "text": "optimism ≈ k",
+       "sub": "add it back, doubled to match −2 ln L̂",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Add it back, doubled to fit the minus-two scale, and you get AIC. Two k, plus the deviance.",
+     "speak": "Add it back, doubled to fit the minus-two scale, and you get A I C. Two k, plus the deviance.",
+     "do": [
+      {
+       "eq": "aic",
+       "x": 400,
+       "y": 320,
+       "size": 42,
+       "parts": [
+        [
+         "AIC = ",
+         "n"
+        ],
+        [
+         "2k",
+         "pen",
+         "amber",
+         true
+        ],
+        [
+         "  −2 ln L̂",
+         "dev",
+         "blue",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "aic",
+       "part": "dev"
+      },
+      {
+       "hl": "aic",
+       "part": "dev",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The deviance is the in-sample badness of fit. Two k is a flat charge of two points per parameter, whatever the sample size. The total estimates badness of fit on new data.",
+     "do": [
+      {
+       "reveal": "aic",
+       "part": "pen"
+      },
+      {
+       "hl": "aic",
+       "part": "pen",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 385,
+       "text": "2 points per parameter, flat",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why two points is enough",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does two points do the job? Suppose you add a parameter that is truly useless.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "why two points is enough",
+       "size": 28
+      },
+      {
+       "chart": "b",
+       "x": 160,
+       "y": 80,
+       "w": 480,
+       "h": 300,
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        2.5
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "average gain"
+        ],
+        [
+         2,
+         "AIC price"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On average, it still trims the deviance by about one point, just by chasing noise. Statisticians say that gain follows a chi-squared distribution with mean one.",
+     "speak": "On average, it still trims the deviance by about one point, just by chasing noise. Statisticians say that gain follows a chi squared distribution with mean one.",
+     "do": [
+      {
+       "bars": "g",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         1,
+         "≈ 1",
+         "red"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "But AIC charges two. So on average, a useless parameter costs more than it buys, and AIC isn't fooled.",
+     "speak": "But A I C charges two. So on average, a useless parameter costs more than it buys, and A I C isn't fooled.",
+     "do": [
+      {
+       "bars": "pr",
+       "chart": "b",
+       "data": [
+        [
+         2,
+         2,
+         "2",
+         "amber"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "On average. On any one noisy sample, it still can be.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 415,
+       "text": "fooled sometimes, not on average",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "BIC: hunting the true model",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now BIC, from Schwarz in nineteen seventy-eight. It asks a different question: which model is most likely the true one?",
+     "speak": "Now B I C, from Schwarz in nineteen seventy-eight. It asks a different question: which model is most likely the true one?",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "BIC: hunting the true model",
+       "size": 28
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 76,
+       "text": "Bayes: average the fit over every parameter value",
+       "sub": "not just the single best-fitting point",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Bayes' rule says: judge each model by its fit averaged over all the parameter values it allows, not just its single best point. That average is hard to compute.",
+     "speak": "Bayes' rule says: judge each model by its fit averaged over all the parameter values it allows, not just its single best point. That average is hard to compute.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 76,
+       "text": "large n: ≈ ln L̂ − (k/2) ln n",
+       "sub": "an approximation, then doubled",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But with lots of data, it comes out as the best fit, minus a half k times log n. Double it, and you get BIC.",
+     "speak": "But with lots of data, it comes out as the best fit, minus a half k times log n. Double it, and you get B I C.",
+     "do": [
+      {
+       "eq": "bic",
+       "x": 400,
+       "y": 310,
+       "size": 42,
+       "parts": [
+        [
+         "BIC = ",
+         "n"
+        ],
+        [
+         "k ln(n)",
+         "pen",
+         "amber",
+         true
+        ],
+        [
+         "  −2 ln L̂",
+         "dev",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The same deviance. But now the rent is the log of the sample size, n, per parameter. So the more data you collect, the more proof it demands.",
+     "do": [
+      {
+       "reveal": "bic",
+       "part": "pen"
+      },
+      {
+       "hl": "bic",
+       "part": "pen",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 380,
+       "text": "ln n per parameter: grows with the data",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two judges, two questions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So the two judges answer different questions.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "two judges, two questions",
+       "size": 28
+      },
+      {
+       "icon": "scales",
+       "name": "scales",
+       "x": 350,
+       "y": 62,
+       "s": 0.95,
+       "tone": "amber",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "say": "AIC asks which model will forecast best. It behaves like leave-one-out cross-validation: refit without one point, predict it, repeat. It doesn't assume any candidate is exactly true.",
+     "speak": "A I C asks which model will forecast best. It behaves like leave one out cross validation: refit without one point, predict it, repeat. It doesn't assume any candidate is exactly true.",
+     "do": [
+      {
+       "box": "ja",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 140,
+       "text": "AIC\npredicts best",
+       "sub": "≈ leave-one-out CV",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "BIC asks which model is the true one. If the true model is among your candidates, BIC's chance of picking it heads to certainty as the data grows. That's called consistency.",
+     "speak": "B I C asks which model is the true one. If the true model is among your candidates, B I C's chance of picking it heads to certainty as the data grows. That's called consistency.",
+     "do": [
+      {
+       "box": "jb",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 140,
+       "text": "BIC\nfinds the true model",
+       "sub": "consistent as n grows",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "AIC has no such promise. Even with endless data, it keeps a fixed chance of picking a model that's too big. Neither is wrong. Report both, and say when they disagree.",
+     "speak": "A I C has no such promise. Even with endless data, it keeps a fixed chance of picking a model that's too big. Neither is wrong. Report both, and say when they disagree.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 380,
+       "text": "report both, and note when they disagree",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The price per parameter",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put the two prices on one chart. Across the bottom, sample size. Up the side, the rent per parameter.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the price per parameter",
+       "size": 28
+      },
+      {
+       "chart": "p",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 340,
+       "xd": [
+        0,
+        210
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         200,
+         "200"
+        ]
+       ]
+      },
+      {
+       "note": "xl",
+       "x": 560,
+       "y": 430,
+       "text": "sample size n →",
+       "size": 18
+      },
+      {
+       "series": "aicp",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         2
+        ],
+        [
+         200,
+         2
+        ]
+       ],
+       "tone": "blue",
+       "label": "AIC: 2, always",
+       "lat": [
+        150,
+        1.3
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question. BIC's rent is the log of n. At roughly what sample size does it first beat AIC's flat two? Pause and decide.",
+     "speak": "Here's a self-test question. B I C's rent is the log of n. At roughly what sample size does it first beat A I C's flat two? Pause and decide.",
+     "ask": {
+      "q": "BIC charges ln(n) per parameter, AIC charges 2. Above what sample size is BIC stricter?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Where log n equals two. That's n equals e squared, about 7.4. Past about eight observations, BIC is always the stricter judge.",
+     "speak": "Where log n equals two. That's n equals e squared, about seven point four. Past about eight observations, B I C is always the stricter judge.",
+     "do": [
+      {
+       "series": "bicp",
+       "chart": "p",
+       "pts": [
+        [
+         2,
+         0.693
+        ],
+        [
+         3,
+         1.099
+        ],
+        [
+         4,
+         1.386
+        ],
+        [
+         5,
+         1.609
+        ],
+        [
+         6,
+         1.792
+        ],
+        [
+         7,
+         1.946
+        ],
+        [
+         8,
+         2.079
+        ],
+        [
+         10,
+         2.303
+        ],
+        [
+         12,
+         2.485
+        ],
+        [
+         15,
+         2.708
+        ],
+        [
+         20,
+         2.996
+        ],
+        [
+         25,
+         3.219
+        ],
+        [
+         30,
+         3.401
+        ],
+        [
+         40,
+         3.689
+        ],
+        [
+         50,
+         3.912
+        ],
+        [
+         60,
+         4.094
+        ],
+        [
+         70,
+         4.248
+        ],
+        [
+         80,
+         4.382
+        ],
+        [
+         90,
+         4.5
+        ],
+        [
+         100,
+         4.605
+        ],
+        [
+         120,
+         4.787
+        ],
+        [
+         140,
+         4.942
+        ],
+        [
+         160,
+         5.075
+        ],
+        [
+         180,
+         5.193
+        ],
+        [
+         200,
+         5.298
+        ]
+       ],
+       "tone": "purple",
+       "label": "BIC: ln n",
+       "lat": [
+        150,
+        5.6
+       ]
+      },
+      {
+       "dot": "x",
+       "chart": "p",
+       "at": [
+        7.39,
+        2
+       ],
+       "text": "equal at n ≈ 7.4",
+       "tone": "amber",
+       "dx": 12,
+       "dy": 26,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And it keeps climbing, slowly. At a hundred observations, it charges about 4.6, more than double AIC's two.",
+     "speak": "And it keeps climbing, slowly. At a hundred observations, it charges about four point six, more than double A I C's two.",
+     "do": [
+      {
+       "dot": "h",
+       "chart": "p",
+       "at": [
+        100,
+        4.605
+       ],
+       "text": "4.6 at n = 100",
+       "tone": "purple",
+       "dx": 0,
+       "dy": -18,
+       "anchor": "middle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: AIC",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example. A hundred observations. Model A has two parameters and a deviance of a hundred. Model B has five parameters and a deviance of ninety-four.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: n = 100",
+       "size": 28
+      },
+      {
+       "box": "A",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "Model A: k = 2",
+       "sub": "deviance 100",
+       "tone": "blue"
+      },
+      {
+       "box": "B",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "Model B: k = 5",
+       "sub": "deviance 94",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So three extra parameters bought six points of fit. Exactly as the nesting argument predicts, B fits better. Under AIC, which model wins? Pause and work it out.",
+     "speak": "So three extra parameters bought six points of fit. Exactly as the nesting argument predicts, B fits better. Under A I C, which model wins? Pause and work it out.",
+     "ask": {
+      "q": "AIC = 2k + deviance. A: k = 2, deviance 100. B: k = 5, deviance 94. Which wins?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 200,
+       "text": "3 extra parameters bought 6 points of fit",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For A: two times two is four, plus a hundred, is a hundred and four.",
+     "do": [
+      {
+       "eq": "ea",
+       "x": 400,
+       "y": 270,
+       "size": 34,
+       "parts": [
+        [
+         "AIC(A)",
+         "n",
+         "blue"
+        ],
+        [
+         " = 2(2) + 100 = ",
+         "w"
+        ],
+        [
+         "104",
+         "r",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For B: two times five is ten, plus ninety-four, is also a hundred and four. A dead heat.",
+     "do": [
+      {
+       "eq": "eb",
+       "x": 400,
+       "y": 330,
+       "size": 34,
+       "parts": [
+        [
+         "AIC(B)",
+         "n",
+         "purple"
+        ],
+        [
+         " = 2(5) + 94 = ",
+         "w"
+        ],
+        [
+         "104",
+         "r",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "a tie: 6 points of fit, 6 points of rent",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: BIC",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now BIC, with the log of a hundred, about 4.605.",
+     "speak": "Now B I C, with the log of a hundred, about four point six nought five.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: BIC, ln 100 ≈ 4.605",
+       "size": 28
+      },
+      {
+       "eq": "ba",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "BIC(A)",
+         "n",
+         "blue"
+        ],
+        [
+         " = 2(4.605) + 100 ≈ ",
+         "w"
+        ],
+        [
+         "109.21",
+         "r",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Model A: two times 4.605 is 9.21, plus a hundred, about 109.21.",
+     "speak": "Model A: two times four point six nought five is nine point two one, plus a hundred, about one hundred and nine point two one.",
+     "do": [
+      {
+       "hl": "ba",
+       "part": "r",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Model B: five times 4.605 is 23.03, plus ninety-four, about 117.03. BIC prefers the simpler Model A, by about 7.8 points.",
+     "speak": "Model B: five times four point six nought five is twenty three point nought three, plus ninety-four, about one hundred and seventeen point nought three. B I C prefers the simpler Model A, by about seven point eight points.",
+     "do": [
+      {
+       "hl": "ba"
+      },
+      {
+       "eq": "bb",
+       "x": 400,
+       "y": 170,
+       "size": 32,
+       "parts": [
+        [
+         "BIC(B)",
+         "n",
+         "purple"
+        ],
+        [
+         " = 5(4.605) + 94 ≈ ",
+         "w"
+        ],
+        [
+         "117.03",
+         "r",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "box": "v",
+       "x": 160,
+       "y": 220,
+       "w": 480,
+       "h": 70,
+       "text": "BIC: Model A, by ≈ 7.8",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Same data, same fit. AIC calls it a dead heat. BIC calls it a clear win for the simpler model.",
+     "speak": "Same data, same fit. A I C calls it a dead heat. B I C calls it a clear win for the simpler model.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 320,
+       "w": 320,
+       "h": 80,
+       "text": "AIC: 104 vs 104",
+       "sub": "a dead heat",
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 320,
+       "w": 320,
+       "h": 80,
+       "text": "BIC: 109.2 vs 117.0",
+       "sub": "simpler model wins",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same fit, two price tags",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another self-test question. The improvement in fit was identical. So why did the same three parameters buy so much less under BIC? Pause and decide.",
+     "speak": "Another self-test question. The improvement in fit was identical. So why did the same three parameters buy so much less under B I C? Pause and decide.",
+     "ask": {
+      "q": "Same 6-point fit gain. Why did the 3 extra parameters lose under BIC but tie under AIC?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "same fit, two price tags",
+       "size": 28
+      },
+      {
+       "chart": "t",
+       "x": 120,
+       "y": 70,
+       "w": 560,
+       "h": 330,
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        16
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         12,
+         "12"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "fit bought"
+        ],
+        [
+         2,
+         "AIC rent"
+        ],
+        [
+         3,
+         "BIC rent"
+        ]
+       ]
+      },
+      {
+       "bars": "t1",
+       "chart": "t",
+       "data": [
+        [
+         1,
+         6,
+         "6",
+         "green"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "Only the price changed. AIC charges three times two, six points: exactly what they bought, so a tie.",
+     "speak": "Only the price changed. A I C charges three times two, six points: exactly what they bought, so a tie.",
+     "do": [
+      {
+       "bars": "t2",
+       "chart": "t",
+       "data": [
+        [
+         2,
+         6,
+         "3 × 2 = 6",
+         "blue"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "BIC at n of a hundred charges three times 4.6, about 13.8. More than double what they bought. So Model B ends up clearly worse off.",
+     "speak": "B I C at n of a hundred charges three times four point six, about thirteen point eight. More than double what they bought. So Model B ends up clearly worse off.",
+     "do": [
+      {
+       "bars": "t3",
+       "chart": "t",
+       "data": [
+        [
+         3,
+         13.8,
+         "3 × 4.6 ≈ 13.8",
+         "purple"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Try it: more data",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has a live calculator. Here's its challenge. Keep both fits exactly the same, but suppose you had a thousand observations. By how many points would BIC now prefer Model A? Pause and guess.",
+     "speak": "The lesson has a live calculator. Here's its challenge. Keep both fits exactly the same, but suppose you had a thousand observations. By how many points would B I C now prefer Model A? Pause and guess.",
+     "ask": {
+      "q": "Same fits, but n = 1,000 (ln 1000 ≈ 6.91). By how many points does BIC now prefer Model A?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "try it: n = 1,000",
+       "size": 28
+      },
+      {
+       "box": "k",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 70,
+       "text": "A: k = 2, deviance 100   ·   B: k = 5, deviance 94",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "About 14.7 points. The log of a thousand is about 6.91. Model A scores about 113.82, Model B about 128.54.",
+     "speak": "About fourteen point seven points. The log of a thousand is about six point nine one. Model A scores about one hundred and thirteen point eight two, Model B about one hundred and twenty eight point five four.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 76,
+       "text": "BIC: 113.82 vs 128.54  →  A by ≈ 14.7",
+       "sub": "3 extra parameters now cost 3 × 6.91 ≈ 20.7",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The three extra parameters now cost about 20.7 points, against the same six points of fit. AIC still calls it a tie at a hundred and four. Its price never changes with n.",
+     "speak": "The three extra parameters now cost about twenty point seven points, against the same six points of fit. A I C still calls it a tie at a hundred and four. Its price never changes with n.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 262,
+       "w": 680,
+       "h": 66,
+       "text": "AIC: still 104 vs 104",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And try n equals seven. The log of seven is just under two, so BIC is briefly softer than AIC, and tips to Model B.",
+     "speak": "And try n equals seven. The log of seven is just under two, so B I C is briefly softer than A I C, and tips to Model B.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 344,
+       "w": 680,
+       "h": 66,
+       "text": "n = 7: ln 7 < 2, so BIC tips to Model B",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: one round",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, from the lesson's practice rounds. Two hundred observations, and the log of two hundred is 5.2983. Model A: two parameters, deviance one fifty. Model B: four parameters, deviance one forty-two.",
+     "speak": "Your turn, from the lesson's practice rounds. Two hundred observations, and the log of two hundred is five point two nine eight three. Model A: two parameters, deviance one fifty. Model B: four parameters, deviance one forty-two.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: n = 200, ln 200 = 5.2983",
+       "size": 28
+      },
+      {
+       "box": "A",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "Model A: k = 2",
+       "sub": "deviance 150",
+       "tone": "blue"
+      },
+      {
+       "box": "B",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "Model B: k = 4",
+       "sub": "deviance 142",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "AIC: A is 154, B is 150, so AIC prefers B. BIC for A is 160.60. What is BIC for B, and which model does BIC prefer? Pause and work it out.",
+     "speak": "A I C: A is 154, B is 150, so A I C prefers B. B I C for A is one hundred and sixty point six nought. What is B I C for B, and which model does B I C prefer? Pause and work it out.",
+     "ask": {
+      "q": "BIC_B = 4 × 5.2983 + 142 = ?  Which model does BIC prefer?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "g1",
+       "x": 60,
+       "y": 190,
+       "w": 320,
+       "h": 90,
+       "text": "AIC: 154 vs 150",
+       "sub": "prefers B",
+       "tone": "purple"
+      },
+      {
+       "box": "g2",
+       "x": 420,
+       "y": 190,
+       "w": 320,
+       "h": 90,
+       "text": "BIC",
+       "sub": "160.60 vs ?",
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "Four times 5.2983 is 21.19, plus a hundred and forty-two, is 163.19. That's higher than 160.60, so BIC prefers A. The two judges disagree outright.",
+     "speak": "Four times five point two nine eight three is twenty one point one nine, plus a hundred and forty-two, is one hundred and sixty three point one nine. That's higher than one hundred and sixty point six nought, so B I C prefers A. The two judges disagree outright.",
+     "do": [
+      {
+       "sub": "g2",
+       "text": "160.60 vs 163.19: prefers A"
+      },
+      {
+       "pulse": "g2"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 330,
+       "text": "AIC says B, BIC says A",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The sweet spot",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole idea as one picture. This chart is a sketch, not real data. Across the bottom, the number of parameters. Up is better.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the sweet spot (a sketch, not real data)",
+       "size": 26
+      },
+      {
+       "chart": "s",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 340,
+       "xd": [
+        1,
+        10.4
+       ],
+       "yd": [
+        0,
+        10.5
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "worse"
+        ],
+        [
+         10,
+         "better"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ]
+      },
+      {
+       "note": "xl",
+       "x": 560,
+       "y": 430,
+       "text": "number of parameters k →",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "The in-sample fit keeps rising as you add parameters. It never turns down. But each extra parameter buys less than the last.",
+     "do": [
+      {
+       "series": "f",
+       "chart": "s",
+       "pts": [
+        [
+         1.0,
+         3.935
+        ],
+        [
+         1.25,
+         4.647
+        ],
+        [
+         1.5,
+         5.276
+        ],
+        [
+         1.75,
+         5.831
+        ],
+        [
+         2.0,
+         6.321
+        ],
+        [
+         2.25,
+         6.753
+        ],
+        [
+         2.5,
+         7.135
+        ],
+        [
+         2.75,
+         7.472
+        ],
+        [
+         3.0,
+         7.769
+        ],
+        [
+         3.25,
+         8.031
+        ],
+        [
+         3.5,
+         8.262
+        ],
+        [
+         3.75,
+         8.466
+        ],
+        [
+         4.0,
+         8.647
+        ],
+        [
+         4.25,
+         8.806
+        ],
+        [
+         4.5,
+         8.946
+        ],
+        [
+         4.75,
+         9.07
+        ],
+        [
+         5.0,
+         9.179
+        ],
+        [
+         5.25,
+         9.276
+        ],
+        [
+         5.5,
+         9.361
+        ],
+        [
+         5.75,
+         9.436
+        ],
+        [
+         6.0,
+         9.502
+        ],
+        [
+         6.25,
+         9.561
+        ],
+        [
+         6.5,
+         9.612
+        ],
+        [
+         6.75,
+         9.658
+        ],
+        [
+         7.0,
+         9.698
+        ],
+        [
+         7.25,
+         9.734
+        ],
+        [
+         7.5,
+         9.765
+        ],
+        [
+         7.75,
+         9.792
+        ],
+        [
+         8.0,
+         9.817
+        ],
+        [
+         8.25,
+         9.838
+        ],
+        [
+         8.5,
+         9.857
+        ],
+        [
+         8.75,
+         9.874
+        ],
+        [
+         9.0,
+         9.889
+        ],
+        [
+         9.25,
+         9.902
+        ],
+        [
+         9.5,
+         9.913
+        ],
+        [
+         9.75,
+         9.924
+        ],
+        [
+         10.0,
+         9.933
+        ]
+       ],
+       "tone": "none",
+       "label": "in-sample fit",
+       "lat": [
+        3.0,
+        9.6
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now subtract the rent. The criterion rises at first, because early parameters buy more fit than they cost. Then the rent overtakes the shrinking gains, and it falls.",
+     "do": [
+      {
+       "series": "c",
+       "chart": "s",
+       "pts": [
+        [
+         1.0,
+         3.935
+        ],
+        [
+         1.25,
+         4.478
+        ],
+        [
+         1.5,
+         4.938
+        ],
+        [
+         1.75,
+         5.324
+        ],
+        [
+         2.0,
+         5.645
+        ],
+        [
+         2.25,
+         5.908
+        ],
+        [
+         2.5,
+         6.12
+        ],
+        [
+         2.75,
+         6.287
+        ],
+        [
+         3.0,
+         6.415
+        ],
+        [
+         3.25,
+         6.508
+        ],
+        [
+         3.5,
+         6.571
+        ],
+        [
+         3.75,
+         6.606
+        ],
+        [
+         4.0,
+         6.617
+        ],
+        [
+         4.25,
+         6.606
+        ],
+        [
+         4.5,
+         6.578
+        ],
+        [
+         4.75,
+         6.532
+        ],
+        [
+         5.0,
+         6.472
+        ],
+        [
+         5.25,
+         6.4
+        ],
+        [
+         5.5,
+         6.316
+        ],
+        [
+         5.75,
+         6.222
+        ],
+        [
+         6.0,
+         6.119
+        ],
+        [
+         6.25,
+         6.008
+        ],
+        [
+         6.5,
+         5.891
+        ],
+        [
+         6.75,
+         5.767
+        ],
+        [
+         7.0,
+         5.638
+        ],
+        [
+         7.25,
+         5.504
+        ],
+        [
+         7.5,
+         5.366
+        ],
+        [
+         7.75,
+         5.225
+        ],
+        [
+         8.0,
+         5.08
+        ],
+        [
+         8.25,
+         4.932
+        ],
+        [
+         8.5,
+         4.782
+        ],
+        [
+         8.75,
+         4.63
+        ],
+        [
+         9.0,
+         4.475
+        ],
+        [
+         9.25,
+         4.319
+        ],
+        [
+         9.5,
+         4.162
+        ],
+        [
+         9.75,
+         4.003
+        ],
+        [
+         10.0,
+         3.843
+        ]
+       ],
+       "tone": "blue",
+       "label": "AIC / BIC",
+       "lat": [
+        8.6,
+        3.2
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The top of that curve is the model the criterion picks. Not the best in-sample fit, which is always the biggest model on the far right.",
+     "do": [
+      {
+       "dot": "op",
+       "chart": "s",
+       "at": [
+        4,
+        6.617
+       ],
+       "text": "the pick",
+       "tone": "amber",
+       "r": 8,
+       "dx": 0,
+       "dy": -20,
+       "anchor": "middle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach trading? Every forecasting model on a desk has a dial: how many lags of the rate differential, how many factors, how many regimes.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 28
+      },
+      {
+       "box": "h1",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 66,
+       "text": "early 1970s: Akaike, choosing model order in engineering control",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Akaike built his criterion in the early nineteen seventies, for choosing the order of models in engineering control. Schwarz followed in nineteen seventy-eight.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 66,
+       "text": "1978: Schwarz's Bayesian criterion",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "By the nineteen eighties, they were the default way to choose lag lengths in forecasting models, built into the software.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 60,
+       "y": 240,
+       "w": 680,
+       "h": 66,
+       "text": "1980s: default for lag length in ARIMA, VAR and GARCH",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And Pesaran and Timmermann, in nineteen ninety-five, used them to re-pick stock-return forecasting models month by month, the way a real-time investor would have had to.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 66,
+       "text": "1995: Pesaran & Timmermann re-pick models monthly",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice, you compute both scores for every candidate: every lag length up to some maximum, or every number of hidden states. The lowest score is preferred.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28
+      },
+      {
+       "eq": "dl",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "Δ",
+         "d",
+         "amber"
+        ],
+        [
+         " = your score − the best score",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But don't just crown one winner. Look at the gap, delta, between each model and the best one.",
+     "speak": "But don't just crown one winner. Look at the gap, delta, between each model and the best one.",
+     "do": [
+      {
+       "hl": "dl",
+       "part": "d",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A gap of two or less: effectively tied with the best. Four to seven: considerably less support. Over ten: essentially none, safely ruled out.",
+     "do": [
+      {
+       "hl": "dl"
+      },
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 150,
+       "w": 230,
+       "h": 110,
+       "text": "Δ ≤ 2",
+       "sub": "effectively tied",
+       "tone": "green"
+      },
+      {
+       "box": "d2",
+       "x": 285,
+       "y": 150,
+       "w": 230,
+       "h": 110,
+       "text": "Δ 4–7",
+       "sub": "much less support",
+       "tone": "amber"
+      },
+      {
+       "box": "d3",
+       "x": 530,
+       "y": 150,
+       "w": 230,
+       "h": 110,
+       "text": "Δ > 10",
+       "sub": "ruled out",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One refinement. When data is scarce for the number of parameters, a rule of thumb is n over k below forty, use corrected AIC. It adds an extra, sharper penalty.",
+     "speak": "One refinement. When data is scarce for the number of parameters, a rule of thumb is n over k below forty, use corrected A I C. It adds an extra, sharper penalty.",
+     "do": [
+      {
+       "eq": "ac",
+       "x": 400,
+       "y": 320,
+       "size": 32,
+       "parts": [
+        [
+         "AICc = AIC + ",
+         "a"
+        ],
+        [
+         "2k(k+1) / (n−k−1)",
+         "x",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 380,
+       "text": "for small samples: n / k < 40",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A spread: one lag or five?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a trading scenario from the lesson. A researcher models a demeaned FX cross spread, believed to revert toward zero, on the same hundred days.",
+     "speak": "Now a trading scenario from the lesson. A researcher models a demeaned F X cross spread, believed to revert toward zero, on the same hundred days.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a spread: one lag or five?",
+       "size": 28
+      },
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "1-lag model",
+       "sub": "k = 2, deviance 100",
+       "tone": "blue"
+      },
+      {
+       "box": "m2",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "5-lag model",
+       "sub": "k = 5, deviance 94",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The one-lag model has two parameters: the reversion coefficient, plus the size of the noise. The five-lag model has five, a simplification the lesson makes to reuse the same numbers. A colleague wants to trade five lags, because it explains the data better. What do you do? Pause and decide.",
+     "ask": {
+      "q": "The 5-lag model fits better in sample. A colleague wants to trade it. What do you do?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "n0",
+       "x": 400,
+       "y": 215,
+       "text": "same numbers as the worked example",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Take the one-lag model. The five-lag model had to fit better, since it nests the one-lag model. AIC ties them at a hundred and four, and BIC prefers one lag by about 7.8 points.",
+     "speak": "Take the one-lag model. The five-lag model had to fit better, since it nests the one-lag model. A I C ties them at a hundred and four, and B I C prefers one lag by about seven point eight points.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 60,
+       "y": 250,
+       "w": 680,
+       "h": 70,
+       "text": "neither judge says lags 2 to 5 earn their keep",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Those extra lags were very likely fitting noise in this hundred-day window. So refit both on the same trimmed window, then test the simple model out of sample before risking money.",
+     "do": [
+      {
+       "box": "nx",
+       "x": 60,
+       "y": 336,
+       "w": 680,
+       "h": 70,
+       "text": "same window → then an out-of-sample test",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfalls: what the score can't say",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the common pitfalls. One: treating the score as an absolute measure. A low AIC only means best of the candidates you compared. The best of five bad models is still a bad model.",
+     "speak": "Now the common pitfalls. One: treating the score as an absolute measure. A low A I C only means best of the candidates you compared. The best of five bad models is still a bad model.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "pitfalls: what the score can't say",
+       "size": 28
+      },
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 76,
+       "text": "1. best of the bunch, not good",
+       "sub": "the best of five bad models is still bad",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: different usable samples. A five-lag model uses its first five days as inputs, not as fitted data. So refit both models on the same trimmed, aligned window before comparing.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 76,
+       "text": "2. same usable data",
+       "sub": "a 5-lag model loses its first 5 days to inputs",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: different data or response. You can't compare a score on price levels with one on daily changes, without adjusting the likelihood.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 60,
+       "y": 255,
+       "w": 680,
+       "h": 76,
+       "text": "3. same response variable",
+       "sub": "levels vs differences: not comparable",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: over-reading a small gap. A gap of one or two is roughly a tie, as the worked example's exact tie shows.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 60,
+       "y": 345,
+       "w": 680,
+       "h": 76,
+       "text": "4. a gap of 1 or 2 is roughly a tie",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Not the final word, and on this desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "And pitfall five, the big one. Letting AIC or BIC stand in for a real out-of-sample check.",
+     "speak": "And pitfall five, the big one. Letting A I C or B I C stand in for a real out-of-sample check.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "not the final word, and on this desk",
+       "size": 28
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 75,
+       "w": 290,
+       "h": 90,
+       "text": "AIC / BIC",
+       "sub": "cheap first filter",
+       "tone": "blue"
+      },
+      {
+       "box": "f2",
+       "x": 470,
+       "y": 75,
+       "w": 290,
+       "h": 90,
+       "text": "out-of-sample test",
+       "sub": "with real costs",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "f1",
+        "f2"
+       ],
+       "label": "then"
+      }
+     ]
+    },
+    {
+     "say": "They are cheap, principled estimates computed in sample. They narrow the candidate list honestly. They don't replace holding data back and checking.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 195,
+       "text": "they narrow the list, they don't validate the winner",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's the walk-forward test from the research pipeline class: unseen data, real costs, and a bar written down first. The winner still has to pass it.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 100,
+       "y": 220,
+       "w": 600,
+       "h": 76,
+       "text": "walk-forward test = the final judge",
+       "sub": "see the research pipeline class",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And on this desk? Every model here has a complexity dial: a GARCH's terms, a hidden Markov model's states, a regression's lags. The hidden Markov models class met this already: more states almost always raise the fit.",
+     "speak": "And on this desk? Every model here has a complexity dial: a garch's terms, a hidden Markov model's states, a regression's lags. The hidden Markov models class met this already: more states almost always raise the fit.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 322,
+       "text": "every model has a dial: GARCH terms · HMM states · lags",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "What our tests found: nothing yet. The desk's evidence ledger has no test of AIC or BIC, and the lesson notes our engines have no AIC or BIC step built in. So this is a method to use, not a desk result, and not a trading signal.",
+     "speak": "What our tests found: nothing yet. The desk's evidence ledger has no test of A I C or B I C, and the lesson notes our engines have no A I C or B I C step built in. So this is a method to use, not a desk result, and not a trading signal.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 100,
+       "y": 345,
+       "w": 600,
+       "h": 76,
+       "text": "what our tests found: none in the ledger",
+       "sub": "a method, not a desk result or a signal",
+       "tone": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. More knobs can never fit worse in sample. A bigger model contains the smaller one, so raw fit always votes for the biggest model.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 84,
+       "text": "Raw fit always votes bigger",
+       "sub": "a model that nests another can never fit worse",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "AIC and BIC both charge rent: deviance plus a penalty. AIC charges a flat two per parameter and aims at forecasting. BIC charges log n, stricter past about eight observations, and aims at the true model.",
+     "speak": "A I C and B I C both charge rent: deviance plus a penalty. A I C charges a flat two per parameter and aims at forecasting. B I C charges log n, stricter past about eight observations, and aims at the true model.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 177,
+       "w": 680,
+       "h": 84,
+       "text": "AIC = 2k − 2 ln L̂   ·   BIC = k ln n − 2 ln L̂",
+       "sub": "n = 100: tie at 104 on AIC; A wins by 7.8 on BIC",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And a low score only means best of the bunch, on the same data. Let an out-of-sample test have the final word.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 279,
+       "w": 680,
+       "h": 84,
+       "text": "A first filter, not the final word",
+       "sub": "same window, then test out of sample",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator, three practice rounds and the further reading. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: live calculator, practice rounds and further reading",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
