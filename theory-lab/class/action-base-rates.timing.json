@@ -1,0 +1,2161 @@
+{
+ "slug": "action-base-rates",
+ "hash": "3e20324e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1289.405,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.229,
+     "Before guessing whether it will rain tomorrow, look at how many days it rained this month."
+    ]
+   ],
+   "end": 7.229
+  },
+  {
+   "start": 7.979,
+   "sents": [
+    [
+     7.979,
+     13.803,
+     "If it rained on 3 days out of 30, start from probably not, even if the sky looks a bit grey."
+    ],
+    [
+     14.083,
+     16.707,
+     "Grey skies happen a lot without rain."
+    ]
+   ],
+   "end": 16.707
+  },
+  {
+   "start": 17.457,
+   "sents": [
+    [
+     17.457,
+     20.679,
+     "There are two ways to estimate how likely something is."
+    ],
+    [
+     20.959,
+     26.249,
+     "The inside view looks at the case in front of you: the chart, the story, the reasons it should work."
+    ]
+   ],
+   "end": 26.249
+  },
+  {
+   "start": 26.999,
+   "sents": [
+    [
+     26.999,
+     32.269,
+     "The outside view ignores the details and asks how often things like this have worked before."
+    ]
+   ],
+   "end": 32.269
+  },
+  {
+   "start": 33.019,
+   "sents": [
+    [
+     33.019,
+     38.907,
+     "Forecasting research keeps finding the outside view is the better place to start, and that people skip it."
+    ],
+    [
+     39.187,
+     45.949,
+     "The fix is mechanical: write the base rate down first, then let the specifics move you, by an amount you can justify."
+    ]
+   ],
+   "end": 45.949
+  },
+  {
+   "start": 47.249,
+   "sents": [
+    [
+     47.249,
+     50.236,
+     "This idea reached finance through the event study."
+    ],
+    [
+     50.516,
+     60.116,
+     "In 1969 Fama, Fisher, Jensen and Roll lined up many stock split announcements, and measured what the average stock did against what it would normally have done."
+    ]
+   ],
+   "end": 60.116
+  },
+  {
+   "start": 60.866,
+   "sents": [
+    [
+     60.866,
+     67.415,
+     "That is a base-rate method: define a class of events, count what usually happens, and compare it with what happens anyway."
+    ]
+   ],
+   "end": 67.415
+  },
+  {
+   "start": 68.165,
+   "sents": [
+    [
+     68.165,
+     70.341,
+     "Psychology supplied the warning."
+    ],
+    [
+     70.621,
+     80.456,
+     "In the 1970s Kahneman and Tversky showed that people judge by how well a case fits a story, and largely ignore how common the outcome is: base-rate neglect."
+    ]
+   ],
+   "end": 80.456
+  },
+  {
+   "start": 81.206,
+   "sents": [
+    [
+     81.206,
+     85.814,
+     "In 1993 Kahneman and Lovallo named the remedy the outside view."
+    ],
+    [
+     86.094,
+     91.513,
+     "Superforecasters in Tetlock's tournaments were later described as starting from it routinely."
+    ]
+   ],
+   "end": 91.513
+  },
+  {
+   "start": 92.263,
+   "sents": [
+    [
+     92.263,
+     100.604,
+     "On a desk, base rates show up as tables of what usually happens after something: post-event drifts, gap-fill rates, the hit rate of a random entry."
+    ],
+    [
+     100.884,
+     104.063,
+     "They are the yardstick every signal is measured against."
+    ]
+   ],
+   "end": 104.063
+  },
+  {
+   "start": 105.363,
+   "sents": [
+    [
+     105.363,
+     107.667,
+     "So what exactly is a base rate?"
+    ],
+    [
+     107.947,
+     114.731,
+     "First you choose a reference class: a set of past situations similar enough to today that their outcomes tell you something."
+    ]
+   ],
+   "end": 114.731
+  },
+  {
+   "start": 115.481,
+   "sents": [
+    [
+     115.481,
+     119.598,
+     "The base rate is simply the share of those cases where the outcome happened."
+    ],
+    [
+     119.878,
+     121.862,
+     "Count the cases where it happened."
+    ]
+   ],
+   "end": 121.862
+  },
+  {
+   "start": 122.612,
+   "sents": [
+    [
+     122.612,
+     125.257,
+     "Then divide by all the cases in the class."
+    ],
+    [
+     125.537,
+     129.249,
+     "We call it p nought: your probability before today's specifics."
+    ],
+    [
+     129.529,
+     131.343,
+     "It's also called the prior."
+    ]
+   ],
+   "end": 131.343
+  },
+  {
+   "start": 132.093,
+   "sents": [
+    [
+     132.093,
+     133.479,
+     "Some examples."
+    ],
+    [
+     133.759,
+     136.405,
+     "The share of weeks EUR/USD closed higher."
+    ],
+    [
+     136.685,
+     139.586,
+     "The share of Monday gaps that filled the same day."
+    ],
+    [
+     139.866,
+     145.605,
+     "Or the hit rate a random entry gets with your stop and target: the stop over the stop plus the target."
+    ]
+   ],
+   "end": 145.605
+  },
+  {
+   "start": 146.355,
+   "sents": [
+    [
+     146.355,
+     150.899,
+     "Which past cases count as like this one is the choice that matters most."
+    ],
+    [
+     151.179,
+     152.608,
+     "We'll come back to it."
+    ]
+   ],
+   "end": 152.608
+  },
+  {
+   "start": 153.908,
+   "sents": [
+    [
+     153.908,
+     156.169,
+     "Here's the lesson's main example."
+    ],
+    [
+     156.449,
+     159.585,
+     "A reversal pattern appears on the chart this morning."
+    ],
+    [
+     159.865,
+     164.495,
+     "A colleague says it shows up before most big turns, so call it 60%."
+    ]
+   ],
+   "end": 164.495
+  },
+  {
+   "start": 165.245,
+   "sents": [
+    [
+     165.245,
+     168.829,
+     "Define a turn as a day that starts a move of a set size."
+    ],
+    [
+     169.109,
+     171.946,
+     "In your history, 5% of days are turns."
+    ],
+    [
+     172.226,
+     174.146,
+     "Picture 1,000 days."
+    ],
+    [
+     174.426,
+     176.026,
+     "50 are turns."
+    ],
+    [
+     176.306,
+     178.802,
+     "950 are ordinary."
+    ]
+   ],
+   "end": 178.802
+  },
+  {
+   "start": 179.552,
+   "sents": [
+    [
+     179.552,
+     182.581,
+     "The pattern appeared before 60% of turns."
+    ],
+    [
+     182.861,
+     184.803,
+     "That's 30 of the 50."
+    ]
+   ],
+   "end": 184.803
+  },
+  {
+   "start": 185.553,
+   "sents": [
+    [
+     185.553,
+     188.838,
+     "But it also shows up on 20% of ordinary days."
+    ],
+    [
+     189.118,
+     194.089,
+     "20% of 950 is 190 false alarms."
+    ],
+    [
+     194.369,
+     195.798,
+     "Here's a question."
+    ],
+    [
+     196.078,
+     199.427,
+     "Of all the days with the pattern, how many are real turns?"
+    ],
+    [
+     199.707,
+     201.137,
+     "Pause and count."
+    ]
+   ],
+   "end": 201.137,
+   "ask": {
+    "q": "Of all the days that show the pattern, what share are real turns?",
+    "at": 201.137,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 209.887,
+   "sents": [
+    [
+     209.887,
+     214.367,
+     "220 days show the pattern, and only 30 of them are turns."
+    ],
+    [
+     214.647,
+     217.548,
+     "That's 13.6%, not 60."
+    ],
+    [
+     217.828,
+     219.577,
+     "The story says 60."
+    ],
+    [
+     219.857,
+     222.332,
+     "The base rate says 13.6."
+    ]
+   ],
+   "end": 222.332
+  },
+  {
+   "start": 223.632,
+   "sents": [
+    [
+     223.632,
+     227.237,
+     "The Bayesian inference class built Bayes' rule as a fraction."
+    ],
+    [
+     227.517,
+     231.933,
+     "Here we use the same rule in odds, where it becomes one multiplication."
+    ]
+   ],
+   "end": 231.933
+  },
+  {
+   "start": 232.683,
+   "sents": [
+    [
+     232.683,
+     234.603,
+     "Odds compare yes to no."
+    ],
+    [
+     234.883,
+     239.385,
+     "A 20% chance is 1 yes to 4 nos, so odds of 1 to 4."
+    ],
+    [
+     239.665,
+     243.739,
+     "To go back, odds of a to b are a probability of a over a plus b."
+    ]
+   ],
+   "end": 243.739
+  },
+  {
+   "start": 244.489,
+   "sents": [
+    [
+     244.489,
+     247.817,
+     "Start with the prior odds: the base rate, written as odds."
+    ],
+    [
+     248.097,
+     249.399,
+     "Where you start."
+    ]
+   ],
+   "end": 249.399
+  },
+  {
+   "start": 250.149,
+   "sents": [
+    [
+     250.149,
+     253.434,
+     "Multiply by the likelihood ratio, LR for short."
+    ],
+    [
+     253.714,
+     256.701,
+     "It's the hit rate divided by the false-alarm rate."
+    ],
+    [
+     256.981,
+     260.437,
+     "The hit rate: how often you see the evidence before the outcome."
+    ],
+    [
+     260.717,
+     264.898,
+     "The false-alarm rate: how often you see it when the outcome doesn't follow."
+    ]
+   ],
+   "end": 264.898
+  },
+  {
+   "start": 265.648,
+   "sents": [
+    [
+     265.648,
+     269.829,
+     "Out comes the posterior odds: where you end, once you've seen the evidence."
+    ],
+    [
+     270.109,
+     272.776,
+     "Convert back to a probability and you're done."
+    ]
+   ],
+   "end": 272.776
+  },
+  {
+   "start": 274.076,
+   "sents": [
+    [
+     274.076,
+     277.681,
+     "Now build it on the reversal pattern, one term at a time."
+    ],
+    [
+     277.961,
+     282.399,
+     "5% of days are turns, so the prior odds are 5 to 95."
+    ],
+    [
+     282.679,
+     284.428,
+     "That's 1 to 19."
+    ]
+   ],
+   "end": 284.428
+  },
+  {
+   "start": 285.178,
+   "sents": [
+    [
+     285.178,
+     291.706,
+     "The likelihood ratio is the hit rate, 0.60, divided by the false-alarm rate, 0.20."
+    ],
+    [
+     291.986,
+     293.159,
+     "That's 3."
+    ],
+    [
+     293.439,
+     297.877,
+     "The pattern is three times as common before a turn as on an ordinary day."
+    ]
+   ],
+   "end": 297.877
+  },
+  {
+   "start": 298.627,
+   "sents": [
+    [
+     298.627,
+     299.885,
+     "Multiply."
+    ],
+    [
+     300.165,
+     303.301,
+     "1 to 19, times 3, is 3 to 19."
+    ],
+    [
+     303.581,
+     305.117,
+     "The odds tripled."
+    ]
+   ],
+   "end": 305.117
+  },
+  {
+   "start": 305.867,
+   "sents": [
+    [
+     305.867,
+     311.905,
+     "Convert back: 3 over 3 plus 19 is 3 over 22, which is 13.6%."
+    ],
+    [
+     312.185,
+     314.339,
+     "The same answer we counted."
+    ],
+    [
+     314.619,
+     319.27,
+     "A strong pattern, and the day is still about six times more likely not to be a turn."
+    ]
+   ],
+   "end": 319.27
+  },
+  {
+   "start": 320.57,
+   "sents": [
+    [
+     320.57,
+     323.407,
+     "Writing it as odds makes three things obvious."
+    ],
+    [
+     323.687,
+     329.021,
+     "One: evidence with an LR of 1 doesn't move you at all, however impressive its hit rate looks."
+    ]
+   ],
+   "end": 329.021
+  },
+  {
+   "start": 329.771,
+   "sents": [
+    [
+     329.771,
+     332.395,
+     "Two: an LR of 3 triples your odds."
+    ],
+    [
+     332.675,
+     335.725,
+     "From 1 to 1 that's a big move, to 3 to 1."
+    ],
+    [
+     336.005,
+     339.355,
+     "From 1 to 19 it's a small one, to 3 to 19."
+    ],
+    [
+     339.635,
+     341.405,
+     "Rare events stay rare."
+    ]
+   ],
+   "end": 341.405
+  },
+  {
+   "start": 342.155,
+   "sents": [
+    [
+     342.155,
+     344.779,
+     "Three: a hit rate alone is never enough."
+    ],
+    [
+     345.059,
+     347.897,
+     "The false-alarm rate is half of the ratio."
+    ],
+    [
+     348.177,
+     350.907,
+     "Without it, you can't compute an LR at all."
+    ]
+   ],
+   "end": 350.907
+  },
+  {
+   "start": 352.207,
+   "sents": [
+    [
+     352.207,
+     355.023,
+     "Here's a classic from Tversky and Kahneman."
+    ],
+    [
+     355.303,
+     359.591,
+     "In a city, 15% of cabs are Blue and 85% are Green."
+    ]
+   ],
+   "end": 359.591
+  },
+  {
+   "start": 360.341,
+   "sents": [
+    [
+     360.341,
+     363.243,
+     "A witness says the cab in an accident was Blue."
+    ],
+    [
+     363.523,
+     367.661,
+     "Witnesses identify colours correctly 80% of the time."
+    ],
+    [
+     367.941,
+     370.331,
+     "Most people answer 80%."
+    ]
+   ],
+   "end": 370.331
+  },
+  {
+   "start": 371.081,
+   "sents": [
+    [
+     371.081,
+     372.467,
+     "Do it in odds."
+    ],
+    [
+     372.747,
+     375.414,
+     "Prior odds are 15 to 85."
+    ],
+    [
+     375.694,
+     379.918,
+     "The LR is 0.8 divided by 0.2, which is 4."
+    ],
+    [
+     380.198,
+     383.27,
+     "So the posterior odds are 60 to 85."
+    ]
+   ],
+   "end": 383.27
+  },
+  {
+   "start": 384.02,
+   "sents": [
+    [
+     384.02,
+     387.839,
+     "60 over 145 is 41%."
+    ],
+    [
+     388.119,
+     393.473,
+     "Even after an 80% reliable witness says Blue, the cab is still more likely Green."
+    ]
+   ],
+   "end": 393.473
+  },
+  {
+   "start": 394.223,
+   "sents": [
+    [
+     394.223,
+     398.405,
+     "A child's version: 2 children have red bikes and 28 have blue."
+    ],
+    [
+     398.685,
+     401.671,
+     "A red-ish bike seen at dusk is probably blue."
+    ],
+    [
+     401.951,
+     404.81,
+     "Always ask how many of each there are first."
+    ]
+   ],
+   "end": 404.81
+  },
+  {
+   "start": 406.11,
+   "sents": [
+    [
+     406.11,
+     407.454,
+     "A harder case."
+    ],
+    [
+     407.734,
+     410.721,
+     "A test is called 95% accurate."
+    ],
+    [
+     411.001,
+     415.993,
+     "It fires on 95% of real cases and on only 10% of the rest."
+    ],
+    [
+     416.273,
+     418.811,
+     "The event is rare: 2% of cases."
+    ],
+    [
+     419.091,
+     421.886,
+     "When the test fires, how likely is the event?"
+    ],
+    [
+     422.166,
+     423.574,
+     "Pause and guess."
+    ]
+   ],
+   "end": 423.574,
+   "ask": {
+    "q": "Base rate 2%. The test fires on 95% of real cases and 10% of the rest. It fires. How likely is the event?",
+    "at": 423.574,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 434.324,
+   "sents": [
+    [
+     434.324,
+     436.479,
+     "About 16.2%."
+    ],
+    [
+     436.759,
+     440.705,
+     "Of 1,000 cases, 20 are real and 19 of those fire."
+    ],
+    [
+     440.985,
+     444.42,
+     "Of the other 980, 98 fire too."
+    ],
+    [
+     444.7,
+     448.689,
+     "So only 19 of 117 alarms are real."
+    ]
+   ],
+   "end": 448.689
+  },
+  {
+   "start": 449.439,
+   "sents": [
+    [
+     449.439,
+     455.327,
+     "In odds: 1 to 49, times an LR of 9.5, is about 1 to 5.2."
+    ]
+   ],
+   "end": 455.327
+  },
+  {
+   "start": 456.077,
+   "sents": [
+    [
+     456.077,
+     459.085,
+     "Now keep the same test and slide the base rate."
+    ],
+    [
+     459.365,
+     462.075,
+     "The curve shows the answer for each base rate."
+    ],
+    [
+     462.355,
+     465.64,
+     "At 2% the test is more likely wrong than right."
+    ]
+   ],
+   "end": 465.64
+  },
+  {
+   "start": 466.39,
+   "sents": [
+    [
+     466.39,
+     471.339,
+     "At a 50% base rate, the very same test is about 90% reliable."
+    ],
+    [
+     471.619,
+     473.347,
+     "The test didn't change."
+    ],
+    [
+     473.627,
+     475.526,
+     "Only the base rate did."
+    ]
+   ],
+   "end": 475.526
+  },
+  {
+   "start": 476.826,
+   "sents": [
+    [
+     476.826,
+     481.754,
+     "Research write-ups often report a hit rate: how often the outcome followed the signal."
+    ],
+    [
+     482.034,
+     484.445,
+     "Sometimes they also report a lift."
+    ]
+   ],
+   "end": 484.445
+  },
+  {
+   "start": 485.195,
+   "sents": [
+    [
+     485.195,
+     489.611,
+     "Lift is what happened after the signal, divided by what happens anyway."
+    ],
+    [
+     489.891,
+     493.304,
+     "A lift of 1.0 means the signal adds nothing."
+    ]
+   ],
+   "end": 493.304
+  },
+  {
+   "start": 494.054,
+   "sents": [
+    [
+     494.054,
+     496.038,
+     "Here's a self-test question."
+    ],
+    [
+     496.318,
+     501.502,
+     "A research note says: after this signal the index rallied 54% of the time."
+    ],
+    [
+     501.782,
+     503.766,
+     "What do you need before you react?"
+    ],
+    [
+     504.046,
+     505.667,
+     "Pause and decide."
+    ]
+   ],
+   "end": 505.667,
+   "ask": {
+    "q": "'After this signal the index rallied 54% of the time.' What do you need before you react?",
+    "at": 505.667,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 514.417,
+   "sents": [
+    [
+     514.417,
+     519.26,
+     "The base rate: how often the index rallies over the same horizon without the signal."
+    ],
+    [
+     519.54,
+     524.553,
+     "If that is also about 54%, the lift is 1 and the signal is worthless."
+    ],
+    [
+     524.833,
+     527.628,
+     "You'd also want the sample size and an interval."
+    ]
+   ],
+   "end": 527.628
+  },
+  {
+   "start": 528.378,
+   "sents": [
+    [
+     528.378,
+     533.455,
+     "And a hit rate of 90% is worthless too, if the base rate is 90%."
+    ],
+    [
+     533.735,
+     537.213,
+     "Always ask for the second number before you react to the first."
+    ]
+   ],
+   "end": 537.213
+  },
+  {
+   "start": 538.513,
+   "sents": [
+    [
+     538.513,
+     543.569,
+     "The more specific the reference class, the more relevant it is, and the fewer cases it holds."
+    ]
+   ],
+   "end": 543.569
+  },
+  {
+   "start": 544.319,
+   "sents": [
+    [
+     544.319,
+     547.241,
+     "So blend the narrow record with the broader rate."
+    ],
+    [
+     547.521,
+     553.068,
+     "Add m pretend cases at the broad rate to the narrow class's real k hits in n cases."
+    ]
+   ],
+   "end": 553.068
+  },
+  {
+   "start": 553.818,
+   "sents": [
+    [
+     553.818,
+     562.629,
+     "p hat, the estimate you carry forward, comes with an uncertainty: roughly the square root of p hat times one minus p hat, over n plus m plus one."
+    ]
+   ],
+   "end": 562.629
+  },
+  {
+   "start": 563.379,
+   "sents": [
+    [
+     563.379,
+     570.717,
+     "This is the Beta-prior posterior from the Conjugate Priors lesson: small groups borrow strength from the population they belong to."
+    ]
+   ],
+   "end": 570.717
+  },
+  {
+   "start": 571.467,
+   "sents": [
+    [
+     571.467,
+     573.153,
+     "A self-test question."
+    ],
+    [
+     573.433,
+     576.441,
+     "A narrow class has 7 hits in 8 cases."
+    ],
+    [
+     576.721,
+     579.174,
+     "The broad rate is 45%."
+    ],
+    [
+     579.454,
+     582.547,
+     "With m of 10, what probability do you carry forward?"
+    ],
+    [
+     582.827,
+     584.513,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 584.513,
+   "ask": {
+    "q": "7 hits in 8 cases, broad rate 45%, m = 10. What probability do you carry forward?",
+    "at": 584.513,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 595.263,
+   "sents": [
+    [
+     595.263,
+     599.423,
+     "7 plus 10 times 0.45 is 11.5."
+    ],
+    [
+     599.703,
+     605.697,
+     "Divided by 18, that's about 63.9%, not 87.5%."
+    ],
+    [
+     605.977,
+     608.772,
+     "Eight cases can't support a near-certain rate."
+    ],
+    [
+     609.052,
+     612.039,
+     "The shrunk value is still well above the broad rate."
+    ]
+   ],
+   "end": 612.039
+  },
+  {
+   "start": 613.339,
+   "sents": [
+    [
+     613.339,
+     616.176,
+     "Most of the judgement is in choosing the class."
+    ],
+    [
+     616.456,
+     620.829,
+     "Too broad, like all trading days, is stable but may not resemble today."
+    ],
+    [
+     621.109,
+     623.243,
+     "Use it as the outer anchor."
+    ]
+   ],
+   "end": 623.243
+  },
+  {
+   "start": 623.993,
+   "sents": [
+    [
+     623.993,
+     628.878,
+     "Too narrow, like hawkish surprise, oil up, on a Tuesday, might hold seven cases."
+    ],
+    [
+     629.158,
+     631.334,
+     "Mostly noise, so shrink it hard."
+    ]
+   ],
+   "end": 631.334
+  },
+  {
+   "start": 632.084,
+   "sents": [
+    [
+     632.084,
+     634.367,
+     "Use a ladder of nested classes."
+    ],
+    [
+     634.647,
+     636.993,
+     "If they agree, you're on firm ground."
+    ],
+    [
+     637.273,
+     641.177,
+     "If the narrowest jumps away on few cases, believe the broader ones."
+    ]
+   ],
+   "end": 641.177
+  },
+  {
+   "start": 641.927,
+   "sents": [
+    [
+     641.927,
+     644.018,
+     "And split the sample in halves."
+    ],
+    [
+     644.298,
+     648.437,
+     "A rate that differs between halves describes a regime, not a constant."
+    ]
+   ],
+   "end": 648.437
+  },
+  {
+   "start": 649.187,
+   "sents": [
+    [
+     649.187,
+     653.219,
+     "The lesson turns this into a base-rate card, written before the chart."
+    ],
+    [
+     653.499,
+     655.291,
+     "One, the exact question."
+    ],
+    [
+     655.571,
+     657.192,
+     "Two, the broad rate."
+    ],
+    [
+     657.472,
+     659.499,
+     "Three, the narrow class, shrunk."
+    ]
+   ],
+   "end": 659.499
+  },
+  {
+   "start": 660.249,
+   "sents": [
+    [
+     660.249,
+     663.939,
+     "Four, each extra fact as a likelihood ratio, from data."
+    ],
+    [
+     664.219,
+     666.715,
+     "No data means an LR of 1."
+    ],
+    [
+     666.995,
+     670.942,
+     "Five, the final probability, rounded and logged to score later."
+    ]
+   ],
+   "end": 670.942
+  },
+  {
+   "start": 672.242,
+   "sents": [
+    [
+     672.242,
+     674.482,
+     "Now the lesson's worked example."
+    ],
+    [
+     674.762,
+     676.895,
+     "The Fed just surprised hawkish."
+    ],
+    [
+     677.175,
+     679.778,
+     "Will the dollar be higher in five sessions?"
+    ],
+    [
+     680.058,
+     684.901,
+     "The inside view writes itself: higher yields, stronger dollar, call it 80%."
+    ]
+   ],
+   "end": 684.901
+  },
+  {
+   "start": 685.651,
+   "sents": [
+    [
+     685.651,
+     692.669,
+     "The base-rate route starts with the exact question: the dollar basket, higher five sessions after an FOMC decision."
+    ],
+    [
+     692.949,
+     694.315,
+     "Yes or no."
+    ]
+   ],
+   "end": 694.315
+  },
+  {
+   "start": 695.065,
+   "sents": [
+    [
+     695.065,
+     697.582,
+     "The broad class: any five-session window."
+    ],
+    [
+     697.862,
+     702.47,
+     "On windows with no Fed meeting, the dollar rose 49% of the time."
+    ],
+    [
+     702.75,
+     704.265,
+     "Close to a coin."
+    ]
+   ],
+   "end": 704.265
+  },
+  {
+   "start": 705.015,
+   "sents": [
+    [
+     705.015,
+     708.897,
+     "The narrow class: five sessions after any FOMC meeting."
+    ],
+    [
+     709.177,
+     714.98,
+     "Over 81 meetings, the dollar rose about 53 times, 65.4%."
+    ],
+    [
+     715.26,
+     721.297,
+     "The raw 95% interval is wide: 54.6 to 74.9%."
+    ]
+   ],
+   "end": 721.297
+  },
+  {
+   "start": 722.047,
+   "sents": [
+    [
+     722.047,
+     726.869,
+     "The desk checked it against 10,000 placebo dates and in both halves, and it held."
+    ]
+   ],
+   "end": 726.869
+  },
+  {
+   "start": 728.169,
+   "sents": [
+    [
+     728.169,
+     731.006,
+     "Shrink toward the broad rate with m of 20."
+    ],
+    [
+     731.286,
+     735.745,
+     "53 plus 20 times 0.49 is 62.8."
+    ],
+    [
+     736.025,
+     745.283,
+     "Divided by 101, that's 62.2%, with a 95% band of about 52.8 to 71.6%."
+    ]
+   ],
+   "end": 745.283
+  },
+  {
+   "start": 746.033,
+   "sents": [
+    [
+     746.033,
+     748.849,
+     "Now today's specific: a hawkish surprise."
+    ],
+    [
+     749.129,
+     752.351,
+     "This is where the inside view wants to add 20 points."
+    ],
+    [
+     752.631,
+     754.444,
+     "The evidence says don't."
+    ]
+   ],
+   "end": 754.444
+  },
+  {
+   "start": 755.194,
+   "sents": [
+    [
+     755.194,
+     758.629,
+     "The desk found the drift doesn't depend on the meeting's outcome."
+    ],
+    [
+     758.909,
+     767.421,
+     "After hawkish surprises the dollar was up 64%, with a 95% interval of 43 to 86%, on few meetings."
+    ],
+    [
+     767.701,
+     771.093,
+     "The same as all meetings, so the LR is about 1."
+    ]
+   ],
+   "end": 771.093
+  },
+  {
+   "start": 771.843,
+   "sents": [
+    [
+     771.843,
+     777.773,
+     "The odds stay at 0.622 over 0.378, which is 1.65."
+    ],
+    [
+     778.053,
+     780.827,
+     "The probability stays at 62%."
+    ]
+   ],
+   "end": 780.827
+  },
+  {
+   "start": 781.577,
+   "sents": [
+    [
+     781.577,
+     786.377,
+     "Round to what the data supports: about 60 to 65%, not 80."
+    ],
+    [
+     786.657,
+     791.435,
+     "A lean, not a conviction, and a calendar base rate, not a forecast for this meeting."
+    ],
+    [
+     791.715,
+     794.979,
+     "The surprise, the thing the story leaned on, added nothing."
+    ]
+   ],
+   "end": 794.979
+  },
+  {
+   "start": 796.279,
+   "sents": [
+    [
+     796.279,
+     799.138,
+     "Your turn, with the lesson's first practice round."
+    ],
+    [
+     799.418,
+     802.938,
+     "The narrow class went up 21 times in 35."
+    ],
+    [
+     803.218,
+     806.567,
+     "The broad rate is 40%, worth 15 cases."
+    ]
+   ],
+   "end": 806.567
+  },
+  {
+   "start": 807.317,
+   "sents": [
+    [
+     807.317,
+     811.648,
+     "Shrink: 21 plus 15 times 0.40 is 27."
+    ],
+    [
+     811.928,
+     814.808,
+     "Over 50 cases, that's 54%."
+    ]
+   ],
+   "end": 814.808
+  },
+  {
+   "start": 815.558,
+   "sents": [
+    [
+     815.558,
+     820.998,
+     "As odds that's 0.54 over 0.46, or 1.174."
+    ],
+    [
+     821.278,
+     830.686,
+     "Today's evidence has an LR of 1.5, so the posterior odds are 1.174 times 1.5, which is 1.761."
+    ]
+   ],
+   "end": 830.686
+  },
+  {
+   "start": 831.436,
+   "sents": [
+    [
+     831.436,
+     832.567,
+     "Last step."
+    ],
+    [
+     832.847,
+     836.879,
+     "Turn odds of 1.761 back into a probability."
+    ],
+    [
+     837.159,
+     838.844,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 838.844,
+   "ask": {
+    "q": "Posterior odds are 1.761. What probability is that?",
+    "at": 838.844,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 849.594,
+   "sents": [
+    [
+     849.594,
+     856.165,
+     "1.761 divided by 2.761 is about 63.8%."
+    ],
+    [
+     856.445,
+     864.466,
+     "The lesson's third round makes the point the other way: a 60% raw count ends near a coin once it's shrunk and the evidence is weighed."
+    ]
+   ],
+   "end": 864.466
+  },
+  {
+   "start": 865.766,
+   "sents": [
+    [
+     865.766,
+     868.027,
+     "This trap catches experts too."
+    ],
+    [
+     868.307,
+     871.273,
+     "Daniel Kahneman tells this story about himself."
+    ],
+    [
+     871.553,
+     877.057,
+     "In the 1970s his team was writing a textbook on judgement for Israeli high schools."
+    ]
+   ],
+   "end": 877.057
+  },
+  {
+   "start": 877.807,
+   "sents": [
+    [
+     877.807,
+     881.241,
+     "A year in, he asked each member how long it would take to finish."
+    ],
+    [
+     881.521,
+     883.911,
+     "The guesses clustered around two years."
+    ]
+   ],
+   "end": 883.911
+  },
+  {
+   "start": 884.661,
+   "sents": [
+    [
+     884.661,
+     888.885,
+     "Then he asked their curriculum expert how long similar teams had taken."
+    ],
+    [
+     889.165,
+     891.533,
+     "About 40% never finished."
+    ],
+    [
+     891.813,
+     894.821,
+     "None of the rest took less than about seven years."
+    ]
+   ],
+   "end": 894.821
+  },
+  {
+   "start": 895.571,
+   "sents": [
+    [
+     895.571,
+     897.491,
+     "The team carried on anyway."
+    ],
+    [
+     897.771,
+     901.355,
+     "The book took about eight years, and by then it was never used."
+    ],
+    [
+     901.635,
+     904.536,
+     "The base rate was asked for, given, and ignored."
+    ]
+   ],
+   "end": 904.536
+  },
+  {
+   "start": 905.286,
+   "sents": [
+    [
+     905.286,
+     914.843,
+     "A second study, from 1973, called Tom W: people read a sketch of a student written to fit the computer-science stereotype, and ranked his likely field."
+    ],
+    [
+     915.123,
+     918.217,
+     "Rankings followed the stereotype almost exactly."
+    ],
+    [
+     918.497,
+     921.206,
+     "How big each field was made little difference."
+    ]
+   ],
+   "end": 921.206
+  },
+  {
+   "start": 921.956,
+   "sents": [
+    [
+     921.956,
+     926.287,
+     "The trading version is a chart that looks exactly like a famous reversal."
+    ],
+    [
+     926.567,
+     934.033,
+     "The fix: write the base rate first, adjust by measured likelihood ratios, and end with a probability you can price and score."
+    ]
+   ],
+   "end": 934.033
+  },
+  {
+   "start": 935.333,
+   "sents": [
+    [
+     935.333,
+     937.317,
+     "Now what our own desk found."
+    ],
+    [
+     937.597,
+     940.477,
+     "Four results show the method from four angles."
+    ],
+    [
+     940.757,
+     945.173,
+     "First, a claim that a confirmed turn in short-term rates leads the Nasdaq."
+    ]
+   ],
+   "end": 945.173
+  },
+  {
+   "start": 945.923,
+   "sents": [
+    [
+     945.923,
+     951.107,
+     "Across 2,010 events, the one-hour return sat inside its control interval."
+    ],
+    [
+     951.387,
+     954.886,
+     "The test was well powered, so anything tradeable would have shown."
+    ]
+   ],
+   "end": 954.886
+  },
+  {
+   "start": 955.636,
+   "sents": [
+    [
+     955.636,
+     958.111,
+     "And the number that makes this lesson's point."
+    ],
+    [
+     958.391,
+     963.489,
+     "A confirmed rates low was followed by an up-move 54.1% of the time."
+    ],
+    [
+     963.769,
+     966.607,
+     "The base rate is 54.1%."
+    ],
+    [
+     966.887,
+     968.871,
+     "The lift is 1.0."
+    ]
+   ],
+   "end": 968.871
+  },
+  {
+   "start": 969.621,
+   "sents": [
+    [
+     969.621,
+     973.503,
+     "Second, a famous saying: copper falls before every recession."
+    ],
+    [
+     973.783,
+     975.469,
+     "A self-test question."
+    ],
+    [
+     975.749,
+     978.266,
+     "What one number is missing from that claim?"
+    ],
+    [
+     978.546,
+     980.167,
+     "Pause and decide."
+    ]
+   ],
+   "end": 980.167,
+   "ask": {
+    "q": "'Copper has fallen before every recession.' What one number is missing?",
+    "at": 980.167,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 988.917,
+   "sents": [
+    [
+     988.917,
+     990.603,
+     "The false-alarm rate."
+    ],
+    [
+     990.883,
+     993.72,
+     "Before every recession is a hit rate alone."
+    ],
+    [
+     994.0,
+     1002.149,
+     "And the claim failed outright: 12 of the 14 negative US quarters since 1990 had no 15% copper fall in front of them."
+    ]
+   ],
+   "end": 1002.149
+  },
+  {
+   "start": 1002.899,
+   "sents": [
+    [
+     1002.899,
+     1008.873,
+     "At a looser 10% gate it fired 22 times, with an 82% false-alarm rate."
+    ],
+    [
+     1009.153,
+     1014.038,
+     "Only 5 signals fired at the pre-registered gate, so a weaker lift couldn't be tested."
+    ],
+    [
+     1014.318,
+     1016.11,
+     "Copper describes growth."
+    ],
+    [
+     1016.39,
+     1018.395,
+     "It isn't a recession signal."
+    ]
+   ],
+   "end": 1018.395
+  },
+  {
+   "start": 1019.695,
+   "sents": [
+    [
+     1019.695,
+     1025.498,
+     "Third, the base rate that beat its base rate: the dollar in the five sessions after an FOMC meeting."
+    ],
+    [
+     1025.778,
+     1030.919,
+     "81 meetings, 65% up, against 49% for other windows."
+    ],
+    [
+     1031.199,
+     1032.415,
+     "It held up."
+    ]
+   ],
+   "end": 1032.415
+  },
+  {
+   "start": 1033.165,
+   "sents": [
+    [
+     1033.165,
+     1042.04,
+     "Our evidence ledger re-ran it on 28 November 2026 against ordinary days near each meeting, so a local dollar trend can't fake it."
+    ],
+    [
+     1042.32,
+     1043.749,
+     "It still stands."
+    ],
+    [
+     1044.029,
+     1053.373,
+     "The excess is about +30.5bp, above 99.9% of 10,000 local placebos, and both halves are positive."
+    ]
+   ],
+   "end": 1053.373
+  },
+  {
+   "start": 1054.123,
+   "sents": [
+    [
+     1054.123,
+     1056.107,
+     "But it is in-sample only."
+    ],
+    [
+     1056.387,
+     1064.494,
+     "From 2022 onward the drift is +19.6bp and not significant on its own, so it's not forward-proven."
+    ],
+    [
+     1064.774,
+     1068.187,
+     "Quote it as a base rate, never as a call on one meeting."
+    ]
+   ],
+   "end": 1068.187
+  },
+  {
+   "start": 1068.937,
+   "sents": [
+    [
+     1068.937,
+     1070.815,
+     "Fourth, the right comparison."
+    ],
+    [
+     1071.095,
+     1074.657,
+     "The story says a Fed day's first move is later unwound."
+    ],
+    [
+     1074.937,
+     1081.721,
+     "Against ordinary days with a move of the same size, the share giving back half within 20 sessions was about the same."
+    ],
+    [
+     1082.001,
+     1085.137,
+     "The class that mattered was big days, not Fed days."
+    ]
+   ],
+   "end": 1085.137
+  },
+  {
+   "start": 1086.437,
+   "sents": [
+    [
+     1086.437,
+     1088.933,
+     "How do practitioners use base rates?"
+    ],
+    [
+     1089.213,
+     1096.68,
+     "Matched controls: compare after the signal with comparable moments without it, matched on volatility, time of day or move size."
+    ],
+    [
+     1096.96,
+     1099.008,
+     "The control is the base rate."
+    ]
+   ],
+   "end": 1099.008
+  },
+  {
+   "start": 1099.758,
+   "sents": [
+    [
+     1099.758,
+     1101.059,
+     "Placebos."
+    ],
+    [
+     1101.339,
+     1104.497,
+     "Run the same test on thousands of random dates."
+    ],
+    [
+     1104.777,
+     1109.235,
+     "If the real result doesn't beat most placebos, the edge is just the base rate."
+    ]
+   ],
+   "end": 1109.235
+  },
+  {
+   "start": 1109.985,
+   "sents": [
+    [
+     1109.985,
+     1114.444,
+     "A base-rate library: gap fills, post-event drifts, day-of-week ranges."
+    ],
+    [
+     1114.724,
+     1117.305,
+     "Kept as tables, quoted as frequencies."
+    ]
+   ],
+   "end": 1117.305
+  },
+  {
+   "start": 1118.055,
+   "sents": [
+    [
+     1118.055,
+     1121.213,
+     "And the prior first, in writing, before the analysis."
+    ],
+    [
+     1121.493,
+     1124.799,
+     "It stops the story from quietly replacing the frequency."
+    ]
+   ],
+   "end": 1124.799
+  },
+  {
+   "start": 1126.099,
+   "sents": [
+    [
+     1126.099,
+     1127.87,
+     "Five common pitfalls."
+    ],
+    [
+     1128.15,
+     1132.182,
+     "One: base-rate neglect, judging by how well the case fits the story."
+    ],
+    [
+     1132.462,
+     1134.894,
+     "The cure is to write p nought first."
+    ]
+   ],
+   "end": 1134.894
+  },
+  {
+   "start": 1135.644,
+   "sents": [
+    [
+     1135.644,
+     1138.097,
+     "Two: a hit rate without false alarms."
+    ],
+    [
+     1138.377,
+     1140.063,
+     "That's half the evidence."
+    ],
+    [
+     1140.343,
+     1143.159,
+     "You can't compute an LR without the other half."
+    ]
+   ],
+   "end": 1143.159
+  },
+  {
+   "start": 1143.909,
+   "sents": [
+    [
+     1143.909,
+     1146.511,
+     "Three: multiplying correlated evidence."
+    ],
+    [
+     1146.791,
+     1150.695,
+     "Multiplying LRs assumes the pieces are independent."
+    ],
+    [
+     1150.975,
+     1154.858,
+     "Three momentum indicators are one piece of evidence, not three."
+    ]
+   ],
+   "end": 1154.858
+  },
+  {
+   "start": 1155.608,
+   "sents": [
+    [
+     1155.608,
+     1158.403,
+     "Four: a class chosen after seeing the outcome."
+    ],
+    [
+     1158.683,
+     1162.715,
+     "Picking the class that gives the answer you want is a form of p-hacking."
+    ],
+    [
+     1162.995,
+     1165.107,
+     "Fix the class before you count."
+    ]
+   ],
+   "end": 1165.107
+  },
+  {
+   "start": 1165.857,
+   "sents": [
+    [
+     1165.857,
+     1168.417,
+     "Five: a base rate from a different regime."
+    ],
+    [
+     1168.697,
+     1172.857,
+     "A rate that differs between halves describes a period, not a constant."
+    ],
+    [
+     1173.137,
+     1175.441,
+     "Check stability before you lean on it."
+    ]
+   ],
+   "end": 1175.441
+  },
+  {
+   "start": 1176.741,
+   "sents": [
+    [
+     1176.741,
+     1179.898,
+     "A drill, an illustrative morning, not a real date."
+    ],
+    [
+     1180.178,
+     1186.066,
+     "The reversal pattern prints: 5% base rate, 60% hit rate, 20% false alarms."
+    ]
+   ],
+   "end": 1186.066
+  },
+  {
+   "start": 1186.816,
+   "sents": [
+    [
+     1186.816,
+     1191.339,
+     "A colleague says it looks exactly like the last big turn and wants to bet heavily."
+    ],
+    [
+     1191.619,
+     1193.859,
+     "The trade risks 1 to make 3."
+    ],
+    [
+     1194.139,
+     1196.336,
+     "Four choices are on the board."
+    ],
+    [
+     1196.616,
+     1198.131,
+     "Pause and choose."
+    ]
+   ],
+   "end": 1198.131,
+   "ask": {
+    "q": "Risk 1 to make 3. Which approach: A, B, C or D?",
+    "at": 1198.131,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 1208.881,
+   "sents": [
+    [
+     1208.881,
+     1209.841,
+     "B."
+    ],
+    [
+     1210.121,
+     1216.947,
+     "At 3 to 1, the expected value is 0.136 times 3, minus 0.864 times 1."
+    ],
+    [
+     1217.227,
+     1220.662,
+     "That's about −0.45 per unit risked."
+    ],
+    [
+     1220.942,
+     1222.691,
+     "A pass at this payoff."
+    ],
+    [
+     1222.971,
+     1226.875,
+     "It would need to pay more than about 6.3 to 1 to break even."
+    ]
+   ],
+   "end": 1226.875
+  },
+  {
+   "start": 1227.625,
+   "sents": [
+    [
+     1227.625,
+     1230.228,
+     "A treats the hit rate as the probability."
+    ],
+    [
+     1230.508,
+     1234.327,
+     "C gives the same answer here, but throws away real evidence."
+    ],
+    [
+     1234.607,
+     1237.209,
+     "D counts one price move three times."
+    ],
+    [
+     1237.489,
+     1242.033,
+     "Writing the 5% down first stops the resemblance from setting the size."
+    ]
+   ],
+   "end": 1242.033
+  },
+  {
+   "start": 1243.333,
+   "sents": [
+    [
+     1243.333,
+     1244.549,
+     "Let's recap."
+    ],
+    [
+     1244.829,
+     1249.715,
+     "Write the base rate down first, from a named reference class, before you look at the specifics."
+    ]
+   ],
+   "end": 1249.715
+  },
+  {
+   "start": 1250.465,
+   "sents": [
+    [
+     1250.465,
+     1256.203,
+     "Posterior odds are prior odds times the likelihood ratio, the hit rate over the false-alarm rate."
+    ],
+    [
+     1256.483,
+     1263.673,
+     "An LR of 1 means don't move, and rare stays rare: an LR of 3 on 5% gives 13.6%."
+    ]
+   ],
+   "end": 1263.673
+  },
+  {
+   "start": 1264.423,
+   "sents": [
+    [
+     1264.423,
+     1268.369,
+     "Shrink small classes toward broader ones, and check them across halves."
+    ],
+    [
+     1268.649,
+     1276.991,
+     "And never trust a hit rate without its base rate: on our desk, 54.1% against 54.1% was exactly nothing."
+    ]
+   ],
+   "end": 1276.991
+  },
+  {
+   "start": 1277.741,
+   "sents": [
+    [
+     1277.741,
+     1282.242,
+     "The full lesson has the live updater, the shrinkage tool and the base-rate card."
+    ],
+    [
+     1282.522,
+     1285.295,
+     "Write the base rate down before you read the chart."
+    ],
+    [
+     1285.575,
+     1287.005,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1287.005
+  }
+ ]
+}
