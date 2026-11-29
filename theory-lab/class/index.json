@@ -533,6 +533,13 @@
    "lesson": "lessons/institutional-bipower-variation.html"
   },
   {
+   "slug": "institutional-breeden-litzenberger-variance-swaps",
+   "title": "Breeden-Litzenberger and variance swaps, from scratch",
+   "minutes": 20,
+   "blurb": "How a row of option prices hides the market's whole probability curve and a fair price for volatility itself: butterflies, the 1/K² strip, the VIX recipe, and why finite strikes bend the answer. No maths background needed.",
+   "lesson": "lessons/institutional-breeden-litzenberger-variance-swaps.html"
+  },
+  {
    "slug": "institutional-capm",
    "title": "CAPM and beta, from scratch",
    "minutes": 20,
