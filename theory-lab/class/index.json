@@ -848,6 +848,13 @@
    "lesson": "lessons/nelson-siegel-svensson.html"
   },
   {
+   "slug": "neural-sdes-spdes",
+   "title": "Neural SDEs and SPDEs, from scratch",
+   "minutes": 19,
+   "blurb": "What happens when a neural network, not a person, writes an SDE's drift and noise: how it's trained like a forger and a detective, why the memory bill forces the adjoint trick, and how the idea stretches to a whole volatility surface. No maths background needed.",
+   "lesson": "lessons/neural-sdes-spdes.html"
+  },
+  {
    "slug": "newton-raphson-gradient-descent",
    "title": "Newton-Raphson and gradient descent, from scratch",
    "minutes": 19,
