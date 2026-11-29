@@ -357,6 +357,16 @@ Owner decision, 2026-11-29 ("single voice across the entire site").
 
 **Watch (descriptive, no threshold set here).** Count of held changes per morning, the share of cards whose direction changes day to day, and the reasons given in `changedBecause`; a held change that the next three sessions favour is logged against the rule.
 
+### A21 — 2026-11-30 — PRE-RESULTS — the FX factor scorecard is a Head input
+
+**Why.** The owner wants the bias to reconcile with the standard institutional FX factors. The desk's currency bias has so far matched the next session's move 45 times in 88 (`/api/desk-bias-record`, 3-27 Nov), no better than a coin, and a plain follow-the-trend rule scored about the same.
+
+**Change.** `js/deskEngines.js` adds a section built from `/api/fx-factors` (js/terminal/factorScorecardCore.js): per currency the composite (equal-weight of carry, rates momentum, value, price momentum, positioning (contrarian) and data surprise, with coverage n/6) and each factor's z. `head_of_desk.md` item 6: where a currency's bias goes against a composite beyond +-0.5, the why names the factor overruled and the reason. `rolesHash` changes. The factors are descriptive: every cited Evidence Book entry is underpowered or null.
+
+**Unchanged.** Scoring, H1, the stability rule (A20). The single-prompt control does not get the scorecard (as with A19's engines), so H2 rows are not pooled across the date.
+
+**Watch (descriptive).** The share of currencies whose bias sign matches the composite's sign each morning, and the bias record for agreeing vs disagreeing currencies once n allows.
+
 ---
 
 ## RESULTS — not run

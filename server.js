@@ -5091,8 +5091,8 @@ async function _deskRun(trigger, job, mode = 'full') {
   // single voice (prereg A19): the bias engine and the Bias process are inputs the Head reconciles with, not rival calls on the site
   let engines = [];
   try {
-    const [be, bp] = await Promise.all(['bias-engine', 'desk-bias-process'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 60_000 })));
-    engines = _deskEngineSections(be.json, bp.json);
+    const [be, bp, fxf] = await Promise.all(['bias-engine', 'desk-bias-process', 'fx-factors'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 90_000 })));
+    engines = _deskEngineSections(be.json, bp.json, fxf.json);   // prereg A21: the factor scorecard joins the engines
   } catch (e) { console.warn('[desk-run] engines:', e.message); }
   const run = await _runDesk({
     pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines, yesterday,
