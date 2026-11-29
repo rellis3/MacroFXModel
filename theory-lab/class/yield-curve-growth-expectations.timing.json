@@ -1,0 +1,1949 @@
+{
+ "slug": "yield-curve-growth-expectations",
+ "hash": "14896d21",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1162.683,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.992,
+     "You've probably heard the line: the yield curve has inverted."
+    ],
+    [
+     6.272,
+     10.496,
+     "And it usually comes with a second line attached: so a recession is coming."
+    ]
+   ],
+   "end": 10.496
+  },
+  {
+   "start": 11.246,
+   "sents": [
+    [
+     11.246,
+     15.001,
+     "We'll learn to read the curve's shape, and what it says about the economy."
+    ]
+   ],
+   "end": 15.001
+  },
+  {
+   "start": 15.751,
+   "sents": [
+    [
+     15.751,
+     18.055,
+     "And we'll keep two sentences apart."
+    ],
+    [
+     18.335,
+     20.959,
+     "One: the curve shows what the market expects."
+    ],
+    [
+     21.239,
+     23.521,
+     "Two: the curve predicts what will happen."
+    ]
+   ],
+   "end": 23.521
+  },
+  {
+   "start": 24.271,
+   "sents": [
+    [
+     24.271,
+     26.831,
+     "The first is true almost by construction."
+    ],
+    [
+     27.111,
+     29.821,
+     "The second is a claim this desk has tested."
+    ],
+    [
+     30.101,
+     32.725,
+     "The gap between them is the whole lesson."
+    ]
+   ],
+   "end": 32.725
+  },
+  {
+   "start": 34.025,
+   "sents": [
+    [
+     34.025,
+     35.497,
+     "First, a yield."
+    ],
+    [
+     35.777,
+     42.049,
+     "When you lend money to the government by buying one of its bonds, the yield is the yearly return you lock in for lending."
+    ]
+   ],
+   "end": 42.049
+  },
+  {
+   "start": 42.799,
+   "sents": [
+    [
+     42.799,
+     44.143,
+     "Now a choice."
+    ],
+    [
+     44.423,
+     46.961,
+     "You could lend to the government for ten years."
+    ],
+    [
+     47.241,
+     52.34,
+     "Or you could lend for two years, then lend again at whatever rate exists in two years' time."
+    ]
+   ],
+   "end": 52.34
+  },
+  {
+   "start": 53.09,
+   "sents": [
+    [
+     53.09,
+     55.906,
+     "Investors compare the two plans all the time."
+    ],
+    [
+     56.186,
+     62.351,
+     "So the ten-year yield ends up close to the average of the short rates people expect over the next ten years."
+    ]
+   ],
+   "end": 62.351
+  },
+  {
+   "start": 63.101,
+   "sents": [
+    [
+     63.101,
+     67.688,
+     "Plus a little extra, for locking your money away and bearing the risk that rates jump."
+    ],
+    [
+     67.968,
+     70.08,
+     "Keep that little extra in mind."
+    ],
+    [
+     70.36,
+     71.64,
+     "It will matter."
+    ]
+   ],
+   "end": 71.64
+  },
+  {
+   "start": 72.94,
+   "sents": [
+    [
+     72.94,
+     74.369,
+     "Here's the picture."
+    ],
+    [
+     74.649,
+     81.412,
+     "Take the yields for lending for different lengths of time, called maturities: three months, two years, five years and ten years."
+    ],
+    [
+     81.692,
+     83.313,
+     "Plot them in a line."
+    ],
+    [
+     83.593,
+     85.684,
+     "That line is the yield curve."
+    ]
+   ],
+   "end": 85.684
+  },
+  {
+   "start": 86.434,
+   "sents": [
+    [
+     86.434,
+     90.85,
+     "Normally, lending for longer pays more, so the line slopes up, like a slide."
+    ],
+    [
+     91.13,
+     98.149,
+     "This one is the lesson's normal curve: about 3% at the short end, rising to 4.10% at ten years."
+    ]
+   ],
+   "end": 98.149
+  },
+  {
+   "start": 98.899,
+   "sents": [
+    [
+     98.899,
+     101.139,
+     "Now the lesson's worked example."
+    ],
+    [
+     101.419,
+     109.717,
+     "The three-month bill pays 5.30%, the two-year 4.50%, the five-year 4%, and the ten-year 4.10%."
+    ],
+    [
+     109.997,
+     112.429,
+     "The long end sits below the short end."
+    ],
+    [
+     112.709,
+     114.587,
+     "The line has tipped over."
+    ]
+   ],
+   "end": 114.587
+  },
+  {
+   "start": 115.337,
+   "sents": [
+    [
+     115.337,
+     120.286,
+     "An inverted curve says: short rates are high now, and I expect them to be lower later."
+    ],
+    [
+     120.566,
+     123.425,
+     "Rates are usually cut when the economy weakens."
+    ],
+    [
+     123.705,
+     127.161,
+     "That's why an inversion reads as an expected slowdown."
+    ],
+    [
+     127.441,
+     129.553,
+     "Notice the word: expected."
+    ]
+   ],
+   "end": 129.553
+  },
+  {
+   "start": 130.853,
+   "sents": [
+    [
+     130.853,
+     134.693,
+     "Now let's write that idea as a formula, one piece at a time."
+    ],
+    [
+     134.973,
+     138.066,
+     "On the left, y n: the yield on an n-year bond."
+    ],
+    [
+     138.346,
+     141.439,
+     "A point on the curve, like the two-year or the ten-year."
+    ]
+   ],
+   "end": 141.439
+  },
+  {
+   "start": 142.189,
+   "sents": [
+    [
+     142.189,
+     145.283,
+     "The first piece on the right is the expected path."
+    ],
+    [
+     145.563,
+     149.552,
+     "It's the average policy rate the market expects over those n years."
+    ],
+    [
+     149.832,
+     153.48,
+     "The policy rate is the short-term rate the central bank sets."
+    ]
+   ],
+   "end": 153.48
+  },
+  {
+   "start": 154.23,
+   "sents": [
+    [
+     154.23,
+     158.518,
+     "So the two-year yield is mostly about the central bank's next few meetings."
+    ],
+    [
+     158.798,
+     162.062,
+     "That's why traders call it the market's vote on policy."
+    ]
+   ],
+   "end": 162.062
+  },
+  {
+   "start": 162.812,
+   "sents": [
+    [
+     162.812,
+     167.847,
+     "The ten-year mixes a much longer expected path with the second piece, the little extra."
+    ],
+    [
+     168.127,
+     170.665,
+     "That extra has a name: the term premium."
+    ]
+   ],
+   "end": 170.665
+  },
+  {
+   "start": 171.965,
+   "sents": [
+    [
+     171.965,
+     178.323,
+     "The term premium is extra yield for duration risk, the risk of having your money locked away while rates move."
+    ]
+   ],
+   "end": 178.323
+  },
+  {
+   "start": 179.073,
+   "sents": [
+    [
+     179.073,
+     180.801,
+     "Here's the awkward part."
+    ],
+    [
+     181.081,
+     183.065,
+     "Nobody sees it directly."
+    ],
+    [
+     183.345,
+     186.758,
+     "It's estimated by models, and it can even be negative."
+    ]
+   ],
+   "end": 186.758
+  },
+  {
+   "start": 187.508,
+   "sents": [
+    [
+     187.508,
+     195.828,
+     "Several things push it around: the central bank's bond buying, called QE, uncertainty about inflation, and how many government bonds are being sold."
+    ]
+   ],
+   "end": 195.828
+  },
+  {
+   "start": 196.578,
+   "sents": [
+    [
+     196.578,
+     199.821,
+     "And this is the main reason the curve can mislead."
+    ],
+    [
+     200.101,
+     202.81,
+     "A flat curve can mean cuts are expected."
+    ],
+    [
+     203.09,
+     206.333,
+     "Or it can simply mean the term premium has been squeezed."
+    ]
+   ],
+   "end": 206.333
+  },
+  {
+   "start": 207.633,
+   "sents": [
+    [
+     207.633,
+     211.003,
+     "To measure the shape, traders subtract one yield from another."
+    ],
+    [
+     211.283,
+     215.678,
+     "The most quoted is two-tens: the ten-year yield minus the two-year yield."
+    ]
+   ],
+   "end": 215.678
+  },
+  {
+   "start": 216.428,
+   "sents": [
+    [
+     216.428,
+     218.796,
+     "Slopes are counted in basis points."
+    ],
+    [
+     219.076,
+     222.575,
+     "One basis point is one hundredth of a percentage point."
+    ],
+    [
+     222.855,
+     225.969,
+     "So half a percentage point is 50 basis points."
+    ]
+   ],
+   "end": 225.969
+  },
+  {
+   "start": 226.719,
+   "sents": [
+    [
+     226.719,
+     234.25,
+     "In the worked example: 4.10 minus 4.50 is minus 0.40 points, which is minus 40 basis points."
+    ],
+    [
+     234.53,
+     236.621,
+     "Negative means inverted."
+    ]
+   ],
+   "end": 236.621
+  },
+  {
+   "start": 237.371,
+   "sents": [
+    [
+     237.371,
+     241.893,
+     "The second slope is three-month ten-year: the ten-year minus the three-month bill."
+    ],
+    [
+     242.173,
+     245.907,
+     "It's the one favoured in much of the academic recession research."
+    ]
+   ],
+   "end": 245.907
+  },
+  {
+   "start": 246.657,
+   "sents": [
+    [
+     246.657,
+     252.011,
+     "Here, 4.10 minus 5.30 is minus 120 basis points."
+    ],
+    [
+     252.291,
+     256.174,
+     "Both slopes are negative, so both say the same thing: inverted."
+    ]
+   ],
+   "end": 256.174
+  },
+  {
+   "start": 257.474,
+   "sents": [
+    [
+     257.474,
+     262.466,
+     "Two yields hide a third number: the rate the market is locking in for the years between them."
+    ],
+    [
+     262.746,
+     264.538,
+     "It's called the forward rate."
+    ]
+   ],
+   "end": 264.538
+  },
+  {
+   "start": 265.288,
+   "sents": [
+    [
+     265.288,
+     266.781,
+     "Here's the reasoning."
+    ],
+    [
+     267.061,
+     271.904,
+     "Lend for five years at 4%, and you lock in about 20% in total."
+    ],
+    [
+     272.184,
+     273.72,
+     "Five times four."
+    ]
+   ],
+   "end": 273.72
+  },
+  {
+   "start": 274.47,
+   "sents": [
+    [
+     274.47,
+     279.334,
+     "Lend for two years at 4.50%, and you earn about 9% of that."
+    ],
+    [
+     279.614,
+     281.619,
+     "Two times four and a half."
+    ]
+   ],
+   "end": 281.619
+  },
+  {
+   "start": 282.369,
+   "sents": [
+    [
+     282.369,
+     288.492,
+     "So the three years in between must make up the rest: 20 minus 9 is 11, spread over 3 years."
+    ],
+    [
+     288.772,
+     291.78,
+     "That's about 3.67% a year."
+    ]
+   ],
+   "end": 291.78
+  },
+  {
+   "start": 292.53,
+   "sents": [
+    [
+     292.53,
+     301.789,
+     "Written in general, the forward from year m to year n is: n times the n-year yield, minus m times the m-year yield, all divided by the years in between."
+    ]
+   ],
+   "end": 301.789
+  },
+  {
+   "start": 302.539,
+   "sents": [
+    [
+     302.539,
+     307.936,
+     "And 3.67% is well below today's 5.30% bill rate."
+    ],
+    [
+     308.216,
+     311.608,
+     "The market is pricing rate cuts for years two to five."
+    ]
+   ],
+   "end": 311.608
+  },
+  {
+   "start": 312.908,
+   "sents": [
+    [
+     312.908,
+     316.108,
+     "Your turn, with new numbers from the lesson's self-test."
+    ],
+    [
+     316.388,
+     321.188,
+     "The two-year is at 4.8%, and the five-year at 4.2%."
+    ],
+    [
+     321.468,
+     324.433,
+     "What average rate is priced for years two to five?"
+    ],
+    [
+     324.713,
+     326.42,
+     "And what does it suggest?"
+    ],
+    [
+     326.7,
+     328.385,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 328.385,
+   "ask": {
+    "q": "2-year 4.8%, 5-year 4.2%. What average rate is priced for years 2 to 5, and what does it suggest?",
+    "at": 328.385,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 339.135,
+   "sents": [
+    [
+     339.135,
+     341.823,
+     "Five times 4.2 is 21."
+    ],
+    [
+     342.103,
+     344.941,
+     "Two times 4.8 is 9.6."
+    ],
+    [
+     345.221,
+     351.727,
+     "21 minus 9.6 is 11.4, and divided by 3 that's 3.8%."
+    ]
+   ],
+   "end": 351.727
+  },
+  {
+   "start": 352.477,
+   "sents": [
+    [
+     352.477,
+     355.571,
+     "That's below today's 4.8% two-year."
+    ],
+    [
+     355.851,
+     359.029,
+     "So the market is pricing rate cuts over that window."
+    ],
+    [
+     359.309,
+     362.872,
+     "Before allowing for any term premium hiding inside the forward."
+    ]
+   ],
+   "end": 362.872
+  },
+  {
+   "start": 364.172,
+   "sents": [
+    [
+     364.172,
+     366.86,
+     "Back to the worked example, and one more step."
+    ],
+    [
+     367.14,
+     371.407,
+     "A forward rate is the expected path plus any term premium inside it."
+    ],
+    [
+     371.687,
+     374.673,
+     "So to get the expected rate, take the premium out."
+    ]
+   ],
+   "end": 374.673
+  },
+  {
+   "start": 375.423,
+   "sents": [
+    [
+     375.423,
+     378.666,
+     "Say the term premium is plus 0.30%."
+    ],
+    [
+     378.946,
+     382.871,
+     "Then the expected rate is nearer 3.37%."
+    ],
+    [
+     383.151,
+     386.991,
+     "That's roughly two percentage points of cuts priced from the bill rate."
+    ]
+   ],
+   "end": 386.991
+  },
+  {
+   "start": 387.741,
+   "sents": [
+    [
+     387.741,
+     395.528,
+     "But if the premium is negative, as some model estimates were after years of QE, then fewer cuts are priced than the raw forward suggests."
+    ]
+   ],
+   "end": 395.528
+  },
+  {
+   "start": 396.278,
+   "sents": [
+    [
+     396.278,
+     399.414,
+     "Either way, the curve is telling you what is expected."
+    ],
+    [
+     399.694,
+     402.809,
+     "It says nothing about whether that expectation is right."
+    ]
+   ],
+   "end": 402.809
+  },
+  {
+   "start": 404.109,
+   "sents": [
+    [
+     404.109,
+     407.842,
+     "Curves move, and traders describe the moves with four phrases."
+    ],
+    [
+     408.122,
+     409.978,
+     "Two words to learn first."
+    ],
+    [
+     410.258,
+     413.607,
+     "Bull means yields falling, so bond prices rise."
+    ],
+    [
+     413.887,
+     415.871,
+     "Bear means yields rising."
+    ]
+   ],
+   "end": 415.871
+  },
+  {
+   "start": 416.621,
+   "sents": [
+    [
+     416.621,
+     420.141,
+     "Steepening means the ten-year minus the two-year gets bigger."
+    ],
+    [
+     420.421,
+     422.341,
+     "Flattening means it shrinks."
+    ],
+    [
+     422.621,
+     426.013,
+     "Now combine them, and ask which end did most of the moving."
+    ]
+   ],
+   "end": 426.013
+  },
+  {
+   "start": 426.763,
+   "sents": [
+    [
+     426.763,
+     429.665,
+     "Bear flattening: the front end rises faster."
+    ],
+    [
+     429.945,
+     431.609,
+     "Hikes are being priced."
+    ],
+    [
+     431.889,
+     437.009,
+     "This is how most inversions are made: the central bank lifts the two-year above the ten-year."
+    ]
+   ],
+   "end": 437.009
+  },
+  {
+   "start": 437.759,
+   "sents": [
+    [
+     437.759,
+     440.447,
+     "Bull steepening: the front end falls faster."
+    ],
+    [
+     440.727,
+     443.052,
+     "The market is pricing rate cuts."
+    ],
+    [
+     443.332,
+     445.977,
+     "That's typical of the end of an inversion."
+    ]
+   ],
+   "end": 445.977
+  },
+  {
+   "start": 446.727,
+   "sents": [
+    [
+     446.727,
+     453.362,
+     "Bear steepening: the long end rises faster, on stronger growth or inflation hopes, or a rising term premium."
+    ],
+    [
+     453.642,
+     458.357,
+     "Bull flattening: the long end falls faster, as long-run expectations fade."
+    ]
+   ],
+   "end": 458.357
+  },
+  {
+   "start": 459.657,
+   "sents": [
+    [
+     459.657,
+     461.427,
+     "Here's the simple picture."
+    ],
+    [
+     461.707,
+     463.905,
+     "Think of the curve as a see-saw."
+    ],
+    [
+     464.185,
+     469.603,
+     "If the short end goes up, because the central bank is raising rates, the see-saw tips flatter."
+    ],
+    [
+     469.883,
+     471.867,
+     "It can tip all the way over."
+    ]
+   ],
+   "end": 471.867
+  },
+  {
+   "start": 472.617,
+   "sents": [
+    [
+     472.617,
+     476.991,
+     "If the short end drops, because the central bank is cutting, it tips back steep."
+    ]
+   ],
+   "end": 476.991
+  },
+  {
+   "start": 477.741,
+   "sents": [
+    [
+     477.741,
+     479.725,
+     "Your turn, from the self-test."
+    ],
+    [
+     480.005,
+     484.719,
+     "The two-year falls 30 basis points, and the ten-year falls 10 basis points."
+    ],
+    [
+     484.999,
+     487.879,
+     "Name the move, and say what it usually signals."
+    ],
+    [
+     488.159,
+     489.781,
+     "Pause and decide."
+    ]
+   ],
+   "end": 489.781,
+   "ask": {
+    "q": "The 2-year falls 30bp and the 10-year falls 10bp. Name the move and what it usually signals.",
+    "at": 489.781,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 499.531,
+   "sents": [
+    [
+     499.531,
+     501.92,
+     "Yields are falling, so it's a bull move."
+    ],
+    [
+     502.2,
+     505.891,
+     "Two-tens rises by 20 basis points, so it's steepening."
+    ],
+    [
+     506.171,
+     507.685,
+     "A bull steepening."
+    ],
+    [
+     507.965,
+     516.392,
+     "The front end is pricing cuts faster than the long end moves, typically because the central bank is starting, or is expected to start, cutting rates."
+    ]
+   ],
+   "end": 516.392
+  },
+  {
+   "start": 517.692,
+   "sents": [
+    [
+     517.692,
+     521.127,
+     "A recession is a broad fall in economic activity."
+    ],
+    [
+     521.407,
+     523.625,
+     "But who decides when one happened?"
+    ],
+    [
+     523.905,
+     529.388,
+     "In the US, it's a committee at the National Bureau of Economic Research, the NBER."
+    ]
+   ],
+   "end": 529.388
+  },
+  {
+   "start": 530.138,
+   "sents": [
+    [
+     530.138,
+     539.269,
+     "It picks the month of the peak and the month of the low point, judging the fall in activity on three things: how deep it is, how widely it spreads, and how long it lasts."
+    ]
+   ],
+   "end": 539.269
+  },
+  {
+   "start": 540.019,
+   "sents": [
+    [
+     540.019,
+     544.733,
+     "And it announces those dates in hindsight, typically many months after the turning point."
+    ]
+   ],
+   "end": 544.733
+  },
+  {
+   "start": 545.483,
+   "sents": [
+    [
+     545.483,
+     550.347,
+     "Two quarters of falling output in a row is newspaper shorthand, not the definition."
+    ],
+    [
+     550.627,
+     558.371,
+     "In 2022, the first estimates of GDP, the economy's total output, showed two negative quarters in a row."
+    ],
+    [
+     558.651,
+     560.678,
+     "No recession was declared."
+    ]
+   ],
+   "end": 560.678
+  },
+  {
+   "start": 561.428,
+   "sents": [
+    [
+     561.428,
+     564.329,
+     "That matters for anyone trying to trade the curve."
+    ],
+    [
+     564.609,
+     568.172,
+     "The thing it's said to predict is only labelled after the fact."
+    ],
+    [
+     568.452,
+     571.012,
+     "At the time, you can't know whether you're in one."
+    ]
+   ],
+   "end": 571.012
+  },
+  {
+   "start": 572.312,
+   "sents": [
+    [
+     572.312,
+     574.445,
+     "Now three real episodes."
+    ],
+    [
+     574.725,
+     576.517,
+     "First, the textbook case."
+    ],
+    [
+     576.797,
+     583.965,
+     "In June 2006 the Fed raised its rate to 5.25%, and held it there for over a year."
+    ],
+    [
+     584.245,
+     589.963,
+     "Through much of 2006 and into 2007, the curve sat flat or inverted."
+    ]
+   ],
+   "end": 589.963
+  },
+  {
+   "start": 590.713,
+   "sents": [
+    [
+     590.713,
+     594.958,
+     "By the middle of 2007 the curve had turned positive again."
+    ],
+    [
+     595.238,
+     601.851,
+     "The Fed began cutting in September 2007, and the stock market peaked in October 2007."
+    ]
+   ],
+   "end": 601.851
+  },
+  {
+   "start": 602.601,
+   "sents": [
+    [
+     602.601,
+     607.892,
+     "The NBER later dated the start of the recession to December 2007."
+    ],
+    [
+     608.172,
+     612.631,
+     "It announced that in December 2008, a full year after the fact."
+    ]
+   ],
+   "end": 612.631
+  },
+  {
+   "start": 613.381,
+   "sents": [
+    [
+     613.381,
+     615.087,
+     "So the curve was right."
+    ],
+    [
+     615.367,
+     620.914,
+     "But anyone who sold shares on the inversion gave up more than a year of rising prices first."
+    ]
+   ],
+   "end": 620.914
+  },
+  {
+   "start": 622.214,
+   "sents": [
+    [
+     622.214,
+     623.473,
+     "Second case."
+    ],
+    [
+     623.753,
+     629.534,
+     "The Fed began hiking in March 2022, faster than at any time in four decades."
+    ],
+    [
+     629.814,
+     633.291,
+     "In July 2022, two-tens inverted."
+    ]
+   ],
+   "end": 633.291
+  },
+  {
+   "start": 634.041,
+   "sents": [
+    [
+     634.041,
+     639.865,
+     "It stayed inverted until around September 2024, when the Fed began cutting."
+    ],
+    [
+     640.145,
+     643.815,
+     "That was the longest continuous two-tens inversion in the series."
+    ],
+    [
+     644.095,
+     652.735,
+     "At its deepest, in 2023, it was around a full percentage point below zero, the deepest since the early 1980s."
+    ]
+   ],
+   "end": 652.735
+  },
+  {
+   "start": 653.485,
+   "sents": [
+    [
+     653.485,
+     655.81,
+     "Recession forecasts were everywhere."
+    ],
+    [
+     656.09,
+     660.698,
+     "Yet the NBER declared no recession, and unemployment stayed low."
+    ]
+   ],
+   "end": 660.698
+  },
+  {
+   "start": 661.448,
+   "sents": [
+    [
+     661.448,
+     665.757,
+     "As of the lesson's writing, none has been dated to follow that inversion."
+    ],
+    [
+     666.037,
+     672.224,
+     "And notice how it ended: with a bull steepening, the two-year falling faster than the ten-year as cuts were priced."
+    ]
+   ],
+   "end": 672.224
+  },
+  {
+   "start": 673.524,
+   "sents": [
+    [
+     673.524,
+     674.697,
+     "Third case."
+    ],
+    [
+     674.977,
+     678.476,
+     "In August 2019 the curve inverted briefly."
+    ]
+   ],
+   "end": 678.476
+  },
+  {
+   "start": 679.226,
+   "sents": [
+    [
+     679.226,
+     683.45,
+     "A recession did follow, beginning in February 2020."
+    ],
+    [
+     683.73,
+     689.298,
+     "But it was caused by a pandemic, and no bond market priced a pandemic in 2019."
+    ]
+   ],
+   "end": 689.298
+  },
+  {
+   "start": 690.048,
+   "sents": [
+    [
+     690.048,
+     698.773,
+     "On the desk's own count, the Nasdaq-100, an index of big American shares, rose 48.5% over the year after that inversion."
+    ]
+   ],
+   "end": 698.773
+  },
+  {
+   "start": 699.523,
+   "sents": [
+    [
+     699.523,
+     703.619,
+     "So, the curve called it, and you could have traded it, are two different sentences."
+    ]
+   ],
+   "end": 703.619
+  },
+  {
+   "start": 704.919,
+   "sents": [
+    [
+     704.919,
+     707.927,
+     "Here's the chain everyone tells, link by link."
+    ],
+    [
+     708.207,
+     712.367,
+     "First, the Fed hikes to fight inflation, and the two-year is dragged up."
+    ]
+   ],
+   "end": 712.367
+  },
+  {
+   "start": 713.117,
+   "sents": [
+    [
+     713.117,
+     717.661,
+     "Second, the long end rises less, so the two-year ends up above the ten-year."
+    ],
+    [
+     717.941,
+     719.051,
+     "Inverted."
+    ]
+   ],
+   "end": 719.051
+  },
+  {
+   "start": 719.801,
+   "sents": [
+    [
+     719.801,
+     722.297,
+     "Third, the market expects cuts later."
+    ],
+    [
+     722.577,
+     724.753,
+     "That link holds by construction."
+    ],
+    [
+     725.033,
+     727.294,
+     "It's what an inverted forward means."
+    ]
+   ],
+   "end": 727.294
+  },
+  {
+   "start": 728.044,
+   "sents": [
+    [
+     728.044,
+     729.601,
+     "Fourth, a recession."
+    ],
+    [
+     729.881,
+     734.191,
+     "On the desk's count, that followed in 6 of 10 inversions within two years."
+    ],
+    [
+     734.471,
+     735.857,
+     "A shaky link."
+    ]
+   ],
+   "end": 735.857
+  },
+  {
+   "start": 736.607,
+   "sents": [
+    [
+     736.607,
+     738.186,
+     "Fifth, shares fall."
+    ],
+    [
+     738.466,
+     741.069,
+     "This is where the data says the chain breaks."
+    ],
+    [
+     741.349,
+     745.189,
+     "Forward Nasdaq returns did not separate from ordinary months."
+    ]
+   ],
+   "end": 745.189
+  },
+  {
+   "start": 746.489,
+   "sents": [
+    [
+     746.489,
+     749.027,
+     "Let's practise with the lesson's scenario."
+    ],
+    [
+     749.307,
+     751.974,
+     "It's July 2022."
+    ],
+    [
+     752.254,
+     755.817,
+     "The Fed is hiking fast, and the curve has just inverted."
+    ]
+   ],
+   "end": 755.817
+  },
+  {
+   "start": 756.567,
+   "sents": [
+    [
+     756.567,
+     761.516,
+     "A morning note says: the curve just inverted, a recession is coming, sell shares now."
+    ],
+    [
+     761.796,
+     763.417,
+     "You hold some shares."
+    ],
+    [
+     763.697,
+     764.935,
+     "What do you do?"
+    ]
+   ],
+   "end": 764.935
+  },
+  {
+   "start": 765.685,
+   "sents": [
+    [
+     765.685,
+     767.669,
+     "Here are your four choices."
+    ],
+    [
+     767.949,
+     769.314,
+     "Sell everything."
+    ],
+    [
+     769.594,
+     774.095,
+     "Read the curve as expectations, and judge the shares on their own evidence."
+    ],
+    [
+     774.375,
+     777.575,
+     "Trim a little and wait for an official recession call."
+    ],
+    [
+     777.855,
+     779.967,
+     "Or ignore the curve completely."
+    ],
+    [
+     780.247,
+     781.762,
+     "Pause and choose."
+    ]
+   ],
+   "end": 781.762,
+   "ask": {
+    "q": "July 2022, the curve just inverted: sell everything, read it as expectations, trim and wait for the NBER, or ignore the curve?",
+    "at": 781.762,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 792.512,
+   "sents": [
+    [
+     792.512,
+     795.563,
+     "The best answer is to read it as expectations."
+    ],
+    [
+     795.843,
+     799.939,
+     "The two-year was dragged up by hikes, so the forwards price cuts later."
+    ],
+    [
+     800.219,
+     804.549,
+     "Note the expected slowdown, and judge the position on its own evidence."
+    ]
+   ],
+   "end": 804.549
+  },
+  {
+   "start": 805.299,
+   "sents": [
+    [
+     805.299,
+     808.734,
+     "Selling everything confuses expectations with timing."
+    ],
+    [
+     809.014,
+     812.641,
+     "Waiting for the official call means waiting for a late label."
+    ],
+    [
+     812.921,
+     816.675,
+     "Ignoring the curve throws away real information about policy."
+    ],
+    [
+     816.955,
+     819.473,
+     "As it turned out, no recession followed."
+    ]
+   ],
+   "end": 819.473
+  },
+  {
+   "start": 820.773,
+   "sents": [
+    [
+     820.773,
+     822.799,
+     "So what is the curve good for?"
+    ],
+    [
+     823.079,
+     825.81,
+     "First, it's the shape of the rates people pay."
+    ],
+    [
+     826.09,
+     833.471,
+     "Very roughly: bill rates feed savings accounts, and the ten-year is the benchmark that US mortgage rates trade at a spread to."
+    ]
+   ],
+   "end": 833.471
+  },
+  {
+   "start": 834.221,
+   "sents": [
+    [
+     834.221,
+     836.675,
+     "Second, the two-year as a policy vote."
+    ],
+    [
+     836.955,
+     842.267,
+     "A move in the two-year after a data release is the market repricing the central bank."
+    ]
+   ],
+   "end": 842.267
+  },
+  {
+   "start": 843.017,
+   "sents": [
+    [
+     843.017,
+     845.278,
+     "Third, level, slope and curvature."
+    ],
+    [
+     845.558,
+     851.873,
+     "Most curve moves break into three parts: everything up or down together, the slope changing, and the middle bending."
+    ],
+    [
+     852.153,
+     855.481,
+     "Some trades bet on slope or bend, not on direction."
+    ]
+   ],
+   "end": 855.481
+  },
+  {
+   "start": 856.231,
+   "sents": [
+    [
+     856.231,
+     857.489,
+     "Fourth, banks."
+    ],
+    [
+     857.769,
+     860.009,
+     "Banks borrow short and lend long."
+    ],
+    [
+     860.289,
+     865.516,
+     "So a steeper curve tends to help their lending margins, and an inverted curve squeezes them."
+    ],
+    [
+     865.796,
+     869.636,
+     "That's one of the more mechanical routes from the curve to the stock market."
+    ]
+   ],
+   "end": 869.636
+  },
+  {
+   "start": 870.936,
+   "sents": [
+    [
+     870.936,
+     872.664,
+     "Now, what our tests found."
+    ],
+    [
+     872.944,
+     879.963,
+     "The claim, an inverted curve means a recession is coming and shares will fall, was written down in advance and tested here."
+    ]
+   ],
+   "end": 879.963
+  },
+  {
+   "start": 880.713,
+   "sents": [
+    [
+     880.713,
+     889.118,
+     "The test used over 12,000 daily readings of two-tens, from 1976 to 2026."
+    ],
+    [
+     889.398,
+     892.427,
+     "Those collapse into just ten inversion episodes."
+    ],
+    [
+     892.707,
+     898.937,
+     "The episode is the unit, because one inversion lasts hundreds of days and shouldn't count hundreds of times."
+    ]
+   ],
+   "end": 898.937
+  },
+  {
+   "start": 899.687,
+   "sents": [
+    [
+     899.687,
+     903.057,
+     "A recession followed within two years in 6 of the 10."
+    ],
+    [
+     903.337,
+     905.044,
+     "That's 60%."
+    ],
+    [
+     905.324,
+     907.671,
+     "Within one year, only 3 of 10."
+    ]
+   ],
+   "end": 907.671
+  },
+  {
+   "start": 908.421,
+   "sents": [
+    [
+     908.421,
+     911.727,
+     "And with only ten episodes, the uncertainty is wide."
+    ],
+    [
+     912.007,
+     918.023,
+     "The 95% range of plausible rates runs from 31% to 83%."
+    ],
+    [
+     918.303,
+     921.546,
+     "That range contains a coin flip, 50%."
+    ]
+   ],
+   "end": 921.546
+  },
+  {
+   "start": 922.296,
+   "sents": [
+    [
+     922.296,
+     930.787,
+     "So the honest sentence is: a recession followed 6 of 10 times within two years, and four of ten inversions were followed by no recession at all."
+    ]
+   ],
+   "end": 930.787
+  },
+  {
+   "start": 932.087,
+   "sents": [
+    [
+     932.087,
+     935.991,
+     "Next, the tradeable half: did shares do worse after inversions?"
+    ],
+    [
+     936.271,
+     941.433,
+     "Each inversion was compared with a control: ordinary periods matched by calendar month."
+    ]
+   ],
+   "end": 941.433
+  },
+  {
+   "start": 942.183,
+   "sents": [
+    [
+     942.183,
+     948.583,
+     "At three months: minus 1.6% after inversions, against plus 2.2% for the control."
+    ],
+    [
+     948.863,
+     954.047,
+     "At six months: minus 1.7% against plus 5.7%."
+    ],
+    [
+     954.327,
+     958.615,
+     "At twelve months: plus 10.5% against plus 13%."
+    ]
+   ],
+   "end": 958.615
+  },
+  {
+   "start": 959.365,
+   "sents": [
+    [
+     959.365,
+     960.859,
+     "It looks like a gap."
+    ],
+    [
+     961.139,
+     964.445,
+     "But with ten episodes, none of those gaps was reliable."
+    ],
+    [
+     964.725,
+     968.757,
+     "The six-month one came closest, and it wasn't clear of chance either."
+    ]
+   ],
+   "end": 968.757
+  },
+  {
+   "start": 969.507,
+   "sents": [
+    [
+     969.507,
+     972.025,
+     "Then the mirror test, which is what killed it."
+    ],
+    [
+     972.305,
+     975.846,
+     "If inversions warn of weak shares, steepenings should look better."
+    ],
+    [
+     976.126,
+     982.313,
+     "Instead, steepening episodes returned minus 1.1% at twelve months, on six episodes."
+    ],
+    [
+     982.593,
+     984.299,
+     "Worse than inversions."
+    ]
+   ],
+   "end": 984.299
+  },
+  {
+   "start": 985.599,
+   "sents": [
+    [
+     985.599,
+     988.245,
+     "So the verdict: nothing found for the trade."
+    ],
+    [
+     988.525,
+     992.386,
+     "The curve's shape is not what separates good periods from bad ones."
+    ]
+   ],
+   "end": 992.386
+  },
+  {
+   "start": 993.136,
+   "sents": [
+    [
+     993.136,
+     994.544,
+     "Two more warnings."
+    ],
+    [
+     994.824,
+     1000.861,
+     "A check that dropped one episode at a time passed, so 2008 isn't carrying the recession count."
+    ],
+    [
+     1001.141,
+     1008.075,
+     "But the one horizon that came close to significant moved on a cosmetic change to how an episode's end was labelled."
+    ],
+    [
+     1008.355,
+     1010.509,
+     "That's fragility, not signal."
+    ]
+   ],
+   "end": 1010.509
+  },
+  {
+   "start": 1011.259,
+   "sents": [
+    [
+     1011.259,
+     1013.841,
+     "And two neighbouring tests point the same way."
+    ],
+    [
+     1014.121,
+     1019.347,
+     "A big weekly move in the two-year was not followed by a more volatile week in currencies."
+    ],
+    [
+     1019.627,
+     1024.982,
+     "And conditioning on what yields did into a data release did worse than a shuffled placebo."
+    ]
+   ],
+   "end": 1024.982
+  },
+  {
+   "start": 1025.732,
+   "sents": [
+    [
+     1025.732,
+     1028.1,
+     "Not proven false: just not found."
+    ],
+    [
+     1028.38,
+     1030.684,
+     "The curve measures expectations."
+    ],
+    [
+     1030.964,
+     1033.588,
+     "On this desk it is not a timing signal."
+    ]
+   ],
+   "end": 1033.588
+  },
+  {
+   "start": 1034.888,
+   "sents": [
+    [
+     1034.888,
+     1037.704,
+     "Here's one last question, from the self-test."
+    ],
+    [
+     1037.984,
+     1043.979,
+     "Why is, the curve tells you a slowdown is expected, a safer statement than, the curve predicts a recession?"
+    ],
+    [
+     1044.259,
+     1045.603,
+     "Pause and think."
+    ]
+   ],
+   "end": 1045.603,
+   "ask": {
+    "q": "Why is \"the curve says a slowdown is expected\" safer than \"the curve predicts a recession\"?",
+    "at": 1045.603,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 1055.353,
+   "sents": [
+    [
+     1055.353,
+     1061.582,
+     "The first is close to true by construction: an inverted curve is the market pricing lower rates later."
+    ],
+    [
+     1061.862,
+     1070.353,
+     "The second is a forecast, and it has often been wrong: four of ten inversions since 1976 had no recession within two years."
+    ]
+   ],
+   "end": 1070.353
+  },
+  {
+   "start": 1071.103,
+   "sents": [
+    [
+     1071.103,
+     1073.919,
+     "That's the first pitfall: flipping the conditional."
+    ],
+    [
+     1074.199,
+     1077.121,
+     "Nearly every recession came after an inversion."
+    ],
+    [
+     1077.401,
+     1080.879,
+     "That does not mean nearly every inversion brings a recession."
+    ]
+   ],
+   "end": 1080.879
+  },
+  {
+   "start": 1081.629,
+   "sents": [
+    [
+     1081.629,
+     1083.613,
+     "Second, ignoring the lag."
+    ],
+    [
+     1083.893,
+     1089.226,
+     "In 2006 to 2007, shares rose for over a year in between."
+    ],
+    [
+     1089.506,
+     1097.485,
+     "And in 2001, 2007 and 2020, the curve had already re-steepened by the time the recession began."
+    ]
+   ],
+   "end": 1097.485
+  },
+  {
+   "start": 1098.235,
+   "sents": [
+    [
+     1098.235,
+     1104.315,
+     "Third, forgetting the term premium: QE squeezed it, so a flat curve says less about cuts than it once did."
+    ],
+    [
+     1104.595,
+     1107.944,
+     "Fourth, treating two negative quarters as the definition."
+    ],
+    [
+     1108.224,
+     1113.237,
+     "It isn't; the NBER is, and 2022 is the counter-example."
+    ]
+   ],
+   "end": 1113.237
+  },
+  {
+   "start": 1114.537,
+   "sents": [
+    [
+     1114.537,
+     1115.753,
+     "Let's recap."
+    ],
+    [
+     1116.033,
+     1121.004,
+     "A long yield is roughly the expected path of policy rates, plus a term premium."
+    ],
+    [
+     1121.284,
+     1127.108,
+     "So the curve's shape is mostly the market's expected path of rates: a measurement of expectations."
+    ]
+   ],
+   "end": 1127.108
+  },
+  {
+   "start": 1127.858,
+   "sents": [
+    [
+     1127.858,
+     1132.061,
+     "Inversions are usually built at the front end, as the central bank hikes."
+    ],
+    [
+     1132.341,
+     1135.989,
+     "Bull or bear, steepening or flattening, tells you which end moved."
+    ],
+    [
+     1136.269,
+     1140.365,
+     "And an inversion usually ends with a bull steepening as cuts arrive."
+    ]
+   ],
+   "end": 1140.365
+  },
+  {
+   "start": 1141.115,
+   "sents": [
+    [
+     1141.115,
+     1144.549,
+     "Recessions are dated by the NBER, in hindsight."
+    ],
+    [
+     1144.829,
+     1147.859,
+     "And on this desk, the inversion trade found nothing."
+    ],
+    [
+     1148.139,
+     1153.6,
+     "The curve is a good reading of what the market expects, and a poor clock for when anything will happen."
+    ]
+   ],
+   "end": 1153.6
+  },
+  {
+   "start": 1154.35,
+   "sents": [
+    [
+     1154.35,
+     1158.574,
+     "The full lesson has a curve you can shape yourself, and three practice rounds."
+    ],
+    [
+     1158.854,
+     1160.283,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1160.283
+  }
+ ]
+}
