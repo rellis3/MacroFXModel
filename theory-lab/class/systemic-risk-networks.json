@@ -1,0 +1,3109 @@
+{
+ "slug": "systemic-risk-networks",
+ "title": "Systemic risk and contagion networks, from scratch",
+ "lesson": "lessons/systemic-risk-networks.html",
+ "minutes": 17,
+ "blurb": "One bank fails and the damage travels down a web of exposures. DebtRank measures how far, round by round, and why the total can be bigger than the shock. No maths background needed.",
+ "sources": [
+  "lessons/systemic-risk-networks.html",
+  "js/deskEvidence.js: no ledger entry for DebtRank or the bank-stress proxy (lesson's 'Not tested here' stands); nearest entry connectedness-range (null), a co-movement network, not an exposure network"
+ ],
+ "scenes": [
+  {
+   "title": "Dominoes in a tangle",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a row of dominoes. Knock the first one over, and the ones after it fall, one at a time, in a predictable line.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a row of dominoes vs a tangle",
+       "size": 24
+      },
+      {
+       "icon": "d1",
+       "name": "domino",
+       "x": 60,
+       "y": 80,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "icon": "d2",
+       "name": "domino",
+       "x": 160,
+       "y": 80,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "icon": "d3",
+       "name": "domino",
+       "x": 260,
+       "y": 80,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "d1",
+        "d2"
+       ]
+      },
+      {
+       "arrow": [
+        "d2",
+        "d3"
+       ]
+      },
+      {
+       "note": "l1",
+       "x": 200,
+       "y": 190,
+       "text": "a line: easy to predict",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A real financial system isn't a line. It's a tangle. Each bank is propped up partly by its own capital, its cushion of money to absorb losses, and partly by the expectation that others will pay what they owe it.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 430,
+       "y": 80,
+       "w": 120,
+       "h": 56,
+       "text": "bank",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 640,
+       "y": 80,
+       "w": 120,
+       "h": 56,
+       "text": "bank",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "k3",
+       "x": 430,
+       "y": 180,
+       "w": 120,
+       "h": 56,
+       "text": "bank",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "k4",
+       "x": 640,
+       "y": 180,
+       "w": 120,
+       "h": 56,
+       "text": "bank",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "k1",
+        "k2"
+       ]
+      },
+      {
+       "arrow": [
+        "k2",
+        "k4"
+       ]
+      },
+      {
+       "arrow": [
+        "k4",
+        "k3"
+       ]
+      },
+      {
+       "arrow": [
+        "k3",
+        "k1"
+       ]
+      },
+      {
+       "arrow": [
+        "k1",
+        "k4"
+       ],
+       "bend": 20
+      },
+      {
+       "note": "l2",
+       "x": 595,
+       "y": 270,
+       "text": "a tangle: everyone props up everyone",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Knock one bank over, and everyone exposed to it absorbs a fraction of the loss. Usually not the whole thing, but a real fraction, sized by how big that exposure was next to their own cushion.",
+     "do": [
+      {
+       "pulse": "k1"
+      },
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 56,
+       "text": "one fails → its neighbours lose a fraction each",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Those banks are now a bit weaker, so the banks exposed to them take a smaller, second-round hit. And so on, rippling outward, until the cushions soak it up, or they don't.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 60,
+       "y": 370,
+       "w": 680,
+       "h": 56,
+       "text": "weaker neighbours → smaller second-round hits → …",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Earlier lessons in this group asked static questions. Which bank in a network is most important? What is the network's backbone?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from structure to dynamics",
+       "size": 24
+      },
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "which node matters most?",
+       "size": 21,
+       "sub": "a fixed score",
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "what is the backbone?",
+       "size": 21,
+       "sub": "a fixed shape",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "This lesson asks a moving question. If something goes wrong at one bank, how far does the damage travel, and how much worse does it get before it stops?",
+     "do": [
+      {
+       "box": "q3",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 90,
+       "text": "if one fails, how far does the damage travel?",
+       "size": 22,
+       "sub": "a shock moving through the network",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's the question regulators ask after every crisis. The 2008 crisis showed that some firms that looked unremarkable by size were dangerous because of who they were tied to.",
+     "do": [
+      {
+       "box": "tb",
+       "x": 40,
+       "y": 300,
+       "w": 340,
+       "h": 100,
+       "text": "too big to fail",
+       "size": 22,
+       "sub": "judged by size",
+       "tone": "red"
+      },
+      {
+       "box": "ti",
+       "x": 420,
+       "y": 300,
+       "w": 340,
+       "h": 100,
+       "text": "too interconnected\nto fail",
+       "size": 22,
+       "sub": "judged by its links",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "DebtRank, built after that crisis, is the best-known answer. It turns the idea of too interconnected to fail into a number.",
+     "speak": "Debt Rank, built after that crisis, is the best-known answer. It turns the idea of too interconnected to fail into a number.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "DebtRank: Battiston and colleagues, 2012",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The exposure network",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build the picture. Each bank is a node, a dot in the network. Each exposure between two banks is an edge, a line joining them.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "nodes are banks, edges are exposures",
+       "size": 24
+      },
+      {
+       "box": "bA",
+       "x": 40,
+       "y": 100,
+       "w": 96,
+       "h": 70,
+       "text": "A",
+       "size": 24,
+       "sub": " ",
+       "tone": "blue"
+      },
+      {
+       "box": "bB",
+       "x": 300,
+       "y": 100,
+       "w": 96,
+       "h": 70,
+       "text": "B",
+       "size": 24,
+       "sub": " ",
+       "tone": "blue"
+      },
+      {
+       "box": "bC",
+       "x": 170,
+       "y": 220,
+       "w": 96,
+       "h": 70,
+       "text": "C",
+       "size": 24,
+       "sub": " ",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every edge carries one number, the impact factor, written W i j. It's the share of bank i's own capital that would be wiped out if bank j defaulted completely.",
+     "do": [
+      {
+       "arrow": [
+        "bC",
+        "bB"
+       ],
+       "label": "0.4",
+       "tone": "amber",
+       "id": "cb"
+      },
+      {
+       "box": "def",
+       "x": 440,
+       "y": 100,
+       "w": 330,
+       "h": 110,
+       "text": "Wᵢⱼ: share of i's capital\nlost if j fully fails",
+       "size": 21,
+       "sub": "the impact factor",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two details matter. First, edges have a direction: what B could lose on C is generally not what C could lose on B.",
+     "do": [
+      {
+       "arrow": [
+        "bB",
+        "bC"
+       ],
+       "label": "0.2",
+       "tone": "blue",
+       "bend": 40,
+       "id": "bc"
+      },
+      {
+       "box": "dir",
+       "x": 440,
+       "y": 230,
+       "w": 330,
+       "h": 70,
+       "text": "directed: B on C ≠ C on B",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, it's measured against capital, not in dollars. A ten million dollar exposure means a lot to a bank with fifty million of capital, and almost nothing to one with five billion.",
+     "do": [
+      {
+       "box": "cap",
+       "x": 440,
+       "y": 320,
+       "w": 330,
+       "h": 90,
+       "text": "$10m vs $50m of capital: big\n$10m vs $5bn: tiny",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In plain words: if my neighbour's house burned down completely, how much of my own house would catch fire too?",
+     "do": [
+      {
+       "icon": "fire",
+       "name": "fire",
+       "x": 50,
+       "y": 330,
+       "s": 0.7,
+       "tone": "red"
+      },
+      {
+       "icon": "hs",
+       "name": "house",
+       "x": 300,
+       "y": 330,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "fire",
+        "hs"
+       ],
+       "label": "how much spreads?",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A distress dial on every bank",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every bank also carries a distress level, called h. Think of it as a dial from zero to one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the distress dial h",
+       "size": 24
+      },
+      {
+       "chart": "dial",
+       "x": 60,
+       "y": 90,
+       "w": 680,
+       "h": 120,
+       "title": "",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "yt": [],
+       "pl": 30
+      }
+     ]
+    },
+    {
+     "say": "Zero means perfectly healthy. One means fully defaulted. Anything in between is partial distress: a big loss on paper, a credit downgrade, a squeeze on funding.",
+     "do": [
+      {
+       "dot": "h0",
+       "chart": "dial",
+       "at": [
+        0,
+        0.5
+       ],
+       "text": "healthy",
+       "tone": "green",
+       "dy": -18
+      },
+      {
+       "dot": "h1",
+       "chart": "dial",
+       "at": [
+        1,
+        0.5
+       ],
+       "text": "defaulted",
+       "tone": "red",
+       "dy": -18,
+       "anchor": "end"
+      },
+      {
+       "dot": "hm",
+       "chart": "dial",
+       "at": [
+        0.45,
+        0.5
+       ],
+       "text": "loss, downgrade, funding squeeze",
+       "tone": "amber",
+       "dy": -18
+      }
+     ]
+    },
+    {
+     "say": "To start the exercise, you set one bank's dial to one, as if it has just failed. Every other bank starts at zero.",
+     "do": [
+      {
+       "hide": "dial"
+      },
+      {
+       "hide": "h0"
+      },
+      {
+       "hide": "h1"
+      },
+      {
+       "hide": "hm"
+      },
+      {
+       "box": "bA",
+       "x": 40,
+       "y": 100,
+       "w": 96,
+       "h": 70,
+       "text": "A",
+       "size": 24,
+       "sub": "h 0.00",
+       "tone": "blue"
+      },
+      {
+       "box": "bB",
+       "x": 300,
+       "y": 100,
+       "w": 96,
+       "h": 70,
+       "text": "B",
+       "size": 24,
+       "sub": "h 0.00",
+       "tone": "blue"
+      },
+      {
+       "box": "bC",
+       "x": 170,
+       "y": 220,
+       "w": 96,
+       "h": 70,
+       "text": "C",
+       "size": 24,
+       "sub": "h 1.00",
+       "tone": "red"
+      },
+      {
+       "box": "bD",
+       "x": 170,
+       "y": 340,
+       "w": 96,
+       "h": 70,
+       "text": "D",
+       "size": 24,
+       "sub": "h 0.00",
+       "tone": "blue"
+      },
+      {
+       "box": "st",
+       "x": 440,
+       "y": 240,
+       "w": 330,
+       "h": 90,
+       "text": "start: h(C) = 1\nall others = 0",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then you ask one question. Round by round, how does the distress move across everyone else?",
+     "do": [
+      {
+       "box": "q",
+       "x": 440,
+       "y": 345,
+       "w": 330,
+       "h": 70,
+       "text": "how does h evolve?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the rule, part one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the rule that moves the distress. We'll build it one piece at a time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the distress update, piece by piece",
+       "size": 24
+      },
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 130,
+       "size": 28,
+       "parts": [
+        [
+         "hᵢ(t+1) = ",
+         "lhs"
+        ],
+        [
+         "min(1, ",
+         "cap",
+         null,
+         true
+        ],
+        [
+         "hᵢ(t)",
+         "now"
+        ],
+        [
+         " + ",
+         "plus",
+         null,
+         true
+        ],
+        [
+         "Σⱼ ",
+         "sum",
+         null,
+         true
+        ],
+        [
+         "Wᵢⱼ",
+         "w",
+         null,
+         true
+        ],
+        [
+         "[hⱼ(t) − hⱼ(t−1)]",
+         "chg",
+         null,
+         true
+        ],
+        [
+         ")",
+         "cap2",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the left is bank i's distress next round. It starts from what bank i already has this round. Distress never heals during the cascade.",
+     "do": [
+      {
+       "hl": "u",
+       "part": "now",
+       "tone": "amber"
+      },
+      {
+       "box": "n1",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 66,
+       "text": "start from this round's level: no healing mid-cascade",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then add a hit from a counterparty j, the bank on the other side of the exposure, scaled by the impact factor.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": [
+        "plus",
+        "w"
+       ]
+      },
+      {
+       "hl": "u",
+       "part": "w",
+       "tone": "blue"
+      },
+      {
+       "box": "n2",
+       "x": 60,
+       "y": 285,
+       "w": 680,
+       "h": 66,
+       "text": "+ a hit from j, scaled by the impact factor",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "With the impact factor of C on B at 0.4, and C fully failed, B takes a hit of 0.40.",
+     "speak": "With the impact factor of C on B at nought point four, and C fully failed, B takes a hit of nought point four nought.",
+     "do": [
+      {
+       "box": "n3",
+       "x": 60,
+       "y": 370,
+       "w": 680,
+       "h": 56,
+       "text": "0.4 × 1 = 0.40 for B",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the rule, part two",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the clever part. Bank j doesn't pass on its whole distress every round. It passes on only its newest distress, the change since last round.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pass on only what's new",
+       "size": 24
+      },
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 110,
+       "size": 28,
+       "parts": [
+        [
+         "hᵢ(t+1) = ",
+         "lhs"
+        ],
+        [
+         "min(1, ",
+         "cap",
+         null,
+         true
+        ],
+        [
+         "hᵢ(t)",
+         "now"
+        ],
+        [
+         " + ",
+         "plus"
+        ],
+        [
+         "Σⱼ ",
+         "sum",
+         null,
+         true
+        ],
+        [
+         "Wᵢⱼ",
+         "w"
+        ],
+        [
+         "[hⱼ(t) − hⱼ(t−1)]",
+         "chg"
+        ],
+        [
+         ")",
+         "cap2",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "u",
+       "part": "chg",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why? Otherwise the same loss would be counted again every time it echoed back and forth between two banks.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 60,
+       "text": "no change → no new hit: each loss travels once",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Next, add up the hits from every counterparty at once. That's the big sigma, which means sum over all j.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": "sum"
+      },
+      {
+       "hl": "u",
+       "part": "sum",
+       "tone": "blue"
+      },
+      {
+       "box": "e2",
+       "x": 60,
+       "y": 240,
+       "w": 680,
+       "h": 60,
+       "text": "Σ: add the hits from every neighbour",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Last, cap it at one, because a bank that has defaulted can't default any further. Then run it, round after round, until nothing changes.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": [
+        "cap",
+        "cap2"
+       ]
+      },
+      {
+       "hl": "u",
+       "part": [
+        "cap",
+        "cap2"
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "e3",
+       "x": 60,
+       "y": 315,
+       "w": 680,
+       "h": 60,
+       "text": "min(1, …): a defaulted bank stays at 1",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One honest note. The published DebtRank tracks a state for each bank, untouched, distressed and passing it on, or already processed, so distress can never loop round twice. Ours is a simplified teaching version of the same idea.",
+     "speak": "One honest note. The published Debt Rank tracks a state for each bank, untouched, distressed and passing it on, or already processed, so distress can never loop round twice. Ours is a simplified teaching version of the same idea.",
+     "do": [
+      {
+       "hl": "u"
+      },
+      {
+       "note": "e4",
+       "x": 400,
+       "y": 410,
+       "text": "published version: explicit bank states; ours: simplified",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One score per bank",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "When the cascade has settled, at a round called T, we add up how much everyone's distress rose. That total is the DebtRank of the bank that failed.",
+     "speak": "When the cascade has settled, at a round called T, we add up how much everyone's distress rose. That total is the Debt Rank of the bank that failed.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "DebtRank: one number per bank",
+       "size": 24
+      },
+      {
+       "eq": "dr",
+       "x": 400,
+       "y": 120,
+       "size": 32,
+       "parts": [
+        [
+         "DebtRank = ",
+         "l"
+        ],
+        [
+         "Σᵢ ",
+         "s"
+        ],
+        [
+         "[hᵢ(T) − hᵢ(0)]",
+         "rise"
+        ],
+        [
+         " · vᵢ",
+         "v",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each term is how much bank i's dial rose, from the start to the settled end.",
+     "do": [
+      {
+       "hl": "dr",
+       "part": "rise",
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 60,
+       "text": "how far each dial rose, start to finish",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And each rise can be weighted by v i, that bank's share of the system, so a big bank counts more. The simplest version gives every bank the same weight.",
+     "do": [
+      {
+       "reveal": "dr",
+       "part": "v"
+      },
+      {
+       "hl": "dr",
+       "part": "v",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 60,
+       "y": 265,
+       "w": 680,
+       "h": 60,
+       "text": "vᵢ: the bank's share of the system (equal in the simplest case)",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The word rank is deliberate. Run it once for each bank as the one that fails, and you can compare: if this one had failed instead, would the damage be bigger or smaller?",
+     "do": [
+      {
+       "hl": "dr"
+      },
+      {
+       "box": "c",
+       "x": 60,
+       "y": 340,
+       "w": 680,
+       "h": 76,
+       "text": "run it for every bank → a ranking",
+       "size": 20,
+       "sub": "not 'how big is it?' but 'how much trouble would its failure cause?'",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A cousin of eigenvector centrality",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If you watched the vectors and eigenvectors class, this may look familiar. Eigenvector centrality scores a node by how important its neighbours are, computed by repeating a calculation until it settles.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same family, different question",
+       "size": 24
+      },
+      {
+       "box": "ev",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "eigenvector centrality\nAx = λx",
+       "size": 22,
+       "sub": "repeat until it settles",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "DebtRank is the same kind of thing: an iterative, repeated calculation over the network. So here's a question. What's the big difference between the two? Pause and decide.",
+     "speak": "Debt Rank is the same kind of thing: an iterative, repeated calculation over the network. So here's a question. What's the big difference between the two? Pause and decide.",
+     "ask": {
+      "q": "Both repeat a calculation over a network until it settles. What is the fundamental difference?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "dr",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "DebtRank\nround-by-round update",
+       "size": 22,
+       "sub": "also repeats until it settles",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Eigenvector centrality describes a fixed property of the network, with no shock involved. DebtRank plays out an event: one shock, moving forward in rounds, until it stops.",
+     "speak": "Eigenvector centrality describes a fixed property of the network, with no shock involved. Debt Rank plays out an event: one shock, moving forward in rounds, until it stops.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 250,
+       "w": 340,
+       "h": 110,
+       "text": "a fixed, timeless score",
+       "size": 22,
+       "sub": "no shock",
+       "tone": "blue"
+      },
+      {
+       "box": "e2",
+       "x": 420,
+       "y": 250,
+       "w": 340,
+       "h": 110,
+       "text": "an event played forward",
+       "size": 22,
+       "sub": "one shock, round by round",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One is a photograph of the network. The other is a film of something happening to it.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "a photograph vs a film",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: four banks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run it. Four banks, A, B, C and D, with invented numbers for teaching. Each row is the bank that gets hurt. Each column is the source of the hurt.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "impact factors Wᵢⱼ (row hurt by column)",
+       "size": 24
+      },
+      {
+       "note": "hj",
+       "x": 450,
+       "y": 82,
+       "text": "source of distress j",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "note": "ch0",
+       "x": 105,
+       "y": 120,
+       "text": "i \\ j",
+       "size": 20
+      },
+      {
+       "note": "ch0",
+       "x": 230,
+       "y": 120,
+       "text": "A",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "ch1",
+       "x": 340,
+       "y": 120,
+       "text": "B",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "ch2",
+       "x": 450,
+       "y": 120,
+       "text": "C",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "ch3",
+       "x": 560,
+       "y": 120,
+       "text": "D",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "rh0",
+       "x": 105,
+       "y": 172,
+       "text": "A",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "rh1",
+       "x": 105,
+       "y": 228,
+       "text": "B",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "rh2",
+       "x": 105,
+       "y": 284,
+       "text": "C",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "rh3",
+       "x": 105,
+       "y": 340,
+       "text": "D",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "m00",
+       "x": 230,
+       "y": 172,
+       "text": "–",
+       "size": 24
+      },
+      {
+       "note": "m01",
+       "x": 340,
+       "y": 172,
+       "text": "0.3",
+       "size": 24
+      },
+      {
+       "note": "m02",
+       "x": 450,
+       "y": 172,
+       "text": "0.1",
+       "size": 24
+      },
+      {
+       "note": "m03",
+       "x": 560,
+       "y": 172,
+       "text": "0.0",
+       "size": 24
+      },
+      {
+       "note": "m10",
+       "x": 230,
+       "y": 228,
+       "text": "0.2",
+       "size": 24
+      },
+      {
+       "note": "m11",
+       "x": 340,
+       "y": 228,
+       "text": "–",
+       "size": 24
+      },
+      {
+       "note": "m12",
+       "x": 450,
+       "y": 228,
+       "text": "0.4",
+       "size": 24
+      },
+      {
+       "note": "m13",
+       "x": 560,
+       "y": 228,
+       "text": "0.1",
+       "size": 24
+      },
+      {
+       "note": "m20",
+       "x": 230,
+       "y": 284,
+       "text": "0.0",
+       "size": 24
+      },
+      {
+       "note": "m21",
+       "x": 340,
+       "y": 284,
+       "text": "0.2",
+       "size": 24
+      },
+      {
+       "note": "m22",
+       "x": 450,
+       "y": 284,
+       "text": "–",
+       "size": 24
+      },
+      {
+       "note": "m23",
+       "x": 560,
+       "y": 284,
+       "text": "0.5",
+       "size": 24
+      },
+      {
+       "note": "m30",
+       "x": 230,
+       "y": 340,
+       "text": "0.1",
+       "size": 24
+      },
+      {
+       "note": "m31",
+       "x": 340,
+       "y": 340,
+       "text": "0.0",
+       "size": 24
+      },
+      {
+       "note": "m32",
+       "x": 450,
+       "y": 340,
+       "text": "0.3",
+       "size": 24
+      },
+      {
+       "note": "m33",
+       "x": 560,
+       "y": 340,
+       "text": "–",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Read the B row, C column: 0.4. If C fully defaulted, B would lose 40% of its own capital on that one exposure. B is heavily exposed to C.",
+     "speak": "Read the B row, C column: nought point four. If C fully defaulted, B would lose 40 percent of its own capital on that one exposure. B is heavily exposed to C.",
+     "do": [
+      {
+       "box": "hi",
+       "x": 395,
+       "y": 203,
+       "w": 110,
+       "h": 50,
+       "text": "",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "pulse": "m12"
+      },
+      {
+       "note": "hn",
+       "x": 580,
+       "y": 425,
+       "text": "W(B,C) = 0.4: B loses 40% of its capital",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now Bank C fails outright. Its dial goes to one. A, B and D all start healthy, at zero.",
+     "do": [
+      {
+       "box": "col",
+       "x": 395,
+       "y": 95,
+       "w": 110,
+       "h": 300,
+       "text": "",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "cn",
+       "x": 160,
+       "y": 410,
+       "text": "C fails: h(C) = 1",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Round one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Round one. Each bank takes its impact factor from C, times C's full distress of one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "round 1: the direct hits",
+       "size": 24
+      },
+      {
+       "box": "bA",
+       "x": 40,
+       "y": 100,
+       "w": 96,
+       "h": 70,
+       "text": "A",
+       "size": 24,
+       "sub": "h 0.00",
+       "tone": "blue"
+      },
+      {
+       "box": "bB",
+       "x": 300,
+       "y": 100,
+       "w": 96,
+       "h": 70,
+       "text": "B",
+       "size": 24,
+       "sub": "h 0.00",
+       "tone": "blue"
+      },
+      {
+       "box": "bC",
+       "x": 170,
+       "y": 220,
+       "w": 96,
+       "h": 70,
+       "text": "C",
+       "size": 24,
+       "sub": "h 1.00",
+       "tone": "red"
+      },
+      {
+       "box": "bD",
+       "x": 170,
+       "y": 340,
+       "w": 96,
+       "h": 70,
+       "text": "D",
+       "size": 24,
+       "sub": "h 0.00",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "bC",
+        "bA"
+       ],
+       "label": "0.1",
+       "tone": "red",
+       "id": "ca"
+      },
+      {
+       "arrow": [
+        "bC",
+        "bB"
+       ],
+       "label": "0.4",
+       "tone": "red",
+       "id": "cb"
+      },
+      {
+       "arrow": [
+        "bC",
+        "bD"
+       ],
+       "label": "0.3",
+       "tone": "red",
+       "id": "cd"
+      }
+     ]
+    },
+    {
+     "say": "So, before I show you: what is B's distress after round one? Pause and work it out.",
+     "ask": {
+      "q": "C has failed (h = 1) and the impact factor of C on B is 0.4. What is B's distress after round one?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "It's 0.4 times one: 0.40. A gets 0.1 times one, 0.10. And D gets 0.3 times one, 0.30. C stays at one, because a default can't get worse.",
+     "speak": "It's nought point four times one: nought point four nought. A gets nought point one times one, nought point one nought. And D gets nought point three times one, nought point three nought. C stays at one, because a default can't get worse.",
+     "do": [
+      {
+       "count": "bA",
+       "from": 0,
+       "to": 0.1,
+       "dp": 2,
+       "pre": "h "
+      },
+      {
+       "count": "bB",
+       "from": 0,
+       "to": 0.4,
+       "dp": 2,
+       "pre": "h "
+      },
+      {
+       "count": "bD",
+       "from": 0,
+       "to": 0.3,
+       "dp": 2,
+       "pre": "h "
+      },
+      {
+       "box": "r1",
+       "x": 450,
+       "y": 100,
+       "w": 320,
+       "h": 160,
+       "text": "A: 0.1 × 1 = 0.10\nB: 0.4 × 1 = 0.40\nD: 0.3 × 1 = 0.30",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If the story stopped here, the total damage to the others would be 0.8. But it doesn't stop.",
+     "speak": "If the story stopped here, the total damage to the others would be nought point eight. But it doesn't stop.",
+     "do": [
+      {
+       "box": "r1t",
+       "x": 450,
+       "y": 290,
+       "w": 320,
+       "h": 70,
+       "text": "round 1 total: 0.80",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Round two",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Round two. Now each bank also takes a hit from the banks that just got newly distressed in round one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "round 2: the knock-on hits",
+       "size": 24
+      },
+      {
+       "box": "bA",
+       "x": 40,
+       "y": 100,
+       "w": 96,
+       "h": 70,
+       "text": "A",
+       "size": 24,
+       "sub": "h 0.10",
+       "tone": "blue"
+      },
+      {
+       "box": "bB",
+       "x": 300,
+       "y": 100,
+       "w": 96,
+       "h": 70,
+       "text": "B",
+       "size": 24,
+       "sub": "h 0.40",
+       "tone": "blue"
+      },
+      {
+       "box": "bC",
+       "x": 330,
+       "y": 340,
+       "w": 96,
+       "h": 70,
+       "text": "C",
+       "size": 24,
+       "sub": "h 1.00",
+       "tone": "red"
+      },
+      {
+       "box": "bD",
+       "x": 120,
+       "y": 330,
+       "w": 96,
+       "h": 70,
+       "text": "D",
+       "size": 24,
+       "sub": "h 0.30",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "bB",
+        "bA"
+       ],
+       "label": "0.3",
+       "tone": "amber",
+       "id": "ba"
+      },
+      {
+       "arrow": [
+        "bA",
+        "bB"
+       ],
+       "label": "0.2",
+       "tone": "amber",
+       "bend": 40,
+       "id": "ab"
+      },
+      {
+       "arrow": [
+        "bD",
+        "bB"
+       ],
+       "label": "0.1",
+       "tone": "amber",
+       "id": "db"
+      },
+      {
+       "arrow": [
+        "bA",
+        "bD"
+       ],
+       "label": "0.1",
+       "tone": "amber",
+       "id": "ad"
+      }
+     ]
+    },
+    {
+     "say": "A is exposed to B, with an impact factor of 0.3, and B just rose by 0.40. So A picks up 0.3 times 0.40, which is 0.12. A goes from 0.10 to 0.22.",
+     "speak": "A is exposed to B, with an impact factor of nought point three, and B just rose by nought point four nought. So A picks up nought point three times nought point four nought, which is nought point one two. A goes from nought point one nought to nought point two two.",
+     "do": [
+      {
+       "count": "bA",
+       "from": 0.1,
+       "to": 0.22,
+       "dp": 2,
+       "pre": "h "
+      },
+      {
+       "box": "r2a",
+       "x": 450,
+       "y": 90,
+       "w": 320,
+       "h": 70,
+       "text": "A: 0.10 + 0.3 × 0.40 = 0.22",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "B is hit by both A and D. 0.2 times 0.10 is 0.02, and 0.1 times 0.30 is 0.03. B goes from 0.40 to 0.45.",
+     "speak": "B is hit by both A and D. nought point two times nought point one nought is nought point nought two, and nought point one times nought point three nought is nought point nought three. B goes from nought point four nought to nought point four five.",
+     "do": [
+      {
+       "count": "bB",
+       "from": 0.4,
+       "to": 0.45,
+       "dp": 2,
+       "pre": "h "
+      },
+      {
+       "box": "r2b",
+       "x": 450,
+       "y": 175,
+       "w": 320,
+       "h": 90,
+       "text": "B: 0.40 + 0.02 + 0.03\n= 0.45",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And D is hit by A: 0.1 times 0.10, so D goes from 0.30 to 0.31. The hits are already shrinking.",
+     "speak": "And D is hit by A: nought point one times nought point one nought, so D goes from nought point three nought to nought point three one. The hits are already shrinking.",
+     "do": [
+      {
+       "count": "bD",
+       "from": 0.3,
+       "to": 0.31,
+       "dp": 2,
+       "pre": "h "
+      },
+      {
+       "box": "r2d",
+       "x": 450,
+       "y": 280,
+       "w": 320,
+       "h": 70,
+       "text": "D: 0.30 + 0.1 × 0.10 = 0.31",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "sh",
+       "x": 610,
+       "y": 395,
+       "text": "the hits shrink each round",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The cascade settles",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "From round three on, the same rule keeps running. Each bank picks up smaller and smaller pieces of its neighbours' newest changes.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "distress, round by round",
+       "size": 24
+      },
+      {
+       "chart": "cv",
+       "x": 40,
+       "y": 70,
+       "w": 480,
+       "h": 350,
+       "title": "",
+       "xd": [
+        0,
+        8
+       ],
+       "yd": [
+        0,
+        0.6
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         8,
+         "8 rounds"
+        ]
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.6,
+         "0.6"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "sB",
+       "chart": "cv",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.4
+        ],
+        [
+         2,
+         0.45
+        ],
+        [
+         3,
+         0.475
+        ],
+        [
+         4,
+         0.4792
+        ],
+        [
+         5,
+         0.4808
+        ],
+        [
+         6,
+         0.4812
+        ],
+        [
+         7,
+         0.4813
+        ],
+        [
+         8,
+         0.4813
+        ]
+       ],
+       "tone": "red",
+       "ms": 1600
+      },
+      {
+       "series": "sD",
+       "chart": "cv",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.3
+        ],
+        [
+         2,
+         0.31
+        ],
+        [
+         3,
+         0.322
+        ],
+        [
+         4,
+         0.3235
+        ],
+        [
+         5,
+         0.3243
+        ],
+        [
+         6,
+         0.3244
+        ],
+        [
+         7,
+         0.3244
+        ],
+        [
+         8,
+         0.3244
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1600
+      },
+      {
+       "series": "sA",
+       "chart": "cv",
+       "pts": [
+        [
+         0,
+         0.0
+        ],
+        [
+         1,
+         0.1
+        ],
+        [
+         2,
+         0.22
+        ],
+        [
+         3,
+         0.235
+        ],
+        [
+         4,
+         0.2425
+        ],
+        [
+         5,
+         0.2438
+        ],
+        [
+         6,
+         0.2443
+        ],
+        [
+         7,
+         0.2444
+        ],
+        [
+         8,
+         0.2444
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "After about seven or eight rounds, the changes are too small to matter, and the system settles. A ends near 0.24, B near 0.48, D near 0.32.",
+     "speak": "After about seven or eight rounds, the changes are too small to matter, and the system settles. A ends near nought point two four, B near nought point four eight, D near nought point three two.",
+     "do": [
+      {
+       "box": "fB",
+       "x": 560,
+       "y": 90,
+       "w": 210,
+       "h": 66,
+       "text": "B ≈ 0.48",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "box": "fD",
+       "x": 560,
+       "y": 175,
+       "w": 210,
+       "h": 66,
+       "text": "D ≈ 0.32",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "fA",
+       "x": 560,
+       "y": 260,
+       "w": 210,
+       "h": 66,
+       "text": "A ≈ 0.24",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson's self-test. Why does B end up the most distressed of the three, rather than A or D? Pause and decide.",
+     "ask": {
+      "q": "Why does Bank B settle highest of the three surviving banks?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Because B had the biggest direct exposure to C, 0.4, against 0.1 for A and 0.3 for D. B started far higher in round one, and the later rounds only add small pieces on top. The direct hit decides most of where you settle.",
+     "speak": "Because B had the biggest direct exposure to C, nought point four, against nought point one for A and nought point three for D. B started far higher in round one, and the later rounds only add small pieces on top. The direct hit decides most of where you settle.",
+     "do": [
+      {
+       "box": "why",
+       "x": 560,
+       "y": 345,
+       "w": 210,
+       "h": 70,
+       "text": "biggest direct\nexposure to C",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bigger than the shock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now add up the distress the failure caused in the other three: 0.24, plus 0.48, plus 0.32.",
+     "speak": "Now add up the distress the failure caused in the other three: nought point two four, plus nought point four eight, plus nought point three two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the shock vs the damage it caused",
+       "size": 24
+      },
+      {
+       "chart": "tot",
+       "x": 60,
+       "y": 70,
+       "w": 400,
+       "h": 340,
+       "title": "",
+       "xd": [
+        0.3,
+        2.7
+       ],
+       "yd": [
+        0,
+        1.2
+       ],
+       "xt": [
+        [
+         1,
+         "the shock"
+        ],
+        [
+         2,
+         "induced"
+        ]
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1.0"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b1",
+       "chart": "tot",
+       "data": [
+        [
+         1,
+         1.0,
+         "1.00",
+         "blue"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "Before I add it: will the total be smaller than the one bank that failed, the same, or bigger? Pause and decide.",
+     "ask": {
+      "q": "The shock was one bank failing, a size of 1.00. Will the total induced distress be smaller, the same, or bigger?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "It's 1.04. Bigger than the shock that started it. The network didn't just share out the loss. It added to it.",
+     "speak": "It's 1 point nought four. Bigger than the shock that started it. The network didn't just share out the loss. It added to it.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "tot",
+       "data": [
+        [
+         2,
+         1.04,
+         "1.04",
+         "red"
+        ]
+       ],
+       "bw": 90
+      },
+      {
+       "box": "sum",
+       "x": 490,
+       "y": 90,
+       "w": 280,
+       "h": 120,
+       "text": "0.24 + 0.48 + 0.32\n= 1.04",
+       "size": 22,
+       "sub": "vs a shock of 1.00",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "You might expect a failure to be like slicing a pie: the same amount of pain, cut into smaller pieces for everyone. But each round of knock-on hits added a little extra on top. That extra is what makes contagion dangerous.",
+     "do": [
+      {
+       "box": "pie",
+       "x": 490,
+       "y": 230,
+       "w": 280,
+       "h": 90,
+       "text": "not a pie shared out",
+       "size": 21,
+       "sub": "each round adds extra",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And this is a tiny four-bank toy. A bigger, more tightly connected network, with larger impact factors, can amplify one default far more.",
+     "do": [
+      {
+       "box": "big",
+       "x": 490,
+       "y": 340,
+       "w": 280,
+       "h": 76,
+       "text": "bigger, denser web\n→ more amplification",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your risk is your neighbours' risk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a prediction from the lesson. Bank A doesn't change anything: its exposure to C stays at 0.1. But B halves its own exposure to C, from 0.4 to 0.2.",
+     "speak": "Now a prediction from the lesson. Bank A doesn't change anything: its exposure to C stays at nought point one. But B halves its own exposure to C, from nought point four to nought point two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "change B, watch A",
+       "size": 24
+      },
+      {
+       "box": "bA",
+       "x": 40,
+       "y": 100,
+       "w": 96,
+       "h": 70,
+       "text": "A",
+       "size": 24,
+       "sub": "h 0.00",
+       "tone": "blue"
+      },
+      {
+       "box": "bB",
+       "x": 300,
+       "y": 100,
+       "w": 96,
+       "h": 70,
+       "text": "B",
+       "size": 24,
+       "sub": "h 0.00",
+       "tone": "blue"
+      },
+      {
+       "box": "bC",
+       "x": 170,
+       "y": 220,
+       "w": 96,
+       "h": 70,
+       "text": "C",
+       "size": 24,
+       "sub": "h 1.00",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "bC",
+        "bA"
+       ],
+       "label": "0.1",
+       "tone": "red",
+       "id": "ca"
+      },
+      {
+       "arrow": [
+        "bC",
+        "bB"
+       ],
+       "label": "0.2",
+       "tone": "green",
+       "id": "cb"
+      },
+      {
+       "note": "was",
+       "x": 220,
+       "y": 420,
+       "text": "B's exposure to C: 0.4 → 0.2",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "bB",
+        "bA"
+       ],
+       "label": "0.3",
+       "tone": "amber",
+       "bend": -30,
+       "id": "ba"
+      }
+     ]
+    },
+    {
+     "say": "What is A's distress after round two now? Pause and work it out.",
+     "ask": {
+      "q": "W(A,C) stays 0.1, W(B,C) falls to 0.2, and A's exposure to B is 0.3. What is A's distress after round two?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "It's 0.16. Round one: A still takes 0.10, and B takes only 0.20. Round two: A adds 0.3 times 0.20, which is 0.06. So 0.16, not 0.22.",
+     "speak": "It's nought point one six. Round one: A still takes nought point one nought, and B takes only nought point two nought. Round two: A adds nought point three times nought point two nought, which is nought point nought six. So nought point one six, not nought point two two.",
+     "do": [
+      {
+       "count": "bA",
+       "from": 0,
+       "to": 0.16,
+       "dp": 2,
+       "pre": "h "
+      },
+      {
+       "sub": "bB",
+       "text": "h 0.20"
+      },
+      {
+       "box": "ans",
+       "x": 450,
+       "y": 100,
+       "w": 320,
+       "h": 110,
+       "text": "round 1: A 0.10, B 0.20\nround 2: A + 0.3 × 0.20\n= 0.16 (was 0.22)",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A did nothing, yet it's safer, because the bank it's exposed to is less exposed. That's contagion in one line: your risk depends on your counterparties' exposures, not only your own.",
+     "do": [
+      {
+       "box": "key",
+       "x": 450,
+       "y": 230,
+       "w": 320,
+       "h": 90,
+       "text": "your risk includes your\ncounterparties' exposures",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The practice rounds push it further. Give A an exposure to C of just 0.05, and B a big one of 0.5, and A's distress quadruples in round two, from 0.05 to 0.20, mostly through B.",
+     "speak": "The practice rounds push it further. Give A an exposure to C of just nought point nought five, and B a big one of nought point five, and A's distress quadruples in round two, from nought point nought five to nought point two nought, mostly through B.",
+     "do": [
+      {
+       "box": "q4",
+       "x": 450,
+       "y": 340,
+       "w": 320,
+       "h": 76,
+       "text": "A lends C just 0.05…\n…still ends round 2 at 0.20",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which bank to test first?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how the machinery gets used. Picture a financial stability team at a central bank, with a deadline and time to stress-test only one of four banks.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a regulator's choice",
+       "size": 24
+      },
+      {
+       "icon": "cb",
+       "name": "govt",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "central bank"
+      },
+      {
+       "box": "cA",
+       "x": 230,
+       "y": 100,
+       "w": 110,
+       "h": 62,
+       "text": "A",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "cB",
+       "x": 365,
+       "y": 100,
+       "w": 110,
+       "h": 62,
+       "text": "B",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "cC",
+       "x": 500,
+       "y": 100,
+       "w": 110,
+       "h": 62,
+       "text": "C",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "cD",
+       "x": 635,
+       "y": 100,
+       "w": 110,
+       "h": 62,
+       "text": "D",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Simple exposure totals, how much each bank is owed by everyone else, might rank them one way.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 230,
+       "y": 200,
+       "w": 515,
+       "h": 70,
+       "text": "exposure totals: one ranking",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "DebtRank asks a sharper question. Run the cascade starting from each bank in turn, and flag the one whose failure causes the most downstream distress once it all settles.",
+     "speak": "Debt Rank asks a sharper question. Run the cascade starting from each bank in turn, and flag the one whose failure causes the most downstream distress once it all settles.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 230,
+       "y": 285,
+       "w": 515,
+       "h": 70,
+       "text": "DebtRank: whose failure spreads furthest?",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "pulse": "cC"
+      }
+     ]
+    },
+    {
+     "say": "The Federal Reserve, the Bank of England and other regulators run this kind of exercise on real exposure data that banks report to them.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "run on reported exposure data, by regulators",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "AIG: the protection it sold",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This actually happened. Through the mid-2000s, the insurer AIG, through its Financial Products unit, sold credit default swaps to large banks in the US and Europe.",
+     "speak": "This actually happened. Through the mid-2000s, the insurer A I G, through its Financial Products unit, sold credit default swaps to large banks in the US and Europe.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "AIG, before September 2008",
+       "size": 24
+      },
+      {
+       "box": "aig",
+       "x": 270,
+       "y": 200,
+       "w": 260,
+       "h": 76,
+       "text": "AIG",
+       "size": 26,
+       "sub": "Financial Products",
+       "tone": "amber"
+      },
+      {
+       "icon": "k0",
+       "name": "bank",
+       "x": 60,
+       "y": 80,
+       "s": 0.6,
+       "tone": "blue"
+      },
+      {
+       "icon": "k1",
+       "name": "bank",
+       "x": 60,
+       "y": 300,
+       "s": 0.6,
+       "tone": "blue"
+      },
+      {
+       "icon": "k2",
+       "name": "bank",
+       "x": 640,
+       "y": 80,
+       "s": 0.6,
+       "tone": "blue"
+      },
+      {
+       "icon": "k3",
+       "name": "bank",
+       "x": 640,
+       "y": 300,
+       "s": 0.6,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "aig",
+        "k0"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "aig",
+        "k1"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "aig",
+        "k2"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "aig",
+        "k3"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A credit default swap is insurance against a bond going bad. These swaps protected the banks' holdings of the top-rated slices of mortgage-backed bonds called CDOs.",
+     "speak": "A credit default swap is insurance against a bond going bad. These swaps protected the banks' holdings of the top-rated slices of mortgage-backed bonds called C D Os.",
+     "do": [
+      {
+       "icon": "sh",
+       "name": "shield",
+       "x": 355,
+       "y": 80,
+       "s": 0.8,
+       "tone": "green",
+       "label": "protection"
+      }
+     ]
+    },
+    {
+     "say": "With AIG standing behind them, the banks treated those positions as close to riskless.",
+     "speak": "With A I G standing behind them, the banks treated those positions as close to riskless.",
+     "do": [
+      {
+       "note": "rl",
+       "x": 400,
+       "y": 310,
+       "text": "banks: 'hedged, so close to riskless'",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But the contracts had a catch. AIG had to post collateral, cash put up as security, if the protected bonds fell in value, or if AIG's own credit rating was cut.",
+     "speak": "But the contracts had a catch. A I G had to post collateral, cash put up as security, if the protected bonds fell in value, or if A I G's own credit rating was cut.",
+     "do": [
+      {
+       "box": "catch",
+       "x": 170,
+       "y": 345,
+       "w": 460,
+       "h": 80,
+       "text": "the catch: post cash if values fall\nor if AIG is downgraded",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "AIG: too interconnected to fail",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "As the US housing market turned in 2007 and 2008, those bonds lost value and the collateral calls grew.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "September 2008",
+       "size": 24
+      },
+      {
+       "box": "c1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "house prices fall",
+       "size": 20,
+       "sub": "CDOs lose value",
+       "tone": "red"
+      },
+      {
+       "box": "c2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "AIG must post cash",
+       "size": 20,
+       "sub": "collateral calls grow",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On the fifteenth of September 2008, the same day Lehman Brothers filed for bankruptcy, the rating agencies downgraded AIG. That triggered more collateral demands than it could meet.",
+     "speak": "On the fifteenth of September 2008, the same day Lehman Brothers filed for bankruptcy, the rating agencies downgraded A I G. That triggered more collateral demands than it could meet.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "downgrade, 15 Sept",
+       "size": 20,
+       "sub": "more than it can pay",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ]
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The next day, the New York Fed agreed to lend AIG up to $85 billion, and the US government took a stake of about four-fifths of the company. Support later grew well beyond that.",
+     "speak": "The next day, the New York Fed agreed to lend A I G up to eighty five billion dollars, and the US government took a stake of about four-fifths of the company. Support later grew well beyond that.",
+     "do": [
+      {
+       "box": "c5",
+       "x": 285,
+       "y": 215,
+       "w": 230,
+       "h": 100,
+       "text": "rescue, 16 Sept",
+       "size": 20,
+       "sub": "up to $85bn",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Why rescue it? Officials argued that a messy AIG failure would have pushed losses into every bank whose hedge it had written, all at once. In network terms, AIG was a node with large impact factors into many banks.",
+     "speak": "Why rescue it? Officials argued that a messy A I G failure would have pushed losses into every bank whose hedge it had written, all at once. In network terms, A I G was a node with large impact factors into many banks.",
+     "do": [
+      {
+       "box": "c4",
+       "x": 540,
+       "y": 215,
+       "w": 230,
+       "h": 100,
+       "text": "the network",
+       "size": 20,
+       "sub": "every edge at once",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c4",
+        "c5"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Not too big to fail. Too interconnected to fail. Its own losses were one thing. The distress it would cause across the network was the reason for the rescue.",
+     "do": [
+      {
+       "box": "tif",
+       "x": 60,
+       "y": 345,
+       "w": 680,
+       "h": 70,
+       "text": "judged too interconnected to fail, not too big",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "You're the bank",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put yourself in the lesson's drill. It's the fifteenth of September 2008. You run risk at a big bank. You hold those top-rated CDO slices, hedged with swaps bought from AIG.",
+     "speak": "Put yourself in the lesson's drill. It's the fifteenth of September 2008. You run risk at a big bank. You hold those top-rated C D O slices, hedged with swaps bought from A I G.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "scenario drill · 15 September 2008",
+       "size": 24
+      },
+      {
+       "box": "you",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 80,
+       "text": "you: CDO slices, hedged with AIG's protection",
+       "size": 21,
+       "sub": "Lehman filed today · AIG downgraded today",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "AIG wrote the same protection for many other banks. How do you treat your position? Pause and decide.",
+     "speak": "A I G wrote the same protection for many other banks. How do you treat your position? Pause and decide.",
+     "ask": {
+      "q": "Your hedge was written by AIG, which was just downgraded and wrote the same protection for many banks. How do you treat the position?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "The network view: treat the hedge as exposure to AIG. Assume its failure would hit every bank it protected at once, and size the position as if it might be unhedged.",
+     "speak": "The network view: treat the hedge as exposure to A I G. Assume its failure would hit every bank it protected at once, and size the position as if it might be unhedged.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 76,
+       "text": "the hedge is a claim on one node: size as if unhedged",
+       "size": 21,
+       "sub": "its failure hits your counterparties the same week",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Saying nothing has changed misses that the hedge fails exactly when you need it. And trusting AIG to absorb its own losses because it's huge is the too-big-to-fail view, the one this lesson is about getting past.",
+     "speak": "Saying nothing has changed misses that the hedge fails exactly when you need it. And trusting A I G to absorb its own losses because it's huge is the too-big-to-fail view, the one this lesson is about getting past.",
+     "do": [
+      {
+       "box": "no1",
+       "x": 60,
+       "y": 275,
+       "w": 330,
+       "h": 80,
+       "text": "'nothing has changed'",
+       "size": 20,
+       "sub": "the hedge fails when needed",
+       "tone": "red"
+      },
+      {
+       "box": "no2",
+       "x": 410,
+       "y": 275,
+       "w": 330,
+       "h": 80,
+       "text": "'AIG is huge, it'll cope'",
+       "size": 20,
+       "sub": "too-big-to-fail thinking",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In the end, the bank counterparties were paid the full value of their protection. Their hedges held because of the rescue, not because of AIG.",
+     "speak": "In the end, the bank counterparties were paid the full value of their protection. Their hedges held because of the rescue, not because of A I G.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "hedges held because of the rescue, not because of AIG",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "AIG also shows where the simple model breaks. In our cascade the impact factors are fixed. At AIG, the edges were contingent: they changed with events.",
+     "speak": "A I G also shows where the simple model breaks. In our cascade the impact factors are fixed. At A I G, the edges were contingent: they changed with events.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where the textbook version breaks",
+       "size": 24
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 120,
+       "text": "edges were contingent",
+       "size": 20,
+       "sub": "collateral owed rose as things fell",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The collateral it owed jumped with every fall in the bonds' value and with its own downgrade. So the weights grew exactly as distress rose.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 120,
+       "text": "cash travelled first",
+       "size": 20,
+       "sub": "demanded before any default",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And the first thing to travel wasn't a default. It was cash, demanded immediately, which drained AIG before it ever failed. The rehypothecation class shows how collateral calls travel as cash.",
+     "speak": "And the first thing to travel wasn't a default. It was cash, demanded immediately, which drained A I G before it ever failed. The rehypothecation class shows how collateral calls travel as cash.",
+     "do": [
+      {
+       "note": "rh",
+       "x": 400,
+       "y": 225,
+       "text": "see: the rehypothecation and collateral chains class",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Nobody could run the cascade beforehand, either. The swap exposures were private contracts that no single supervisor saw in full. And because the rescue stopped the cascade, AIG's real DebtRank was never observed.",
+     "speak": "Nobody could run the cascade beforehand, either. The swap exposures were private contracts that no single supervisor saw in full. And because the rescue stopped the cascade, A I G's real Debt Rank was never observed.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 260,
+       "w": 350,
+       "h": 120,
+       "text": "data no one saw in full",
+       "size": 20,
+       "sub": "private bilateral contracts",
+       "tone": "amber"
+      },
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 260,
+       "w": 350,
+       "h": 120,
+       "text": "never observed",
+       "size": 20,
+       "sub": "the rescue stopped the cascade",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it's used, and the pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice, Battiston and colleagues' 2012 paper applied DebtRank to Federal Reserve data on emergency lending during the crisis. A handful of institutions were far more central than their size suggested.",
+     "speak": "In practice, Battiston and colleagues' 2012 paper applied Debt Rank to Federal Reserve data on emergency lending during the crisis. A handful of institutions were far more central than their size suggested.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "in practice, and where it goes wrong",
+       "size": 24
+      },
+      {
+       "box": "u0",
+       "x": 40,
+       "y": 72,
+       "w": 720,
+       "h": 62,
+       "text": "2012: Fed emergency-lending data",
+       "size": 20,
+       "sub": "a few were far more central than their size",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Since then, versions of it feed into stress tests, extra capital charges for the biggest global banks, and monitoring of bank-to-bank networks. It is a regulator's tool, and it is not part of any strategy here.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 142,
+       "w": 720,
+       "h": 62,
+       "text": "stress tests · surcharges for global banks · monitoring",
+       "size": 20,
+       "sub": "a financial-stability tool, not a strategy here",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Pitfall one: a correlation network says two things tend to move together. An exposure network says if one fails, the other loses money. Running a cascade over correlations treats co-movement as a loss channel. That's a category error.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 214,
+       "w": 350,
+       "h": 82,
+       "text": "1. correlation ≠ exposure",
+       "size": 20,
+       "sub": "move together ≠ lose money",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Pitfall two: here's a self-test question. What stops anyone outside a regulator from running a real DebtRank on a real banking system? Pause and decide.",
+     "speak": "Pitfall two: here's a self-test question. What stops anyone outside a regulator from running a real Debt Rank on a real banking system? Pause and decide.",
+     "ask": {
+      "q": "What is the practical obstacle to anyone outside a regulator running a genuine DebtRank?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "The data. You need exactly how much each bank is exposed to every other, against its capital. That's confidential, reported only to regulators. Understanding the algorithm doesn't help without it.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 214,
+       "w": 350,
+       "h": 82,
+       "text": "2. the data is the hard part",
+       "size": 20,
+       "sub": "confidential, held by regulators",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Pitfalls three and four: our rule is a teaching simplification. And everything depends on the impact factors, which rest on assumptions, like how much is lost in a default and whether fire sales are counted. Different reasonable choices can reorder the ranking.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 306,
+       "w": 350,
+       "h": 82,
+       "text": "3. our rule is simplified",
+       "size": 20,
+       "sub": "not the published algorithm",
+       "tone": "amber"
+      },
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 306,
+       "w": 350,
+       "h": 82,
+       "text": "4. only as good as Wᵢⱼ",
+       "size": 20,
+       "sub": "assumptions change the ranking",
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "same network, different assumptions → different rankings",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk built or tested? DebtRank itself: nothing. The desk has no exposure-network data, and the bilateral data it needs is held by regulators.",
+     "speak": "What has this desk built or tested? Debt Rank itself: nothing. The desk has no exposure-network data, and the bilateral data it needs is held by regulators.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "this project: concept only",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 76,
+       "text": "DebtRank: not built, not used in any strategy",
+       "size": 21,
+       "sub": "no exposure-network data on this desk",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson lists one idea as not tested here: that stress at a highly connected bank warns that markets will run wider next. The evidence ledger has no entry for it, so the lesson's box is still current.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 165,
+       "w": 720,
+       "h": 76,
+       "text": "'stress at a connected bank → wider markets next'",
+       "size": 21,
+       "sub": "hasn't been tested here · no ledger entry",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The lesson sketches how it could be tested: days when a big-bank share index falls at least three standard deviations more than the S&P 500, then the next five sessions' range on SPX500 and EUR/USD, against matched control days. Even a pass would test the proxy, not the network.",
+     "speak": "The lesson sketches how it could be tested: days when a big-bank share index falls at least three standard deviations more than the S and P five hundred, then the next five sessions' range on S P X five hundred and euro dollar, against matched control days. Even a pass would test the proxy, not the network.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 255,
+       "w": 720,
+       "h": 76,
+       "text": "proxy: big-bank index ≥ 3σ worse than S&P 500",
+       "size": 20,
+       "sub": "next 5 sessions' range vs matched days · tests the proxy",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The nearest thing in the ledger is a different kind of network, built from how ten markets' ranges move together. That one was tested, and it didn't predict the next day's range once VIX, correlation and recent ranges were in. That's a co-movement network, not an exposure one, exactly the pitfall from before.",
+     "do": [
+      {
+       "box": "d",
+       "x": 40,
+       "y": 345,
+       "w": 720,
+       "h": 76,
+       "text": "connectedness of 10 markets: no range forecast",
+       "size": 20,
+       "sub": "a co-movement network, not an exposure network",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Systemic risk is a network problem. Banks are nodes, exposures are edges, and the impact factor is the share of capital one bank loses if another fails.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "banks = nodes, exposures = edges",
+       "size": 22,
+       "sub": "impact factor: share of capital lost if the other fails",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "DebtRank passes only the newest distress along each edge, round by round, capped at one, until it settles. Then it adds up the damage. In our example, one failure of 1.00 caused 1.04 in the others.",
+     "speak": "Debt Rank passes only the newest distress along each edge, round by round, capped at one, until it settles. Then it adds up the damage. In our example, one failure of 1 point nought nought caused 1 point nought four in the others.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "pass on only the newest distress, cap at 1",
+       "size": 22,
+       "sub": "one failure of 1.00 → 1.04 induced",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And read it with care. Real edges move with events, the data is held by regulators, and it's a stability tool, not a trading signal.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "contingent edges · confidential data",
+       "size": 22,
+       "sub": "a regulator's tool, not a signal",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live two-round calculator, three practice rounds and the AIG drill. Thanks for watching.",
+     "speak": "The full lesson has the live two-round calculator, three practice rounds and the A I G drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: the calculator, practice rounds, the AIG drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

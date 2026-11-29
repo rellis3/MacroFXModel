@@ -883,6 +883,13 @@
    "lesson": "lessons/swap-curves-ois.html"
   },
   {
+   "slug": "systemic-risk-networks",
+   "title": "Systemic risk and contagion networks, from scratch",
+   "minutes": 17,
+   "blurb": "One bank fails and the damage travels down a web of exposures. DebtRank measures how far, round by round, and why the total can be bigger than the shock. No maths background needed.",
+   "lesson": "lessons/systemic-risk-networks.html"
+  },
+  {
    "slug": "tail-risk-hedging-convexity",
    "title": "Tail-risk hedging and convexity, from scratch",
    "minutes": 19,
