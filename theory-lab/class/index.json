@@ -85,6 +85,13 @@
    "lesson": "lessons/bootstrapping-monte-carlo.html"
   },
   {
+   "slug": "calculus-for-finance",
+   "title": "Calculus for finance, from scratch",
+   "minutes": 16,
+   "blurb": "Slopes, areas and the two-term Taylor guess behind delta, gamma and volatility drag. No maths background needed.",
+   "lesson": "lessons/calculus-for-finance.html"
+  },
+  {
    "slug": "central-bank-policy",
    "title": "Central bank policy, from scratch",
    "minutes": 20,
