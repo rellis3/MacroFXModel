@@ -3,7 +3,7 @@
 //   VIDEOS   every H.E.L.I.X. video by London day, newest first, programmes in broadcast order; a card plays in place (youtube-nocookie, one player at a time).
 //   PODCAST  the episodes by day and one audio player: play/pause, scrubber, 1x / 1.25x / 1.5x, the place in each episode kept in this browser.
 // Unlisted videos stay unlisted: nothing here lists them anywhere, it only embeds them for the owner. Description only.
-import { groupByDay, filterItems, partsIn, clock, thumbUrl, embedUrl, watchUrl, londonTime, londonDate, resumeAt, nextSpeed, trimPositions, safeSrc, PART_LABEL } from './mediaCore.js';
+import { groupByDay, filterItems, partsIn, clock, thumbUrl, embedUrl, watchUrl, londonTime, londonDate, resumeAt, nextSpeed, trimPositions, safeSrc, PART_LABEL, scoreText } from './mediaCore.js';
 
 const LS_POS = 'helixMedia:pos:v1', LS_UI = 'helixMedia:ui:v1';
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
@@ -112,7 +112,7 @@ export function mount(root, opts = {}) {
     const cards = days.map(d => `<div class="mx-day">${esc(d.label)}</div><div class="mx-grid">${d.items.map(v => { const url = esc(watchUrl(v.id, v.format)); return `<div class="mx-card" data-card="${esc(v.id)}">
         <button class="mx-media" data-play="${esc(v.id)}" aria-label="Play ${esc(v.title)}"><img loading="lazy" alt="" src="${esc(thumbUrl(v.id))}"><span class="mx-play"></span>${v.seconds ? `<span class="mx-len">${esc(clock(v.seconds))}</span>` : ''}</button>
         <div class="mx-body"><div class="mx-t">${esc(v.title)}</div>
-        <div class="mx-meta"><span class="mx-badge ${esc(v.part)}">${esc(PART_LABEL[v.part] ?? v.part)}</span><span>${esc(londonTime(v.at))}</span><a href="${url}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div></div></div>`; }).join('')}</div>`).join('');
+        <div class="mx-meta"><span class="mx-badge ${esc(v.part)}">${esc(PART_LABEL[v.part] ?? v.part)}</span><span>${esc(londonTime(v.at))}</span><a href="${url}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div>${(() => { const t = scoreText(S.scores?.[londonDate(v.at)]); return t ? `<div class="mx-meta" title="That day's evening self-score and fact check (Helix Diary)"><span>${esc(t)}</span></div>` : ''; })()}</div></div>`; }).join('')}</div>`).join('');
     return `${filtersHtml(S.videos)}<div class="mx-n">${list.length} of ${S.videos.length} video${S.videos.length === 1 ? '' : 's'} · unlisted on YouTube, shown only to you</div>
       ${cards || `<div class="mx-empty">${S.videos.length ? 'No video matches these filters.' : 'No videos yet. They appear here as the laptop uploads them; earlier ones come in with jarvis_broadcast/backfill_media.py.'}</div>`}`;
   }
@@ -189,7 +189,7 @@ export function mount(root, opts = {}) {
       if (r.status === 401 || r.status === 403) throw new Error('Media is owner only: sign in with the main login.');
       const j = await r.json().catch(() => null);
       if (!r.ok || !j?.ok) throw new Error(j?.error ? `The media list did not load: ${j.error}` : `The media list did not load (HTTP ${r.status}).`);
-      S.videos = Array.isArray(j.videos) ? j.videos : []; S.podcasts = Array.isArray(j.podcasts) ? j.podcasts : []; S.feed = typeof j.podcastFeed === 'string' && j.podcastFeed.startsWith('/api/helix/podcast/') ? j.podcastFeed : null; S.err = null;
+      S.videos = Array.isArray(j.videos) ? j.videos : []; S.scores = j.scores && typeof j.scores === 'object' ? j.scores : {}; S.podcasts = Array.isArray(j.podcasts) ? j.podcasts : []; S.feed = typeof j.podcastFeed === 'string' && j.podcastFeed.startsWith('/api/helix/podcast/') ? j.podcastFeed : null; S.err = null;
     } catch (e) { S.err = e.message; }
     S.loaded = true; paint();
   }

@@ -11,6 +11,7 @@
 import { readStore, KV_KEY } from './helixBroadcastCore.js';
 import { pushOk, feedKey } from './helixBroadcast.js';
 import { HIDDEN_KEY, readHidden, ARCHIVE_KEY, readArchive, publishedVideos, mergeVideos, validateBackfill, podcastRows } from './helixMediaCore.js';
+import { dayScore, londonDate } from '../terminal/mediaCore.js';
 
 export async function mount(app, deps) {
   const { express, kv } = deps;
@@ -23,6 +24,20 @@ export async function mount(app, deps) {
     return r;
   }));
   const r2On = () => !!r2?.configured?.();
+  // each video card's day score (helix/scores/<date>.json + helix/factcheck/<date>.json): one compact row per London day, cached (a past day for good, today 10 minutes), at most 90 days
+  const dayScores = new Map();
+  async function scoresFor(videos) {
+    const today = londonDate(new Date().toISOString()), dates = [...new Set(videos.map(v => londonDate(v.at)).filter(Boolean))].slice(0, 30), out = {};
+    for (const d of dates) {
+      const hit = dayScores.get(d);
+      if (hit && (hit.past || Date.now() - hit.at < 10 * 60e3)) { if (hit.v) out[d] = hit.v; continue; }      // a day read once it was past is settled
+      const [s, f] = await Promise.all([r2.getJSON(`helix/scores/${d}.json`).catch(() => null), r2.getJSON(`helix/factcheck/${d}.json`).catch(() => null)]);
+      const v = dayScore(s, f); dayScores.delete(d); dayScores.set(d, { at: Date.now(), past: d < today, v });
+      while (dayScores.size > 90) dayScores.delete(dayScores.keys().next().value);
+      if (v) out[d] = v;
+    }
+    return out;
+  }
 
   app.get('/api/helix/media', deps.ownerOnly, async (req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -33,7 +48,9 @@ export async function mount(app, deps) {
       const r = await withArchive(a => { const m = mergeVideos(a, pub); return { ...m, write: m.added > 0 }; });
       const idx = await r2.getJSON('helix/podcast/index.json').catch(() => null);
       const hidden = new Set(readHidden(await r2.getJSON(HIDDEN_KEY).catch(() => null)));
-      res.json({ ok: true, videos: r.videos.filter(v => !hidden.has(v.id)), hiddenCount: hidden.size, podcasts: podcastRows(idx?.episodes, feedBase), podcastFeed: feedBase && `${feedBase}/feed.xml`, archive: true });
+      const videos = r.videos.filter(v => !hidden.has(v.id));
+      let scores = {}; try { scores = await scoresFor(videos); } catch (e) { scores = {}; }
+      res.json({ ok: true, videos, hiddenCount: hidden.size, podcasts: podcastRows(idx?.episodes, feedBase), podcastFeed: feedBase && `${feedBase}/feed.xml`, archive: true, scores });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
 

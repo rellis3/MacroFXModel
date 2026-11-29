@@ -32,6 +32,28 @@ export function dayHtml(d, esc, views = null) {
   const tags = [d.unusual ? `unusual (up to ${d.maxRatio}× usual)` : 'no market at twice its usual', ...(d.families ?? [])].map(esc).join(' · ');
   return `<div style="color:var(--tx2);font-size:11px">${tags}</div>${parts}`;
 }
+const OUT = { agrees: ['✓', 'var(--up)'], disagrees: ['✗', 'var(--dn)'], 'single-source': ['·', 'var(--tx2)'], 'no second source': ['–', 'var(--tx2)'] };
+/** FACT CHECK of one day as HTML (pure). fc = /api/helix/factcheck reply. Each spoken number, its second source and the outcome; the feeds a second source disagreed with. */
+export function factcheckHtml(fc, esc) {
+  if (!fc?.ok) return `<div style="color:var(--tx2);font-size:11px">${esc(fc?.error ?? 'No fact check for that day.')}</div>`;
+  const c = fc.counts ?? {}, rows = (fc.spoken ?? []).map(x => { const m = OUT[x.outcome] ?? OUT['no second source']; return `<div style="font-size:11px"><span style="color:${m[1]}" title="${esc(x.outcome)}">${m[0]}</span> ${esc(x.kind)} ${esc(x.key)} ${esc(String(x.value))}${x.date ? ` <span style="color:var(--tx2)">(${esc(x.date)})</span>` : ''} <span style="color:var(--tx2)">${esc(x.why ?? '')}</span></div>`; }).join('');
+  const feeds = (fc.disputedFeeds ?? []).length ? `<div style="color:var(--dn);font-size:11px">Feeds a second source disagreed with: ${esc(fc.disputedFeeds.join(', '))}</div>` : '';
+  return `<div style="margin:6px 0;padding:5px;border:1px solid var(--line)"><div style="color:var(--gold);font-size:10px">NUMBERS CHECKED AGAINST A SECOND SOURCE · ${c.agrees ?? 0} agree · ${c.disagrees ?? 0} disputed · ${(c['single-source'] ?? 0) + (c['no second source'] ?? 0)} with no second source</div>${feeds}${rows || '<div style="color:var(--tx2);font-size:11px">No checkable number was spoken.</div>'}</div>`;
+}
+/** THE MONTHLY CALIBRATION REPORT as HTML (pure). r = /api/helix/calibration reply. */
+export function calibrationHtml(r, esc) {
+  if (!r?.ok) return `<div style="color:var(--tx2)">${esc(r?.error ?? 'The calibration route is not available (owner login).')}</div>`;
+  const tr = t => (t ? `${t.dir === 'up' ? '▲' : t.dir === 'down' ? '▼' : '='} ${pc(t.last30)} vs ${pc(t.prior30)}` : '–');
+  const rows = Object.entries(r.kinds ?? {}).map(([id, k]) => `<tr><td title="${esc(k.rule ?? '')}">${esc(k.label ?? id)}</td><td style="text-align:right">${k.n ? `${k.hits} / ${k.n}` : '–'}</td><td style="text-align:right">${pc(k.rate)}</td><td style="text-align:right;color:var(--tx2)">${k.n ? `${pc(k.lo)}–${pc(k.hi)}` : ''}</td><td style="text-align:right;color:var(--tx2)">${esc(tr(k.trend))}</td><td style="text-align:right">${esc(k.level)}</td></tr>`).join('');
+  const feeds = Object.entries(r.factcheck?.feeds ?? {}).map(([f, e]) => `<tr><td>${esc(f)}</td><td style="text-align:right">${e.disagrees} / ${e.checked}</td><td style="text-align:right;color:var(--tx2)">${e.days}</td></tr>`).join('');
+  const fl = r.feedHealth?.flagged?.length ? `<div style="color:var(--dn);font-size:11px;margin-top:4px">Flagged now (pre-air): ${esc(r.feedHealth.flagged.join(', '))}</div>` : '';
+  const th = r.thresholds ?? {};
+  return `<table style="width:100%;border-collapse:collapse;font-size:11px"><tr style="color:var(--tx2)"><td>CLAIM (last ${esc(String(r.windowDays ?? 60))} days)</td><td style="text-align:right">HELD / CHECKED</td><td style="text-align:right">RATE</td><td style="text-align:right">95% INTERVAL</td><td style="text-align:right">30 vs 30 DAYS</td><td style="text-align:right">WORDING</td></tr>${rows}</table>
+    <div style="color:var(--tx2);font-size:10px;margin:3px 0 8px">Wording: plain (held at least ${pc(th.plainRate)} of at least ${th.minN} checks, interval low at least ${pc(th.plainLo)}) may say its record once a programme; soft (at most ${pc(th.softRate)}) is softened; under ${th.minN} checks says nothing extra.</div>
+    <table style="width:100%;border-collapse:collapse;font-size:11px"><tr style="color:var(--tx2)"><td>FEED (fact check, last 30 days)</td><td style="text-align:right">DISPUTED / CHECKED</td><td style="text-align:right">DAYS DISPUTED</td></tr>${feeds || '<tr><td colspan="3" style="color:var(--tx2)">No fact check stored yet.</td></tr>'}</table>${fl}
+    ${(r.fix ?? []).length ? `<div style="margin-top:6px"><div style="color:var(--gold);font-size:10px">FOR YOU TO DECIDE</div>${r.fix.map(x => `<div style="font-size:11px">• ${esc(x)}</div>`).join('')}</div>` : '<div style="color:var(--tx2);font-size:11px;margin-top:6px">Nothing stands out to fix.</div>'}
+    <div style="color:var(--tx2);font-size:10px;margin-top:4px">${esc(r.note ?? '')}</div>`;
+}
 /** Search hits as HTML (pure). */
 export function hitsHtml(r, esc) {
   if (!r?.ok) return `<div style="color:var(--tx2)">${esc(r?.error ?? 'The diary routes are not available (owner login, or the server has not loaded them).')}</div>`;
@@ -48,6 +70,7 @@ registerJarvisModule({
     pane.innerHTML = `<div style="padding:10px;color:var(--tx);font-size:12px;overflow:auto;max-height:100%">
       <h3 style="margin:0 0 6px">HELIX DIARY</h3>
       <details data-sc><summary style="cursor:pointer;color:var(--gold)">SCORECARD: how the descriptions held up by the close</summary><div data-scout style="margin-top:6px;color:var(--tx2)">Loading…</div></details>
+      <details data-cal><summary style="cursor:pointer;color:var(--gold)">CALIBRATION: the month's record, the wording it sets, and the feeds a second source disputes</summary><div data-calout style="margin-top:6px;color:var(--tx2)">Loading…</div></details>
       <div style="display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap"><button data-prev style="${BTN}">◀</button><input data-date type="date" style="background:var(--bg1);color:var(--tx);border:1px solid var(--line);padding:3px"/><button data-next style="${BTN}">▶</button><button data-today style="${BTN}">LATEST</button></div>
       <div data-dayout style="color:var(--tx2)">Loading…</div>
       <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:8px"><div style="color:var(--gold)">SEARCH WHAT HELIX SAID</div>
@@ -69,6 +92,7 @@ registerJarvisModule({
       if (!d?.ok && d?.latest && d.latest !== date && !cur) return load(d.latest);       // first open on a day with no record: go to the newest stored day
       cur = d?.ok ? d : { ...d, date }; $('[data-date]').value = date;
       box.innerHTML = dayHtml(d, esc, views); wire(box);
+      if (d?.ok) { let fc = null; try { fc = await api.jf(`/api/helix/factcheck?date=${encodeURIComponent(date)}`, { cache: 'no-store' }); } catch (e) { fc = null; } if (cur?.date === date || cur === d) box.insertAdjacentHTML('afterbegin', factcheckHtml(fc, esc)); }
     }
     $('[data-date]').addEventListener('change', e => e.target.value && load(e.target.value));
     $('[data-prev]').addEventListener('click', () => cur?.prev && load(cur.prev));
@@ -78,6 +102,11 @@ registerJarvisModule({
       if (!e.target.open) return;
       let sc = null; try { sc = await api.jf('/api/helix/scorecard', { cache: 'no-store' }); } catch (er) { sc = null; }
       $('[data-scout]').innerHTML = sc?.ok ? scorecardHtml(sc, esc) : '<span>The scorecard route is not available (owner login).</span>';
+    });
+    $('[data-cal]').addEventListener('toggle', async e => {
+      if (!e.target.open) return;
+      let r = null; try { r = await api.jf('/api/helix/calibration', { cache: 'no-store' }); } catch (er) { r = null; }
+      $('[data-calout]').innerHTML = calibrationHtml(r, esc);
     });
     const search = async () => {
       const p = new URLSearchParams(); const q = $('[data-q]').value.trim(), mk = $('[data-mk]').value.trim().toUpperCase(), f = $('[data-fam]').value;
