@@ -1,0 +1,2857 @@
+{
+ "slug": "data-pipeline-raw-to-trading-ready",
+ "title": "From raw feed to trading-ready data, from scratch",
+ "lesson": "lessons/data-pipeline-raw-to-trading-ready.html",
+ "minutes": 18,
+ "blurb": "The six stages a raw price feed passes through before you can trust a backtest on it, why you capture first and correct later, and why one-minute bars are the weaker default. No maths background needed.",
+ "sources": [
+  "lessons/data-pipeline-raw-to-trading-ready.html",
+  "js/deskEvidence.js: no entry on data-pipeline parity (lesson's 'not tested here' box)",
+  ".claude/skills/data-rules (references/faults-log.md: calendar duplicate rows, NT8 end-stamped bars)"
+ ],
+ "scenes": [
+  {
+   "title": "Groceries off the truck",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start in a kitchen. A delivery truck pulls up with unwashed vegetables and uncut meat. Nobody eats straight off the truck.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a kitchen line, not a vending machine",
+       "size": 26
+      },
+      {
+       "icon": "truck",
+       "name": "ship",
+       "x": 50,
+       "y": 80,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "raw delivery"
+      }
+     ]
+    },
+    {
+     "say": "Between delivery and plate, a kitchen has stations. Write down what arrived, check it against the order, wash, cut to standard sizes, store, and only cook from what's ready.",
+     "do": [
+      {
+       "chip": "k0",
+       "x": 185,
+       "y": 110,
+       "text": "log it",
+       "tone": "blue"
+      },
+      {
+       "chip": "k1",
+       "x": 285,
+       "y": 110,
+       "text": "check",
+       "tone": "blue"
+      },
+      {
+       "chip": "k2",
+       "x": 380,
+       "y": 110,
+       "text": "wash",
+       "tone": "blue"
+      },
+      {
+       "chip": "k3",
+       "x": 470,
+       "y": 110,
+       "text": "cut",
+       "tone": "blue"
+      },
+      {
+       "chip": "k4",
+       "x": 545,
+       "y": 110,
+       "text": "store",
+       "tone": "blue"
+      },
+      {
+       "chip": "k5",
+       "x": 640,
+       "y": 110,
+       "text": "serve",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Market data is the same. A raw feed from an exchange or a data vendor is the delivery, not the meal.",
+     "do": [
+      {
+       "box": "raw",
+       "x": 60,
+       "y": 220,
+       "w": 300,
+       "h": 76,
+       "text": "raw vendor feed",
+       "sub": "the delivery",
+       "tone": "red"
+      },
+      {
+       "box": "ready",
+       "x": 440,
+       "y": 220,
+       "w": 300,
+       "h": 76,
+       "text": "trading-ready data",
+       "sub": "the plated meal",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "raw",
+        "ready"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "six",
+       "x": 400,
+       "y": 205,
+       "text": "six stages in between",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Skipping a station doesn't make the meal faster. It makes a customer sick two stations later, where it's much harder to trace.",
+     "do": [
+      {
+       "note": "sick",
+       "x": 400,
+       "y": 360,
+       "text": "skip a station, and the damage shows up later",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The layer underneath",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does this matter? Every feature, every signal and every backtest quietly assumes something about the prices feeding it.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the layer underneath everything",
+       "size": 26
+      },
+      {
+       "box": "top",
+       "x": 120,
+       "y": 80,
+       "w": 560,
+       "h": 60,
+       "text": "features · signals · backtests",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It assumes the series is complete, correctly timestamped, free of fake jumps, and dated to when the information was actually knowable.",
+     "do": [
+      {
+       "box": "mid",
+       "x": 120,
+       "y": 160,
+       "w": 560,
+       "h": 100,
+       "text": "complete · right timestamps\nno fake jumps · dated to when it was known",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Below that is the data layer: turning a raw feed into data fit to build on. That's what this lesson maps.",
+     "do": [
+      {
+       "box": "bot",
+       "x": 120,
+       "y": 280,
+       "w": 560,
+       "h": 60,
+       "text": "the data layer: raw feed → trading-ready",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Get this layer wrong, and no care later rescues the result. A gap, a leak or a stale value flows silently into everything built on it.",
+     "do": [
+      {
+       "note": "prop",
+       "x": 400,
+       "y": 385,
+       "text": "a flaw here flows into everything above it",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Six stages, one map",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A raw feed passes through six stages before it's trading-ready, meaning fit to build a feature, run a backtest, or drive a live signal.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "six stages, in order",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One, ingestion: capture the feed exactly as it arrived. Two, validation: check it and flag problems. Three, cleaning: fix what was flagged.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 90,
+       "w": 225,
+       "h": 84,
+       "text": "1 · ingestion",
+       "sub": "capture as it arrived",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 285,
+       "y": 90,
+       "w": 225,
+       "h": 84,
+       "text": "2 · validation",
+       "sub": "check and flag",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "s3",
+       "x": 530,
+       "y": 90,
+       "w": 225,
+       "h": 84,
+       "text": "3 · cleaning",
+       "sub": "fix what was flagged",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ]
+      },
+      {
+       "arrow": [
+        "s2",
+        "s3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Four, normalization: remove fake jumps from splits, dividends and contract rolls. Five, storage: keep one versioned copy everyone uses. Six, point-in-time serving: only hand out what was knowable on the date asked about.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 40,
+       "y": 240,
+       "w": 225,
+       "h": 84,
+       "text": "4 · normalization",
+       "sub": "remove fake jumps",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "s5",
+       "x": 285,
+       "y": 240,
+       "w": 225,
+       "h": 84,
+       "text": "5 · storage",
+       "sub": "one versioned copy",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "s6",
+       "x": 530,
+       "y": 240,
+       "w": 225,
+       "h": 84,
+       "text": "6 · point-in-time",
+       "sub": "only what was known",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "s3",
+        "s4"
+       ]
+      },
+      {
+       "arrow": [
+        "s4",
+        "s5"
+       ]
+      },
+      {
+       "arrow": [
+        "s5",
+        "s6"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each stage closes one specific way the earlier stages can still leave the data unfit. Skip one, or squash two together, and a clean-looking dataset can still hide a corruption.",
+     "do": [
+      {
+       "note": "each",
+       "x": 400,
+       "y": 380,
+       "text": "each stage closes a gap the earlier ones leave",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This lesson is the map. Stages three to six each get a full lesson of their own later.",
+     "do": [
+      {
+       "pulse": "s3"
+      },
+      {
+       "pulse": "s4"
+      },
+      {
+       "pulse": "s5"
+      },
+      {
+       "pulse": "s6"
+      },
+      {
+       "note": "map",
+       "x": 400,
+       "y": 415,
+       "text": "this is the map; stages 3 to 6 each get a deep-dive lesson",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 1: capture, don't correct",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Stage one is ingestion. The feed delivers ticks, which are individual trade prints, and quotes, which are updates to the bid and ask prices.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "stage 1 · ingestion",
+       "size": 26
+      },
+      {
+       "chip": "t1",
+       "x": 120,
+       "y": 100,
+       "text": "tick 1.0841",
+       "tone": "blue"
+      },
+      {
+       "chip": "t2",
+       "x": 290,
+       "y": 100,
+       "text": "quote 1.0840 / 1.0842",
+       "tone": "blue"
+      },
+      {
+       "chip": "t3",
+       "x": 470,
+       "y": 100,
+       "text": "tick 1.0842",
+       "tone": "blue"
+      },
+      {
+       "chip": "t4",
+       "x": 640,
+       "y": 100,
+       "text": "tick 1.9842 ?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This stage has exactly one job: get every message onto durable storage, in the order it arrived, with the timestamp it arrived. Nothing gets fixed here.",
+     "do": [
+      {
+       "box": "disk",
+       "x": 200,
+       "y": 160,
+       "w": 400,
+       "h": 76,
+       "text": "durable raw store",
+       "sub": "every message, as it arrived",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson's question. Suppose that last tick is obviously bad, and your fix would be correct. Why is it still a mistake to fix it the moment it arrives? Pause and decide.",
+     "ask": {
+      "q": "If your fix is correct, why is fixing a bad tick during ingestion still a mistake?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "pulse": "t4"
+      }
+     ]
+    },
+    {
+     "say": "Because then the original record is gone, and it's the only ground truth later checks can compare against. You can never show what the feed really said, or whether your fix was reasonable.",
+     "do": [
+      {
+       "box": "lost",
+       "x": 60,
+       "y": 262,
+       "w": 320,
+       "h": 76,
+       "text": "fix on arrival",
+       "sub": "original lost, no audit",
+       "tone": "red"
+      },
+      {
+       "box": "kept",
+       "x": 420,
+       "y": 262,
+       "w": 320,
+       "h": 76,
+       "text": "capture, then fix later",
+       "sub": "original kept, fix logged",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So the rule is: capture first, and correct later, in a separate step you can audit.",
+     "do": [
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 385,
+       "text": "capture first, correct later, in a logged step",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 2: validation flags, it doesn't fix",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Stage two is validation. Before anything is trusted, it's checked. Three kinds of check matter most.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "stage 2 · validation",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "First, a schema check. Does every record have the fields it's supposed to have, like a time, a price and a size?",
+     "do": [
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 96,
+       "text": "schema",
+       "sub": "all fields present?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, gap detection. A session that should have continuous quotes but goes silent for an hour is suspicious.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 96,
+       "text": "gaps",
+       "sub": "silent stretches?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Third, sanity bounds. A price far outside a plausible range for that instrument is caught as a likely feed error.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 96,
+       "text": "sanity bounds",
+       "sub": "plausible price?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The key point: validation doesn't try to fix anything. It only raises a flag, so the next stage knows what needs attention.",
+     "do": [
+      {
+       "box": "flag",
+       "x": 150,
+       "y": 230,
+       "w": 500,
+       "h": 76,
+       "text": "output: flags, not fixes",
+       "sub": "\"this tick looks wrong\"",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stages 3 and 4: clean, then normalize",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Stage three is cleaning, where the flags get dealt with. Bad ticks, stale quotes, trading halts, duplicate or out-of-order timestamps, and missing values.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "stage 3 · cleaning   ·   stage 4 · normalization",
+       "size": 22
+      },
+      {
+       "chip": "c1",
+       "x": 110,
+       "y": 95,
+       "text": "bad ticks",
+       "tone": "red"
+      },
+      {
+       "chip": "c2",
+       "x": 250,
+       "y": 95,
+       "text": "stale quotes",
+       "tone": "red"
+      },
+      {
+       "chip": "c3",
+       "x": 390,
+       "y": 95,
+       "text": "halts",
+       "tone": "red"
+      },
+      {
+       "chip": "c4",
+       "x": 530,
+       "y": 95,
+       "text": "duplicates",
+       "tone": "red"
+      },
+      {
+       "chip": "c5",
+       "x": 680,
+       "y": 95,
+       "text": "missing values",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Each problem gets its own defensible method, never one blanket rule. That's the next lesson, Data Cleaning.",
+     "do": [
+      {
+       "note": "own",
+       "x": 400,
+       "y": 150,
+       "text": "one defensible method per problem, never a blanket rule",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Stage four is normalization. A raw price series can jump for reasons that aren't trading at all.",
+     "do": [
+      {
+       "line": "ax",
+       "points": [
+        [
+         60,
+         380
+        ],
+        [
+         500,
+         380
+        ]
+       ],
+       "width": 2
+      },
+      {
+       "line": "p1",
+       "points": [
+        [
+         70,
+         210
+        ],
+        [
+         150,
+         200
+        ],
+        [
+         230,
+         215
+        ],
+        [
+         270,
+         205
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "line": "p2",
+       "points": [
+        [
+         270,
+         330
+        ],
+        [
+         350,
+         322
+        ],
+        [
+         430,
+         335
+        ],
+        [
+         490,
+         326
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "line": "jump",
+       "points": [
+        [
+         270,
+         205
+        ],
+        [
+         270,
+         330
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "note": "jl",
+       "x": 285,
+       "y": 275,
+       "text": "fake jump",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "A stock split, a dividend, or a futures contract roll each put a jump in the raw series that nobody could have traded. A naive backtest would read it as a real return.",
+     "do": [
+      {
+       "box": "why",
+       "x": 530,
+       "y": 190,
+       "w": 240,
+       "h": 110,
+       "text": "split\ndividend\ncontract roll",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Normalization adjusts for those events, so the series is continuous and its returns could really have been earned.",
+     "do": [
+      {
+       "note": "norm",
+       "x": 650,
+       "y": 340,
+       "text": "→ a continuous series",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stages 5 and 6: store once, serve honestly",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Stage five is storage. The cleaned, normalized data needs one versioned source of truth.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "stage 5 · storage   ·   stage 6 · point-in-time",
+       "size": 22
+      },
+      {
+       "box": "one",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "one versioned copy",
+       "sub": "everyone reads the same thing",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Not five teams each recomputing their own adjusted close, slowly drifting apart.",
+     "do": [
+      {
+       "box": "five",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "five private copies",
+       "sub": "slowly drifting apart",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Stage six is point-in-time serving, and it's the most commonly mishandled. Picture someone asking: what did we have in the fridge on Tuesday?",
+     "do": [
+      {
+       "icon": "fridge",
+       "name": "ice",
+       "x": 70,
+       "y": 195,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "Tuesday's fridge"
+      }
+     ]
+    },
+    {
+     "say": "The honest answer uses only what was there on Tuesday, not something bought yesterday. For data, no later revisions, and no company that's in today's list only because it survived.",
+     "do": [
+      {
+       "box": "no1",
+       "x": 250,
+       "y": 200,
+       "w": 490,
+       "h": 50,
+       "text": "no later revisions or restatements",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "no2",
+       "x": 250,
+       "y": 262,
+       "w": 490,
+       "h": 50,
+       "text": "no \"it's in today's list, so it was then\"",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Even perfectly clean data in a perfect store can fail this stage.",
+     "do": [
+      {
+       "note": "pit",
+       "x": 400,
+       "y": 380,
+       "text": "clean data can still leak the future",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What clicks the camera?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, one choice hiding inside stage one: how raw ticks get grouped into bars. A bar is one summary of price over a stretch: its open, high, low and close.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "bars: what clicks the camera?",
+       "size": 26
+      },
+      {
+       "line": "wick",
+       "points": [
+        [
+         110,
+         85
+        ],
+        [
+         110,
+         205
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "box": "body",
+       "x": 92,
+       "y": 110,
+       "w": 36,
+       "h": 70,
+       "text": "",
+       "tone": "blue"
+      },
+      {
+       "note": "bh",
+       "x": 140,
+       "y": 92,
+       "text": "high",
+       "size": 17,
+       "anchor": "start"
+      },
+      {
+       "note": "bl",
+       "x": 140,
+       "y": 210,
+       "text": "low",
+       "size": 17,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Think of a flipbook. Each bar is one photo. The question is what makes the camera click for the next photo.",
+     "do": [
+      {
+       "icon": "cam",
+       "name": "clock",
+       "x": 250,
+       "y": 80,
+       "s": 0.8,
+       "tone": "amber",
+       "label": "click when?"
+      }
+     ]
+    },
+    {
+     "say": "Marcos López de Prado lays out four standard clocks. Time bars click every fixed interval, say every minute, whatever happened.",
+     "speak": "Marcos Lopez de Prado lays out four standard clocks. Time bars click every fixed interval, say every minute, whatever happened.",
+     "do": [
+      {
+       "box": "tb",
+       "x": 400,
+       "y": 75,
+       "w": 360,
+       "h": 66,
+       "text": "time bars",
+       "sub": "every fixed interval",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Tick bars click after a fixed number of trades. Volume bars click once a fixed amount of shares, contracts or units has traded. Dollar bars click once a fixed amount of money has traded, price times volume.",
+     "do": [
+      {
+       "box": "kb",
+       "x": 400,
+       "y": 157,
+       "w": 360,
+       "h": 66,
+       "text": "tick bars",
+       "sub": "every N trades",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "vb",
+       "x": 400,
+       "y": 239,
+       "w": 360,
+       "h": 66,
+       "text": "volume bars",
+       "sub": "every N units traded",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "db",
+       "x": 400,
+       "y": 321,
+       "w": 360,
+       "h": 66,
+       "text": "dollar bars",
+       "sub": "every N dollars traded",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A question. A share's price doubles over ten years, so a fixed number of shares now carries twice the money. Which clock keeps a bar the same size in money? Pause and decide.",
+     "ask": {
+      "q": "A share's price doubles over ten years. Which clock keeps each bar the same size in money?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 200,
+       "y": 300,
+       "text": "price doubles:\nwhich bar stays\nthe same size?",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Dollar bars. They count money, so they stay comparable as the price drifts. Each clock holds one thing fixed: time, trades, units, or money.",
+     "do": [
+      {
+       "pulse": "db"
+      },
+      {
+       "hide": "q"
+      },
+      {
+       "note": "fix",
+       "x": 200,
+       "y": 330,
+       "text": "each clock holds\none thing fixed",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Watching the clock, not the door",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Time bars are the default almost everyone starts with. They're intuitive and easy to build. But they have a known weakness.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "watching the clock, not the door",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Imagine counting shoppers by checking the store door every five minutes, no matter what. On a slow Tuesday morning, that's fine.",
+     "do": [
+      {
+       "icon": "c1",
+       "name": "person",
+       "x": 80,
+       "y": 80,
+       "s": 0.8,
+       "tone": "blue",
+       "label": "slow Tuesday"
+      }
+     ]
+    },
+    {
+     "say": "But in a Black Friday rush, hundreds of people pile through in those same five minutes. Your method can't tell quiet from mobbed, because it's watching the clock instead of the door.",
+     "do": [
+      {
+       "icon": "c2",
+       "name": "crowd",
+       "x": 280,
+       "y": 70,
+       "s": 1.0,
+       "tone": "red",
+       "label": "Black Friday rush"
+      },
+      {
+       "icon": "ck",
+       "name": "clock",
+       "x": 530,
+       "y": 80,
+       "s": 0.8,
+       "tone": "amber",
+       "label": "every 5 minutes"
+      }
+     ]
+    },
+    {
+     "say": "Markets are like that. Trading clusters around the open, the close and news, and thins out in between. A quiet time bar holds very few ticks, a busy one crams in a huge number.",
+     "do": [
+      {
+       "box": "os",
+       "x": 60,
+       "y": 245,
+       "w": 320,
+       "h": 76,
+       "text": "quiet periods",
+       "sub": "oversampled",
+       "tone": "blue"
+      },
+      {
+       "box": "us",
+       "x": 420,
+       "y": 245,
+       "w": 320,
+       "h": 76,
+       "text": "bursts of activity",
+       "sub": "undersampled",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Volume and dollar bars watch the door instead. They click when real activity has happened, so a rush gets counted as a rush.",
+     "do": [
+      {
+       "note": "door",
+       "x": 400,
+       "y": 375,
+       "text": "activity clocks watch the door",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One hour with a data release",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's make it concrete with the lesson's worked example. One trading hour in a liquid currency pair, with a scheduled data release early in the hour.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "one hour, one data release",
+       "size": 26
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 480,
+       "h": 340,
+       "title": "ticks per minute",
+       "xd": [
+        0,
+        60
+       ],
+       "yd": [
+        0,
+        900
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         400,
+         "400"
+        ],
+        [
+         800,
+         "800"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         15,
+         "15"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         60,
+         "60"
+        ]
+       ],
+       "pl": 48
+      }
+     ]
+    },
+    {
+     "say": "In the fifteen quiet minutes before the release, about 200 ticks arrive, roughly 13 a minute.",
+     "do": [
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         13.333333333333334
+        ],
+        [
+         15,
+         13.333333333333334
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 545,
+       "y": 80,
+       "w": 220,
+       "h": 62,
+       "text": "lull: 200 ticks",
+       "sub": "15 minutes",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then, in the five minutes around the release, a burst of about 4,000 ticks. That's around 800 a minute.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "c",
+       "pts": [
+        [
+         15,
+         13.333333333333334
+        ],
+        [
+         15,
+         800.0
+        ],
+        [
+         20,
+         800.0
+        ],
+        [
+         20,
+         7.5
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "b2",
+       "x": 545,
+       "y": 160,
+       "w": 220,
+       "h": 62,
+       "text": "burst: 4,000",
+       "sub": "5 minutes",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And in the last forty minutes, about 300 ticks. The hour's total is about 4,500.",
+     "do": [
+      {
+       "series": "s3",
+       "chart": "c",
+       "pts": [
+        [
+         20,
+         7.5
+        ],
+        [
+         60,
+         7.5
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "b3",
+       "x": 545,
+       "y": 240,
+       "w": 220,
+       "h": 62,
+       "text": "rest: 300",
+       "sub": "40 minutes",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "tot",
+       "x": 655,
+       "y": 335,
+       "text": "total ≈ 4,500",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Predict first. What share of the whole hour's ticks lands in those five release minutes? Pause and decide.",
+     "ask": {
+      "q": "200 + 4,000 + 300 ticks. What share of the hour's ticks lands in the 5 release minutes?",
+      "wait": 7
+     },
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "89% of the action, 8% of the bars",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "About 89%. Let's build it. The burst is 4,000 ticks, out of 4,500 in the hour.",
+     "speak": "About 89 percent. Let's build it. The burst is 4,000 ticks, out of 4,500 in the hour.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "89% of the ticks, 8% of the bars",
+       "size": 26
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "share of ticks = ",
+         "l"
+        ],
+        [
+         "4,000",
+         "n",
+         "red"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "4,500",
+         "t",
+         "blue"
+        ],
+        [
+         " ≈ 89%",
+         "r",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e1",
+       "part": [
+        "n",
+        "t"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four thousand divided by four thousand five hundred is about 0.89, so 89% of the hour's activity sits in five minutes.",
+     "speak": "Four thousand divided by four thousand five hundred is about zero point eight nine, so 89 percent of the hour's activity sits in five minutes.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "reveal": "e1",
+       "part": "r"
+      },
+      {
+       "hl": "e1",
+       "part": "r",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now count the bars. A one-minute clock makes exactly 60 bars an hour, no matter what. Those five minutes get exactly five of them, the same as any other quiet five minutes.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 200,
+       "size": 32,
+       "parts": [
+        [
+         "share of bars = ",
+         "l"
+        ],
+        [
+         "5",
+         "n",
+         "red"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "60",
+         "t",
+         "blue"
+        ],
+        [
+         " ≈ 8.3%",
+         "r",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e2",
+       "part": [
+        "n",
+        "t"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Five out of sixty is about 8.3%.",
+     "speak": "Five out of sixty is about eight point three percent.",
+     "do": [
+      {
+       "hl": "e2"
+      },
+      {
+       "reveal": "e2",
+       "part": "r"
+      },
+      {
+       "hl": "e2",
+       "part": "r",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the busiest five minutes hold almost nine tenths of the activity, but get less than a tenth of the bars.",
+     "do": [
+      {
+       "hl": "e2"
+      },
+      {
+       "box": "gap",
+       "x": 150,
+       "y": 270,
+       "w": 500,
+       "h": 76,
+       "text": "89% of the activity → 5 of 60 bars",
+       "sub": "the burst is under-represented",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How much is inside one bar?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the rule that separates the clocks. Ticks per bar equals the ticks in a window, divided by the bars in that window.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how much activity does one bar carry?",
+       "size": 24
+      },
+      {
+       "eq": "e0",
+       "x": 400,
+       "y": 105,
+       "size": 27,
+       "parts": [
+        [
+         "ticks per bar = ",
+         "l"
+        ],
+        [
+         "ticks in window",
+         "n",
+         "amber"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "bars in window",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "hl": "e0",
+       "part": [
+        "n",
+        "b"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In the release, with one-minute bars: 4,000 ticks over five bars. Each bar is stuffed with 800 ticks.",
+     "do": [
+      {
+       "hl": "e0"
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 185,
+       "size": 30,
+       "parts": [
+        [
+         "release:  ",
+         "l"
+        ],
+        [
+         "4,000 / 5",
+         "f",
+         "red"
+        ],
+        [
+         " = 800",
+         "r",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e1",
+       "part": "r"
+      },
+      {
+       "hl": "e1",
+       "part": "r",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In the quiet last forty minutes: 300 ticks over forty bars. That's 7.5 ticks per bar.",
+     "speak": "In the quiet last forty minutes: 300 ticks over forty bars. That's seven point five ticks per bar.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 255,
+       "size": 30,
+       "parts": [
+        [
+         "quiet:  ",
+         "l"
+        ],
+        [
+         "300 / 40",
+         "f",
+         "blue"
+        ],
+        [
+         " = 7.5",
+         "r",
+         "blue",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e2",
+       "part": "r"
+      },
+      {
+       "hl": "e2",
+       "part": "r",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Same clock, same hour, and one bar carries about a hundred times more than another. Yet each counts as one observation.",
+     "do": [
+      {
+       "hl": "e2"
+      },
+      {
+       "box": "x100",
+       "x": 170,
+       "y": 310,
+       "w": 460,
+       "h": 76,
+       "text": "800 vs 7.5: about 100 times",
+       "sub": "yet each counts as one bar",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Switch to a volume clock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now flip it around. Fix the activity per bar instead of the time. Size the clock so a typical hour still gives about sixty bars.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "fix the activity, not the time",
+       "size": 26
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 110,
+       "size": 28,
+       "parts": [
+        [
+         "4,500 ticks",
+         "n",
+         "blue"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "60 bars",
+         "b",
+         "blue"
+        ],
+        [
+         " = 75 per bar",
+         "r",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e1",
+       "part": [
+        "n",
+        "b"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "4,500 over sixty is 75, so a bar closes after about 75 ticks. Like the lesson, we assume volume roughly tracks the tick count.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "reveal": "e1",
+       "part": "r"
+      },
+      {
+       "hl": "e1",
+       "part": "r",
+       "tone": "amber"
+      },
+      {
+       "note": "as",
+       "x": 400,
+       "y": 160,
+       "text": "(assuming volume roughly tracks tick count)",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Your turn. The release burst has 4,000 ticks, and each bar closes after 75. Roughly how many bars does the burst now get, out of the hour's sixty? Pause and decide.",
+     "ask": {
+      "q": "The burst has 4,000 ticks and a bar closes every 75 ticks. How many bars does the burst get?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 230,
+       "size": 32,
+       "parts": [
+        [
+         "release:  ",
+         "l"
+        ],
+        [
+         "4,000 / 75",
+         "f",
+         "red"
+        ],
+        [
+         " ≈ 53 bars",
+         "r",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 53. Four thousand divided by seventy-five is about 53.3, in line with the lesson's 50 to 55. The burst goes from five bars to about fifty.",
+     "speak": "About 53. Four thousand divided by seventy-five is about 53 point three, in line with the lesson's 50 to 55. The burst goes from five bars to about fifty.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "reveal": "e2",
+       "part": "r"
+      },
+      {
+       "hl": "e2",
+       "part": "r",
+       "tone": "green"
+      },
+      {
+       "box": "res",
+       "x": 170,
+       "y": 290,
+       "w": 460,
+       "h": 70,
+       "text": "time clock: 5 bars → volume clock: ≈ 53",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The clock speeds up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's see where all sixty bars go, under each clock. With one-minute bars: fifteen in the lull, five in the release, forty in the quiet stretch.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "where the 60 bars go",
+       "size": 26
+      },
+      {
+       "chart": "g",
+       "x": 40,
+       "y": 70,
+       "w": 500,
+       "h": 340,
+       "title": "bars in each stretch",
+       "xd": [
+        0,
+        11
+       ],
+       "yd": [
+        0,
+        60
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         60,
+         "60"
+        ]
+       ],
+       "xt": [
+        [
+         1.5,
+         "lull"
+        ],
+        [
+         5.5,
+         "release"
+        ],
+        [
+         9.5,
+         "quiet"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "tb",
+       "chart": "g",
+       "data": [
+        [
+         1,
+         15,
+         "15",
+         "blue"
+        ],
+        [
+         5,
+         5,
+         "5",
+         "blue"
+        ],
+        [
+         9,
+         40,
+         "40",
+         "blue"
+        ]
+       ],
+       "bw": 30
+      },
+      {
+       "chip": "lt",
+       "x": 650,
+       "y": 110,
+       "text": "1-minute bars",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "With the volume clock: the lull's 200 ticks make between two and three bars. The quiet stretch's 300 ticks make four.",
+     "do": [
+      {
+       "bars": "vl",
+       "chart": "g",
+       "data": [
+        [
+         2,
+         2.7,
+         "2.7",
+         "green"
+        ],
+        [
+         10,
+         4.0,
+         "4",
+         "green"
+        ]
+       ],
+       "bw": 30
+      },
+      {
+       "chip": "lv",
+       "x": 650,
+       "y": 160,
+       "text": "volume bars",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the release gets about 53. Add them up, and it's still sixty bars in the hour. Same ticks, same total, very different allocation.",
+     "do": [
+      {
+       "bars": "vr",
+       "chart": "g",
+       "data": [
+        [
+         6,
+         53.3,
+         "53",
+         "green"
+        ]
+       ],
+       "bw": 30
+      },
+      {
+       "note": "sum",
+       "x": 665,
+       "y": 240,
+       "text": "2.7 + 53.3 + 4\n= 60",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The activity clock speeds up exactly when trading does. Each bar keeps carrying a comparable slice of real activity, instead of a comparable slice of the clock.",
+     "do": [
+      {
+       "note": "sp",
+       "x": 665,
+       "y": 350,
+       "text": "the clock follows\nthe activity",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: three rounds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson gives three practice rounds. Round one: lull 300 ticks, burst 3,000, the rest 700. The total is 4,000, and the burst holds 75% of the hour.",
+     "speak": "The lesson gives three practice rounds. Round one: lull 300 ticks, burst 3,000, the rest 700. The total is 4,000, and the burst holds 75 percent of the hour.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: same sums, new numbers",
+       "size": 24
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 70,
+       "text": "round 1: 300 + 3,000 + 700 = 4,000 ticks",
+       "sub": "burst share 75%",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "With sixty bars an hour, ticks per bar is 4,000 over 60, about 66.67. How many volume bars does the burst close? Pause and decide.",
+     "speak": "With sixty bars an hour, ticks per bar is 4,000 over 60, about 66 point six seven. How many volume bars does the burst close? Pause and decide.",
+     "ask": {
+      "q": "Ticks per bar is 4,000 / 60 ≈ 66.67. How many volume bars does a 3,000-tick burst close?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 190,
+       "size": 30,
+       "parts": [
+        [
+         "3,000 / 66.67 = ",
+         "f"
+        ],
+        [
+         "45 bars",
+         "r",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Forty-five. Three thousand divided by 66.67 is 45, against five for a one-minute clock.",
+     "speak": "Forty-five. Three thousand divided by 66 point six seven is 45, against five for a one-minute clock.",
+     "do": [
+      {
+       "reveal": "e1",
+       "part": "r"
+      },
+      {
+       "hl": "e1",
+       "part": "r",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Round two: lull 150, burst 5,000, rest 850, so 6,000 in all. Burst share about 83.3%, 100 ticks per bar, 50 burst bars.",
+     "speak": "Round two: lull 150, burst 5,000, rest 850, so 6,000 in all. Burst share about 83 point three percent, 100 ticks per bar, 50 burst bars.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "box": "r2",
+       "x": 40,
+       "y": 235,
+       "w": 720,
+       "h": 70,
+       "text": "round 2: 6,000 ticks · share 83.3% · 100 per bar",
+       "sub": "burst: 50 bars",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Round three sizes the clock for 80 bars an hour. Lull 600, burst 2,000, rest 1,400: 4,000 in all. Share 50%, 50 ticks per bar, 40 burst bars. A one-minute clock still gives it five.",
+     "speak": "Round three sizes the clock for 80 bars an hour. Lull 600, burst 2,000, rest 1,400: 4,000 in all. Share 50 percent, 50 ticks per bar, 40 burst bars. A one-minute clock still gives it five.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 70,
+       "text": "round 3: 4,000 ticks · share 50% · 80 bars → 50 per bar",
+       "sub": "burst: 40 bars",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the bar clock reaches the model",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does any of this matter beyond counting? Many statistical tools assume returns are IID, which stands for independent and identically distributed.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "why bars reach the model",
+       "size": 26
+      },
+      {
+       "box": "iid",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 80,
+       "text": "IID: independent and identically distributed",
+       "sub": "each return is a fresh draw from the same shape",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In plain words: each return is a fresh draw from the same hat, not linked to the last. Many tools also assume a rough bell curve, the Gaussian shape.",
+     "do": [
+      {
+       "note": "hat",
+       "x": 400,
+       "y": 190,
+       "text": "same hat, fresh draw each time",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Real markets only approximate this. López de Prado, citing earlier empirical work, argues that volume and dollar bar returns sit closer to both than time-bar returns.",
+     "speak": "Real markets only approximate this. Lopez de Prado, citing earlier empirical work, argues that volume and dollar bar returns sit closer to both than time-bar returns.",
+     "do": [
+      {
+       "box": "tbr",
+       "x": 60,
+       "y": 225,
+       "w": 320,
+       "h": 76,
+       "text": "time-bar returns",
+       "sub": "further from IID",
+       "tone": "red"
+      },
+      {
+       "box": "vbr",
+       "x": 420,
+       "y": 225,
+       "w": 320,
+       "h": 76,
+       "text": "volume / dollar bars",
+       "sub": "closer to IID",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The lesson tells a story. A team's volatility model on five-minute time bars kept giving fat-tailed, autocorrelated leftovers. Rounds of fixing the model only partly helped.",
+     "do": [
+      {
+       "hide": "hat"
+      },
+      {
+       "note": "st1",
+       "x": 400,
+       "y": 340,
+       "text": "model kept misfitting on 5-minute time bars",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "They reran the same model, unchanged, on dollar bars, and the fit improved meaningfully. The model hadn't got better. The input had.",
+     "do": [
+      {
+       "note": "st2",
+       "x": 400,
+       "y": 380,
+       "text": "same model on dollar bars: fit improved",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "st3",
+       "x": 400,
+       "y": 418,
+       "text": "sometimes the ruler is the problem, not the model",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 6 May 2010",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real afternoon, when the raw record itself changed after it was captured. The sixth of May 2010, the Flash Crash.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: 6 May 2010",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "According to the joint SEC and CFTC staff report, a large fund's algorithm sold 75,000 E-mini S&P 500 futures, about $4.1 billion. It aimed at a share of trading volume, with no regard to price or time.",
+     "speak": "According to the joint SEC and CFTC staff report, a large fund's algorithm sold 75,000 E mini S and P 500 futures, about four point one billion dollars. It aimed at a share of trading volume, with no regard to price or time.",
+     "do": [
+      {
+       "box": "sell",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 86,
+       "text": "75,000 E-mini contracts",
+       "sub": "about $4.1 billion, by algorithm",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Liquidity thinned. Within minutes the Dow fell close to 1,000 points, about 9%, then recovered most of the drop in roughly half an hour.",
+     "speak": "Liquidity thinned. Within minutes the Dow fell close to 1,000 points, about 9 percent, then recovered most of the drop in roughly half an hour.",
+     "do": [
+      {
+       "box": "dow",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 86,
+       "text": "Dow: close to −1,000",
+       "sub": "about 9%, mostly back in ~30 min",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Inside trading firms, automated data checks saw inconsistent feeds and paused trading, pulling their quotes.",
+     "do": [
+      {
+       "box": "val",
+       "x": 40,
+       "y": 185,
+       "w": 340,
+       "h": 86,
+       "text": "firms' data checks",
+       "sub": "paused trading, pulled quotes",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "With real bids gone, market orders hit placeholder stub quotes far from any sensible price. Accenture, a large and liquid stock, traded at one cent.",
+     "do": [
+      {
+       "box": "acn",
+       "x": 420,
+       "y": 185,
+       "w": 340,
+       "h": 86,
+       "text": "Accenture: one cent",
+       "sub": "orders hit stub quotes",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "After the close, the exchanges and FINRA cancelled trades more than 60% away from each stock's 2:40 price in the afternoon. Over 20,000 trades, in more than 300 securities.",
+     "speak": "After the close, the exchanges and FINRA cancelled trades more than 60 percent away from each stock's twenty to three price in the afternoon. Over 20,000 trades, in more than 300 securities.",
+     "do": [
+      {
+       "box": "cx",
+       "x": 120,
+       "y": 295,
+       "w": 560,
+       "h": 86,
+       "text": "after the close: over 20,000 trades cancelled",
+       "sub": "more than 60% from the 2:40 price · 300+ securities",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two tapes of one afternoon",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So two versions of that afternoon exist. The raw tape, as it was printed. And the corrected tape, with the cancelled trades removed.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "two records of the same afternoon",
+       "size": 24
+      },
+      {
+       "box": "rawt",
+       "x": 40,
+       "y": 80,
+       "w": 290,
+       "h": 80,
+       "text": "raw tape",
+       "sub": "as printed",
+       "tone": "red"
+      },
+      {
+       "box": "cort",
+       "x": 470,
+       "y": 80,
+       "w": 290,
+       "h": 80,
+       "text": "corrected tape",
+       "sub": "cancelled trades removed",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "rawt",
+        "cort"
+       ],
+       "label": "dated step",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Which one does your dataset hold? That depends on when it was built, and whether its pipeline applied the cancellations as a separate, dated step.",
+     "do": [
+      {
+       "note": "which",
+       "x": 400,
+       "y": 205,
+       "text": "which one does your dataset hold?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's where the textbook map breaks. It assumes validation only looks backwards. That day, firms' validation was part of the market, and its pauses helped remove the liquidity.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 235,
+       "w": 320,
+       "h": 76,
+       "text": "validation acted live",
+       "sub": "its pauses moved the market",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And cleaning needed information that only arrived after the close. So clean as of the close, and clean as of the next morning, are different datasets.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 235,
+       "w": 320,
+       "h": 76,
+       "text": "the fix came later",
+       "sub": "close ≠ next morning",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A one-minute bar from the raw tape that afternoon has a range nobody could have traded at backtest size. Keep the raw prints, log the corrections, and you can serve either version.",
+     "do": [
+      {
+       "note": "keep",
+       "x": 400,
+       "y": 370,
+       "text": "keep raw + logged correction = serve either version",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Scenario drill: the backtest loves the crash",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's drill. You backtest a buy-the-dip strategy on one-minute bars for US stocks. The tape shows Accenture at one cent, and the backtest books a spectacular result there.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "drill: your backtest loves 6 May 2010",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "You know the venues later cancelled many of those trades. What do you do with the data? Four options. Pause and decide.",
+     "ask": {
+      "q": "Keep the raw prints, delete the day, keep raw and apply the cancellations as a dated step, or swap in a corrected tape?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "keep the raw prints in the bars",
+       "sub": "they really printed",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "delete the whole day",
+       "sub": "so it can't distort",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 80,
+       "text": "keep raw + dated cancellations",
+       "sub": "bars from the corrected tape",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 80,
+       "text": "swap in a vendor's corrected tape",
+       "sub": "discard the raw one",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Keeping the raw prints fails: many were cancelled, so the result is an artefact of the data. Deleting the day fails too. It makes history look calmer, and hides the day you most need to see.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o2"
+      }
+     ]
+    },
+    {
+     "say": "Swapping in a vendor's corrected tape is closer, but you lose the record of what a live system would have seen, and you can't audit how the correction was made.",
+     "do": [
+      {
+       "dim": "o4"
+      }
+     ]
+    },
+    {
+     "say": "The best answer is the third. Keep the raw capture, apply the cancellations as a separate, dated cleaning step, build bars from the corrected tape, and record which version the backtest used.",
+     "do": [
+      {
+       "pulse": "o3"
+      },
+      {
+       "box": "ans",
+       "x": 40,
+       "y": 285,
+       "w": 720,
+       "h": 64,
+       "text": "capture first, correct in a logged step, record the version",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do institutional data teams actually run this? As infrastructure, not a one-off script.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Ingestion runs continuously and append-only: data is only ever added, never written over. Validation alerts are watched like any system health check.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 96,
+       "text": "append-only capture",
+       "sub": "add, never overwrite",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 96,
+       "text": "validation alerts",
+       "sub": "monitored like system health",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The bar clock is chosen once, deliberately, for each research use, rather than re-decided for every new study.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 195,
+       "w": 720,
+       "h": 66,
+       "text": "the bar clock is a deliberate choice per use",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And many desks keep both. Time bars for charts, because people want a familiar time axis. Volume or dollar bars for models, which want better-behaved returns.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 280,
+       "w": 350,
+       "h": 80,
+       "text": "time bars",
+       "sub": "for people: charts",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "p5",
+       "x": 410,
+       "y": 280,
+       "w": 350,
+       "h": 80,
+       "text": "volume / dollar bars",
+       "sub": "for models: statistics",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Time bars aren't wrong. They're simple, universal and readable. They're just the weaker default for statistics, and should be chosen knowingly.",
+     "do": [
+      {
+       "note": "nw",
+       "x": 400,
+       "y": 400,
+       "text": "not wrong, just the weaker default",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five places a pipeline quietly breaks. First, treating a chart as trading-ready data. A chart smooths over gaps and rarely flags a stale quote.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "five common pitfalls",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "f1",
+       "x": 50,
+       "y": 72,
+       "w": 700,
+       "h": 52,
+       "text": "\"I have a chart\" is not \"I have trading-ready data\"",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, fixing problems at ingestion. That destroys the original record you'd need to audit the fix.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 50,
+       "y": 140,
+       "w": 700,
+       "h": 52,
+       "text": "fixing problems at ingestion instead of capturing them",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, assuming time bars are statistically neutral because everyone uses them. Popularity isn't evidence.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 50,
+       "y": 208,
+       "w": 700,
+       "h": 52,
+       "text": "assuming time bars are neutral because they're common",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, never revisiting the bar choice. A clock picked for a slow macro strategy may suit a later short-horizon study badly.",
+     "do": [
+      {
+       "box": "f4",
+       "x": 50,
+       "y": 276,
+       "w": 700,
+       "h": 52,
+       "text": "never revisiting the bar choice for a new question",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And fifth, jumping straight to modelling. Data that looks clean by eye hasn't necessarily passed the stages. Check that they ran.",
+     "do": [
+      {
+       "box": "f5",
+       "x": 50,
+       "y": 344,
+       "w": 700,
+       "h": 52,
+       "text": "modelling before checking every stage actually ran",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What about this desk's own data? The lesson is honest here. Whether the historical bars the desk backtests on match what its live feed showed at the time has not been tested. The evidence ledger has no entry on it.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found: not tested yet",
+       "size": 24
+      },
+      {
+       "box": "nt",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 76,
+       "text": "historical bars vs what the live feed showed",
+       "sub": "not tested here: no ledger entry",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "I checked the ledger again, and that's still true today. The lesson sets out how to test it. For four to eight weeks, store the live feed's one-minute bars as they form. Days later, fetch the same windows from the historical source, and count the bars that differ.",
+     "do": [
+      {
+       "box": "how",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 66,
+       "text": "store live M1 bars for 4-8 weeks, then compare",
+       "sub": "count bars whose open, high, low or close differ",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The gate, fixed in advance: fewer than 1% of bars differ by more than half a pip, and rerunning one short backtest on each copy moves its headline number by less than its own confidence interval.",
+     "speak": "The gate, fixed in advance: fewer than 1 percent of bars differ by more than half a pip, and rerunning one short backtest on each copy moves its headline number by less than its own confidence interval.",
+     "do": [
+      {
+       "box": "gate",
+       "x": 60,
+       "y": 255,
+       "w": 680,
+       "h": 66,
+       "text": "gate: < 1% of bars off by > half a pip",
+       "sub": "and a backtest moves less than its own error band",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Until then, it's an open question, not a known problem and not a known pass.",
+     "do": [
+      {
+       "note": "open",
+       "x": 400,
+       "y": 370,
+       "text": "open question: not a problem, not a pass",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The stages on this desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The desk's own data rules show why the stages matter. Its research runs on one-minute time bars, the default clock this lesson describes.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the stages on this desk",
+       "size": 24
+      },
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 66,
+       "text": "research runs on one-minute time bars",
+       "sub": "the default clock",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Its fault log reads like this lesson. One calendar file was found to hold tens of thousands of duplicate rows. The file was kept as it was, and the loader drops them: capture kept, cleaning separate.",
+     "do": [
+      {
+       "box": "dup",
+       "x": 60,
+       "y": 158,
+       "w": 680,
+       "h": 66,
+       "text": "duplicate calendar rows: file kept, loader drops them",
+       "sub": "capture first, clean in a separate step",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Another check found one source stamps each minute bar at its end, so the half past nine New York minute reads nine thirty-one. Checking the data spotted it, and the loaders shift it back one minute.",
+     "do": [
+      {
+       "box": "ts",
+       "x": 60,
+       "y": 241,
+       "w": 680,
+       "h": 66,
+       "text": "one source stamps bars at the end of the minute",
+       "sub": "found by checking, then shifted back",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "None of this is a trading signal. It's a description of the plumbing, and of why every result is only as good as the bars underneath it.",
+     "do": [
+      {
+       "note": "pl",
+       "x": 400,
+       "y": 360,
+       "text": "every result is only as good as its bars",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A raw feed passes six stages in order: ingestion, validation, cleaning, normalization, storage, and point-in-time serving. Each one closes a gap the others leave.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "Six stages, in order, none skipped",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Ingestion captures, it doesn't correct. Keep the raw record, fix things in a separate, logged step, and know which version a backtest used. The Flash Crash showed the official tape can change after you capture it.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "Capture first, correct later, log the version",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And choose your bar clock on purpose. A one-minute clock gave an 89% burst just 5 of 60 bars. A volume clock gave it about 53.",
+     "speak": "And choose your bar clock on purpose. A one-minute clock gave an 89 percent burst just 5 of 60 bars. A volume clock gave it about 53.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "Choose the bar clock on purpose",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the practice rounds, the drill, and links to each stage's own lesson, starting with Data Cleaning. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "next: Data Cleaning, Outliers, Bad Ticks & Missing Data",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

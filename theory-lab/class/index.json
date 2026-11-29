@@ -218,6 +218,13 @@
    "lesson": "lessons/data-cleaning-outliers-missing-data.html"
   },
   {
+   "slug": "data-pipeline-raw-to-trading-ready",
+   "title": "From raw feed to trading-ready data, from scratch",
+   "minutes": 18,
+   "blurb": "The six stages a raw price feed passes through before you can trust a backtest on it, why you capture first and correct later, and why one-minute bars are the weaker default. No maths background needed.",
+   "lesson": "lessons/data-pipeline-raw-to-trading-ready.html"
+  },
+  {
    "slug": "decision-trees-random-forests",
    "title": "Decision trees and random forests, from scratch",
    "minutes": 20,
