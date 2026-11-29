@@ -76,6 +76,7 @@ import { FAMILIES as MACRO_FAMILIES } from './macroEnginesCore.js';
 import { ownerLink, ownerOnly } from './links.js';
 import { installReplayLink } from './replayLink.js';
 import * as BEV from './biasEngineView.js';
+import * as MMV from './macroModelsView.js';   // Macro tab: terms of trade, financial conditions, the Taylor rule (2026-11-29)
 
 const el = id => document.getElementById(id);
 const h = CB.esc;
@@ -102,6 +103,7 @@ globalThis.ttSurpriseStripHtml = log => rollupHtml(surpriseRollup(log, Date.now(
 globalThis.ttMapLayers = { ...ML, tile: CBV.tileHtml, cell: macroCellHtml, families: MACRO_FAMILIES };
 globalThis.ttMacroBoardHtml = p => { let ev = null; try { const e = DESK_EVIDENCE.find(x => x.id === 'surprise-size'); if (e) { const c = citable(e); ev = { tag: /REOPENED/.test(c.tag) ? 'size tested, reopened by audit' : String(c.tag).split(/\s+[—-]\s+/)[0], result: `${c.tag}. ${e.claim}` }; } } catch { /* the board draws without the stamp */ } return macroBoardHtml(p, h, ev); };
 globalThis.ttMacroPick = macroBoardPick;
+globalThis.ttMacroModels = { tot: MMV.totHtml, fci: MMV.fciHtml, taylor: MMV.taylorHtml, taylorSummary: MMV.taylorSummary };   // desk-terminal.html mxSection
 const T = {
   tab: null, cache: {},
   chain: { inputs: null, loading: null, live: null, liveErr: null, liveTimer: null, read: {}, nodeSel: null, linkSel: null, showQuiet: true,

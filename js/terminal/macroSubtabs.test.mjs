@@ -106,7 +106,7 @@ test('pills: a tablist with the active one selected and keyboard stepping that w
 test('feeds a section still needs, and block lookup by short id', () => {
   assert.deepEqual(missingFeeds('rates', {}), SUB_FEEDS.rates);
   assert.deepEqual(missingFeeds('rates', { 'curve-board': { ok: false } }), ['term-premium', 'rates-extra', 'real-yields']);
-  assert.deepEqual(missingFeeds('policy', { 'speech-drift': {}, 'policy-extra': {} }), ['rates-board', 'cb-path/boe', 'cb-pricing', 'term-premium'], 'the Fed path board also reads the term premium (SUB_FEEDS_ALSO)');
+  assert.deepEqual(missingFeeds('policy', { 'speech-drift': {}, 'policy-extra': {} }), ['rates-board', 'cb-path/boe', 'cb-pricing', 'taylor-board', 'term-premium'], 'the Fed path board also reads the term premium (SUB_FEEDS_ALSO)');
   assert.deepEqual(missingFeeds('credit', { 'funding-read': null }).includes('funding-read?spark=0'), false, 'a failed feed (null) is landed, not missing');
   assert.equal(subOfBlock('fedyields'), 'policy');
   assert.equal(subOfBlock('cbsummary'), 'policy');

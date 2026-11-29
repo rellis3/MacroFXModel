@@ -10,15 +10,15 @@ export const MACRO_SUBS = [
   // so old #macro/policy links and the remembered section still land here. The summary row per bank leads; every board below it is FOLDED (foldHtml), closed
   // by default and remembered per viewer (FOLD_LS).
   { id: 'policy', alias: 'policy', label: 'Rates & central banks',
-    blocks: ['panel.macro.cbsummary', 'panel.macro.cbpricing', 'panel.macro.cbcards', 'panel.macro.cbboard', 'panel.macro.cbfutures', 'panel.macro.ratediff', 'panel.macro.pathdiff', 'panel.macro.ratesboard', 'panel.macro.fedyields', 'panel.macro.boepath', 'panel.macro.ratecycle', 'panel.macro.fomcstrip', 'panel.macro.speakers', 'panel.macro.speechdrift'] },
+    blocks: ['panel.macro.cbsummary', 'panel.macro.cbpricing', 'panel.macro.taylor', 'panel.macro.cbcards', 'panel.macro.cbboard', 'panel.macro.cbfutures', 'panel.macro.ratediff', 'panel.macro.pathdiff', 'panel.macro.ratesboard', 'panel.macro.fedyields', 'panel.macro.boepath', 'panel.macro.ratecycle', 'panel.macro.fomcstrip', 'panel.macro.speakers', 'panel.macro.speechdrift'] },
   { id: 'rates', alias: 'rates', label: 'Curve & yields',
     blocks: ['panel.macro.legchart', 'panel.macro.curve', 'panel.macro.globalyields', 'panel.macro.realyields', 'panel.macro.termprem', 'panel.macro.jgb', 'panel.macro.inflation', 'panel.macro.fiscalauct'] },
   { id: 'economy', alias: 'economy', label: 'Economy',
     blocks: ['panel.macro.engines', 'panel.macro.scorecard', 'panel.macro.nowcasts', 'panel.macro.cli', 'panel.macro.releases'] },
   { id: 'credit', alias: 'credit', label: 'Credit & liquidity',
-    blocks: ['panel.macro.creditliq', 'panel.macro.creditspreads', 'panel.macro.fedliq', 'panel.macro.plumbing', 'panel.macro.xccy', 'panel.macro.bankcredit'] },
+    blocks: ['panel.macro.creditliq', 'panel.macro.fci', 'panel.macro.creditspreads', 'panel.macro.fedliq', 'panel.macro.plumbing', 'panel.macro.xccy', 'panel.macro.bankcredit'] },
   { id: 'markets', alias: 'markets', label: 'Markets & FX',
-    blocks: ['panel.macro.analogues', 'panel.macro.regime', 'panel.macro.vol', 'panel.macro.livelayer', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.carry', 'panel.macro.commodfx', 'panel.macro.copper', 'panel.macro.gpr', 'panel.macro.rangecoverage', 'panel.macro.connected', 'panel.macro.coupling', 'panel.macro.uncertainty', 'panel.macro.skewhist', 'panel.macro.trendbasket', 'panel.macro.walls'] },
+    blocks: ['panel.macro.analogues', 'panel.macro.regime', 'panel.macro.vol', 'panel.macro.livelayer', 'panel.macro.fairvalue', 'panel.macro.fxfv', 'panel.macro.carry', 'panel.macro.commodfx', 'panel.macro.copper', 'panel.macro.tot', 'panel.macro.gpr', 'panel.macro.rangecoverage', 'panel.macro.connected', 'panel.macro.coupling', 'panel.macro.uncertainty', 'panel.macro.skewhist', 'panel.macro.trendbasket', 'panel.macro.walls'] },
   // the bias engine (js/biasEngine.js, plans/BIAS_ENGINE_SPEC.md): currencies x drivers, the weights, coverage and the gaps. Its data is loaded with the page (load()).
   { id: 'engine', alias: 'engine', label: 'Bias engine', blocks: ['panel.macro.biasengine', 'panel.macro.bev2'] },
 ];
@@ -34,11 +34,11 @@ const shortOf = b => b.replace(/^panel\.macro\./, '');
 /** The feeds ONLY the Macro tab reads, per section: fetched the first time the section opens, not on page load. Everything the Overview map layers
  *  or another tab reads (world-rates, fed-path, global-yields, bank-credit, fair-value, cb-board, macro-engines-board) stays on the page-load list. */
 export const SUB_FEEDS = {
-  policy: ['speech-drift', 'policy-extra', 'rates-board', 'cb-path/boe', 'cb-pricing'],
+  policy: ['speech-drift', 'policy-extra', 'rates-board', 'cb-path/boe', 'cb-pricing', 'taylor-board'],
   rates: ['curve-board', 'term-premium', 'rates-extra', 'real-yields'],
   economy: ['nowcast', 'leading-indicators', 'releases-board'],
-  credit: ['credit-board', 'liquidity-board', 'xccy-basis', 'funding-read?spark=0', 'credit-liquidity'],
-  markets: ['regime-board', 'vol-board', 'live-layer', 'fx-fair-value', 'carry-vol', 'commodity-fx', 'copper-gold', 'markets-extra'],
+  credit: ['credit-board', 'liquidity-board', 'xccy-basis', 'funding-read?spark=0', 'credit-liquidity', 'fci-board'],
+  markets: ['regime-board', 'vol-board', 'live-layer', 'fx-fair-value', 'carry-vol', 'commodity-fx', 'copper-gold', 'markets-extra', 'tot-board'],
   engine: [],   // /api/bias-engine is fetched by load() (the Assets, Currencies and Overview cards read it too)
 };
 

@@ -185,10 +185,12 @@ export const FULL_FEEDS = [
   'credit-board', 'liquidity-board', 'term-premium', 'xccy-basis', 'world-stress',
   'fair-value', 'leading-indicators', 'commodity-fx', 'carry-vol', 'copper-gold', 'session-heat', 'options-skew', 'speech-drift', 'desk-alerts', 'release-surprises',
   'cb-board', 'macro-engines-board', 'rates-board', 'credit-liquidity', 'curve-board', 'regime-board', 'releases-board', 'vol-board', 'vol-clock', 'ccy-strength', 'desk-watch',
+  'taylor-board', 'fci-board',   // the Taylor rule per bank (about 6 KB; its CPI, unemployment and futures inputs change under it) and the financial conditions index (about 10 KB)
   'cb-path/boe',   // the Bank of England priced Bank Rate path (about 3 KB): the Bank publishes it daily and the card is built from today's curve, so a past view needs the day's copy
 ];
 /** Long histories or whole books that are already stored somewhere durable, or can be rebuilt from stored prices. Each is left out of FULL, with the reason. */
 export const FULL_EXCLUDED = [
+  { path: 'tot-board', why: 'about 25 KB of terms-of-trade index and currency series, rebuilt from the OANDA daily closes and the FRED/IMF monthly commodity prices it reads' },
   { path: 'earnings-reported', why: 'a 10-minute in-memory cache of reported big-company EPS/revenue (Finnhub, rebuilt on request); every reported item already enters the news wire' },
   { path: 'rates', why: 'about 230 KB of FRED history, rebuilt from FRED and already archived in R2 (archive/series/fred)' },
   { path: 'fx-fair-value', why: 'about 85 KB; the model re-runs from stored prices and keeps its own forward record (fx_fair_value_log_v1)' },

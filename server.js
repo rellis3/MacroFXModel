@@ -8998,6 +8998,65 @@ _mbRoute('/api/copper-gold', 'coppergold', 6, async () => {
     copperGold: _gbRatio(cu, au, { label: 'Copper / gold (growth against fear)' }), brentWti: _gbRatio(brent, wti, { label: 'Brent less WTI (global against US oil)', diff: true }),
     note: 'Copper/gold rising = markets pricing growth over safety (it tends to move with the US 10-year yield and the commodity currencies); falling = fear. Brent over WTI widening = tighter global supply than in the US.' };
 });
+// ── Three macro models for the Macro tab (2026-11-29): terms of trade, financial conditions, a Taylor rule. Pure cores in js/, panels in
+// js/terminal/macroModelsView.js. Only series the server already fetches elsewhere (OANDA daily closes, FRED incl. the IMF commodity table,
+// BIS EER, Bundesbank, MoF, BoE) and the KV stores the CPI and labour engines keep. Description, not signals: never in the Desk Pack.
+// GET /api/tot-board: AUD, NZD, CAD, NOK against an export-weighted commodity index (js/termsOfTradeCore.js). Cached 12 h.
+_mbRoute('/api/tot-board', 'totboard', 12, async () => {
+  const TOT = await import('./js/termsOfTradeCore.js'), errors = {}, series = {}, fx = {};
+  const keys = [...new Set(Object.values(TOT.TOT_BASKETS).flatMap(b => b.parts.map(p => p.series)).filter(Boolean))];
+  await Promise.all(keys.map(async k => {
+    const m = TOT.TOT_SERIES[k];
+    try { series[k] = m.src === 'fred' ? await _mbFred(m.id, 6) : (await _gbD1(m.id, 1300)).map(b => ({ date: b.date, value: b.close })); } catch (e) { errors[m.id] = e.message; }
+  }));
+  await Promise.all(Object.values(TOT.TOT_BASKETS).map(async b => { try { fx[b.fx.sym] = await _gbD1(b.fx.sym, 1300); } catch (e) { errors[b.fx.sym] = e.message; } }));
+  const board = TOT.totBoard({ series, fx, today: _dpLondonDate(Date.now()), errors });
+  return { ok: board.rows.some(r => r.ok), fetchedAt: new Date().toISOString(), ...board };
+});
+// GET /api/fci-board: financial conditions for the US, the euro area, the UK and Japan (js/financialConditionsCore.js). Cached 6 h.
+_mbRoute('/api/fci-board', 'fciboard', 6, async () => {
+  const FCI = await import('./js/financialConditionsCore.js'), errors = {}, series = {};
+  const safe = async (k, f) => { try { const v = await f(); if (v) series[k] = v; } catch (e) { errors[k] = e.message; } };
+  const fredIds = [...new Set(Object.values(FCI.FCI_REGIONS).flatMap(r => Object.values(r.parts).filter(p => p?.src === 'fred').flatMap(p => p.ids ?? [p.id])))];
+  const oandaIds = [...new Set(Object.values(FCI.FCI_REGIONS).flatMap(r => Object.values(r.parts).filter(p => p?.src === 'oanda').map(p => p.id)))];
+  let jgb = null;
+  await Promise.all([
+    ...fredIds.map(id => safe(id, () => _mbFred(id, 5))),
+    ...oandaIds.map(id => safe(id, async () => (await _gbD1(id, 1300)).map(b => ({ date: b.date, value: b.close })))),
+    safe('BUND2', () => _yfBund('02')), safe('BUND10', () => _yfBund('10')),
+    (async () => { try { jgb = await _yfJgb(); } catch (e) { errors.JGB = e.message; } })(),
+    safe('BIS', async () => {
+      const start = new Date(Date.now() - 5 * 365.25 * 864e5).toISOString().slice(0, 10);
+      const by = FCI.parseBisEerDaily(await _gbText(`https://stats.bis.org/api/v2/data/dataflow/BIS/WS_EER/1.0/D.N.B.US+XM+GB+JP?startPeriod=${start}&format=csv`, 90_000));
+      for (const [k, v] of Object.entries(by)) series[k] = v;
+      return null;
+    }),
+  ]);
+  if (jgb) { series.JGB2 = jgb.y2; series.JGB10 = jgb.y10; }
+  const from = new Date(Date.now() - 5 * 365.25 * 864e5).toISOString().slice(0, 10);
+  for (const k of Object.keys(series)) series[k] = (series[k] ?? []).filter(p => p.date >= from);
+  const board = FCI.fciBoard(series, { errors });
+  return { ok: board.regions.some(r => r.ok), fetchedAt: new Date().toISOString(), ...board };
+});
+// GET /api/taylor-board: a Taylor rule per bank against its policy rate and the futures 12 months out (js/taylorRuleCore.js). KV and memory
+// reads only (the CPI and labour engines' stores, the policy rates, the futures pull). Cached 30 min.
+_mbRoute('/api/taylor-board', 'taylorboard', 0.5, async () => {
+  const TR = await import('./js/taylorRuleCore.js');
+  const rd = async k => { const raw = await kv.get(k).catch(() => null); try { return raw ? JSON.parse(raw) : null; } catch { return null; } };
+  const [cpiStore, labourStore, pr, fut] = await Promise.all([rd(_CPI_KV), rd(_LABOR_MARKET_KV), _policyRatesNow().catch(() => ({ rates: {} })), rd('cb_rate_futures_v1')]);
+  const payload = fut?.data ?? fut, policy = pr?.rates ?? {};
+  let cbx = null; try { cbx = payload?.banks ? _cbExpect(payload, Object.fromEntries(Object.entries(policy).map(([k, v]) => [k, v.rate]))) : null; } catch { cbx = null; }
+  // one voice: the market column is the central-bank pricing panel's 12-month figure (/api/cb-pricing) where it has one, else the futures pull
+  try {
+    if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
+    const CP = await import('./js/terminal/cbPricingCore.js'), m12 = CP.m12Priced(_cbpCache.body);
+    const banks = { ...(cbx?.banks ?? {}) };
+    for (const [ccy, m] of Object.entries(m12)) { const r = policy?.[ccy]?.rate; if (Number.isFinite(r)) banks[ccy] = { ...(banks[ccy] ?? {}), source: m.source ?? 'cb-pricing', m12: { rate: +(r + m.bp / 100).toFixed(3), month: m.date ?? null } }; }
+    cbx = { ...(cbx ?? {}), asOf: cbx?.asOf ?? _cbpCache.body?.at ?? null, banks };
+  } catch (e) { console.warn('[taylor-board] cb-pricing:', e.message); }
+  const board = TR.taylorBoard(TR.inputsFromStores({ cpiStore, labourStore, policy, cbx }));
+  return { ok: board.covered > 0, fetchedAt: new Date().toISOString(), cpiAt: cpiStore?.generatedAt ?? null, labourAt: labourStore?.generatedAt ?? null, ...board };
+});
 // GET /api/autocorrelation: how much memory each market's daily moves carry (js/autocorr.js; owner, 2026-11-04). Return
 // autocorrelation at 1-10 days with robust errors, variance ratios at 5 and 20 days, volatility clustering, both halves,
 // corrected across markets (BH 10%), in-sample to the lockbox. DESCRIPTION, NOT A SIGNAL: never in the Desk Pack.
