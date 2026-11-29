@@ -1,0 +1,4510 @@
+{
+ "slug": "institutional-har-rv",
+ "title": "HAR-RV and realized volatility, from scratch",
+ "lesson": "lessons/institutional-har-rv.html",
+ "minutes": 22,
+ "blurb": "Why adding up every five-minute move beats one daily number, and how a plain regression on today, this week and this month forecasts volatility. No maths background needed.",
+ "sources": [
+  "lessons/institutional-har-rv.html",
+  "js/deskEvidence.js: ladder-v2-nq, ladder-v2-gold, ladder-v2-eurusd, ladder-calibration, forecast-pick, iv-forecast, vol-layer-state-confirm-nudge"
+ ],
+ "scenes": [
+  {
+   "title": "One noisy reading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How bumpy was your car ride today? You could judge it by one single moment of the trip. Or you could add up every little jolt you felt, second by second, for the whole ride.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how bumpy was the ride?",
+       "size": 26
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "one moment",
+       "size": 22,
+       "sub": "one noisy number",
+       "tone": "red"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "every jolt, added up",
+       "size": 22,
+       "sub": "a much more honest answer",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Forecasting volatility has the same choice. Volatility is how big the moves are. Its square, the variance, is the average squared size of a move.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 205,
+       "text": "variance = average squared move  ·  σ = its square root",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The simplest daily estimate takes one return per day, from yesterday's close to today's close, and squares it. That one number has to stand for the whole day.",
+     "do": [
+      {
+       "hide": "b1"
+      },
+      {
+       "hide": "b2"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "chart": "p",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 340,
+       "title": "two simulated days, same true volatility (0.60% a day)",
+       "xd": [
+        0,
+        78
+       ],
+       "yd": [
+        -1.0,
+        1.0
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.8,
+         "−0.8%"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.8,
+         "+0.8%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "open"
+        ],
+        [
+         39,
+         "midday"
+        ],
+        [
+         78,
+         "close"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "Here are two simulated days, built with exactly the same true volatility. Watch each one wander through the session.",
+     "do": [
+      {
+       "series": "pa",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         -0.0743
+        ],
+        [
+         2,
+         -0.118
+        ],
+        [
+         3,
+         -0.2093
+        ],
+        [
+         4,
+         -0.201
+        ],
+        [
+         5,
+         -0.0961
+        ],
+        [
+         6,
+         -0.069
+        ],
+        [
+         7,
+         -0.0941
+        ],
+        [
+         8,
+         -0.0347
+        ],
+        [
+         9,
+         -0.0512
+        ],
+        [
+         10,
+         -0.0539
+        ],
+        [
+         11,
+         -0.111
+        ],
+        [
+         12,
+         0.0006
+        ],
+        [
+         13,
+         -0.1
+        ],
+        [
+         14,
+         0.0164
+        ],
+        [
+         15,
+         -0.0037
+        ],
+        [
+         16,
+         -0.0899
+        ],
+        [
+         17,
+         -0.068
+        ],
+        [
+         18,
+         -0.1068
+        ],
+        [
+         19,
+         -0.0717
+        ],
+        [
+         20,
+         -0.072
+        ],
+        [
+         21,
+         -0.1823
+        ],
+        [
+         22,
+         -0.2294
+        ],
+        [
+         23,
+         -0.2355
+        ],
+        [
+         24,
+         -0.1519
+        ],
+        [
+         25,
+         -0.1648
+        ],
+        [
+         26,
+         -0.2514
+        ],
+        [
+         27,
+         -0.2394
+        ],
+        [
+         28,
+         -0.2201
+        ],
+        [
+         29,
+         -0.2166
+        ],
+        [
+         30,
+         -0.3359
+        ],
+        [
+         31,
+         -0.296
+        ],
+        [
+         32,
+         -0.2421
+        ],
+        [
+         33,
+         -0.3696
+        ],
+        [
+         34,
+         -0.2979
+        ],
+        [
+         35,
+         -0.4222
+        ],
+        [
+         36,
+         -0.4805
+        ],
+        [
+         37,
+         -0.4503
+        ],
+        [
+         38,
+         -0.4124
+        ],
+        [
+         39,
+         -0.4062
+        ],
+        [
+         40,
+         -0.2831
+        ],
+        [
+         41,
+         -0.3245
+        ],
+        [
+         42,
+         -0.2063
+        ],
+        [
+         43,
+         -0.2591
+        ],
+        [
+         44,
+         -0.3243
+        ],
+        [
+         45,
+         -0.4032
+        ],
+        [
+         46,
+         -0.4731
+        ],
+        [
+         47,
+         -0.4469
+        ],
+        [
+         48,
+         -0.3953
+        ],
+        [
+         49,
+         -0.3679
+        ],
+        [
+         50,
+         -0.4232
+        ],
+        [
+         51,
+         -0.4103
+        ],
+        [
+         52,
+         -0.4343
+        ],
+        [
+         53,
+         -0.4437
+        ],
+        [
+         54,
+         -0.4531
+        ],
+        [
+         55,
+         -0.5907
+        ],
+        [
+         56,
+         -0.5762
+        ],
+        [
+         57,
+         -0.6186
+        ],
+        [
+         58,
+         -0.6907
+        ],
+        [
+         59,
+         -0.6954
+        ],
+        [
+         60,
+         -0.6191
+        ],
+        [
+         61,
+         -0.641
+        ],
+        [
+         62,
+         -0.6143
+        ],
+        [
+         63,
+         -0.6529
+        ],
+        [
+         64,
+         -0.5672
+        ],
+        [
+         65,
+         -0.6213
+        ],
+        [
+         66,
+         -0.6773
+        ],
+        [
+         67,
+         -0.8196
+        ],
+        [
+         68,
+         -0.7697
+        ],
+        [
+         69,
+         -0.7802
+        ],
+        [
+         70,
+         -0.7786
+        ],
+        [
+         71,
+         -0.7957
+        ],
+        [
+         72,
+         -0.843
+        ],
+        [
+         73,
+         -0.9336
+        ],
+        [
+         74,
+         -0.8569
+        ],
+        [
+         75,
+         -0.7795
+        ],
+        [
+         76,
+         -0.8093
+        ],
+        [
+         77,
+         -0.8341
+        ],
+        [
+         78,
+         -0.7311
+        ]
+       ],
+       "tone": "blue",
+       "ms": 2200,
+       "width": 2.2
+      },
+      {
+       "series": "pb",
+       "chart": "p",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         1,
+         0.0076
+        ],
+        [
+         2,
+         -0.0662
+        ],
+        [
+         3,
+         -0.1235
+        ],
+        [
+         4,
+         -0.1821
+        ],
+        [
+         5,
+         -0.1901
+        ],
+        [
+         6,
+         -0.1337
+        ],
+        [
+         7,
+         -0.1367
+        ],
+        [
+         8,
+         -0.2465
+        ],
+        [
+         9,
+         -0.2302
+        ],
+        [
+         10,
+         -0.2418
+        ],
+        [
+         11,
+         -0.3018
+        ],
+        [
+         12,
+         -0.1795
+        ],
+        [
+         13,
+         -0.1104
+        ],
+        [
+         14,
+         -0.0584
+        ],
+        [
+         15,
+         -0.0437
+        ],
+        [
+         16,
+         -0.1222
+        ],
+        [
+         17,
+         -0.1261
+        ],
+        [
+         18,
+         -0.0657
+        ],
+        [
+         19,
+         -0.0471
+        ],
+        [
+         20,
+         -0.0957
+        ],
+        [
+         21,
+         -0.0468
+        ],
+        [
+         22,
+         -0.0245
+        ],
+        [
+         23,
+         -0.1452
+        ],
+        [
+         24,
+         -0.1093
+        ],
+        [
+         25,
+         -0.1167
+        ],
+        [
+         26,
+         -0.0666
+        ],
+        [
+         27,
+         -0.0634
+        ],
+        [
+         28,
+         0.0261
+        ],
+        [
+         29,
+         -0.0492
+        ],
+        [
+         30,
+         -0.1655
+        ],
+        [
+         31,
+         -0.1262
+        ],
+        [
+         32,
+         -0.171
+        ],
+        [
+         33,
+         -0.2742
+        ],
+        [
+         34,
+         -0.2499
+        ],
+        [
+         35,
+         -0.4
+        ],
+        [
+         36,
+         -0.5286
+        ],
+        [
+         37,
+         -0.5274
+        ],
+        [
+         38,
+         -0.5605
+        ],
+        [
+         39,
+         -0.5712
+        ],
+        [
+         40,
+         -0.6575
+        ],
+        [
+         41,
+         -0.6524
+        ],
+        [
+         42,
+         -0.614
+        ],
+        [
+         43,
+         -0.5715
+        ],
+        [
+         44,
+         -0.5761
+        ],
+        [
+         45,
+         -0.5312
+        ],
+        [
+         46,
+         -0.6665
+        ],
+        [
+         47,
+         -0.5949
+        ],
+        [
+         48,
+         -0.5248
+        ],
+        [
+         49,
+         -0.4757
+        ],
+        [
+         50,
+         -0.4988
+        ],
+        [
+         51,
+         -0.4042
+        ],
+        [
+         52,
+         -0.4042
+        ],
+        [
+         53,
+         -0.2762
+        ],
+        [
+         54,
+         -0.3539
+        ],
+        [
+         55,
+         -0.4563
+        ],
+        [
+         56,
+         -0.4753
+        ],
+        [
+         57,
+         -0.4436
+        ],
+        [
+         58,
+         -0.4145
+        ],
+        [
+         59,
+         -0.452
+        ],
+        [
+         60,
+         -0.3442
+        ],
+        [
+         61,
+         -0.3732
+        ],
+        [
+         62,
+         -0.4276
+        ],
+        [
+         63,
+         -0.428
+        ],
+        [
+         64,
+         -0.4298
+        ],
+        [
+         65,
+         -0.4001
+        ],
+        [
+         66,
+         -0.3347
+        ],
+        [
+         67,
+         -0.362
+        ],
+        [
+         68,
+         -0.4017
+        ],
+        [
+         69,
+         -0.4352
+        ],
+        [
+         70,
+         -0.4128
+        ],
+        [
+         71,
+         -0.3853
+        ],
+        [
+         72,
+         -0.523
+        ],
+        [
+         73,
+         -0.5721
+        ],
+        [
+         74,
+         -0.5137
+        ],
+        [
+         75,
+         -0.6151
+        ],
+        [
+         76,
+         -0.5932
+        ],
+        [
+         77,
+         -0.4407
+        ],
+        [
+         78,
+         -0.368
+        ]
+       ],
+       "tone": "purple",
+       "ms": 2200,
+       "width": 2.2
+      }
+     ]
+    },
+    {
+     "say": "Now look only at where each one closed. Square those two close-to-close returns, and one is about 4 times the other. Same true day, very different reading, purely from where the close happened to land.",
+     "do": [
+      {
+       "dot": "ea",
+       "chart": "p",
+       "at": [
+        78,
+        -0.7311
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "eb",
+       "chart": "p",
+       "at": [
+        78,
+        -0.368
+       ],
+       "tone": "purple"
+      },
+      {
+       "note": "la",
+       "chart": "p",
+       "at": [
+        76,
+        -0.8711
+       ],
+       "text": "blue close, squared: 0.53",
+       "size": 19,
+       "tone": "blue",
+       "anchor": "end"
+      },
+      {
+       "note": "lb",
+       "chart": "p",
+       "at": [
+        76,
+        -0.208
+       ],
+       "text": "purple close, squared: 0.14",
+       "size": 19,
+       "tone": "purple",
+       "anchor": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Realized variance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The fix doesn't need a smarter model. It needs a better-measured number. Chop the day into small intervals and add up all their squared returns.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "realized variance: add up every jolt",
+       "size": 26
+      },
+      {
+       "eq": "rv",
+       "x": 400,
+       "y": 110,
+       "size": 40,
+       "parts": [
+        [
+         "RVₜ",
+         "lhs",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "Σ",
+         "sum",
+         null,
+         true
+        ],
+        [
+         " r²ₜ,ⱼ",
+         "r",
+         null,
+         true
+        ],
+        [
+         "   (j = 1 … M)",
+         "m",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each little r is the log return over one interval, say one five-minute bar. Square each one.",
+     "do": [
+      {
+       "reveal": "rv",
+       "part": "r"
+      },
+      {
+       "hl": "rv",
+       "part": "r",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "r: one five-minute bar's return, squared",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then add them all up. M is the number of intervals. With five-minute bars over a six-and-a-half-hour session, that's about 78 of them.",
+     "speak": "Then add them all up. M is the number of intervals. With five minute bars over a six and a half hour session, that's about 78 of them.",
+     "do": [
+      {
+       "reveal": "rv",
+       "part": [
+        "sum",
+        "m"
+       ]
+      },
+      {
+       "hl": "rv",
+       "part": [
+        "sum",
+        "m"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 205,
+       "text": "M ≈ 78 five-minute bars in a 6.5-hour session",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That sum is the day's realized variance, RV. Here it is for our two simulated days, next to their single squared returns.",
+     "speak": "That sum is the day's realized variance, R V. Here it is for our two simulated days, next to their single squared returns.",
+     "do": [
+      {
+       "hl": "rv"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 232,
+       "w": 680,
+       "h": 200,
+       "title": "the two simulated days, in %²  (true value 0.36)",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        0,
+        0.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.36,
+         "0.36"
+        ]
+       ],
+       "xt": [
+        [
+         1.5,
+         "one squared return"
+        ],
+        [
+         3.5,
+         "realized variance"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "cb",
+       "chart": "c",
+       "data": [
+        [
+         1.1,
+         0.53,
+         "0.53",
+         "blue"
+        ],
+        [
+         1.9,
+         0.14,
+         "0.14",
+         "purple"
+        ],
+        [
+         3.1,
+         0.34,
+         "0.34",
+         "blue"
+        ],
+        [
+         3.9,
+         0.35,
+         "0.35",
+         "purple"
+        ]
+       ],
+       "bw": 46
+      }
+     ]
+    },
+    {
+     "say": "So here's a question. Why are the two realized variances nearly equal, when the two single readings were so far apart? Pause and decide.",
+     "ask": {
+      "q": "Why is realized variance a much steadier reading of a day than one squared return?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Because RV averages many readings of the same thing, instead of trusting one. It's the oldest trick in statistics: a bigger sample is less noisy. One reading per day becomes about 78.",
+     "speak": "Because R V averages many readings of the same thing, instead of trusting one. It's the oldest trick in statistics: a bigger sample is less noisy. One reading per day becomes about 78.",
+     "do": [
+      {
+       "pulse": "cb"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why five minutes, not every tick",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why five-minute bars? Why not every single trade?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how finely should you sample?",
+       "size": 26
+      },
+      {
+       "line": "ax",
+       "points": [
+        [
+         60,
+         230
+        ],
+        [
+         740,
+         230
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 100,
+       "w": 220,
+       "h": 96,
+       "text": "one return a day",
+       "size": 21,
+       "sub": "far too noisy",
+       "tone": "red"
+      },
+      {
+       "box": "s2",
+       "x": 290,
+       "y": 100,
+       "w": 220,
+       "h": 96,
+       "text": "five-minute bars",
+       "size": 21,
+       "sub": "the usual choice",
+       "tone": "green"
+      },
+      {
+       "box": "s3",
+       "x": 540,
+       "y": 100,
+       "w": 220,
+       "h": 96,
+       "text": "every tick",
+       "size": 21,
+       "sub": "swamped by noise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five minutes is fine enough to catch most of the day's real movement. And it's coarse enough that bid-ask bounce doesn't take over. That's prices flicking between the buy and the sell quote, which looks like movement but isn't.",
+     "do": [
+      {
+       "pulse": "s2"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 270,
+       "text": "bid-ask bounce: price flicking between the two quotes",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In theory, as the bars get finer and finer, RV closes in on something called the quadratic variation. That's exactly how much the price path really moved that day, jumps included. In practice nobody pushes it all the way down to every tick.",
+     "speak": "In theory, as the bars get finer and finer, R V closes in on something called the quadratic variation. That's exactly how much the price path really moved that day, jumps included. In practice nobody pushes it all the way down to every tick.",
+     "do": [
+      {
+       "box": "q",
+       "x": 140,
+       "y": 310,
+       "w": 520,
+       "h": 90,
+       "text": "finer and finer → quadratic variation",
+       "size": 21,
+       "sub": "how much the path really moved, jumps included",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The next lesson, Bipower Variation, takes this same quantity and splits it into smooth moves and jumps.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 425,
+       "text": "next lesson: Bipower Variation splits RV into smooth moves and jumps",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Volatility remembers for a long time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Once you have a well-measured RV series, it shows a surprising habit. A volatility shock leaves a fingerprint that lingers for a long, long time.",
+     "speak": "Once you have a well-measured R V series, it shows a surprising habit. A volatility shock leaves a fingerprint that lingers for a long, long time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how fast does a shock fade?",
+       "size": 26
+      },
+      {
+       "chart": "d",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 300,
+       "title": "how much RV resembles RV k days earlier (shapes only)",
+       "xd": [
+        0,
+        60
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "none"
+        ],
+        [
+         1,
+         "all"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         60,
+         "60 days"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "In the GARCH class, the memory of a shock faded at a steady rate: the same fraction lost every day. That's a fast, geometric fade.",
+     "do": [
+      {
+       "series": "dg",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         0.85
+        ],
+        [
+         2,
+         0.7225
+        ],
+        [
+         3,
+         0.6141
+        ],
+        [
+         4,
+         0.522
+        ],
+        [
+         5,
+         0.4437
+        ],
+        [
+         6,
+         0.3771
+        ],
+        [
+         7,
+         0.3206
+        ],
+        [
+         8,
+         0.2725
+        ],
+        [
+         9,
+         0.2316
+        ],
+        [
+         10,
+         0.1969
+        ],
+        [
+         11,
+         0.1673
+        ],
+        [
+         12,
+         0.1422
+        ],
+        [
+         13,
+         0.1209
+        ],
+        [
+         14,
+         0.1028
+        ],
+        [
+         15,
+         0.0874
+        ],
+        [
+         16,
+         0.0743
+        ],
+        [
+         17,
+         0.0631
+        ],
+        [
+         18,
+         0.0536
+        ],
+        [
+         19,
+         0.0456
+        ],
+        [
+         20,
+         0.0388
+        ],
+        [
+         21,
+         0.0329
+        ],
+        [
+         22,
+         0.028
+        ],
+        [
+         23,
+         0.0238
+        ],
+        [
+         24,
+         0.0202
+        ],
+        [
+         25,
+         0.0172
+        ],
+        [
+         26,
+         0.0146
+        ],
+        [
+         27,
+         0.0124
+        ],
+        [
+         28,
+         0.0106
+        ],
+        [
+         29,
+         0.009
+        ],
+        [
+         30,
+         0.0076
+        ],
+        [
+         31,
+         0.0065
+        ],
+        [
+         32,
+         0.0055
+        ],
+        [
+         33,
+         0.0047
+        ],
+        [
+         34,
+         0.004
+        ],
+        [
+         35,
+         0.0034
+        ],
+        [
+         36,
+         0.0029
+        ],
+        [
+         37,
+         0.0024
+        ],
+        [
+         38,
+         0.0021
+        ],
+        [
+         39,
+         0.0018
+        ],
+        [
+         40,
+         0.0015
+        ],
+        [
+         41,
+         0.0013
+        ],
+        [
+         42,
+         0.0011
+        ],
+        [
+         43,
+         0.0009
+        ],
+        [
+         44,
+         0.0008
+        ],
+        [
+         45,
+         0.0007
+        ],
+        [
+         46,
+         0.0006
+        ],
+        [
+         47,
+         0.0005
+        ],
+        [
+         48,
+         0.0004
+        ],
+        [
+         49,
+         0.0003
+        ],
+        [
+         50,
+         0.0003
+        ],
+        [
+         51,
+         0.0003
+        ],
+        [
+         52,
+         0.0002
+        ],
+        [
+         53,
+         0.0002
+        ],
+        [
+         54,
+         0.0002
+        ],
+        [
+         55,
+         0.0001
+        ],
+        [
+         56,
+         0.0001
+        ],
+        [
+         57,
+         0.0001
+        ],
+        [
+         58,
+         0.0001
+        ],
+        [
+         59,
+         0.0001
+        ],
+        [
+         60,
+         0.0001
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1600,
+       "width": 2.6
+      },
+      {
+       "note": "ng",
+       "chart": "d",
+       "at": [
+        11,
+        0.3
+       ],
+       "text": "GARCH: steady geometric fade",
+       "size": 19,
+       "tone": "blue",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Real realized variance fades far more slowly. Weeks later, today still looks a little like the shock. This slow fade is called long memory.",
+     "do": [
+      {
+       "series": "ds",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         1,
+         0.8123
+        ],
+        [
+         2,
+         0.7192
+        ],
+        [
+         3,
+         0.6598
+        ],
+        [
+         4,
+         0.617
+        ],
+        [
+         5,
+         0.5842
+        ],
+        [
+         6,
+         0.5578
+        ],
+        [
+         7,
+         0.5359
+        ],
+        [
+         8,
+         0.5173
+        ],
+        [
+         9,
+         0.5012
+        ],
+        [
+         10,
+         0.4871
+        ],
+        [
+         11,
+         0.4745
+        ],
+        [
+         12,
+         0.4633
+        ],
+        [
+         13,
+         0.4531
+        ],
+        [
+         14,
+         0.4438
+        ],
+        [
+         15,
+         0.4353
+        ],
+        [
+         16,
+         0.4274
+        ],
+        [
+         17,
+         0.4202
+        ],
+        [
+         18,
+         0.4134
+        ],
+        [
+         19,
+         0.4071
+        ],
+        [
+         20,
+         0.4012
+        ],
+        [
+         21,
+         0.3956
+        ],
+        [
+         22,
+         0.3904
+        ],
+        [
+         23,
+         0.3854
+        ],
+        [
+         24,
+         0.3807
+        ],
+        [
+         25,
+         0.3763
+        ],
+        [
+         26,
+         0.372
+        ],
+        [
+         27,
+         0.368
+        ],
+        [
+         28,
+         0.3642
+        ],
+        [
+         29,
+         0.3605
+        ],
+        [
+         30,
+         0.3569
+        ],
+        [
+         31,
+         0.3536
+        ],
+        [
+         32,
+         0.3503
+        ],
+        [
+         33,
+         0.3472
+        ],
+        [
+         34,
+         0.3442
+        ],
+        [
+         35,
+         0.3413
+        ],
+        [
+         36,
+         0.3385
+        ],
+        [
+         37,
+         0.3358
+        ],
+        [
+         38,
+         0.3332
+        ],
+        [
+         39,
+         0.3307
+        ],
+        [
+         40,
+         0.3282
+        ],
+        [
+         41,
+         0.3259
+        ],
+        [
+         42,
+         0.3236
+        ],
+        [
+         43,
+         0.3213
+        ],
+        [
+         44,
+         0.3192
+        ],
+        [
+         45,
+         0.3171
+        ],
+        [
+         46,
+         0.315
+        ],
+        [
+         47,
+         0.3131
+        ],
+        [
+         48,
+         0.3111
+        ],
+        [
+         49,
+         0.3092
+        ],
+        [
+         50,
+         0.3074
+        ],
+        [
+         51,
+         0.3056
+        ],
+        [
+         52,
+         0.3039
+        ],
+        [
+         53,
+         0.3022
+        ],
+        [
+         54,
+         0.3005
+        ],
+        [
+         55,
+         0.2989
+        ],
+        [
+         56,
+         0.2973
+        ],
+        [
+         57,
+         0.2958
+        ],
+        [
+         58,
+         0.2943
+        ],
+        [
+         59,
+         0.2928
+        ],
+        [
+         60,
+         0.2913
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1600,
+       "width": 2.6
+      },
+      {
+       "note": "ns",
+       "chart": "d",
+       "at": [
+        30,
+        0.48
+       ],
+       "text": "real RV: slow fade, long memory",
+       "size": 19,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The textbook model for long memory is called ARFIMA. It needs a fractional differencing parameter, d. It's real, working machinery, but hard to estimate robustly and hard to explain.",
+     "speak": "The textbook model for long memory is called A R F I M A. It needs a fractional differencing parameter, d. It's real, working machinery, but hard to estimate robustly and hard to explain.",
+     "do": [
+      {
+       "box": "af",
+       "x": 160,
+       "y": 380,
+       "w": 480,
+       "h": 56,
+       "text": "textbook fix: ARFIMA, fit a fractional d",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 2009, Fulvio Corsi showed you don't need it. Three plain averages get you almost all of the way.",
+     "do": [
+      {
+       "cross": "af"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three desks, three clocks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's Corsi's picture. Imagine three desks watching the same market.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three desks, three clocks",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "A day trader cares about how choppy today and yesterday have been. That's the horizon their positions live on.",
+     "do": [
+      {
+       "icon": "d1",
+       "name": "person",
+       "x": 75,
+       "y": 75,
+       "s": 1.0,
+       "label": "day trader",
+       "tone": "blue"
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 210,
+       "w": 220,
+       "h": 70,
+       "text": "today",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A portfolio manager who rebalances weekly cares about the past week's average. One wild day matters less to them.",
+     "do": [
+      {
+       "icon": "d2",
+       "name": "crowd",
+       "x": 350,
+       "y": 75,
+       "s": 1.0,
+       "label": "weekly rebalancer",
+       "tone": "amber"
+      },
+      {
+       "box": "h2",
+       "x": 290,
+       "y": 210,
+       "w": 220,
+       "h": 70,
+       "text": "this week",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And a macro allocator who repositions monthly cares about the past month's character.",
+     "do": [
+      {
+       "icon": "d3",
+       "name": "bank",
+       "x": 625,
+       "y": 75,
+       "s": 1.0,
+       "label": "monthly allocator",
+       "tone": "purple"
+      },
+      {
+       "box": "h3",
+       "x": 540,
+       "y": 210,
+       "w": 220,
+       "h": 70,
+       "text": "this month",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "None of them is wrong. All three answers are true at once, and all three tell you something about where volatility goes next. Corsi needed a model with a long memory. Given these three desks, what would you feed it? Pause and decide.",
+     "ask": {
+      "q": "Given three desks on three clocks, how would you build a model with long memory out of simple pieces?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "One input per desk. Each horizon adds its own simple persistence, and the market is the sum of them. Add three simple pieces and you get something close to the slow, complicated aggregate. This idea, of a market made of traders on different horizons, came from earlier work by Müller and colleagues in 1997.",
+     "speak": "One input per desk. Each horizon adds its own simple persistence, and the market is the sum of them. Add three simple pieces and you get something close to the slow, complicated aggregate. This idea, of a market made of traders on different horizons, came from earlier work by Muller and colleagues in 1997.",
+     "do": [
+      {
+       "box": "sum",
+       "x": 140,
+       "y": 310,
+       "w": 520,
+       "h": 90,
+       "text": "today + this week + this month",
+       "size": 22,
+       "sub": "three simple memories ≈ one long memory",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The weekly and monthly averages",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So we need two rolling averages besides today's RV. Picture the last 22 trading days as a row of cells, with today on the right.",
+     "speak": "So we need two rolling averages besides today's R V. Picture the last 22 trading days as a row of cells, with today on the right.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two rolling windows, both include today",
+       "size": 26
+      },
+      {
+       "box": "c0",
+       "x": 41,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c1",
+       "x": 73,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c2",
+       "x": 105,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c3",
+       "x": 137,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c4",
+       "x": 169,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c5",
+       "x": 201,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c6",
+       "x": 233,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c7",
+       "x": 265,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c8",
+       "x": 297,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c9",
+       "x": 329,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c10",
+       "x": 361,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c11",
+       "x": 393,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c12",
+       "x": 425,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c13",
+       "x": 457,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c14",
+       "x": 489,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c15",
+       "x": 521,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c16",
+       "x": 553,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c17",
+       "x": 585,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c18",
+       "x": 617,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c19",
+       "x": 649,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c20",
+       "x": 681,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14
+      },
+      {
+       "box": "c21",
+       "x": 713,
+       "y": 90,
+       "w": 30,
+       "h": 40,
+       "text": "",
+       "size": 14,
+       "tone": "green"
+      },
+      {
+       "note": "tl",
+       "x": 728,
+       "y": 80,
+       "text": "today",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The weekly average takes the last five days, today included, and divides by five. Five trading days is one trading week.",
+     "do": [
+      {
+       "pulse": "c17"
+      },
+      {
+       "pulse": "c18"
+      },
+      {
+       "pulse": "c19"
+      },
+      {
+       "pulse": "c20"
+      },
+      {
+       "pulse": "c21"
+      },
+      {
+       "line": "wl",
+       "points": [
+        [
+         585,
+         140
+        ],
+        [
+         585,
+         152
+        ],
+        [
+         745,
+         152
+        ],
+        [
+         745,
+         140
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "eq": "ew",
+       "x": 400,
+       "y": 225,
+       "size": 28,
+       "parts": [
+        [
+         "RVₜ⁽ʷ⁾ = (1/5) × ",
+         "a",
+         "amber"
+        ],
+        [
+         "sum of the last 5 days' RV",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The monthly average takes the last 22 days, today included, and divides by 22. Twenty-two trading days is one trading month.",
+     "do": [
+      {
+       "line": "ml",
+       "points": [
+        [
+         41,
+         170
+        ],
+        [
+         41,
+         182
+        ],
+        [
+         745,
+         182
+        ],
+        [
+         745,
+         170
+        ]
+       ],
+       "tone": "purple",
+       "width": 3
+      },
+      {
+       "eq": "em",
+       "x": 400,
+       "y": 290,
+       "size": 28,
+       "parts": [
+        [
+         "RVₜ⁽ᵐ⁾ = (1/22) × ",
+         "a",
+         "purple"
+        ],
+        [
+         "sum of the last 22 days' RV",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Both are just averages of numbers you already have. Nothing is estimated yet.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 370,
+       "text": "plain averages of observed numbers",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The HAR-RV equation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the model itself. It's called HAR-RV: the Heterogeneous Autoregressive model of Realized Volatility. Heterogeneous, because the traders are on different clocks.",
+     "speak": "Now the model itself. It's called HAR R V: the Heterogeneous Autoregressive model of Realized Volatility. Heterogeneous, because the traders are on different clocks.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "HAR-RV, one piece at a time",
+       "size": 26
+      },
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 120,
+       "size": 28,
+       "parts": [
+        [
+         "RVₜ₊₁",
+         "y",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "β₀",
+         "b0",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "βd RVₜ",
+         "d",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p2",
+         null,
+         true
+        ],
+        [
+         "βw RVₜ⁽ʷ⁾",
+         "w",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p3",
+         null,
+         true
+        ],
+        [
+         "βm RVₜ⁽ᵐ⁾",
+         "m",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p4",
+         null,
+         true
+        ],
+        [
+         "εₜ₊₁",
+         "eps",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the left, the thing we're forecasting: tomorrow's realized variance.",
+     "do": [
+      {
+       "hl": "h",
+       "part": "y",
+       "tone": "green"
+      },
+      {
+       "note": "ny",
+       "x": 400,
+       "y": 175,
+       "text": "the target: tomorrow's RV",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "First, a constant, beta nought. Then the daily term: a weight times today's RV. It's the fastest-moving horizon.",
+     "speak": "First, a constant, beta nought. Then the daily term: a weight times today's R V. It's the fastest moving horizon.",
+     "do": [
+      {
+       "hide": "ny"
+      },
+      {
+       "reveal": "h",
+       "part": [
+        "b0",
+        "p1",
+        "d"
+       ]
+      },
+      {
+       "hl": "h",
+       "part": "d",
+       "tone": "blue"
+      },
+      {
+       "box": "bd",
+       "x": 40,
+       "y": 200,
+       "w": 230,
+       "h": 90,
+       "text": "daily",
+       "size": 22,
+       "sub": "reacts to today",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Next, the weekly term: a weight times the past week's average. It keeps a recent shock in view a little longer.",
+     "do": [
+      {
+       "reveal": "h",
+       "part": [
+        "p2",
+        "w"
+       ]
+      },
+      {
+       "hl": "h",
+       "part": "w",
+       "tone": "amber"
+      },
+      {
+       "box": "bw",
+       "x": 285,
+       "y": 200,
+       "w": 230,
+       "h": 90,
+       "text": "weekly",
+       "size": 22,
+       "sub": "the past 5 days",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then the monthly term: a weight times the past month's average. That's the slow anchor.",
+     "do": [
+      {
+       "reveal": "h",
+       "part": [
+        "p3",
+        "m"
+       ]
+      },
+      {
+       "hl": "h",
+       "part": "m",
+       "tone": "purple"
+      },
+      {
+       "box": "bm",
+       "x": 530,
+       "y": 200,
+       "w": 230,
+       "h": 90,
+       "text": "monthly",
+       "size": 22,
+       "sub": "the slow anchor",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Last, epsilon: whatever tomorrow's RV turns out to be that the three averages didn't explain. The three betas are the weights, and the data chooses them.",
+     "speak": "Last, epsilon: whatever tomorrow's R V turns out to be that the three averages didn't explain. The three betas are the weights, and the data chooses them.",
+     "do": [
+      {
+       "reveal": "h",
+       "part": [
+        "p4",
+        "eps"
+       ]
+      },
+      {
+       "hl": "h"
+      },
+      {
+       "note": "ne",
+       "x": 400,
+       "y": 340,
+       "text": "ε: the leftover the three horizons don't explain",
+       "size": 21
+      },
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 385,
+       "text": "β₀, βd, βw, βm: weights fitted from the data",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Just a regression",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Look at the right-hand side again. Today's RV, this week's average, this month's average. Every one of them is a number already sitting in your spreadsheet the moment today closes.",
+     "speak": "Look at the right-hand side again. Today's R V, this week's average, this month's average. Every one of them is a number already sitting in your spreadsheet the moment today closes.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "nothing hidden, nothing recursive",
+       "size": 26
+      },
+      {
+       "box": "x1",
+       "x": 30,
+       "y": 80,
+       "w": 235,
+       "h": 80,
+       "text": "RVₜ",
+       "size": 24,
+       "sub": "in the spreadsheet",
+       "tone": "blue"
+      },
+      {
+       "box": "x2",
+       "x": 283,
+       "y": 80,
+       "w": 235,
+       "h": 80,
+       "text": "RVₜ⁽ʷ⁾",
+       "size": 24,
+       "sub": "in the spreadsheet",
+       "tone": "amber"
+      },
+      {
+       "box": "x3",
+       "x": 535,
+       "y": 80,
+       "w": 235,
+       "h": 80,
+       "text": "RVₜ⁽ᵐ⁾",
+       "size": 24,
+       "sub": "in the spreadsheet",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Compare GARCH. Its inertia term uses yesterday's own forecast, which was itself a forecast, feeding into the next one. HAR has no hidden state like that.",
+     "do": [
+      {
+       "box": "g",
+       "x": 140,
+       "y": 185,
+       "w": 520,
+       "h": 80,
+       "text": "GARCH: σ²ₜ₋₁ is its own past forecast",
+       "size": 21,
+       "sub": "a hidden, recursive state",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So fitting HAR-RV is just ordinary least squares, OLS: the standard way of fitting a straight-line regression. The AR in its name means autoregressive, a series regressed on its own past, as in the ARIMA class.",
+     "speak": "So fitting HAR R V is just ordinary least squares, O L S: the standard way of fitting a straight-line regression. The A R in its name means autoregressive, a series regressed on its own past, as in the ARIMA class.",
+     "do": [
+      {
+       "box": "o",
+       "x": 140,
+       "y": 285,
+       "w": 520,
+       "h": 70,
+       "text": "fit by OLS, like any regression",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Nothing about the fitting is special to volatility. All the cleverness is in which three features you choose. It's like predicting tomorrow's mood from three questions: how was today, this week, and this month? Then deciding how much to trust each answer.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 395,
+       "text": "the cleverness is in the three features",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "HAR-RV versus GARCH",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Both models answer the same question: how big should tomorrow's variance be? The difference is what each one is allowed to see.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same job, different inputs",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "GARCH, from the GARCH class, sees one new number a day: yesterday's squared close-to-close return. It never looks inside the day. It mixes that one number with its own last forecast, and it's fitted by maximum likelihood, a nonlinear search.",
+     "speak": "GARCH, from the GARCH class, sees one new number a day: yesterday's squared close to close return. It never looks inside the day. It mixes that one number with its own last forecast, and it's fitted by maximum likelihood, a nonlinear search.",
+     "do": [
+      {
+       "box": "ga",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 170,
+       "text": "GARCH(1,1)\none squared return a day\n+ its own last forecast",
+       "size": 21,
+       "sub": "fit: nonlinear likelihood",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "HAR-RV uses realized variance as both the target and the inputs. With real intraday data, that's hundreds of readings a day. And it's three straight-line terms, fitted by OLS.",
+     "speak": "HAR R V uses realized variance as both the target and the inputs. With real intraday data, that's hundreds of readings a day. And it's three straight-line terms, fitted by O L S.",
+     "do": [
+      {
+       "box": "ha",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 170,
+       "text": "HAR-RV\nRV: hundreds of readings\nas target and inputs",
+       "size": 21,
+       "sub": "fit: plain OLS",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So which of these is the more complicated model? And when real intraday data exists, which usually forecasts better? Pause and decide.",
+     "ask": {
+      "q": "Which model is more complicated, GARCH or HAR-RV? And with intraday data, which usually forecasts better?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "GARCH is the more intricate one. Yet with real intraday data, HAR-RV usually forecasts better. Not because the model is fancier, but because its input is measured better.",
+     "speak": "GARCH is the more intricate one. Yet with real intraday data, HAR R V usually forecasts better. Not because the model is fancier, but because its input is measured better.",
+     "do": [
+      {
+       "box": "v",
+       "x": 140,
+       "y": 270,
+       "w": 520,
+       "h": 90,
+       "text": "the gain is in the measurement",
+       "size": 24,
+       "sub": "not the machinery",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Better data, simpler model, usually a better forecast. A more sophisticated model and a better forecast are not the same thing.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "more sophisticated ≠ better forecast",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A loose echo of persistence",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more comparison. In GARCH, alpha plus beta is the persistence, and it has to stay below one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "βd + βw + βm  vs  α + β",
+       "size": 26
+      },
+      {
+       "box": "g",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 110,
+       "text": "GARCH: α + β < 1",
+       "size": 22,
+       "sub": "a rule the model needs",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In HAR, the three weights add up to something that looks similar. In the lesson's example they add up to 0.96. Below one keeps the forecast's response to a long busy spell bounded, instead of running away.",
+     "speak": "In HAR, the three weights add up to something that looks similar. In the lesson's example they add up to nought point nine six. Below one keeps the forecast's response to a long busy spell bounded, instead of running away.",
+     "do": [
+      {
+       "box": "h",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 110,
+       "text": "HAR: βd + βw + βm = 0.96",
+       "size": 22,
+       "sub": "a useful sanity check",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But it's not the same object. GARCH's rule comes out of its own recursive definition. HAR is a static regression with no recursion, so nothing forces its sum below any line. It's a sanity check on the weights, not a mathematical requirement.",
+     "do": [
+      {
+       "box": "n",
+       "x": 140,
+       "y": 230,
+       "w": 520,
+       "h": 90,
+       "text": "looks alike, isn't the same",
+       "size": 22,
+       "sub": "GARCH: a requirement · HAR: a check",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A worked example: 22 days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's do one by hand. Here are 22 trading days of daily volatility, sigma, in percent. Square each one to get that day's RV, in percent squared.",
+     "speak": "Now let's do one by hand. Here are 22 trading days of daily volatility, sigma, in percent. Square each one to get that day's R V, in percent squared.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "22 days of realized variance (%²)",
+       "size": 26
+      },
+      {
+       "chart": "w",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "",
+       "xd": [
+        0,
+        23
+       ],
+       "yd": [
+        0,
+        1.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.5,
+         "1.5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         11,
+         "11"
+        ],
+        [
+         22,
+         "22"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "wb",
+       "chart": "w",
+       "data": [
+        [
+         1,
+         0.36,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         0.4225,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         0.3969,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.3844,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.4356,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.3969,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.4624,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.5041,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         0.4761,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.9025,
+         "",
+         "red"
+        ],
+        [
+         11,
+         1.44,
+         "",
+         "red"
+        ],
+        [
+         12,
+         1.21,
+         "",
+         "red"
+        ],
+        [
+         13,
+         1.0,
+         "",
+         "red"
+        ],
+        [
+         14,
+         0.81,
+         "",
+         "red"
+        ],
+        [
+         15,
+         0.64,
+         "",
+         "blue"
+        ],
+        [
+         16,
+         0.5625,
+         "",
+         "blue"
+        ],
+        [
+         17,
+         0.5184,
+         "",
+         "blue"
+        ],
+        [
+         18,
+         0.4761,
+         "",
+         "blue"
+        ],
+        [
+         19,
+         0.4624,
+         "",
+         "blue"
+        ],
+        [
+         20,
+         0.4356,
+         "",
+         "blue"
+        ],
+        [
+         21,
+         0.4225,
+         "",
+         "blue"
+        ],
+        [
+         22,
+         0.3969,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 22
+      }
+     ]
+    },
+    {
+     "say": "The quiet days sit near sigma 0.60%. That's about 9.5% a year.",
+     "speak": "The quiet days sit near sigma nought point six nought percent. That's about 9 point five percent a year.",
+     "do": [
+      {
+       "note": "q1",
+       "chart": "w",
+       "at": [
+        4,
+        0.62
+       ],
+       "text": "σ ≈ 0.60% → RV 0.36",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Days 10 to 14 carry a shock. Day 11 is the peak, sigma 1.20%, RV 1.44. That's about 19% a year. Then it fades.",
+     "speak": "Days 10 to 14 carry a shock. Day 11 is the peak, sigma 1 point two nought percent, R V 1 point four four. That's about 19 percent a year. Then it fades.",
+     "do": [
+      {
+       "note": "q2",
+       "chart": "w",
+       "at": [
+        9.3,
+        1.4
+       ],
+       "text": "shock, days 10–14 (peak 1.44)",
+       "size": 19,
+       "tone": "red",
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Day 22 is today. Sigma 0.63%, RV 0.3969: almost back to normal.",
+     "speak": "Day 22 is today. Sigma nought point six three percent, R V nought point three nine six nine: almost back to normal.",
+     "do": [
+      {
+       "note": "q3",
+       "chart": "w",
+       "at": [
+        22,
+        0.62
+       ],
+       "text": "today 0.3969",
+       "size": 19,
+       "tone": "green",
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Each day's RV could come from real intraday data. Or, if all you have are daily bars, from a range-based estimator like Garman-Klass or Yang-Zhang standing in. Hold on to that difference: it comes back in the pitfalls.",
+     "speak": "Each day's R V could come from real intraday data. Or, if all you have are daily bars, from a range-based estimator like Garman-Klass or Yang-Zhang standing in. Hold on to that difference: it comes back in the pitfalls.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 410,
+       "text": "the input: real intraday RV, or a range-based stand-in",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three horizons, three numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the three inputs. The daily one is easy: today's RV, 0.3969.",
+     "speak": "Now the three inputs. The daily one is easy: today's R V, nought point three nine six nine.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the three inputs",
+       "size": 26
+      },
+      {
+       "chart": "w",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 260,
+       "title": "",
+       "xd": [
+        0,
+        23
+       ],
+       "yd": [
+        0,
+        1.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1.0,
+         "1.0"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         11,
+         "11"
+        ],
+        [
+         22,
+         "22"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "wb",
+       "chart": "w",
+       "data": [
+        [
+         1,
+         0.36,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         0.4225,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         0.3969,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.3844,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.4356,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.3969,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.4624,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.5041,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         0.4761,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.9025,
+         "",
+         "red"
+        ],
+        [
+         11,
+         1.44,
+         "",
+         "red"
+        ],
+        [
+         12,
+         1.21,
+         "",
+         "red"
+        ],
+        [
+         13,
+         1.0,
+         "",
+         "red"
+        ],
+        [
+         14,
+         0.81,
+         "",
+         "red"
+        ],
+        [
+         15,
+         0.64,
+         "",
+         "blue"
+        ],
+        [
+         16,
+         0.5625,
+         "",
+         "blue"
+        ],
+        [
+         17,
+         0.5184,
+         "",
+         "blue"
+        ],
+        [
+         18,
+         0.4761,
+         "",
+         "blue"
+        ],
+        [
+         19,
+         0.4624,
+         "",
+         "blue"
+        ],
+        [
+         20,
+         0.4356,
+         "",
+         "blue"
+        ],
+        [
+         21,
+         0.4225,
+         "",
+         "blue"
+        ],
+        [
+         22,
+         0.3969,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 22
+      },
+      {
+       "series": "ld",
+       "chart": "w",
+       "pts": [
+        [
+         21.5,
+         0.3969
+        ],
+        [
+         22.5,
+         0.3969
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "box": "vd",
+       "x": 40,
+       "y": 345,
+       "w": 220,
+       "h": 90,
+       "text": "daily RVₜ",
+       "size": 22,
+       "sub": "0.3969",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The weekly one averages days 18 to 22. Add them: 2.1935. Divide by five: 0.4387. The week still holds a faint echo of the shock.",
+     "speak": "The weekly one averages days 18 to 22. Add them: 2 point one nine three five. Divide by five: nought point four three eight seven. The week still holds a faint echo of the shock.",
+     "do": [
+      {
+       "series": "lw",
+       "chart": "w",
+       "pts": [
+        [
+         17.5,
+         0.4387
+        ],
+        [
+         22.5,
+         0.4387
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "box": "vw",
+       "x": 290,
+       "y": 345,
+       "w": 220,
+       "h": 90,
+       "text": "weekly RVₜ⁽ʷ⁾",
+       "size": 21,
+       "sub": "2.1935 / 5 = 0.4387",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Before I show you the monthly average, will it be higher or lower than the weekly one? Pause and decide.",
+     "ask": {
+      "q": "Will the 22-day average be higher or lower than the 5-day average of 0.4387?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "Higher. All 22 days add up to 13.1158. Divide by 22: 0.5962, the highest of the three. The month still contains the whole shock, including its peak on days 11 to 13, which the week has already left behind.",
+     "speak": "Higher. All 22 days add up to 13 point one one five eight. Divide by 22: nought point five nine six two, the highest of the three. The month still contains the whole shock, including its peak on days 11 to 13, which the week has already left behind.",
+     "do": [
+      {
+       "series": "lm",
+       "chart": "w",
+       "pts": [
+        [
+         0.5,
+         0.5961727272727273
+        ],
+        [
+         22.5,
+         0.5961727272727273
+        ]
+       ],
+       "tone": "purple",
+       "width": 3,
+       "dash": true
+      },
+      {
+       "box": "vm",
+       "x": 540,
+       "y": 345,
+       "w": 220,
+       "h": 90,
+       "text": "monthly RVₜ⁽ᵐ⁾",
+       "size": 20,
+       "sub": "13.1158 / 22 = 0.5962",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The forecast for day 23",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the weights. We'll use 0.03 for the constant, 0.35 daily, 0.41 weekly and 0.20 monthly. These are ballpark figures in the spirit of Corsi's published estimates. They're not fitted to our 22 days, which is far too short to fit four numbers reliably.",
+     "speak": "Now the weights. We'll use nought point nought three for the constant, nought point three five daily, nought point four one weekly and nought point two nought monthly. These are ballpark figures in the spirit of Corsi's published estimates. They're not fitted to our 22 days, which is far too short to fit four numbers reliably.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "plug in the numbers",
+       "size": 26
+      },
+      {
+       "box": "wts",
+       "x": 120,
+       "y": 70,
+       "w": 560,
+       "h": 70,
+       "text": "β₀ 0.03 · βd 0.35 · βw 0.41 · βm 0.20",
+       "size": 22,
+       "sub": "illustrative, not fitted",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Daily: 0.35 times 0.3969 is 0.1389.",
+     "speak": "Daily: nought point three five times nought point three nine six nine is nought point one three eight nine.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 190,
+       "size": 34,
+       "parts": [
+        [
+         "0.03",
+         "c"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "0.1389",
+         "d",
+         "blue",
+         true
+        ],
+        [
+         " + ",
+         "p2",
+         null,
+         true
+        ],
+        [
+         "0.1799",
+         "w",
+         "amber",
+         true
+        ],
+        [
+         " + ",
+         "p3",
+         null,
+         true
+        ],
+        [
+         "0.1192",
+         "m",
+         "purple",
+         true
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "0.4680",
+         "f",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "f",
+       "part": "d"
+      },
+      {
+       "hl": "f",
+       "part": "d",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Weekly: 0.41 times 0.4387 is 0.1799. Monthly: 0.20 times 0.5962 is 0.1192.",
+     "speak": "Weekly: nought point four one times nought point four three eight seven is nought point one seven nine nine. Monthly: nought point two nought times nought point five nine six two is nought point one one nine two.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "p2",
+        "w",
+        "p3",
+        "m"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": [
+        "w",
+        "m"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Add them up with the constant: 0.4680. That's the forecast of tomorrow's RV.",
+     "speak": "Add them up with the constant: nought point four six eight nought. That's the forecast of tomorrow's R V.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "e",
+        "f"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "f",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "To turn variance back into volatility, take the square root: about 0.684% a day. To make it a yearly figure, multiply by the square root of 252, the number of trading days in a year. That gives 10.86% a year.",
+     "speak": "To turn variance back into volatility, take the square root: about nought point six eight four percent a day. To make it a yearly figure, multiply by the square root of 252, the number of trading days in a year. That gives 10 point eight six percent a year.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "box": "ann",
+       "x": 120,
+       "y": 250,
+       "w": 560,
+       "h": 80,
+       "text": "√0.4680 ≈ 0.684% a day",
+       "size": 24,
+       "sub": "× √252 ≈ 10.86% a year",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Compare the lazy forecast that just copies today. RV 0.3969 is 0.63% a day, or 10.00% a year.",
+     "speak": "Compare the lazy forecast that just copies today. R V nought point three nine six nine is nought point six three percent a day, or 10 point nought nought percent a year.",
+     "do": [
+      {
+       "box": "nv",
+       "x": 120,
+       "y": 345,
+       "w": 560,
+       "h": 80,
+       "text": "copy today: √0.3969 = 0.63% a day",
+       "size": 22,
+       "sub": "≈ 10.00% a year",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why higher than today?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So HAR says 10.86%, and copying today says 10.00%. Today looks calm. Why does HAR forecast higher? Pause and decide.",
+     "speak": "So HAR says 10 point eight six percent, and copying today says 10 point nought nought percent. Today looks calm. Why does HAR forecast higher? Pause and decide.",
+     "ask": {
+      "q": "Today's RV is back near normal. Why does HAR still forecast above the copy-today 10.00%?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "10.86% vs 10.00%",
+       "size": 26
+      },
+      {
+       "chart": "b",
+       "x": 100,
+       "y": 70,
+       "w": 600,
+       "h": 300,
+       "title": "the inputs and the forecast (%²)",
+       "xd": [
+        0.3,
+        4.7
+       ],
+       "yd": [
+        0,
+        0.7
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.6,
+         "0.6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "daily"
+        ],
+        [
+         2,
+         "weekly"
+        ],
+        [
+         3,
+         "monthly"
+        ],
+        [
+         4,
+         "forecast"
+        ]
+       ],
+       "pl": 48
+      }
+     ]
+    },
+    {
+     "say": "Because the weekly and, above all, the monthly average still hold the shock from days 10 to 14. They pull the blend up, even though the latest day has calmed down.",
+     "do": [
+      {
+       "bars": "bb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         0.3969,
+         "0.3969",
+         "blue"
+        ],
+        [
+         2,
+         0.4387,
+         "0.4387",
+         "amber"
+        ],
+        [
+         3,
+         0.5962,
+         "0.5962",
+         "purple"
+        ],
+        [
+         4,
+         0.468,
+         "0.4680",
+         "green"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "That's the whole case for HAR-RV in one number. A forecast that only looks at yesterday can be fooled by one calm day right after a cluster. The longer horizons keep the memory alive, just like the slow fade real volatility shows.",
+     "speak": "That's the whole case for HAR R V in one number. A forecast that only looks at yesterday can be fooled by one calm day right after a cluster. The longer horizons keep the memory alive, just like the slow fade real volatility shows.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 410,
+       "text": "the week and the month haven't forgotten the shock",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Try it: a calm month",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try a change. Suppose the whole month had been as calm as today, so the monthly average is 0.3969 instead of 0.5962. Everything else stays the same. What's the yearly forecast now? Pause and work it out.",
+     "speak": "Try a change. Suppose the whole month had been as calm as today, so the monthly average is nought point three nine six nine instead of nought point five nine six two. Everything else stays the same. What's the yearly forecast now? Pause and work it out.",
+     "ask": {
+      "q": "If the monthly average were 0.3969 instead of 0.5962, what is the new annualized forecast?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what if the month had been calm?",
+       "size": 26
+      },
+      {
+       "box": "in",
+       "x": 140,
+       "y": 75,
+       "w": 520,
+       "h": 80,
+       "text": "monthly: 0.5962 → 0.3969",
+       "size": 22,
+       "sub": "everything else unchanged",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The monthly term drops from 0.1192 to 0.20 times 0.3969, which is 0.0794. So tomorrow's RV is 0.4282.",
+     "speak": "The monthly term drops from nought point one one nine two to nought point two nought times nought point three nine six nine, which is nought point nought seven nine four. So tomorrow's R V is nought point four two eight two.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 205,
+       "size": 32,
+       "parts": [
+        [
+         "0.03 + 0.1389 + 0.1799 + ",
+         "a"
+        ],
+        [
+         "0.0794",
+         "m",
+         "purple"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "0.4282",
+         "f",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Square root: about 0.654% a day. Times the square root of 252: about 10.39% a year.",
+     "speak": "Square root: about nought point six five four percent a day. Times the square root of 252: about 10 point three nine percent a year.",
+     "do": [
+      {
+       "box": "an",
+       "x": 140,
+       "y": 250,
+       "w": 520,
+       "h": 70,
+       "text": "√0.4282 ≈ 0.654% → ≈ 10.39% a year",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So nearly half of the forecast's gap above the lazy 10.00% came from the month remembering the shock. The rest came mostly from the week.",
+     "speak": "So nearly half of the forecast's gap above the lazy 10 point nought nought percent came from the month remembering the shock. The rest came mostly from the week.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 370,
+       "text": "about half the gap was the month's memory",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A calm day after a shock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's an illustrative decision built on the same numbers. You size your positions from a one-day-ahead volatility forecast. Today looks calm, about 10.0% a year. Your HAR forecast says 10.86%.",
+     "speak": "Here's an illustrative decision built on the same numbers. You size your positions from a one-day-ahead volatility forecast. Today looks calm, about 10 point nought percent a year. Your HAR forecast says 10 point eight six percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustrative drill, not a dated event",
+       "size": 24
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 85,
+       "w": 230,
+       "h": 110,
+       "text": "today's 10.0%",
+       "size": 21,
+       "sub": "\"the shock is over\"",
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 285,
+       "y": 85,
+       "w": 230,
+       "h": 110,
+       "text": "HAR's 10.86%",
+       "size": 21,
+       "sub": "today + week + month",
+       "tone": "amber"
+      },
+      {
+       "box": "o3",
+       "x": 530,
+       "y": 85,
+       "w": 230,
+       "h": 110,
+       "text": "22-day avg ≈ 12.3%",
+       "size": 20,
+       "sub": "\"to be safe\"",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A colleague wants to size off today's 10.0%, since the shock is over. Another wants the plain 22-day average, about 12.3%, to be safe. Which forecast would you size off? Pause and decide.",
+     "speak": "A colleague wants to size off today's 10 point nought percent, since the shock is over. Another wants the plain 22-day average, about 12 point three percent, to be safe. Which forecast would you size off? Pause and decide.",
+     "ask": {
+      "q": "Size off today's 10.0%, HAR's 10.86%, or the 22-day average's 12.3%?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The method's answer is HAR. Copying today is a forecast with one day of memory, and one calm day right after a cluster is exactly where it gets fooled.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "pulse": "o2"
+      }
+     ]
+    },
+    {
+     "say": "The 22-day average remembers the shock, but it gives today no more say than a day three weeks ago. It keeps you undersized long after things settle. Safer than copying today, less accurate than the blend.",
+     "do": [
+      {
+       "dim": "o3"
+      },
+      {
+       "box": "w",
+       "x": 140,
+       "y": 240,
+       "w": 520,
+       "h": 90,
+       "text": "the blend weighs all three horizons",
+       "size": 21,
+       "sub": "the flip side: slow to react to a fresh spike",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Is it built here?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Is HAR-RV actually built on this desk? Yes. But as a live challenger, not as the main forecast.",
+     "speak": "Is HAR R V actually built on this desk? Yes. But as a live challenger, not as the main forecast.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "HAR-RV on this desk: a live challenger",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Every trading day, the daily vol forecast job also computes a HAR-RV shadow forecast, for each of its roughly 28 instruments. It's stored beside the main numbers and never touches them.",
+     "speak": "Every trading day, the daily vol forecast job also computes a HAR R V shadow forecast, for each of its roughly 28 instruments. It's stored beside the main numbers and never touches them.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "a daily shadow forecast",
+       "size": 21,
+       "sub": "≈ 28 instruments, every day",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A Vol Horse Race scores HAR-RV against seven rivals: a random walk, EWMA, rolling historical vol, Yang-Zhang, GARCH, and two blends. It scores them out of sample with a loss called QLIKE, a standard score for variance forecasts.",
+     "speak": "A Vol Horse Race scores HAR R V against seven rivals: a random walk, E W M A, rolling historical vol, Yang-Zhang, GARCH, and two blends. It scores them out of sample with a loss called Q like, a standard score for variance forecasts.",
+     "do": [
+      {
+       "box": "b",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "the Vol Horse Race",
+       "size": 21,
+       "sub": "HAR-RV vs 7 rivals, out of sample",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For stock indices there's a variant built from the true five-minute path, not from a range-based proxy. You'll see why in a moment.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 195,
+       "w": 350,
+       "h": 100,
+       "text": "an index variant",
+       "size": 21,
+       "sub": "RV from the real 5-minute path",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And the live trading bands still come from other estimators: Yang-Zhang for currencies, GARCH for stock indices, and a plain close-to-close average for commodities, per the horse race's own table.",
+     "do": [
+      {
+       "box": "d",
+       "x": 410,
+       "y": 195,
+       "w": 350,
+       "h": 100,
+       "text": "the live bands",
+       "size": 21,
+       "sub": "set by other estimators",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The lesson deliberately quotes no fixed win rate from the horse race. The engine answers that question fresh, market by market.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 345,
+       "text": "no fixed \"HAR wins N% of the time\" number",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two findings from our own code",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two findings written into this desk's own code show the catch.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two documented findings",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "First, stock indices. An earlier HAR shadow ran on a Garman-Klass range proxy, which assumes no gap. It missed the overnight gaps and the intraday path. It read the S&P at about 9.5% when the true reading was near 19%. Roughly half.",
+     "speak": "First, stock indices. An earlier HAR shadow ran on a Garman-Klass range proxy, which assumes no gap. It missed the overnight gaps and the intraday path. It read the S and P at about 9 point five percent when the true reading was near 19 percent. Roughly half.",
+     "do": [
+      {
+       "box": "s",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 90,
+       "text": "S&P: range-based HAR read ≈ 9.5%, true ≈ 19%",
+       "size": 22,
+       "sub": "a proxy that ignored gaps: understated by about half",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's why the true five-minute variant was built.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 195,
+       "text": "→ the real intraday-RV variant",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Second, gold. In an elevated regime, HAR sat roughly 15% under a simpler close-to-close estimate. It's a smoothed forecast, and smoothed forecasts read low while a new regime is still under way.",
+     "speak": "Second, gold. In an elevated regime, HAR sat roughly 15 percent under a simpler close-to-close estimate. It's a smoothed forecast, and smoothed forecasts read low while a new regime is still under way.",
+     "do": [
+      {
+       "box": "g",
+       "x": 40,
+       "y": 225,
+       "w": 720,
+       "h": 90,
+       "text": "gold: HAR ≈ 15% under close-to-close",
+       "size": 22,
+       "sub": "a smoothed forecast reads low as a regime shifts",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Neither finding says HAR is broken. Both say it's only as good as the RV you feed it, and that averaging trades reactivity for stability.",
+     "speak": "Neither finding says HAR is broken. Both say it's only as good as the R V you feed it, and that averaging trades reactivity for stability.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 370,
+       "text": "only as good as its input · smooth means slow",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners use HAR-RV? First, they refit it walk-forward, on an expanding or rolling window. Never fit once and frozen, because the link between the horizons drifts as markets change.",
+     "speak": "How do practitioners use HAR R V? First, they refit it walk forward, on an expanding or rolling window. Never fit once and frozen, because the link between the horizons drifts as markets change.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it's used in practice",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "refit walk-forward",
+       "size": 21,
+       "sub": "never fit once and frozen",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, the three inputs move together. A calm month rarely contains a wild week. That can make the individual weights jumpy, even when the combined forecast is fine. A small ridge penalty, as this desk's own code uses, keeps the fit well-behaved.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "tame the overlap",
+       "size": 21,
+       "sub": "a small ridge penalty",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third, add implied volatility, from an index like the VIX or GVZ. That's called HAR-IV. Implied vol carries a variance risk premium, from the VRP class, and it helps forecast realized vol on top of HAR's own terms. This desk runs a version for gold and stock indices.",
+     "speak": "Third, add implied volatility, from an index like the VIX or G V Z. That's called HAR I V. Implied vol carries a variance risk premium, from the VRP class, and it helps forecast realized vol on top of HAR's own terms. This desk runs a version for gold and stock indices.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 195,
+       "w": 350,
+       "h": 100,
+       "text": "HAR-IV",
+       "size": 21,
+       "sub": "add implied vol as a 4th input",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, blend. Average HAR with GARCH fifty-fifty, or let a regression on past data choose the blend, a Granger-Ramanathan blend. The horse race scores both.",
+     "speak": "Fourth, blend. Average HAR with GARCH fifty fifty, or let a regression on past data choose the blend, a Granger Ramanathan blend. The horse race scores both.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 195,
+       "w": 350,
+       "h": 100,
+       "text": "blend forecasts",
+       "size": 21,
+       "sub": "50/50, or a fitted blend",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And on a trading desk, HAR is the standard realized-vol forecast. It's set against implied vol to judge whether options look rich or cheap, and it sits behind volatility targets and risk limits. The Action Vol to Size class shows that last step.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 345,
+       "text": "the realized-vol forecast set against implied",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 385,
+       "text": "used for vol targets, risk limits, rich-or-cheap",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways HAR-RV quietly stops being HAR-RV. One: it needs real intraday data. Run the same equation on a one-number-a-day proxy and it's a different, untested estimator that just shares Corsi's equation.",
+     "speak": "Four ways HAR R V quietly stops being HAR R V. One: it needs real intraday data. Run the same equation on a one number a day proxy and it's a different, untested estimator that just shares Corsi's equation.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four common pitfalls",
+       "size": 26
+      },
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "1. no intraday data?",
+       "size": 20,
+       "sub": "not the tested model",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: the three inputs are strongly linked, so the individual weights can look unstable or odd on a short window.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "2. the inputs overlap",
+       "size": 20,
+       "sub": "weights can look odd",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: an averaged forecast lags a sharp regime change. It reads low as volatility first spikes. That's the gold gap: by design, not a bug.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 40,
+       "y": 205,
+       "w": 350,
+       "h": 110,
+       "text": "3. it lags a fresh spike",
+       "size": 20,
+       "sub": "smooth buys stability",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: HAR beats GARCH is not a universal law. It's a finding that holds with good high-frequency data, and it has to be rechecked market by market.",
+     "do": [
+      {
+       "box": "m4",
+       "x": 410,
+       "y": 205,
+       "w": 350,
+       "h": 110,
+       "text": "4. not a universal law",
+       "size": 20,
+       "sub": "recheck per market",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Your turn, from the self-test. What has to be true of your data before HAR-RV is a real upgrade? Pause and decide.",
+     "speak": "Your turn, from the self-test. What has to be true of your data before HAR R V is a real upgrade? Pause and decide.",
+     "ask": {
+      "q": "What has to be true of your data before HAR-RV is a legitimate upgrade over GARCH?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "You need genuine intraday prices to compute true RV in the first place. Without them, you're back to a range-based estimator or GARCH.",
+     "speak": "You need genuine intraday prices to compute true R V in the first place. Without them, you're back to a range-based estimator or GARCH.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 360,
+       "text": "real intraday prices first, or it's a different model",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What did this desk's own tests find? First, a note: the lesson's box is out of date. It says no fixed result is stored. Since it was written, the desk has banked several tests of HAR.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "desk tests: the sigma races",
+       "size": 26
+      },
+      {
+       "box": "od",
+       "x": 120,
+       "y": 65,
+       "w": 560,
+       "h": 56,
+       "text": "the lesson's box is out of date",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The biggest are the ladder races. A ladder is a set of daily range lines built from a sigma. The regime miss measures how far the lines' hit rates drift from target, from the calmest days to the busiest. Lower is better, in percentage points.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 60,
+       "y": 135,
+       "w": 680,
+       "h": 250,
+       "title": "regime miss, pp (lower is better)",
+       "xd": [
+        0.3,
+        3.7
+       ],
+       "yd": [
+        0,
+        4
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "NQ"
+        ],
+        [
+         2,
+         "gold"
+        ],
+        [
+         3,
+         "EURUSD"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "Walk-forward, 2018 to 2026, an intraday HAR sigma beat the live Yang-Zhang sigma on all three. NQ, 2.40 down to 1.49. Gold, 3.53 down to 1.55. EURUSD, 2.81 down to 1.38. Those held up.",
+     "speak": "Walk-forward, 2018 to 2026, an intraday HAR sigma beat the live Yang-Zhang sigma on all three. N Q, 2 point four nought down to 1 point four nine. Gold, 3 point five three down to 1 point five five. euro dollar, 2 point eight one down to 1 point three eight. Those held up.",
+     "do": [
+      {
+       "bars": "rb",
+       "chart": "r",
+       "data": [
+        [
+         0.82,
+         2.4,
+         "2.40",
+         "red"
+        ],
+        [
+         1.18,
+         1.49,
+         "1.49",
+         "green"
+        ],
+        [
+         1.82,
+         3.53,
+         "3.53",
+         "red"
+        ],
+        [
+         2.18,
+         1.55,
+         "1.55",
+         "green"
+        ],
+        [
+         2.82,
+         2.81,
+         "2.81",
+         "red"
+        ],
+        [
+         3.18,
+         1.38,
+         "1.38",
+         "green"
+        ]
+       ],
+       "bw": 50
+      },
+      {
+       "note": "lg",
+       "x": 400,
+       "y": 415,
+       "text": "red: live Yang-Zhang sigma  ·  green: the intraday-HAR winner",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Notice these HAR versions use real five-minute RV, some with the jumps split off. That's the lesson's point in action. They run side by side only, until the owner signs off. And they're about calibrating the size of the range, never its direction.",
+     "speak": "Notice these HAR versions use real five-minute R V, some with the jumps split off. That's the lesson's point in action. They run side by side only, until the owner signs off. And they're about calibrating the size of the range, never its direction.",
+     "do": [
+      {
+       "hide": "od"
+      },
+      {
+       "box": "u",
+       "x": 120,
+       "y": 65,
+       "w": 560,
+       "h": 56,
+       "text": "held up · shadow only · size, not direction",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where HAR didn't win",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Other tests were more mixed.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "desk tests: the mixed results",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "An earlier production version, HAR-800, cut the live ladder's regime miss on one test year. The audit on 28 November narrowed that: it reduces the miss, but it doesn't fix it. The target was not met.",
+     "speak": "An earlier production version, HAR 800, cut the live ladder's regime miss on one test year. The audit on 28 November narrowed that: it reduces the miss, but it doesn't fix it. The target was not met.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 120,
+       "text": "HAR-800 ladder\nreduces the miss",
+       "size": 20,
+       "sub": "doesn't fix it",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In a head-to-head of every daily forecast, a simpler persistence-adjusted forecast scored slightly better than HAR-800, 0.980 against 0.984. So a persistence-based forecast was picked for the daily lines.",
+     "speak": "In a head-to-head of every daily forecast, a simpler persistence-adjusted forecast scored slightly better than HAR 800, nought point nine eight nought against nought point nine eight four. So a persistence-based forecast was picked for the daily lines.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 120,
+       "text": "head-to-head\npersistence 0.980 · HAR 0.984",
+       "size": 20,
+       "sub": "lower is better",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Adding implied vol to HAR beat HAR alone on 7 of 7 markets. The HAR-IV idea held up here.",
+     "speak": "Adding implied vol to HAR beat HAR alone on 7 of 7 markets. The HAR I V idea held up here.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 40,
+       "y": 215,
+       "w": 350,
+       "h": 120,
+       "text": "HAR + implied vol",
+       "size": 20,
+       "sub": "beat HAR alone, 7 of 7",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And adding a HAR monthly term to the desk's chosen sigma added nothing. So it stays out.",
+     "do": [
+      {
+       "box": "e4",
+       "x": 410,
+       "y": 215,
+       "w": 350,
+       "h": 120,
+       "text": "a HAR-month term",
+       "size": 20,
+       "sub": "added nothing",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fair summary: fed real intraday RV, HAR is a strong challenger for the size of the day's range. It isn't a free win everywhere, and none of it says which way price goes.",
+     "speak": "The fair summary: fed real intraday R V, HAR is a strong challenger for the size of the day's range. It isn't a free win everywhere, and none of it says which way price goes.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 375,
+       "text": "a strong challenger, not a free win",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 412,
+       "text": "description, not advice",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Realized variance adds up many small intraday squared returns, instead of trusting one squared daily return. A big sample, not one noisy draw.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "measure each day properly",
+       "size": 22,
+       "sub": "RV: many small readings, not one noisy draw",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "HAR-RV forecasts tomorrow's RV from today, this week and this month, with weights fitted by a plain regression. Three simple memories stand in for one long memory.",
+     "speak": "HAR R V forecasts tomorrow's R V from today, this week and this month, with weights fitted by a plain regression. Three simple memories stand in for one long memory.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "RVₜ₊₁ = β₀ + βd RVₜ + βw RVₜ⁽ʷ⁾ + βm RVₜ⁽ᵐ⁾",
+       "size": 22,
+       "sub": "today + week + month, fitted by OLS",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Its edge over GARCH comes from a better-measured input, not a fancier model. Without real intraday data, it isn't the model the research tested.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "the gain is in the measurement",
+       "size": 22,
+       "sub": "no intraday data, no real HAR-RV",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator and more practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: the live calculator and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

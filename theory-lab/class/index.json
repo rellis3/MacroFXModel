@@ -386,6 +386,13 @@
    "lesson": "lessons/institutional-fama-french-carhart.html"
   },
   {
+   "slug": "institutional-har-rv",
+   "title": "HAR-RV and realized volatility, from scratch",
+   "minutes": 22,
+   "blurb": "Why adding up every five-minute move beats one daily number, and how a plain regression on today, this week and this month forecasts volatility. No maths background needed.",
+   "lesson": "lessons/institutional-har-rv.html"
+  },
+  {
    "slug": "institutional-kyle-obizhaeva-invariance",
    "title": "Market microstructure invariance, from scratch",
    "minutes": 16,
