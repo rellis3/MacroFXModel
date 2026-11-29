@@ -1,0 +1,4181 @@
+{
+ "slug": "market-impact-almgren-chriss",
+ "title": "Market impact and Almgren-Chriss, from scratch",
+ "lesson": "lessons/market-impact-almgren-chriss.html",
+ "minutes": 15,
+ "blurb": "Why big orders move the price, the square-root law, and the one dial that sets how fast to sell. No maths background needed.",
+ "sources": [
+  "lessons/market-impact-almgren-chriss.html",
+  "js/deskEvidence.js: no entry (lesson verdict 'Not tested here', still current)"
+ ],
+ "scenes": [
+  {
+   "title": "Too big for the book",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the limit order book lesson, one big market order walked down the book. Each level it ate was a worse price than the one before. So it paid more than the best quote it started at.",
+     "do": [
+      {
+       "box": "lob",
+       "x": 60,
+       "y": 70,
+       "w": 300,
+       "h": 200,
+       "text": "the visible book\n\n99.99  ▮▮\n99.98  ▮▮▮\n99.97  ▮",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "lobn",
+       "x": 210,
+       "y": 300,
+       "text": "one order walks down it",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now make the order far bigger than the whole book. Ten times bigger, say. You can't sell it in one go without crushing the price.",
+     "do": [
+      {
+       "box": "big",
+       "x": 430,
+       "y": 70,
+       "w": 310,
+       "h": 200,
+       "text": "your order\n\n▮▮▮▮▮▮▮▮▮▮\n▮▮▮▮▮▮▮▮▮▮",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "bign",
+       "x": 585,
+       "y": 300,
+       "text": "far bigger than the book",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So this lesson asks the next question up. Not what does one order cost right now, but what's the best way to spread a large order out over time?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 370,
+       "text": "how fast should you sell it?",
+       "size": 30,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Robert Almgren and Neil Chriss gave the formal answer in 2000. It sits behind almost every execution algorithm big institutions use.",
+     "speak": "Robert Almgren and Neil Chriss gave the formal answer in two thousand. It sits behind almost every execution algorithm big institutions use.",
+     "do": [
+      {
+       "note": "ac",
+       "x": 400,
+       "y": 415,
+       "text": "Almgren and Chriss, 2000",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two ways to get soaked",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture the two extremes. One: sell everything right now, in one shot. You walk deep into the book and pay a big price for demanding that much, that fast.",
+     "do": [
+      {
+       "icon": "fast",
+       "name": "rocket",
+       "x": 60,
+       "y": 70,
+       "s": 0.9,
+       "tone": "red",
+       "label": "all at once"
+      },
+      {
+       "box": "imp",
+       "x": 200,
+       "y": 80,
+       "w": 540,
+       "h": 80,
+       "text": "impact cost",
+       "sub": "big, but fairly predictable",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: sell a tiny sliver every hour for a month. Each sale barely moves the price. But you're holding a big unsold position the whole month, while the market wanders up and down.",
+     "do": [
+      {
+       "icon": "slow",
+       "name": "clock",
+       "x": 60,
+       "y": 215,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "a sliver an hour"
+      },
+      {
+       "box": "tr",
+       "x": 200,
+       "y": 225,
+       "w": 540,
+       "h": 80,
+       "text": "timing risk",
+       "sub": "exposure to the market while you wait",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If the price drifts against you that month, the loss can dwarf anything you saved on impact. That's timing risk: the risk of being exposed to volatility while you wait.",
+     "do": [
+      {
+       "pulse": "tr"
+      }
+     ]
+    },
+    {
+     "say": "Neither extreme is obviously right. It depends on how much you personally dislike uncertainty. Almgren-Chriss turns that into a single dial.",
+     "speak": "Neither extreme is obviously right. It depends on how much you personally dislike uncertainty. Almgren Chriss turns that into a single dial.",
+     "do": [
+      {
+       "note": "dial",
+       "x": 400,
+       "y": 380,
+       "text": "one dial: how much do you hate uncertainty?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Temporary impact",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, why does your own trading move the price at all? There are two different reasons, and they behave differently.",
+     "do": [
+      {
+       "note": "two",
+       "x": 400,
+       "y": 44,
+       "text": "two kinds of impact",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "Press your thumb into a memory-foam pillow. Some of the dent springs back the moment you let go.",
+     "do": [
+      {
+       "icon": "th",
+       "name": "person",
+       "x": 60,
+       "y": 90,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "press and let go"
+      },
+      {
+       "line": "pil",
+       "points": [
+        [
+         220,
+         200
+        ],
+        [
+         330,
+         200
+        ],
+        [
+         360,
+         235
+        ],
+        [
+         420,
+         240
+        ],
+        [
+         480,
+         235
+        ],
+        [
+         510,
+         200
+        ],
+        [
+         620,
+         200
+        ]
+       ],
+       "tone": "amber",
+       "width": 4
+      },
+      {
+       "line": "pil2",
+       "points": [
+        [
+         220,
+         200
+        ],
+        [
+         330,
+         200
+        ],
+        [
+         360,
+         214
+        ],
+        [
+         420,
+         217
+        ],
+        [
+         480,
+         214
+        ],
+        [
+         510,
+         200
+        ],
+        [
+         620,
+         200
+        ]
+       ],
+       "tone": "green",
+       "width": 3,
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "That's temporary impact. It's the extra price you give up to get filled right now: crossing the spread, walking the book, demanding immediacy.",
+     "do": [
+      {
+       "box": "ti",
+       "x": 140,
+       "y": 280,
+       "w": 520,
+       "h": 80,
+       "text": "temporary impact",
+       "sub": "the price of trading right now",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Once you stop trading, it reverts. The book refills, liquidity comes back, and the price drifts back toward where it would have been.",
+     "do": [
+      {
+       "note": "rev",
+       "x": 400,
+       "y": 400,
+       "text": "it springs back: it reverts",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Permanent impact",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "But if you press hard enough to change the foam itself, part of the dent stays forever. That's permanent impact.",
+     "do": [
+      {
+       "box": "pi",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 76,
+       "text": "permanent impact: the dent that stays",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Why would it stay? It's the adverse selection idea from the microstructure class. Your order is itself a clue. Others update their view of fair value partly because you traded, and nobody un-learns that.",
+     "do": [
+      {
+       "pulse": "pi"
+      }
+     ]
+    },
+    {
+     "say": "Here's both at once, for a big sell order. The price falls the whole time you're selling, from both effects together, and hits its lowest point the moment you stop.",
+     "do": [
+      {
+       "chart": "pp",
+       "x": 60,
+       "y": 150,
+       "w": 680,
+       "h": 280,
+       "title": "price during and after a big sell (illustrative)",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        96.6,
+        100.4
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         97,
+         "97"
+        ],
+        [
+         98,
+         "98"
+        ],
+        [
+         99,
+         "99"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         0.55,
+         "stop selling"
+        ],
+        [
+         0.93,
+         "later"
+        ]
+       ]
+      },
+      {
+       "series": "ppath",
+       "chart": "pp",
+       "pts": [
+        [
+         0.0,
+         100.0
+        ],
+        [
+         0.013,
+         99.932
+        ],
+        [
+         0.025,
+         99.864
+        ],
+        [
+         0.037,
+         99.795
+        ],
+        [
+         0.05,
+         99.727
+        ],
+        [
+         0.062,
+         99.659
+        ],
+        [
+         0.075,
+         99.591
+        ],
+        [
+         0.087,
+         99.523
+        ],
+        [
+         0.1,
+         99.455
+        ],
+        [
+         0.113,
+         99.386
+        ],
+        [
+         0.125,
+         99.318
+        ],
+        [
+         0.138,
+         99.25
+        ],
+        [
+         0.15,
+         99.182
+        ],
+        [
+         0.163,
+         99.114
+        ],
+        [
+         0.175,
+         99.045
+        ],
+        [
+         0.188,
+         98.977
+        ],
+        [
+         0.2,
+         98.909
+        ],
+        [
+         0.212,
+         98.841
+        ],
+        [
+         0.225,
+         98.773
+        ],
+        [
+         0.237,
+         98.705
+        ],
+        [
+         0.25,
+         98.636
+        ],
+        [
+         0.263,
+         98.568
+        ],
+        [
+         0.275,
+         98.5
+        ],
+        [
+         0.287,
+         98.432
+        ],
+        [
+         0.3,
+         98.364
+        ],
+        [
+         0.312,
+         98.295
+        ],
+        [
+         0.325,
+         98.227
+        ],
+        [
+         0.338,
+         98.159
+        ],
+        [
+         0.35,
+         98.091
+        ],
+        [
+         0.362,
+         98.023
+        ],
+        [
+         0.375,
+         97.955
+        ],
+        [
+         0.388,
+         97.886
+        ],
+        [
+         0.4,
+         97.818
+        ],
+        [
+         0.412,
+         97.75
+        ],
+        [
+         0.425,
+         97.682
+        ],
+        [
+         0.438,
+         97.614
+        ],
+        [
+         0.45,
+         97.545
+        ],
+        [
+         0.463,
+         97.477
+        ],
+        [
+         0.475,
+         97.409
+        ],
+        [
+         0.487,
+         97.341
+        ],
+        [
+         0.5,
+         97.273
+        ],
+        [
+         0.512,
+         97.205
+        ],
+        [
+         0.525,
+         97.136
+        ],
+        [
+         0.537,
+         97.068
+        ],
+        [
+         0.55,
+         97.0
+        ],
+        [
+         0.562,
+         97.231
+        ],
+        [
+         0.575,
+         97.429
+        ],
+        [
+         0.588,
+         97.599
+        ],
+        [
+         0.6,
+         97.744
+        ],
+        [
+         0.613,
+         97.867
+        ],
+        [
+         0.625,
+         97.973
+        ],
+        [
+         0.637,
+         98.064
+        ],
+        [
+         0.65,
+         98.142
+        ],
+        [
+         0.662,
+         98.208
+        ],
+        [
+         0.675,
+         98.265
+        ],
+        [
+         0.688,
+         98.313
+        ],
+        [
+         0.7,
+         98.355
+        ],
+        [
+         0.713,
+         98.39
+        ],
+        [
+         0.725,
+         98.42
+        ],
+        [
+         0.738,
+         98.446
+        ],
+        [
+         0.75,
+         98.469
+        ],
+        [
+         0.762,
+         98.488
+        ],
+        [
+         0.775,
+         98.504
+        ],
+        [
+         0.787,
+         98.518
+        ],
+        [
+         0.8,
+         98.53
+        ],
+        [
+         0.812,
+         98.54
+        ],
+        [
+         0.825,
+         98.549
+        ],
+        [
+         0.838,
+         98.556
+        ],
+        [
+         0.85,
+         98.562
+        ],
+        [
+         0.863,
+         98.568
+        ],
+        [
+         0.875,
+         98.572
+        ],
+        [
+         0.887,
+         98.576
+        ],
+        [
+         0.9,
+         98.58
+        ],
+        [
+         0.912,
+         98.583
+        ],
+        [
+         0.925,
+         98.585
+        ],
+        [
+         0.938,
+         98.587
+        ],
+        [
+         0.95,
+         98.589
+        ],
+        [
+         0.963,
+         98.591
+        ],
+        [
+         0.975,
+         98.592
+        ],
+        [
+         0.988,
+         98.593
+        ],
+        [
+         1.0,
+         98.594
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 2200
+      },
+      {
+       "series": "pstart",
+       "chart": "pp",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         1,
+         100
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Then part of the fall bounces back. That's the temporary part unwinding. The rest stays: a new, lower level. That leftover gap is the permanent impact.",
+     "do": [
+      {
+       "gap": "gt",
+       "chart": "pp",
+       "top": [
+        [
+         0.5700000000000001,
+         98.6
+        ],
+        [
+         1,
+         98.6
+        ]
+       ],
+       "bot": [
+        [
+         0.5700000000000001,
+         97.0
+        ],
+        [
+         1,
+         97.0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.18
+      },
+      {
+       "gap": "gp",
+       "chart": "pp",
+       "top": [
+        [
+         0.5700000000000001,
+         100
+        ],
+        [
+         1,
+         100
+        ]
+       ],
+       "bot": [
+        [
+         0.5700000000000001,
+         98.6
+        ],
+        [
+         1,
+         98.6
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.22
+      },
+      {
+       "note": "ngt",
+       "chart": "pp",
+       "at": [
+        0.83,
+        97.8
+       ],
+       "text": "reverts",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "note": "ngp",
+       "chart": "pp",
+       "at": [
+        0.83,
+        99.3
+       ],
+       "text": "permanent",
+       "tone": "purple",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The square-root law",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How big is impact? Kyle's model in the microstructure class said price moves in a straight line with order size. Many studies, across stocks, futures and FX, find something different for big orders.",
+     "speak": "How big is impact? Kyle's model in the microstructure class said price moves in a straight line with order size. Many studies, across stocks, futures and F X, find something different for big orders.",
+     "do": [
+      {
+       "eq": "sq",
+       "x": 400,
+       "y": 80,
+       "size": 40,
+       "parts": [
+        [
+         "I",
+         "i"
+        ],
+        [
+         " ≈ ",
+         "e"
+        ],
+        [
+         "Y",
+         "y",
+         null,
+         true
+        ],
+        [
+         " σ",
+         "s",
+         null,
+         true
+        ],
+        [
+         " √(Q / ADV)",
+         "r",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "I is the impact, usually measured in basis points of the price.",
+     "do": [
+      {
+       "hl": "sq",
+       "part": "i",
+       "tone": "amber"
+      },
+      {
+       "note": "ni",
+       "x": 400,
+       "y": 150,
+       "text": "I: impact, in basis points",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Q over ADV is your order as a share of the average daily volume. And impact grows with its square root, not with the size itself.",
+     "speak": "Q over A D V is your order as a share of the average daily volume. And impact grows with its square root, not with the size itself.",
+     "do": [
+      {
+       "reveal": "sq",
+       "part": "r"
+      },
+      {
+       "hl": "sq",
+       "part": "r",
+       "tone": "amber"
+      },
+      {
+       "hide": "ni"
+      },
+      {
+       "note": "nr",
+       "x": 400,
+       "y": 150,
+       "text": "Q / ADV: your size vs a normal day's volume",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Sigma is the volatility, and Y is a constant of about one, fitted to each market. It soaks up everything else.",
+     "do": [
+      {
+       "reveal": "sq",
+       "part": [
+        "y",
+        "s"
+       ]
+      },
+      {
+       "hl": "sq",
+       "part": [
+        "y",
+        "s"
+       ],
+       "tone": "blue"
+      },
+      {
+       "hide": "nr"
+      },
+      {
+       "note": "ny",
+       "x": 400,
+       "y": 150,
+       "text": "σ = volatility  ·  Y = a fitted constant, about 1",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. You make your order four times bigger. How much more does each unit move the price? And how much more is the total cost, size times impact? Pause and decide.",
+     "ask": {
+      "q": "Four times the order size: how much more impact per unit, and how much more total cost?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "sq"
+      }
+     ]
+    },
+    {
+     "say": "The square root of four is two. So the impact per unit only doubles, not four times. But the total cost is four times the size, times twice the impact. That's about eight times as much.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 220,
+       "w": 320,
+       "h": 90,
+       "text": "4× the size",
+       "sub": "2× the impact per unit",
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 420,
+       "y": 220,
+       "w": 320,
+       "h": 90,
+       "text": "total cost",
+       "sub": "4 × 2 = about 8×",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A curve, not a line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's draw it. Here's square-root impact: 200 times the square root of the order's share of daily volume. And a straight line pinned to agree with it at zero and at half a day's volume.",
+     "speak": "Let's draw it. Here's square root impact: 200 times the square root of the order's share of daily volume. And a straight line pinned to agree with it at zero and at half a day's volume.",
+     "do": [
+      {
+       "chart": "sr",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 340,
+       "title": "impact (bps) vs order size / ADV",
+       "xd": [
+        0,
+        0.5
+       ],
+       "yd": [
+        0,
+        160
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         150,
+         "150"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.5,
+         "0.5"
+        ]
+       ]
+      },
+      {
+       "series": "srs",
+       "chart": "sr",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.005,
+         14.14
+        ],
+        [
+         0.01,
+         20.0
+        ],
+        [
+         0.015,
+         24.49
+        ],
+        [
+         0.02,
+         28.28
+        ],
+        [
+         0.025,
+         31.62
+        ],
+        [
+         0.03,
+         34.64
+        ],
+        [
+         0.035,
+         37.42
+        ],
+        [
+         0.04,
+         40.0
+        ],
+        [
+         0.045,
+         42.43
+        ],
+        [
+         0.05,
+         44.72
+        ],
+        [
+         0.055,
+         46.9
+        ],
+        [
+         0.06,
+         48.99
+        ],
+        [
+         0.065,
+         50.99
+        ],
+        [
+         0.07,
+         52.92
+        ],
+        [
+         0.075,
+         54.77
+        ],
+        [
+         0.08,
+         56.57
+        ],
+        [
+         0.085,
+         58.31
+        ],
+        [
+         0.09,
+         60.0
+        ],
+        [
+         0.095,
+         61.64
+        ],
+        [
+         0.1,
+         63.25
+        ],
+        [
+         0.105,
+         64.81
+        ],
+        [
+         0.11,
+         66.33
+        ],
+        [
+         0.115,
+         67.82
+        ],
+        [
+         0.12,
+         69.28
+        ],
+        [
+         0.125,
+         70.71
+        ],
+        [
+         0.13,
+         72.11
+        ],
+        [
+         0.135,
+         73.48
+        ],
+        [
+         0.14,
+         74.83
+        ],
+        [
+         0.145,
+         76.16
+        ],
+        [
+         0.15,
+         77.46
+        ],
+        [
+         0.155,
+         78.74
+        ],
+        [
+         0.16,
+         80.0
+        ],
+        [
+         0.165,
+         81.24
+        ],
+        [
+         0.17,
+         82.46
+        ],
+        [
+         0.175,
+         83.67
+        ],
+        [
+         0.18,
+         84.85
+        ],
+        [
+         0.185,
+         86.02
+        ],
+        [
+         0.19,
+         87.18
+        ],
+        [
+         0.195,
+         88.32
+        ],
+        [
+         0.2,
+         89.44
+        ],
+        [
+         0.205,
+         90.55
+        ],
+        [
+         0.21,
+         91.65
+        ],
+        [
+         0.215,
+         92.74
+        ],
+        [
+         0.22,
+         93.81
+        ],
+        [
+         0.225,
+         94.87
+        ],
+        [
+         0.23,
+         95.92
+        ],
+        [
+         0.235,
+         96.95
+        ],
+        [
+         0.24,
+         97.98
+        ],
+        [
+         0.245,
+         98.99
+        ],
+        [
+         0.25,
+         100.0
+        ],
+        [
+         0.255,
+         101.0
+        ],
+        [
+         0.26,
+         101.98
+        ],
+        [
+         0.265,
+         102.96
+        ],
+        [
+         0.27,
+         103.92
+        ],
+        [
+         0.275,
+         104.88
+        ],
+        [
+         0.28,
+         105.83
+        ],
+        [
+         0.285,
+         106.77
+        ],
+        [
+         0.29,
+         107.7
+        ],
+        [
+         0.295,
+         108.63
+        ],
+        [
+         0.3,
+         109.54
+        ],
+        [
+         0.305,
+         110.45
+        ],
+        [
+         0.31,
+         111.36
+        ],
+        [
+         0.315,
+         112.25
+        ],
+        [
+         0.32,
+         113.14
+        ],
+        [
+         0.325,
+         114.02
+        ],
+        [
+         0.33,
+         114.89
+        ],
+        [
+         0.335,
+         115.76
+        ],
+        [
+         0.34,
+         116.62
+        ],
+        [
+         0.345,
+         117.47
+        ],
+        [
+         0.35,
+         118.32
+        ],
+        [
+         0.355,
+         119.16
+        ],
+        [
+         0.36,
+         120.0
+        ],
+        [
+         0.365,
+         120.83
+        ],
+        [
+         0.37,
+         121.66
+        ],
+        [
+         0.375,
+         122.47
+        ],
+        [
+         0.38,
+         123.29
+        ],
+        [
+         0.385,
+         124.1
+        ],
+        [
+         0.39,
+         124.9
+        ],
+        [
+         0.395,
+         125.7
+        ],
+        [
+         0.4,
+         126.49
+        ],
+        [
+         0.405,
+         127.28
+        ],
+        [
+         0.41,
+         128.06
+        ],
+        [
+         0.415,
+         128.84
+        ],
+        [
+         0.42,
+         129.61
+        ],
+        [
+         0.425,
+         130.38
+        ],
+        [
+         0.43,
+         131.15
+        ],
+        [
+         0.435,
+         131.91
+        ],
+        [
+         0.44,
+         132.66
+        ],
+        [
+         0.445,
+         133.42
+        ],
+        [
+         0.45,
+         134.16
+        ],
+        [
+         0.455,
+         134.91
+        ],
+        [
+         0.46,
+         135.65
+        ],
+        [
+         0.465,
+         136.38
+        ],
+        [
+         0.47,
+         137.11
+        ],
+        [
+         0.475,
+         137.84
+        ],
+        [
+         0.48,
+         138.56
+        ],
+        [
+         0.485,
+         139.28
+        ],
+        [
+         0.49,
+         140.0
+        ],
+        [
+         0.495,
+         140.71
+        ],
+        [
+         0.5,
+         141.42
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 1600
+      },
+      {
+       "series": "srl",
+       "chart": "sr",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         0.5,
+         141.42
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "dot": "d141",
+       "chart": "sr",
+       "at": [
+        0.5,
+        141.42
+       ],
+       "text": "141",
+       "dx": -10,
+       "dy": -14,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "At a quarter of daily volume, the square-root law says about 100 basis points. The straight line says only about 71. The curve bows above the line.",
+     "speak": "At a quarter of daily volume, the square root law says about 100 basis points. The straight line says only about 71. The curve bows above the line.",
+     "do": [
+      {
+       "dot": "d100",
+       "chart": "sr",
+       "at": [
+        0.25,
+        100
+       ],
+       "text": "100",
+       "dx": -10,
+       "dy": -12,
+       "anchor": "end",
+       "tone": "amber"
+      },
+      {
+       "dot": "d71",
+       "chart": "sr",
+       "at": [
+        0.25,
+        70.71
+       ],
+       "text": "≈ 71",
+       "dx": 12,
+       "dy": 18,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Think of pouring water into a glass versus a bathtub. The same splash makes a big change in the glass, and barely any in the tub.",
+     "do": [
+      {
+       "box": "gl",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "glass",
+       "sub": "big change",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "tb",
+       "x": 540,
+       "y": 180,
+       "w": 230,
+       "h": 80,
+       "text": "bathtub",
+       "sub": "barely moves",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So two readings, from one shape. Very large orders cost less per share than a straight line would guess. And smaller orders already cost more per share than a line fitted to a big order would predict.",
+     "do": [
+      {
+       "box": "rd",
+       "x": 540,
+       "y": 285,
+       "w": 230,
+       "h": 120,
+       "text": "big: cheaper\nsmall: dearer",
+       "sub": "than a straight line",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Setting up the problem",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the main event. You must sell X units by time T. Call the number still unsold at time t, x of t.",
+     "do": [
+      {
+       "eq": "su",
+       "x": 230,
+       "y": 70,
+       "size": 36,
+       "parts": [
+        [
+         "x(0) = X",
+         "a",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "su2",
+       "x": 580,
+       "y": 70,
+       "size": 36,
+       "parts": [
+        [
+         "x(T) = 0",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "su1",
+       "x": 230,
+       "y": 120,
+       "text": "start with everything",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "su2",
+       "x": 580,
+       "y": 120,
+       "text": "finish with nothing",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The trading rate is how fast that pile shrinks. Mathematicians write it with a dot on top: x dot.",
+     "do": [
+      {
+       "box": "xd",
+       "x": 200,
+       "y": 160,
+       "w": 400,
+       "h": 80,
+       "text": "ẋ(t): how fast it shrinks",
+       "sub": "the trading rate",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Your job is to choose the whole path, from full to empty. A straight line is one choice. Selling most of it early is another. Which is best?",
+     "do": [
+      {
+       "chart": "sp",
+       "x": 200,
+       "y": 255,
+       "w": 400,
+       "h": 175,
+       "title": "",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "X"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "T"
+        ]
+       ]
+      },
+      {
+       "series": "sp0",
+       "chart": "sp",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "series": "sp3",
+       "chart": "sp",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.025,
+         0.9274
+        ],
+        [
+         0.05,
+         0.86
+        ],
+        [
+         0.075,
+         0.7974
+        ],
+        [
+         0.1,
+         0.7393
+        ],
+        [
+         0.125,
+         0.6854
+        ],
+        [
+         0.15,
+         0.6353
+        ],
+        [
+         0.175,
+         0.5888
+        ],
+        [
+         0.2,
+         0.5456
+        ],
+        [
+         0.225,
+         0.5055
+        ],
+        [
+         0.25,
+         0.4683
+        ],
+        [
+         0.275,
+         0.4337
+        ],
+        [
+         0.3,
+         0.4015
+        ],
+        [
+         0.325,
+         0.3715
+        ],
+        [
+         0.35,
+         0.3437
+        ],
+        [
+         0.375,
+         0.3178
+        ],
+        [
+         0.4,
+         0.2937
+        ],
+        [
+         0.425,
+         0.2712
+        ],
+        [
+         0.45,
+         0.2503
+        ],
+        [
+         0.475,
+         0.2308
+        ],
+        [
+         0.5,
+         0.2125
+        ],
+        [
+         0.525,
+         0.1955
+        ],
+        [
+         0.55,
+         0.1796
+        ],
+        [
+         0.575,
+         0.1647
+        ],
+        [
+         0.6,
+         0.1507
+        ],
+        [
+         0.625,
+         0.1375
+        ],
+        [
+         0.65,
+         0.1252
+        ],
+        [
+         0.675,
+         0.1135
+        ],
+        [
+         0.7,
+         0.1025
+        ],
+        [
+         0.725,
+         0.092
+        ],
+        [
+         0.75,
+         0.0821
+        ],
+        [
+         0.775,
+         0.0726
+        ],
+        [
+         0.8,
+         0.0636
+        ],
+        [
+         0.825,
+         0.0548
+        ],
+        [
+         0.85,
+         0.0465
+        ],
+        [
+         0.875,
+         0.0383
+        ],
+        [
+         0.9,
+         0.0304
+        ],
+        [
+         0.925,
+         0.0226
+        ],
+        [
+         0.95,
+         0.015
+        ],
+        [
+         0.975,
+         0.0075
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cost one: impact",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Almgren and Chriss add up two costs. The first is the impact cost of trading fast.",
+     "do": [
+      {
+       "eq": "c1",
+       "x": 400,
+       "y": 90,
+       "size": 40,
+       "parts": [
+        [
+         "Impact cost = ∫ ",
+         "l"
+        ],
+        [
+         "½ η",
+         "eta",
+         null,
+         true
+        ],
+        [
+         " ẋ(t)²",
+         "x2",
+         null,
+         true
+        ],
+        [
+         " dt",
+         "dt"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The integral sign just means add it up over the whole time window.",
+     "do": [
+      {
+       "hl": "c1",
+       "part": [
+        "l",
+        "dt"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 160,
+       "text": "∫ … dt: add it up over the whole window",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Inside, the trading rate is squared. Squaring punishes bursts. Selling twice as fast costs four times as much for that moment.",
+     "do": [
+      {
+       "reveal": "c1",
+       "part": "x2"
+      },
+      {
+       "hl": "c1",
+       "part": "x2",
+       "tone": "amber"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 160,
+       "text": "rate squared: 2× as fast = 4× the cost",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Eta is the temporary impact coefficient: how much each unit of rate squared costs. The half is just tidiness.",
+     "do": [
+      {
+       "reveal": "c1",
+       "part": "eta"
+      },
+      {
+       "hl": "c1",
+       "part": "eta",
+       "tone": "purple"
+      },
+      {
+       "hide": "n2"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 160,
+       "text": "η (eta): the temporary impact coefficient",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "If this were the only cost, the best plan is the most even one: a constant rate. A straight line.",
+     "do": [
+      {
+       "hl": "c1"
+      },
+      {
+       "box": "sl",
+       "x": 160,
+       "y": 240,
+       "w": 480,
+       "h": 90,
+       "text": "impact alone → a straight line",
+       "sub": "the same amount every hour",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cost two: timing risk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second cost is timing risk. Every unit still unsold is exposed to the market's volatility, sigma.",
+     "do": [
+      {
+       "eq": "c2",
+       "x": 400,
+       "y": 80,
+       "size": 40,
+       "parts": [
+        [
+         "Risk penalty = ∫ ½ ",
+         "l"
+        ],
+        [
+         "λ",
+         "lam",
+         null,
+         true
+        ],
+        [
+         " σ² ",
+         "s2",
+         null,
+         true
+        ],
+        [
+         "x(t)²",
+         "x2"
+        ],
+        [
+         " dt",
+         "dt"
+        ]
+       ]
+      },
+      {
+       "hl": "c2",
+       "part": "x2",
+       "tone": "amber"
+      },
+      {
+       "note": "m1",
+       "x": 400,
+       "y": 140,
+       "text": "the more you still hold, the more risk",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The risk, the variance, grows with sigma squared times the amount held, squared. Holding inventory now costs something too.",
+     "do": [
+      {
+       "reveal": "c2",
+       "part": "s2"
+      },
+      {
+       "hl": "c2",
+       "part": [
+        "s2",
+        "x2"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And lambda is the dial: your risk aversion. It sets how much you hate that risk compared with paying impact.",
+     "do": [
+      {
+       "reveal": "c2",
+       "part": "lam"
+      },
+      {
+       "hl": "c2",
+       "part": "lam",
+       "tone": "red"
+      },
+      {
+       "hide": "m1"
+      },
+      {
+       "note": "m2",
+       "x": 400,
+       "y": 140,
+       "text": "λ (lambda): the dial, your risk aversion",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now add them and choose the path that makes the total as small as possible, starting full and ending empty.",
+     "do": [
+      {
+       "hl": "c2"
+      },
+      {
+       "eq": "obj",
+       "x": 400,
+       "y": 250,
+       "size": 30,
+       "parts": [
+        [
+         "minimise  ∫ [ ",
+         "m"
+        ],
+        [
+         "½ η ẋ²",
+         "a",
+         "blue"
+        ],
+        [
+         "  +  ",
+         "p"
+        ],
+        [
+         "½ λ σ² x²",
+         "b",
+         "red"
+        ],
+        [
+         " ] dt",
+         "e"
+        ]
+       ]
+      },
+      {
+       "note": "m3",
+       "x": 400,
+       "y": 310,
+       "text": "with x(0) = X and x(T) = 0",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Fast trading makes the first term big. Slow trading makes the second term big. The best path balances them.",
+     "do": [
+      {
+       "note": "m4",
+       "x": 230,
+       "y": 380,
+       "text": "too fast: impact",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "m5",
+       "x": 570,
+       "y": 380,
+       "text": "too slow: timing risk",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where did permanent impact go?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Notice something. Permanent impact isn't in that sum at all. Question for you: why would the model leave it out? And does that mean it doesn't matter? Pause and think.",
+     "ask": {
+      "q": "Why does permanent impact drop out of the Almgren-Chriss sum, and does that mean it doesn't matter?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "obj2",
+       "x": 400,
+       "y": 70,
+       "size": 30,
+       "parts": [
+        [
+         "minimise  ∫ [ ½ η ẋ²  +  ½ λ σ² x² ] dt",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "pq",
+       "x": 400,
+       "y": 130,
+       "text": "permanent impact: missing?",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "When permanent impact is linear in the trading rate, its total depends only on how much you trade in all, X. Not on the shape of the path.",
+     "do": [
+      {
+       "box": "pa",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 80,
+       "text": "every path pays the same permanent cost",
+       "sub": "it depends only on the total, X",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Every schedule pays it identically, so it can't help you choose between them. It drops out of the choice.",
+     "do": [
+      {
+       "box": "pb",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 60,
+       "text": "same for all paths → no help choosing",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But it's still real money, often a big share of the whole cost. Doesn't change the shape is not the same as doesn't matter.",
+     "do": [
+      {
+       "note": "pc",
+       "x": 400,
+       "y": 390,
+       "text": "drops out of the shape, not out of the bill",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Euler-Lagrange step",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do you find the best whole path? The optimisation class found the best point by looking where the slope is flat. For a best path, there's a matching rule: the Euler-Lagrange equation.",
+     "speak": "How do you find the best whole path? The optimisation class found the best point by looking where the slope is flat. For a best path, there's a matching rule: the Oiler Lagrange equation.",
+     "do": [
+      {
+       "eq": "L",
+       "x": 400,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "L = ½ η ẋ²  +  ½ λ σ² x²",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "el",
+       "x": 400,
+       "y": 115,
+       "text": "rule:  d/dt (∂L/∂ẋ)  −  ∂L/∂x  =  0",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Take it piece by piece. How does L change with the rate? Eta times x dot. Then how that changes over time: eta times x double dot, the rate's own rate of change.",
+     "do": [
+      {
+       "eq": "p1",
+       "x": 220,
+       "y": 190,
+       "size": 28,
+       "parts": [
+        [
+         "∂L/∂ẋ = ηẋ",
+         "a",
+         "blue"
+        ],
+        [
+         "  →  ηẍ",
+         "b",
+         "blue",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "p1",
+       "part": "b"
+      }
+     ]
+    },
+    {
+     "say": "How does L change with the amount held? Lambda sigma squared times x.",
+     "do": [
+      {
+       "eq": "p2",
+       "x": 590,
+       "y": 190,
+       "size": 28,
+       "parts": [
+        [
+         "∂L/∂x = λσ²x",
+         "a",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Put them into the rule. Eta x double dot, minus lambda sigma squared x, equals zero. Divide by eta.",
+     "do": [
+      {
+       "eq": "p3",
+       "x": 400,
+       "y": 270,
+       "size": 34,
+       "parts": [
+        [
+         "ηẍ − λσ²x = 0",
+         "a"
+        ],
+        [
+         "   ⇒   ",
+         "b",
+         null,
+         true
+        ],
+        [
+         "ẍ = κ² x",
+         "c",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "p3",
+       "part": [
+        "b",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And all three inputs fold into one number, kappa: the square root of lambda sigma squared over eta. Kappa sets the whole shape.",
+     "do": [
+      {
+       "eq": "k",
+       "x": 400,
+       "y": 360,
+       "size": 40,
+       "parts": [
+        [
+         "κ = √( λ σ² / η )",
+         "a",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "pulse": "k"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The answer: a sinh curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The equation says x's acceleration is kappa squared times x. Things that grow or shrink in proportion to themselves are exponentials.",
+     "do": [
+      {
+       "eq": "ode",
+       "x": 400,
+       "y": 55,
+       "size": 34,
+       "parts": [
+        [
+         "ẍ = κ² x",
+         "a"
+        ],
+        [
+         "   →   e^(κt)  and  e^(−κt)",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The decaying one is the same decay as in the mean-reversion lesson. But with a condition at each end, start full and end empty, the growing one is mixed in too. That mix is called sinh, the hyperbolic sine.",
+     "speak": "The decaying one is the same decay as in the mean-reversion lesson. But with a condition at each end, start full and end empty, the growing one is mixed in too. That mix is called sinch, the hyperbolic sine.",
+     "do": [
+      {
+       "note": "bc",
+       "x": 400,
+       "y": 115,
+       "text": "two end conditions: x(0) = X,  x(T) = 0",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Pin down the constants with those two ends, and the answer is one clean formula.",
+     "do": [
+      {
+       "eq": "sol",
+       "x": 400,
+       "y": 200,
+       "size": 44,
+       "parts": [
+        [
+         "x(t) = X ",
+         "a"
+        ],
+        [
+         "sinh(κ(T−t)) / sinh(κT)",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "X is what you start with. The fraction on the right is the shape: it starts at one, and falls to zero exactly at the end time.",
+     "do": [
+      {
+       "hl": "sol",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "box": "sh",
+       "x": 150,
+       "y": 270,
+       "w": 500,
+       "h": 90,
+       "text": "the shape: 1 at the start, 0 at T",
+       "sub": "kappa decides how it bends",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The trading rate comes from differentiating it: X kappa, times cosh of kappa times what's left of the window, over sinh of kappa T.",
+     "speak": "The trading rate comes from differentiating it: X kappa, times cosh of kappa times what's left of the window, over sinch of kappa T.",
+     "do": [
+      {
+       "hl": "sol"
+      },
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 400,
+       "size": 28,
+       "parts": [
+        [
+         "v(t) = X κ cosh(κ(T−t)) / sinh(κT)",
+         "a",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two limits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a question to reason out. What happens to this curve when kappa goes to zero? And what does kappa equal zero mean, in plain terms? Pause and decide.",
+     "ask": {
+      "q": "When kappa goes to zero, what shape is the best schedule, and what does kappa = 0 mean for the trader?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "chart": "lm",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 340,
+       "title": "share of the order still to sell",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "open"
+        ],
+        [
+         0.5,
+         "half day"
+        ],
+        [
+         1,
+         "close"
+        ]
+       ]
+      },
+      {
+       "series": "lm0",
+       "chart": "lm",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "For tiny numbers, sinh of z is about z. So the fraction becomes T minus t, over T. A straight line.",
+     "speak": "For tiny numbers, sinch of z is about z. So the fraction becomes T minus t, over T. A straight line.",
+     "do": [
+      {
+       "box": "z0",
+       "x": 540,
+       "y": 75,
+       "w": 230,
+       "h": 90,
+       "text": "κ → 0",
+       "sub": "a straight line",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And kappa is zero when lambda is zero: a trader with no fear of risk, who only wants the lowest expected impact. The rate is constant all day. That's TWAP, the time-weighted average price.",
+     "speak": "And kappa is zero when lambda is zero: a trader with no fear of risk, who only wants the lowest expected impact. The rate is constant all day. That's T WAP, the time-weighted average price.",
+     "do": [
+      {
+       "box": "tw",
+       "x": 540,
+       "y": 180,
+       "w": 230,
+       "h": 90,
+       "text": "λ = 0",
+       "sub": "TWAP: steady rate",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now turn the dial up. As kappa grows, the curve front-loads: a fast burst early, then a long flat tail with little left to sell.",
+     "speak": "Now turn the dial up. As kappa grows, the curve front loads: a fast burst early, then a long flat tail with little left to sell.",
+     "do": [
+      {
+       "series": "lm2",
+       "chart": "lm",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.025,
+         0.9494
+        ],
+        [
+         0.05,
+         0.9011
+        ],
+        [
+         0.075,
+         0.8551
+        ],
+        [
+         0.1,
+         0.8112
+        ],
+        [
+         0.125,
+         0.7694
+        ],
+        [
+         0.15,
+         0.7295
+        ],
+        [
+         0.175,
+         0.6914
+        ],
+        [
+         0.2,
+         0.655
+        ],
+        [
+         0.225,
+         0.6203
+        ],
+        [
+         0.25,
+         0.5871
+        ],
+        [
+         0.275,
+         0.5554
+        ],
+        [
+         0.3,
+         0.5251
+        ],
+        [
+         0.325,
+         0.496
+        ],
+        [
+         0.35,
+         0.4683
+        ],
+        [
+         0.375,
+         0.4417
+        ],
+        [
+         0.4,
+         0.4162
+        ],
+        [
+         0.425,
+         0.3917
+        ],
+        [
+         0.45,
+         0.3683
+        ],
+        [
+         0.475,
+         0.3457
+        ],
+        [
+         0.5,
+         0.324
+        ],
+        [
+         0.525,
+         0.3032
+        ],
+        [
+         0.55,
+         0.283
+        ],
+        [
+         0.575,
+         0.2636
+        ],
+        [
+         0.6,
+         0.2449
+        ],
+        [
+         0.625,
+         0.2267
+        ],
+        [
+         0.65,
+         0.2092
+        ],
+        [
+         0.675,
+         0.1921
+        ],
+        [
+         0.7,
+         0.1755
+        ],
+        [
+         0.725,
+         0.1594
+        ],
+        [
+         0.75,
+         0.1437
+        ],
+        [
+         0.775,
+         0.1283
+        ],
+        [
+         0.8,
+         0.1133
+        ],
+        [
+         0.825,
+         0.0985
+        ],
+        [
+         0.85,
+         0.084
+        ],
+        [
+         0.875,
+         0.0697
+        ],
+        [
+         0.9,
+         0.0555
+        ],
+        [
+         0.925,
+         0.0415
+        ],
+        [
+         0.95,
+         0.0276
+        ],
+        [
+         0.975,
+         0.0138
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "purple"
+      },
+      {
+       "series": "lm5",
+       "chart": "lm",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.025,
+         0.8825
+        ],
+        [
+         0.05,
+         0.7788
+        ],
+        [
+         0.075,
+         0.6873
+        ],
+        [
+         0.1,
+         0.6065
+        ],
+        [
+         0.125,
+         0.5352
+        ],
+        [
+         0.15,
+         0.4723
+        ],
+        [
+         0.175,
+         0.4168
+        ],
+        [
+         0.2,
+         0.3678
+        ],
+        [
+         0.225,
+         0.3245
+        ],
+        [
+         0.25,
+         0.2864
+        ],
+        [
+         0.275,
+         0.2527
+        ],
+        [
+         0.3,
+         0.2229
+        ],
+        [
+         0.325,
+         0.1967
+        ],
+        [
+         0.35,
+         0.1735
+        ],
+        [
+         0.375,
+         0.1531
+        ],
+        [
+         0.4,
+         0.135
+        ],
+        [
+         0.425,
+         0.1191
+        ],
+        [
+         0.45,
+         0.105
+        ],
+        [
+         0.475,
+         0.0925
+        ],
+        [
+         0.5,
+         0.0815
+        ],
+        [
+         0.525,
+         0.0718
+        ],
+        [
+         0.55,
+         0.0632
+        ],
+        [
+         0.575,
+         0.0556
+        ],
+        [
+         0.6,
+         0.0489
+        ],
+        [
+         0.625,
+         0.0429
+        ],
+        [
+         0.65,
+         0.0376
+        ],
+        [
+         0.675,
+         0.0329
+        ],
+        [
+         0.7,
+         0.0287
+        ],
+        [
+         0.725,
+         0.0249
+        ],
+        [
+         0.75,
+         0.0216
+        ],
+        [
+         0.775,
+         0.0186
+        ],
+        [
+         0.8,
+         0.0158
+        ],
+        [
+         0.825,
+         0.0134
+        ],
+        [
+         0.85,
+         0.0111
+        ],
+        [
+         0.875,
+         0.009
+        ],
+        [
+         0.9,
+         0.007
+        ],
+        [
+         0.925,
+         0.0052
+        ],
+        [
+         0.95,
+         0.0034
+        ],
+        [
+         0.975,
+         0.0017
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "box": "z5",
+       "x": 540,
+       "y": 285,
+       "w": 230,
+       "h": 90,
+       "text": "κ big",
+       "sub": "front-loaded",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Like a metronome at the bottom of the dial. At the top, rushing to sell most of it early, accepting a worse average price to stop worrying about later in the day.",
+     "do": [
+      {
+       "note": "met",
+       "x": 655,
+       "y": 410,
+       "text": "nervous → sell early",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: kappa = 3",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's use the lesson's numbers. One trading day, so T is 1. Variance sigma squared is 0.0004, which is a 2% daily move, squared. And eta is 0.0012.",
+     "speak": "Let's use the lesson's numbers. One trading day, so T is 1. Variance sigma squared is nought point nought nought nought four, which is a 2 percent daily move, squared. And eta is nought point nought nought one two.",
+     "do": [
+      {
+       "box": "in1",
+       "x": 40,
+       "y": 70,
+       "w": 230,
+       "h": 80,
+       "text": "T = 1 day",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "in2",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 80,
+       "text": "σ² = 0.0004",
+       "sub": "2% a day",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "in3",
+       "x": 530,
+       "y": 70,
+       "w": 230,
+       "h": 80,
+       "text": "η = 0.0012",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A risk-neutral trader has lambda of zero. So kappa is zero, and the path is the straight line: pure TWAP.",
+     "speak": "A risk-neutral trader has lambda of zero. So kappa is zero, and the path is the straight line: pure T WAP.",
+     "do": [
+      {
+       "box": "rn",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 66,
+       "text": "λ = 0  →  κ = 0  →  straight line",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A moderately risk-averse trader picks lambda of 27. Multiply 27 by 0.0004: that's 0.0108.",
+     "speak": "A moderately risk-averse trader picks lambda of 27. Multiply 27 by nought point nought nought nought four: that's nought point nought one nought eight.",
+     "do": [
+      {
+       "eq": "kw",
+       "x": 400,
+       "y": 280,
+       "size": 32,
+       "parts": [
+        [
+         "κ = √( ",
+         "a"
+        ],
+        [
+         "27 × 0.0004",
+         "b",
+         "amber"
+        ],
+        [
+         " / 0.0012 )",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Divide by 0.0012 and you get 9. The square root of 9 is 3. So kappa is 3, per day.",
+     "speak": "Divide by nought point nought nought one two and you get 9. The square root of 9 is 3. So kappa is 3, per day.",
+     "do": [
+      {
+       "eq": "kw2",
+       "x": 400,
+       "y": 340,
+       "size": 32,
+       "parts": [
+        [
+         "= √(0.0108 / 0.0012) ",
+         "d"
+        ],
+        [
+         "= √9 = 3",
+         "e",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "kn",
+       "x": 400,
+       "y": 405,
+       "text": "κ = 3 per day",
+       "size": 28,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Straight line versus front-loaded",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now compare the two paths at the same checkpoints. After a quarter of the day, the straight-line seller still has 75% left. The kappa 3 seller has only 46.8%.",
+     "speak": "Now compare the two paths at the same checkpoints. After a quarter of the day, the straight-line seller still has 75 percent left. The kappa 3 seller has only 46 point eight percent.",
+     "do": [
+      {
+       "chart": "we",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 340,
+       "title": "share of the order still to sell",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "open"
+        ],
+        [
+         0.5,
+         "half day"
+        ],
+        [
+         1,
+         "close"
+        ]
+       ]
+      },
+      {
+       "series": "we0",
+       "chart": "we",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "κ = 0",
+       "lat": [
+        0.8,
+        0.27
+       ]
+      },
+      {
+       "series": "we3",
+       "chart": "we",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.025,
+         0.9274
+        ],
+        [
+         0.05,
+         0.86
+        ],
+        [
+         0.075,
+         0.7974
+        ],
+        [
+         0.1,
+         0.7393
+        ],
+        [
+         0.125,
+         0.6854
+        ],
+        [
+         0.15,
+         0.6353
+        ],
+        [
+         0.175,
+         0.5888
+        ],
+        [
+         0.2,
+         0.5456
+        ],
+        [
+         0.225,
+         0.5055
+        ],
+        [
+         0.25,
+         0.4683
+        ],
+        [
+         0.275,
+         0.4337
+        ],
+        [
+         0.3,
+         0.4015
+        ],
+        [
+         0.325,
+         0.3715
+        ],
+        [
+         0.35,
+         0.3437
+        ],
+        [
+         0.375,
+         0.3178
+        ],
+        [
+         0.4,
+         0.2937
+        ],
+        [
+         0.425,
+         0.2712
+        ],
+        [
+         0.45,
+         0.2503
+        ],
+        [
+         0.475,
+         0.2308
+        ],
+        [
+         0.5,
+         0.2125
+        ],
+        [
+         0.525,
+         0.1955
+        ],
+        [
+         0.55,
+         0.1796
+        ],
+        [
+         0.575,
+         0.1647
+        ],
+        [
+         0.6,
+         0.1507
+        ],
+        [
+         0.625,
+         0.1375
+        ],
+        [
+         0.65,
+         0.1252
+        ],
+        [
+         0.675,
+         0.1135
+        ],
+        [
+         0.7,
+         0.1025
+        ],
+        [
+         0.725,
+         0.092
+        ],
+        [
+         0.75,
+         0.0821
+        ],
+        [
+         0.775,
+         0.0726
+        ],
+        [
+         0.8,
+         0.0636
+        ],
+        [
+         0.825,
+         0.0548
+        ],
+        [
+         0.85,
+         0.0465
+        ],
+        [
+         0.875,
+         0.0383
+        ],
+        [
+         0.9,
+         0.0304
+        ],
+        [
+         0.925,
+         0.0226
+        ],
+        [
+         0.95,
+         0.015
+        ],
+        [
+         0.975,
+         0.0075
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 1600
+      },
+      {
+       "box": "tq",
+       "x": 540,
+       "y": 75,
+       "w": 230,
+       "h": 70,
+       "text": "t = 0.25",
+       "sub": "75%  vs  46.8%",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "At half day, it's 50% against 21.3%. At three quarters, 25% against 8.2%. Both finish exactly at the close.",
+     "speak": "At half day, it's 50 percent against 21 point three percent. At three quarters, 25 percent against 8 point two percent. Both finish exactly at the close.",
+     "do": [
+      {
+       "dot": "wd",
+       "chart": "we",
+       "at": [
+        0.5,
+        0.2125480174711402
+       ],
+       "text": "21.3%",
+       "dx": 10,
+       "dy": -12,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "dot": "wl",
+       "chart": "we",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "text": "50%",
+       "dx": 10,
+       "dy": -10,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "box": "th",
+       "x": 540,
+       "y": 160,
+       "w": 230,
+       "h": 70,
+       "text": "t = 0.5",
+       "sub": "50%  vs  21.3%",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "t3",
+       "x": 540,
+       "y": 245,
+       "w": 230,
+       "h": 70,
+       "text": "t = 0.75",
+       "sub": "25%  vs  8.2%",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "All of that gap comes from lambda, through kappa, through the exponential growth inside sinh. Same order, same day, very different shape.",
+     "speak": "All of that gap comes from lambda, through kappa, through the exponential growth inside sinch. Same order, same day, very different shape.",
+     "do": [
+      {
+       "pulse": "th"
+      }
+     ]
+    },
+    {
+     "say": "Predict this one. Quadruple the risk aversion, to lambda 108, keeping everything else the same. What share is left at half day now? Pause and guess.",
+     "ask": {
+      "q": "Lambda goes from 27 to 108. What share of the order is left at half day?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "About 5%. Four times the risk aversion only doubles kappa, to 6, because of the square root. And sinh 3 over sinh 6 is about 0.05. So 95% is sold by midday.",
+     "speak": "About 5 percent. Four times the risk aversion only doubles kappa, to 6, because of the square root. And sinch 3 over sinch 6 is about nought point nought five. So 95 percent is sold by midday.",
+     "do": [
+      {
+       "series": "we6",
+       "chart": "we",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.025,
+         0.8607
+        ],
+        [
+         0.05,
+         0.7408
+        ],
+        [
+         0.075,
+         0.6376
+        ],
+        [
+         0.1,
+         0.5488
+        ],
+        [
+         0.125,
+         0.4724
+        ],
+        [
+         0.15,
+         0.4066
+        ],
+        [
+         0.175,
+         0.3499
+        ],
+        [
+         0.2,
+         0.3012
+        ],
+        [
+         0.225,
+         0.2592
+        ],
+        [
+         0.25,
+         0.2231
+        ],
+        [
+         0.275,
+         0.192
+        ],
+        [
+         0.3,
+         0.1653
+        ],
+        [
+         0.325,
+         0.1422
+        ],
+        [
+         0.35,
+         0.1224
+        ],
+        [
+         0.375,
+         0.1053
+        ],
+        [
+         0.4,
+         0.0907
+        ],
+        [
+         0.425,
+         0.078
+        ],
+        [
+         0.45,
+         0.0671
+        ],
+        [
+         0.475,
+         0.0577
+        ],
+        [
+         0.5,
+         0.0497
+        ],
+        [
+         0.525,
+         0.0427
+        ],
+        [
+         0.55,
+         0.0367
+        ],
+        [
+         0.575,
+         0.0316
+        ],
+        [
+         0.6,
+         0.0271
+        ],
+        [
+         0.625,
+         0.0233
+        ],
+        [
+         0.65,
+         0.0199
+        ],
+        [
+         0.675,
+         0.0171
+        ],
+        [
+         0.7,
+         0.0146
+        ],
+        [
+         0.725,
+         0.0124
+        ],
+        [
+         0.75,
+         0.0106
+        ],
+        [
+         0.775,
+         0.0089
+        ],
+        [
+         0.8,
+         0.0075
+        ],
+        [
+         0.825,
+         0.0062
+        ],
+        [
+         0.85,
+         0.0051
+        ],
+        [
+         0.875,
+         0.0041
+        ],
+        [
+         0.9,
+         0.0032
+        ],
+        [
+         0.925,
+         0.0023
+        ],
+        [
+         0.95,
+         0.0015
+        ],
+        [
+         0.975,
+         0.0007
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "red",
+       "width": 2.5,
+       "ms": 1200
+      },
+      {
+       "dot": "w6",
+       "chart": "we",
+       "at": [
+        0.5,
+        0.04966396370971661
+       ],
+       "text": "5%",
+       "dx": 10,
+       "dy": -10,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "box": "k6",
+       "x": 540,
+       "y": 330,
+       "w": 230,
+       "h": 80,
+       "text": "λ = 108 → κ = 6",
+       "sub": "5% left at half day",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A data release mid-session",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's how this plays out on a real desk. A portfolio manager must exit a big position today, and a major data release lands partway through the session.",
+     "do": [
+      {
+       "icon": "ev",
+       "name": "megaphone",
+       "x": 350,
+       "y": 60,
+       "s": 0.9,
+       "tone": "amber",
+       "label": "data release, mid-session"
+      }
+     ]
+    },
+    {
+     "say": "They have no edge on the news. But they know volatility will likely jump around it.",
+     "do": [
+      {
+       "note": "nv",
+       "x": 400,
+       "y": 210,
+       "text": "no edge on the number, but more volatility",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A desk near risk-neutral, low kappa, sells evenly all day, right through the release. It accepts the news risk to keep expected impact lowest.",
+     "do": [
+      {
+       "box": "lo",
+       "x": 40,
+       "y": 250,
+       "w": 345,
+       "h": 100,
+       "text": "low κ",
+       "sub": "even pace, through the news",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A more risk-averse desk, high kappa, front-loads hard, to have most of it sold before the release. It pays more impact on purpose, to avoid holding size through the storm.",
+     "speak": "A more risk-averse desk, high kappa, front loads hard, to have most of it sold before the release. It pays more impact on purpose, to avoid holding size through the storm.",
+     "do": [
+      {
+       "box": "hi",
+       "x": 415,
+       "y": 250,
+       "w": 345,
+       "h": 100,
+       "text": "high κ",
+       "sub": "most sold before the news",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Neither is wrong. They're two honest values of lambda, and the model makes that choice explicit instead of a gut feeling.",
+     "do": [
+      {
+       "note": "nw",
+       "x": 400,
+       "y": 400,
+       "text": "two legitimate settings of the same dial",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It happened: Archegos",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real world. March 2021. Archegos, a family office, had built huge positions in a handful of stocks, ViacomCBS among them.",
+     "speak": "Now the real world. March twenty twenty-one. Archegos, a family office, had built huge positions in a handful of stocks, Viacom C B S among them.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 30,
+       "y": 70,
+       "w": 230,
+       "h": 100,
+       "text": "shock",
+       "sub": "ViacomCBS falls",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It held them through swaps with several prime brokers. Each bank held the real shares as a hedge, and no single bank saw the whole position.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 100,
+       "text": "Archegos",
+       "sub": "can't meet margin",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "a1",
+        "a2"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "ViacomCBS sold new shares, its stock fell sharply, and Archegos couldn't meet its margin calls. Talks on an orderly joint wind-down failed.",
+     "speak": "Viacom C B S sold new shares, its stock fell sharply, and Archegos couldn't meet its margin calls. Talks on an orderly joint wind-down failed.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 540,
+       "y": 70,
+       "w": 230,
+       "h": 100,
+       "text": "prime brokers",
+       "sub": "same stocks, no deal",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "a2",
+        "a3"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On Friday 26 March, some banks, Goldman Sachs among them, sold billions in big blocks at steep discounts, before the market caught up. Goldman, Deutsche Bank and Wells Fargo later reported no material loss.",
+     "do": [
+      {
+       "box": "f",
+       "x": 30,
+       "y": 220,
+       "w": 360,
+       "h": 100,
+       "text": "sold first, in size",
+       "sub": "no material loss",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The slower banks sold into prices everyone else had already pushed down. Credit Suisse lost about $5.5 billion, and Nomura about $2.9 billion.",
+     "speak": "The slower banks sold into prices everyone else had already pushed down. Credit Suisse lost about 5 point five billion dollars, and Nomura about 2 point nine billion dollars.",
+     "do": [
+      {
+       "box": "s",
+       "x": 410,
+       "y": 220,
+       "w": 360,
+       "h": 100,
+       "text": "sold slower",
+       "sub": "CS ≈ $5.5bn, Nomura ≈ $2.9bn",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "an",
+       "x": 400,
+       "y": 380,
+       "text": "here, patience was the most expensive choice",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why did the patient schedule fail so badly? The formula isn't wrong. The model assumes you are the only seller.",
+     "do": [
+      {
+       "box": "one",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 70,
+       "text": "the model: you are the only seller",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then timing risk is just random noise, zero on average. But with rival forced sellers, every block another bank sells is permanent impact on what you still hold.",
+     "do": [
+      {
+       "box": "rv",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 80,
+       "text": "rivals selling = a push against you",
+       "sub": "predictable, not noise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's a predictable drift against you, and the cost of holding is far bigger than sigma squared suggests. So the race to the exit is the rational outcome.",
+     "do": [
+      {
+       "note": "race",
+       "x": 400,
+       "y": 280,
+       "text": "a race to the exit",
+       "size": 28,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Picture five kids on one street, all selling the same lemonade today. Whoever sells first gets the good price. Whoever waits sells to customers who already have plenty.",
+     "do": [
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 60,
+       "y": 300,
+       "s": 0.95,
+       "tone": "amber"
+      },
+      {
+       "note": "lem",
+       "x": 460,
+       "y": 350,
+       "text": "patience only works when nobody else is selling",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Brunnermeier and Pedersen modelled a close cousin of this in 2005, called predatory trading. When others know you must sell, they sell first.",
+     "speak": "Brunnermeier and Pedersen modelled a close cousin of this in two thousand and five, called predatory trading. When others know you must sell, they sell first.",
+     "do": [
+      {
+       "note": "bp",
+       "x": 460,
+       "y": 400,
+       "text": "predatory trading: Brunnermeier and Pedersen, 2005",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Almost nobody solves the equation by hand for each order. But its outputs shape everyday execution.",
+     "do": [
+      {
+       "note": "hp",
+       "x": 400,
+       "y": 40,
+       "text": "how desks use it",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "One: calibrate eta and sigma from real trade data, often starting from the square-root law. The answer is only as good as those inputs.",
+     "speak": "One: calibrate eta and sigma from real trade data, often starting from the square root law. The answer is only as good as those inputs.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "1. calibrate η and σ",
+       "sub": "from real fills",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: choose lambda as a stated risk policy, not whatever the algorithm's default happens to be.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "2. choose λ on purpose",
+       "sub": "a stated policy",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Three: the algorithm families. TWAP is the kappa zero limit. VWAP follows the market's normal volume through the day. Implementation shortfall algorithms minimise exactly this trade-off, front-loading built in.",
+     "speak": "Three: the algorithm families. T WAP is the kappa zero limit. V WAP follows the market's normal volume through the day. Implementation shortfall algorithms minimise exactly this trade-off, front loading built in.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "3. TWAP, VWAP, IS",
+       "sub": "built on this trade-off",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Four: adapt in real time. Live algorithms re-solve the path when volatility spikes, liquidity thins, or fills run ahead or behind plan.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "4. adapt as you go",
+       "sub": "re-solve mid-order",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common mistakes. First, treating the sinh curve as literally optimal. It assumes constant volatility and constant impact all day, and real markets don't oblige.",
+     "speak": "Four common mistakes. First, treating the sinch curve as literally optimal. It assumes constant volatility and constant impact all day, and real markets don't oblige.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 76,
+       "text": "the curve is a guide, not a fixed plan",
+       "sub": "volatility and liquidity change",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, forgetting that permanent impact still costs money, even though it doesn't change the shape.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 76,
+       "text": "permanent impact is still on the bill",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, assuming more risk aversion is always safer. A front-loaded schedule pays more impact on average, by design. It's a trade, not a free lunch.",
+     "speak": "Third, assuming more risk aversion is always safer. A front loaded schedule pays more impact on average, by design. It's a trade, not a free lunch.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 76,
+       "text": "front-loading costs more on average",
+       "sub": "a trade, not a free lunch",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, mixing up Kyle's straight line and the square-root law. A line fitted on small orders overstates the impact of big ones. A line fitted on big orders understates the impact of small ones.",
+     "speak": "Fourth, mixing up Kyle's straight line and the square root law. A line fitted on small orders overstates the impact of big ones. A line fitted on big orders understates the impact of small ones.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 330,
+       "w": 720,
+       "h": 90,
+       "text": "linear vs square root: each fits its own size range",
+       "sub": "small-fit line overstates big orders; big-fit understates small",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So, has this desk tested it? No. Trading slower lowers your total cost is the trade-off the whole model rests on, and it hasn't been tested here.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 90,
+       "text": "not tested here",
+       "sub": "no evidence either way",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This desk sends single small orders at a flat modelled cost. It has never sliced an order or measured impact. The lesson's not tested label is still current.",
+     "do": [
+      {
+       "note": "why",
+       "x": 400,
+       "y": 185,
+       "text": "small single orders, never sliced, impact never measured",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The lesson spells out a fair test. For six months, send each of the desk's own FX orders, at random, either as one fill or as equal slices over 30 minutes.",
+     "speak": "The lesson spells out a fair test. For six months, send each of the desk's own F X orders, at random, either as one fill or as equal slices over 30 minutes.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 60,
+       "y": 220,
+       "w": 680,
+       "h": 70,
+       "text": "random: one fill  vs  slices over 30 minutes",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Measure the shortfall against the mid price at arrival, in pips, spread included. Slicing passes only if it beats the single fill by at least 0.1 pip, with a 95% interval that excludes zero.",
+     "speak": "Measure the shortfall against the mid price at arrival, in pips, spread included. Slicing passes only if it beats the single fill by at least nought point one pip, with a 95 percent interval that excludes zero.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 60,
+       "y": 305,
+       "w": 680,
+       "h": 70,
+       "text": "pass: slicing better by ≥ 0.1 pip, 95% interval > 0",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "At this desk's small sizes, the expected answer is no gain. There's little impact to save, and slicing adds timing risk.",
+     "do": [
+      {
+       "note": "exp",
+       "x": 400,
+       "y": 410,
+       "text": "expected: no gain at small sizes",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Temporary impact is the price of trading right now, and it reverts. Permanent impact is the information your trade gives away, and it stays.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "temporary reverts, permanent stays",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Impact grows with the square root of size. Four times the order, about twice the impact per unit, and about eight times the total.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "impact ≈ √size: 4× order → 2× per unit",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Almgren-Chriss trades impact against timing risk with one dial. Lambda zero gives a straight line. Turn it up, and the sinh curve front-loads. And if rivals are selling too, the patient path is the worst.",
+     "speak": "Almgren Chriss trades impact against timing risk with one dial. Lambda zero gives a straight line. Turn it up, and the sinch curve front loads. And if rivals are selling too, the patient path is the worst.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "one dial: straight line → front-loaded",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator and a curve you can drag. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the calculator and a curve to drag",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
