@@ -204,6 +204,8 @@ export const FULL_EXCLUDED = [
   { path: 'fx-performance', why: 'the World tab FX table and currency matrix, recomputed from OANDA daily closes (stored prices) on every request; a past day is rebuilt from the closes, not from a copy' },
   { path: 'world-monitor', why: 'the World tab monitor, recomputed from OANDA daily closes, the global-yields series (FULL already holds global-yields) and FRED; nothing in it is not stored elsewhere' },
   { path: 'moved-why', why: 'the What moved and why recap, recomputed from OANDA daily and M15 bars, the global-yields series (in FULL), the eco-grid rows, the news wire (its day records are kept) and the speech log; nothing in it is not stored elsewhere' },
+  { path: 'priced-vs-desk', why: 'a comparison rebuilt by js/terminal/pricedVsDeskCore.js from cb-pricing (itself rebuilt from cb-expectations and cb-path/boe, captured in FULL) and the saved desk runs (kept for good by date, /api/desk-run?date=)' },
+  { path: 'event-moves', why: 'event implied moves rebuilt by js/terminal/eventMovesCore.js from the eco-grid rows, the release study (a repo file plus release_layer1_v1) and options-skew (captured in FULL, with its own daily history)' },
   { path: 'eco-grid', why: 'the Calendar grid, a merge of events (captured in FULL), the surprise store (econ_surprise_v1, archived weekly) and release-surprises (captured in FULL)' },
   { path: 'autocorrelation', why: 'about 55 KB of statistics recomputed from stored prices' },
   { path: 'desk-news', why: 'about 75 KB wire window; each headline and its reaction is kept in desk_news_record_v1' },

@@ -12,7 +12,9 @@ export const dayLondon = ms => new Date(ms).toLocaleDateString('en-GB', { timeZo
 const IMP_CHIP = { high: 'dn', medium: 'gold', low: '' };
 const zTxt = z => (fin(z) ? `${z > 0 ? '+' : z < 0 ? '−' : ''}${Math.abs(z).toFixed(2)}` : '');
 
-export function rowHtml(r, { drill = false } = {}) {
+/** moves: optional Map of row key -> { text, title } from /api/event-moves (js/terminal/eventMovesView.js cellMap): one more column, filled on upcoming
+ *  high-impact rows only. Without it the grid is drawn as before. */
+export function rowHtml(r, { drill = false, moves = null } = {}) {
   const rev = r.revision ? `<span title="the previous print as first reported, and as this release now gives it">${esc(r.revision.was)} → ${esc(r.revision.now)}</span>` : '';
   const sur = r.held ? `<span class="chip" title="${esc(r.heldWhy)}">held back</span>${r.surpriseText ? ` <span class="muted mono">${esc(r.surpriseText)}</span>` : ''}`
     : r.surpriseText ? `<b class="mono eco-s">${esc(r.surpriseText)}</b>` : r.noSurprise ? `<span class="muted" title="${esc(r.noSurprise)}">–</span>` : '';
@@ -20,18 +22,20 @@ export function rowHtml(r, { drill = false } = {}) {
   const st = r.status === 'awaiting' ? ' <span class="chip" title="the time has passed and no feed carries the actual yet">awaiting</span>' : '';
   return `<tr class="eco-r${r.held ? ' eco-held' : ''}${r.status === 'upcoming' ? ' eco-up' : ''}${drill ? ' eco-click' : ''}" data-key="${esc(r.key)}"${drill ? ' tabindex="0" title="Open the release drill"' : ''}>
 <td class="n">${timeLondon(r.ms)}</td><td><b>${esc(r.country)}</b></td><td class="eco-ev">${esc(r.event)}${st}</td><td>${r.impact ? `<span class="chip ${IMP_CHIP[r.impact] ?? ''}">${esc(r.impact)}</span>` : ''}</td>
-<td class="n">${esc(r.estimate ?? '')}</td><td class="n"><b>${esc(r.actual ?? '')}</b></td><td class="n muted">${esc(r.prev ?? '')}</td><td class="n muted">${rev}</td><td class="n">${sur}</td><td class="n">${z}</td></tr>`;
+<td class="n">${esc(r.estimate ?? '')}</td><td class="n"><b>${esc(r.actual ?? '')}</b></td><td class="n muted">${esc(r.prev ?? '')}</td><td class="n muted">${rev}</td><td class="n">${sur}</td><td class="n">${z}</td>${moves ? movesTd(r, moves) : ''}</tr>`;
 }
 
-export function gridHtml(rows, { drill = false } = {}) {
+const movesTd = (r, moves) => { const m = r.status === 'upcoming' && r.impact === 'high' ? moves.get(r.key) : null; return `<td class="eco-mv muted" style="font-size:11px;white-space:nowrap"${m?.title ? ` title="${esc(m.title)}"` : ''}>${m ? esc(m.text) : ''}</td>`; };
+
+export function gridHtml(rows, { drill = false, moves = null } = {}) {
   if (!rows.length) return '<p class="muted">No release matches these filters.</p>';
   let day = null; const out = [];
   for (const r of rows) {
     const d = dayLondon(r.ms);
-    if (d !== day) { day = d; out.push(`<tr class="eco-day"><th colspan="10" scope="rowgroup">${esc(d)}</th></tr>`); }
-    out.push(rowHtml(r, { drill }));
+    if (d !== day) { day = d; out.push(`<tr class="eco-day"><th colspan="${moves ? 11 : 10}" scope="rowgroup">${esc(d)}</th></tr>`); }
+    out.push(rowHtml(r, { drill, moves }));
   }
-  return `<div class="scroll fxp-box eco-box"><table class="eco-t"><thead><tr><th class="n">London</th><th>Ctry</th><th>Event</th><th>Impact</th><th class="n">Cons.</th><th class="n">Actual</th><th class="n">Prev.</th><th class="n">Revised</th><th class="n" title="actual minus consensus, in the release's own units">Surprise</th><th class="n" title="the surprise over the spread of this release's past surprises">z</th></tr></thead><tbody>${out.join('')}</tbody></table></div>`;
+  return `<div class="scroll fxp-box eco-box"><table class="eco-t"><thead><tr><th class="n">London</th><th>Ctry</th><th>Event</th><th>Impact</th><th class="n">Cons.</th><th class="n">Actual</th><th class="n">Prev.</th><th class="n">Revised</th><th class="n" title="actual minus consensus, in the release's own units">Surprise</th><th class="n" title="the surprise over the spread of this release's past surprises">z</th>${moves ? '<th title="upcoming high-impact rows: the options-implied 1-day move against the median and 80th percentile of the session move after past releases (n), /api/event-moves">Implied vs past move</th>' : ''}</tr></thead><tbody>${out.join('')}</tbody></table></div>`;
 }
 
 export function filtersHtml(data, f) {
@@ -42,12 +46,12 @@ export function filtersHtml(data, f) {
 <div class="filters" role="group" aria-label="Country">${btn('data-eco-ctry', '*', 'Any country', !f.countries.size)}${cs.map(c => btn('data-eco-ctry', c, c, f.countries.has(c))).join('')}</div>`;
 }
 
-export function cardHtml(data, f, { drill = false } = {}) {
+export function cardHtml(data, f, { drill = false, moves = null } = {}) {
   if (!data?.ok) return `<div class="card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span></div><p class="muted">${esc(data?.error ?? 'The calendar grid is not available yet.')}</p></div>`;
   const rows = filterEco(data.rows, f), c = data.counts ?? {};
   const src = Object.entries(data.sources ?? {}).map(([k, v]) => `<span class="chip" title="${esc(v?.label ?? k)}">${esc(k)} ${esc(v?.at ? new Date(v.at).toLocaleTimeString('en-GB', { timeZone: LONDON, hour: '2-digit', minute: '2-digit' }) : v?.asOf ?? '–')}</span>`).join(' ');
   return `<div class="card eco-card" data-surface="panel.cal.ecogrid"><div class="ch"><span class="lbl">Economic calendar</span><span class="r muted">${c.released ?? 0} released · ${c.upcoming ?? 0} upcoming${c.held ? ` · ${c.held} held back` : ''} · times London</span></div>
-${filtersHtml(data, f)}${gridHtml(rows, { drill })}
+${filtersHtml(data, f)}${gridHtml(rows, { drill, moves })}
 <p class="muted fxp-foot">${esc(data.note ?? '')} <span class="eco-src">${src}</span></p></div>`;
 }
 
@@ -58,8 +62,8 @@ const saveF = f => { try { localStorage.setItem(LS, JSON.stringify({ status: f.s
 
 /** Draw into `host`; filters are kept per browser. `drillOn()` says whether the release drill (a preview surface) may open. */
 export function mountEcoGrid(host, { drillOn = () => false } = {}) {
-  let data = null; const f = loadF();
-  const draw = () => { host.innerHTML = cardHtml(data, f, { drill: drillOn() }); };
+  let data = null, moves = null; const f = loadF();
+  const draw = () => { host.innerHTML = cardHtml(data, f, { drill: drillOn(), moves }); };
   const toggle = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); };
   async function openDrill(tr) {
     const next = tr.nextElementSibling;
@@ -68,7 +72,7 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
     const m = await import('./calendarDrillsView.js');
     const d = document.createElement('tr'); d.className = 'eco-drill'; d.setAttribute('data-noexport', '');
     const ev = { country: r.country, event: r.event, ms: r.ms, impact: r.impact, estimate: r.estimate, prev: r.prev, actual: r.actual };
-    d.innerHTML = `<td colspan="10"><div class="cd-det">${m.drillHtml(ev, null)}<div class="cd-sec cd-hist"><div class="cd-l muted">Loading the past prints…</div></div></div></td>`;
+    d.innerHTML = `<td colspan="${moves ? 11 : 10}"><div class="cd-det">${m.drillHtml(ev, null)}<div class="cd-sec cd-hist"><div class="cd-l muted">Loading the past prints…</div></div></div></td>`;
     tr.after(d);
     try { const res = await fetch(`/api/release-history?country=${encodeURIComponent(r.country)}&event=${encodeURIComponent(r.event)}&n=12`, { credentials: 'same-origin' }); const h = res.ok ? await res.json() : null; const el = d.querySelector('.cd-hist'); if (el) el.innerHTML = m.historyHtml(h); } catch { /* the drill already says what it has */ }
   }
@@ -81,5 +85,5 @@ export function mountEcoGrid(host, { drillOn = () => false } = {}) {
     saveF(f); draw();
   });
   host.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const tr = e.target.closest?.('tr.eco-click'); if (tr && drillOn()) openDrill(tr); });
-  return { set(d) { data = d; draw(); } };
+  return { set(d) { data = d; draw(); }, setMoves(m) { moves = m && m.size ? m : null; if (data) draw(); } };
 }

@@ -404,6 +404,8 @@ import { CB_BANKS as _CB_BOARD_BANKS, CB_HISTORY as _CB_BOARD_HISTORY, pastDates
 import { buildRatesBoard as _buildRatesBoard } from './js/terminal/ratesBoardCore.js';
 import { buildPricing as _cbpBuildPricing, datesOf as _cbpDatesOf } from './js/terminal/cbPricingCore.js';   // meeting-by-meeting pricing, all eight banks (route /api/cb-pricing)
 import { MEETINGS as _CBMP_MEETINGS } from './js/cbMeetingPath.js';   // the 2027 ECB / BoE / BoJ decision days (route /api/cb-pricing)
+import { buildPricedVsDesk as _pvdBuild } from './js/terminal/pricedVsDeskCore.js';   // what's priced vs what the desk thinks, per currency (route /api/priced-vs-desk)
+import { buildEventMoves as _evmBuild } from './js/terminal/eventMovesCore.js';   // event implied moves against past release moves (route /api/event-moves)
 import { rebuildGexProfile as _oiRebuildGex, buildOIEntry as _oiBuildEntry, oiDayBandFrac as _oiDayBand, oiRefreshBasis as _oiRefreshBasis, oiRegimeAtSpot as _oiRegimeAtSpot, oiCtxFrom as _oiCtxFrom, oiContextByDate as _oiContextByDate, oiRefMoveForDTE as _oiRefMoveForDTE, OI_PRODUCT_SPEC as _OI_SPEC } from './js/oi.js';   // self-heal a quota-trimmed gexProfile · headless re-analyse · day trading band · live basis control · canonical pin/breakout regime · shared oiCtx shaping (live + backfill) · day-expiry-scaled reference move
 import { buildOIZones, explainNoZones, oiSizeCalibrationStats as _oiSizeCalibrationStats } from './js/oiZones.js';
 import { gammaFlip as computeGammaFlip, distanceToFlip, flipDrift, rolloffSummary } from './js/gammaFlow.js';
@@ -22341,6 +22343,28 @@ app.get('/api/cb-pricing', async (_req, res) => {
     res.json(_cbpCache.body);
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+// ── /api/priced-vs-desk — what's priced vs what the desk thinks, per G10 currency (js/terminal/pricedVsDeskCore.js; Currencies tab) ──────────────────────
+// Read-through, nothing fetched upstream and no model called: the /api/cb-pricing body (same 5-minute cache), the latest saved desk run (the Head's book currency
+// bias and why, the Currency Manager's ruling, the rates_cb analyst's report) and the saved run about a week before it (the bias then), for the week column.
+let _pvdCache = { at: 0, body: null };
+async function _pvdRunWeekBefore(date) {
+  const idx = (await _drLoadIndex()).map(r => r.date).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d))).sort();
+  const target = new Date(Date.parse(date + 'T00:00:00Z') - 7 * 86400000).toISOString().slice(0, 10);
+  const d = idx.filter(x => x <= target).at(-1) ?? idx.filter(x => x < date)[0] ?? null;   // the run a week back, else the earliest held before this one
+  return d ? await _drLoad(d) : null;
+}
+app.get('/api/priced-vs-desk', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!_pvdCache.body || Date.now() - _pvdCache.at > 5 * 60_000) {
+      if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
+      let run = _drLatest; if (!run) { const last = (await _drLoadIndex()).at(-1); if (last) run = await _drLoad(last.date); }
+      const prev = run?.date ? await _pvdRunWeekBefore(run.date).catch(() => null) : null;
+      _pvdCache = { at: Date.now(), body: _pvdBuild({ pricing: _cbpCache.body, run, prev, now: Date.now() }) };
+    }
+    res.json(_pvdCache.body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 
 // ── /api/data-health — when did each feed last actually update? ──────────────
 // Reads what is ALREADY cached rather than re-fetching anything: every number below is a
@@ -40774,6 +40798,23 @@ app.get('/api/eco-grid', async (req, res) => {
     const back = Math.max(0, Math.min(10, parseInt(req.query.back, 10) || 4)), ahead = Math.max(0, Math.min(14, parseInt(req.query.ahead, 10) || 8));
     res.json(await _wbEcoGet(back, ahead));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
+// ── /api/event-moves — event implied moves against history (js/terminal/eventMovesCore.js; Calendar tab, beside the grid) ────────────────────────────────
+// The week's high-impact releases (the eco-grid rows and the rated rows past the week), the release study's record of past moves (_rlRows: the repo's
+// summary.json merged with the laptop rebuild) and the laptop's IBKR options pull (KV options_skew_v1, read only here; /api/options-skew keeps its history).
+// Cached 5 minutes. A release outside the study's ten families, or a market with no option held, says so instead of a number.
+let _evmCache = { at: 0, body: null };
+app.get('/api/event-moves', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!_evmCache.body || Date.now() - _evmCache.at > 5 * 60_000) {
+      const [eco, ahead, rl, pull, hist] = await Promise.all([_wbEcoGet(4, 8).catch(() => null), _calAheadRows().catch(() => null), _rlRows().catch(() => null),
+        _kvJson('options_skew_v1').catch(() => null), _rpGet('options_skew_hist', {})]);
+      const skew = pull?.rows ? _osBoard(pull, hist) : null;
+      _evmCache = { at: Date.now(), body: _evmBuild({ events: [...(eco?.rows ?? []), ...(ahead?.rows ?? [])], history: rl?.rows ?? [], skew, now: Date.now(), historyAsOf: rl?.live?.asOf ?? rl?.base?.built ?? null }) };
+    }
+    res.json(_evmCache.body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
 // ── What moved and why (owner request, 2026-11-29): the session's biggest movers by z and the likely causes from data the desk holds ──
