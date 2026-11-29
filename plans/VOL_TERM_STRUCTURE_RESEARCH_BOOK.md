@@ -805,5 +805,20 @@ Same aims, pass rules and order as the §11 A3 brief, with these changes:
   history exists from 2016, and if not, whether `VolRangeForecaster` can rebuild it point-in-time from M1. No forecast
   is scored.
 - The book's A3 noise threshold needs forward vol, so it moves to the A5 pre-registration.
+
+**Notes added before running A3 (2026-11-29, nothing computed yet):**
+- *The "separate" rule is partly mechanical.* Acceleration is defined as the smoothed change in speed, so speed now
+  plus speed one lag earlier will explain most of it almost by construction. The written rule (R^2 of A on level,
+  speed and lagged speed >= 0.95 → drop) is applied as written and reported as the verdict. Alongside it we report
+  the book's original §5 A3 version (R^2 of A on level and speed only, no lag), which asks whether acceleration adds
+  anything beyond where vol is and how fast it is moving *now*. The owner decides which reading to carry into A4; the
+  verdict word is not changed after seeing the numbers.
+- *Implementation choices fixed now:* everything is sampled on a 5-minute grid (window ending at each 5-minute mark);
+  lags and spans are in grid time, rounded to whole 5-minute steps with a minimum of one step (so for the 5m-slot pair
+  the h/2 and h lags coincide, and that neighbour check is trivially 1); a slope's lag and span use its short
+  horizon; stability is judged on the Pearson correlation (Spearman reported); level and build-up percentiles use the
+  previous 252 sessions sampled every 30 minutes; statistics cover sessions 2017-10-02 → 2026-08-20 (one year of
+  warm-up) with at least 50% of grid minutes; the live test rebuilds the run-3 adjusted moves from the cut-off data
+  too, not only the A3 variables.
 Cost: about 2 hours.
 
