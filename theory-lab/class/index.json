@@ -778,6 +778,13 @@
    "lesson": "lessons/nelson-siegel-svensson.html"
   },
   {
+   "slug": "newton-raphson-gradient-descent",
+   "title": "Newton-Raphson and gradient descent, from scratch",
+   "minutes": 19,
+   "blurb": "How a computer finds a bond's yield or an option's implied vol by sliding down tangent lines, and how it walks to the bottom of a bowl. No maths background needed.",
+   "lesson": "lessons/newton-raphson-gradient-descent.html"
+  },
+  {
    "slug": "nlp-trading-signals-sentiment",
    "title": "Turning words into trading numbers, from scratch",
    "minutes": 17,
