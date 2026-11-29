@@ -351,6 +351,13 @@
    "lesson": "lessons/short-premium-risk-and-sizing.html"
   },
   {
+   "slug": "swap-curves-ois",
+   "title": "Swap curves and OIS discounting, from scratch",
+   "minutes": 18,
+   "blurb": "What an interest rate swap is, how its fair fixed rate is found, and why 2008 moved discounting from LIBOR to OIS and split one curve into two. No background needed.",
+   "lesson": "lessons/swap-curves-ois.html"
+  },
+  {
    "slug": "tail-risk-hedging-convexity",
    "title": "Tail-risk hedging and convexity, from scratch",
    "minutes": 19,

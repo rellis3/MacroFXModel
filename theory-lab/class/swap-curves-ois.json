@@ -1,0 +1,2320 @@
+{
+ "slug": "swap-curves-ois",
+ "title": "Swap curves and OIS discounting, from scratch",
+ "lesson": "lessons/swap-curves-ois.html",
+ "minutes": 18,
+ "blurb": "What an interest rate swap is, how its fair fixed rate is found, and why 2008 moved discounting from LIBOR to OIS and split one curve into two. No background needed.",
+ "sources": [
+  "lessons/swap-curves-ois.html",
+  "js/deskEvidence.js: funding-stress"
+ ],
+ "scenes": [
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For decades, the risk-free rate meant one thing: the government bond curve. Treasuries in the US, Gilts in the UK, Bunds in Germany.",
+     "speak": "For decades, the risk-free rate meant one thing: the government bond curve. Treasuries in the U S, Gilts in the U K, Bunds in Germany.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what does \"risk-free\" mean?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "gv",
+       "name": "govt",
+       "x": 60,
+       "y": 80,
+       "s": 1.0,
+       "label": "government bonds",
+       "tone": "blue"
+      },
+      {
+       "box": "g1",
+       "x": 200,
+       "y": 95,
+       "w": 540,
+       "h": 70,
+       "text": "government bond curve = \"risk-free\"",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That makes sense. A government borrowing in its own currency is about as safe a borrower as exists. But a bond's yield is never only about the time value of money.",
+     "do": [
+      {
+       "note": "g2",
+       "x": 470,
+       "y": 200,
+       "text": "but a yield also carries...",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "It also depends on how much of that bond exists, whether it is the newest benchmark issue, how cheap it is to borrow in the repo market, and supply around auctions. That is bond-specific noise, laid on top of the real interest-rate signal.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 210,
+       "y": 240,
+       "text": "amount outstanding",
+       "tone": "red"
+      },
+      {
+       "chip": "c2",
+       "x": 470,
+       "y": 240,
+       "text": "newest issue or old?",
+       "tone": "red"
+      },
+      {
+       "chip": "c3",
+       "x": 210,
+       "y": 290,
+       "text": "repo borrowing cost",
+       "tone": "red"
+      },
+      {
+       "chip": "c4",
+       "x": 470,
+       "y": 290,
+       "text": "auction supply",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A swap has none of that baggage. There is nothing to issue, own, borrow or repo. This class shows why swap curves, and then O I S curves, became the market's working risk-free curve. It builds on the bond pricing and yield curve classes.",
+     "do": [
+      {
+       "box": "g3",
+       "x": 140,
+       "y": 340,
+       "w": 520,
+       "h": 70,
+       "text": "a swap: a pure bet on rates, nothing attached",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two companies, one side deal",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture two companies. The first has borrowed at a floating rate, one that resets every year. It would rather have the certainty of a fixed payment.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two companies, one side deal",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "fa",
+       "name": "factory",
+       "x": 60,
+       "y": 90,
+       "s": 1.0,
+       "label": "Company A\nowes floating",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second has borrowed at a fixed rate, and thinks rates are going to fall. It would rather pay floating.",
+     "do": [
+      {
+       "icon": "fb",
+       "name": "factory",
+       "x": 640,
+       "y": 90,
+       "s": 1.0,
+       "label": "Company B\nowes fixed",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Instead of refinancing their real loans, with all the paperwork and fees, they make a side deal. A pays a fixed rate on ten million dollars for two years. B pays whatever the floating rate turns out to be, on the same ten million.",
+     "do": [
+      {
+       "arrow": [
+        "fa",
+        "fb"
+       ],
+       "label": "pays fixed",
+       "tone": "amber",
+       "bend": -40
+      },
+      {
+       "arrow": [
+        "fb",
+        "fa"
+       ],
+       "label": "pays floating",
+       "tone": "green",
+       "bend": -40
+      }
+     ]
+    },
+    {
+     "say": "That is an interest rate swap. The ten million is called the notional: a reference amount used to size the payments. It never changes hands.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 230,
+       "y": 320,
+       "w": 340,
+       "h": 80,
+       "text": "$10m notional",
+       "size": 22,
+       "sub": "never changes hands",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Only the difference moves",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Each year the two payments are compared, and only the net difference is paid. Nobody's real loan changes hands. Nobody buys or sells a bond.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "only the difference moves",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 90,
+       "w": 300,
+       "h": 70,
+       "text": "fixed payment",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "p2",
+       "x": 440,
+       "y": 90,
+       "w": 300,
+       "h": 70,
+       "text": "floating payment",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "p3",
+       "x": 250,
+       "y": 200,
+       "w": 300,
+       "h": 70,
+       "text": "only the gap is paid",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "p1",
+        "p3"
+       ]
+      },
+      {
+       "arrow": [
+        "p2",
+        "p3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here is a question. No notional ever changes hands. So, compared with holding a ten million dollar bond, how much is at risk if the other side goes bust? Pause and decide.",
+     "ask": {
+      "q": "No notional is exchanged. Versus holding a $10m bond, how much is at risk if the other side defaults?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Far less. A bondholder has the full ten million at risk if the issuer defaults. In a swap the principal never moves, so only the net difference of the remaining payments is exposed. That is a big part of why swaps could grow to enormous notional sizes without being nearly as risky, position for position, as bonds.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 310,
+       "w": 320,
+       "h": 90,
+       "text": "a $10m bond",
+       "size": 22,
+       "sub": "the full $10m at risk",
+       "tone": "red"
+      },
+      {
+       "box": "r2",
+       "x": 420,
+       "y": 310,
+       "w": 320,
+       "h": 90,
+       "text": "a $10m swap",
+       "size": 22,
+       "sub": "only the net gap at risk",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Valuing the fixed leg",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's price it. Each side of a swap is called a leg. Start with the fixed leg, because it is the easy one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the fixed leg",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "ef",
+       "x": 400,
+       "y": 120,
+       "size": 40,
+       "parts": [
+        [
+         "PV(fixed) = ",
+         "l"
+        ],
+        [
+         "K · N",
+         "kn",
+         null,
+         true
+        ],
+        [
+         " · ",
+         "dot",
+         null,
+         true
+        ],
+        [
+         "Σ DF(tᵢ)",
+         "sum",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "note": "pvn",
+       "x": 400,
+       "y": 175,
+       "text": "PV = present value: what it is worth today",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "K is the fixed rate, and N is the notional. So K times N is the same known payment, every year.",
+     "do": [
+      {
+       "reveal": "ef",
+       "part": "kn"
+      },
+      {
+       "hl": "ef",
+       "part": "kn",
+       "tone": "amber"
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 220,
+       "w": 320,
+       "h": 80,
+       "text": "K · N",
+       "size": 22,
+       "sub": "the same payment each year",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Each payment is shrunk back to today with a discount factor, D F. A discount factor is what one dollar paid on that date is worth now. It is exactly like pricing a bond's coupons.",
+     "do": [
+      {
+       "reveal": "ef",
+       "part": [
+        "dot",
+        "sum"
+       ]
+      },
+      {
+       "hl": "ef",
+       "part": "sum",
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 220,
+       "w": 320,
+       "h": 80,
+       "text": "DF(tᵢ)",
+       "size": 22,
+       "sub": "$1 at date tᵢ, worth today",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Add the discount factors up and you get the annuity factor. So the fixed leg is simply K times N times the annuity factor.",
+     "do": [
+      {
+       "hl": "ef"
+      },
+      {
+       "box": "b3",
+       "x": 180,
+       "y": 330,
+       "w": 440,
+       "h": 80,
+       "text": "Σ DF(tᵢ) = the annuity factor",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A note that is always worth par",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The floating leg looks harder. Its future payments are not known yet. They depend on where the floating rate resets each period. But there is a neat trick.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the floating leg: a trick",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chip": "q1",
+       "x": 300,
+       "y": 90,
+       "text": "floating payments: unknown",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Think of a floating-rate note, an F R N. It pays the floating rate each period on N, and repays N itself at the end.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 60,
+       "y": 160,
+       "w": 190,
+       "h": 70,
+       "text": "year 1",
+       "size": 20,
+       "sub": "floating coupon"
+      },
+      {
+       "box": "y2",
+       "x": 300,
+       "y": 160,
+       "w": 190,
+       "h": 70,
+       "text": "year 2",
+       "size": 20,
+       "sub": "floating coupon"
+      },
+      {
+       "box": "y3",
+       "x": 540,
+       "y": 160,
+       "w": 200,
+       "h": 70,
+       "text": "at the end",
+       "size": 20,
+       "sub": "N repaid",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "y1",
+        "y2"
+       ]
+      },
+      {
+       "arrow": [
+        "y2",
+        "y3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A standard result says this note is worth exactly N, its par value, on every reset date. That holds as long as it is discounted on the same curve its rate resets off. Each coupon is exactly fair pay for lending N one more period, so the whole note telescopes back to N.",
+     "do": [
+      {
+       "box": "fr",
+       "x": 170,
+       "y": 290,
+       "w": 460,
+       "h": 90,
+       "text": "FRN value = N  (par)",
+       "size": 22,
+       "sub": "same curve discounts and sets the rate",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The floating leg in one line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A swap's floating leg is that same note, except the notional is never repaid. So take the note's value, N, and subtract today's value of getting N back at the end.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "floating leg = the note, minus the repayment",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "fl",
+       "x": 400,
+       "y": 120,
+       "size": 32,
+       "parts": [
+        [
+         "PV(float) = ",
+         "l"
+        ],
+        [
+         "N",
+         "n",
+         "green"
+        ],
+        [
+         " − N·DF(Tₙ)",
+         "rep",
+         null,
+         true
+        ],
+        [
+         "  = N(1 − DF(Tₙ))",
+         "res",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "note": "fn1",
+       "x": 300,
+       "y": 175,
+       "text": "the note's value",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Getting N back at the end is worth N times the last discount factor. Remove it, and the floating leg is N times one, minus the last discount factor.",
+     "do": [
+      {
+       "reveal": "fl",
+       "part": "rep"
+      },
+      {
+       "hl": "fl",
+       "part": "rep",
+       "tone": "red"
+      },
+      {
+       "note": "fn2",
+       "x": 400,
+       "y": 205,
+       "text": "the repayment a swap never makes, removed",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Notice what disappeared. Every future floating rate cancelled out. Only the final discount factor survives.",
+     "do": [
+      {
+       "reveal": "fl",
+       "part": "res"
+      },
+      {
+       "hl": "fl",
+       "part": "res",
+       "tone": "amber"
+      },
+      {
+       "box": "fl2",
+       "x": 140,
+       "y": 250,
+       "w": 520,
+       "h": 70,
+       "text": "only DF(Tₙ), the last one, survives",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That shortcut rests on one assumption: the same curve does double duty, discounting the cash and setting the floating rate. Hold on to that. It is exactly what broke in 2008.",
+     "do": [
+      {
+       "hl": "fl"
+      },
+      {
+       "box": "fl3",
+       "x": 140,
+       "y": 340,
+       "w": 520,
+       "h": 70,
+       "text": "assumes ONE curve does both jobs",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The par swap rate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So now we can value both legs. The market quotes one fixed rate, the swap rate: the one where neither side pays anything to get in. How would you solve for it? Pause and decide.",
+     "ask": {
+      "q": "What fixed rate K makes the swap worth zero to both sides today, and how do you solve for it?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the par swap rate",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "lf",
+       "x": 60,
+       "y": 90,
+       "w": 310,
+       "h": 80,
+       "text": "fixed leg",
+       "size": 22,
+       "sub": "K · N · Σ DF(tᵢ)",
+       "tone": "amber"
+      },
+      {
+       "box": "lr",
+       "x": 430,
+       "y": 90,
+       "w": 310,
+       "h": 80,
+       "text": "floating leg",
+       "size": 22,
+       "sub": "N(1 − DF(Tₙ))",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Set the two legs equal, and solve for K. The fixed leg on one side, the floating leg on the other.",
+     "do": [
+      {
+       "eq": "pe",
+       "x": 400,
+       "y": 220,
+       "size": 36,
+       "parts": [
+        [
+         "K·N·ΣDF(tᵢ)",
+         "a",
+         "amber"
+        ],
+        [
+         "  =  ",
+         "eq"
+        ],
+        [
+         "N(1 − DF(Tₙ))",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The N cancels from both sides. K par is one minus the last discount factor, divided by the annuity factor.",
+     "do": [
+      {
+       "eq": "pk",
+       "x": 400,
+       "y": 310,
+       "size": 40,
+       "parts": [
+        [
+         "K(par) = ",
+         "k",
+         "amber"
+        ],
+        [
+         "(1 − DF(Tₙ))",
+         "num"
+        ],
+        [
+         " / ",
+         "sl"
+        ],
+        [
+         "Σ DF(tᵢ)",
+         "den"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That is the par rate: the fixed rate that makes the swap worth exactly zero today. It is the rate the market quotes.",
+     "do": [
+      {
+       "note": "pn",
+       "x": 400,
+       "y": 390,
+       "text": "the floating leg per $1 of notional, over the annuity factor",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Marking an old swap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Once a swap is dealt, rates move, and its fixed rate drifts off-market. Its value to the fixed payer is simply the floating leg minus the fixed leg.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what an old swap is worth",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "mv",
+       "x": 400,
+       "y": 130,
+       "size": 40,
+       "parts": [
+        [
+         "V(payer) = ",
+         "v"
+        ],
+        [
+         "PV(float)",
+         "f",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "PV(fixed)",
+         "x",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "If you are locked into paying more than today's par rate, your side is worth less than zero. You agreed to pay more than the going rate, for something the other side would now give you cheaper.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 210,
+       "w": 680,
+       "h": 80,
+       "text": "K above K(par)  →  worth less than zero to the payer",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The other way round, locked in below par, your side is worth more than zero. We will see both with real numbers.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 80,
+       "text": "K below K(par)  →  worth more than zero to the payer",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the par rate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do the lesson's worked example. A flat O I S curve at 3% a year, ten million dollars of notional, and a 2-year swap paying once a year. A real curve is not flat, but a flat one shows the mechanics cleanly.",
+     "speak": "Let's do the lesson's worked example. A flat O I S curve at 3 percent a year, ten million dollars of notional, and a two year swap paying once a year. A real curve is not flat, but a flat one shows the mechanics cleanly.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "flat 3% curve, 2 years, $10m",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "DF(1) = 1/1.03",
+       "size": 21,
+       "sub": "= 0.970874",
+       "tone": "blue"
+      },
+      {
+       "box": "d2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "DF(2) = 1/1.03²",
+       "size": 21,
+       "sub": "= 0.942596",
+       "tone": "blue"
+      },
+      {
+       "box": "d3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "annuity = sum",
+       "size": 21,
+       "sub": "= 1.913470",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One dollar in a year is worth 0.970874 today. One dollar in two years is worth 0.942596. Add them, and the annuity factor is 1.913470.",
+     "speak": "One dollar in a year is worth nought point nine seven nought eight seven four today. One dollar in two years is worth nought point nine four two five nine six. Add them, and the annuity factor is 1 point nine one three four seven nought.",
+     "do": [
+      {
+       "pulse": "d3"
+      }
+     ]
+    },
+    {
+     "say": "The floating leg is ten million times one minus 0.942596. That is $574,041.",
+     "speak": "The floating leg is ten million times one minus nought point nine four two five nine six. That is 574041 dollars.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 110,
+       "y": 200,
+       "w": 580,
+       "h": 80,
+       "text": "PV(float) = 10,000,000 × (1 − 0.942596)",
+       "size": 21,
+       "sub": "= $574,041",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The par rate is 0.057404 divided by 1.913470. That comes out at exactly 3%.",
+     "speak": "The par rate is nought point nought five seven four nought four divided by 1 point nine one three four seven nought. That comes out at exactly 3 percent.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 110,
+       "y": 300,
+       "w": 580,
+       "h": 80,
+       "text": "K(par) = 0.057404 / 1.913470",
+       "size": 21,
+       "sub": "= 3.0000%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That is no accident. On a flat curve, with the same compounding and payment frequency as the swap, the par rate equals the curve's own level.",
+     "do": [
+      {
+       "note": "w3",
+       "x": 400,
+       "y": 412,
+       "text": "flat curve → par rate = the curve's level",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: locked in at 3.2%",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now suppose the swap was actually traded at a fixed rate of 3.2%. The fixed leg is 0.032 times ten million times 1.913470. That is $612,310.",
+     "speak": "Now suppose the swap was actually traded at a fixed rate of 3 point two percent. The fixed leg is nought point nought three two times ten million times 1 point nine one three four seven nought. That is 612310 dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "traded at 3.2%: what is it worth?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "b",
+       "x": 60,
+       "y": 70,
+       "w": 470,
+       "h": 340,
+       "title": "value of each leg (bars start at $500,000)",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        130
+       ],
+       "yt": [
+        [
+         0,
+         "500k"
+        ],
+        [
+         50,
+         "550k"
+        ],
+        [
+         100,
+         "600k"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "floating"
+        ],
+        [
+         2,
+         "fixed 3.0%"
+        ],
+        [
+         3,
+         "fixed 3.2%"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "bf",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         74.0,
+         "$574,041",
+         "green"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "bars": "bx",
+       "chart": "b",
+       "data": [
+        [
+         3,
+         112.3,
+         "$612,310",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "The value to the fixed payer is $574,041 minus $612,310. That is −$38,269, about −0.38% of the notional.",
+     "speak": "The value to the fixed payer is 574041 dollars minus 612310 dollars. That is minus 38269 dollars, about minus nought point three eight percent of the notional.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 560,
+       "y": 110,
+       "w": 210,
+       "h": 100,
+       "text": "V(payer)",
+       "size": 22,
+       "sub": "−$38,269",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The floating leg does not depend on K at all. Only the fixed leg grows with K. At the par rate of 3%, the two bars match, and the swap is worth about zero.",
+     "speak": "The floating leg does not depend on K at all. Only the fixed leg grows with K. At the par rate of 3 percent, the two bars match, and the swap is worth about zero.",
+     "do": [
+      {
+       "bars": "bp",
+       "chart": "b",
+       "data": [
+        [
+         2,
+         74.0,
+         "$574,041",
+         "blue"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "box": "v2",
+       "x": 560,
+       "y": 240,
+       "w": 210,
+       "h": 100,
+       "text": "at par",
+       "size": 22,
+       "sub": "≈ $0",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A basis point is one hundredth of a percent. At 3.2% you pay 20 basis points above par, so you pay more than you receive.",
+     "speak": "A basis point is one hundredth of a percent. At 3 point two percent you pay 20 basis points above par, so you pay more than you receive.",
+     "do": [
+      {
+       "note": "v3",
+       "x": 665,
+       "y": 385,
+       "text": "20bp above par",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rates rise to 3.5%",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. You pay 3.2% fixed, and the swap is worth −$38,269 to you. Now rates rise, and the whole curve moves to 3.5%. Is your swap now worth more, or less? Pause and decide.",
+     "speak": "Your turn. You pay 3 point two percent fixed, and the swap is worth minus 38269 dollars to you. Now rates rise, and the whole curve moves to 3 point five percent. Is your swap now worth more, or less? Pause and decide.",
+     "ask": {
+      "q": "You pay 3.2% fixed (worth −$38,269 at a flat 3%). The curve rises to 3.5%. Worth more or less now?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the curve moves to 3.5%",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "u0",
+       "x": 200,
+       "y": 80,
+       "w": 400,
+       "h": 80,
+       "text": "you pay 3.2% fixed",
+       "size": 22,
+       "sub": "worth −$38,269 at 3%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "More. It is now worth about +$56,991. The par rate is now 3.5%, and you are locked in at 3.2%, 30 basis points below it.",
+     "speak": "More. It is now worth about plus 56991 dollars. The par rate is now 3 point five percent, and you are locked in at 3 point two percent, 30 basis points below it.",
+     "do": [
+      {
+       "hide": "u0"
+      },
+      {
+       "box": "u0b",
+       "x": 200,
+       "y": 80,
+       "w": 400,
+       "h": 80,
+       "text": "you pay 3.2% fixed",
+       "size": 22,
+       "sub": "now worth +$56,991 at 3.5%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The floating leg rises to about $664,893. Your fixed leg falls slightly, to $607,902, because each payment is discounted harder.",
+     "speak": "The floating leg rises to about 664893 dollars. Your fixed leg falls slightly, to 607902 dollars, because each payment is discounted harder.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 60,
+       "y": 200,
+       "w": 320,
+       "h": 90,
+       "text": "floating leg",
+       "size": 22,
+       "sub": "$574,041 → $664,893",
+       "tone": "green"
+      },
+      {
+       "box": "u2",
+       "x": 420,
+       "y": 200,
+       "w": 320,
+       "h": 90,
+       "text": "fixed leg",
+       "size": 22,
+       "sub": "$612,310 → $607,902",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So a fixed payer gains when rates rise. That is why paying fixed is the standard hedge for someone who owes floating, like Company A.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 120,
+       "y": 330,
+       "w": 560,
+       "h": 80,
+       "text": "pay fixed = gain when rates rise",
+       "size": 22,
+       "sub": "the hedge for a floating-rate borrower",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which curve? LIBOR or OIS",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Our maths never said where the discount factors come from. Only that one curve is used consistently. For decades, that curve was built from LIBOR.",
+     "speak": "Our maths never said where the discount factors come from. Only that one curve is used consistently. For decades, that curve was built from Libor.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "which curve gives the discount factors?",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "LIBOR, the London Interbank Offered Rate, was the rate big banks reported they could borrow at from each other, unsecured. Unsecured means no collateral. So it carries the risk that the bank does not pay back.",
+     "speak": "Libor, the London Interbank Offered Rate, was the rate big banks reported they could borrow at from each other, unsecured. Unsecured means no collateral. So it carries the risk that the bank does not pay back.",
+     "do": [
+      {
+       "icon": "nb",
+       "name": "house",
+       "x": 70,
+       "y": 90,
+       "s": 0.85,
+       "label": "an unsecured loan",
+       "tone": "red"
+      },
+      {
+       "box": "lb",
+       "x": 200,
+       "y": 95,
+       "w": 540,
+       "h": 90,
+       "text": "LIBOR: unsecured bank borrowing",
+       "size": 22,
+       "sub": "carries bank credit risk",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Think of an unsecured loan to your neighbour. There is a small chance they never pay, so the rate quietly includes a trust tax.",
+     "do": [
+      {
+       "note": "tt",
+       "x": 470,
+       "y": 215,
+       "text": "a hidden \"trust tax\"",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "O I S, an overnight indexed swap, references an overnight rate compounded over the period. In the US that is increasingly SOFR, the Secured Overnight Financing Rate, backed by Treasury repo. You met it in the Fed corridor class. Overnight, and for SOFR secured, it carries essentially none of that trust tax.",
+     "speak": "O I S, an overnight indexed swap, references an overnight rate compounded over the period. In the U S that is increasingly sofer, the Secured Overnight Financing Rate, backed by Treasury repo. You met it in the Fed corridor class. Overnight, and for sofer secured, it carries essentially none of that trust tax.",
+     "do": [
+      {
+       "icon": "sh",
+       "name": "shield",
+       "x": 70,
+       "y": 270,
+       "s": 0.85,
+       "label": "backed by collateral",
+       "tone": "green"
+      },
+      {
+       "box": "os",
+       "x": 200,
+       "y": 275,
+       "w": 540,
+       "h": 90,
+       "text": "OIS / SOFR: overnight, secured",
+       "size": 22,
+       "sub": "near risk-free",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "2008: the trust tax balloons",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The gap between the two is the LIBOR-OIS spread. Through early 2007 it sat around 8 to 10 basis points.",
+     "speak": "The gap between the two is the Libor O I S spread. Through early 2007 it sat around 8 to 10 basis points.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the LIBOR-OIS spread, 2007 to 2009",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "s",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 300,
+       "title": "illustrative shape, as in the lesson (bp)",
+       "xd": [
+        0,
+        24
+       ],
+       "yd": [
+        0,
+        250
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         200,
+         "200"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "Jan '07"
+        ],
+        [
+         6,
+         "Jul '07"
+        ],
+        [
+         12,
+         "Jan '08"
+        ],
+        [
+         18,
+         "Jul '08"
+        ],
+        [
+         24,
+         "Jan '09"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "sp",
+       "chart": "s",
+       "pts": [
+        [
+         0.0,
+         13.3
+        ],
+        [
+         5.0,
+         15.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6
+      }
+     ]
+    },
+    {
+     "say": "It jumped in August 2007, when BNP Paribas froze redemptions on three funds over subprime. It jumped again around the collapse of Bear Stearns, in March 2008.",
+     "speak": "It jumped in August 2007, when B N P Paribas froze redemptions on three funds over subprime. It jumped again around the collapse of Bear Stearns, in March 2008.",
+     "do": [
+      {
+       "series": "sp2",
+       "chart": "s",
+       "pts": [
+        [
+         5.0,
+         15.3
+        ],
+        [
+         7.0,
+         60.3
+        ],
+        [
+         11.0,
+         95.3
+        ],
+        [
+         14.0,
+         100.3
+        ],
+        [
+         17.0,
+         65.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6,
+       "ms": 1600
+      },
+      {
+       "dot": "da",
+       "chart": "s",
+       "at": [
+        7.0,
+        60.3
+       ],
+       "text": "Aug '07: BNP Paribas",
+       "dx": -10,
+       "dy": -24,
+       "anchor": "end",
+       "tone": "amber"
+      },
+      {
+       "dot": "db",
+       "chart": "s",
+       "at": [
+        14.0,
+        100.3
+       ],
+       "text": "Mar '08: Bear Stearns",
+       "dx": 0,
+       "dy": -28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it spiked hardest after Lehman Brothers failed, in September 2008. Banks would not lend to each other unsecured at any price they trusted.",
+     "do": [
+      {
+       "series": "sp3",
+       "chart": "s",
+       "pts": [
+        [
+         17.0,
+         65.3
+        ],
+        [
+         20.0,
+         135.3
+        ],
+        [
+         21.0,
+         215.3
+        ],
+        [
+         22.0,
+         155.3
+        ],
+        [
+         24.0,
+         105.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.6,
+       "ms": 1400
+      },
+      {
+       "dot": "dc",
+       "chart": "s",
+       "at": [
+        21.0,
+        215.3
+       ],
+       "text": "Sep–Oct '08: Lehman",
+       "dx": -12,
+       "dy": -6,
+       "anchor": "end",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This chart is a stylised shape, drawn low for readability. The real 3-month spread peaked at roughly 364 basis points in October 2008.",
+     "speak": "This chart is a stylised shape, drawn low for readability. The real three month spread peaked at roughly 364 basis points in October 2008.",
+     "do": [
+      {
+       "note": "sn",
+       "x": 400,
+       "y": 410,
+       "text": "real peak: roughly 364bp, October 2008",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why collateral changes the answer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Most big derivative trades are collateralised. Cash is posted every day against the mark-to-market moves, the daily change in the trade's value.",
+     "speak": "Most big derivative trades are collateralised. Cash is posted every day against the mark to market moves, the daily change in the trade's value.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "collateral changes the answer",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "cs",
+       "name": "cash",
+       "x": 70,
+       "y": 80,
+       "s": 0.9,
+       "label": "cash posted daily",
+       "tone": "green",
+       "sym": "$"
+      },
+      {
+       "box": "cl",
+       "x": 210,
+       "y": 90,
+       "w": 530,
+       "h": 80,
+       "text": "collateralised trade",
+       "size": 22,
+       "sub": "almost no bank credit risk",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So here is the question. For a trade like that, why was discounting at LIBOR wrong? Pause and decide.",
+     "speak": "So here is the question. For a trade like that, why was discounting at Libor wrong? Pause and decide.",
+     "ask": {
+      "q": "For a fully collateralised swap, why was discounting at LIBOR wrong?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because LIBOR has a bank credit premium inside it, and a collateralised trade carries almost none of that risk. Discounting it at LIBOR quietly baked a credit premium into a supposedly risk-free value.",
+     "speak": "Because Libor has a bank credit premium inside it, and a collateralised trade carries almost none of that risk. Discounting it at Libor quietly baked a credit premium into a supposedly risk-free value.",
+     "do": [
+      {
+       "box": "cw",
+       "x": 60,
+       "y": 220,
+       "w": 680,
+       "h": 80,
+       "text": "LIBOR discounting = a credit premium that doesn't belong",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fix is often called the OIS discounting revolution. Discount at the rate the posted cash actually earns. For most major currencies, that is an OIS-family rate.",
+     "speak": "The fix is often called the O I S discounting revolution. Discount at the rate the posted cash actually earns. For most major currencies, that is an O I S-family rate.",
+     "do": [
+      {
+       "box": "cr",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 80,
+       "text": "discount at what the collateral earns: OIS",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two rulers: the multi-curve framework",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before 2008, the LIBOR curve did double duty. It discounted the cash, and it forecast what the floating leg would pay, because LIBOR was the index in the contract.",
+     "speak": "Before 2008, the Libor curve did double duty. It discounted the cash, and it forecast what the floating leg would pay, because Libor was the index in the contract.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one ruler became two",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "r0",
+       "x": 200,
+       "y": 75,
+       "w": 400,
+       "h": 70,
+       "text": "pre-2008: one LIBOR curve, two jobs",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Once discounting moved to OIS, that coincidence broke. Now there are two rulers. One discounts money back to today. The other forecasts what the floating rate will reset to.",
+     "speak": "Once discounting moved to O I S, that coincidence broke. Now there are two rulers. One discounts money back to today. The other forecasts what the floating rate will reset to.",
+     "do": [
+      {
+       "box": "ra",
+       "x": 60,
+       "y": 165,
+       "w": 320,
+       "h": 80,
+       "text": "ruler 1: discount",
+       "size": 21,
+       "sub": "the OIS curve",
+       "tone": "green"
+      },
+      {
+       "box": "rb",
+       "x": 420,
+       "y": 165,
+       "w": 320,
+       "h": 80,
+       "text": "ruler 2: forecast",
+       "size": 21,
+       "sub": "e.g. EURIBOR forwards",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the floating leg is written out period by period. N, times the sum over each period of an O I S discount factor, times the year fraction, times a forecast rate.",
+     "do": [
+      {
+       "eq": "mc",
+       "x": 400,
+       "y": 300,
+       "size": 34,
+       "parts": [
+        [
+         "PV(float) = N · Σ ",
+         "l"
+        ],
+        [
+         "DF_OIS(tᵢ)",
+         "df"
+        ],
+        [
+         " · ",
+         "d1"
+        ],
+        [
+         "τᵢ",
+         "tau"
+        ],
+        [
+         " · ",
+         "d2"
+        ],
+        [
+         "Fᵢ",
+         "f"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "D F O I S comes off the discount curve, and only brings cash to today. F i is the forward rate for each period, read off the separate forecast curve. Tau is the accrual fraction, the slice of a year each period covers, set by the day-count convention.",
+     "do": [
+      {
+       "hl": "mc",
+       "part": [
+        "df",
+        "f"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "mn",
+       "x": 400,
+       "y": 350,
+       "text": "τ = year fraction, from the day-count convention",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the shortcut, N times one minus the last discount factor, stops being exactly right. The exception is a US dollar SOFR swap, collateralised in cash that earns SOFR. There, one curve does both jobs again.",
+     "speak": "So the shortcut, N times one minus the last discount factor, stops being exactly right. The exception is a U S dollar sofer swap, collateralised in cash that earns sofer. There, one curve does both jobs again.",
+     "do": [
+      {
+       "hl": "mc"
+      },
+      {
+       "note": "mx",
+       "x": 400,
+       "y": 405,
+       "text": "exception: a SOFR swap under SOFR collateral, one curve again",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: 15 September 2008",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's drill. It is 15 September 2008, and Lehman has just filed for bankruptcy. You run a book of collateralised swaps, all valued on one LIBOR curve that discounts and forecasts. How should you value the book?",
+     "speak": "Now the lesson's drill. It is 15 September 2008, and Lehman has just filed for bankruptcy. You run a book of collateralised swaps, all valued on one Libor curve that discounts and forecasts. How should you value the book?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "15 September 2008: how do you value the book?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 90,
+       "text": "A: keep one LIBOR curve",
+       "size": 20,
+       "sub": "the market standard"
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 90,
+       "text": "B: discount at OIS,",
+       "size": 20,
+       "sub": "forecast floating legs on LIBOR"
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 90,
+       "text": "C: switch everything",
+       "size": 20,
+       "sub": "to OIS, forecasts too"
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 190,
+       "w": 350,
+       "h": 90,
+       "text": "D: trade the LIBOR fixing",
+       "size": 20,
+       "sub": "as a clean price of bank risk"
+      }
+     ]
+    },
+    {
+     "say": "Keeping one LIBOR curve bakes a growing credit premium into risk-free values. Switching everything to OIS is right about discounting, but wrong about forecasting. The floating legs still pay LIBOR, now far above OIS. And the LIBOR fixing is a survey with few real trades behind it, so it may be flattering the real stress.",
+     "speak": "Keeping one Libor curve bakes a growing credit premium into risk-free values. Switching everything to O I S is right about discounting, but wrong about forecasting. The floating legs still pay Libor, now far above O I S. And the Libor fixing is a survey with few real trades behind it, so it may be flattering the real stress.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o3"
+      },
+      {
+       "cross": "o4"
+      }
+     ]
+    },
+    {
+     "say": "The answer is B, the multi-curve split. Discount at OIS, the rate your posted cash earns, and keep a LIBOR curve only to forecast what the floating legs pay. That is what the industry did.",
+     "speak": "The answer is B, the multi-curve split. Discount at O I S, the rate your posted cash earns, and keep a Libor curve only to forecast what the floating legs pay. That is what the industry did.",
+     "do": [
+      {
+       "pulse": "o2"
+      },
+      {
+       "box": "oa",
+       "x": 160,
+       "y": 310,
+       "w": 480,
+       "h": 80,
+       "text": "B: each curve does its own job",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: LIBOR was an estimate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There was a second problem with LIBOR. It was not a traded price. Each morning, a panel of banks answered a question, roughly: at what rate could you borrow? A trimmed average of the answers was published.",
+     "speak": "There was a second problem with Libor. It was not a traded price. Each morning, a panel of banks answered a question, roughly: at what rate could you borrow? A trimmed average of the answers was published.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "LIBOR: a survey, not a price",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "pb",
+       "name": "bank",
+       "x": 60,
+       "y": 80,
+       "s": 0.85,
+       "label": "panel banks",
+       "tone": "blue"
+      },
+      {
+       "box": "sv",
+       "x": 200,
+       "y": 90,
+       "w": 540,
+       "h": 80,
+       "text": "\"at what rate could you borrow?\"",
+       "size": 22,
+       "sub": "a trimmed average of the answers",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "From August 2007, banks stopped trusting each other, and unsecured lending between them dried up. The answers became estimates with few real trades behind them. And a bank that reported a high cost was telling the world it was in trouble.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 70,
+       "text": "few real trades + a high answer looks weak",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Investigations later found two kinds of misconduct. Traders asking submitters, over years, to nudge the rate to suit their positions. And, in the crisis, banks submitting artificially low rates to look healthy. So that 364 basis point peak was, if anything, flattering.",
+     "do": [
+      {
+       "chip": "m1",
+       "x": 230,
+       "y": 300,
+       "text": "nudged to suit positions",
+       "tone": "red"
+      },
+      {
+       "chip": "m2",
+       "x": 520,
+       "y": 300,
+       "text": "submitted low to look healthy",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In June 2012, Barclays agreed to pay about $450 million, and its chief executive resigned days later. UBS followed in December 2012, with about $1.5 billion.",
+     "speak": "In June 2012, Barclays agreed to pay about 450 million dollars, and its chief executive resigned days later. U B S followed in December 2012, with about 1 point five billion dollars.",
+     "do": [
+      {
+       "box": "bx",
+       "x": 60,
+       "y": 350,
+       "w": 330,
+       "h": 70,
+       "text": "Barclays, June 2012",
+       "size": 20,
+       "sub": "about $450m",
+       "tone": "amber"
+      },
+      {
+       "box": "ux",
+       "x": 410,
+       "y": 350,
+       "w": 330,
+       "h": 70,
+       "text": "UBS, December 2012",
+       "size": 20,
+       "sub": "about $1.5bn",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "SOFR takes over",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Regulators concluded the benchmark needed replacing, not patching. In the US, the Alternative Reference Rates Committee, convened by the Fed, chose SOFR. It is built from large volumes of actual overnight Treasury repo trades.",
+     "speak": "Regulators concluded the benchmark needed replacing, not patching. In the U S, the Alternative Reference Rates Committee, convened by the Fed, chose sofer. It is built from large volumes of actual overnight Treasury repo trades.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from a survey to real trades",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "July 2017",
+       "size": 20,
+       "sub": "FCA: ends after 2021",
+       "tone": "blue"
+      },
+      {
+       "box": "t2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "April 2018",
+       "size": 20,
+       "sub": "SOFR first published",
+       "tone": "blue"
+      },
+      {
+       "box": "t3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "30 June 2023",
+       "size": 20,
+       "sub": "main USD panel ends",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The New York Fed first published SOFR in April 2018. Before that, in July 2017, the UK's Financial Conduct Authority said it would stop compelling banks to submit after 2021. The main US dollar LIBOR panel ended on 30 June 2023, and synthetic settings for old contracts ran until 30 September 2024.",
+     "speak": "The New York Fed first published sofer in April 2018. Before that, in July 2017, the U K's Financial Conduct Authority said it would stop compelling banks to submit after 2021. The main U S dollar Libor panel ended on 30 June 2023, and synthetic settings for old contracts ran until 30 September 2024.",
+     "do": [
+      {
+       "note": "t4",
+       "x": 400,
+       "y": 200,
+       "text": "synthetic settings for legacy contracts until 30 September 2024",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "SOFR fixes both of LIBOR's faults by construction: no bank credit risk, and real trades. But a secured overnight rate has its own failure mode, which is plumbing.",
+     "speak": "sofer fixes both of Libor's faults by construction: no bank credit risk, and real trades. But a secured overnight rate has its own failure mode, which is plumbing.",
+     "do": [
+      {
+       "box": "t5",
+       "x": 60,
+       "y": 240,
+       "w": 680,
+       "h": 70,
+       "text": "fixed: credit risk and the survey. new risk: plumbing",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On 17 September 2019, SOFR printed 5.25%, against a target range of 2 to 2.25%. The Fed corridor class tells that story.",
+     "speak": "On 17 September 2019, sofer printed 5 point two five percent, against a target range of 2 to 2 point two five percent. The Fed corridor class tells that story.",
+     "do": [
+      {
+       "box": "t6",
+       "x": 160,
+       "y": 330,
+       "w": 480,
+       "h": 80,
+       "text": "17 Sept 2019: SOFR 5.25%",
+       "size": 22,
+       "sub": "target range 2.00–2.25%",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do desks actually use all this? First, CSA discounting. A collateralised trade comes with a Credit Support Annex, a C S A, that says what collateral is posted and in what currency. The trade is discounted at what that collateral earns: SOFR in dollars, €STR in euros, SONIA in sterling.",
+     "speak": "So how do desks actually use all this? First, C S A discounting. A collateralised trade comes with a Credit Support Annex, a C S A, that says what collateral is posted and in what currency. The trade is discounted at what that collateral earns: sofer in dollars, ester in euros, Sonia in sterling.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on the desk",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "CSA discounting",
+       "size": 22,
+       "sub": "SOFR · €STR · SONIA",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Second, they build the forecast curve separately. In euros, a EURIBOR forward curve is built from EURIBOR futures, FRAs and swaps, beside the €STR discount curve.",
+     "speak": "Second, they build the forecast curve separately. In euros, a Euribor forward curve is built from Euribor futures, F R As and swaps, beside the ester discount curve.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "two curves built",
+       "size": 22,
+       "sub": "forecast beside discount",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third, swap spreads. The gap between a swap rate and a government bond yield of the same maturity is watched in its own right. It moves with balance-sheet costs, repo conditions, and supply.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "swap spreads",
+       "size": 22,
+       "sub": "swap rate − bond yield",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, credit. Corporate bonds, loans and mortgages are often priced at a spread over the swap curve, not over government bonds, especially outside the US.",
+     "speak": "Fourth, credit. Corporate bonds, loans and mortgages are often priced at a spread over the swap curve, not over government bonds, especially outside the U S.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "credit priced off swaps",
+       "size": 22,
+       "sub": "spread over the swap curve",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common mistakes. First, discounting a collateralised trade at LIBOR, or any credit-risky rate, after 2008. That systematically mis-marks it.",
+     "speak": "Four common mistakes. First, discounting a collateralised trade at Libor, or any credit-risky rate, after 2008. That systematically mis-marks it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "LIBOR discounting\na collateralised trade",
+       "size": 21,
+       "sub": "systematic mis-mark",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, using one curve to discount and forecast once they have diverged. The shortcut only holds when they are the same curve. Used in a true multi-curve setting, it gives a subtly wrong value, not just an imprecise one.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 150,
+       "text": "one curve, two jobs,\nafter they diverge",
+       "size": 21,
+       "sub": "subtly wrong, not just imprecise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, treating a swap curve as literally risk-free. Even an OIS curve is a practical approximation. Different collateral currencies imply different discount rates for the same dollar cash flow. That is the cross-currency basis.",
+     "speak": "Third, treating a swap curve as literally risk-free. Even an O I S curve is a practical approximation. Different collateral currencies imply different discount rates for the same dollar cash flow. That is the cross-currency basis.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "swap curves taken as\nliterally risk-free",
+       "size": 21,
+       "sub": "cross-currency basis",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, day-count and compounding mismatches. Annual against semi-annual payments, or actual over 360 against 30 over 360. A rate that looks like an arbitrage between two markets is often just an uncorrected convention.",
+     "do": [
+      {
+       "box": "x4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "day-count mismatch",
+       "size": 21,
+       "sub": "fake arbitrage",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson leaves one tempting claim behind: that a funding spread is a real-time stress gauge. LIBOR-OIS no longer exists, so this desk pre-registered the SOFR-era version. SOFR trading above the Fed's floor, or the Standing Repo Facility being drawn.",
+     "speak": "The lesson leaves one tempting claim behind: that a funding spread is a real-time stress gauge. Libor O I S no longer exists, so this desk pre-registered the sofer-era version. sofer trading above the Fed's floor, or the Standing Repo Facility being drawn.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "k0",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 70,
+       "text": "claim: SOFR over the floor, or a drawn SRF, warns of stress",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The test used 2,123 SOFR sessions, from April 2018 to September 2026. SOFR at least 3 basis points over the floor, with month-end excluded, left just 15 episodes. That is below the pre-registered floor of 20, and 12 of the 15 fell on the 14th to the 18th of a month: tax and settlement dates.",
+     "speak": "The test used 2123 sofer sessions, from April 2018 to September 2026. sofer at least 3 basis points over the floor, with month-end excluded, left just 15 episodes. That is below the pre-registered floor of 20, and 12 of the 15 fell on the 14th to the 18th of a month: tax and settlement dates.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 110,
+       "text": "SOFR ≥ 3bp over floor",
+       "size": 21,
+       "sub": "15 episodes; 12 mid-month",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A drawn facility gave 21 episodes. Over the next five sessions, the S&P range was calmer than the control, not wider: −0.561 A T R, where A T R is a normal day's range. And the facility is drawn on 667 of the 2,123 sessions, 31%, so a draw is routine plumbing, not a stress marker.",
+     "speak": "A drawn facility gave 21 episodes. Over the next five sessions, the S and P range was calmer than the control, not wider: minus nought point five six one A T R, where A T R is a normal day's range. And the facility is drawn on 667 of the 2123 sessions, 31 percent, so a draw is routine plumbing, not a stress marker.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 110,
+       "text": "SRF drawn",
+       "size": 21,
+       "sub": "calmer after; drawn 31% of days",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the desk test found nothing. Treat SOFR over the floor as calendar plumbing, not a signal, and that calmer reading is not proof the backstop works either. What was not tested is a 2008-style bank credit spread like LIBOR-OIS. The sample starts in 2018, and holds no banking crisis of that kind.",
+     "speak": "So the desk test found nothing. Treat sofer over the floor as calendar plumbing, not a signal, and that calmer reading is not proof the backstop works either. What was not tested is a 2008-style bank credit spread like Libor O I S. The sample starts in 2018, and holds no banking crisis of that kind.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 100,
+       "y": 300,
+       "w": 600,
+       "h": 100,
+       "text": "Desk test: nothing found",
+       "size": 22,
+       "sub": "funding-stress · not a test of LIBOR-OIS",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A swap trades fixed for floating on a notional that never moves. Its fair fixed rate, the par rate, is the one that makes both legs worth the same today.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "par rate = (1 − DF(Tₙ)) / Σ DF(tᵢ)",
+       "size": 22,
+       "sub": "both legs equal today",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Since 2008, collateralised trades are discounted at OIS, the rate the collateral earns, because LIBOR carried bank credit risk.",
+     "speak": "Since 2008, collateralised trades are discounted at O I S, the rate the collateral earns, because Libor carried bank credit risk.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "discount at OIS, not LIBOR",
+       "size": 22,
+       "sub": "what the collateral earns",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And one curve became two: OIS discounts, a separate curve forecasts what the floating leg pays. Our desk test of the SOFR-era stress gauge found nothing.",
+     "speak": "And one curve became two: O I S discounts, a separate curve forecasts what the floating leg pays. Our desk test of the sofer-era stress gauge found nothing.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "two curves: discount and forecast",
+       "size": 22,
+       "sub": "SOFR stress gauge: nothing found",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live swap calculator and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: a live swap calculator and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
