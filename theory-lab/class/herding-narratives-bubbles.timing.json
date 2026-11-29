@@ -1,0 +1,2101 @@
+{
+ "slug": "herding-narratives-bubbles",
+ "hash": "5e669e7e",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1280.083,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.48,
+     "Picture yourself arriving in a new town, hungry."
+    ],
+    [
+     5.76,
+     8.768,
+     "There are two restaurants side by side, A and B."
+    ],
+    [
+     9.048,
+     11.459,
+     "Your guidebook mildly prefers B."
+    ]
+   ],
+   "end": 11.459
+  },
+  {
+   "start": 12.209,
+   "sents": [
+    [
+     12.209,
+     15.259,
+     "But A has three tables of diners, and B is empty."
+    ],
+    [
+     15.539,
+     19.593,
+     "You reason, quite sensibly, that those diners probably knew something."
+    ],
+    [
+     19.873,
+     21.409,
+     "So you go into A."
+    ]
+   ],
+   "end": 21.409
+  },
+  {
+   "start": 22.159,
+   "sents": [
+    [
+     22.159,
+     23.865,
+     "The next couple arrive."
+    ],
+    [
+     24.145,
+     26.983,
+     "Their guidebook also mildly prefers B."
+    ],
+    [
+     27.263,
+     30.015,
+     "But now A has four tables, so in they go too."
+    ]
+   ],
+   "end": 30.015
+  },
+  {
+   "start": 30.765,
+   "sents": [
+    [
+     30.765,
+     32.173,
+     "Here's the catch."
+    ],
+    [
+     32.453,
+     38.682,
+     "After you, every new diner's choice tells the street nothing, because everyone would pick A whatever their guidebook said."
+    ],
+    [
+     38.962,
+     43.207,
+     "A busy restaurant can be full of people who each privately preferred the other one."
+    ]
+   ],
+   "end": 43.207
+  },
+  {
+   "start": 43.957,
+   "sents": [
+    [
+     43.957,
+     48.693,
+     "The first two or three diners decided for everyone, and may just have been unlucky."
+    ],
+    [
+     48.973,
+     55.544,
+     "Economists call this an information cascade, from Abhijit Banerjee's 1992 paper."
+    ]
+   ],
+   "end": 55.544
+  },
+  {
+   "start": 56.844,
+   "sents": [
+    [
+     56.844,
+     58.636,
+     "Why should a trader care?"
+    ],
+    [
+     58.916,
+     64.313,
+     "In the overconfidence class, the problem was one person being too sure of their own information."
+    ]
+   ],
+   "end": 64.313
+  },
+  {
+   "start": 65.063,
+   "sents": [
+    [
+     65.063,
+     70.738,
+     "Herding is the mirror image: throwing your own information away, because the crowd seems to know better."
+    ]
+   ],
+   "end": 70.738
+  },
+  {
+   "start": 71.488,
+   "sents": [
+    [
+     71.488,
+     73.877,
+     "Both are expensive, and they combine."
+    ],
+    [
+     74.157,
+     78.829,
+     "A trader can be overconfident about the crowd's story without having checked any of it."
+    ]
+   ],
+   "end": 78.829
+  },
+  {
+   "start": 79.579,
+   "sents": [
+    [
+     79.579,
+     82.822,
+     "And prices are the crowd's decisions, published live."
+    ],
+    [
+     83.102,
+     90.227,
+     "The efficient markets argument, from the EMH class, assumes those prices pool everyone's independent information."
+    ]
+   ],
+   "end": 90.227
+  },
+  {
+   "start": 90.977,
+   "sents": [
+    [
+     90.977,
+     93.111,
+     "A cascade breaks that assumption."
+    ],
+    [
+     93.391,
+     97.444,
+     "Prices can then be very confident and very wrong at the same time."
+    ]
+   ],
+   "end": 97.444
+  },
+  {
+   "start": 98.744,
+   "sents": [
+    [
+     98.744,
+     104.611,
+     "Now the model, from Bikhchandani, Hirshleifer and Welch, also in 1992."
+    ],
+    [
+     104.891,
+     110.075,
+     "The world is in one of two states: the asset is Good or Bad, equally likely to start with."
+    ]
+   ],
+   "end": 110.075
+  },
+  {
+   "start": 110.825,
+   "sents": [
+    [
+     110.825,
+     113.043,
+     "People decide one at a time."
+    ],
+    [
+     113.323,
+     117.462,
+     "They buy, which is betting on Good, or they pass, which is betting on Bad."
+    ]
+   ],
+   "end": 117.462
+  },
+  {
+   "start": 118.212,
+   "sents": [
+    [
+     118.212,
+     121.071,
+     "Each person gets a private signal, a hint."
+    ],
+    [
+     121.351,
+     127.836,
+     "It points the right way with probability p, more than a half, and the wrong way with probability q, one minus p."
+    ]
+   ],
+   "end": 127.836
+  },
+  {
+   "start": 128.586,
+   "sents": [
+    [
+     128.586,
+     133.919,
+     "In our main example p is 0.7, so each hint is right seven times in ten."
+    ]
+   ],
+   "end": 133.919
+  },
+  {
+   "start": 134.669,
+   "sents": [
+    [
+     134.669,
+     137.123,
+     "Nobody can see anyone else's hint."
+    ],
+    [
+     137.403,
+     141.435,
+     "But everyone can see what everyone before them did, just like the diners."
+    ]
+   ],
+   "end": 141.435
+  },
+  {
+   "start": 142.735,
+   "sents": [
+    [
+     142.735,
+     144.015,
+     "Start alone."
+    ],
+    [
+     144.295,
+     146.492,
+     "You hold one signal, called s."
+    ],
+    [
+     146.772,
+     150.377,
+     "It's plus one if it says Good, and minus one if it says Bad."
+    ]
+   ],
+   "end": 150.377
+  },
+  {
+   "start": 151.127,
+   "sents": [
+    [
+     151.127,
+     157.527,
+     "By Bayes' rule, from the Bayesian inference class, a Good signal multiplies the odds of Good by p over q."
+    ],
+    [
+     157.807,
+     160.773,
+     "A Bad signal divides them by p over q."
+    ]
+   ],
+   "end": 160.773
+  },
+  {
+   "start": 161.523,
+   "sents": [
+    [
+     161.523,
+     167.475,
+     "At p equals 0.7, that's 0.7 over 0.3, about 2.33."
+    ],
+    [
+     167.755,
+     172.32,
+     "One Good hint makes the odds of Good about two and a third times what they were."
+    ]
+   ],
+   "end": 172.32
+  },
+  {
+   "start": 173.07,
+   "sents": [
+    [
+     173.07,
+     174.755,
+     "Now add the crowd."
+    ],
+    [
+     175.035,
+     179.899,
+     "Earlier actions reveal a net count, called d: how many more Good signals than Bad."
+    ],
+    [
+     180.179,
+     183.614,
+     "The odds become p over q, to the power d plus s."
+    ]
+   ],
+   "end": 183.614
+  },
+  {
+   "start": 184.364,
+   "sents": [
+    [
+     184.364,
+     186.433,
+     "Only the net count matters."
+    ],
+    [
+     186.713,
+     190.532,
+     "Three Goods and one Bad count exactly the same as two Goods."
+    ]
+   ],
+   "end": 190.532
+  },
+  {
+   "start": 191.832,
+   "sents": [
+    [
+     191.832,
+     196.291,
+     "You buy if the odds are above one, which means d plus s is above zero."
+    ],
+    [
+     196.571,
+     199.643,
+     "If they're exactly even, you follow your own signal."
+    ]
+   ],
+   "end": 199.643
+  },
+  {
+   "start": 200.393,
+   "sents": [
+    [
+     200.393,
+     204.595,
+     "While d is between minus one and plus one, your own signal decides."
+    ],
+    [
+     204.875,
+     208.31,
+     "So your action reveals your signal, and d moves by one."
+    ]
+   ],
+   "end": 208.31
+  },
+  {
+   "start": 209.06,
+   "sents": [
+    [
+     209.06,
+     213.22,
+     "Now suppose the first two people both passed, so d is minus two."
+    ],
+    [
+     213.5,
+     216.081,
+     "Person three's own signal says Good."
+    ],
+    [
+     216.361,
+     218.687,
+     "What should person three do, and why?"
+    ],
+    [
+     218.967,
+     220.588,
+     "Pause and decide."
+    ]
+   ],
+   "end": 220.588,
+   "ask": {
+    "q": "The first two people passed (d = −2). Person 3's own signal says Good. Buy or pass?",
+    "at": 220.588,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 229.338,
+   "sents": [
+    [
+     229.338,
+     230.191,
+     "Pass."
+    ],
+    [
+     230.471,
+     234.269,
+     "Minus two plus one is minus one, so the odds are below one."
+    ],
+    [
+     234.549,
+     237.514,
+     "Bayes' rule says pass, even with a Good signal."
+    ]
+   ],
+   "end": 237.514
+  },
+  {
+   "start": 238.264,
+   "sents": [
+    [
+     238.264,
+     239.843,
+     "And here's the trap."
+    ],
+    [
+     240.123,
+     244.197,
+     "Person three passes whatever they saw, so their action reveals nothing."
+    ],
+    [
+     244.477,
+     247.421,
+     "d stays at minus two for everyone after them."
+    ],
+    [
+     247.701,
+     249.259,
+     "That's a cascade."
+    ]
+   ],
+   "end": 249.259
+  },
+  {
+   "start": 250.009,
+   "sents": [
+    [
+     250.009,
+     251.63,
+     "It locks itself in."
+    ],
+    [
+     251.91,
+     256.795,
+     "Until some public news arrives, all later private information is thrown away."
+    ],
+    [
+     257.075,
+     261.683,
+     "And nothing irrational happened: every single person used Bayes' rule correctly."
+    ]
+   ],
+   "end": 261.683
+  },
+  {
+   "start": 262.983,
+   "sents": [
+    [
+     262.983,
+     264.541,
+     "Let's watch it happen."
+    ],
+    [
+     264.821,
+     266.335,
+     "The truth is Good."
+    ],
+    [
+     266.615,
+     269.922,
+     "Person one's hint is wrong: it says Bad, so they pass."
+    ],
+    [
+     270.202,
+     273.125,
+     "Person two's hint is wrong too, so they pass."
+    ]
+   ],
+   "end": 273.125
+  },
+  {
+   "start": 273.875,
+   "sents": [
+    [
+     273.875,
+     277.757,
+     "Now persons three to ten all pass, whatever their own hint said."
+    ]
+   ],
+   "end": 277.757
+  },
+  {
+   "start": 278.507,
+   "sents": [
+    [
+     278.507,
+     280.449,
+     "Six of them held Good hints."
+    ],
+    [
+     280.729,
+     282.841,
+     "Every one of those was ignored."
+    ]
+   ],
+   "end": 282.841
+  },
+  {
+   "start": 283.591,
+   "sents": [
+    [
+     283.591,
+     287.793,
+     "So the crowd of ten ends up holding the information of about two people."
+    ],
+    [
+     288.073,
+     290.676,
+     "And it's unanimously, confidently wrong."
+    ]
+   ],
+   "end": 290.676
+  },
+  {
+   "start": 291.976,
+   "sents": [
+    [
+     291.976,
+     293.917,
+     "How often does this happen?"
+    ],
+    [
+     294.197,
+     302.88,
+     "Before a cascade, d is a random walk: up one with probability p, down one with probability q, starting at zero and stopping at plus two or minus two."
+    ]
+   ],
+   "end": 302.88
+  },
+  {
+   "start": 303.63,
+   "sents": [
+    [
+     303.63,
+     305.401,
+     "Look at the first two hints."
+    ],
+    [
+     305.681,
+     311.163,
+     "They agree with probability p squared plus q squared, and when they agree, the cascade starts."
+    ],
+    [
+     311.443,
+     314.985,
+     "When they disagree, d is back at zero and it all restarts."
+    ]
+   ],
+   "end": 314.985
+  },
+  {
+   "start": 315.735,
+   "sents": [
+    [
+     315.735,
+     320.343,
+     "So it comes down to which comes first: two right hints in a row, or two wrong ones."
+    ],
+    [
+     320.623,
+     323.033,
+     "That's p squared against q squared."
+    ]
+   ],
+   "end": 323.033
+  },
+  {
+   "start": 323.783,
+   "sents": [
+    [
+     323.783,
+     326.109,
+     "The top is two wrong hints in a row."
+    ],
+    [
+     326.389,
+     328.671,
+     "The bottom is any two that agree."
+    ]
+   ],
+   "end": 328.671
+  },
+  {
+   "start": 329.421,
+   "sents": [
+    [
+     329.421,
+     331.768,
+     "Put in p equals 0.7."
+    ],
+    [
+     332.048,
+     334.373,
+     "q squared is 0.09."
+    ],
+    [
+     334.653,
+     340.755,
+     "p squared plus q squared is 0.49 plus 0.09, which is 0.58."
+    ],
+    [
+     341.035,
+     346.261,
+     "And 0.09 over 0.58 is about 15.5%."
+    ]
+   ],
+   "end": 346.261
+  },
+  {
+   "start": 347.011,
+   "sents": [
+    [
+     347.011,
+     352.259,
+     "On average, two over p squared plus q squared people settle it: about 3.4."
+    ],
+    [
+     352.539,
+     355.313,
+     "The first three or four decide for everyone."
+    ]
+   ],
+   "end": 355.313
+  },
+  {
+   "start": 356.613,
+   "sents": [
+    [
+     356.613,
+     361.754,
+     "Compare that with twenty people who each act on their own hint, and then take a majority vote."
+    ],
+    [
+     362.034,
+     367.794,
+     "At p equals 0.7, that group is wrong only about 3.3% of the time."
+    ]
+   ],
+   "end": 367.794
+  },
+  {
+   "start": 368.544,
+   "sents": [
+    [
+     368.544,
+     374.517,
+     "So copying, which is rational for each person, makes the group about five times more likely to be wrong."
+    ],
+    [
+     374.797,
+     377.699,
+     "Two hints are wrong much more often than twenty."
+    ]
+   ],
+   "end": 377.699
+  },
+  {
+   "start": 378.449,
+   "sents": [
+    [
+     378.449,
+     380.027,
+     "Now you try one."
+    ],
+    [
+     380.307,
+     384.233,
+     "At p equals 0.8, what's the chance of a wrong cascade?"
+    ],
+    [
+     384.513,
+     386.198,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 386.198,
+   "ask": {
+    "q": "At p = 0.8, what is the chance of a wrong cascade, q² / (p² + q²)?",
+    "at": 386.198,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 396.948,
+   "sents": [
+    [
+     396.948,
+     403.455,
+     "q squared is 0.04, and p squared is 0.64, so the bottom is 0.68."
+    ],
+    [
+     403.735,
+     408.748,
+     "And 0.04 over 0.68 is about 5.9%."
+    ],
+    [
+     409.028,
+     414.468,
+     "A twenty-person vote at 0.8 is wrong only about 0.2% of the time."
+    ]
+   ],
+   "end": 414.468
+  },
+  {
+   "start": 415.218,
+   "sents": [
+    [
+     415.218,
+     421.511,
+     "At 0.9 a wrong cascade is about 1.2%, but twenty votes would almost never be wrong."
+    ],
+    [
+     421.791,
+     426.25,
+     "With weak hints, at 0.55, it climbs to about 40%."
+    ]
+   ],
+   "end": 426.25
+  },
+  {
+   "start": 427.55,
+   "sents": [
+    [
+     427.55,
+     430.921,
+     "Let's walk through the lesson's worked example, with weaker hints."
+    ],
+    [
+     431.201,
+     435.403,
+     "p is 0.6, so q is 0.4, and the truth is Good."
+    ]
+   ],
+   "end": 435.403
+  },
+  {
+   "start": 436.153,
+   "sents": [
+    [
+     436.153,
+     438.137,
+     "Person one's hint says Bad."
+    ],
+    [
+     438.417,
+     441.788,
+     "That's a 40% chance, even though the truth is Good."
+    ],
+    [
+     442.068,
+     444.671,
+     "With d at zero, they follow it and pass."
+    ],
+    [
+     444.951,
+     446.849,
+     "Now d is minus one."
+    ]
+   ],
+   "end": 446.849
+  },
+  {
+   "start": 447.599,
+   "sents": [
+    [
+     447.599,
+     451.354,
+     "Person two's hint also says Bad, another 40%."
+    ],
+    [
+     451.634,
+     455.751,
+     "d plus s is minus two, so they pass, and now d is minus two."
+    ],
+    [
+     456.031,
+     461.237,
+     "This pair of events has probability 0.4 squared, which is 0.16."
+    ]
+   ],
+   "end": 461.237
+  },
+  {
+   "start": 461.987,
+   "sents": [
+    [
+     461.987,
+     464.056,
+     "Person three's hint says Good."
+    ],
+    [
+     464.336,
+     469.157,
+     "Their odds are 1.5 to the power minus one, about 0.67."
+    ],
+    [
+     469.437,
+     471.869,
+     "That's below one, so they pass anyway."
+    ],
+    [
+     472.149,
+     476.672,
+     "On average, 60% of everyone after them holds a Good hint, and passes."
+    ]
+   ],
+   "end": 476.672
+  },
+  {
+   "start": 477.422,
+   "sents": [
+    [
+     477.422,
+     486.275,
+     "Overall, the chance of a wrong cascade is 0.16 over 0.36 plus 0.16, which is about 30.8%."
+    ],
+    [
+     486.555,
+     492.849,
+     "An independent twenty-person vote at 0.6 is wrong about 18.6% of the time."
+    ]
+   ],
+   "end": 492.849
+  },
+  {
+   "start": 494.149,
+   "sents": [
+    [
+     494.149,
+     496.431,
+     "Real markets also have stories."
+    ],
+    [
+     496.711,
+     505.799,
+     "Robert Shiller argues that popular stories spread like epidemics: they pass from person to person, peak and fade, and move spending and investing as they go."
+    ]
+   ],
+   "end": 505.799
+  },
+  {
+   "start": 506.549,
+   "sents": [
+    [
+     506.549,
+     512.629,
+     "His book Irrational Exuberance was first published in March 2000, the very month the Nasdaq peaked."
+    ],
+    [
+     512.909,
+     516.387,
+     "Narrative Economics followed in 2019."
+    ]
+   ],
+   "end": 516.387
+  },
+  {
+   "start": 517.137,
+   "sents": [
+    [
+     517.137,
+     519.249,
+     "A good market story is simple."
+    ],
+    [
+     519.529,
+     521.577,
+     "It has a hero or a villain."
+    ],
+    [
+     521.857,
+     527.979,
+     "And it gives you a reason the old rules don't apply: the internet changes everything, or the hedge funds are trapped."
+    ]
+   ],
+   "end": 527.979
+  },
+  {
+   "start": 528.729,
+   "sents": [
+    [
+     528.729,
+     533.017,
+     "And a rising price is the most convincing evidence a story can have."
+    ],
+    [
+     533.297,
+     539.74,
+     "That makes a loop: the price rises, the story gets more believable, more buyers arrive, and the price rises again."
+    ]
+   ],
+   "end": 539.74
+  },
+  {
+   "start": 540.49,
+   "sents": [
+    [
+     540.49,
+     544.799,
+     "In a boom, the story replaces the cash flows as the reason to buy."
+    ]
+   ],
+   "end": 544.799
+  },
+  {
+   "start": 546.099,
+   "sents": [
+    [
+     546.099,
+     552.307,
+     "Hyman Minsky's financial instability hypothesis says that stability itself breeds instability."
+    ],
+    [
+     552.587,
+     557.409,
+     "Calm years make borrowing look safe, and the borrowing then makes the system fragile."
+    ]
+   ],
+   "end": 557.409
+  },
+  {
+   "start": 558.159,
+   "sents": [
+    [
+     558.159,
+     567.46,
+     "Charles Kindleberger, in Manias, Panics, and Crashes from 1978, turned this into a sequence that fits a long list of historical manias."
+    ],
+    [
+     567.74,
+     573.073,
+     "Displacement: a real innovation or policy change creates genuine profit opportunities."
+    ]
+   ],
+   "end": 573.073
+  },
+  {
+   "start": 573.823,
+   "sents": [
+    [
+     573.823,
+     577.386,
+     "Boom: credit expands, prices rise, and the story spreads."
+    ]
+   ],
+   "end": 577.386
+  },
+  {
+   "start": 578.136,
+   "sents": [
+    [
+     578.136,
+     582.829,
+     "Euphoria: people buy because prices are rising, and valuation is dismissed."
+    ],
+    [
+     583.109,
+     584.859,
+     "This time is different."
+    ],
+    [
+     585.139,
+     589.235,
+     "Profit-taking: insiders and early buyers sell, and the market stalls."
+    ]
+   ],
+   "end": 589.235
+  },
+  {
+   "start": 589.985,
+   "sents": [
+    [
+     589.985,
+     597.217,
+     "Panic: the same leverage that forced buying on the way up now forces selling on the way down, as the forced-selling class showed."
+    ],
+    [
+     597.497,
+     599.289,
+     "The shape is schematic."
+    ],
+    [
+     599.569,
+     602.961,
+     "Real episodes vary a great deal in timing and size."
+    ]
+   ],
+   "end": 602.961
+  },
+  {
+   "start": 604.261,
+   "sents": [
+    [
+     604.261,
+     607.759,
+     "If bubbles are visible, why doesn't smart money simply short them?"
+    ],
+    [
+     608.039,
+     610.535,
+     "Shorting means betting the price will fall."
+    ]
+   ],
+   "end": 610.535
+  },
+  {
+   "start": 611.285,
+   "sents": [
+    [
+     611.285,
+     617.429,
+     "Shleifer and Vishny's paper, The Limits of Arbitrage, from 1997, gives the answer."
+    ],
+    [
+     617.709,
+     622.104,
+     "Professional money is managed for clients who judge it on recent results."
+    ]
+   ],
+   "end": 622.104
+  },
+  {
+   "start": 622.854,
+   "sents": [
+    [
+     622.854,
+     627.313,
+     "A manager who bets against a mispricing that then gets worse shows losses."
+    ],
+    [
+     627.593,
+     631.987,
+     "Clients pull their money at exactly the moment the bet is most attractive."
+    ]
+   ],
+   "end": 631.987
+  },
+  {
+   "start": 632.737,
+   "sents": [
+    [
+     632.737,
+     636.641,
+     "De Long, Shleifer, Summers and Waldmann call this noise-trader risk."
+    ],
+    [
+     636.921,
+     642.148,
+     "The crowd can push prices further from value before they come back, and you have to survive that."
+    ],
+    [
+     642.428,
+     647.292,
+     "A short seller also faces margin calls and potentially unlimited losses."
+    ]
+   ],
+   "end": 647.292
+  },
+  {
+   "start": 648.042,
+   "sents": [
+    [
+     648.042,
+     653.589,
+     "The line that markets can stay irrational longer than you can stay solvent probably isn't Keynes's."
+    ],
+    [
+     653.869,
+     657.047,
+     "But it's exactly what Shleifer and Vishny formalised."
+    ]
+   ],
+   "end": 657.047
+  },
+  {
+   "start": 657.797,
+   "sents": [
+    [
+     657.797,
+     661.787,
+     "So rational professionals often ride a bubble instead of fighting it."
+    ],
+    [
+     662.067,
+     671.88,
+     "Brunnermeier and Nagel found hedge funds were heavily in technology stocks in the late 1990s, and mostly cut back before the collapse rather than shorting it."
+    ]
+   ],
+   "end": 671.88
+  },
+  {
+   "start": 673.18,
+   "sents": [
+    [
+     673.18,
+     674.951,
+     "Now, it actually happened."
+    ],
+    [
+     675.231,
+     686.26,
+     "On 5 December 1996, Federal Reserve Chairman Alan Greenspan asked in a speech how we would know when irrational exuberance had unduly escalated asset values."
+    ],
+    [
+     686.54,
+     688.375,
+     "Markets wobbled for a day."
+    ]
+   ],
+   "end": 688.375
+  },
+  {
+   "start": 689.125,
+   "sents": [
+    [
+     689.125,
+     693.413,
+     "Then the Nasdaq Composite nearly quadrupled over the next three-plus years."
+    ],
+    [
+     693.693,
+     699.069,
+     "It closed at its peak, 5,048.62, on 10 March 2000."
+    ]
+   ],
+   "end": 699.069
+  },
+  {
+   "start": 699.819,
+   "sents": [
+    [
+     699.819,
+     707.115,
+     "The story was a real displacement, the internet, stretched into a valuation rule: profits didn't matter yet, eyeballs and growth did."
+    ],
+    [
+     707.395,
+     710.659,
+     "Companies with little revenue doubled on their first day."
+    ]
+   ],
+   "end": 710.659
+  },
+  {
+   "start": 711.409,
+   "sents": [
+    [
+     711.409,
+     719.131,
+     "By 9 October 2002 it closed at 1,114.11, a fall of about 78%."
+    ],
+    [
+     719.411,
+     721.801,
+     "Many story stocks went to zero."
+    ],
+    [
+     722.081,
+     727.051,
+     "Pets.com listed in February 2000 and was liquidating by November."
+    ]
+   ],
+   "end": 727.051
+  },
+  {
+   "start": 727.801,
+   "sents": [
+    [
+     727.801,
+     732.9,
+     "The index didn't close above its 2000 peak again until 2015."
+    ],
+    [
+     733.18,
+     735.847,
+     "The internet did go on to change everything."
+    ],
+    [
+     736.127,
+     738.836,
+     "The prices had simply run years ahead of it."
+    ]
+   ],
+   "end": 738.836
+  },
+  {
+   "start": 740.136,
+   "sents": [
+    [
+     740.136,
+     742.312,
+     "The sceptics paid for being early."
+    ],
+    [
+     742.592,
+     751.936,
+     "Julian Robertson's Tiger Management, one of the top hedge funds of the 1990s, was a value investor that would not buy the technology story."
+    ]
+   ],
+   "end": 751.936
+  },
+  {
+   "start": 752.686,
+   "sents": [
+    [
+     752.686,
+     755.395,
+     "Fighting the bubble was a bad trade for years."
+    ],
+    [
+     755.675,
+     762.353,
+     "After heavy losses and client withdrawals, Robertson announced at the end of March 2000 that he was closing the funds."
+    ]
+   ],
+   "end": 762.353
+  },
+  {
+   "start": 763.103,
+   "sents": [
+    [
+     763.103,
+     765.193,
+     "That was within weeks of the top."
+    ],
+    [
+     765.473,
+     767.351,
+     "The analysis was right."
+    ],
+    [
+     767.631,
+     769.551,
+     "The timing was what cost him."
+    ]
+   ],
+   "end": 769.551
+  },
+  {
+   "start": 770.301,
+   "sents": [
+    [
+     770.301,
+     772.647,
+     "So here's the uncomfortable lesson."
+    ],
+    [
+     772.927,
+     775.957,
+     "Being early is the same as being wrong, for a while."
+    ]
+   ],
+   "end": 775.957
+  },
+  {
+   "start": 777.257,
+   "sents": [
+    [
+     777.257,
+     780.627,
+     "A second case, from January 2021."
+    ],
+    [
+     780.907,
+     787.329,
+     "GameStop was a struggling video-game retailer, and a large share of its stock had been sold short by hedge funds."
+    ]
+   ],
+   "end": 787.329
+  },
+  {
+   "start": 788.079,
+   "sents": [
+    [
+     788.079,
+     791.428,
+     "On the Reddit forum wallstreetbets a story spread fast."
+    ],
+    [
+     791.708,
+     793.799,
+     "It had a villain, the short sellers."
+    ],
+    [
+     794.079,
+     799.455,
+     "It had a mechanism anyone could follow: if enough people buy, the shorts are forced to buy back."
+    ],
+    [
+     799.735,
+     801.761,
+     "And it gave a sense of belonging."
+    ]
+   ],
+   "end": 801.761
+  },
+  {
+   "start": 802.511,
+   "sents": [
+    [
+     802.511,
+     808.698,
+     "The stock had ended 2020 under $20, before its 2022 stock split."
+    ],
+    [
+     808.978,
+     814.311,
+     "On 28 January it touched an intraday high of about $483."
+    ]
+   ],
+   "end": 814.311
+  },
+  {
+   "start": 815.061,
+   "sents": [
+    [
+     815.061,
+     824.619,
+     "Melvin Capital, a well-known short seller, needed an injection of $2.75 billion after heavy losses, and closed in 2022."
+    ],
+    [
+     824.899,
+     830.424,
+     "Brokers restricted buying on 28 January as their own collateral demands jumped."
+    ]
+   ],
+   "end": 830.424
+  },
+  {
+   "start": 831.174,
+   "sents": [
+    [
+     831.174,
+     835.889,
+     "Within weeks the price fell back most of the way, leaving the late buyers with the losses."
+    ],
+    [
+     836.169,
+     839.561,
+     "The herd was right about the squeeze, and wrong about the price."
+    ]
+   ],
+   "end": 839.561
+  },
+  {
+   "start": 840.311,
+   "sents": [
+    [
+     840.311,
+     842.657,
+     "Both cases run the same chain."
+    ],
+    [
+     842.937,
+     846.607,
+     "A real new thing, then herding, where private doubts go silent."
+    ],
+    [
+     846.887,
+     851.025,
+     "Sceptics are forced out, then leveraged late buyers are forced to sell."
+    ]
+   ],
+   "end": 851.025
+  },
+  {
+   "start": 852.325,
+   "sents": [
+    [
+     852.325,
+     854.053,
+     "Now, what our tests found."
+    ],
+    [
+     854.333,
+     859.453,
+     "The desk can't test whether a bubble exists: that needs a fair value nobody agrees on."
+    ],
+    [
+     859.733,
+     863.467,
+     "But it has tested three common crowding warnings as timing signals."
+    ]
+   ],
+   "end": 863.467
+  },
+  {
+   "start": 864.217,
+   "sents": [
+    [
+     864.217,
+     866.393,
+     "The first is narrow leadership."
+    ],
+    [
+     866.673,
+     871.515,
+     "A colleague says the index is being carried by five stocks, so a correction is coming."
+    ],
+    [
+     871.795,
+     873.758,
+     "What do you think our evidence says?"
+    ],
+    [
+     874.038,
+     875.659,
+     "Pause and decide."
+    ]
+   ],
+   "end": 875.659,
+   "ask": {
+    "q": "The index is carried by five stocks. Does the desk's evidence say a correction is coming?",
+    "at": 875.659,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 884.409,
+   "sents": [
+    [
+     884.409,
+     885.775,
+     "Nothing found."
+    ],
+    [
+     886.055,
+     893.095,
+     "Over 23 years, there were 35 separate narrowing events against 267 ordinary controls."
+    ],
+    [
+     893.375,
+     902.356,
+     "Direction twenty days later was minus 0.5%, with a band from minus 2.7 to plus 1.57, well across zero."
+    ]
+   ],
+   "end": 902.356
+  },
+  {
+   "start": 903.106,
+   "sents": [
+    [
+     903.106,
+     908.311,
+     "Range was a little wider, plus 0.37, but its band also crossed zero."
+    ],
+    [
+     908.591,
+     914.629,
+     "And that near-miss died on its mirror: extreme broadening, the opposite reading, raised range just as much."
+    ]
+   ],
+   "end": 914.629
+  },
+  {
+   "start": 915.379,
+   "sents": [
+    [
+     915.379,
+     922.205,
+     "So narrowing is real, and worth showing as a description of concentration: long the index means long those few stocks."
+    ],
+    [
+     922.485,
+     924.427,
+     "It is not a timing signal."
+    ]
+   ],
+   "end": 924.427
+  },
+  {
+   "start": 925.727,
+   "sents": [
+    [
+     925.727,
+     931.636,
+     "The second warning is a crowded market: dispersion, how differently single stocks move, high and rising."
+    ],
+    [
+     931.916,
+     934.092,
+     "Is it followed by a wild week?"
+    ],
+    [
+     934.372,
+     935.737,
+     "Nothing found."
+    ]
+   ],
+   "end": 935.737
+  },
+  {
+   "start": 936.487,
+   "sents": [
+    [
+     936.487,
+     949.202,
+     "On the latest re-run, 70 setups since 2014, next-week range was plus 0.07 on the S&P 500 and plus 0.087 on the Nasdaq, both bands across zero."
+    ],
+    [
+     949.482,
+     952.085,
+     "Big days were about as common as usual."
+    ]
+   ],
+   "end": 952.085
+  },
+  {
+   "start": 952.835,
+   "sents": [
+    [
+     952.835,
+     957.613,
+     "A longer, twenty-session window ran wider, but only in the late half of the sample."
+    ],
+    [
+     957.893,
+     959.728,
+     "The early half was flat."
+    ],
+    [
+     960.008,
+     963.336,
+     "So that's context for an expected range, not a trigger."
+    ]
+   ],
+   "end": 963.336
+  },
+  {
+   "start": 964.086,
+   "sents": [
+    [
+     964.086,
+     968.203,
+     "The third warning: when the crowd starts to unwind, the break has started."
+    ],
+    [
+     968.483,
+     972.942,
+     "The lesson's box says this test held up the other way round, as a calmer week."
+    ],
+    [
+     973.222,
+     975.377,
+     "That box is now out of date."
+    ]
+   ],
+   "end": 975.377
+  },
+  {
+   "start": 976.127,
+   "sents": [
+    [
+     976.127,
+     985.065,
+     "It was re-run on 28 November 2026 with corrected data, and the unwinding setups no longer clear their controls anywhere."
+    ],
+    [
+     985.345,
+     988.183,
+     "With about 30 of them, it's too small to tell."
+    ],
+    [
+     988.463,
+     991.065,
+     "Neither a break nor a calmer week is shown."
+    ]
+   ],
+   "end": 991.065
+  },
+  {
+   "start": 991.815,
+   "sents": [
+    [
+     991.815,
+     994.333,
+     "Direction was null in both arms."
+    ],
+    [
+     994.613,
+     997.215,
+     "None of this says the folk idea is false."
+    ],
+    [
+     997.495,
+     1000.311,
+     "It says crowding gauges don't time the turn."
+    ]
+   ],
+   "end": 1000.311
+  },
+  {
+   "start": 1001.611,
+   "sents": [
+    [
+     1001.611,
+     1003.659,
+     "Can a bubble's top be timed?"
+    ],
+    [
+     1003.939,
+     1005.603,
+     "Nothing here tests it."
+    ],
+    [
+     1005.883,
+     1014.374,
+     "And the honest base rate from history is discouraging: Tiger closed within weeks of the 2000 top, after years of being right on valuation."
+    ]
+   ],
+   "end": 1014.374
+  },
+  {
+   "start": 1015.124,
+   "sents": [
+    [
+     1015.124,
+     1017.449,
+     "The lesson sketches a fair test."
+    ],
+    [
+     1017.729,
+     1027.159,
+     "Flag the biggest twelve-month run-ups, then check whether the next 60 sessions fall against controls, clearly, in both halves of the sample and after the cost of the short."
+    ],
+    [
+     1027.439,
+     1029.38,
+     "Anything less is a null."
+    ]
+   ],
+   "end": 1029.38
+  },
+  {
+   "start": 1030.13,
+   "sents": [
+    [
+     1030.13,
+     1035.677,
+     "Until then, what the evidence supports is positioning, knowing how concentrated your exposure is."
+    ],
+    [
+     1035.957,
+     1037.215,
+     "Not timing."
+    ]
+   ],
+   "end": 1037.215
+  },
+  {
+   "start": 1037.965,
+   "sents": [
+    [
+     1037.965,
+     1042.531,
+     "People say when everyone crowds onto one side of the boat, it's about to tip."
+    ],
+    [
+     1042.811,
+     1044.688,
+     "Crowding didn't tell you when."
+    ]
+   ],
+   "end": 1044.688
+  },
+  {
+   "start": 1045.988,
+   "sents": [
+    [
+     1045.988,
+     1048.249,
+     "So how do practitioners use this?"
+    ],
+    [
+     1048.529,
+     1051.537,
+     "First, ask what you know that the last buyer didn't."
+    ],
+    [
+     1051.817,
+     1055.956,
+     "If the honest answer is nothing, but it keeps going up, you're in a cascade."
+    ]
+   ],
+   "end": 1055.956
+  },
+  {
+   "start": 1056.706,
+   "sents": [
+    [
+     1056.706,
+     1059.223,
+     "Second, size to survive being early."
+    ],
+    [
+     1059.503,
+     1064.495,
+     "If you fade a crowd, meaning bet against it, assume the move against you can double first."
+    ],
+    [
+     1064.775,
+     1068.423,
+     "Most famous right-but-early losses were sizing failures."
+    ]
+   ],
+   "end": 1068.423
+  },
+  {
+   "start": 1069.173,
+   "sents": [
+    [
+     1069.173,
+     1071.861,
+     "Third, separate the displacement from the price."
+    ],
+    [
+     1072.141,
+     1076.941,
+     "The internet was real; Nasdaq 5,000 in 2000 was not."
+    ],
+    [
+     1077.221,
+     1082.555,
+     "Write down what the story must deliver, in earnings or cash flows, to justify the price."
+    ]
+   ],
+   "end": 1082.555
+  },
+  {
+   "start": 1083.305,
+   "sents": [
+    [
+     1083.305,
+     1085.95,
+     "Fourth, measure concentration, not mood."
+    ],
+    [
+     1086.23,
+     1090.838,
+     "When a handful of names carry the index, long the index means long those names."
+    ],
+    [
+     1091.118,
+     1095.513,
+     "On this site, Market View shows dispersion as a description, not an alarm."
+    ]
+   ],
+   "end": 1095.513
+  },
+  {
+   "start": 1096.263,
+   "sents": [
+    [
+     1096.263,
+     1100.124,
+     "Before joining or fighting a crowded trade, run a self-audit."
+    ],
+    [
+     1100.404,
+     1103.22,
+     "Can I state the case without the price going up?"
+    ],
+    [
+     1103.5,
+     1105.377,
+     "And who is the forced seller?"
+    ]
+   ],
+   "end": 1105.377
+  },
+  {
+   "start": 1106.677,
+   "sents": [
+    [
+     1106.677,
+     1108.363,
+     "Some common pitfalls."
+    ],
+    [
+     1108.643,
+     1110.712,
+     "One: calling everything a bubble."
+    ],
+    [
+     1110.992,
+     1118.096,
+     "Some rapid rises are justified by a real displacement, and going up a lot is not, by itself, evidence of a bubble."
+    ]
+   ],
+   "end": 1118.096
+  },
+  {
+   "start": 1118.846,
+   "sents": [
+    [
+     1118.846,
+     1123.07,
+     "Two: confusing the herd is wrong with the herd is about to be shown wrong."
+    ],
+    [
+     1123.35,
+     1125.355,
+     "The first can be true for years."
+    ],
+    [
+     1125.635,
+     1127.811,
+     "That's the whole lesson of Tiger."
+    ]
+   ],
+   "end": 1127.811
+  },
+  {
+   "start": 1128.561,
+   "sents": [
+    [
+     1128.561,
+     1129.415,
+     "Three."
+    ],
+    [
+     1129.695,
+     1132.639,
+     "Is doing the opposite of the crowd a cure for herding?"
+    ],
+    [
+     1132.919,
+     1134.54,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1134.54,
+   "ask": {
+    "q": "Is doing the opposite of the crowd a cure for herding?",
+    "at": 1134.54,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 1142.29,
+   "sents": [
+    [
+     1142.29,
+     1143.143,
+     "No."
+    ],
+    [
+     1143.423,
+     1148.202,
+     "Contrarianism is just copying in reverse, still based on other people's actions."
+    ],
+    [
+     1148.482,
+     1153.815,
+     "The cure is to write down your own hint first, and size so that being early can't force you out."
+    ]
+   ],
+   "end": 1153.815
+  },
+  {
+   "start": 1154.565,
+   "sents": [
+    [
+     1154.565,
+     1157.189,
+     "Four: using a crowding gauge as a trigger."
+    ],
+    [
+     1157.469,
+     1160.584,
+     "It says a trade is popular, not when it will unwind."
+    ],
+    [
+     1160.864,
+     1163.552,
+     "Five: forgetting that cascades are fragile."
+    ],
+    [
+     1163.832,
+     1168.525,
+     "They rest on very little information, so a small piece of public news can flip them."
+    ]
+   ],
+   "end": 1168.525
+  },
+  {
+   "start": 1169.275,
+   "sents": [
+    [
+     1169.275,
+     1176.038,
+     "Fragility plus leverage is why bubbles tend to end suddenly, and why nobody can say in advance which news will do it."
+    ]
+   ],
+   "end": 1176.038
+  },
+  {
+   "start": 1177.338,
+   "sents": [
+    [
+     1177.338,
+     1178.746,
+     "One last drill."
+    ],
+    [
+     1179.026,
+     1185.085,
+     "It's 5 December 1996, and the Fed chairman has just said irrational exuberance."
+    ],
+    [
+     1185.365,
+     1191.637,
+     "You run a value fund, you think tech is priced far ahead of earnings, and your clients judge you on recent results."
+    ]
+   ],
+   "end": 1191.637
+  },
+  {
+   "start": 1192.387,
+   "sents": [
+    [
+     1192.387,
+     1193.752,
+     "Four choices."
+    ],
+    [
+     1194.032,
+     1196.443,
+     "One, short the Nasdaq heavily now."
+    ],
+    [
+     1196.723,
+     1202.013,
+     "Two, write down your valuation case, and keep any fade small enough to survive the move doubling."
+    ],
+    [
+     1202.293,
+     1204.064,
+     "Three, stay out of tech."
+    ],
+    [
+     1204.344,
+     1206.84,
+     "Four, buy the tech leaders on margin."
+    ]
+   ],
+   "end": 1206.84
+  },
+  {
+   "start": 1207.59,
+   "sents": [
+    [
+     1207.59,
+     1209.062,
+     "Which would you pick?"
+    ],
+    [
+     1209.342,
+     1210.963,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1210.963,
+   "ask": {
+    "q": "5 Dec 1996, a value fund judged on recent results: which of the four would you pick?",
+    "at": 1210.963,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 1219.713,
+   "sents": [
+    [
+     1219.713,
+     1225.495,
+     "The heavy short is right on value but wrong on when: it had to survive more than three years of the crowd."
+    ],
+    [
+     1225.775,
+     1229.039,
+     "Margin buying joins a cascade with borrowed money."
+    ]
+   ],
+   "end": 1229.039
+  },
+  {
+   "start": 1229.789,
+   "sents": [
+    [
+     1229.789,
+     1233.906,
+     "Staying out is sound, but years of lagging a boom carry their own risk."
+    ],
+    [
+     1234.186,
+     1240.351,
+     "The best answer is the written case and small size: your own information, without betting the fund on the timing."
+    ]
+   ],
+   "end": 1240.351
+  },
+  {
+   "start": 1241.651,
+   "sents": [
+    [
+     1241.651,
+     1242.867,
+     "Let's recap."
+    ],
+    [
+     1243.147,
+     1254.283,
+     "Copying can be rational for each person and still wrong for the group: at p of 0.7, wrong 15.5% of the time, against 3.3% for twenty independent votes."
+    ]
+   ],
+   "end": 1254.283
+  },
+  {
+   "start": 1255.033,
+   "sents": [
+    [
+     1255.033,
+     1259.769,
+     "Stories carry the cascade and leverage powers the stages, up and then down."
+    ],
+    [
+     1260.049,
+     1263.079,
+     "Being early is the same as being wrong, for a while."
+    ]
+   ],
+   "end": 1263.079
+  },
+  {
+   "start": 1263.829,
+   "sents": [
+    [
+     1263.829,
+     1268.202,
+     "And on this desk's evidence, crowding gauges describe concentration."
+    ],
+    [
+     1268.482,
+     1270.295,
+     "They don't time the turn."
+    ]
+   ],
+   "end": 1270.295
+  },
+  {
+   "start": 1271.045,
+   "sents": [
+    [
+     1271.045,
+     1275.973,
+     "The full lesson has the cascade simulator, the practice rounds and the full self-test."
+    ],
+    [
+     1276.253,
+     1277.683,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1277.683
+  }
+ ]
+}
