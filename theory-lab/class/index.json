@@ -463,6 +463,13 @@
    "lesson": "lessons/institutional-market-depth-slope.html"
   },
   {
+   "slug": "institutional-obizhaeva-wang-impact",
+   "title": "Transient price impact, from scratch",
+   "minutes": 18,
+   "blurb": "Why your second slice fills worse than your first: impact that heals at a finite speed, and why that makes the start and the end the cheap places to trade bigger. No maths background needed.",
+   "lesson": "lessons/institutional-obizhaeva-wang-impact.html"
+  },
+  {
    "slug": "institutional-order-flow-imbalance",
    "title": "Order flow imbalance and the microprice, from scratch",
    "minutes": 18,
