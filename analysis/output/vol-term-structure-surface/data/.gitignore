@@ -1,0 +1,3 @@
+# Large rebuildable arrays (minute grids, state series). Rebuild with scripts/vol-term-structure/run_all.sh
+*
+!.gitignore

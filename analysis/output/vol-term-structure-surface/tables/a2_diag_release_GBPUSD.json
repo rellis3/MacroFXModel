@@ -1,0 +1,46 @@
+{
+ "instrument": "GBPUSD",
+ "worst_bucket_london_min": 810,
+ "worst_value": 1.4404139314999187,
+ "quietest_bucket_london_min": 55,
+ "quietest_value": 0.8228830002343519,
+ "split": {
+  "no listed release": {
+   "sessions": 900,
+   "mean_norm_r2": 1.5010468750001833,
+   "median": 0.7840992317425989,
+   "share_of_bucket_excess": 0.3996508062029418
+  },
+  "nfp": {
+   "sessions": 181,
+   "mean_norm_r2": 1.0889903725433898,
+   "median": 0.5618493685555137,
+   "share_of_bucket_excess": 0.014275174503952945
+  },
+  "us_cpi": {
+   "sessions": 114,
+   "mean_norm_r2": 1.7280746748756877,
+   "median": 0.877390892203103,
+   "share_of_bucket_excess": 0.07355981061330483
+  },
+  "us_major": {
+   "sessions": 449,
+   "mean_norm_r2": 0.9941986277593402,
+   "median": 0.5679305195148602,
+   "share_of_bucket_excess": -0.002308537319509323
+  },
+  "us_moderate": {
+   "sessions": 884,
+   "mean_norm_r2": 1.6407462703679523,
+   "median": 0.9156890911638589,
+   "share_of_bucket_excess": 0.5019935974724128
+  },
+  "local_moderate": {
+   "sessions": 30,
+   "mean_norm_r2": 1.5416840064912405,
+   "median": 0.879694358732158,
+   "share_of_bucket_excess": 0.014402142174913576
+  }
+ },
+ "bucket_mean_without_top1pct_sessions": 1.1349883579312352
+}

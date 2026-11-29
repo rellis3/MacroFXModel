@@ -1,0 +1,40 @@
+{
+ "instrument": "NQ",
+ "worst_bucket_london_min": 810,
+ "worst_value": 1.620591035110845,
+ "quietest_bucket_london_min": 1285,
+ "quietest_value": 0.5359137668194919,
+ "split": {
+  "no listed release": {
+   "sessions": 922,
+   "mean_norm_r2": 1.5545209924717605,
+   "median": 0.7591422074284842,
+   "share_of_bucket_excess": 0.3230749121359097
+  },
+  "nfp": {
+   "sessions": 182,
+   "mean_norm_r2": 1.0266133466454495,
+   "median": 0.29008896968412573,
+   "share_of_bucket_excess": 0.003060731271583496
+  },
+  "us_cpi": {
+   "sessions": 112,
+   "mean_norm_r2": 1.8589036096375153,
+   "median": 0.5960400344524047,
+   "share_of_bucket_excess": 0.06078784851979273
+  },
+  "us_major": {
+   "sessions": 449,
+   "mean_norm_r2": 1.2770378478327984,
+   "median": 0.6185464795789908,
+   "share_of_bucket_excess": 0.0786031168956755
+  },
+  "us_moderate": {
+   "sessions": 885,
+   "mean_norm_r2": 1.9557152061332141,
+   "median": 0.7490279972003897,
+   "share_of_bucket_excess": 0.5344733911770385
+  }
+ },
+ "bucket_mean_without_top1pct_sessions": 1.3369076209871418
+}

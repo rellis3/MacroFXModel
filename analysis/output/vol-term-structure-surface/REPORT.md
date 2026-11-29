@@ -1,0 +1,150 @@
+# Vol term structure, Phase 1: technical report
+
+**Exploratory, not pre-registered.** Register row `vol-term-structure-surface` (EXPLORATORY, branch
+`ccr-97942a57-r3cs8p`, 2026-11-29). Book: `plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md` §5 A1-A4. Owner page:
+`vol-term-structure.html`. No forward outcome is scored anywhere in this phase.
+
+## Status (2026-11-29)
+
+| Step | Status |
+|---|---|
+| A1 surface + Gate 0 | **done**. Data fit for use, with the exceptions listed below |
+| A2 deseasonalise | **built, validation FAILED** (pre-declared flatness rule max/min ≤ 1.5, 5-minute buckets). Stopped here, as instructed |
+| A3 state variables | **not started** (blocked by A2) |
+| A4 state map | **not started** (blocked by A2) |
+
+## Data
+
+- Local M1 mid cache `VolRangeForecaster/data/m1/{eurusd,gbpusd,gold,nq}_m1.parquet` (`nq` = OANDA NAS100 CFD).
+  All four run from 2016-01-04 00:00 to **2026-08-20 23:59 UTC**. The cache has not been refreshed since 2026-08-21
+  (`analysis/output/data_integrity/REPORT.md`, 2026-11-14: "local M1 cache fresh: newest bar 2026-08-21, FLAG").
+  Nothing newer is needed: the lockbox starts after 2026-08-21.
+- The London session **2026-08-21 is a 60-minute stub** (it starts 23:00 UTC on 2026-08-20) and is dropped by the
+  coverage rule. The last usable session is **2026-08-20**. Lockbox not touched.
+- 2016-01 to 2016-09 is used only to warm up the trailing estimates. Statistics cover 2016-10-03 → 2026-08-20.
+- `node scripts/data_integrity.mjs` was started this session but produced no output in 90 minutes (it seems to
+  wait on network reads). It was stopped, and the 2026-11-14 report plus the direct file check above stand in for it.
+- Calendar: `calendar_events.csv` (UTC stamps, USD/EUR/GBP, to 2026-07-02), Major and Moderate impact, exact
+  duplicates dropped. The ForexFactory files (open RE-RUN `ff-calendar-2023-date-shift`) are not used. Sessions
+  2026-07-03 → 2026-08-20 have no release adjustment and are flagged `unknown`.
+
+## A1: the surface and Gate 0
+
+Construction (`scripts/vol-term-structure/a1_surface.py`): London-date sessions, 00:00-22:00 London, weekdays,
+laid on a fixed 1,320-minute grid. r = 1-minute log return of the mid close; a missing minute gives r = 0 and the
+move lands on the next bar; the first bar of each session is log(close/open), so no overnight or weekend gap enters.
+RV_h = Σ r² over the trailing h grid minutes (5, 30, 120, 1,320, 6,600 and 26,400 = 5m, 30m, 2h, 1d, 1w, 4w).
+Bipower BV = (π/2) Σ|r_t||r_{t-1}|, and Parkinson σ² = ln(H/L)²/(4 ln 2) per session.
+Table: `tables/a1_surface_daily_<INSTR>.csv`; checks: `tables/a1_gate0_<INSTR>.json`.
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| sessions 2016-10-03 → 2026-08-20 | 2,562 | 2,562 | 2,550 | 2,550 |
+| dropped (< 50% of grid minutes) | 2026-08-21 stub | same | same | + 2020-03-09, 2020-03-16 (limit-down days), 2025-11-28 |
+| duplicate timestamps | 0 | 0 | 0 | 0 |
+| median √RV / Parkinson | 1.15 | 1.16 | 1.14 | 1.10 |
+| yearly range of that ratio | 1.10-1.21 | 1.12-1.23 | 1.08-1.22 | 1.07-1.12 |
+| median jump share 1 − BV/RV | 6.4% | 7.4% | 5.4% | 4.8% |
+| sessions with ≥ 15-minute gap 07-17 London | 0.16% | 0.08% | 0.16% | 0.63% |
+| spike-and-reverse candidates (listed, not removed) | 109 | 84 | 130 | 191 |
+
+Gate 0 rules were written in the script header before the run:
+
+- **G0a duplicates = 0:** pass, all four.
+- **G0b ≥ 95% of sessions kept and ≤ 5% of grid minutes missing per year, 2017-2025:** sessions pass everywhere.
+  The minute rule **fails** for 2019 on EURUSD (7.9%), GBPUSD (10.1%) and GOLD (5.1%), and for 2017 on NQ (5.7%). The
+  missing minutes sit in Asian hours and the late New York hour, where OANDA leaves out minutes with no tick. Price
+  did not move, so r = 0 is right. This is not a feed outage.
+- **G0e (added after the first EURUSD run, post-hoc): ≥ 15-minute gaps in liquid hours in ≤ 1% of sessions:** pass,
+  all four. The shared outages 2022-05-12 and 2024-05-20 appear on every instrument; NQ adds March 2020.
+- **G0c DST seams (coverage within ±5% of the 20 neighbouring sessions):** 2-5 **fail** per instrument at 0.90-0.95.
+  Every one is a Friday in a week when US and UK clocks differ (plus Good Friday 2024-03-29). The New York close is an
+  hour earlier in London time then, so the last London hour is thin. This is a clock effect, not a data fault. The
+  clock check confirms the conversion is right: the US 08:30 NY data spike sits at **13:30 London in normal weeks
+  (EURUSD 28.8× the day mean) and 12:30 London in the 175 mismatch sessions (17.6×)**.
+- **G0d √RV/Parkinson within ±15% of its all-years median every year:** pass, all four.
+- Spike-and-reverse screen: the first run merged them, but they sit on 13:30 release minutes, which makes them real
+  news whipsaws. They are now listed and left in. The largest single minutes (GBPUSD 2016-10-07 00:07, −3.0%: the
+  flash crash; GBPUSD 2016-06-24, Brexit; NQ 2022-10-13 13:30 CPI, −3.5%) are real events.
+
+**Gate 0 verdict: the data is fit for A2+.** Read every failed rule above as explained, not hidden.
+
+## A2: deseasonalising (validation failed)
+
+Model (`scripts/vol-term-structure/a2_seasonal.py`): r̃ = r / √(shape(clock minute) × weekday × release).
+Every factor comes from earlier data only.
+
+- **Shape:** trailing mean r² over the previous N sessions (N = 20/60/120, main 60), pooled ±2 minutes, |r| capped at
+  8 robust sd, release windows left out, normalised to mean 1 over the day (so the vol level stays in). Clock: London
+  before 12:00 London, New York from 12:00 London on. The session factor is part of this shape.
+- **Weekday:** trailing 52 same-weekday sessions / trailing 260 sessions.
+- **Release:** a trailing mean of earlier releases' (bucket mean / that session's base), by type × offset bucket.
+  Run 1: Major only, 4 coarse classes. Run 2 (current): 8 types (fomc, nfp, us_cpi, cb_local, us_major,
+  local_major, us_moderate, local_moderate) and Moderate releases added. 10,766 release clusters on EURUSD.
+
+Validation: each session's r̃² is divided by its own daily mean, then averaged by 5-minute London bucket.
+**Rule: max/min ≤ 1.5 at N = 60.** Results (`tables/a2_validation_<INSTR>.json`, `tables/a2_profile_5m_<INSTR>.csv`):
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| before: max/min (5-min buckets) | 38.7 | 31.9 | 35.6 | 53.8 |
+| before: p95/p5 | 8.5 | 8.8 | 7.5 | 14.5 |
+| **after (N=60): max/min** | **1.75** | **1.75** | **1.69** | **3.02** |
+| after: N = 20 / 120 | 2.44 / 1.81 | 2.61 / 1.82 | 2.45 / 1.70 | 3.89 / 2.30 |
+| after: p95/p5 | 1.23 | 1.22 | 1.29 | 1.33 |
+| after: CV across buckets | 7.3% | 6.6% | 7.3% | 9.7% |
+| after: split-half correlation of the leftover shape | 0.67 | 0.54 | 0.70 | 0.77 |
+| worst bucket after | 13:30 (1.45) | 13:30 (1.44) | 15:20 (1.34) | 13:30 (1.62) |
+| quietest bucket after | 00:55 (0.83) | 00:55 | 21:25 | 21:25 (0.54) |
+| release minute, mean normalised r² before → after | 13.2 → 1.09 | 14.9 → 1.09 | 13.1 → 1.00 | 9.9 → 1.13 |
+| mismatch weeks (172-175 sessions), p95/p5 after: NY-afternoon clock vs London clock only | 1.87 vs 1.94 | 1.83 vs 1.87 | 2.07 vs 2.70 | 3.83 vs 12.35 |
+| S(5m/2h) daily-cycle bump before → after (rule < 0.05) | 0.194 → 0.052 | 0.195 → 0.051 | 0.188 → 0.087 | 0.349 → 0.149 |
+| **flat?** | **no** | **no** | **no** | **no** |
+
+Mismatch-week max/min: EURUSD 4.55 vs 4.46, GBPUSD 3.33 vs 3.85. For gold and NQ it is undefined, because one bucket
+is closed then (17:00-18:00 New York = 21:00-22:00 London). The New York afternoon clock matters most for NQ.
+
+**What the adjustment does:** it removes 84-85% of the daily shape in log terms on FX and gold (EURUSD log(38.7) = 3.66 →
+log(1.75) = 0.56), and 72% on NQ (log 53.8 = 3.98 → log 3.02 = 1.11). The release minute itself goes from about 13× the day mean to about 1.1×. Across most of the day
+the profile is flat to about ±12-15% (p95/p5 1.22-1.33).
+
+**Why it still fails** (`tables/a2_diag_release_<INSTR>.json`):
+
+1. **Tails at the 13:30 slot.** Without the top 1% of sessions, the 13:30 bucket drops to 1.09 (EURUSD), 1.14
+   (GBPUSD) and 1.34 (NQ); gold's worst bucket (15:20) goes from 1.34 to 1.19. The excess comes from a few
+   surprise-size days, which a trailing seasonal factor can't predict by design (`surprise-size-pooled`: size, not
+   timing, drives the 30-minute range).
+2. **Under-adjusted Moderate releases.** The `us_moderate` factor pools every Moderate US release at every clock
+   time (jobless claims at 13:30, EIA at 15:30, Fed speakers), so the 13:30 ones are too small. They carry 41-84% of
+   the worst bucket's excess.
+3. **Releases missing from the calendar.** Sessions with no listed release at 13:30 carry 13-49% of the excess
+   (Standard-impact releases share that slot and are not loaded). On EURUSD the ECB press conference (13:30 London)
+   is also under-adjusted: 2.9× on its 70 days.
+4. **±2-minute pooling smears sharp steps.** It hits NQ at the 14:30 cash open (14:25 after = 0.83) and at the
+   21:00-21:30 close (0.54 to 1.43), which is why NQ is the worst and its daily-cycle bump (0.149) fails clearly.
+5. The weekday factor is small for FX (Mon 1.06-1.09, Fri 0.95). On gold it is large lately (Mon 1.32, Wed 0.78
+   at the last session), which looks like a recent-regime effect. Not examined further.
+
+**Fixes not yet made** (owner decision, see the page's questions box): key the release factor by type × release
+clock time; load Standard-impact releases at the US data slots; stop pooling across the cash open and close
+minutes; and add a robust (trimmed-mean) flatness measure next to the mean, so tails and shape are judged apart.
+
+## A3 and A4
+
+Not started. A3 needs r̃ from a passed A2. The design (horizons, pairs, lag family l ∈ {h/2, h, 2h}, EMA span ∈ {3, 5,
+10} × h, trailing 1-year percentile levels) is fixed in `scripts/vol-term-structure/common.py`, ready to use.
+
+## Files
+
+| File | What |
+|---|---|
+| `scripts/vol-term-structure/common.py` | loader, grid, horizons, families, calendar typing |
+| `scripts/vol-term-structure/a1_surface.py` | A1 + Gate 0 |
+| `scripts/vol-term-structure/a2_seasonal.py` | A2 + validation |
+| `scripts/vol-term-structure/a2_diag_release.py` | worst-bucket decomposition |
+| `scripts/vol-term-structure/build_page_data.py` | `page_data.json` for the page |
+| `tables/a1_*`, `tables/a2_*` | numbers behind every line above |
+| `data/` (gitignored) | minute grids and r̃, rebuilt by the scripts |
+
+Rebuild: `cd scripts/vol-term-structure && python a1_surface.py && python a2_seasonal.py && for n in EURUSD GBPUSD
+GOLD NQ; do python a2_diag_release.py $n; done && python build_page_data.py` (about 15 minutes on the laptop).
