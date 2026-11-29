@@ -834,6 +834,13 @@
    "lesson": "lessons/merton-jump-diffusion.html"
   },
   {
+   "slug": "merton-portfolio-problem",
+   "title": "Merton's portfolio problem, from scratch",
+   "minutes": 20,
+   "blurb": "Where Kelly's edge-over-variance really comes from: wealth that wiggles, a value function that works like a sat nav, the HJB equation, and the one formula, edge over risk aversion times variance, that makes half-Kelly an exact answer. Plus what LTCM showed about rebalancing at 25 to 1. No maths background needed.",
+   "lesson": "lessons/merton-portfolio-problem.html"
+  },
+  {
    "slug": "model-selection-aic-bic",
    "title": "Choosing model size with AIC and BIC, from scratch",
    "minutes": 15,
