@@ -1,0 +1,5265 @@
+{
+ "slug": "implied-vol-smile-skew",
+ "title": "The IV smile and skew, from scratch",
+ "lesson": "lessons/implied-vol-smile-skew.html",
+ "minutes": 15,
+ "blurb": "Why every strike has its own implied vol, why the downside costs more on equity indices, the two numbers desks use to describe it, and how a fall in price lifts vol.",
+ "sources": [
+  "lessons/implied-vol-smile-skew.html",
+  "js/deskEvidence.js: combined-range, gex-range, gex-range-es, gex-range-iv, wall-placebo, oi-max-pain, skew-fade, cboe-vol-range-skew-nq-1d, cboe-vol-range-skew-nq-5d, cboe-vol-range-skew-spx500-1d, cboe-vol-range-skew-spx500-5d, positioning-flow-rr"
+ ],
+ "scenes": [
+  {
+   "title": "Insurance by distance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture an insurance shop that sells cover on the stock market. Each policy pays out if the price ends up past a certain point.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an option = an insurance policy on one outcome",
+       "size": 24
+      },
+      {
+       "icon": "ic1",
+       "name": "umbrella",
+       "x": 90,
+       "y": 90,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "a small move"
+      },
+      {
+       "icon": "ic2",
+       "name": "shield",
+       "x": 90,
+       "y": 255,
+       "s": 1.0,
+       "tone": "red",
+       "label": "a big drop"
+      }
+     ]
+    },
+    {
+     "say": "A policy against a small move near today's price is cheap per unit of cover. A policy against a big drop costs more per unit.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 250,
+       "y": 100,
+       "w": 500,
+       "h": 84,
+       "text": "cover near today's price",
+       "sub": "cheap per unit",
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 250,
+       "y": 265,
+       "w": 500,
+       "h": 84,
+       "text": "cover against a big drop",
+       "sub": "costs more per unit",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Why? People want crash cover most when markets fall, and the people selling it need to be paid for taking that on.",
+     "do": [
+      {
+       "pulse": "p2"
+      },
+      {
+       "note": "w",
+       "x": 500,
+       "y": 375,
+       "text": "wanted most exactly when it's needed",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Options work the same way. Plot the price of that insurance against how far away the claim is, and you get a curve. It's called the smile.",
+     "do": [
+      {
+       "note": "s",
+       "x": 400,
+       "y": 418,
+       "text": "price of insurance vs distance of the claim = the smile",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One vol per strike",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, one word. Implied volatility, or implied vol, is the amount of movement an option's price is quietly assuming. The vega and volatility surface class built it as a surface, strike by expiry.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "implied vol = the movement an option's price assumes",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Today we take one expiry and walk along the strikes. A strike is the fixed price written in the contract.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 350,
+       "title": "one expiry: implied vol (vol points) at each strike",
+       "xd": [
+        -8,
+        8
+       ],
+       "yd": [
+        17,
+        28
+       ],
+       "yt": [
+        [
+         18,
+         "18"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         22,
+         "22"
+        ],
+        [
+         24,
+         "24"
+        ],
+        [
+         26,
+         "26"
+        ],
+        [
+         28,
+         "28"
+        ]
+       ],
+       "xt": [
+        [
+         -8,
+         "−8%"
+        ],
+        [
+         -4,
+         "−4%"
+        ],
+        [
+         0,
+         "spot"
+        ],
+        [
+         4,
+         "+4%"
+        ],
+        [
+         8,
+         "+8%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "sm",
+       "chart": "c",
+       "pts": [
+        [
+         -8.0,
+         27.2
+        ],
+        [
+         -7.75,
+         26.878
+        ],
+        [
+         -7.5,
+         26.562
+        ],
+        [
+         -7.25,
+         26.253
+        ],
+        [
+         -7.0,
+         25.95
+        ],
+        [
+         -6.75,
+         25.653
+        ],
+        [
+         -6.5,
+         25.363
+        ],
+        [
+         -6.25,
+         25.078
+        ],
+        [
+         -6.0,
+         24.8
+        ],
+        [
+         -5.75,
+         24.528
+        ],
+        [
+         -5.5,
+         24.262
+        ],
+        [
+         -5.25,
+         24.003
+        ],
+        [
+         -5.0,
+         23.75
+        ],
+        [
+         -4.75,
+         23.503
+        ],
+        [
+         -4.5,
+         23.262
+        ],
+        [
+         -4.25,
+         23.028
+        ],
+        [
+         -4.0,
+         22.8
+        ],
+        [
+         -3.75,
+         22.578
+        ],
+        [
+         -3.5,
+         22.363
+        ],
+        [
+         -3.25,
+         22.153
+        ],
+        [
+         -3.0,
+         21.95
+        ],
+        [
+         -2.75,
+         21.753
+        ],
+        [
+         -2.5,
+         21.562
+        ],
+        [
+         -2.25,
+         21.378
+        ],
+        [
+         -2.0,
+         21.2
+        ],
+        [
+         -1.75,
+         21.028
+        ],
+        [
+         -1.5,
+         20.863
+        ],
+        [
+         -1.25,
+         20.703
+        ],
+        [
+         -1.0,
+         20.55
+        ],
+        [
+         -0.75,
+         20.403
+        ],
+        [
+         -0.5,
+         20.262
+        ],
+        [
+         -0.25,
+         20.128
+        ],
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         19.878
+        ],
+        [
+         0.5,
+         19.762
+        ],
+        [
+         0.75,
+         19.653
+        ],
+        [
+         1.0,
+         19.55
+        ],
+        [
+         1.25,
+         19.453
+        ],
+        [
+         1.5,
+         19.363
+        ],
+        [
+         1.75,
+         19.278
+        ],
+        [
+         2.0,
+         19.2
+        ],
+        [
+         2.25,
+         19.128
+        ],
+        [
+         2.5,
+         19.062
+        ],
+        [
+         2.75,
+         19.003
+        ],
+        [
+         3.0,
+         18.95
+        ],
+        [
+         3.25,
+         18.903
+        ],
+        [
+         3.5,
+         18.863
+        ],
+        [
+         3.75,
+         18.828
+        ],
+        [
+         4.0,
+         18.8
+        ],
+        [
+         4.25,
+         18.778
+        ],
+        [
+         4.5,
+         18.762
+        ],
+        [
+         4.75,
+         18.753
+        ],
+        [
+         5.0,
+         18.75
+        ],
+        [
+         5.25,
+         18.753
+        ],
+        [
+         5.5,
+         18.762
+        ],
+        [
+         5.75,
+         18.778
+        ],
+        [
+         6.0,
+         18.8
+        ],
+        [
+         6.25,
+         18.828
+        ],
+        [
+         6.5,
+         18.863
+        ],
+        [
+         6.75,
+         18.903
+        ],
+        [
+         7.0,
+         18.95
+        ],
+        [
+         7.25,
+         19.003
+        ],
+        [
+         7.5,
+         19.062
+        ],
+        [
+         7.75,
+         19.128
+        ],
+        [
+         8.0,
+         19.2
+        ]
+       ],
+       "tone": "blue",
+       "ms": 2000
+      }
+     ]
+    },
+    {
+     "say": "Every strike has its own implied vol. Plotted against strike, it's lowest near the money, and higher in the wings, the strikes far from today's price.",
+     "do": [
+      {
+       "dot": "atm",
+       "chart": "c",
+       "at": [
+        0,
+        20
+       ],
+       "text": "near the money: 20",
+       "dy": 26,
+       "tone": "blue"
+      },
+      {
+       "note": "wl",
+       "chart": "c",
+       "at": [
+        -6.2,
+        26.6
+       ],
+       "text": "left wing",
+       "size": 20,
+       "tone": "blue",
+       "dx": 0,
+       "dy": -6
+      },
+      {
+       "note": "wr",
+       "chart": "c",
+       "at": [
+        6.4,
+        21.6
+       ],
+       "text": "right wing",
+       "size": 20,
+       "tone": "blue",
+       "dx": 0,
+       "dy": -6
+      }
+     ]
+    },
+    {
+     "say": "So implied vol is a curve, not one number. Its height says what a move costs. Its tilt says which direction costs more.",
+     "do": [
+      {
+       "note": "k",
+       "chart": "c",
+       "at": [
+        1.5,
+        26.8
+       ],
+       "text": "a curve, not one number",
+       "size": 22,
+       "tone": "amber",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it leans left",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Look at the two wings. On an equity index, like the S&P 500, the left wing sits higher than the right.",
+     "speak": "Look at the two wings. On an equity index, like the S and P 500, the left wing sits higher than the right.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 350,
+       "title": "equity index: the downside costs more",
+       "xd": [
+        -8,
+        8
+       ],
+       "yd": [
+        17,
+        28
+       ],
+       "yt": [
+        [
+         18,
+         "18"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         22,
+         "22"
+        ],
+        [
+         24,
+         "24"
+        ],
+        [
+         26,
+         "26"
+        ],
+        [
+         28,
+         "28"
+        ]
+       ],
+       "xt": [
+        [
+         -8,
+         "−8%"
+        ],
+        [
+         -4,
+         "−4%"
+        ],
+        [
+         0,
+         "spot"
+        ],
+        [
+         4,
+         "+4%"
+        ],
+        [
+         8,
+         "+8%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "sm",
+       "chart": "c",
+       "pts": [
+        [
+         -8.0,
+         27.2
+        ],
+        [
+         -7.75,
+         26.878
+        ],
+        [
+         -7.5,
+         26.562
+        ],
+        [
+         -7.25,
+         26.253
+        ],
+        [
+         -7.0,
+         25.95
+        ],
+        [
+         -6.75,
+         25.653
+        ],
+        [
+         -6.5,
+         25.363
+        ],
+        [
+         -6.25,
+         25.078
+        ],
+        [
+         -6.0,
+         24.8
+        ],
+        [
+         -5.75,
+         24.528
+        ],
+        [
+         -5.5,
+         24.262
+        ],
+        [
+         -5.25,
+         24.003
+        ],
+        [
+         -5.0,
+         23.75
+        ],
+        [
+         -4.75,
+         23.503
+        ],
+        [
+         -4.5,
+         23.262
+        ],
+        [
+         -4.25,
+         23.028
+        ],
+        [
+         -4.0,
+         22.8
+        ],
+        [
+         -3.75,
+         22.578
+        ],
+        [
+         -3.5,
+         22.363
+        ],
+        [
+         -3.25,
+         22.153
+        ],
+        [
+         -3.0,
+         21.95
+        ],
+        [
+         -2.75,
+         21.753
+        ],
+        [
+         -2.5,
+         21.562
+        ],
+        [
+         -2.25,
+         21.378
+        ],
+        [
+         -2.0,
+         21.2
+        ],
+        [
+         -1.75,
+         21.028
+        ],
+        [
+         -1.5,
+         20.863
+        ],
+        [
+         -1.25,
+         20.703
+        ],
+        [
+         -1.0,
+         20.55
+        ],
+        [
+         -0.75,
+         20.403
+        ],
+        [
+         -0.5,
+         20.262
+        ],
+        [
+         -0.25,
+         20.128
+        ],
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         19.878
+        ],
+        [
+         0.5,
+         19.762
+        ],
+        [
+         0.75,
+         19.653
+        ],
+        [
+         1.0,
+         19.55
+        ],
+        [
+         1.25,
+         19.453
+        ],
+        [
+         1.5,
+         19.363
+        ],
+        [
+         1.75,
+         19.278
+        ],
+        [
+         2.0,
+         19.2
+        ],
+        [
+         2.25,
+         19.128
+        ],
+        [
+         2.5,
+         19.062
+        ],
+        [
+         2.75,
+         19.003
+        ],
+        [
+         3.0,
+         18.95
+        ],
+        [
+         3.25,
+         18.903
+        ],
+        [
+         3.5,
+         18.863
+        ],
+        [
+         3.75,
+         18.828
+        ],
+        [
+         4.0,
+         18.8
+        ],
+        [
+         4.25,
+         18.778
+        ],
+        [
+         4.5,
+         18.762
+        ],
+        [
+         4.75,
+         18.753
+        ],
+        [
+         5.0,
+         18.75
+        ],
+        [
+         5.25,
+         18.753
+        ],
+        [
+         5.5,
+         18.762
+        ],
+        [
+         5.75,
+         18.778
+        ],
+        [
+         6.0,
+         18.8
+        ],
+        [
+         6.25,
+         18.828
+        ],
+        [
+         6.5,
+         18.863
+        ],
+        [
+         6.75,
+         18.903
+        ],
+        [
+         7.0,
+         18.95
+        ],
+        [
+         7.25,
+         19.003
+        ],
+        [
+         7.5,
+         19.062
+        ],
+        [
+         7.75,
+         19.128
+        ],
+        [
+         8.0,
+         19.2
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      },
+      {
+       "dot": "l6",
+       "chart": "c",
+       "at": [
+        -6,
+        24.8
+       ],
+       "text": "−6%: 24.8",
+       "dx": 14,
+       "dy": 0,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "dot": "r6",
+       "chart": "c",
+       "at": [
+        6,
+        18.8
+       ],
+       "text": "+6%: 18.8",
+       "dy": -18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's because investors hold stocks. They want protection against a fall far more than protection against a rally. So puts, the options that pay if price falls, cost more.",
+     "do": [
+      {
+       "icon": "ic",
+       "name": "shield",
+       "x": 120,
+       "y": 250,
+       "s": 0.7,
+       "tone": "red",
+       "label": "puts"
+      }
+     ]
+    },
+    {
+     "say": "This tilt is called the skew. Put skew means the downside is the expensive side.",
+     "do": [
+      {
+       "note": "k",
+       "chart": "c",
+       "at": [
+        3.2,
+        26.6
+       ],
+       "text": "the tilt = the skew",
+       "size": 24,
+       "tone": "amber",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "Keep one thing in mind for later. When price actually drops, you're standing closer to that expensive left side.",
+     "do": [
+      {
+       "note": "k2",
+       "chart": "c",
+       "at": [
+        3.2,
+        25.0
+       ],
+       "text": "price drops → you stand further left",
+       "size": 20,
+       "tone": "amber",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Write the curve down",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's write that curve down. Call x the percent distance of a strike from today's price, which traders call spot. Negative x means below spot.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 44,
+       "size": 34,
+       "parts": [
+        [
+         "IV(x)",
+         "lhs"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "ATM vol",
+         "lvl",
+         null,
+         true
+        ],
+        [
+         " + a·x",
+         "slope",
+         null,
+         true
+        ],
+        [
+         " + b·x²",
+         "curv",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "lhs",
+       "tone": "purple"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 90,
+       "w": 680,
+       "h": 330,
+       "title": "building the curve, one piece at a time",
+       "xd": [
+        -8,
+        8
+       ],
+       "yd": [
+        15,
+        28
+       ],
+       "yt": [
+        [
+         16,
+         "16"
+        ],
+        [
+         18,
+         "18"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         22,
+         "22"
+        ],
+        [
+         24,
+         "24"
+        ],
+        [
+         26,
+         "26"
+        ],
+        [
+         28,
+         "28"
+        ]
+       ],
+       "xt": [
+        [
+         -8,
+         "−8%"
+        ],
+        [
+         -4,
+         "−4%"
+        ],
+        [
+         0,
+         "spot"
+        ],
+        [
+         4,
+         "+4%"
+        ],
+        [
+         8,
+         "+8%"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "The first piece is the at-the-money vol: the level of the curve right at spot, where x is zero.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "lvl"
+      },
+      {
+       "hl": "e",
+       "part": "lvl",
+       "tone": "blue"
+      },
+      {
+       "series": "f",
+       "chart": "c",
+       "pts": [
+        [
+         -8,
+         20
+        ],
+        [
+         8,
+         20
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "level: 20",
+       "lat": [
+        -6,
+        20
+       ],
+       "ldy": 16
+      }
+     ]
+    },
+    {
+     "say": "The second piece is a times x. a is the skew slope, in vol points per 1 percent. On an equity index it's negative, so higher strikes are cheaper.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "slope"
+      },
+      {
+       "hl": "e",
+       "part": "slope",
+       "tone": "red"
+      },
+      {
+       "series": "tl",
+       "chart": "c",
+       "pts": [
+        [
+         -8,
+         24
+        ],
+        [
+         8,
+         16
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "+ tilt (a = −0.5)",
+       "lat": [
+        4.6,
+        16.3
+       ],
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "The third piece is b times x squared. b is the curvature: how much both wings lift above the middle.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "curv"
+      },
+      {
+       "hl": "e",
+       "part": "curv",
+       "tone": "amber"
+      },
+      {
+       "series": "sm",
+       "chart": "c",
+       "pts": [
+        [
+         -8.0,
+         27.2
+        ],
+        [
+         -7.75,
+         26.878
+        ],
+        [
+         -7.5,
+         26.562
+        ],
+        [
+         -7.25,
+         26.253
+        ],
+        [
+         -7.0,
+         25.95
+        ],
+        [
+         -6.75,
+         25.653
+        ],
+        [
+         -6.5,
+         25.363
+        ],
+        [
+         -6.25,
+         25.078
+        ],
+        [
+         -6.0,
+         24.8
+        ],
+        [
+         -5.75,
+         24.528
+        ],
+        [
+         -5.5,
+         24.262
+        ],
+        [
+         -5.25,
+         24.003
+        ],
+        [
+         -5.0,
+         23.75
+        ],
+        [
+         -4.75,
+         23.503
+        ],
+        [
+         -4.5,
+         23.262
+        ],
+        [
+         -4.25,
+         23.028
+        ],
+        [
+         -4.0,
+         22.8
+        ],
+        [
+         -3.75,
+         22.578
+        ],
+        [
+         -3.5,
+         22.363
+        ],
+        [
+         -3.25,
+         22.153
+        ],
+        [
+         -3.0,
+         21.95
+        ],
+        [
+         -2.75,
+         21.753
+        ],
+        [
+         -2.5,
+         21.562
+        ],
+        [
+         -2.25,
+         21.378
+        ],
+        [
+         -2.0,
+         21.2
+        ],
+        [
+         -1.75,
+         21.028
+        ],
+        [
+         -1.5,
+         20.863
+        ],
+        [
+         -1.25,
+         20.703
+        ],
+        [
+         -1.0,
+         20.55
+        ],
+        [
+         -0.75,
+         20.403
+        ],
+        [
+         -0.5,
+         20.262
+        ],
+        [
+         -0.25,
+         20.128
+        ],
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         19.878
+        ],
+        [
+         0.5,
+         19.762
+        ],
+        [
+         0.75,
+         19.653
+        ],
+        [
+         1.0,
+         19.55
+        ],
+        [
+         1.25,
+         19.453
+        ],
+        [
+         1.5,
+         19.363
+        ],
+        [
+         1.75,
+         19.278
+        ],
+        [
+         2.0,
+         19.2
+        ],
+        [
+         2.25,
+         19.128
+        ],
+        [
+         2.5,
+         19.062
+        ],
+        [
+         2.75,
+         19.003
+        ],
+        [
+         3.0,
+         18.95
+        ],
+        [
+         3.25,
+         18.903
+        ],
+        [
+         3.5,
+         18.863
+        ],
+        [
+         3.75,
+         18.828
+        ],
+        [
+         4.0,
+         18.8
+        ],
+        [
+         4.25,
+         18.778
+        ],
+        [
+         4.5,
+         18.762
+        ],
+        [
+         4.75,
+         18.753
+        ],
+        [
+         5.0,
+         18.75
+        ],
+        [
+         5.25,
+         18.753
+        ],
+        [
+         5.5,
+         18.762
+        ],
+        [
+         5.75,
+         18.778
+        ],
+        [
+         6.0,
+         18.8
+        ],
+        [
+         6.25,
+         18.828
+        ],
+        [
+         6.5,
+         18.863
+        ],
+        [
+         6.75,
+         18.903
+        ],
+        [
+         7.0,
+         18.95
+        ],
+        [
+         7.25,
+         19.003
+        ],
+        [
+         7.5,
+         19.062
+        ],
+        [
+         7.75,
+         19.128
+        ],
+        [
+         8.0,
+         19.2
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1600,
+       "label": "+ bend (b = 0.05)",
+       "lat": [
+        -5.0,
+        24.9
+       ],
+       "ldx": 30,
+       "ldy": -20,
+       "lanchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Level, tilt and bend. Three dials describe the whole smile.",
+     "do": [
+      {
+       "hl": "e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The risk reversal: the tilt",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Desks squeeze the smile into two summary numbers. The first is the risk reversal: the call side's vol minus the put side's vol, at the same distance on each side.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "summary number 1: the risk reversal",
+       "size": 24
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "RR(x) = ",
+         "l"
+        ],
+        [
+         "IV(+x)",
+         "c",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "IV(−x)",
+         "p",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "c1",
+       "x": 300,
+       "y": 148,
+       "text": "call side",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "p1",
+       "x": 530,
+       "y": 148,
+       "text": "put side",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Put our curve in, on both sides. The level appears on both sides, so it cancels.",
+     "do": [
+      {
+       "eq": "x",
+       "x": 400,
+       "y": 220,
+       "size": 30,
+       "parts": [
+        [
+         "( ",
+         "o"
+        ],
+        [
+         "ATM",
+         "l1"
+        ],
+        [
+         " + a·x",
+         "a1"
+        ],
+        [
+         " + b·x²",
+         "b1"
+        ],
+        [
+         " ) − ( ",
+         "mid"
+        ],
+        [
+         "ATM",
+         "l2"
+        ],
+        [
+         " − a·x",
+         "a2"
+        ],
+        [
+         " + b·x²",
+         "b2"
+        ],
+        [
+         " )",
+         "c"
+        ]
+       ]
+      },
+      {
+       "hl": "x",
+       "part": [
+        "l1",
+        "l2"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The curvature term, b x squared, is the same on both sides too. It cancels as well.",
+     "do": [
+      {
+       "hl": "x",
+       "part": [
+        "b1",
+        "b2"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Only the tilt survives, twice over. The risk reversal is two a x. It measures the tilt.",
+     "speak": "Only the tilt survives, twice over. The risk reversal is two a x. It measures the tilt.",
+     "do": [
+      {
+       "hl": "x",
+       "part": [
+        "a1",
+        "a2"
+       ],
+       "tone": "amber"
+      },
+      {
+       "eq": "res",
+       "x": 400,
+       "y": 320,
+       "size": 44,
+       "tone": "amber",
+       "parts": [
+        [
+         "RR(x) = 2·a·x",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "negative a → negative risk reversal → put wing richer",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The butterfly: the tails",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second number is the butterfly. Average the two wings, then subtract the at-the-money vol.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "summary number 2: the butterfly",
+       "size": 24
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "BF(x) = ",
+         "l"
+        ],
+        [
+         "½[ IV(+x) + IV(−x) ]",
+         "avg",
+         "blue"
+        ],
+        [
+         " − ATM vol",
+         "atm"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This time the tilt cancels: plus a x on one side, minus a x on the other. And the level is subtracted away.",
+     "do": [
+      {
+       "eq": "x",
+       "x": 400,
+       "y": 210,
+       "size": 28,
+       "parts": [
+        [
+         "½[ ",
+         "o"
+        ],
+        [
+         "ATM",
+         "l1"
+        ],
+        [
+         " + a·x",
+         "a1"
+        ],
+        [
+         " + b·x²",
+         "b1"
+        ],
+        [
+         "  +  ",
+         "mid"
+        ],
+        [
+         "ATM",
+         "l2"
+        ],
+        [
+         " − a·x",
+         "a2"
+        ],
+        [
+         " + b·x²",
+         "b2"
+        ],
+        [
+         " ]",
+         "c"
+        ],
+        [
+         " − ATM",
+         "l3"
+        ]
+       ]
+      },
+      {
+       "hl": "x",
+       "part": [
+        "a1",
+        "a2",
+        "l1",
+        "l2",
+        "l3"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What's left is b x squared. The butterfly measures the tails: how far both wings sit above the middle.",
+     "do": [
+      {
+       "hl": "x",
+       "part": [
+        "b1",
+        "b2"
+       ],
+       "tone": "amber"
+      },
+      {
+       "eq": "res",
+       "x": 400,
+       "y": 310,
+       "size": 44,
+       "tone": "amber",
+       "parts": [
+        [
+         "BF(x) = b·x²",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the risk reversal reads the tilt, and the butterfly reads the bend. Two numbers, two jobs.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 120,
+       "y": 360,
+       "w": 260,
+       "h": 60,
+       "text": "RR → the tilt",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 360,
+       "w": 260,
+       "h": 60,
+       "text": "BF → the tails",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: two strikes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now real numbers. Take an at-the-money vol of 20, a slope a of minus 0.5, and a curvature b of 0.05.",
+     "speak": "Now real numbers. Take an at-the-money vol of 20, a slope a of minus nought point five, and a curvature b of nought point nought five.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 40,
+       "size": 32,
+       "parts": [
+        [
+         "IV(x) = ",
+         "l"
+        ],
+        [
+         "20",
+         "lv",
+         "blue"
+        ],
+        [
+         " − 0.5x",
+         "a",
+         "red"
+        ],
+        [
+         " + 0.05x²",
+         "b",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 345,
+       "title": "IV(x) = 20 − 0.5x + 0.05x²",
+       "xd": [
+        -8,
+        8
+       ],
+       "yd": [
+        17,
+        28
+       ],
+       "yt": [
+        [
+         18,
+         "18"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         22,
+         "22"
+        ],
+        [
+         24,
+         "24"
+        ],
+        [
+         26,
+         "26"
+        ],
+        [
+         28,
+         "28"
+        ]
+       ],
+       "xt": [
+        [
+         -8,
+         "−8%"
+        ],
+        [
+         -4,
+         "−4%"
+        ],
+        [
+         0,
+         "spot"
+        ],
+        [
+         4,
+         "+4%"
+        ],
+        [
+         8,
+         "+8%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "sm",
+       "chart": "c",
+       "pts": [
+        [
+         -8.0,
+         27.2
+        ],
+        [
+         -7.75,
+         26.878
+        ],
+        [
+         -7.5,
+         26.562
+        ],
+        [
+         -7.25,
+         26.253
+        ],
+        [
+         -7.0,
+         25.95
+        ],
+        [
+         -6.75,
+         25.653
+        ],
+        [
+         -6.5,
+         25.363
+        ],
+        [
+         -6.25,
+         25.078
+        ],
+        [
+         -6.0,
+         24.8
+        ],
+        [
+         -5.75,
+         24.528
+        ],
+        [
+         -5.5,
+         24.262
+        ],
+        [
+         -5.25,
+         24.003
+        ],
+        [
+         -5.0,
+         23.75
+        ],
+        [
+         -4.75,
+         23.503
+        ],
+        [
+         -4.5,
+         23.262
+        ],
+        [
+         -4.25,
+         23.028
+        ],
+        [
+         -4.0,
+         22.8
+        ],
+        [
+         -3.75,
+         22.578
+        ],
+        [
+         -3.5,
+         22.363
+        ],
+        [
+         -3.25,
+         22.153
+        ],
+        [
+         -3.0,
+         21.95
+        ],
+        [
+         -2.75,
+         21.753
+        ],
+        [
+         -2.5,
+         21.562
+        ],
+        [
+         -2.25,
+         21.378
+        ],
+        [
+         -2.0,
+         21.2
+        ],
+        [
+         -1.75,
+         21.028
+        ],
+        [
+         -1.5,
+         20.863
+        ],
+        [
+         -1.25,
+         20.703
+        ],
+        [
+         -1.0,
+         20.55
+        ],
+        [
+         -0.75,
+         20.403
+        ],
+        [
+         -0.5,
+         20.262
+        ],
+        [
+         -0.25,
+         20.128
+        ],
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         19.878
+        ],
+        [
+         0.5,
+         19.762
+        ],
+        [
+         0.75,
+         19.653
+        ],
+        [
+         1.0,
+         19.55
+        ],
+        [
+         1.25,
+         19.453
+        ],
+        [
+         1.5,
+         19.363
+        ],
+        [
+         1.75,
+         19.278
+        ],
+        [
+         2.0,
+         19.2
+        ],
+        [
+         2.25,
+         19.128
+        ],
+        [
+         2.5,
+         19.062
+        ],
+        [
+         2.75,
+         19.003
+        ],
+        [
+         3.0,
+         18.95
+        ],
+        [
+         3.25,
+         18.903
+        ],
+        [
+         3.5,
+         18.863
+        ],
+        [
+         3.75,
+         18.828
+        ],
+        [
+         4.0,
+         18.8
+        ],
+        [
+         4.25,
+         18.778
+        ],
+        [
+         4.5,
+         18.762
+        ],
+        [
+         4.75,
+         18.753
+        ],
+        [
+         5.0,
+         18.75
+        ],
+        [
+         5.25,
+         18.753
+        ],
+        [
+         5.5,
+         18.762
+        ],
+        [
+         5.75,
+         18.778
+        ],
+        [
+         6.0,
+         18.8
+        ],
+        [
+         6.25,
+         18.828
+        ],
+        [
+         6.5,
+         18.863
+        ],
+        [
+         6.75,
+         18.903
+        ],
+        [
+         7.0,
+         18.95
+        ],
+        [
+         7.25,
+         19.003
+        ],
+        [
+         7.5,
+         19.062
+        ],
+        [
+         7.75,
+         19.128
+        ],
+        [
+         8.0,
+         19.2
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200
+      },
+      {
+       "dot": "atm",
+       "chart": "c",
+       "at": [
+        0,
+        20
+       ],
+       "text": "ATM 20.00",
+       "dy": 24
+      }
+     ]
+    },
+    {
+     "say": "Three percent below spot: 20, plus 1.5 from the tilt, plus 0.45 from the bend. That's 21.95.",
+     "speak": "Three percent below spot: 20, plus one point five from the tilt, plus nought point four five from the bend. That's twenty one point nine five.",
+     "do": [
+      {
+       "dot": "m3",
+       "chart": "c",
+       "at": [
+        -3,
+        21.95
+       ],
+       "text": "−3%: 21.95",
+       "dx": -14,
+       "dy": 10,
+       "anchor": "end",
+       "tone": "red"
+      },
+      {
+       "note": "w1",
+       "chart": "c",
+       "at": [
+        -3.6,
+        26.6
+       ],
+       "text": "20 + 1.5 + 0.45",
+       "size": 20,
+       "tone": "red",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "Three percent above spot: 20, minus 1.5, plus 0.45. That's 18.95.",
+     "speak": "Three percent above spot: 20, minus one point five, plus nought point four five. That's eighteen point nine five.",
+     "do": [
+      {
+       "dot": "p3",
+       "chart": "c",
+       "at": [
+        3,
+        18.95
+       ],
+       "text": "+3%: 18.95",
+       "dx": 0,
+       "dy": 24,
+       "tone": "green"
+      },
+      {
+       "note": "w2",
+       "chart": "c",
+       "at": [
+        3.6,
+        26.6
+       ],
+       "text": "20 − 1.5 + 0.45",
+       "size": 20,
+       "tone": "green",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    },
+    {
+     "say": "Notice the bend adds the same 0.45 on both sides. Only the tilt pushes them apart.",
+     "speak": "Notice the bend adds the same nought point four five on both sides. Only the tilt pushes them apart.",
+     "do": [
+      {
+       "note": "w3",
+       "chart": "c",
+       "at": [
+        0,
+        25.2
+       ],
+       "text": "same +0.45 both sides; the tilt splits them",
+       "size": 20,
+       "tone": "amber",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: the risk reversal",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Using those two numbers, what is the 3 percent risk reversal, and what does its sign tell you? Pause and decide.",
+     "ask": {
+      "q": "IV(+3) = 18.95 and IV(−3) = 21.95. What is the 3% risk reversal, and what does its sign say?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: the 3% risk reversal",
+       "size": 24
+      },
+      {
+       "box": "q1",
+       "x": 110,
+       "y": 80,
+       "w": 270,
+       "h": 76,
+       "text": "IV(+3) = 18.95",
+       "sub": "call side",
+       "tone": "green"
+      },
+      {
+       "box": "q2",
+       "x": 420,
+       "y": 80,
+       "w": 270,
+       "h": 76,
+       "text": "IV(−3) = 21.95",
+       "sub": "put side",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Call side minus put side: 18.95 minus 21.95 is minus 3. Negative means the put wing is three vol points richer than the call wing. That's the usual equity-index tilt.",
+     "speak": "Call side minus put side: eighteen point nine five minus twenty one point nine five is minus 3. Negative means the put wing is three vol points richer than the call wing. That's the usual equity index tilt.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 205,
+       "size": 32,
+       "parts": [
+        [
+         "RR(3) = 18.95 − 21.95 = ",
+         "l"
+        ],
+        [
+         "−3.00",
+         "v",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "chk",
+       "x": 400,
+       "y": 250,
+       "text": "check: 2·a·x = 2 × (−0.5) × 3 = −3",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the butterfly. The average of 21.95 and 18.95 is 20.45. Take away 20 and you're left with 0.45: the average wing sits about half a point above the middle.",
+     "speak": "And the butterfly. The average of twenty one point nine five and eighteen point nine five is twenty point four five. Take away 20 and you're left with nought point four five: the average wing sits about half a point above the middle.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 320,
+       "size": 32,
+       "parts": [
+        [
+         "BF(3) = ½(21.95 + 18.95) − 20 = ",
+         "l"
+        ],
+        [
+         "0.45",
+         "v",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "chk2",
+       "x": 400,
+       "y": 368,
+       "text": "check: b·x² = 0.05 × 9 = 0.45",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Spot moves, the smile stays",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the key idea of the lesson. Suppose spot moves by m percent, and the smile stays fixed against the strikes. Each strike keeps its own vol. This is called sticky strike.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "sticky strike: each strike keeps its own vol",
+       "size": 24
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 120,
+       "w": 680,
+       "h": 300,
+       "title": "the smile stays put; spot moves along it",
+       "xd": [
+        -8,
+        8
+       ],
+       "yd": [
+        17,
+        28
+       ],
+       "yt": [
+        [
+         18,
+         "18"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         22,
+         "22"
+        ],
+        [
+         24,
+         "24"
+        ],
+        [
+         26,
+         "26"
+        ],
+        [
+         28,
+         "28"
+        ]
+       ],
+       "xt": [
+        [
+         -8,
+         "−8%"
+        ],
+        [
+         -4,
+         "−4%"
+        ],
+        [
+         0,
+         "spot"
+        ],
+        [
+         4,
+         "+4%"
+        ],
+        [
+         8,
+         "+8%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "sm",
+       "chart": "c",
+       "pts": [
+        [
+         -8.0,
+         27.2
+        ],
+        [
+         -7.75,
+         26.878
+        ],
+        [
+         -7.5,
+         26.562
+        ],
+        [
+         -7.25,
+         26.253
+        ],
+        [
+         -7.0,
+         25.95
+        ],
+        [
+         -6.75,
+         25.653
+        ],
+        [
+         -6.5,
+         25.363
+        ],
+        [
+         -6.25,
+         25.078
+        ],
+        [
+         -6.0,
+         24.8
+        ],
+        [
+         -5.75,
+         24.528
+        ],
+        [
+         -5.5,
+         24.262
+        ],
+        [
+         -5.25,
+         24.003
+        ],
+        [
+         -5.0,
+         23.75
+        ],
+        [
+         -4.75,
+         23.503
+        ],
+        [
+         -4.5,
+         23.262
+        ],
+        [
+         -4.25,
+         23.028
+        ],
+        [
+         -4.0,
+         22.8
+        ],
+        [
+         -3.75,
+         22.578
+        ],
+        [
+         -3.5,
+         22.363
+        ],
+        [
+         -3.25,
+         22.153
+        ],
+        [
+         -3.0,
+         21.95
+        ],
+        [
+         -2.75,
+         21.753
+        ],
+        [
+         -2.5,
+         21.562
+        ],
+        [
+         -2.25,
+         21.378
+        ],
+        [
+         -2.0,
+         21.2
+        ],
+        [
+         -1.75,
+         21.028
+        ],
+        [
+         -1.5,
+         20.863
+        ],
+        [
+         -1.25,
+         20.703
+        ],
+        [
+         -1.0,
+         20.55
+        ],
+        [
+         -0.75,
+         20.403
+        ],
+        [
+         -0.5,
+         20.262
+        ],
+        [
+         -0.25,
+         20.128
+        ],
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         19.878
+        ],
+        [
+         0.5,
+         19.762
+        ],
+        [
+         0.75,
+         19.653
+        ],
+        [
+         1.0,
+         19.55
+        ],
+        [
+         1.25,
+         19.453
+        ],
+        [
+         1.5,
+         19.363
+        ],
+        [
+         1.75,
+         19.278
+        ],
+        [
+         2.0,
+         19.2
+        ],
+        [
+         2.25,
+         19.128
+        ],
+        [
+         2.5,
+         19.062
+        ],
+        [
+         2.75,
+         19.003
+        ],
+        [
+         3.0,
+         18.95
+        ],
+        [
+         3.25,
+         18.903
+        ],
+        [
+         3.5,
+         18.863
+        ],
+        [
+         3.75,
+         18.828
+        ],
+        [
+         4.0,
+         18.8
+        ],
+        [
+         4.25,
+         18.778
+        ],
+        [
+         4.5,
+         18.762
+        ],
+        [
+         4.75,
+         18.753
+        ],
+        [
+         5.0,
+         18.75
+        ],
+        [
+         5.25,
+         18.753
+        ],
+        [
+         5.5,
+         18.762
+        ],
+        [
+         5.75,
+         18.778
+        ],
+        [
+         6.0,
+         18.8
+        ],
+        [
+         6.25,
+         18.828
+        ],
+        [
+         6.5,
+         18.863
+        ],
+        [
+         6.75,
+         18.903
+        ],
+        [
+         7.0,
+         18.95
+        ],
+        [
+         7.25,
+         19.003
+        ],
+        [
+         7.5,
+         19.062
+        ],
+        [
+         7.75,
+         19.128
+        ],
+        [
+         8.0,
+         19.2
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      },
+      {
+       "series": "s0",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         17
+        ],
+        [
+         0,
+         28
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "width": 2,
+       "label": "old spot",
+       "lat": [
+        0,
+        27.5
+       ],
+       "ldy": 0,
+       "ldx": 8,
+       "lanchor": "start"
+      },
+      {
+       "dot": "d0",
+       "chart": "c",
+       "at": [
+        0,
+        20
+       ],
+       "text": "ATM 20.00",
+       "dx": -10,
+       "dy": 20,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "The new at-the-money strike is the old strike sitting at x equals m. So the new at-the-money vol is simply the old curve, read at m.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 82,
+       "size": 30,
+       "parts": [
+        [
+         "new ATM vol = ",
+         "l"
+        ],
+        [
+         "IV(m)",
+         "ivm",
+         "amber"
+        ],
+        [
+         " = ATM + ",
+         "p"
+        ],
+        [
+         "a·m",
+         "am",
+         "red"
+        ],
+        [
+         " + ",
+         "p2"
+        ],
+        [
+         "b·m²",
+         "bm",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With a negative slope, a fall makes m negative, so a times m is positive. At-the-money vol rises by about the size of a, times the size of the move. That's the spot-vol link in one line.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "am",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "With our numbers, spot falls 3 percent. The at-the-money point slides up the put wing, from 20 to 21.95. Price fell, and at-the-money vol rose about 1.95 points.",
+     "speak": "With our numbers, spot falls 3 percent. The at-the-money point slides up the put wing, from 20 to twenty one point nine five. Price fell, and at-the-money vol rose about one point nine five points.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "dim": "d0"
+      },
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         -3,
+         17
+        ],
+        [
+         -3,
+         28
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "width": 2,
+       "label": "new spot",
+       "lat": [
+        -3,
+        27.5
+       ],
+       "ldy": 0,
+       "ldx": -8,
+       "lanchor": "end"
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        -3,
+        21.95
+       ],
+       "text": "new ATM 21.95",
+       "dx": -12,
+       "dy": 16,
+       "anchor": "end",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: a 4 percent fall",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Same curve. This time spot falls 4 percent, and the smile stays fixed in strikes. Where does at-the-money vol land? Pause and work it out.",
+     "ask": {
+      "q": "IV(x) = 20 − 0.5x + 0.05x². Spot falls 4%, sticky strike. Where does ATM vol land?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: spot falls 4%",
+       "size": 24
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 96,
+       "size": 32,
+       "parts": [
+        [
+         "IV(−4) = 20",
+         "l"
+        ],
+        [
+         " + 0.5 × 4",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + 0.05 × 16",
+         "b",
+         null,
+         true
+        ],
+        [
+         " = 22.8",
+         "r",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read the curve at minus 4. 20, plus 2.0 from the tilt, plus 0.8 from the bend. That's 22.8, up 2.8 points.",
+     "speak": "Read the curve at minus 4. 20, plus two from the tilt, plus nought point eight from the bend. That's twenty two point eight, up two point eight points.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "a",
+        "b",
+        "r"
+       ]
+      },
+      {
+       "chart": "b",
+       "x": 180,
+       "y": 140,
+       "w": 440,
+       "h": 280,
+       "title": "where the 2.8-point rise comes from",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        2.6
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "tilt"
+        ],
+        [
+         2,
+         "bend"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "bb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         2.0,
+         "+2.0",
+         "red"
+        ],
+        [
+         2,
+         0.8,
+         "+0.8",
+         "purple"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Most of the rise is the tilt. Skew is what turns a spot move into a vol move.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 434,
+       "text": "skew turns a spot move into a vol move",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sticky delta",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "But sticky strike is an assumption. The opposite one is called sticky delta: the whole smile travels with spot, staying attached to it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "sticky delta: the smile moves with spot",
+       "size": 24
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 350,
+       "title": "spot falls 3%: old smile vs a smile that travels",
+       "xd": [
+        -8,
+        8
+       ],
+       "yd": [
+        17,
+        28
+       ],
+       "yt": [
+        [
+         18,
+         "18"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         22,
+         "22"
+        ],
+        [
+         24,
+         "24"
+        ],
+        [
+         26,
+         "26"
+        ],
+        [
+         28,
+         "28"
+        ]
+       ],
+       "xt": [
+        [
+         -8,
+         "−8%"
+        ],
+        [
+         -4,
+         "−4%"
+        ],
+        [
+         0,
+         "spot"
+        ],
+        [
+         4,
+         "+4%"
+        ],
+        [
+         8,
+         "+8%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "sm",
+       "chart": "c",
+       "pts": [
+        [
+         -8.0,
+         27.2
+        ],
+        [
+         -7.75,
+         26.878
+        ],
+        [
+         -7.5,
+         26.562
+        ],
+        [
+         -7.25,
+         26.253
+        ],
+        [
+         -7.0,
+         25.95
+        ],
+        [
+         -6.75,
+         25.653
+        ],
+        [
+         -6.5,
+         25.363
+        ],
+        [
+         -6.25,
+         25.078
+        ],
+        [
+         -6.0,
+         24.8
+        ],
+        [
+         -5.75,
+         24.528
+        ],
+        [
+         -5.5,
+         24.262
+        ],
+        [
+         -5.25,
+         24.003
+        ],
+        [
+         -5.0,
+         23.75
+        ],
+        [
+         -4.75,
+         23.503
+        ],
+        [
+         -4.5,
+         23.262
+        ],
+        [
+         -4.25,
+         23.028
+        ],
+        [
+         -4.0,
+         22.8
+        ],
+        [
+         -3.75,
+         22.578
+        ],
+        [
+         -3.5,
+         22.363
+        ],
+        [
+         -3.25,
+         22.153
+        ],
+        [
+         -3.0,
+         21.95
+        ],
+        [
+         -2.75,
+         21.753
+        ],
+        [
+         -2.5,
+         21.562
+        ],
+        [
+         -2.25,
+         21.378
+        ],
+        [
+         -2.0,
+         21.2
+        ],
+        [
+         -1.75,
+         21.028
+        ],
+        [
+         -1.5,
+         20.863
+        ],
+        [
+         -1.25,
+         20.703
+        ],
+        [
+         -1.0,
+         20.55
+        ],
+        [
+         -0.75,
+         20.403
+        ],
+        [
+         -0.5,
+         20.262
+        ],
+        [
+         -0.25,
+         20.128
+        ],
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         19.878
+        ],
+        [
+         0.5,
+         19.762
+        ],
+        [
+         0.75,
+         19.653
+        ],
+        [
+         1.0,
+         19.55
+        ],
+        [
+         1.25,
+         19.453
+        ],
+        [
+         1.5,
+         19.363
+        ],
+        [
+         1.75,
+         19.278
+        ],
+        [
+         2.0,
+         19.2
+        ],
+        [
+         2.25,
+         19.128
+        ],
+        [
+         2.5,
+         19.062
+        ],
+        [
+         2.75,
+         19.003
+        ],
+        [
+         3.0,
+         18.95
+        ],
+        [
+         3.25,
+         18.903
+        ],
+        [
+         3.5,
+         18.863
+        ],
+        [
+         3.75,
+         18.828
+        ],
+        [
+         4.0,
+         18.8
+        ],
+        [
+         4.25,
+         18.778
+        ],
+        [
+         4.5,
+         18.762
+        ],
+        [
+         4.75,
+         18.753
+        ],
+        [
+         5.0,
+         18.75
+        ],
+        [
+         5.25,
+         18.753
+        ],
+        [
+         5.5,
+         18.762
+        ],
+        [
+         5.75,
+         18.778
+        ],
+        [
+         6.0,
+         18.8
+        ],
+        [
+         6.25,
+         18.828
+        ],
+        [
+         6.5,
+         18.863
+        ],
+        [
+         6.75,
+         18.903
+        ],
+        [
+         7.0,
+         18.95
+        ],
+        [
+         7.25,
+         19.003
+        ],
+        [
+         7.5,
+         19.062
+        ],
+        [
+         7.75,
+         19.128
+        ],
+        [
+         8.0,
+         19.2
+        ]
+       ],
+       "tone": "blue",
+       "label": "old smile",
+       "lat": [
+        6.5,
+        18.8625
+       ],
+       "ldy": -16
+      },
+      {
+       "series": "sh",
+       "chart": "c",
+       "pts": [
+        [
+         -8.0,
+         23.75
+        ],
+        [
+         -7.75,
+         23.503
+        ],
+        [
+         -7.5,
+         23.262
+        ],
+        [
+         -7.25,
+         23.028
+        ],
+        [
+         -7.0,
+         22.8
+        ],
+        [
+         -6.75,
+         22.578
+        ],
+        [
+         -6.5,
+         22.363
+        ],
+        [
+         -6.25,
+         22.153
+        ],
+        [
+         -6.0,
+         21.95
+        ],
+        [
+         -5.75,
+         21.753
+        ],
+        [
+         -5.5,
+         21.562
+        ],
+        [
+         -5.25,
+         21.378
+        ],
+        [
+         -5.0,
+         21.2
+        ],
+        [
+         -4.75,
+         21.028
+        ],
+        [
+         -4.5,
+         20.863
+        ],
+        [
+         -4.25,
+         20.703
+        ],
+        [
+         -4.0,
+         20.55
+        ],
+        [
+         -3.75,
+         20.403
+        ],
+        [
+         -3.5,
+         20.262
+        ],
+        [
+         -3.25,
+         20.128
+        ],
+        [
+         -3.0,
+         20.0
+        ],
+        [
+         -2.75,
+         19.878
+        ],
+        [
+         -2.5,
+         19.762
+        ],
+        [
+         -2.25,
+         19.653
+        ],
+        [
+         -2.0,
+         19.55
+        ],
+        [
+         -1.75,
+         19.453
+        ],
+        [
+         -1.5,
+         19.363
+        ],
+        [
+         -1.25,
+         19.278
+        ],
+        [
+         -1.0,
+         19.2
+        ],
+        [
+         -0.75,
+         19.128
+        ],
+        [
+         -0.5,
+         19.062
+        ],
+        [
+         -0.25,
+         19.003
+        ],
+        [
+         0.0,
+         18.95
+        ],
+        [
+         0.25,
+         18.903
+        ],
+        [
+         0.5,
+         18.863
+        ],
+        [
+         0.75,
+         18.828
+        ],
+        [
+         1.0,
+         18.8
+        ],
+        [
+         1.25,
+         18.778
+        ],
+        [
+         1.5,
+         18.762
+        ],
+        [
+         1.75,
+         18.753
+        ],
+        [
+         2.0,
+         18.75
+        ],
+        [
+         2.25,
+         18.753
+        ],
+        [
+         2.5,
+         18.762
+        ],
+        [
+         2.75,
+         18.778
+        ],
+        [
+         3.0,
+         18.8
+        ],
+        [
+         3.25,
+         18.828
+        ],
+        [
+         3.5,
+         18.863
+        ],
+        [
+         3.75,
+         18.903
+        ],
+        [
+         4.0,
+         18.95
+        ],
+        [
+         4.25,
+         19.003
+        ],
+        [
+         4.5,
+         19.062
+        ],
+        [
+         4.75,
+         19.128
+        ],
+        [
+         5.0,
+         19.2
+        ]
+       ],
+       "tone": "purple",
+       "dash": true,
+       "label": "carried with spot",
+       "lat": [
+        -7.8,
+        20.5
+       ],
+       "ldx": 0,
+       "ldy": 0,
+       "lanchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So, under sticky delta, would at-the-money vol rise when price falls? Pause and decide.",
+     "ask": {
+      "q": "Under sticky delta, would at-the-money vol rise when price falls?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "No. The smile is carried along with spot, so the at-the-money point keeps the same place on the curve. Its vol doesn't move.",
+     "do": [
+      {
+       "series": "s1",
+       "chart": "c",
+       "pts": [
+        [
+         -3,
+         17
+        ],
+        [
+         -3,
+         28
+        ]
+       ],
+       "tone": "chalk",
+       "dash": true,
+       "width": 2,
+       "label": "new spot",
+       "lat": [
+        -3,
+        26.4
+       ],
+       "ldy": 0,
+       "ldx": 8,
+       "lanchor": "start"
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        -3,
+        20
+       ],
+       "text": "still 20",
+       "dx": 0,
+       "dy": 22,
+       "tone": "purple"
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        -3,
+        21.95
+       ],
+       "text": "21.95 if sticky strike",
+       "dx": 12,
+       "dy": -14,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Real markets sit somewhere between the two. That's why this is a mechanism, not a forecast.",
+     "do": [
+      {
+       "note": "k",
+       "chart": "c",
+       "at": [
+        3.2,
+        26.6
+       ],
+       "text": "real markets: in between",
+       "size": 22,
+       "tone": "amber",
+       "dx": 0,
+       "dy": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From a vol move to a hedge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does this matter? Delta is how much an option's price moves per one point move in the underlying price. The second-order Greeks class showed vanna: how that delta changes when vol changes.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the chain: price → vol → delta → hedging",
+       "size": 24
+      },
+      {
+       "box": "c1",
+       "x": 30,
+       "y": 90,
+       "w": 150,
+       "h": 70,
+       "text": "price falls",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "c2",
+       "x": 270,
+       "y": 90,
+       "w": 170,
+       "h": 70,
+       "text": "ATM vol rises",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ],
+       "label": "skew",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the chain runs like this. Price falls. Skew lifts the at-the-money vol. Vanna turns that vol move into a change in delta. And anyone hedging their delta now has to trade.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 530,
+       "y": 90,
+       "w": 170,
+       "h": 70,
+       "text": "deltas change",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ],
+       "label": "vanna",
+       "tone": "purple"
+      },
+      {
+       "box": "c4",
+       "x": 450,
+       "y": 230,
+       "w": 300,
+       "h": 80,
+       "text": "hedgers trade",
+       "sub": "buy or sell?",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Which way does that trade push price? It depends on who is short which options. And open interest, the count of open contracts, doesn't tell you that.",
+     "do": [
+      {
+       "pulse": "c4"
+      },
+      {
+       "box": "oi",
+       "x": 40,
+       "y": 230,
+       "w": 360,
+       "h": 80,
+       "text": "open interest",
+       "sub": "says how many, not who is short",
+       "tone": "chalk",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Skew turns a spot move into a vol move. Vanna turns a vol move into hedging flow. The direction of that flow is unobserved.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 380,
+       "text": "the direction of the flow is unobserved",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why all the lines meet",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On this desk, the OI Lab's terrain card draws smiles for SPX, NDX and RUT, one line per expiry, as a fan. Each line shows a strike's vol minus that expiry's at-the-money vol.",
+     "speak": "On this desk, the O I Lab's terrain card draws smiles for S P X, N D X and R U T, one line per expiry, as a fan. Each line shows a strike's vol minus that expiry's at-the-money vol.",
+     "do": [
+      {
+       "chart": "f",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 330,
+       "title": "sketch of the fan: vol minus ATM vol, three expiries",
+       "xd": [
+        -6,
+        6
+       ],
+       "yd": [
+        -3,
+        13
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         -6,
+         "lower strikes"
+        ],
+        [
+         0,
+         "ATM"
+        ],
+        [
+         6,
+         "higher"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      },
+      {
+       "series": "fn",
+       "chart": "f",
+       "pts": [
+        [
+         -6.0,
+         12.6
+        ],
+        [
+         -5.75,
+         11.859
+        ],
+        [
+         -5.5,
+         11.137
+        ],
+        [
+         -5.25,
+         10.434
+        ],
+        [
+         -5.0,
+         9.75
+        ],
+        [
+         -4.75,
+         9.084
+        ],
+        [
+         -4.5,
+         8.438
+        ],
+        [
+         -4.25,
+         7.809
+        ],
+        [
+         -4.0,
+         7.2
+        ],
+        [
+         -3.75,
+         6.609
+        ],
+        [
+         -3.5,
+         6.038
+        ],
+        [
+         -3.25,
+         5.484
+        ],
+        [
+         -3.0,
+         4.95
+        ],
+        [
+         -2.75,
+         4.434
+        ],
+        [
+         -2.5,
+         3.938
+        ],
+        [
+         -2.25,
+         3.459
+        ],
+        [
+         -2.0,
+         3.0
+        ],
+        [
+         -1.75,
+         2.559
+        ],
+        [
+         -1.5,
+         2.137
+        ],
+        [
+         -1.25,
+         1.734
+        ],
+        [
+         -1.0,
+         1.35
+        ],
+        [
+         -0.75,
+         0.984
+        ],
+        [
+         -0.5,
+         0.637
+        ],
+        [
+         -0.25,
+         0.309
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.25,
+         -0.291
+        ],
+        [
+         0.5,
+         -0.562
+        ],
+        [
+         0.75,
+         -0.816
+        ],
+        [
+         1.0,
+         -1.05
+        ],
+        [
+         1.25,
+         -1.266
+        ],
+        [
+         1.5,
+         -1.462
+        ],
+        [
+         1.75,
+         -1.641
+        ],
+        [
+         2.0,
+         -1.8
+        ],
+        [
+         2.25,
+         -1.941
+        ],
+        [
+         2.5,
+         -2.062
+        ],
+        [
+         2.75,
+         -2.166
+        ],
+        [
+         3.0,
+         -2.25
+        ],
+        [
+         3.25,
+         -2.316
+        ],
+        [
+         3.5,
+         -2.362
+        ],
+        [
+         3.75,
+         -2.391
+        ],
+        [
+         4.0,
+         -2.4
+        ],
+        [
+         4.25,
+         -2.391
+        ],
+        [
+         4.5,
+         -2.362
+        ],
+        [
+         4.75,
+         -2.316
+        ],
+        [
+         5.0,
+         -2.25
+        ],
+        [
+         5.25,
+         -2.166
+        ],
+        [
+         5.5,
+         -2.062
+        ],
+        [
+         5.75,
+         -1.941
+        ],
+        [
+         6.0,
+         -1.8
+        ]
+       ],
+       "tone": "red",
+       "label": "near expiry",
+       "lat": [
+        -4.6,
+        11.0
+       ],
+       "ldx": 10,
+       "ldy": 0,
+       "lanchor": "start"
+      },
+      {
+       "series": "fm",
+       "chart": "f",
+       "pts": [
+        [
+         -6.0,
+         5.76
+        ],
+        [
+         -5.75,
+         5.434
+        ],
+        [
+         -5.5,
+         5.115
+        ],
+        [
+         -5.25,
+         4.804
+        ],
+        [
+         -5.0,
+         4.5
+        ],
+        [
+         -4.75,
+         4.204
+        ],
+        [
+         -4.5,
+         3.915
+        ],
+        [
+         -4.25,
+         3.634
+        ],
+        [
+         -4.0,
+         3.36
+        ],
+        [
+         -3.75,
+         3.094
+        ],
+        [
+         -3.5,
+         2.835
+        ],
+        [
+         -3.25,
+         2.584
+        ],
+        [
+         -3.0,
+         2.34
+        ],
+        [
+         -2.75,
+         2.104
+        ],
+        [
+         -2.5,
+         1.875
+        ],
+        [
+         -2.25,
+         1.654
+        ],
+        [
+         -2.0,
+         1.44
+        ],
+        [
+         -1.75,
+         1.234
+        ],
+        [
+         -1.5,
+         1.035
+        ],
+        [
+         -1.25,
+         0.844
+        ],
+        [
+         -1.0,
+         0.66
+        ],
+        [
+         -0.75,
+         0.484
+        ],
+        [
+         -0.5,
+         0.315
+        ],
+        [
+         -0.25,
+         0.154
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.25,
+         -0.146
+        ],
+        [
+         0.5,
+         -0.285
+        ],
+        [
+         0.75,
+         -0.416
+        ],
+        [
+         1.0,
+         -0.54
+        ],
+        [
+         1.25,
+         -0.656
+        ],
+        [
+         1.5,
+         -0.765
+        ],
+        [
+         1.75,
+         -0.866
+        ],
+        [
+         2.0,
+         -0.96
+        ],
+        [
+         2.25,
+         -1.046
+        ],
+        [
+         2.5,
+         -1.125
+        ],
+        [
+         2.75,
+         -1.196
+        ],
+        [
+         3.0,
+         -1.26
+        ],
+        [
+         3.25,
+         -1.316
+        ],
+        [
+         3.5,
+         -1.365
+        ],
+        [
+         3.75,
+         -1.406
+        ],
+        [
+         4.0,
+         -1.44
+        ],
+        [
+         4.25,
+         -1.466
+        ],
+        [
+         4.5,
+         -1.485
+        ],
+        [
+         4.75,
+         -1.496
+        ],
+        [
+         5.0,
+         -1.5
+        ],
+        [
+         5.25,
+         -1.496
+        ],
+        [
+         5.5,
+         -1.485
+        ],
+        [
+         5.75,
+         -1.466
+        ],
+        [
+         6.0,
+         -1.44
+        ]
+       ],
+       "tone": "amber",
+       "label": "middle",
+       "lat": [
+        -6,
+        5.8
+       ],
+       "ldx": 6,
+       "ldy": -14,
+       "lanchor": "start"
+      },
+      {
+       "series": "ff",
+       "chart": "f",
+       "pts": [
+        [
+         -6.0,
+         2.7
+        ],
+        [
+         -5.75,
+         2.552
+        ],
+        [
+         -5.5,
+         2.406
+        ],
+        [
+         -5.25,
+         2.264
+        ],
+        [
+         -5.0,
+         2.125
+        ],
+        [
+         -4.75,
+         1.989
+        ],
+        [
+         -4.5,
+         1.856
+        ],
+        [
+         -4.25,
+         1.727
+        ],
+        [
+         -4.0,
+         1.6
+        ],
+        [
+         -3.75,
+         1.477
+        ],
+        [
+         -3.5,
+         1.356
+        ],
+        [
+         -3.25,
+         1.239
+        ],
+        [
+         -3.0,
+         1.125
+        ],
+        [
+         -2.75,
+         1.014
+        ],
+        [
+         -2.5,
+         0.906
+        ],
+        [
+         -2.25,
+         0.802
+        ],
+        [
+         -2.0,
+         0.7
+        ],
+        [
+         -1.75,
+         0.602
+        ],
+        [
+         -1.5,
+         0.506
+        ],
+        [
+         -1.25,
+         0.414
+        ],
+        [
+         -1.0,
+         0.325
+        ],
+        [
+         -0.75,
+         0.239
+        ],
+        [
+         -0.5,
+         0.156
+        ],
+        [
+         -0.25,
+         0.077
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.25,
+         -0.073
+        ],
+        [
+         0.5,
+         -0.144
+        ],
+        [
+         0.75,
+         -0.211
+        ],
+        [
+         1.0,
+         -0.275
+        ],
+        [
+         1.25,
+         -0.336
+        ],
+        [
+         1.5,
+         -0.394
+        ],
+        [
+         1.75,
+         -0.448
+        ],
+        [
+         2.0,
+         -0.5
+        ],
+        [
+         2.25,
+         -0.548
+        ],
+        [
+         2.5,
+         -0.594
+        ],
+        [
+         2.75,
+         -0.636
+        ],
+        [
+         3.0,
+         -0.675
+        ],
+        [
+         3.25,
+         -0.711
+        ],
+        [
+         3.5,
+         -0.744
+        ],
+        [
+         3.75,
+         -0.773
+        ],
+        [
+         4.0,
+         -0.8
+        ],
+        [
+         4.25,
+         -0.823
+        ],
+        [
+         4.5,
+         -0.844
+        ],
+        [
+         4.75,
+         -0.861
+        ],
+        [
+         5.0,
+         -0.875
+        ],
+        [
+         5.25,
+         -0.886
+        ],
+        [
+         5.5,
+         -0.894
+        ],
+        [
+         5.75,
+         -0.898
+        ],
+        [
+         6.0,
+         -0.9
+        ]
+       ],
+       "tone": "blue",
+       "label": "far",
+       "lat": [
+        -6,
+        2.7
+       ],
+       "ldx": 6,
+       "ldy": -14,
+       "lanchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Every line in that fan crosses at one point. Why? Pause and decide.",
+     "ask": {
+      "q": "Why do all the lines on the OI Lab's fan meet at one point?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "dot": "pin",
+       "chart": "f",
+       "at": [
+        0,
+        0
+       ],
+       "text": "?",
+       "dx": 0,
+       "dy": 24,
+       "tone": "amber",
+       "size": 22,
+       "r": 7
+      }
+     ]
+    },
+    {
+     "say": "Because each line is a strike's vol minus the at-the-money vol. At the money, that difference is zero by construction, for every expiry. It isn't a coincidence in the data.",
+     "do": [
+      {
+       "hide": "pin"
+      },
+      {
+       "dot": "pin2",
+       "chart": "f",
+       "at": [
+        0,
+        0
+       ],
+       "text": "ATM − ATM = 0",
+       "dx": 0,
+       "dy": 24,
+       "tone": "amber",
+       "size": 20,
+       "r": 7
+      }
+     ]
+    },
+    {
+     "say": "Notice too that the near expiry bends harder than the far ones. This is a sketch of the shape, not real data.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 420,
+       "text": "near expiries bend harder (a sketch, not data)",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading SPX, 20 October 2026",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a real reading from the lab, on 20 October 2026. On the nearest SPX expiry, vol reached 4 points above at-the-money about 1.3 percent below the pinch, near 7620. The pinch is where the lines meet.",
+     "speak": "Here's a real reading from the lab, on 20 October 2026. On the nearest S P X expiry, vol reached 4 points above at-the-money about one point three percent below the pinch, near 7620. The pinch is where the lines meet.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 330,
+       "title": "nearest SPX expiry: the lesson's two readings",
+       "xd": [
+        7500,
+        8000
+       ],
+       "yd": [
+        -1,
+        6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ],
+        [
+         4,
+         "+4"
+        ]
+       ],
+       "xt": [
+        [
+         7500,
+         "7500"
+        ],
+        [
+         7600,
+         "7600"
+        ],
+        [
+         7700,
+         "7700"
+        ],
+        [
+         7800,
+         "7800"
+        ],
+        [
+         7900,
+         "7900"
+        ],
+        [
+         8000,
+         "8000"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      },
+      {
+       "series": "dn",
+       "chart": "r",
+       "pts": [
+        [
+         7720,
+         0
+        ],
+        [
+         7620,
+         4
+        ]
+       ],
+       "tone": "red",
+       "ms": 900
+      },
+      {
+       "dot": "pn",
+       "chart": "r",
+       "at": [
+        7720,
+        0
+       ],
+       "text": "pinch",
+       "dy": 22
+      },
+      {
+       "dot": "d1",
+       "chart": "r",
+       "at": [
+        7620,
+        4
+       ],
+       "text": "+4 near 7620 (−1.3%)",
+       "dx": -10,
+       "dy": -18,
+       "anchor": "end",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On the upside it took about 3 percent, near 7950, to climb the same 4 points. So the downside wing climbs more than twice as steeply. That's strong put skew.",
+     "do": [
+      {
+       "series": "up",
+       "chart": "r",
+       "pts": [
+        [
+         7720,
+         0
+        ],
+        [
+         7950,
+         4
+        ]
+       ],
+       "tone": "green",
+       "ms": 900
+      },
+      {
+       "dot": "d2",
+       "chart": "r",
+       "at": [
+        7950,
+        4
+       ],
+       "text": "+4 near 7950 (+3%)",
+       "dx": -10,
+       "dy": -18,
+       "anchor": "end",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two open-interest levels sat in the expensive zone: the put wall at 7665.7 and the major wall at 7615.7. A move down into them would reprice those options fastest.",
+     "speak": "Two open interest levels sat in the expensive zone: the put wall at seventy six sixty five point seven and the major wall at seventy six fifteen point seven. A move down into them would reprice those options fastest.",
+     "do": [
+      {
+       "series": "w1",
+       "chart": "r",
+       "pts": [
+        [
+         7665.7,
+         -1
+        ],
+        [
+         7665.7,
+         3.2
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "width": 2,
+       "label": "put wall",
+       "lat": [
+        7665.7,
+        3.2
+       ],
+       "ldy": -10,
+       "ldx": 4,
+       "lanchor": "start"
+      },
+      {
+       "series": "w2",
+       "chart": "r",
+       "pts": [
+        [
+         7615.7,
+         -1
+        ],
+        [
+         7615.7,
+         3.2
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "width": 2,
+       "label": "major wall",
+       "lat": [
+        7615.7,
+        3.2
+       ],
+       "ldy": -10,
+       "ldx": -4,
+       "lanchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "What a trader takes from it: protection costs a premium, so collars and put spreads cost more to hold. What a trader doesn't take from it: a forecast that price will fall. The price of protection can stay high for a long time.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 425,
+       "text": "a price of protection, not a forecast of a fall",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Desks don't trade the smile as one object. They trade pieces of it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "desks trade pieces of the smile",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Risk reversals: one wing against the other, to take a view on where the premium sits.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 72,
+       "text": "risk reversals",
+       "sub": "one wing against the other",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Collars and put spreads: selling the other wing to cut the cost of protection.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 72,
+       "text": "collars and put spreads",
+       "sub": "sell a wing to cut the cost of protection",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Calendars: near expiries bend harder than far ones, so the difference can be traded around an event.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 60,
+       "y": 245,
+       "w": 680,
+       "h": 72,
+       "text": "calendars",
+       "sub": "near bends harder than far, around an event",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And in FX, the 25-delta risk reversal and butterfly are the quoted prices themselves. The FX options quoting class builds them.",
+     "speak": "And in F X, the twenty five delta risk reversal and butterfly are the quoted prices themselves. The F X options quoting class builds them.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 60,
+       "y": 330,
+       "w": 680,
+       "h": 72,
+       "text": "FX: 25-delta RR and BF are the quotes",
+       "sub": "see the FX options quoting class",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Against its own history",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The other everyday use is relative value: compare today's skew with its own history.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "today's skew vs its own history",
+       "size": 24
+      },
+      {
+       "line": "ax",
+       "points": [
+        [
+         80,
+         200
+        ],
+        [
+         720,
+         200
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "lf",
+       "x": 120,
+       "y": 236,
+       "text": "flatter",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "md",
+       "x": 400,
+       "y": 236,
+       "text": "usual",
+       "size": 22
+      },
+      {
+       "note": "rt",
+       "x": 680,
+       "y": 236,
+       "text": "steeper",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Far steeper than usual is read as unusual fear. Flatter than usual is read as complacency.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 470,
+       "y": 110,
+       "w": 270,
+       "h": 60,
+       "text": "read as: fear",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "box": "f2",
+       "x": 60,
+       "y": 110,
+       "w": 300,
+       "h": 60,
+       "text": "read as: complacency",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That's a statement about pricing. The step from there to a forecast of price is exactly the step that hasn't been shown to work.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 100,
+       "y": 290,
+       "w": 260,
+       "h": 80,
+       "text": "about pricing",
+       "sub": "a fair read",
+       "tone": "green"
+      },
+      {
+       "box": "s2",
+       "x": 440,
+       "y": 290,
+       "w": 260,
+       "h": 80,
+       "text": "a price forecast",
+       "sub": "not shown",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ],
+       "dash": true,
+       "tone": "red"
+      },
+      {
+       "cross": "s2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways the smile gets misread. Skew is a price, not a forecast. A steep put wing says protection is expensive. It doesn't say the protection will pay.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "where the smile gets misread",
+       "size": 24
+      },
+      {
+       "box": "k0",
+       "x": 60,
+       "y": 66,
+       "w": 680,
+       "h": 62,
+       "text": "Skew is a price, not a forecast",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Sticky strike is an assumption. If the market re-centres the smile on spot, at-the-money vol barely moves.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 138,
+       "w": 680,
+       "h": 62,
+       "text": "Sticky strike is an assumption",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The dealer sign is unobserved. Any story that ends in 'so dealers must buy' rests on assuming who is long and who is short.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 60,
+       "y": 210,
+       "w": 680,
+       "h": 62,
+       "text": "The dealer sign is unobserved",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Thin wings are noisy. Far-out strikes trade rarely, so their vols jump around, and the in-the-money half of each curve mostly echoes the other side. Read the out-of-the-money half and ignore the kinks.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 60,
+       "y": 282,
+       "w": 680,
+       "h": 62,
+       "text": "Thin wings are noisy",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And on the lab, the smile is live, 15 minutes delayed, while levels and open interest come from the last saved snapshot. So the pinch and the spot line can differ.",
+     "do": [
+      {
+       "box": "k4",
+       "x": 60,
+       "y": 354,
+       "w": 680,
+       "h": 62,
+       "text": "Live smile vs a saved snapshot",
+       "tone": "chalk",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: steep skew, so down?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One last question. A trader says: put skew is steep, so the S&P is going down. What's wrong with that? Pause and decide.",
+     "speak": "One last question. A trader says: put skew is steep, so the S and P is going down. What's wrong with that? Pause and decide.",
+     "ask": {
+      "q": "\"Put skew is steep, so SPX is going down.\" What is wrong with that?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 110,
+       "y": 70,
+       "w": 580,
+       "h": 80,
+       "text": "\"put skew is steep,\nso SPX is going down\"",
+       "tone": "chalk",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Skew is the price of protection, set by demand and risk appetite. It can stay steep for months while price rises.",
+     "do": [
+      {
+       "cross": "q"
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 70,
+       "text": "skew = price of protection",
+       "sub": "can stay steep for months while price rises",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Skew and positioning haven't been shown to predict direction reliably. And the dealer sign that any hedging story relies on is unobserved.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 280,
+       "w": 680,
+       "h": 70,
+       "text": "no reliable direction shown",
+       "sub": "and the dealer sign is unobserved",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: vol and gamma",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, what has this desk actually tested? First, implied vol itself. Put inside the daily range forecast, it beat the plain forecast on all seven FX and gold markets, and implied vol carried almost all of that gain. That held up.",
+     "speak": "Now, what has this desk actually tested? First, implied vol itself. Put inside the daily range forecast, it beat the plain forecast on all seven F X and gold markets, and implied vol carried almost all of that gain. That held up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "what our tests found (ledger, 28 Nov 2026)",
+       "size": 24
+      },
+      {
+       "box": "e1",
+       "x": 50,
+       "y": 66,
+       "w": 700,
+       "h": 90,
+       "text": "implied vol → the day's range: held up",
+       "sub": "7 of 7 FX + gold; IV carries almost all of it",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, the gamma sign. The lesson's box says it predicts next-day range on the Nasdaq. That box is out of date. After a re-run, the Nasdaq result is too small to tell. It did show on S&P futures, but on both, implied vol already soaks up about two-thirds to three-quarters of it, and what is left is too small to see.",
+     "speak": "Second, the gamma sign. The lesson's box says it predicts next-day range on the Nasdaq. That box is out of date. After a re-run, the Nasdaq result is too small to tell. It did show on S and P futures, but on both, implied vol already soaks up about two-thirds to three-quarters of it, and what is left is too small to see.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 50,
+       "y": 170,
+       "w": 700,
+       "h": 90,
+       "text": "gamma sign → next-day range: mostly implied vol",
+       "sub": "lesson box out of date; the rest too small to tell",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Third, open-interest walls and max pain did not beat placebo levels, made-up levels used as a control. Nothing found there. And none of it is a direction signal.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 50,
+       "y": 274,
+       "w": 700,
+       "h": 90,
+       "text": "walls and max pain: nothing found",
+       "sub": "no better than placebo levels",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "note": "k",
+       "x": 400,
+       "y": 400,
+       "text": "range statements only, never direction",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: skew",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's box also says skew itself hasn't been tested here. That's out of date too.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "skew itself: since tested (lesson box out of date)",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Using options skew to choose which line touches to fade was tested, and it didn't work.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 50,
+       "y": 66,
+       "w": 700,
+       "h": 80,
+       "text": "skew to pick fades at the lines: nothing found",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Adding Cboe's SKEW index to the range forecast: for the Nasdaq's next session, no gain was found. For the S&P, and over five sessions, it's too small to tell.",
+     "speak": "Adding see-bo's skew index to the range forecast: for the Nasdaq's next session, no gain was found. For the S and P, and over five sessions, it's too small to tell.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 50,
+       "y": 160,
+       "w": 700,
+       "h": 90,
+       "text": "SKEW index → range: no gain on NQ next day",
+       "sub": "S&P and 5-day: too small to tell",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And the risk reversal as a direction signal wasn't shown: on FX the next-day test found nothing, and the rest is too small to tell.",
+     "speak": "And the risk reversal as a direction signal wasn't shown: on F X the next-day test found nothing, and the rest is too small to tell.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 50,
+       "y": 264,
+       "w": 700,
+       "h": 80,
+       "text": "risk reversal → direction: not shown",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So read the smile as context for how much a move costs. A description, not advice.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 390,
+       "text": "the smile = context for what a move costs",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The smile is the price of protection by strike: lowest near the money, higher in the wings, and on equity indices higher on the downside.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 74,
+       "w": 660,
+       "h": 84,
+       "text": "The smile = the price of protection by strike",
+       "sub": "equity indices: the downside costs more",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two numbers describe it. The risk reversal measures the tilt, and the butterfly measures the tails.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 176,
+       "w": 660,
+       "h": 84,
+       "text": "Risk reversal = the tilt (2·a·x)",
+       "sub": "butterfly = the tails (b·x²)",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And skew links price to vol. With the smile fixed in strikes, a drop lifts at-the-money vol by about the size of a, times the size of the move. Who hedges which way is unobserved.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 84,
+       "text": "Sticky strike: a drop lifts ATM vol ≈ |a|·|m|",
+       "sub": "the hedging direction is unobserved",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the derivation, and its Visual Guide has a live smile you can bend. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson + Visual Guide: a live smile you can bend",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
