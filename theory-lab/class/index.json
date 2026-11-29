@@ -974,6 +974,13 @@
    "lesson": "lessons/random-matrix-theory.html"
   },
   {
+   "slug": "recurrent-networks-lstm-gru",
+   "title": "Recurrent networks: LSTM and GRU, from scratch",
+   "minutes": 20,
+   "blurb": "Why order matters, why a plain recurrent network forgets, and how the LSTM's additive memory belt and the GRU's blend keep the training signal alive, with a tiny LSTM worked by hand. No maths background needed.",
+   "lesson": "lessons/recurrent-networks-lstm-gru.html"
+  },
+  {
    "slug": "regime-switching-state-space",
    "title": "Regime-switching state space models, from scratch",
    "minutes": 21,
