@@ -1,0 +1,2941 @@
+{
+ "slug": "data-cleaning-outliers-missing-data",
+ "title": "Cleaning market data, from scratch",
+ "lesson": "lessons/data-cleaning-outliers-missing-data.html",
+ "minutes": 20,
+ "blurb": "Fat fingers, frozen feeds, halts and doubled ticks: how to catch them with a median-based filter that only looks backwards, why whole-sample cleaning is a lookahead bug, and why an extreme print can be a real trade.",
+ "sources": [
+  "lessons/data-cleaning-outliers-missing-data.html",
+  "js/deskEvidence.js: no data-cleaning entry (lesson verdict: not tested here)",
+  "forge/data_screens.py, forge/bars.py, .claude/skills/data-rules/references/loaders.md, analysis/output/data_screens/GOLD/SUMMARY.md"
+ ],
+ "scenes": [
+  {
+   "title": "Two copy editors",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with two copy editors. Each one is checking a long book for typos.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "two copy editors",
+       "size": 26
+      },
+      {
+       "icon": "book",
+       "name": "scroll",
+       "x": 355,
+       "y": 62,
+       "s": 0.85,
+       "tone": "blue",
+       "label": "a long manuscript"
+      }
+     ]
+    },
+    {
+     "say": "The good editor reads in order, sentence by sentence. A word that looks wrong, given everything read so far, gets flagged, and it's fixed using only what came before it.",
+     "do": [
+      {
+       "box": "g",
+       "x": 40,
+       "y": 215,
+       "w": 340,
+       "h": 100,
+       "text": "good editor",
+       "sub": "judges by the past",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The other editor reads the whole book first. Then they go back and change an unusual word in chapter two, because of how the author writes in chapter twenty.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 215,
+       "w": 340,
+       "h": 100,
+       "text": "other editor",
+       "sub": "judges by the future",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That second editor isn't being more careful. They're using information from the future to judge the past.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 590,
+       "y": 350,
+       "text": "uses chapter 20 to fix chapter 2",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Cleaning market data has exactly this trap. Judge today's price only against what had already happened, never against data from later on.",
+     "do": [
+      {
+       "hide": "ttl"
+      },
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "clean with the past only",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "pulse": "g"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where cleaning fits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Raw prices arrive from a data feed, a stream of quotes and trades from an exchange or a broker. They pass through a pipeline of steps before anyone uses them.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "cleaning: stage 3 of the data pipeline",
+       "size": 24
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 90,
+       "w": 160,
+       "h": 70,
+       "text": "raw feed",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 230,
+       "y": 90,
+       "w": 160,
+       "h": 70,
+       "text": "validate",
+       "sub": "spot problems",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "p3",
+       "x": 420,
+       "y": 90,
+       "w": 160,
+       "h": 70,
+       "text": "clean",
+       "sub": "fix them",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "p4",
+       "x": 610,
+       "y": 90,
+       "w": 150,
+       "h": 70,
+       "text": "research",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "arrow": [
+        "p2",
+        "p3"
+       ]
+      },
+      {
+       "arrow": [
+        "p3",
+        "p4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Cleaning is stage three: the step that fixes what validation flagged. This class is that stage in full.",
+     "do": [
+      {
+       "pulse": "p3"
+      }
+     ]
+    },
+    {
+     "say": "Real feeds go wrong in four concrete ways. Each one has its own signature, and each one has a wrong fix that looks perfectly reasonable.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 205,
+       "w": 350,
+       "h": 60,
+       "text": "1. bad or fat-finger prints",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "f2",
+       "x": 410,
+       "y": 205,
+       "w": 350,
+       "h": 60,
+       "text": "2. stale quotes",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 280,
+       "w": 350,
+       "h": 60,
+       "text": "3. halts and gaps",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "f4",
+       "x": 410,
+       "y": 280,
+       "w": 350,
+       "h": 60,
+       "text": "4. duplicate or disordered times",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Think of a phone call: a wrong number shouted once, a line gone silent, a call that really drops, the same voicemail twice. Four problems, four different fixes.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "four problems, four fixes: no universal patch",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Failure 1: the fat finger",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, the bad print, often called a fat finger. One trade or quote at a price wildly out of line with everything around it.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "failure 1: a fat-finger print",
+       "size": 26
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 350,
+       "title": "price, tick by tick",
+       "xd": [
+        0.5,
+        6.5
+       ],
+       "yd": [
+        0,
+        5
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.02
+        ],
+        [
+         2,
+         1.01
+        ],
+        [
+         3,
+         1.03
+        ],
+        [
+         4,
+         1.02
+        ],
+        [
+         5,
+         4.5
+        ],
+        [
+         6,
+         1.03
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Classically, it's a typing error: an extra zero, or a decimal point in the wrong place. Here, 4.50 was typed where 1.045 was meant. It can also be a glitch that corrupts one message on the way.",
+     "speak": "Classically, it's a typing error: an extra zero, or a decimal point in the wrong place. Here, four point five nought was typed where one point nought four five was meant. It can also be a glitch that corrupts one message on the way.",
+     "do": [
+      {
+       "dot": "sp",
+       "chart": "c",
+       "at": [
+        5,
+        4.5
+       ],
+       "text": "4.50",
+       "dx": 12,
+       "dy": 4,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The signature is distinctive. One isolated tick, miles from its neighbours, and then the price snaps straight back to where it was.",
+     "do": [
+      {
+       "box": "sig",
+       "x": 540,
+       "y": 120,
+       "w": 230,
+       "h": 150,
+       "text": "signature:\none wild tick,\nthen a snap back",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Left in, that one tick fakes a huge move up and a huge move down. Anything that measures volatility is fooled.",
+     "do": [
+      {
+       "note": "n",
+       "x": 655,
+       "y": 320,
+       "text": "fakes two huge moves",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Failure 2: the stale quote",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Second, the stale quote. The connection to the feed stays up. No disconnect, no error code. But the prices quietly stop refreshing.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "failure 2: a stale quote",
+       "size": 26
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 300,
+       "title": "what the feed shows (illustration)",
+       "xd": [
+        0.5,
+        10.5
+       ],
+       "yd": [
+        1.014,
+        1.03
+       ],
+       "yt": [
+        [
+         1.016,
+         "1.016"
+        ],
+        [
+         1.022,
+         "1.022"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.02
+        ],
+        [
+         2,
+         1.023
+        ],
+        [
+         3,
+         1.019
+        ],
+        [
+         4,
+         1.024
+        ],
+        [
+         5,
+         1.022
+        ],
+        [
+         6,
+         1.022
+        ],
+        [
+         7,
+         1.022
+        ],
+        [
+         8,
+         1.022
+        ],
+        [
+         9,
+         1.022
+        ],
+        [
+         10,
+         1.022
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The same price repeats, minute after minute, while the real market has moved on. Like a phone line that stays connected while the other person has gone silent.",
+     "do": [
+      {
+       "gap": "fz",
+       "chart": "c",
+       "top": [
+        [
+         5,
+         1.0245
+        ],
+        [
+         10,
+         1.0245
+        ]
+       ],
+       "bot": [
+        [
+         5,
+         1.0195
+        ],
+        [
+         10,
+         1.0195
+        ]
+       ],
+       "tone": "red",
+       "op": 0.15
+      },
+      {
+       "note": "fzl",
+       "chart": "c",
+       "at": [
+        7.5,
+        1.0255
+       ],
+       "text": "frozen",
+       "tone": "red",
+       "size": 19
+      },
+      {
+       "chip": "up",
+       "x": 655,
+       "y": 120,
+       "text": "connection: UP",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. Why is a stale quote often more dangerous than the feed simply disconnecting? Pause and decide.",
+     "ask": {
+      "q": "Why is a stale quote more dangerous to catch than an outright disconnect?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "A disconnect shows up in the connection status, so a system gets an honest answer. A stale feed says it's fine. Only a check on the content, is the price actually changing, can catch it.",
+     "do": [
+      {
+       "pulse": "up"
+      },
+      {
+       "box": "a",
+       "x": 540,
+       "y": 170,
+       "w": 230,
+       "h": 120,
+       "text": "check the content,\nnot the connection",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Failure 3: halts and gaps",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Third, halts and gaps. Here, trading genuinely stops. A circuit breaker, a scheduled closure, or a liquidity event.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "failure 3: a halt is a real event",
+       "size": 26
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 330,
+       "title": "price (illustration)",
+       "xd": [
+        0.5,
+        11.5
+       ],
+       "yd": [
+        92,
+        102
+       ],
+       "yt": [
+        [
+         94,
+         "94"
+        ],
+        [
+         97,
+         "97"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         11,
+         "11"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         100.0
+        ],
+        [
+         2,
+         100.2
+        ],
+        [
+         3,
+         99.9
+        ],
+        [
+         4,
+         100.1
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then it resumes, often at a meaningfully different price. A real jump, on either side of a real silence.",
+     "do": [
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         9,
+         94.0
+        ],
+        [
+         10,
+         94.3
+        ],
+        [
+         11,
+         94.1
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "hl",
+       "chart": "c",
+       "at": [
+        6.5,
+        97
+       ],
+       "text": "halt: no trades",
+       "tone": "red",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Unlike a stale quote, nothing here is an error. So the job isn't to fix the gap. It's to record it honestly, as a stretch with no valid prices.",
+     "do": [
+      {
+       "box": "k",
+       "x": 540,
+       "y": 110,
+       "w": 230,
+       "h": 140,
+       "text": "not an error:\nrecord it as\nmissing",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's neither a bad tick nor an ordinary quiet spell. Keep this picture; we'll come back to it.",
+     "do": [
+      {
+       "note": "n",
+       "x": 655,
+       "y": 300,
+       "text": "not a bad tick,\nnot a quiet spell",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Failure 4: duplicates and disorder",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Fourth, timestamps, the clock time on each tick. Networks resend messages, feeds get merged, and clocks drift apart.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "failure 4: duplicate or out-of-order times",
+       "size": 24
+      },
+      {
+       "chip": "t1",
+       "x": 110,
+       "y": 110,
+       "text": "09:00:01 · 1.020"
+      },
+      {
+       "chip": "t2",
+       "x": 300,
+       "y": 110,
+       "text": "09:00:02 · 1.024"
+      },
+      {
+       "chip": "t3",
+       "x": 490,
+       "y": 110,
+       "text": "09:00:03 · 1.021"
+      },
+      {
+       "chip": "t4",
+       "x": 680,
+       "y": 110,
+       "text": "09:00:04 · 1.025"
+      }
+     ]
+    },
+    {
+     "say": "So the same tick can arrive twice. A duplicate silently counts the same move twice, inflating the volume, or repeating a return.",
+     "do": [
+      {
+       "chip": "d2",
+       "x": 300,
+       "y": 180,
+       "text": "09:00:02 · 1.024",
+       "tone": "red"
+      },
+      {
+       "note": "dn",
+       "x": 300,
+       "y": 225,
+       "text": "same tick, twice",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Or two ticks arrive in the wrong order. Then a later step computes a return between two prices that were never actually next to each other in time.",
+     "do": [
+      {
+       "move": "t3",
+       "x": 680,
+       "y": 290
+      },
+      {
+       "move": "t4",
+       "x": 490,
+       "y": 290
+      },
+      {
+       "note": "on",
+       "x": 585,
+       "y": 340,
+       "text": "a return between non-neighbours",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's like hearing the end of a sentence before the beginning. Treat it as a real fault, not a footnote: sort by true time, and drop the repeats.",
+     "do": [
+      {
+       "note": "fx",
+       "x": 400,
+       "y": 400,
+       "text": "fix: sort by true time, remove duplicates",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why not just use the average?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do you catch a bad print? The obvious idea: compare each price with the average and the standard deviation, the usual measure of spread.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the average is fooled by its own target",
+       "size": 24
+      },
+      {
+       "box": "sc",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 64,
+       "text": "five test scores: 70, 72, 75, 78, 80",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Picture five test scores. Toy numbers: seventy, seventy-two, seventy-five, seventy-eight and eighty. The average is 75. The median, the middle score once you line them up, is also 75.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 110,
+       "y": 165,
+       "w": 260,
+       "h": 80,
+       "text": "average",
+       "sub": "75",
+       "tone": "blue"
+      },
+      {
+       "box": "d1",
+       "x": 430,
+       "y": 165,
+       "w": 260,
+       "h": 80,
+       "text": "median",
+       "sub": "75",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now one score is typed as a million by mistake. The average jumps to over two hundred thousand. It's useless as a yardstick now.",
+     "do": [
+      {
+       "hide": "sc"
+      },
+      {
+       "box": "sc2",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 64,
+       "text": "now: 70, 72, 75, 78, 1,000,000",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "count": "m1",
+       "from": 75,
+       "to": 200059,
+       "dp": 0
+      },
+      {
+       "pulse": "m1"
+      },
+      {
+       "note": "mn",
+       "x": 240,
+       "y": 280,
+       "text": "wrecked by one value",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The median doesn't move at all. It's still 75. The middle score is the same, however crazy the top one gets.",
+     "do": [
+      {
+       "pulse": "d1"
+      },
+      {
+       "note": "dn",
+       "x": 560,
+       "y": 280,
+       "text": "barely moves",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Statistics like the median are called robust: a few extreme values barely move them. That's what you need, to measure extremes without bending the ruler.",
+     "do": [
+      {
+       "box": "k",
+       "x": 160,
+       "y": 320,
+       "w": 480,
+       "h": 80,
+       "text": "robust = barely moved by extremes",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the rule: the centre",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build the standard outlier flag, one piece at a time. Call the prices x, numbered in the order they arrive: x one, x two, and so on. We're checking tick number i.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a robust, past-only outlier flag",
+       "size": 24
+      },
+      {
+       "chip": "x1",
+       "x": 100,
+       "y": 100,
+       "text": "x₁"
+      },
+      {
+       "chip": "x2",
+       "x": 190,
+       "y": 100,
+       "text": "x₂"
+      },
+      {
+       "chip": "x3",
+       "x": 280,
+       "y": 100,
+       "text": "…"
+      },
+      {
+       "chip": "x4",
+       "x": 380,
+       "y": 100,
+       "text": "xᵢ₋₁"
+      },
+      {
+       "chip": "xi",
+       "x": 540,
+       "y": 100,
+       "text": "xᵢ  ← checking this",
+       "tone": "amber"
+      },
+      {
+       "chip": "xf",
+       "x": 715,
+       "y": 100,
+       "text": "future",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "First, a centre. Take the median of the ticks that have already arrived, x one up to the tick just before i.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 200,
+       "size": 34,
+       "parts": [
+        [
+         "mᵢ = ",
+         "l"
+        ],
+        [
+         "median",
+         "med",
+         "amber"
+        ],
+        [
+         "(x₁, …, xᵢ₋₁)",
+         "past",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e1",
+       "part": "med",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Notice the brackets. Only past ticks go in. Tick i itself, and everything after it, are left out.",
+     "do": [
+      {
+       "reveal": "e1",
+       "part": "past"
+      },
+      {
+       "hl": "e1",
+       "part": "past",
+       "tone": "green"
+      },
+      {
+       "dim": "xf"
+      },
+      {
+       "note": "lo",
+       "x": 715,
+       "y": 140,
+       "text": "left out",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Why the median and not the average? Because, as we just saw, one wild value barely moves it.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 290,
+       "text": "median, not mean: one wild value can't drag it",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the rule: spread and score",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, a measure of spread, built the same way. For each past tick, how far is it from the centre? Then take the median of those distances.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "spread, score, flag",
+       "size": 26
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 105,
+       "size": 30,
+       "parts": [
+        [
+         "MADᵢ = median( ",
+         "l"
+        ],
+        [
+         "|xⱼ − mᵢ|",
+         "dist",
+         "amber"
+        ],
+        [
+         " ),  j < i",
+         "past",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e2",
+       "part": "dist",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's the median absolute deviation, or MAD for short. Again, only ticks before i are used. It's the robust stand-in for a standard deviation.",
+     "do": [
+      {
+       "reveal": "e2",
+       "part": "past"
+      },
+      {
+       "hl": "e2",
+       "part": "past",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now score the new tick. How far is it from the centre, measured in MADs? That's z.",
+     "do": [
+      {
+       "hl": "e2"
+      },
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 200,
+       "size": 32,
+       "parts": [
+        [
+         "zᵢ = ",
+         "l"
+        ],
+        [
+         "|xᵢ − mᵢ|",
+         "top",
+         "blue"
+        ],
+        [
+         " / ",
+         "sl"
+        ],
+        [
+         "MADᵢ",
+         "bot",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And flag it if z is bigger than a threshold, call it k. Ten is a common, generous choice.",
+     "do": [
+      {
+       "eq": "e4",
+       "x": 400,
+       "y": 290,
+       "size": 32,
+       "parts": [
+        [
+         "flag xᵢ  if  ",
+         "l"
+        ],
+        [
+         "zᵢ > k",
+         "k",
+         "green"
+        ],
+        [
+         "   (e.g. k = 10)",
+         "ex",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e4",
+       "part": "ex"
+      }
+     ]
+    },
+    {
+     "say": "Every piece uses only data from before tick i, so a live system could make exactly the same call. And flagging is detection; what to do next is a separate decision.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 375,
+       "text": "only the past → a live system makes the same call",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the yardstick",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's use real numbers from the lesson. A spread is ticking along: 1.02, 1.01, 1.03, 1.02.",
+     "speak": "Let's use real numbers from the lesson. A spread is ticking along: one point nought two, one point nought one, one point nought three, one point nought two.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: ticks 1 to 4",
+       "size": 26
+      },
+      {
+       "box": "t",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 60,
+       "text": "past ticks:  1.02   1.01   1.03   1.02",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Line them up in order: 1.01, 1.02, 1.02, 1.03. The middle two are both 1.02, so the median is 1.02.",
+     "speak": "Line them up in order: one point nought one, one point nought two, one point nought two, one point nought three. The middle two are both one point nought two, so the median is one point nought two.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 185,
+       "size": 30,
+       "parts": [
+        [
+         "median = ",
+         "l"
+        ],
+        [
+         "1.02",
+         "m",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now the distances from 1.02: nought, one hundredth, one hundredth, nought. Line those up: nought, nought, one hundredth, one hundredth. The middle two average to half a hundredth.",
+     "speak": "Now the distances from one point nought two: nought, one hundredth, one hundredth, nought. Line those up: nought, nought, one hundredth, one hundredth. The middle two average to half a hundredth.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 250,
+       "size": 28,
+       "parts": [
+        [
+         "distances: 0, 0.01, 0.01, 0",
+         "d"
+        ],
+        [
+         "  →  MAD = ",
+         "a"
+        ],
+        [
+         "0.005",
+         "v",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "e2",
+       "part": "v"
+      }
+     ]
+    },
+    {
+     "say": "So the typical deviation is 0.005. That's our yardstick, built only from ticks one to four.",
+     "speak": "So the typical deviation is zero point nought nought five. That's our yardstick, built only from ticks one to four.",
+     "do": [
+      {
+       "hl": "e2",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then tick five arrives at 4.50, a keying error. How many MADs is it from the median? Pause and work it out.",
+     "speak": "Then tick five arrives at four point five nought, a keying error. How many MADs is it from the median? Pause and work it out.",
+     "ask": {
+      "q": "Median 1.02, MAD 0.005, new tick 4.50. How many MADs away is it?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "n5",
+       "x": 250,
+       "y": 320,
+       "w": 300,
+       "h": 70,
+       "text": "tick 5 = 4.50",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: 696 MADs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The distance is 4.50 minus 1.02, which is 3.48. Divide by the MAD of 0.005.",
+     "speak": "The distance is four point five nought minus one point nought two, which is three point four eight. Divide by the MAD of zero point nought nought five.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "tick 5 is 696 MADs out",
+       "size": 26
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 95,
+       "size": 30,
+       "parts": [
+        [
+         "z = 3.48 / 0.005 = ",
+         "l"
+        ],
+        [
+         "696",
+         "z",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's 696 MADs. Even a generous threshold of ten flags it at once.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "z"
+      },
+      {
+       "hl": "e",
+       "part": "z",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On a chart, the band is the median plus or minus ten MADs, from 0.97 to 1.07. Built from ticks one to four only. Tick five is way above it.",
+     "speak": "On a chart, the band is the median plus or minus ten MADs, from zero point nine seven to one point nought seven. Built from ticks one to four only. Tick five is way above it.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 140,
+       "w": 470,
+       "h": 280,
+       "title": "",
+       "xd": [
+        0.5,
+        6.5
+       ],
+       "yd": [
+        0.5,
+        5
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "gap": "band",
+       "chart": "c",
+       "top": [
+        [
+         0.5,
+         1.07
+        ],
+        [
+         5.5,
+         1.07
+        ]
+       ],
+       "bot": [
+        [
+         0.5,
+         0.97
+        ],
+        [
+         5.5,
+         0.97
+        ]
+       ],
+       "tone": "green",
+       "op": 0.35
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.02
+        ],
+        [
+         2,
+         1.01
+        ],
+        [
+         3,
+         1.03
+        ],
+        [
+         4,
+         1.02
+        ],
+        [
+         5,
+         4.5
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d5",
+       "chart": "c",
+       "at": [
+        5,
+        4.5
+       ],
+       "text": "flag",
+       "dx": 12,
+       "dy": 4,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Notice what we never needed: tick six. The check could be made live, the moment tick five arrived.",
+     "do": [
+      {
+       "box": "k",
+       "x": 560,
+       "y": 170,
+       "w": 210,
+       "h": 130,
+       "text": "never needed\ntick 6",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The full-sample trap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the tempting shortcut. Take all six ticks, find their average and standard deviation, and remove anything more than five standard deviations out. Would that catch the 4.50? Pause and decide.",
+     "speak": "Now the tempting shortcut. Take all six ticks, find their average and standard deviation, and remove anything more than five standard deviations out. Would that catch the four point five nought? Pause and decide.",
+     "ask": {
+      "q": "Using the mean and standard deviation of all six ticks, is 4.50 more than 5 standard deviations out?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the trap: whole-sample statistics",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "box": "t",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 60,
+       "text": "all six:  1.02  1.01  1.03  1.02  4.50  1.03",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "No. The average of all six is about 1.60, and the standard deviation is about 1.42. The bad tick has dragged both towards itself.",
+     "speak": "No. The average of all six is about one point six nought, and the standard deviation is about one point four two. The bad tick has dragged both towards itself.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 190,
+       "size": 28,
+       "parts": [
+        [
+         "mean ≈ 1.60,   SD ≈ 1.42",
+         "a",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the 4.50 scores only about 2.0 standard deviations. It sails past a five sigma rule. The outlier has bent its own ruler.",
+     "speak": "So the four point five nought scores only about two point nought standard deviations. It sails past a five sigma rule. The outlier has bent its own ruler.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 255,
+       "size": 30,
+       "parts": [
+        [
+         "(4.50 − 1.60) / 1.42 ≈ ",
+         "l"
+        ],
+        [
+         "2.0",
+         "z",
+         "red"
+        ],
+        [
+         "  <  5",
+         "r"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 310,
+       "text": "passes the 5σ rule: missed",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And there's a deeper problem. Even a robust version run over all six needs tick six to judge tick five. Tick six hadn't happened yet. That's the second copy editor.",
+     "do": [
+      {
+       "box": "k",
+       "x": 130,
+       "y": 345,
+       "w": 540,
+       "h": 70,
+       "text": "whole sample = judging tick 5 with tick 6",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's practice rounds. Round one: median 1.11, MAD 0.01, and a new tick 0.14 away. That's 14 MADs. Flagged.",
+     "speak": "Now the lesson's practice rounds. Round one: median one point one one, MAD zero point nought one, and a new tick zero point one four away. That's 14 MADs. Flagged.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "practice rounds",
+       "size": 26
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 70,
+       "text": "1.10 1.12 1.11 1.13 1.11  →  new 1.25",
+       "sub": "median 1.11 · MAD 0.01 · z = 14 → flag",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Round two. Past ticks 0.85, 0.87, 0.86, 0.84. The new tick is 0.92. Work out the median, the MAD, and z. Is it flagged at ten? Pause and work it out.",
+     "speak": "Round two. Past ticks zero point eight five, zero point eight seven, zero point eight six, zero point eight four. The new tick is zero point nine two. Work out the median, the MAD, and z. Is it flagged at ten? Pause and work it out.",
+     "ask": {
+      "q": "Past ticks 0.85, 0.87, 0.86, 0.84; new tick 0.92. Median, MAD, z: flagged at 10?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "r2",
+       "x": 40,
+       "y": 165,
+       "w": 720,
+       "h": 70,
+       "text": "0.85 0.87 0.86 0.84  →  new 0.92",
+       "sub": "median ? · MAD ? · z ?",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The median is halfway between 0.85 and 0.86, so 0.855. The distances are 0.005, 0.015, 0.005 and 0.015, so the MAD is 0.01. Then z is 0.065 over 0.01, which is 6.5. Not flagged. A tick can be unusual without crossing the line.",
+     "speak": "The median is halfway between zero point eight five and zero point eight six, so zero point eight five five. The distances are zero point nought nought five, zero point nought one five, zero point nought nought five and zero point nought one five, so the MAD is zero point nought one. Then z is zero point nought six five over zero point nought one, which is six point five. Not flagged. A tick can be unusual without crossing the line.",
+     "do": [
+      {
+       "sub": "r2",
+       "text": "median 0.855 · MAD 0.01 · z = 6.5 → no flag"
+      },
+      {
+       "pulse": "r2"
+      }
+     ]
+    },
+    {
+     "say": "Round three, a new tick at 151.80. The median is 152.31 and the MAD is 0.03, so z is 0.51 over 0.03, which is 17. Flagged. Whether it's deleted is a separate decision.",
+     "speak": "Round three, a new tick at 151 point eight nought. The median is 152 point three one and the MAD is zero point nought three, so z is zero point five one over zero point nought three, which is 17. Flagged. Whether it's deleted is a separate decision.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 255,
+       "w": 720,
+       "h": 70,
+       "text": "152.30 152.34 152.28 152.36 152.31  →  new 151.80",
+       "sub": "median 152.31 · MAD 0.03 · z = 17 → flag",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "flagged ≠ deleted",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A second check: the plausible move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The rolling filter has a weak spot. Say it looks back over the last five ticks, and a cluster of bad prints arrives. Toy numbers: 1.01, 1.02, then 4.50, 4.48 and 4.52.",
+     "speak": "The rolling filter has a weak spot. Say it looks back over the last five ticks, and a cluster of bad prints arrives. Toy numbers: one point nought one, one point nought two, then four point five nought, four point four eight and four point five two.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "second check: a maximum plausible move",
+       "size": 24
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 450,
+       "h": 330,
+       "title": "a run of bad prints (illustration)",
+       "xd": [
+        0.5,
+        6.5
+       ],
+       "yd": [
+        0,
+        5
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.01
+        ],
+        [
+         2,
+         1.02
+        ],
+        [
+         3,
+         4.5
+        ],
+        [
+         4,
+         4.48
+        ],
+        [
+         5,
+         4.52
+        ]
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now a sixth tick prints at 4.49. Will the rolling MAD filter, looking back over those five, flag it? Pause and decide.",
+     "speak": "Now a sixth tick prints at four point four nine. Will the rolling MAD filter, looking back over those five, flag it? Pause and decide.",
+     "ask": {
+      "q": "The last five ticks are 1.01, 1.02, 4.50, 4.48, 4.52. A new tick prints at 4.49. Does the rolling MAD filter flag it?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "dot": "d6",
+       "chart": "c",
+       "at": [
+        6,
+        4.49
+       ],
+       "text": "4.49?",
+       "dx": -10,
+       "dy": 26,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "No. The window's median is now 4.48, and its MAD is 0.04. The 4.49 is just a quarter of a MAD away. It looks perfectly normal, because the window itself has been contaminated.",
+     "speak": "No. The window's median is now four point four eight, and its MAD is zero point nought four. The four point four nine is just a quarter of a MAD away. It looks perfectly normal, because the window itself has been contaminated.",
+     "do": [
+      {
+       "box": "w",
+       "x": 520,
+       "y": 90,
+       "w": 250,
+       "h": 100,
+       "text": "median 4.48\nMAD 0.04 → z = 0.25",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So add a second, independent check: a hard limit, per instrument, on how big one tick-to-tick move can plausibly be, given its usual volatility.",
+     "do": [
+      {
+       "box": "b",
+       "x": 520,
+       "y": 210,
+       "w": 250,
+       "h": 110,
+       "text": "hard limit on\none tick's move",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It doesn't depend on any recent window. Going from 1.02 to 4.50 is a jump of about 341% in one tick. That breaks any sensible limit, whatever the rolling numbers say.",
+     "speak": "It doesn't depend on any recent window. Going from one point nought two to four point five nought is a jump of about 341 percent in one tick. That breaks any sensible limit, whatever the rolling numbers say.",
+     "do": [
+      {
+       "note": "n",
+       "x": 645,
+       "y": 360,
+       "text": "1.02 → 4.50: +341%",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Filling a gap: three choices",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Once a value is flagged as bad, or is simply missing, someone has to decide what fills the hole. Think of a diary with a page torn out.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what fills the gap? three choices",
+       "size": 24
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 330,
+       "title": "the halt again (illustration)",
+       "xd": [
+        0.5,
+        11.5
+       ],
+       "yd": [
+        92,
+        102
+       ],
+       "yt": [
+        [
+         94,
+         "94"
+        ],
+        [
+         97,
+         "97"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         11,
+         "11"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "b",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         100.0
+        ],
+        [
+         2,
+         100.2
+        ],
+        [
+         3,
+         99.9
+        ],
+        [
+         4,
+         100.1
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "series": "a",
+       "chart": "c",
+       "pts": [
+        [
+         9,
+         94.0
+        ],
+        [
+         10,
+         94.3
+        ],
+        [
+         11,
+         94.1
+        ]
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Choice one, forward-fill. Copy yesterday's entry: repeat the last good price for as long as the gap lasts.",
+     "do": [
+      {
+       "series": "ff",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         100.1
+        ],
+        [
+         5,
+         100.1
+        ],
+        [
+         6,
+         100.1
+        ],
+        [
+         7,
+         100.1
+        ],
+        [
+         8,
+         100.1
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "box": "c1",
+       "x": 530,
+       "y": 80,
+       "w": 240,
+       "h": 80,
+       "text": "1. forward-fill",
+       "sub": "repeat the last price",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Choice two, interpolation. Draw a straight line from the last good price before the gap to the first good price after it.",
+     "do": [
+      {
+       "hide": "ff"
+      },
+      {
+       "series": "li",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         100.1
+        ],
+        [
+         9,
+         94.0
+        ]
+       ],
+       "tone": "purple",
+       "dash": true
+      },
+      {
+       "box": "c2",
+       "x": 530,
+       "y": 180,
+       "w": 240,
+       "h": 80,
+       "text": "2. interpolate",
+       "sub": "draw a line across",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Choice three, flag and exclude. Mark the stretch as missing, and leave it out of any calculation that would treat it as real.",
+     "do": [
+      {
+       "hide": "li"
+      },
+      {
+       "note": "hl",
+       "chart": "c",
+       "at": [
+        6.5,
+        97
+       ],
+       "text": "missing",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "c3",
+       "x": 530,
+       "y": 280,
+       "w": 240,
+       "h": 80,
+       "text": "3. flag & exclude",
+       "sub": "admit it's missing",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "None of the three recovers what actually happened. They're just different ways of being honest, or not, about a gap you can't fill with the truth.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "no choice recovers the truth",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Each choice has a failure case",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Each choice is wrong somewhere. Forward-fill is fine for a short gap in a quiet market, where the price really didn't move.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "every fill has a failure case",
+       "size": 24
+      },
+      {
+       "box": "f",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 90,
+       "text": "forward-fill → fake calm",
+       "sub": "a run of zero returns that never happened",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But across a real event, like a halt around a shock, it manufactures a flat, zero-return stretch. In our halt picture, that's four bars of no movement, which a volatility measure reads as genuine calm.",
+     "do": [
+      {
+       "pulse": "f"
+      }
+     ]
+    },
+    {
+     "say": "Interpolation can be fine for one clearly bogus tick. But across a longer gap it invents a smooth path that never traded, when halts often resume with a sharp jump.",
+     "do": [
+      {
+       "box": "i",
+       "x": 40,
+       "y": 185,
+       "w": 720,
+       "h": 90,
+       "text": "interpolate → invented prices",
+       "sub": "and it peeks at the first price after the gap",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Worse, it uses the first price after the gap, which a live system wouldn't have had yet. In a backtest, that's a small lookahead, unless the fill waits until that price arrives.",
+     "do": [
+      {
+       "pulse": "i"
+      }
+     ]
+    },
+    {
+     "say": "Flag and exclude is the most honest: it never makes data up. But it shrinks the sample, and it's awkward for anything that needs an unbroken window. Exclude too freely, and you throw away good data for nothing.",
+     "do": [
+      {
+       "box": "x",
+       "x": 40,
+       "y": 295,
+       "w": 720,
+       "h": 90,
+       "text": "flag & exclude → a smaller sample",
+       "sub": "honest, but too eager throws away good data",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "no default is always right",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cleaning is a calculation too",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the biggest trap. Remove anything more than five standard deviations from the full-sample mean. It sounds careful. It's actually a lookahead bug.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "whole-sample cleaning = lookahead",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "r",
+       "x": 140,
+       "y": 75,
+       "w": 520,
+       "h": 70,
+       "text": "\"remove anything > 5σ from the full-sample mean\"",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's like marking a student's answer to question three using the answer key for the whole test, including questions they haven't reached. Cheating, even if nobody meant to.",
+     "do": [
+      {
+       "icon": "key",
+       "name": "key",
+       "x": 80,
+       "y": 165,
+       "s": 0.8,
+       "tone": "red",
+       "label": "the whole answer key"
+      }
+     ]
+    },
+    {
+     "say": "A live system cleans each tick as it arrives. It can't know the full-sample statistics until the sample is finished, after every row in it has already happened.",
+     "do": [
+      {
+       "box": "l",
+       "x": 260,
+       "y": 175,
+       "w": 480,
+       "h": 80,
+       "text": "live: can only compare now with the past",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It's the same bug as a feature built from full-sample z-scores, from the Feature Engineering lesson. Same rule, one stage earlier: the calculation for time i must never see data from after i.",
+     "do": [
+      {
+       "box": "s",
+       "x": 120,
+       "y": 290,
+       "w": 560,
+       "h": 90,
+       "text": "time i may only use data up to i",
+       "sub": "cleaning here, features there",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Tokyo-lunch fat finger",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has a scenario. A research desk keeps years of daily currency data, and once a year it cleans it with that full-sample five sigma rule.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "scenario: missed for two years",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 120,
+       "text": "full-sample check",
+       "sub": "4.2σ: just inside 5σ → missed",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A fat finger in a minor currency pair, during the thin Tokyo lunch hour, scores about 4.2 standard deviations. Just inside the line. For two years it quietly inflates that day's volatility in everything built on it.",
+     "speak": "A fat finger in a minor currency pair, during the thin Tokyo lunch hour, scores about four point two standard deviations. Just inside the line. For two years it quietly inflates that day's volatility in everything built on it.",
+     "do": [
+      {
+       "pulse": "a"
+      }
+     ]
+    },
+    {
+     "say": "Two years of history hold plenty of other volatile days. They widen the ruler, and hide this one.",
+     "do": [
+      {
+       "note": "n",
+       "x": 210,
+       "y": 240,
+       "text": "other wild days widen the ruler",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A rolling, past-only MAD filter flags the same day at once. Against the few days just before it, the only context a live system had, the print is far more extreme.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 120,
+       "text": "rolling past-only MAD",
+       "sub": "flagged immediately",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full-sample check wasn't just less precise. It was the wrong tool, because it could only ever be run with two years of hindsight.",
+     "do": [
+      {
+       "box": "k",
+       "x": 140,
+       "y": 290,
+       "w": 520,
+       "h": 80,
+       "text": "only runnable with hindsight",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: J-Com, 2005",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a true story. On the 8th of December 2005, a recruitment company called J-Com listed in Tokyo.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "8 December 2005: J-Com",
+       "size": 26
+      },
+      {
+       "box": "o",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "meant",
+       "sub": "sell 1 share at ¥610,000",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A trader at Mizuho Securities meant to sell one share at 610,000 yen. The order went in as 610,000 shares at one yen.",
+     "do": [
+      {
+       "box": "e",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "typed",
+       "sub": "sell 610,000 shares at ¥1",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "J-Com had only about 14,500 shares in issue. So the order offered more than forty times every share that existed. A warning was reported to have appeared, and been overridden.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 230,
+       "size": 28,
+       "parts": [
+        [
+         "610,000 / 14,500 ≈ ",
+         "l"
+        ],
+        [
+         "42 × the whole company",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The price collapsed to the daily limit, and the order kept filling. Mizuho tried to cancel, but a flaw in the exchange's own system blocked it.",
+     "do": [
+      {
+       "box": "c",
+       "x": 140,
+       "y": 280,
+       "w": 520,
+       "h": 60,
+       "text": "price hits the daily limit · cancel fails",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The trades stood. Shares that didn't exist were settled in cash. Mizuho's loss was roughly ¥40 billion. The exchange's president resigned within weeks, and in 2009 a Tokyo court ordered the exchange to pay Mizuho about ¥10.7 billion.",
+     "speak": "The trades stood. Shares that didn't exist were settled in cash. Mizuho's loss was roughly 40 billion yen. The exchange's president resigned within weeks, and in 2009 a Tokyo court ordered the exchange to pay Mizuho about ten point seven yen billion.",
+     "do": [
+      {
+       "box": "r",
+       "x": 140,
+       "y": 355,
+       "w": 520,
+       "h": 60,
+       "text": "trades stood · loss ≈ ¥40 billion",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Flag it, but don't delete it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's drill. You clean Japanese share data, and your MAD filter lights up the whole J-Com session. Which of these four do you do with those prints? Pause and decide.",
+     "ask": {
+      "q": "J-Com's session is flagged. Delete and forward-fill, keep and check the venue's record, exclude it, or interpolate?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "drill: your filter lights up",
+       "size": 24
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 70,
+       "text": "A. delete + forward-fill",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 70,
+       "text": "B. keep, check the venue record",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 70,
+       "text": "C. exclude the session",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 70,
+       "text": "D. interpolate across it",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "B. Keep the flag, keep the prints, and check them against the exchange's record of which trades stood and which were cancelled. Every print on that tape was accurate. The mistake was in the order, not in the data.",
+     "do": [
+      {
+       "pulse": "o2"
+      },
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o4"
+      }
+     ]
+    },
+    {
+     "say": "Deleting and forward-filling would erase real trades and fake calm over a crash. Interpolating invents a path and uses the next day's open. Excluding is honest, but removes exactly the extreme day a model needs to see.",
+     "do": [
+      {
+       "dim": "o3"
+      }
+     ]
+    },
+    {
+     "say": "So detection and handling are separate questions. A filter answers, is this unusual? Only the venue's trade record answers, did this happen? And a size check, shares traded against shares in issue, would have caught the order before it ever reached the tape.",
+     "do": [
+      {
+       "box": "k",
+       "x": 100,
+       "y": 270,
+       "w": 600,
+       "h": 110,
+       "text": "an outlier is not an error",
+       "sub": "flag extremes; remove only what the venue voided",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In production, these checks run one tick at a time, or as batch code that replays that past-only logic. The filter that cleans the live feed also builds the research history.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners do it",
+       "size": 26
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 100,
+       "text": "robust, not mean-based",
+       "sub": "median and MAD",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Four habits. Robust statistics, so the filter isn't fooled by its own targets.",
+     "do": [
+      {
+       "pulse": "h1"
+      }
+     ]
+    },
+    {
+     "say": "Past-only, always, the same discipline a feature needs.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 100,
+       "text": "past-only, always",
+       "sub": "recomputed at each point",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Match the fix to the failure. A fat finger, a stale quote and a genuine halt are different events.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 100,
+       "text": "match fix to failure",
+       "sub": "no blanket rule",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And log every change: what was flagged, filled or excluded. An unrecorded fix later looks just like silent corruption.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 100,
+       "text": "log every change",
+       "sub": "or it looks like corruption",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "the hard part: the research filter IS the live filter",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Six places cleaning quietly goes wrong. First, using the full-sample mean and standard deviation to spot outliers: fragile, and a lookahead bug. Second, forward-filling across a real event, which fakes calm.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "six common pitfalls",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "p1",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 50,
+       "text": "full-sample mean and SD to spot outliers",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "box": "p2",
+       "x": 50,
+       "y": 128,
+       "w": 700,
+       "h": 50,
+       "text": "forward-filling across a real event",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, interpolating across a long gap, which invents a smooth path through a sharp jump. Fourth, excluding too eagerly on a feed with routine tiny gaps.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 50,
+       "y": 186,
+       "w": 700,
+       "h": 50,
+       "text": "interpolating across a long gap",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "box": "p4",
+       "x": 50,
+       "y": 244,
+       "w": 700,
+       "h": 50,
+       "text": "excluding every tiny micro-gap",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fifth, confusing a halt with a bad tick: a halt is real, and should be shown as missing. And sixth, treating broken timestamps as a footnote, when they double-count moves and invent returns.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 50,
+       "y": 302,
+       "w": 700,
+       "h": 50,
+       "text": "\"correcting\" a halt as if it were a bad tick",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "box": "p6",
+       "x": 50,
+       "y": 360,
+       "w": 700,
+       "h": 50,
+       "text": "shrugging off duplicate or out-of-order stamps",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What about our own desk? The lesson's verdict: not tested here. The evidence ledger still has no entry on whether our cleaning choices change our results.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "v",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 70,
+       "text": "not tested here",
+       "sub": "no ledger entry on data cleaning",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's test: re-run each study with the filter on and off, and with forward-fill against flag and exclude. It passes if no verdict flips. Until that's run, the honest answer is: we don't know.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 172,
+       "text": "test: filter on vs off, fill vs exclude; pass = no verdict flips",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One part of the lesson is out of date, though. It says it describes industry practice, not this desk's own pipeline. Our code now does much of what it teaches.",
+     "do": [
+      {
+       "hide": "t"
+      },
+      {
+       "note": "od",
+       "x": 400,
+       "y": 172,
+       "text": "lesson out of date: our own code now screens data",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 100,
+       "text": "our code: flag, never alter",
+       "sub": "jump · gap · frozen · dup · order",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Our data screens flag jumps, gaps, frozen prices, and duplicate or out-of-order stamps, and edit nothing. The jump screen is past-only, but uses a trailing standard deviation, not a MAD.",
+     "do": [
+      {
+       "box": "c",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 100,
+       "text": "past-only: yes",
+       "sub": "trailing SD, not MAD",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Duplicate minutes are dropped on loading, and empty bars are dropped, not forward-filled. And why flag rather than delete? On our gold CFD prices, 30.4% of sessions carry at least one flag. Excluding them all would be the too-eager pitfall.",
+     "speak": "Duplicate minutes are dropped on loading, and empty bars are dropped, not forward-filled. And why flag rather than delete? On our gold CFD prices, 30 point four percent of sessions carry at least one flag. Excluding them all would be the too-eager pitfall.",
+     "do": [
+      {
+       "box": "e",
+       "x": 140,
+       "y": 320,
+       "w": 520,
+       "h": 90,
+       "text": "gold CFD: 30.4% of sessions flagged",
+       "sub": "no forward-fill · exclude all = too eager",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Four failure modes, four signatures: fat fingers, stale quotes, halts, and broken timestamps. Detect with robust statistics, the median and the MAD.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "Detect robustly: median and MAD",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Clean with the past only. A whole-sample rule is a lookahead bug, and the outlier can bend its own ruler.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "Past only: whole-sample cleaning = lookahead",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And flagging is not fixing. Every way of filling a gap has a failure case, an extreme print can be a real trade, like J-Com, and every change gets logged.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "Flag ≠ fix: an outlier is not an error",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the practice rounds and the J-Com drill to try. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: practice rounds and the J-Com drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

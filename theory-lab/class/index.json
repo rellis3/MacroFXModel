@@ -211,6 +211,13 @@
    "lesson": "lessons/covered-call-equals-short-put.html"
   },
   {
+   "slug": "data-cleaning-outliers-missing-data",
+   "title": "Cleaning market data, from scratch",
+   "minutes": 20,
+   "blurb": "Fat fingers, frozen feeds, halts and doubled ticks: how to catch them with a median-based filter that only looks backwards, why whole-sample cleaning is a lookahead bug, and why an extreme print can be a real trade.",
+   "lesson": "lessons/data-cleaning-outliers-missing-data.html"
+  },
+  {
    "slug": "decision-trees-random-forests",
    "title": "Decision trees and random forests, from scratch",
    "minutes": 20,
