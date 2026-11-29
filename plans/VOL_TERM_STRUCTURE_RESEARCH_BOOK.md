@@ -1,0 +1,388 @@
+# Volatility term structure research book: vol state, its speed and acceleration, and how expansions resolve
+
+Started 2026-11-29. Slug: `vol-term-structure` (sub-studies get `vol-term-structure-<track><n>`, e.g.
+`vol-term-structure-a3`). Status: **design**. Nothing has been run and no outcome data has been looked at.
+
+This book is the one working document for the programme. We work through it chapter by chapter. Every chapter that
+scores an outcome gets its own register row and prereg under `research-protocol` before it runs. The book holds the
+plan, the definitions and the decisions; preregs and results hold the numbers.
+
+**Guiding rule (owner, 2026-11-29):** don't set out to find a profitable strategy. Set out to **disprove** the
+hypothesis. First establish whether the vol term structure, its speed and its acceleration carry information that the
+existing models don't. If they do, study how that information resolves. If they don't, stop before building another
+complicated indicator.
+
+---
+
+## 0. Source material
+
+### 0.1 The conversation with C.OG (verbatim, as the owner pasted it, 2026-11-29)
+
+> **Me**
+> Evening. Tell me to bog off, I understand as this maybe to Close to your chest to answer.
+>
+> When you are trading forecast, you enter fades as well as continuation i believe?
+> i did lots of analysis on how to understand fade vs continuation at an entry zone hence the above message on meta
+> labeling etc. Gone through multiple ideas and everything doesnt seem to add anything. Am i right in thinking your
+> decision of direction is probability based on historical analytics, assume mixed in with correlation and causation
+> of yeilds/credits/macro data?
+>
+> Or are you a wizard?
+>
+> **Cog**
+> The way I actually translate it into a system
+> Isn't just by a simple continuation/fade
+> I use the forecaster as a single layer within a several layer structure
+>
+> So rather than the actual ' alpha engine' it's more of an information layer
+>
+> And rather than just the vol zones, I create an actual vol distribution
+> So from 1-5 min all the way to 1-4 weeks
+> Then you can also do first derivatives
+> So rather than saying volatility is x
+> We can say what is the rate of change of volatility
+> And then second derivative
+> How fast is the rate of change in volatility itself actually changing
+> So rather than the alpha coming from the fades/ continuations
+> The change between volatility regimes offers big opportunities
+> If there's a significant increase in short term volatility relative to the longer term baseline
+> Then you have an indication of a developing vol event
+> So you're potentially pre positioning before large breakouts or large mean reversion
+> Then from all of the above you can solve historically for what tends to lead to what
+>
+> As certain characteristics you can now define will point to a mean reversion opportunity vs continuation opportunity
+
+To do: file this message in `education/cog-snippets.md` as a DM entry (§6-§8 hold the owner's DMs) through the
+`learn-intake` cog lane, so `cog-knowledge` can find it.
+
+### 0.2 What the message claims, split into testable parts
+
+| # | His words | Our construct | Track |
+|---|---|---|---|
+| M1 | "the forecaster as a single layer … more of an information layer", not the "alpha engine" | Vol work gives context (size, state), not direction by itself | all; C is where it pays |
+| M2 | "an actual vol distribution … from 1-5 min all the way to 1-4 weeks" | Realised vol at about 6 horizons per instrument, each as a percentile in its own history (the *vol surface*) | A1-A3 |
+| M3 | "first derivatives … the rate of change of volatility" | Speed: Δ log σ_h over a lag, smoothed | A3 |
+| M4 | "second derivative … how fast the rate of change … is changing" | Acceleration: Δ speed, smoothed | A3 |
+| M5 | "the change between volatility regimes offers big opportunities" | State transitions, not states, are the object of study | A4 |
+| M6 | "a significant increase in short term volatility relative to the longer term baseline → a developing vol event" | Ignition: short/long vol ratio (seasonally adjusted) crosses a threshold | A5, B1 |
+| M7 | "pre positioning before large breakouts or large mean reversion" | Ignition predicts that a large move follows, before it says which kind | A5, B |
+| M8 | "solve historically for what tends to lead to what … characteristics … point to a mean reversion opportunity vs continuation" | Conditional distribution of resolution types given the state at ignition | B2-B4 |
+
+Open: we don't know his exact horizons, his smoothing, what "baseline" means (a long realised window? a forecast?) or
+whether his derivatives are taken in clock time or in bars. Section 9 lists the questions to put to him. Until then
+we sweep those choices as families and correct for the search.
+
+### 0.3 How the plan was put together
+
+1. Claude's first answer (this session, `/cog` explain mode) set out eight chapters and the split between **magnitude**
+   (how big the next move is) and **resolution** (which way it goes).
+2. A second AI reviewed that answer. It agreed with the split and the chapters and made five points. They are taken on
+   board as follows:
+
+| Review point | What we changed |
+|---|---|
+| "Almost certainly predicts magnitude" was too confident | Restated as a hypothesis with a kill gate (A5). Vol persistence makes it plausible; the question is whether the *term structure plus derivatives* adds anything beyond HAR and our production forecaster, which already use several horizons |
+| Seasonality has to be removed by instrument, time of day, weekday, session and scheduled events | A2 is now a full chapter with its own validation check |
+| Outcome labels need mathematical definitions before anything is looked at, and reversal ≠ return to VWAP | B2 defines five labels with a priority order; VWAP and anchor reversion are kept separate |
+| The four earlier tests Claude cited had to be shown with ids, files and numbers | §2 gives ledger ids, prereg paths and results for every related test, plus four more that turned up while checking |
+| Split into three tracks (forecast / resolution / application) so a good vol forecast isn't mistaken for a trading edge | Adopted: Tracks A, B, C, with gates between them |
+
+---
+
+## 1. Hypotheses
+
+Each track has a null we try to keep, and a gate that has to be passed before the next track opens.
+
+| Track | Question | Null to beat | Gate to move on |
+|---|---|---|---|
+| **A. Forecasting** | Do the vol surface's level, slope, speed and acceleration forecast future vol (and the chance of a vol event) better than the existing models? | Forecast skill = HAR-RV on the same horizons, and = the production forecaster for daily range | A5 below |
+| **B. Resolution** | When vol ignites, does the state at ignition change the distribution of what happens next (continuation, reversion, reversal, fizzle)? | Resolution mix in a given state = the mix at matched placebo ignitions (same hour, same vol level, no ignition) | B5 below |
+| **C. Application** | Does knowing the state improve real decisions (sizing, stops, filtering existing signals, direction) net of costs? | Equal sizing / fixed stops / unfiltered signal / random entries in the same state | C-chapter bars |
+
+**Decision tree:**
+
+- A fails → stop. Record the null, decomposed by component (rule: a null gets decomposed).
+- A passes, B fails → the result is a **sizing and filter layer** (M1, "an information layer"). Go to C1-C2 only.
+  Don't build a direction engine.
+- A and B both pass → C1-C3, including direction trades in the cells where B separated.
+
+---
+
+## 2. What the repo has already tested (checked against `js/deskEvidence.js`, 2026-11-29)
+
+These are our designs, one input each; none of them is a veto. The "fair test?" column says whether it tested *this*
+idea as framed in §0.2.
+
+| Ledger id | Verdict | Prereg / results | What it found | Fair test of this idea? |
+|---|---|---|---|---|
+| `vol-curve-front` | **validated** (2026-10-04) | `forge/VOL_CURVE_FRONT_PREREG.md`, `analysis/surfaces/VOL_CURVE_FRONT_RESULTS.md` | The *implied* front slope VIX9D/VIX says whether NQ/SPX production range lines are too tight or too wide: days past hl p75 (design 25%) calm 18-19%, dear 32-33%, z ±5-6, and not just the event calendar. Follow/fade trades on it fail | **Yes for A, on implied vol.** This is direct evidence that a short/long term-structure slope carries magnitude information. Our question is whether the *realised* surface does the same intraday, across FX and gold, and whether speed/acceleration add to it |
+| `vix-second-derivative` | underpowered (deflated from validated 2026-11-28) | `forge/VIX_CALCULUS_PREREG.md`, `analysis/output/vix-calculus/RESULTS.md` | d²R/dt² at extremes: 0 of 8 cells. dR/dt of VVIX/VXN top decile → Nasdaq 20d +0.23 SD [+0.08, +0.39], passes its own Holm, fails the 82-cell family Holm | **Partly.** Daily implied series, direction outcome, Nasdaq only. The second derivative found nothing there; it is still untested on intraday realised vol for magnitude |
+| `vix-beta-change` | underpowered (deflated 2026-11-28) | `forge/VIX_NASDAQ_BETA_PREREG.md` | C.OG's dR/dt of the VIX-per-Nasdaq ratio, bottom decile → Nasdaq 5d +0.21 SD, fails family Holm | Related construct (speed of a vol ratio), different object |
+| `event-vol-ramp` | underpowered (2026-11-14) | `forge/EVENT_VOL_RAMP_PREREG.md`, `analysis/output/event-vol-ramp/RESULTS.md` | A rise in VIX9D/VIX over the 2 sessions before FOMC/CPI/NFP adds +0.03/+0.04 event-day range per SD (MDE 0.11); carried by NFP. On ordinary days a rising front goes with a *slightly narrower* range | **Narrow first look at M3** (speed of an implied slope, daily, event days only). Too few events. Note the ordinary-day sign: speed and level can point opposite ways |
+| `vmc-nq-vol-transition` | null (2026-10-31) | `forge/VMC_NQ_VOL_INCREMENT_PREREG.md`, `analysis/output/vmc-nq-vol-increment/RESULTS.md` | Cipher B adds ≤0.2% Brier skill for a vol onset (next 12 bars range in the top 20% for that NY half-hour) | **No for the construct** (a price oscillator, not a vol variable). **Useful for design:** the onset target, seasonal by half-hour, and the finding that price alone recognises the current state (AUC 0.88). Our A5 onset target can reuse it |
+| `regime-picks-rule-atr` / `-hmm` / `-chain` | null / underpowered / null (2026-11-15) | `forge/REGIME_PICKS_RULE_PREREG.md` | 13 markets, 20k sessions: every rule (fade p50 line / follow / Asia break) loses net of spread in every ATR or HMM regime | **No.** Regime *level* picks a *fixed rule*. No slope, speed, acceleration or transitions; daily lines, not ignition events |
+| `meta-labelling` | underpowered (2026-11-15) | `forge/META_LABELLING_PREREG.md` | A second-stage classifier on the bias-learner's daily call learned "trade the indices"; no selection within a group | **No.** It labels right/wrong on a direction call. Track B labels resolution types and conditions on the vol state first |
+| `meta-label-proper`, `meta-label-yield-spread`, `meta-label-trust-lines` | null (2026-10-06/07) | `forge/META_LABEL_PROPER_PREREG.md` etc. | Vol-state features added nothing to the yield-spread book (ablation −0.021/+0.000); the forest failed its own sanity check | **No.** Same reason, and the sanity check failed, so it's uninformative |
+| `overnight-vol-regime-nq` / `-gold` | underpowered (2026-11-02) | `forge/OVERNIGHT_VOL_REGIME_PREREG.md` | Risk-adjusted overnight return is flat across RV20 percentile regimes; a large effect is ruled out | Shows that vol level doesn't change risk-adjusted *drift*: what you'd expect if vol is a size layer (M1) |
+| `level-context-engine` H5 | context (2026-11-26) | register row | A fast ladder (range used quickly) gives +12pp continuation at the line | **Pointer for B:** pace into a level relates to continuation. This is momentum; the level part is unproven |
+| `gold-calc-upgrades` | validated (corrected 2026-11-26) | register row | HAR-CJ plus GVZ beats the export by −2.8% on gold; pre-open hour −1.2% | **Sets the A5 benchmark for gold:** the bar is the upgraded forecaster, not plain HAR |
+
+Also related: `plans/VOL_EXHAUSTION_RUNBOOK.md` (the per-instrument reach ladder plus exhaustion read, started
+2026-11-18). Track A's daily-horizon work must not duplicate it. A5's daily cell uses that runbook's best forecaster as
+its benchmark, and B2's *time to exhaustion* should share its definitions.
+
+**Summary of prior evidence:** an implied short/long slope predicts range (validated). Speed of implied slopes and
+ratios gives faint, underpowered direction hints. The one second-derivative test found nothing. Nobody here has tested
+the **intraday realised** surface, **transitions**, or **resolution types after ignition**. Those are open.
+
+---
+
+## 3. What the wider literature says
+
+These are cited from memory and haven't been checked this session. Verify the details before quoting them in a
+results file.
+
+| Finding | Source | Bearing |
+|---|---|---|
+| Realised vol at daily, weekly and monthly horizons forecasts future RV well and simply (HAR-RV) | Corsi (2009), *J. Financial Econometrics* 7(2) | The A5 benchmark. HAR already is a term-structure model: slope only adds through nonlinearity or conditioning |
+| Different horizons reflect different participants (heterogeneous market hypothesis) | Müller, Dacorogna et al. (1997), *J. Empirical Finance* | The economic story for M2 |
+| Intraday vol has a strong U/W-shaped time-of-day pattern in FX and equities; it has to be removed before reading short-horizon vol | Andersen & Bollerslev (1997, 1998), *J. Empirical Finance*; *J. Finance* (DM/$ announcements) | Why A2 exists |
+| Jumps and continuous variation can be separated (bipower variation); jumps forecast differently | Barndorff-Nielsen & Shephard (2004), *J. Financial Econometrics*; Andersen, Bollerslev & Diebold (2007), HAR-CJ | B4 split; HAR-CJ already validated on gold |
+| Realised quarticity changes how much to trust an RV reading (HARQ) | Bollerslev, Patton & Quaedvlieg (2016), *J. Econometrics* | A3/A5: speed readings are noisier when RV is measured badly |
+| Vol-managed portfolios earn from sizing, not from calling direction | Moreira & Muir (2017), *J. Finance* | Supports M1 and the "A yes, B no → sizing layer" branch |
+| Whether returns trend or revert depends on the horizon and has weakened over time | Lo & MacKinlay (1988), *RFS* (variance ratios) | B2 efficiency/variance-ratio labels; expect direction to be hard |
+| Triple-barrier labels, meta-labelling, purged walk-forward | López de Prado (2018), *Advances in Financial Machine Learning* | B2 labels, C splits |
+
+---
+
+## 4. Data and rules
+
+- **Instruments:** core set EURUSD, GBPUSD, GOLD, NQ (FX majors, a metal, an index: different session structures).
+  Mirror set after the core: USDJPY, SPX500, then the 13-market panel used by `regime-picks-rule`.
+- **Bars:** M1 mid for vol; bid/ask M1 (`data/m1_bidask`, 2016-10 →) for any costed trade in Track C.
+- **Window:** 2016-10 → **2026-08-21**. Later sessions are the lockbox (`forge/LOCKBOX_PROTOCOL.md`), touched once at
+  the very end. Discovery / validation split by date inside the window, fixed in each prereg.
+- **Sessions:** London calendar date, `london22` (data-rules item 1). σ for daily scaling from NY-close bars
+  (item 2).
+- **Point-in-time everything:** seasonal profiles, percentiles and thresholds from trailing data only (item 4). A
+  full-sample percentile is lookahead.
+- **Calendar:** `calendar_events.csv` (→ 2026-07-02) + `calendar_events_nasdaq.csv` (2026-07-03 →), via
+  `load_calendar()`. Note the open RE-RUN row `ff-calendar-2023-date-shift`: don't use FF tags for 2023+ until it's
+  fixed.
+- **Implied vol (NQ/SPX only):** CBOE VIX9D/VIX/VXN in `analysis/surfaces/cboe/`, so A5 can ask whether realised adds
+  beyond implied.
+- **Data access blocker (2026-11-29):** this cloud session has no M1 cache and the saved OANDA keys return 401. Options
+  are to fix the OANDA token, add R2 read keys, or run the scripts on the laptop. Needs owner.
+
+---
+
+## 5. Track A: forecasting (do this first)
+
+### A1. Build the realised vol surface
+
+- Horizons (registered family): **5m, 30m, 2h, 1 session, 1 week (5 sessions), 4 weeks (20 sessions)**, matching
+  "1-5 min all the way to 1-4 weeks".
+- Estimator: sum of squared 1-minute log returns over the window, then √. Bipower variation alongside (for B4).
+  Skip weekend and closed-market minutes. For index CFDs, mark the 22:00-23:00 London closed hour.
+- Two clocks: rolling (every minute, trailing window) for the intraday horizons; session-close stamps for 1d/1w/4w.
+- **Check before going on:** coverage per instrument per year, the share of minutes missing, and a spot check that
+  session √(sum r²) tracks the Parkinson high-low estimator at a stable ratio over time. No outcomes are looked at
+  here.
+
+### A2. Remove seasonality (the trap the review flagged)
+
+Short-horizon vol at 08:00 London or 14:30 London is high every day. Without this step the model learns the clock.
+
+- Diurnal profile per instrument × minute-of-day: trailing median of |r| (or r²) over the last N sessions (N family
+  20/60/120), keyed on the **clock that matters for the instrument**: London for European opens, New York for US
+  opens and data. The 2-3 weeks a year when US and UK DST differ are where a single-clock profile goes wrong; check
+  them separately.
+- Multiplicative factors for **weekday**, **session** (Asia / London / NY / overlap) and **scheduled event windows**
+  (event type × minutes from release, from the calendar; tags after coverage are `unknown` and excluded).
+- Deseasonalised return: r̃ = r / profile(minute, weekday, event). All A3+ variables use r̃.
+- **Validation:** after adjustment, mean r̃² by minute-of-day should be flat (report the max/min ratio before and
+  after), and the A3 slope variable's autocorrelation at lag 1 day should show no daily cycle. If the adjustment
+  doesn't flatten it, stop and fix it before A3.
+
+### A3. State variables and the noise threshold
+
+For each horizon h, from deseasonalised RV:
+
+| Variable | Definition | Reads as |
+|---|---|---|
+| Level `L_h` | percentile of log RV_h in its own trailing 1-year history | "volatility is x" |
+| Slope `S_{a,b}` | log RV_a − log RV_b for short a, long b (registered pairs: 5m/2h, 30m/1d, 2h/1w, 1d/4w) | short-term vol against the baseline (M6) |
+| Speed `V_h` | EMA-smoothed Δ log RV_h over lag ℓ | rate of change (M3) |
+| Acceleration `A_h` | Δ of `V_h` over the same lag, smoothed | how fast the rate of change is changing (M4) |
+
+- Smoothing span and lag are a **family to sweep** (e.g. ℓ ∈ {h/2, h, 2h}, EMA span ∈ {3, 5, 10} steps). Each choice is
+  logged in the prereg and counted in the multiplicity correction.
+- **Noise threshold** (C.OG's method): for each variable, the absolute value below which the forward outcome
+  distribution can't be told apart from the unconditional one. Estimate it on discovery data by comparing the forward
+  RV distribution above and below the cutoff, against a shuffled-in-time placebo. Below the threshold the variable is
+  set to "neutral".
+- **Collinearity check:** report how correlated `S`, `V`, `A` are with each other and with `L`. If acceleration is
+  95% explained by speed and level, it isn't a separate variable. This is the first place the hypothesis can die
+  cheaply.
+
+### A4. Regime map and transitions (M5)
+
+- Discretise the state: level tercile × slope sign (above/below its own noise threshold) × speed sign gives 18 cells,
+  or fewer if A3 shows that some variables are redundant.
+- Per instrument and pooled: a **transition matrix** at each horizon step, plus how long each state lasts (dwell
+  time) and the typical paths (e.g. calm/flat → calm/rising → high/rising → high/falling).
+- This chapter describes, not tests: it is "what tends to lead to what". A finding here becomes an A5 or B hypothesis.
+  No outcome other than the next state is looked at.
+
+### A5. Does it forecast? (the first kill gate)
+
+Targets, each at the matching forward horizon:
+1. Forward deseasonalised RV at 30m, 2h, 1 session, 1 week (QLIKE and MSE on log RV).
+2. **Vol onset:** P(next-window range in the top 20% for that time slot over its trailing 20 sessions), Brier skill.
+   This reuses the `vmc-nq-vol-transition` target.
+
+Models, nested:
+- B0 persistence; **B1 HAR-RV** on the same six horizons (deseasonalised); B2 the production / runbook forecaster for
+  the daily cell (HAR-CJ+GVZ for gold); B3 for NQ, B1 + VIX9D/VIX.
+- M1 = benchmark + slope terms (nonlinear: decile dummies or a spline, since linear slope is already inside HAR);
+  M2 = M1 + speed; M3 = M2 + acceleration.
+
+**Gate (to fix exactly in the prereg):** M1 or M2 beats its benchmark out of sample by a pre-set skill margin (e.g.
+≥1% QLIKE or ≥1% Brier skill) in **both** halves, on at least 3 of 4 core instruments, after Holm across the family.
+Acceleration (M3 vs M2) is judged separately. It's possible for slope and speed to pass while acceleration fails, as
+it did in `vix-second-derivative`.
+
+- Pass → Track B opens.
+- Fail → bank NULL / UNDERPOWERED with the component breakdown (which of L/S/V/A and which horizon came closest), and
+  stop the programme.
+
+---
+
+## 6. Track B: resolution (where the fade-or-continuation question lives)
+
+Opens only if A5 passes.
+
+### B1. Ignition events
+
+- Ignition = the slope `S_{a,b}` (deseasonalised) crosses above threshold k, from below its noise threshold. Registered
+  family: k ∈ {1.5, 2, 2.5, 3} × the pairs from A3.
+- **Refractory period:** no new ignition on the same instrument for H bars after one (stops overlapping events from
+  inflating n).
+- Ignition direction d = sign of the return over the ignition window (a bars).
+- Anchor P₀ = price at the start of the ignition window; session VWAP from 00:00 London as a second anchor.
+- **Entry reference** = open of the bar *after* the trigger bar (data-rules item 4: nothing decided in bar j uses bar
+  j's close).
+- Placebo ignitions: same instrument, same minute-of-day, same level tercile, slope below threshold, drawn at random
+  from other sessions.
+
+### B2. Outcome labels (fixed before any outcome is looked at)
+
+Units: σ_H = expected (deseasonalised) vol over the holding horizon H, from A1 at entry. Barrier width m, horizon H and
+tolerance ε are registered families (e.g. m ∈ {0.5, 1, 1.5} σ_H; H ∈ {30m, 2h, rest of session}; ε = 0.1 σ_H).
+
+Labels are checked **in this order**; the first one that matches wins:
+
+| Label | Definition | Notes |
+|---|---|---|
+| **Continuation** | +m·σ_H in direction d is reached before −m·σ_H, within H | the breakout |
+| **Reversal** | −m·σ_H against d is reached first **and** price closes beyond P₀ in the −d direction at some point before H | a move through the start of the ignition and on; not the same as reversion |
+| **Reversion to anchor** | price comes back within ε of P₀ before either barrier, and neither barrier is hit by H | the ignition is undone, no follow-through either way |
+| **Reversion to VWAP** | same, using session VWAP instead of P₀ (scored as a separate label, not merged) | the review's point: VWAP and the ignition anchor are different things |
+| **Fizzle** | no barrier and no reversion within H, \|net move\| < 0.25 σ_H | split by forward RV: *fizzle-quiet* (RV falls back under baseline) vs *chop* (RV stays high, no displacement) |
+
+Continuous measures recorded alongside the labels:
+- **Time to exhaustion:** bars until `S_{a,b}` falls back below 1 (or below k/2).
+- Efficiency ratio over H: |net| / Σ|r|.
+- Variance ratio VR(q) over H.
+- MFE and MAE in σ_H from the real M1 path.
+
+Under the worst-case order rule, if both barriers fall in the same bar, the adverse one counts first. Report the
+optimistic order as a sensitivity only.
+
+### B3. Conditional distributions: "what tends to lead to what"
+
+- For each ignition, the state just before it (from A3): level, slope at other horizon pairs, speed and acceleration
+  of the ignition slope, and the longer-horizon trend (1d/1w return in σ).
+- Read the **distribution** of labels and continuous measures by state cell, against the placebo-ignition mix and the
+  unconditional ignition mix. Multinomial model on discovery data, scored on validation data.
+- Candidate separators, to register ahead of time (none of them proven):
+  - acceleration sign at ignition (accelerating vs already decelerating);
+  - level when the ignition starts (an ignition from calm vs from already-high vol);
+  - agreement across horizons (short slope with the 1d/4w slope also rising, vs short alone);
+  - ignition direction vs the 1-week trend;
+  - pace into the ignition (`level-context-engine` H5 pointer).
+
+### B4. Why it resolves that way: jumps, events and external factors
+
+- **Jump vs diffusive** ignition: the bipower share of RV in the ignition window. One jump (news) vs a steady build.
+- **Scheduled event or not:** event-window ignitions are their own block and never pooled silently.
+- **External factor at the same time** (C.OG's "external factor with an economic link"): a move in US 2y yields,
+  credit spreads (HYG), DXY or VIX inside the ignition window. Ask whether the ignition is confirmed cross-asset or is
+  isolated to one instrument. The source has to be point-in-time intraday for this to count; daily-close data can only
+  set the regime.
+
+### B5. Gate
+
+Resolution mix in at least one pre-registered state cell differs from the placebo mix (e.g. continuation share
+±8pp, or a chi-square at Holm-adjusted p) in both halves and on at least 2 of 4 core instruments.
+
+- Pass → C3 opens for those cells only.
+- Fail → bank it decomposed. The programme is then a sizing/filter layer only.
+
+---
+
+## 7. Track C: application
+
+All net of real bid/ask from `data/m1_bidask`, with MAE from the M1 path and dropped trades counted. Every backtest is
+reported with optimistic and worst-case intrabar order, and the honest one is the headline.
+
+| Chapter | Question | Benchmark | Opens after |
+|---|---|---|---|
+| **C1 Sizing** | Does sizing by the A5 forecast (vol targeting) cut drawdown / raise risk-adjusted return of existing systems? | equal sizing; sizing by the production σ | A5 |
+| **C2 Stops and filter** | Does the vol state at entry improve stop width, or tell existing signals (gold line system, level-context engine, bias day trade) when to stand aside? | fixed σ stops; a random same-fraction stand-aside (the `meta-labelling` placebo) | A5 |
+| **C3 Direction** | In the B5 cells, does a fade or follow at the entry reference pay? | random entries in the same state and hour; always-fade / always-follow | B5 |
+| **C4 Interaction with levels** | Where ignitions start near a line (export ladder, VWAP σ bands, OI walls), does the resolution mix change? | ignitions away from any line | B5 |
+
+C1/C2 are the most likely useful outcome even if direction is never predictable: "a model that knows when conditions
+are changing, adjusts risk, and tells the existing signals when continuation or reversion is more likely".
+
+---
+
+## 8. Plan and timeline
+
+Gated: a later phase doesn't start until the gate before it is decided.
+
+| Weeks | Work | Ends with |
+|---|---|---|
+| 1-2 | Data access; A1 surface; A2 seasonality with its validation; A3 variables, collinearity, noise thresholds; A4 transition map (all descriptive, exploratory register row) | written descriptive report, and the A5 prereg |
+| 3-4 | A5 forecast race, pre-registered | **Gate A** banked |
+| 5-6 | B1-B4 on ignitions, pre-registered | **Gate B** banked |
+| 7-8 | C1-C2 (and C3-C4 if B passed); mirror set | results banked; lockbox run once if anything validates |
+
+Then 4-6 weeks of shadow implementation (behind a service flag, forward record) if the findings justify it. Live
+calculations are untouched until the owner signs off.
+
+Register rows: one `EXPLORATORY` row for A1-A4 (`vol-term-structure-surface`), then a registered row each for
+`vol-term-structure-a5`, `-b`, `-c1`, `-c2`, `-c3`.
+
+---
+
+## 9. Questions to put to C.OG
+
+Answers narrow the search families, which cuts the multiplicity penalty.
+
+1. Is the "longer term baseline" a long realised window, or your forecaster's expected vol?
+2. Do you take the derivatives in clock time or per bar, and how do you smooth them? (Second differences are very
+   noisy.)
+3. Do you adjust short-term vol for time of day before comparing it to the baseline?
+4. When you say "characteristics … point to mean reversion vs continuation", which kind are they: the vol path itself
+   (accelerating vs decelerating), cross-asset confirmation, where price sits against your lines, or all of these?
+5. What holding horizon do you judge "breakout" or "mean reversion" over?
+
+---
+
+## 10. Log
+
+| Date | Entry |
+|---|---|
+| 2026-11-29 | Book started from the owner's DM with C.OG, Claude's `/cog` answer and a second AI's review. §2 checked against the Evidence Book. Data access blocked in this cloud session (no M1 cache, OANDA 401). Nothing run. |
