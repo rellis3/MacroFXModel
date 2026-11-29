@@ -34,7 +34,7 @@ test('groups and the conviction sort (Neutral last, ties keep the stored order)'
 
 test('the card: direction chip and dots, by, reason, six layer rows, invalidation in its trade surface, the "system said" note on an override', () => {
   const h = V.cardHtml(card('GOLD', 'BEARISH', 3));
-  assert.match(h, /class="chip dn bp-dir">▼ Bearish/); assert.equal((h.match(/<i class="on"><\/i>/g) ?? []).length, 3);
+  assert.match(h, /class="chip bp-dir">▼ Bearish/, 'the process chip is plain: an input, not a call'); assert.equal((h.match(/<i class="on"><\/i>/g) ?? []).length, 3);
   assert.match(h, /by AI accept/); assert.match(h, /Macro and D1 agree/);
   for (const l of ['Event', 'Regime', 'Macro', 'Structure', 'Positioning', 'Day range']) assert.match(h, new RegExp(`<b>${l}</b>`));
   assert.match(h, /−0\.42 · USD Policy path −0\.30, Data momentum −0\.10/, 'the top two drivers only'); assert.doesNotMatch(h, /third/);
@@ -62,10 +62,16 @@ test('the card in plain words: field names, the score own drivers first, broken 
   assert.match(h, /−0\.38 · USD Rate differential trend −0\.22, USD Data momentum −0\.11 · against: AUD Rate differential trend \+0\.22/);
   assert.match(h, /swing L 0\.68544 \(6 Nov, broken\)/); assert.doesNotMatch(h, /swing H 0\.70246 \([^)]*broken/);
   assert.match(h, /crowded long AUDUSD \(AUD: speculators at the 9th percentile/);
-  assert.match(h, /<span class="muted">Book<\/span> <span class="chip up">long 1<\/span> <span class="chip gold">the process calls the other way<\/span>/);
-  assert.match(V.bookCallHtml('NEUTRAL', { rating: 'LONG', size: 1.5 }), /the process stands aside/);
-  assert.match(V.bookCallHtml('BULLISH', { rating: 'LONG', size: 1 }), /same side/);
-  assert.match(V.bookCallHtml('BULLISH', { rating: 'FLAT', size: 0 }), /flat/);
+  // one voice (owner 2026-11-29): the book's call leads the card; the process's verdict is the evidence row under it
+  assert.match(h, /<span class="r"><span class="muted">Book<\/span> <span class="chip up bp-bookcall"[^>]*>long 1<\/span><\/span>/);
+  assert.match(h, /class="bp-verdict"><span class="muted">Process<\/span> <span class="chip bp-dir">▼ Bearish<\/span>[^]*?the process: disagrees \(Bearish 3\/5\)/);
+  assert.match(V.bookCallHtml('NEUTRAL', { rating: 'LONG', size: 1.5 }), /the process: stands aside/);
+  assert.match(V.bookCallHtml('BULLISH', { rating: 'LONG', size: 1 }), /the process: agrees/);
+  assert.match(V.bookCallHtml('BULLISH', { rating: 'FLAT', size: 0, why: 'No edge today.' }), />flat<[^]*the process: leans long \(Bullish\); the book is flat because no edge today\./);
+  assert.match(V.bookCallHtml('BULLISH', { rating: 'SHORT', size: 0.4, update: { label: 'London open update', was: 'LONG' } }), /short 0\.4 · updated/, 'the current card, after the session update');
+  const t = V.bookTally({ markets: { A: { market: 'A', call: { dir: 'BULLISH' } }, B: { market: 'B', call: { dir: 'NEUTRAL' } }, C: { market: 'C', call: { dir: 'BEARISH' } } } }, { A: { rating: 'LONG' }, B: { rating: 'SHORT' }, C: { rating: 'LONG' } });
+  assert.deepEqual([t.agrees, t.aside, t.disagrees, t.total], [1, 1, 1, 3]);
+  assert.match(V.headHtml({ date: '2026-11-17', markets: {} }, { A: { rating: 'LONG' } }), /The process check against the book/);
   assert.equal(V.bookCallHtml('BULLISH', null), '');
   assert.equal(V.slotLabel('review'), 'Evening review');
 });

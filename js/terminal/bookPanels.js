@@ -22,7 +22,7 @@ const runDate = () => D?.run?.date ?? '';
 const riskRead = () => once(`risk|${runDate()}`, () => getJson(`/api/desk-risk?date=${runDate()}`));
 const scenRead = () => once(`scen|${runDate()}`, () => getJson(`/api/scenarios?full=1&date=${runDate()}`));
 const ccyView = () => D?.run?.debate?.currency?.view?.currencies ?? D?.run?.head?.book?.currencies ?? {};
-const cards = () => D?.run?.head?.book?.instruments ?? {};
+const cards = () => D?.cards ?? D?.run?.head?.book?.instruments ?? {};   // the current cards (book + session updates, js/terminal/callOfRecord.js): one call per market
 function openCard(n) { const c = D?.cards?.[n]; if (!c) return; openModal(assetCard(n, c, true)); assetChart(document.getElementById('achart'), n, c); }
 // a read the desk login may not make comes back as { ok:false, error:'owner only' } (desk-terminal.html getJson): hide the whole panel, never show its heading over a message
 const withheld = r => r?.ok === false && r?.error === 'owner only';

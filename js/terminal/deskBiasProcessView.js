@@ -15,6 +15,8 @@
 //   panel.bp.fundabias the owner's FundaBias log form: 'internal' (the POST is owner-only on the server too)
 // Colours are theme tokens only.
 
+import './callOfRecord.js';   // the one call per market and the one evidence row (sets globalThis.callOfRecord)
+
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fin = x => typeof x === 'number' && Number.isFinite(x);
 const sideOf = d => (d === 'BULLISH' || d === 1 ? 1 : d === 'BEARISH' || d === -1 ? -1 : 0);
@@ -60,7 +62,8 @@ export const BY_LABEL = { 'ai-accept': 'AI accept', 'ai-override': 'AI override'
 export const byLabel = by => BY_LABEL[by] ?? (by ? String(by) : 'system');
 export function dirChip(dir, conviction) {
   const s = sideOf(dir);
-  return `<span class="chip ${cls(s)} bp-dir">${arrow(s)} ${esc(WORD[dir] ?? 'Neutral')}</span>${s ? dots(conviction) : ''}`;
+  // plain, never green or red: the process is an input under the book's call, not a call of its own (owner 2026-11-29)
+  return `<span class="chip bp-dir">${arrow(s)} ${esc(WORD[dir] ?? 'Neutral')}</span>${s ? dots(conviction) : ''}`;
 }
 const evList = xs => (xs ?? []).map(e => `${e.ccy ?? e.country ?? ''} ${e.event ?? ''}`.trim()).filter(Boolean);
 const hhmm = iso => { const t = String(iso ?? ''); return t.length >= 16 ? `${t.slice(11, 16)} UTC` : ''; };
@@ -130,7 +133,7 @@ export function nowHtml(rc) {
 export function timelineHtml(rc) {
   const tl = rc?.timeline ?? [];
   if (tl.length < 2) return '';
-  const li = tl.map(x => `<li><span class="mono muted">${esc(londonHm(x.at))}</span> <b>${esc(slotLabel(x.slot, x.events))}</b> <span class="${cls(sideOf(x.dir))}">${esc(statusText(x.status))}${x.status === 'ISSUED' || x.dir !== 'NEUTRAL' ? ` · ${esc(WORD[x.dir] ?? x.dir)}${fin(x.conviction) ? ` ${x.conviction}/5` : ''}` : ''}</span>${x.systemDir && x.systemDir !== x.dir ? ` <span class="muted">(rules: ${esc(WORD[x.systemDir] ?? x.systemDir)})</span>` : ''}${fin(x.reaction?.moveSigma) ? ` <span class="muted">reaction ${esc(sgn(x.reaction.moveSigma))}σ</span>` : ''}${x.reason ? `<div class="muted bp-tlr">${esc(x.reason)}</div>` : ''}</li>`).join('');
+  const li = tl.map(x => `<li><span class="mono muted">${esc(londonHm(x.at))}</span> <b>${esc(slotLabel(x.slot, x.events))}</b> <span>${esc(statusText(x.status))}${x.status === 'ISSUED' || x.dir !== 'NEUTRAL' ? ` · ${esc(WORD[x.dir] ?? x.dir)}${fin(x.conviction) ? ` ${x.conviction}/5` : ''}` : ''}</span>${x.systemDir && x.systemDir !== x.dir ? ` <span class="muted">(rules: ${esc(WORD[x.systemDir] ?? x.systemDir)})</span>` : ''}${fin(x.reaction?.moveSigma) ? ` <span class="muted">reaction ${esc(sgn(x.reaction.moveSigma))}σ</span>` : ''}${x.reason ? `<div class="muted bp-tlr">${esc(x.reason)}</div>` : ''}</li>`).join('');
   return `<details class="bp-tl"><summary>Today: ${tl.length - 1} recheck${tl.length > 2 ? 's' : ''}</summary><ol>${li}</ol></details>`;
 }
 /** The schedule strip: each slot with its time and state (done, due, missed, later). */
@@ -147,10 +150,11 @@ export function cardHtml(card, rc = null, bookCard = null) {
   const overrode = c.by === 'ai-override' && sys.dir;
   const inv = fin(c.invalidation) ? c.invalidation : null;
   const rows = layerRows(card).map(r => `<li data-k="${r.key}"><b>${esc(r.label)}</b><span class="${cls(r.side)}">${esc(r.text)}</span></li>`).join('');
+  // the book's call leads the card (owner 2026-11-29, one voice); the process's verdict is the evidence row under it
   return `<div class="card bp-card" data-market="${esc(card?.market)}" data-group="${groupOf(card?.market)}">
-<div class="ch"><span class="lbl bp-mkt">${esc(card?.market)}</span><span class="r">${dirChip(c.dir, c.conviction)}</span></div>
+<div class="ch"><span class="lbl bp-mkt">${esc(card?.market)}</span><span class="r">${bookCard?.rating ? `<span class="muted">Book</span> ${bookChip(bookCard)}` : '<span class="muted" title="the book\'s call is shown for today\'s issue only">book not shown for this issue</span>'}</span></div>
+<div class="bp-verdict"><span class="muted">Process</span> ${dirChip(c.dir, c.conviction)}${bookCard?.rating ? ` ${verdictRow(card?.market, c, bookCard)}` : ''}</div>
 <div class="bp-by"><span class="chip ${c.by === 'ai-override' ? 'gold' : c.by?.startsWith('ai') ? 'pur' : ''}">by ${esc(byLabel(c.by))}</span>${overrode ? `<span class="muted bp-sys" title="${esc(sys.rule ?? '')}">system said ${esc(WORD[sys.dir] ?? sys.dir)}${fin(sys.conviction) ? ` ${sys.conviction}/5` : ''}</span>` : ''}</div>
-${bookCallHtml(c.dir, bookCard)}
 ${nowHtml(rc)}
 ${reason ? `<p class="bp-reason">${esc(reason)}</p>` : ''}
 <ul class="bp-layers">${rows}</ul>
@@ -168,17 +172,32 @@ const FIELD_WORDS = [[/\bmacro\.side is null\b/g, 'no macro side'], [/\bstructur
   [/\bevent\.laterToday\b/g, 'a release later today'], [/\bregime\.riskRole\b/g, 'its risk role'], [/\b(macro|structure|range|positioning|regime)\.side\b/g, '$1 side'], [/\bside (-?1)\b/g, (_, s) => (s === '1' ? 'side up' : 'side down')]];
 export function plainReason(t) { let s = String(t ?? ''); for (const [rx, w] of FIELD_WORDS) s = s.replace(rx, w); return s; }
 const DIRB = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };
+const COR = () => globalThis.callOfRecord;
+/** The book's call as the market's one call: { dir, size, why, ... } from the terminal's current card (book + session updates). */
+const bookCall = (market, bookCard) => COR().callOf(market, bookCard ?? null);
+/** The book's call chip ("long 1", "short 0.4", "flat"): the one coloured direction on the card. */
+export function bookChip(bookCard) {
+  const k = bookCall(bookCard?.market, bookCard); if (!k) return '';
+  const word = COR().callWord(k), u = bookCard?.update;
+  return `<span class="chip ${k.dir > 0 ? 'up' : k.dir < 0 ? 'dn' : ''} bp-bookcall" title="${esc(`The market's call: the desk book's card${u ? `, as the ${u.label ?? 'session update'} left it (the morning card was ${String(u.was ?? '').toLowerCase()})` : ''}.`)}">${esc(word)}${u ? ' · updated' : ''}</span>`;
+}
+/** The process against the book: "the process: agrees / disagrees (Bearish 3/5) / stands aside / leans short; the book is flat because …". */
+function verdictRow(market, c, bookCard) {
+  const d = sideOf(c?.dir), det = d ? `${WORD[c?.dir]}${fin(c?.conviction) ? ` ${c.conviction}/5` : ''}` : '';
+  return COR().evidenceRow('the process', c?.dir ? d : null, det, { call: bookCall(market, bookCard), title: 'The Desk Bias Process (rules, reviewed by an AI step) is an input with no forward record yet.' });
+}
 /**
- * The book's call on the same market beside the process card, so a disagreement is visible (review 2026-11-27: the process stood
- * aside on USDCAD and USDCHF, the book's largest longs). bookCard = the terminal's card ({ rating, size }) or null.
+ * The book's call and the process's verdict against it, in one line (review 2026-11-27: the process stood aside on USDCAD and USDCHF,
+ * the book's largest longs). bookCard = the terminal's current card ({ rating, size, why }) or null.
  */
 export function bookCallHtml(dir, bookCard) {
   if (!bookCard?.rating) return '';
-  const b = DIRB[bookCard.rating] ?? 0, s = sideOf(dir), size = fin(+bookCard.size) && +bookCard.size > 0 ? ` ${+bookCard.size}` : '';
-  const live = b && size;
-  const word = !live ? 'flat' : `${b > 0 ? 'long' : 'short'}${size}`;
-  const gap = live && s !== b ? (s ? 'the process calls the other way' : 'the process stands aside') : live ? 'same side' : '';
-  return `<div class="bp-book"><span class="muted">Book</span> <span class="chip ${live ? (b > 0 ? 'up' : 'dn') : ''}">${esc(word)}</span>${gap ? ` <span class="${gap === 'same side' ? 'muted' : 'chip gold'}">${esc(gap)}</span>` : ''}</div>`;
+  return `<div class="bp-book"><span class="muted">Book</span> ${bookChip(bookCard)} ${verdictRow(bookCard.market, { dir, conviction: null }, bookCard)}</div>`;
+}
+/** How the process stands against the book over the markets with a book card: callOfRecord.tally. */
+export function bookTally(rec, book) {
+  if (!book) return null;
+  return COR().tally(Object.values(rec?.markets ?? {}).filter(c => book[c.market]?.rating).map(c => [bookCall(c.market, book[c.market]).dir, c.call?.dir ? sideOf(c.call.dir) : null]));
 }
 /** The cards block: the filter pills, the sort, the grid. book = { MARKET: { rating, size } } (the desk's cards today), optional. */
 export function cardsHtml(rec, { group = 'all', sort = 'conviction', book = null } = {}, rcRec = null) {
@@ -187,16 +206,17 @@ export function cardsHtml(rec, { group = 'all', sort = 'conviction', book = null
   const shown = filterSort(cards, { group, sort });
   const pills = GROUPS.filter(([g]) => g === 'all' || cards.some(c => groupOf(c.market) === g))
     .map(([g, l]) => `<button type="button" class="bp-pill" data-group="${g}" aria-pressed="${g === group}">${l}</button>`).join('');
-  return `<div class="bp-tools"><div class="bp-pills" role="group" aria-label="Filter markets">${pills}</div><label class="muted bp-sort">Sort <select data-bp="sort"><option value="conviction"${sort === 'conviction' ? ' selected' : ''}>by conviction</option><option value="market"${sort !== 'conviction' ? ' selected' : ''}>market order</option></select></label></div>
+  return `<div class="bp-tools"><div class="bp-pills" role="group" aria-label="Filter markets">${pills}</div><label class="muted bp-sort">Sort <select data-bp="sort"><option value="conviction"${sort === 'conviction' ? ' selected' : ''}>by process conviction</option><option value="market"${sort !== 'conviction' ? ' selected' : ''}>market order</option></select></label></div>
 ${scheduleHtml(rcRec)}
 <div class="bp-grid">${shown.map(c => cardHtml(c, rcRec?.markets?.[c.market] ?? null, book?.[c.market] ?? null)).join('') || '<p class="muted">No market in this group.</p>'}</div>`;
 }
-export function headHtml(rec) {
+export function headHtml(rec, book = null) {
   if (!rec) return '';
   const when = rec.live ? `live read · ${hhmm(rec.asOf)}` : `issue ${esc(rec.date)}${rec.issuedAt ? ` · ${hhmm(rec.issuedAt)}` : ''}`;
   const by = Object.values(rec.markets ?? {}).reduce((a, c) => ((a[c.call?.by ?? 'system'] = (a[c.call?.by ?? 'system'] ?? 0) + 1), a), {});
-  return `<div class="ch"><span class="lbl">Bias process · ${when}</span><span class="r">${rec.live ? '<span class="chip gold" title="computed now: the system call only, no AI step; not stored and not scored">live, rules only</span>' : ''}<span class="chip pur">${esc(rec.version ?? '')}</span>${Object.entries(by).map(([k, n]) => `<span class="chip" title="${n} of ${Object.values(by).reduce((a, x) => a + x, 0)} markets: ${k === 'ai-accept' ? 'the AI kept the rules\' call' : k === 'ai-override' ? 'the AI changed the rules\' call' : 'the rules\' call stands'}">${esc(byLabel(k))}: ${n} of ${Object.values(by).reduce((a, x) => a + x, 0)}</span>`).join('')}</span></div>
-<p class="muted bp-note">${esc(rec.liveNote ?? NOTE)}</p>`;
+  const t = bookTally(rec, book);
+  return `<div class="ch"><span class="lbl">The process check against the book · ${when}</span><span class="r">${rec.live ? '<span class="chip gold" title="computed now: the system call only, no AI step; not stored and not scored">live, rules only</span>' : ''}<span class="chip pur">${esc(rec.version ?? '')}</span>${Object.entries(by).map(([k, n]) => `<span class="chip" title="${n} of ${Object.values(by).reduce((a, x) => a + x, 0)} markets: ${k === 'ai-accept' ? 'the AI kept the rules\' call' : k === 'ai-override' ? 'the AI changed the rules\' call' : 'the rules\' call stands'}">${esc(byLabel(k))}: ${n} of ${Object.values(by).reduce((a, x) => a + x, 0)}</span>`).join('')}</span></div>
+${t ? `<p class="bp-tally" style="margin:4px 0">${esc(COR().tallyText('The process', t, 'markets'))}. Each card leads with the book's call; the process is evidence under it.</p>` : ''}<p class="muted bp-note">${esc(rec.liveNote ?? NOTE)}</p>`;
 }
 
 // ── head to head ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -409,7 +429,7 @@ export function mount(root, { getJson, win = globalThis, doc = globalThis.docume
 <div class="card bp-sec" data-surface="panel.bp.fundabias"><div class="ch"><span class="lbl">FundaBias log</span><span class="r muted">owner only</span></div><div data-bp="fb"><p class="muted">Loading…</p></div></div>`;
   const q = k => root.querySelector(`[data-bp="${k}"]`);
   const save = () => { try { win.localStorage?.setItem('deskBp:v1', JSON.stringify({ group: S.group, sort: S.sort })); } catch { /* private window */ } };
-  const drawCards = () => { q('cards').innerHTML = S.rec?.ok === false ? `<p class="muted">${esc(S.rec.error === 'owner only' ? 'The bias process is a preview: switched off for this login.' : S.rec.error ?? 'Did not load.')}</p>` : cardsHtml(S.rec, { ...S, book: S.date ? null : book() }, S.live ? null : S.rc); q('head').innerHTML = S.rec?.ok === false ? '<div class="ch"><span class="lbl">Bias process</span></div>' : headHtml(S.rec); };
+  const drawCards = () => { q('cards').innerHTML = S.rec?.ok === false ? `<p class="muted">${esc(S.rec.error === 'owner only' ? 'The bias process is a preview: switched off for this login.' : S.rec.error ?? 'Did not load.')}</p>` : cardsHtml(S.rec, { ...S, book: S.date ? null : book() }, S.live ? null : S.rc); q('head').innerHTML = S.rec?.ok === false ? '<div class="ch"><span class="lbl">Bias process</span></div>' : headHtml(S.rec, S.date || S.live ? null : book()); };
   const drawH2h = () => { q('h2h').innerHTML = h2hHtml(S.h2h, { which: S.which }); q('review').innerHTML = reviewHtml(S.h2h); };
   const drawFb = () => { if (S.fb) q('fb').innerHTML = S.fb.ok === false ? `<p class="muted">${esc(S.fb.error ?? 'Did not load.')}</p>` : fbHtml(S.fb.markets, S.fb.rows, { msg: S.fbMsg }); };
   async function loadCards() {
