@@ -318,7 +318,7 @@
   {
    "slug": "fourier-analysis-frequency-domain",
    "title": "Fourier analysis, from scratch",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "How the Fourier transform finds which cycles hide in a series, why one periodogram spike is only a hint, and where the tool actually helps. No maths background needed.",
    "lesson": "lessons/fourier-analysis-frequency-domain.html"
   },
@@ -398,6 +398,13 @@
    "minutes": 20,
    "blurb": "How to guess a market regime you can never see, how long a regime lasts, and why our tests found an HMM reads variance, not direction. No maths background needed.",
    "lesson": "lessons/hidden-markov-models.html"
+  },
+  {
+   "slug": "hierarchical-bayesian-models",
+   "title": "Partial pooling, from scratch",
+   "minutes": 20,
+   "blurb": "A rookie's .750 and a strategy's 2.10 Sharpe on five trades: how a hierarchical model pulls each noisy estimate toward the group, by exactly as much as it lacks data. No maths background needed.",
+   "lesson": "lessons/hierarchical-bayesian-models.html"
   },
   {
    "slug": "hierarchical-risk-parity",

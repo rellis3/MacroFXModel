@@ -1,0 +1,3285 @@
+{
+ "slug": "hierarchical-bayesian-models",
+ "title": "Partial pooling, from scratch",
+ "lesson": "lessons/hierarchical-bayesian-models.html",
+ "minutes": 20,
+ "blurb": "A rookie's .750 and a strategy's 2.10 Sharpe on five trades: how a hierarchical model pulls each noisy estimate toward the group, by exactly as much as it lacks data. No maths background needed.",
+ "sources": [
+  "lessons/hierarchical-bayesian-models.html",
+  "js/deskEvidence.js: extreme-in-probability (the lesson cites no desk test; partial pooling itself has no ledger entry)",
+  "js/analystScorecard.js, js/serviceFlags.js analystScorecardFeedback (empirical-Bayes shrinkage in the code, measurement only, off by default)"
+ ],
+ "scenes": [
+  {
+   "title": "Five strategies, one question",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine you run five trading strategies. Each has a Sharpe ratio: return earned per unit of risk. Higher is better.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "five strategies, five Sharpe ratios",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "sA",
+       "x": 34,
+       "y": 75,
+       "w": 132,
+       "h": 100,
+       "text": "A\n2.10",
+       "sub": "5 trades",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "sE",
+       "x": 182,
+       "y": 75,
+       "w": 132,
+       "h": 100,
+       "text": "E\n1.90",
+       "sub": "6 trades",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "sC",
+       "x": 330,
+       "y": 75,
+       "w": 132,
+       "h": 100,
+       "text": "C\n−0.60",
+       "sub": "8 trades",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "sD",
+       "x": 478,
+       "y": 75,
+       "w": 132,
+       "h": 100,
+       "text": "D\n0.75",
+       "sub": "40 trades",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "sB",
+       "x": 626,
+       "y": 75,
+       "w": 132,
+       "h": 100,
+       "text": "B\n0.85",
+       "sub": "50 trades",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now look at the trade counts. A shows 2.10, the best of the five, but on just 5 trades. B shows 0.85, from 50 trades.",
+     "speak": "Now look at the trade counts. A shows 2 point one nought, the best of the five, but on just 5 trades. B shows nought point eight five, from 50 trades.",
+     "do": [
+      {
+       "pulse": "sA"
+      },
+      {
+       "pulse": "sB"
+      }
+     ]
+    },
+    {
+     "say": "So which number should you trust? Should a strategy with 6 lucky-looking trades be trusted as much as one with 400?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 225,
+       "text": "6 lucky trades  vs  400 trades: same trust?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "There are two easy answers. Trust every number fully. Or ignore the differences and use one average for all. Both go wrong.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 270,
+       "w": 340,
+       "h": 70,
+       "text": "trust each number alone",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "e2",
+       "x": 420,
+       "y": 270,
+       "w": 340,
+       "h": 70,
+       "text": "one average for all",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This lesson is about the principled answer in between. It's called partial pooling, and the model behind it is a hierarchical Bayesian model.",
+     "do": [
+      {
+       "box": "pp",
+       "x": 180,
+       "y": 355,
+       "w": 440,
+       "h": 70,
+       "text": "partial pooling: in between",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The rookie's batting average",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with baseball. A batting average is the share of turns at bat where the player gets a hit.",
+     "do": [
+      {
+       "icon": "rk",
+       "name": "person",
+       "x": 70,
+       "y": 60,
+       "s": 0.85,
+       "label": "the rookie",
+       "tone": "amber"
+      },
+      {
+       "icon": "vt",
+       "name": "person",
+       "x": 630,
+       "y": 60,
+       "s": 0.85,
+       "label": "the veteran",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A rookie gets 3 hits in his first 4 at-bats. That's an average of .750. Nobody believes he is really a .750 hitter. Four at-bats is nearly all noise.",
+     "speak": "A rookie gets 3 hits in his first 4 at-bats. That's an average of seven fifty. Nobody believes he is really a seven fifty hitter. Four at-bats is nearly all noise.",
+     "do": [
+      {
+       "box": "r",
+       "x": 40,
+       "y": 200,
+       "w": 300,
+       "h": 80,
+       "text": "3-for-4 = .750",
+       "sub": "nearly all noise",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A veteran has 120 hits in 400 at-bats, an average of .300. That number has earned far more trust.",
+     "speak": "A veteran has 120 hits in 400 at-bats, an average of three hundred. That number has earned far more trust.",
+     "do": [
+      {
+       "box": "v",
+       "x": 460,
+       "y": 200,
+       "w": 300,
+       "h": 80,
+       "text": "120-for-400 = .300",
+       "sub": "real evidence",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "To guess their true ability, don't take either number at face value, and don't just guess the league average for both. Pull the rookie most of the way back toward the league average, and barely move the veteran.",
+     "do": [
+      {
+       "box": "lg",
+       "x": 300,
+       "y": 90,
+       "w": 200,
+       "h": 70,
+       "text": "league average",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "r",
+        "lg"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "v",
+        "lg"
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "note": "pl",
+       "x": 190,
+       "y": 300,
+       "text": "pull most of the way back",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "pb",
+       "x": 610,
+       "y": 300,
+       "text": "barely move",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Pull toward the average, by an amount that depends on how little data you have. That's partial pooling. Not a gut feeling, but an exact, computable weighted average.",
+     "do": [
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 340,
+       "text": "pull toward the average,",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "rule2",
+       "x": 400,
+       "y": 375,
+       "text": "by as much as the data is thin",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Groups, and the words for them",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A few words first. A group is one of the related things you're estimating: a strategy, a currency pair, an analyst. Say there are J groups.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the words, defined once",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "g",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 80,
+       "text": "J groups",
+       "sub": "strategies, pairs, analysts",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Group j has n j observations, its sample size. For a strategy, those are its trade returns: y i j is trade i of group j.",
+     "do": [
+      {
+       "box": "n",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 80,
+       "text": "nⱼ observations",
+       "sub": "yᵢⱼ = trade i of group j",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Average a group's own observations and you get ȳ j, its raw sample mean. That's the number you can see.",
+     "speak": "Average a group's own observations and you get y bar j, its raw sample mean. That's the number you can see.",
+     "do": [
+      {
+       "box": "yb",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 80,
+       "text": "ȳⱼ  raw average",
+       "sub": "a noisy view of θⱼ",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Behind it sits θ j, the group's true, unknown value: its real edge. The whole job is the best guess of each θ.",
+     "speak": "Behind it sits theta j, the group's true, unknown value: its real edge. The whole job is the best guess of each theta.",
+     "do": [
+      {
+       "box": "th",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 80,
+       "text": "θⱼ  true value",
+       "sub": "what you want, unknown",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "yb",
+        "th"
+       ],
+       "dash": true
+      },
+      {
+       "note": "job",
+       "x": 400,
+       "y": 330,
+       "text": "the job: best guess of every θⱼ",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two extremes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There are two simple ways to do that job. The first is complete pooling. Assume every group shares exactly the same true value, one number called μ, the grand mean.",
+     "speak": "There are two simple ways to do that job. The first is complete pooling. Assume every group shares exactly the same true value, one number called mu, the grand mean.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two simple choices",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "cp",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 100,
+       "text": "complete pooling",
+       "sub": "every θⱼ = μ",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Pour every trade into one giant sample and take one average. Group differences are thrown away as noise, so 400 trades and 6 trades get the same estimate.",
+     "do": [
+      {
+       "note": "cp2",
+       "x": 210,
+       "y": 200,
+       "text": "one number for all",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "cp3",
+       "x": 210,
+       "y": 230,
+       "text": "real differences thrown away",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "The second is no pooling. Assume every group is unrelated to the others. Estimate each one from its own data only, as if the others didn't exist.",
+     "do": [
+      {
+       "box": "np",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 100,
+       "text": "no pooling",
+       "sub": "every θⱼ = ȳⱼ",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now the group with 6 trades gets exactly as much trust in its raw average as the one with 400. The small-sample noise is never corrected.",
+     "do": [
+      {
+       "note": "np2",
+       "x": 590,
+       "y": 200,
+       "text": "6 trades = 400 trades",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "np3",
+       "x": 590,
+       "y": 230,
+       "text": "noise taken at face value",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Both are extreme assumptions about the world. Identical groups, or totally unrelated groups. Partial pooling sits between them.",
+     "do": [
+      {
+       "box": "mid",
+       "x": 200,
+       "y": 290,
+       "w": 400,
+       "h": 90,
+       "text": "partial pooling",
+       "sub": "groups related, not identical",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two layers of randomness",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Partial pooling is stated as a model with two levels. The bottom level says each trade return scatters around its own group's true value.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 50,
+       "size": 30,
+       "parts": [
+        [
+         "yᵢⱼ ~ N(θⱼ, σ²)",
+         "lo",
+         "blue"
+        ],
+        [
+         "    ",
+         "sp"
+        ],
+        [
+         "θⱼ ~ N(μ, τ²)",
+         "hi",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "m",
+       "part": "lo",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "N means the normal distribution, the bell curve, written with its centre, then its spread. So σ² is how noisy single trades are around their group's mean.",
+     "speak": "N means the normal distribution, the bell curve, written with its centre, then its spread. So sigma squared is how noisy single trades are around their group's mean.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 60,
+       "y": 330,
+       "w": 110,
+       "h": 50,
+       "text": "trades",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "y2",
+       "x": 345,
+       "y": 330,
+       "w": 110,
+       "h": 50,
+       "text": "trades",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "y3",
+       "x": 630,
+       "y": 330,
+       "w": 110,
+       "h": 50,
+       "text": "trades",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "sg",
+       "x": 400,
+       "y": 410,
+       "text": "σ²: how noisy single trades are",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The top level is the new idea. The groups' true values are themselves drawn from a shared bell curve, centred on the grand mean μ, with spread τ². τ² is how much the groups truly differ.",
+     "speak": "The top level is the new idea. The groups' true values are themselves drawn from a shared bell curve, centred on the grand mean mu, with spread tau squared. tau squared is how much the groups truly differ.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "hi"
+      },
+      {
+       "hl": "m",
+       "part": "hi",
+       "tone": "amber"
+      },
+      {
+       "box": "mu",
+       "x": 300,
+       "y": 100,
+       "w": 200,
+       "h": 60,
+       "text": "μ, τ²",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "t1",
+       "x": 55,
+       "y": 215,
+       "w": 120,
+       "h": 55,
+       "text": "θ₁",
+       "size": 24,
+       "tone": "purple"
+      },
+      {
+       "box": "t2",
+       "x": 340,
+       "y": 215,
+       "w": 120,
+       "h": 55,
+       "text": "θ₂",
+       "size": 24,
+       "tone": "purple"
+      },
+      {
+       "box": "t3",
+       "x": 625,
+       "y": 215,
+       "w": 120,
+       "h": 55,
+       "text": "θ₃",
+       "size": 24,
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "mu",
+        "t1"
+       ]
+      },
+      {
+       "arrow": [
+        "mu",
+        "t2"
+       ]
+      },
+      {
+       "arrow": [
+        "mu",
+        "t3"
+       ]
+      },
+      {
+       "arrow": [
+        "t1",
+        "y1"
+       ]
+      },
+      {
+       "arrow": [
+        "t2",
+        "y2"
+       ]
+      },
+      {
+       "arrow": [
+        "t3",
+        "y3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Think of a company's org chart. Each employee's daily output wobbles around their own average. And those averages cluster around a company-wide average, because everyone works under similar conditions.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "note": "org",
+       "x": 600,
+       "y": 130,
+       "text": "like an org chart",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "That's all hierarchical means: two layers, and the shared top one lets a group borrow strength from the rest.",
+     "do": [
+      {
+       "pulse": "mu"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where μ and τ² come from",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So where do μ and τ² come from? They are estimated from the whole collection of groups.",
+     "speak": "So where do mu and tau squared come from? They are estimated from the whole collection of groups.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "μ and τ² are learned from the groups",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "mu",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "μ  grand mean",
+       "sub": "the centre of the groups",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "tau",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "τ²  between-group spread",
+       "sub": "real differences only",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "τ² is how much the true group values differ, once you allow for the noise in each raw average.",
+     "speak": "tau squared is how much the true group values differ, once you allow for the noise in each raw average.",
+     "do": [
+      {
+       "pulse": "tau"
+      }
+     ]
+    },
+    {
+     "say": "A common way is a method-of-moments or maximum likelihood fit on the observed group means. The lesson names that step but doesn't derive it.",
+     "do": [
+      {
+       "box": "fit",
+       "x": 150,
+       "y": 200,
+       "w": 500,
+       "h": 80,
+       "text": "fitted from the group means",
+       "sub": "named here, not derived",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So in the worked example, μ and τ² are simply given, as illustrative values. Keep that in mind. It comes back as a pitfall later.",
+     "speak": "So in the worked example, mu and tau squared are simply given, as illustrative values. Keep that in mind. It comes back as a pitfall later.",
+     "do": [
+      {
+       "note": "giv",
+       "x": 400,
+       "y": 330,
+       "text": "worked example: μ = 0.70, τ² = 0.25, given",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "note": "giv2",
+       "x": 400,
+       "y": 370,
+       "text": "(a simplification, flagged later)",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The formula, one piece at a time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the estimate itself, built one piece at a time. Start with no pooling. Each group's estimate is just its own raw average, however few trades sit behind it.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 70,
+       "size": 40,
+       "parts": [
+        [
+         "θ̂ⱼ = ",
+         "l"
+        ],
+        [
+         "Bⱼ",
+         "b",
+         "amber",
+         true
+        ],
+        [
+         " ",
+         "s1"
+        ],
+        [
+         "ȳⱼ",
+         "y",
+         "purple"
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "(1 − Bⱼ)",
+         "ob",
+         "amber",
+         true
+        ],
+        [
+         " μ",
+         "mu",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "hat",
+       "x": 400,
+       "y": 125,
+       "text": "θ̂ⱼ, “theta hat”: our estimate of θⱼ",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Now blend it with the grand mean. Put a weight B j on the group's own average, and the rest of the weight, one minus B j, on μ.",
+     "speak": "Now blend it with the grand mean. Put a weight B j on the group's own average, and the rest of the weight, one minus B j, on mu.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "b",
+        "p",
+        "ob",
+        "mu"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": [
+        "b",
+        "ob"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "B j is a trust dial, one per group, between 0 and 1.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "line": "dial",
+       "points": [
+        [
+         120,
+         250
+        ],
+        [
+         680,
+         250
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "note": "d0",
+       "x": 120,
+       "y": 280,
+       "text": "0",
+       "size": 24
+      },
+      {
+       "note": "d1",
+       "x": 680,
+       "y": 280,
+       "text": "1",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "At 0, you ignore the group's own data. That's complete pooling. At 1, you trust the group's own number completely. That's no pooling.",
+     "do": [
+      {
+       "box": "z",
+       "x": 40,
+       "y": 310,
+       "w": 300,
+       "h": 80,
+       "text": "B = 0",
+       "sub": "complete pooling: μ",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "o",
+       "x": 460,
+       "y": 310,
+       "w": 300,
+       "h": 80,
+       "text": "B = 1",
+       "sub": "no pooling: ȳⱼ",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Partial pooling lives anywhere in between. The question is: who sets the dial?",
+     "do": [
+      {
+       "note": "who",
+       "x": 400,
+       "y": 220,
+       "text": "who sets the dial?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Setting the dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The formula sets it automatically. B j is τ², divided by τ² plus σ² over n j.",
+     "speak": "The formula sets it automatically. B j is tau squared, divided by tau squared plus sigma squared over n j.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 60,
+       "size": 40,
+       "parts": [
+        [
+         "Bⱼ = ",
+         "l"
+        ],
+        [
+         "τ²",
+         "t",
+         "purple"
+        ],
+        [
+         " / (",
+         "o"
+        ],
+        [
+         "τ²",
+         "t2",
+         "purple"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "σ²/nⱼ",
+         "s",
+         "red"
+        ],
+        [
+         ")",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "σ² over n j is the group's own sampling noise: how wobbly its raw average is. More trades, smaller wobble.",
+     "speak": "sigma squared over n j is the group's own sampling noise: how wobbly its raw average is. More trades, smaller wobble.",
+     "do": [
+      {
+       "hl": "b",
+       "part": "s",
+       "tone": "red"
+      },
+      {
+       "box": "n5",
+       "x": 60,
+       "y": 120,
+       "w": 320,
+       "h": 80,
+       "text": "5 trades: 1/5 = 0.20",
+       "sub": "a lot of wobble",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "n50",
+       "x": 420,
+       "y": 120,
+       "w": 320,
+       "h": 80,
+       "text": "50 trades: 1/50 = 0.02",
+       "sub": "very little wobble",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And τ², on top and bottom, is how much the groups truly differ.",
+     "speak": "And tau squared, on top and bottom, is how much the groups truly differ.",
+     "do": [
+      {
+       "hl": "b",
+       "part": [
+        "t",
+        "t2"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question from the lesson. Why does a group with a small sample get pulled harder toward the grand mean than a group with a big one? Look at the bottom of the fraction. Pause and decide.",
+     "ask": {
+      "q": "Why does a small-sample group get shrunk harder toward the grand mean?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "b"
+      }
+     ]
+    },
+    {
+     "say": "Because a small n j makes σ² over n j big. It dominates the bottom of the fraction and pushes B toward 0, so the weight goes to μ. A big n j makes the noise small and pushes B toward 1, so the weight stays on the group's own average.",
+     "speak": "Because a small n j makes sigma squared over n j big. It dominates the bottom of the fraction and pushes B toward 0, so the weight goes to mu. A big n j makes the noise small and pushes B toward 1, so the weight stays on the group's own average.",
+     "do": [
+      {
+       "box": "sm",
+       "x": 60,
+       "y": 240,
+       "w": 320,
+       "h": 90,
+       "text": "small nⱼ → big noise",
+       "sub": "B near 0: lean on μ",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "bg",
+       "x": 420,
+       "y": 240,
+       "w": 320,
+       "h": 90,
+       "text": "big nⱼ → small noise",
+       "sub": "B near 1: trust ȳⱼ",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "con",
+       "x": 400,
+       "y": 380,
+       "text": "the dial is set by how much data each group has",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One spectrum, not three ideas",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the unifying idea of the lesson. The two extremes are not separate methods. They are both inside this one formula.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 55,
+       "size": 36,
+       "parts": [
+        [
+         "Bⱼ = ",
+         "l"
+        ],
+        [
+         "τ²",
+         "t",
+         "purple"
+        ],
+        [
+         " / (",
+         "o"
+        ],
+        [
+         "τ²",
+         "t2",
+         "purple"
+        ],
+        [
+         " + σ²/nⱼ)",
+         "s"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Suppose you assume the groups don't really differ at all, so τ² goes to zero. What happens to every group's dial? Pause and decide.",
+     "speak": "Suppose you assume the groups don't really differ at all, so tau squared goes to zero. What happens to every group's dial? Pause and decide.",
+     "ask": {
+      "q": "If τ² goes to 0 (groups don't differ), what happens to every Bⱼ?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "b",
+       "part": [
+        "t",
+        "t2"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Every dial goes to 0, because the top of the fraction vanishes. Every estimate becomes μ. That's complete pooling.",
+     "speak": "Every dial goes to 0, because the top of the fraction vanishes. Every estimate becomes mu. That's complete pooling.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 120,
+       "w": 340,
+       "h": 90,
+       "text": "τ² → 0:  B → 0",
+       "sub": "complete pooling",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now the other way. If τ² grows without limit, the noise term is tiny next to it. Every dial goes to 1, and every estimate is its own raw average. That's no pooling.",
+     "speak": "Now the other way. If tau squared grows without limit, the noise term is tiny next to it. Every dial goes to 1, and every estimate is its own raw average. That's no pooling.",
+     "do": [
+      {
+       "box": "c",
+       "x": 420,
+       "y": 120,
+       "w": 340,
+       "h": 90,
+       "text": "τ² → ∞:  B → 1",
+       "sub": "no pooling",
+       "size": 23,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Any finite, positive τ², estimated honestly, gives partial pooling. The two pure strategies are just its endpoints, and picking either end is a strong assumption, not a neutral default.",
+     "speak": "Any finite, positive tau squared, estimated honestly, gives partial pooling. The two pure strategies are just its endpoints, and picking either end is a strong assumption, not a neutral default.",
+     "do": [
+      {
+       "hl": "b"
+      },
+      {
+       "line": "sp",
+       "points": [
+        [
+         110,
+         300
+        ],
+        [
+         690,
+         300
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "e0",
+       "x": 110,
+       "y": 330,
+       "text": "τ² = 0",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "e1",
+       "x": 690,
+       "y": 330,
+       "text": "τ² = ∞",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "note": "em",
+       "x": 400,
+       "y": 280,
+       "text": "partial pooling: everything in between",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "en",
+       "x": 400,
+       "y": 390,
+       "text": "both ends are assumptions too",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The same rule as last lesson",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If you've seen the conjugate priors lesson, this formula should look familiar. It's the same precision-weighted average, applied to each group.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the Normal-Normal update, once per group",
+       "size": 25,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Precision means one over the variance: how sharp a piece of information is. The group's average has precision n j over σ². The shared bell curve has precision one over τ².",
+     "speak": "Precision means one over the variance: how sharp a piece of information is. The group's average has precision n j over sigma squared. The shared bell curve has precision one over tau squared.",
+     "do": [
+      {
+       "box": "dp",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "data precision",
+       "sub": "nⱼ / σ²",
+       "size": 23,
+       "tone": "purple"
+      },
+      {
+       "box": "pp",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "prior precision",
+       "sub": "1 / τ²",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Rewrite B j, and it's the data's share of the total precision. Sharper data, more weight.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 230,
+       "size": 32,
+       "parts": [
+        [
+         "Bⱼ = ",
+         "l"
+        ],
+        [
+         "(nⱼ/σ²)",
+         "d",
+         "purple"
+        ],
+        [
+         " / (",
+         "o"
+        ],
+        [
+         "nⱼ/σ²",
+         "d2",
+         "purple"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "1/τ²",
+         "q",
+         "green"
+        ],
+        [
+         ")",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The only change is where the prior comes from. Before, it was a hand-picked belief. Here, it's the shared bell curve, learned from all the groups.",
+     "do": [
+      {
+       "box": "old",
+       "x": 40,
+       "y": 300,
+       "w": 340,
+       "h": 90,
+       "text": "before: hand-picked prior",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "new",
+       "x": 420,
+       "y": 300,
+       "w": 340,
+       "h": 90,
+       "text": "now: prior from the group",
+       "sub": "N(μ, τ²)",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "old",
+        "new"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One strategy, more and more trades",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Watch one strategy as its trade count grows. Its raw Sharpe is 2.00, a flashy number. The grand mean of the wider pool is 0.70.",
+     "speak": "Watch one strategy as its trade count grows. Its raw Sharpe is 2 point nought nought, a flashy number. The grand mean of the wider pool is nought point seven nought.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 30,
+       "w": 480,
+       "h": 400,
+       "title": "pooled estimate vs trade count (raw 2.00)",
+       "xd": [
+        0,
+        60
+       ],
+       "yd": [
+        0,
+        2.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.5,
+         "1.5"
+        ],
+        [
+         2.0,
+         "2.0"
+        ],
+        [
+         2.5,
+         "2.5"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         60,
+         "60"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "raw",
+       "chart": "k",
+       "pts": [
+        [
+         0,
+         2.0
+        ],
+        [
+         60,
+         2.0
+        ]
+       ],
+       "tone": "purple",
+       "dash": true,
+       "label": "raw 2.00",
+       "lat": [
+        45,
+        2.0
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "mu",
+       "chart": "k",
+       "pts": [
+        [
+         0,
+         0.7
+        ],
+        [
+         60,
+         0.7
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "grand mean 0.70",
+       "lat": [
+        42,
+        0.7
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "The amber curve is the partially pooled estimate, using the worked example's τ² of 0.25 and σ² of 1.",
+     "speak": "The amber curve is the partially pooled estimate, using the worked example's tau squared of nought point two five and sigma squared of 1.",
+     "do": [
+      {
+       "series": "cv",
+       "chart": "k",
+       "pts": [
+        [
+         1,
+         0.96
+        ],
+        [
+         2,
+         1.1333
+        ],
+        [
+         3,
+         1.2571
+        ],
+        [
+         4,
+         1.35
+        ],
+        [
+         5,
+         1.4222
+        ],
+        [
+         6,
+         1.48
+        ],
+        [
+         8,
+         1.5667
+        ],
+        [
+         10,
+         1.6286
+        ],
+        [
+         12,
+         1.675
+        ],
+        [
+         15,
+         1.7263
+        ],
+        [
+         20,
+         1.7833
+        ],
+        [
+         25,
+         1.8207
+        ],
+        [
+         30,
+         1.8471
+        ],
+        [
+         40,
+         1.8818
+        ],
+        [
+         50,
+         1.9037
+        ],
+        [
+         60,
+         1.9187
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 1800
+      }
+     ]
+    },
+    {
+     "say": "At only 2 trades, it sits at about 1.13. Almost all the way down toward the grand mean, because there's barely any evidence behind the 2.00 yet.",
+     "speak": "At only 2 trades, it sits at about 1 point one three. Almost all the way down toward the grand mean, because there's barely any evidence behind the 2 point nought nought yet.",
+     "do": [
+      {
+       "dot": "d2",
+       "chart": "k",
+       "at": [
+        2,
+        1.133
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "b2",
+       "x": 545,
+       "y": 70,
+       "w": 225,
+       "h": 80,
+       "text": "2 trades: 1.13",
+       "sub": "pulled hard",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "At 5 trades, about 1.42. At 50 trades, about 1.90. As evidence piles up, it climbs back toward the raw number, though it never quite reaches it.",
+     "speak": "At 5 trades, about 1 point four two. At 50 trades, about 1 point nine nought. As evidence piles up, it climbs back toward the raw number, though it never quite reaches it.",
+     "do": [
+      {
+       "dot": "d5",
+       "chart": "k",
+       "at": [
+        5,
+        1.422
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "d50",
+       "chart": "k",
+       "at": [
+        50,
+        1.904
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "b5",
+       "x": 545,
+       "y": 170,
+       "w": 225,
+       "h": 80,
+       "text": "5 trades: 1.42",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "b50",
+       "x": 545,
+       "y": 270,
+       "w": 225,
+       "h": 80,
+       "text": "50 trades: 1.90",
+       "sub": "mostly trusted",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the setup",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example, in full. Assume, for illustration, a grand mean μ of 0.70 and a between-group spread τ² of 0.25.",
+     "speak": "Now the lesson's worked example, in full. Assume, for illustration, a grand mean mu of nought point seven nought and a between-group spread tau squared of nought point two five.",
+     "do": [
+      {
+       "box": "mu",
+       "x": 40,
+       "y": 60,
+       "w": 220,
+       "h": 70,
+       "text": "μ = 0.70",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "box": "tau",
+       "x": 290,
+       "y": 60,
+       "w": 220,
+       "h": 70,
+       "text": "τ² = 0.25",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And take σ² as 1, so each group's noise is simply 1 over n j. That's a simplifying stand-in: the true standard error of a Sharpe ratio is more involved.",
+     "speak": "And take sigma squared as 1, so each group's noise is simply 1 over n j. That's a simplifying stand-in: the true standard error of a Sharpe ratio is more involved.",
+     "do": [
+      {
+       "box": "sg",
+       "x": 540,
+       "y": 60,
+       "w": 220,
+       "h": 70,
+       "text": "σ² = 1",
+       "sub": "a simplification",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here are the five strategies, with their trade counts and raw Sharpe ratios.",
+     "do": [
+      {
+       "box": "wA",
+       "x": 34,
+       "y": 170,
+       "w": 132,
+       "h": 100,
+       "text": "A\n2.10",
+       "sub": "n = 5",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "wB",
+       "x": 182,
+       "y": 170,
+       "w": 132,
+       "h": 100,
+       "text": "B\n0.85",
+       "sub": "n = 50",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "wC",
+       "x": 330,
+       "y": 170,
+       "w": 132,
+       "h": 100,
+       "text": "C\n−0.60",
+       "sub": "n = 8",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "wD",
+       "x": 478,
+       "y": 170,
+       "w": 132,
+       "h": 100,
+       "text": "D\n0.75",
+       "sub": "n = 40",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "wE",
+       "x": 626,
+       "y": 170,
+       "w": 132,
+       "h": 100,
+       "text": "E\n1.90",
+       "sub": "n = 6",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Same rule for all five. Find the noise, set the dial, then blend with μ. Let's do A slowly.",
+     "speak": "Same rule for all five. Find the noise, set the dial, then blend with mu. Let's do A slowly.",
+     "do": [
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 330,
+       "text": "noise 1/n  →  dial B  →  blend with μ",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Strategy A, step by step",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Strategy A. 5 trades, so its sampling noise is 1 over 5, which is 0.20.",
+     "speak": "Strategy A. 5 trades, so its sampling noise is 1 over 5, which is nought point two nought.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Strategy A: 5 trades, raw Sharpe 2.10",
+       "size": 25,
+       "tone": "blue"
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 95,
+       "size": 30,
+       "parts": [
+        [
+         "σ²/n = 1/5 = ",
+         "l"
+        ],
+        [
+         "0.20",
+         "v",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The dial is 0.25 over 0.25 plus 0.20. That's 0.25 over 0.45, which is 0.556. So A's own data gets about 56% of the weight.",
+     "speak": "The dial is nought point two five over nought point two five plus nought point two nought. That's nought point two five over nought point four five, which is nought point five five six. So A's own data gets about 56 percent of the weight.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 160,
+       "size": 30,
+       "parts": [
+        [
+         "B = 0.25 / (0.25 + 0.20) = 0.25 / 0.45 = ",
+         "l"
+        ],
+        [
+         "0.556",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now blend. 0.556 times 2.10 is 1.167. And the leftover weight, 0.444, times the grand mean 0.70, is 0.311.",
+     "speak": "Now blend. nought point five five six times 2 point one nought is 1 point one six seven. And the leftover weight, nought point four four four, times the grand mean nought point seven nought, is nought point three one one.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 225,
+       "size": 30,
+       "parts": [
+        [
+         "0.556 × 2.10",
+         "a",
+         "purple"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "0.444 × 0.70",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "eq": "e4",
+       "x": 400,
+       "y": 280,
+       "size": 30,
+       "parts": [
+        [
+         "= ",
+         "e"
+        ],
+        [
+         "1.167",
+         "a",
+         "purple"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "0.311",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add them. 1.478. A's flashy 2.10 is pulled down to about 1.48.",
+     "speak": "Add them. 1 point four seven eight. A's flashy 2 point one nought is pulled down to about 1 point four eight.",
+     "do": [
+      {
+       "eq": "e5",
+       "x": 400,
+       "y": 345,
+       "size": 40,
+       "parts": [
+        [
+         "θ̂ (A) = ",
+         "l"
+        ],
+        [
+         "1.478",
+         "v",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "pulse": "e5"
+      }
+     ]
+    },
+    {
+     "say": "Still high, just far less extreme.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 405,
+       "text": "2.10 → 1.48: still high, far less extreme",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The other four",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Same steps for B. 50 trades, so the noise is 0.02, and the dial is 0.25 over 0.27, which is 0.926. 0.85 becomes 0.839. It barely moves.",
+     "speak": "Same steps for B. 50 trades, so the noise is nought point nought two, and the dial is nought point two five over nought point two seven, which is nought point nine two six. nought point eight five becomes nought point eight three nine. It barely moves.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same rule, four more strategies",
+       "size": 25,
+       "tone": "blue"
+      },
+      {
+       "box": "rB",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 80,
+       "text": "B · 50 trades · B = 0.926",
+       "sub": "0.85 → 0.839",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now C. Its raw Sharpe is −0.60, on just 8 trades. It looks like a loser. Does the pooled estimate go up, go down, or stay put? Pause and decide.",
+     "speak": "Now C. Its raw Sharpe is minus nought point six nought, on just 8 trades. It looks like a loser. Does the pooled estimate go up, go down, or stay put? Pause and decide.",
+     "ask": {
+      "q": "C shows −0.60 on only 8 trades. Does partial pooling move it up, down, or leave it?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "rC",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 80,
+       "text": "C · 8 trades · −0.60",
+       "sub": "up, down or stay?",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Up. Its dial is 0.25 over 0.375, which is 0.667. So −0.60 is pulled up toward 0.70, landing at −0.167. A small, unlucky-looking sample is untrustworthy in either direction.",
+     "speak": "Up. Its dial is nought point two five over nought point three seven five, which is nought point six six seven. So minus nought point six nought is pulled up toward nought point seven nought, landing at minus nought point one six seven. A small, unlucky-looking sample is untrustworthy in either direction.",
+     "do": [
+      {
+       "sub": "rC",
+       "text": "B = 0.667: −0.60 → −0.167"
+      },
+      {
+       "pulse": "rC"
+      }
+     ]
+    },
+    {
+     "say": "D has 40 trades. Its dial is 0.909, and 0.75 becomes 0.745. Barely moved again.",
+     "speak": "D has 40 trades. Its dial is nought point nine nought nine, and nought point seven five becomes nought point seven four five. Barely moved again.",
+     "do": [
+      {
+       "box": "rD",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 80,
+       "text": "D · 40 trades · B = 0.909",
+       "sub": "0.75 → 0.745",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And E, 6 trades at 1.90. Its dial is 0.600. So 1.140 plus 0.280 gives 1.420.",
+     "speak": "And E, 6 trades at 1 point nine nought. Its dial is nought point six nought nought. So 1 point one four nought plus nought point two eight nought gives 1 point four two nought.",
+     "do": [
+      {
+       "box": "rE",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 80,
+       "text": "E · 6 trades · B = 0.600",
+       "sub": "1.90 → 1.420",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The pattern is exactly what the dial predicts. The three small samples move a lot, both up and down. The two big ones hardly move.",
+     "do": [
+      {
+       "box": "pat",
+       "x": 120,
+       "y": 300,
+       "w": 560,
+       "h": 90,
+       "text": "small samples move a lot, both ways",
+       "sub": "big samples have earned the trust",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole idea in one picture, fewest trades on the left. Purple dots are the raw Sharpes. The dashed line is the grand mean, 0.70.",
+     "speak": "Here's the whole idea in one picture, fewest trades on the left. Purple dots are the raw Sharpes. The dashed line is the grand mean, nought point seven nought.",
+     "do": [
+      {
+       "chart": "p",
+       "x": 30,
+       "y": 30,
+       "w": 500,
+       "h": 400,
+       "title": "raw (purple) → pooled (amber)",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        -1.0,
+        2.5
+       ],
+       "yt": [
+        [
+         -1.0,
+         "−1.0"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.7,
+         "0.7"
+        ],
+        [
+         1.5,
+         "1.5"
+        ],
+        [
+         2.5,
+         "2.5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "A·5"
+        ],
+        [
+         2,
+         "E·6"
+        ],
+        [
+         3,
+         "C·8"
+        ],
+        [
+         4,
+         "D·40"
+        ],
+        [
+         5,
+         "B·50"
+        ]
+       ],
+       "pl": 50,
+       "zero": true
+      },
+      {
+       "series": "mu",
+       "chart": "p",
+       "pts": [
+        [
+         0.4,
+         0.7
+        ],
+        [
+         5.6,
+         0.7
+        ]
+       ],
+       "tone": "green",
+       "dash": true
+      },
+      {
+       "dot": "rA",
+       "chart": "p",
+       "at": [
+        1,
+        2.1
+       ],
+       "tone": "purple"
+      },
+      {
+       "dot": "rE",
+       "chart": "p",
+       "at": [
+        2,
+        1.9
+       ],
+       "tone": "purple"
+      },
+      {
+       "dot": "rC",
+       "chart": "p",
+       "at": [
+        3,
+        -0.6
+       ],
+       "tone": "purple"
+      },
+      {
+       "dot": "rD",
+       "chart": "p",
+       "at": [
+        4,
+        0.75
+       ],
+       "tone": "purple"
+      },
+      {
+       "dot": "rB",
+       "chart": "p",
+       "at": [
+        5,
+        0.85
+       ],
+       "tone": "purple"
+      },
+      {
+       "note": "mul",
+       "x": 555,
+       "y": 400,
+       "text": "green dashes: μ = 0.70",
+       "size": 18,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Now pull each one toward the grand mean, by its own dial.",
+     "do": [
+      {
+       "series": "aA",
+       "chart": "p",
+       "pts": [
+        [
+         1,
+         2.1
+        ],
+        [
+         1,
+         1.478
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "series": "aE",
+       "chart": "p",
+       "pts": [
+        [
+         2,
+         1.9
+        ],
+        [
+         2,
+         1.42
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "series": "aC",
+       "chart": "p",
+       "pts": [
+        [
+         3,
+         -0.6
+        ],
+        [
+         3,
+         -0.167
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "series": "aD",
+       "chart": "p",
+       "pts": [
+        [
+         4,
+         0.75
+        ],
+        [
+         4,
+         0.745
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "series": "aB",
+       "chart": "p",
+       "pts": [
+        [
+         5,
+         0.85
+        ],
+        [
+         5,
+         0.839
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "dot": "qA",
+       "chart": "p",
+       "at": [
+        1,
+        1.478
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "qE",
+       "chart": "p",
+       "at": [
+        2,
+        1.42
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "qC",
+       "chart": "p",
+       "at": [
+        3,
+        -0.167
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "qD",
+       "chart": "p",
+       "at": [
+        4,
+        0.745
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "qB",
+       "chart": "p",
+       "at": [
+        5,
+        0.839
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A, E and C, the three small samples, travel a long way. Two down, one up. D and B, with 40 and 50 trades, barely move. They have earned the trust.",
+     "do": [
+      {
+       "box": "lA",
+       "x": 555,
+       "y": 45,
+       "w": 215,
+       "h": 58,
+       "text": "A  2.10 → 1.48",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "lE",
+       "x": 555,
+       "y": 113,
+       "w": 215,
+       "h": 58,
+       "text": "E  1.90 → 1.42",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "lC",
+       "x": 555,
+       "y": 181,
+       "w": 215,
+       "h": 58,
+       "text": "C  −0.60 → −0.17",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "lD",
+       "x": 555,
+       "y": 249,
+       "w": 215,
+       "h": 58,
+       "text": "D  0.75 → 0.75",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "lB",
+       "x": 555,
+       "y": 317,
+       "w": 215,
+       "h": 58,
+       "text": "B  0.85 → 0.84",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "No pooling would have taken A's 2.10 and E's 1.90 at face value. Complete pooling would have thrown away the real differences B and D earned. Partial pooling did neither.",
+     "speak": "No pooling would have taken A's 2 point one nought and E's 1 point nine nought at face value. Complete pooling would have thrown away the real differences B and D earned. Partial pooling did neither.",
+     "do": [
+      {
+       "pulse": "lA"
+      },
+      {
+       "pulse": "lB"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same number, more evidence",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A prediction from the lesson's calculator. A's 2.10 came from 5 trades and shrank to 1.478. Suppose the same 2.10 had come from 50 trades. What would the pooled estimate be? Pause and guess.",
+     "speak": "A prediction from the lesson's calculator. A's 2 point one nought came from 5 trades and shrank to 1 point four seven eight. Suppose the same 2 point one nought had come from 50 trades. What would the pooled estimate be? Pause and guess.",
+     "ask": {
+      "q": "Same raw Sharpe 2.10, but from 50 trades instead of 5. What is the pooled estimate?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "predict first",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "q",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 80,
+       "text": "raw 2.10, but n = 50",
+       "sub": "pooled estimate = ?",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "About 1.996. With 50 trades the dial is 0.926. So 0.926 times 2.10, plus 0.074 times 0.70, gives 1.996.",
+     "speak": "About 1 point nine nine six. With 50 trades the dial is nought point nine two six. So nought point nine two six times 2 point one nought, plus nought point nought seven four times nought point seven nought, gives 1 point nine nine six.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 200,
+       "size": 30,
+       "parts": [
+        [
+         "0.926 × 2.10 + 0.074 × 0.70 = ",
+         "l"
+        ],
+        [
+         "1.996",
+         "v",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Same raw number, ten times the evidence, and almost no shrinkage. The data has earned the trust.",
+     "do": [
+      {
+       "box": "n50",
+       "x": 60,
+       "y": 250,
+       "w": 320,
+       "h": 80,
+       "text": "50 trades: 1.996",
+       "sub": "almost untouched",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Down at 2 trades, the dial is only 0.333, and the estimate falls to about 1.17. The raw number never changed. Only the evidence behind it did.",
+     "speak": "Down at 2 trades, the dial is only nought point three three three, and the estimate falls to about 1 point one seven. The raw number never changed. Only the evidence behind it did.",
+     "do": [
+      {
+       "box": "n2",
+       "x": 420,
+       "y": 250,
+       "w": 320,
+       "h": 80,
+       "text": "2 trades: 1.17",
+       "sub": "pulled most of the way",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "only",
+       "x": 400,
+       "y": 385,
+       "text": "same 2.10: the sample size decides the trust",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two practice rounds. Round one: grand mean 0.5, τ² of 0.20, σ² of 1, and 10 trades showing 1.5.",
+     "speak": "Two practice rounds. Round one: grand mean nought point five, tau squared of nought point two nought, sigma squared of 1, and 10 trades showing 1 point five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "practice rounds",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 70,
+       "text": "round 1:  μ = 0.5 · τ² = 0.20 · σ² = 1 · n = 10 · raw 1.5",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The noise is 1 over 10, 0.1. The dial is 0.20 over 0.30, which is 0.667. So 0.667 times 1.5, plus 0.333 times 0.5. That's about 1.17.",
+     "speak": "The noise is 1 over 10, nought point one. The dial is nought point two nought over nought point three nought, which is nought point six six seven. So nought point six six seven times 1 point five, plus nought point three three three times nought point five. That's about 1 point one seven.",
+     "do": [
+      {
+       "eq": "a1",
+       "x": 400,
+       "y": 175,
+       "size": 28,
+       "parts": [
+        [
+         "B = 0.20 / 0.30 = 0.667  →  ",
+         "l"
+        ],
+        [
+         "θ̂ ≈ 1.17",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Round three: grand mean 0.6, τ² of 0.30, σ² of 1.5, and 20 trades showing 1.2.",
+     "speak": "Round three: grand mean nought point six, tau squared of nought point three nought, sigma squared of 1 point five, and 20 trades showing 1 point two.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 70,
+       "text": "round 3:  μ = 0.6 · τ² = 0.30 · σ² = 1.5 · n = 20 · raw 1.2",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The noise is 1.5 over 20, which is 0.075. The dial is 0.30 over 0.375, which is 0.8. So 0.8 times 1.2, plus 0.2 times 0.6. That's 1.08, so it moved down by 0.12.",
+     "speak": "The noise is 1 point five over 20, which is nought point nought seven five. The dial is nought point three nought over nought point three seven five, which is nought point eight. So nought point eight times 1 point two, plus nought point two times nought point six. That's 1 point nought eight, so it moved down by nought point one two.",
+     "do": [
+      {
+       "eq": "a3",
+       "x": 400,
+       "y": 325,
+       "size": 28,
+       "parts": [
+        [
+         "B = 0.30 / 0.375 = 0.8  →  ",
+         "l"
+        ],
+        [
+         "θ̂ = 1.08",
+         "v",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "mv",
+       "x": 400,
+       "y": 375,
+       "text": "moved 0.12 from its raw 1.2",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stein's paradox",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now something genuinely surprising. In 1961, James and Stein proved a result about estimating three or more averages at once.",
+     "speak": "Now something genuinely surprising. In nineteen sixty one, James and Stein proved a result about estimating three or more averages at once.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "James & Stein, 1961",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Picture three guesses about totally unrelated things. A friend's height. A stranger's favourite number. The temperature in a city you've never visited.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 70,
+       "y": 70,
+       "s": 0.75,
+       "label": "a height",
+       "tone": "blue"
+      },
+      {
+       "icon": "d",
+       "name": "dice",
+       "x": 340,
+       "y": 70,
+       "s": 0.75,
+       "label": "a number",
+       "tone": "blue"
+      },
+      {
+       "icon": "th",
+       "name": "thermo",
+       "x": 610,
+       "y": 70,
+       "s": 0.75,
+       "label": "a temperature",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "You're scored on your total error across all three. Can nudging all three noisy guesses slightly toward their common average lower that total, even though the things have nothing to do with each other? Pause and decide.",
+     "ask": {
+      "q": "Three unrelated noisy guesses, scored on total squared error. Can shrinking them toward each other help?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 230,
+       "text": "nudge unrelated guesses together: better total score?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Yes, on average. Shrinking toward a common target gives lower total expected squared error than using each guess alone. It isn't a claim that the things are secretly related. It's a mathematical fact about total error once three or more things are estimated together.",
+     "do": [
+      {
+       "box": "yes",
+       "x": 100,
+       "y": 270,
+       "w": 600,
+       "h": 80,
+       "text": "yes: lower total error, on average",
+       "sub": "three or more estimates, scored together",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Efron and Morris made it famous in 1977 as Stein's paradox, using batting averages.",
+     "speak": "Efron and Morris made it famous in nineteen seventy seven as Stein's paradox, using batting averages.",
+     "do": [
+      {
+       "note": "em",
+       "x": 400,
+       "y": 395,
+       "text": "Efron & Morris, 1977: “Stein's Paradox”, with batting averages",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach finance? A desk covering many stocks, pairs or strategies has short, noisy histories in every one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "many instruments, a few years of data each",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Estimated one at a time, betas and Sharpe ratios come out too extreme: the best are partly lucky, the worst partly unlucky.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 70,
+       "text": "one at a time → too extreme",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 1973, Oldrich Vasicek shrank each stock's estimated beta toward the cross-sectional average, a Bayesian pooling idea. Adjusted betas, pulled toward 1, became a standard data-vendor output.",
+     "speak": "In nineteen seventy three, Oldrich Vasi check shrank each stock's estimated beta toward the cross-sectional average, a Bayesian pooling idea. Adjusted betas, pulled toward 1, became a standard data-vendor output.",
+     "do": [
+      {
+       "box": "v",
+       "x": 30,
+       "y": 170,
+       "w": 235,
+       "h": 100,
+       "text": "Vasicek 1973",
+       "sub": "betas",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "In 1986, Philippe Jorion applied Bayes-Stein shrinkage to expected returns for international portfolios. And by the 2000s, hierarchical models were judging mutual-fund alphas by learning across funds, as in Jones and Shanken, 2005.",
+     "speak": "In nineteen eighty six, Philippe Jorry on applied Bayes-Stein shrinkage to expected returns for international portfolios. And by the two thousands, hierarchical models were judging mutual-fund alphas by learning across funds, as in Jones and Shanken, two thousand and five.",
+     "do": [
+      {
+       "box": "j",
+       "x": 282,
+       "y": 170,
+       "w": 235,
+       "h": 100,
+       "text": "Jorion 1986",
+       "sub": "expected returns",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "js",
+       "x": 535,
+       "y": 170,
+       "w": 235,
+       "h": 100,
+       "text": "funds, 2000s",
+       "sub": "Jones & Shanken",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Today it rates many short track records at once, estimates volatility or carry for a thin pair from its peers, and stops a portfolio loading up on the luckiest sample.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 30,
+       "y": 300,
+       "w": 235,
+       "h": 90,
+       "text": "rate short\ntrack records",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "u2",
+       "x": 282,
+       "y": 300,
+       "w": 235,
+       "h": 90,
+       "text": "thin pair,\nborrow from peers",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "u3",
+       "x": 535,
+       "y": 300,
+       "w": 235,
+       "h": 90,
+       "text": "don't size up\non luck",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where else it's used",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Outside finance, sports was the original showcase. Shrinking early-season batting averages toward the league mean predicts end-of-season performance far better.",
+     "do": [
+      {
+       "icon": "sp",
+       "name": "person",
+       "x": 40,
+       "y": 50,
+       "s": 0.7,
+       "label": "sports",
+       "tone": "blue"
+      },
+      {
+       "note": "s",
+       "x": 160,
+       "y": 90,
+       "text": "early season → league mean",
+       "size": 20,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Small-area estimation. Health and survey statisticians need a rate for every small region, even barely sampled ones. Pooling across regions is the standard fix.",
+     "do": [
+      {
+       "icon": "gl",
+       "name": "globe",
+       "x": 40,
+       "y": 155,
+       "s": 0.7,
+       "label": "small areas",
+       "tone": "green"
+      },
+      {
+       "note": "g",
+       "x": 160,
+       "y": 195,
+       "text": "a rate for every small region",
+       "size": 20,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And many-variant A/B testing. With dozens of website versions, most get modest traffic. Shrinkage keeps a lucky low-traffic version from being declared the winner too early.",
+     "speak": "And many-variant A B testing. With dozens of website versions, most get modest traffic. Shrinkage keeps a lucky low-traffic version from being declared the winner too early.",
+     "do": [
+      {
+       "icon": "ab",
+       "name": "scales",
+       "x": 40,
+       "y": 260,
+       "s": 0.7,
+       "label": "A/B tests",
+       "tone": "purple"
+      },
+      {
+       "note": "a",
+       "x": 160,
+       "y": 300,
+       "text": "no premature winners",
+       "size": 20,
+       "anchor": "start",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It has costs. μ and τ² must be estimated, which adds uncertainty, and bigger models need simulation tools like MCMC. And the groups must really belong together.",
+     "speak": "It has costs. mu and tau squared must be estimated, which adds uncertainty, and bigger models need simulation tools like M C M C. And the groups must really belong together.",
+     "do": [
+      {
+       "box": "cost",
+       "x": 520,
+       "y": 80,
+       "w": 250,
+       "h": 100,
+       "text": "costs",
+       "sub": "μ, τ² estimated too",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "bel",
+       "x": 520,
+       "y": 220,
+       "w": 250,
+       "h": 100,
+       "text": "must belong",
+       "sub": "shared structure",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "c",
+       "x": 400,
+       "y": 410,
+       "text": "many groups + unequal sizes + real relation → lower total error",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "An allocation meeting",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's drill, an illustrative meeting. You size five strategies by expected Sharpe. A colleague wants A to get the most and C cut to zero. Four options.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the newest strategy looks the best",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "agree: max A, cut C",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "same size for all five",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 80,
+       "text": "size on pooled estimates",
+       "sub": "1.48 · 1.42 · −0.17 · 0.75 · 0.84",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c4",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 80,
+       "text": "wait for 50 trades each",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Agreeing is no pooling. Five trades taken at face value. Both A's 2.10 and C's −0.60 are mostly noise.",
+     "speak": "Agreeing is no pooling. Five trades taken at face value. Both A's 2 point one nought and C's minus nought point six nought are mostly noise.",
+     "do": [
+      {
+       "cross": "c1"
+      }
+     ]
+    },
+    {
+     "say": "The same size for all is complete pooling. It throws away what D and B showed on 40 and 50 trades.",
+     "do": [
+      {
+       "cross": "c2"
+      }
+     ]
+    },
+    {
+     "say": "Waiting for 50 trades each is safe, but wastes what you know. The dial already discounts small samples.",
+     "do": [
+      {
+       "cross": "c4"
+      }
+     ]
+    },
+    {
+     "say": "The sound reading is the pooled estimates. A still ranks first, but not by a mile, and can earn more as trades accumulate. Description, not advice.",
+     "do": [
+      {
+       "pulse": "c3"
+      },
+      {
+       "box": "ok",
+       "x": 120,
+       "y": 285,
+       "w": 560,
+       "h": 90,
+       "text": "pooled: A first, but not by a mile",
+       "sub": "a better estimate, not proof of a future edge",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four ways it goes wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the pitfalls. One: pooling groups that don't belong. Shrinking a carry strategy toward four unrelated momentum strategies can make estimates worse than no pooling at all.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where partial pooling quietly goes wrong",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "1) pooling things\nthat don't belong",
+       "sub": "carry pulled to momentum",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: treating μ and τ² as certain. Five or ten strategies is a small sample for a spread. Plugging in single values, as our example does, understates the uncertainty.",
+     "speak": "Two: treating mu and tau squared as certain. Five or ten strategies is a small sample for a spread. Plugging in single values, as our example does, understates the uncertainty.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 160,
+       "text": "2) μ and τ²\ntreated as certain",
+       "sub": "few groups to learn from",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question for number three. A's pooled Sharpe is 1.48. Is that evidence that A will keep performing that way? Pause and decide.",
+     "speak": "A self-test question for number three. A's pooled Sharpe is 1 point four eight. Is that evidence that A will keep performing that way? Pause and decide.",
+     "ask": {
+      "q": "Is a partially pooled Sharpe of 1.48 evidence that strategy A will keep performing that way?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "No. Shrinkage makes the estimate more honest about the data you have. It adds nothing about whether the future will look like the past. An edge still has to be proven on new, out-of-sample data.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "3) shrinkage read\nas validation",
+       "sub": "still needs OOS proof",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: forgetting that τ² of zero and τ² of infinity are choices too. Both quietly assume something extreme.",
+     "speak": "Four: forgetting that tau squared of zero and tau squared of infinity are choices too. Both quietly assume something extreme.",
+     "do": [
+      {
+       "box": "m4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 160,
+       "text": "4) the extremes\nseen as neutral",
+       "sub": "τ² = 0 or ∞ is a choice",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has the desk tested? The lesson is marked as a concept, not something the repo built. The evidence ledger has no test of partial pooling itself.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 150,
+       "y": 65,
+       "w": 500,
+       "h": 80,
+       "text": "partial pooling itself: not tested",
+       "sub": "no ledger entry",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One update the lesson misses: the repo now uses the idea. The desk's analyst scorecard shrinks each analyst's daily edge toward zero by empirical Bayes, with τ² learned from the spread of their records.",
+     "speak": "One update the lesson misses: the repo now uses the idea. The desk's analyst scorecard shrinks each analyst's daily edge toward zero by empirical Bayes, with tau squared learned from the spread of their records.",
+     "do": [
+      {
+       "box": "sc",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 110,
+       "text": "analyst scorecard",
+       "sub": "edge shrunk toward 0",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "note": "upd",
+       "x": 590,
+       "y": 180,
+       "text": "lesson out of date:",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "upd2",
+       "x": 590,
+       "y": 210,
+       "text": "the idea is now in the code",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But it's measurement only. The switch letting the desk read those weights is off, and no test says they help.",
+     "do": [
+      {
+       "box": "off",
+       "x": 410,
+       "y": 235,
+       "w": 350,
+       "h": 90,
+       "text": "measurement only",
+       "sub": "feedback switch: off",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A cousin, a count table shrunk toward coarser cells, sits inside the extreme-in-probability read. That held up as a calibrated probability, but the test judged the whole table, not the shrinkage alone.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 40,
+       "y": 300,
+       "w": 350,
+       "h": 110,
+       "text": "extreme-in-probability",
+       "sub": "held up: calibrated",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "ex2",
+       "x": 590,
+       "y": 365,
+       "text": "the table was tested,",
+       "size": 20
+      },
+      {
+       "note": "ex3",
+       "x": 590,
+       "y": 395,
+       "text": "not the shrinkage alone",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Complete, partial and no pooling are one spectrum: τ² of zero, finite τ², and τ² of infinity in the same model.",
+     "speak": "Let's recap. Complete, partial and no pooling are one spectrum: tau squared of zero, finite tau squared, and tau squared of infinity in the same model.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 80,
+       "text": "one spectrum: τ² = 0 … finite … ∞",
+       "sub": "complete · partial · no pooling",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The estimate is a trust-weighted blend of the group's own average and the grand mean, with the dial set by sample size. It's the Normal-Normal update again.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 80,
+       "text": "θ̂ⱼ = Bⱼ ȳⱼ + (1 − Bⱼ) μ",
+       "sub": "Bⱼ = τ² / (τ² + σ²/nⱼ)",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Small samples get pulled hardest, in either direction. A's 2.10 on 5 trades became 1.48, and C's −0.60 became −0.17. But the groups must belong together, and a shrunk number is a better estimate, not a validated forecast.",
+     "speak": "Small samples get pulled hardest, in either direction. A's 2 point one nought on 5 trades became 1 point four eight, and C's minus nought point six nought became minus nought point one seven. But the groups must belong together, and a shrunk number is a better estimate, not a validated forecast.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 80,
+       "text": "2.10 → 1.48 · −0.60 → −0.17",
+       "sub": "a better estimate, not a forecast",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Pull every noisy estimate toward the group, by exactly as much as it lacks data. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: live calculator, three practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
