@@ -365,6 +365,13 @@
    "lesson": "lessons/implied-vol-smile-skew.html"
   },
   {
+   "slug": "institutional-fama-french-carhart",
+   "title": "Fama-French and Carhart, from scratch",
+   "minutes": 19,
+   "blurb": "Why one market beta isn't enough, how the size, value and momentum factors are built, and why the currency carry trade is the same idea.",
+   "lesson": "lessons/institutional-fama-french-carhart.html"
+  },
+  {
    "slug": "institutional-kyle-obizhaeva-invariance",
    "title": "Market microstructure invariance, from scratch",
    "minutes": 16,

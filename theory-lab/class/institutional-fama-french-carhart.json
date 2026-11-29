@@ -1,0 +1,2494 @@
+{
+ "slug": "institutional-fama-french-carhart",
+ "title": "Fama-French and Carhart, from scratch",
+ "lesson": "lessons/institutional-fama-french-carhart.html",
+ "minutes": 19,
+ "blurb": "Why one market beta isn't enough, how the size, value and momentum factors are built, and why the currency carry trade is the same idea.",
+ "sources": [
+  "lessons/institutional-fama-french-carhart.html",
+  "js/deskEvidence.js: rate-diff-xsmom, fx-factor-book-v2"
+ ],
+ "scenes": [
+  {
+   "title": "Skill, or just style?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine a fund manager shows you a record of beating the S&P 500 by three points a year. They call it stock-picking skill. How would you check?",
+     "speak": "Imagine a fund manager shows you a record of beating the S and P 500 by three points a year. They call it stock-picking skill. How would you check?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "skill, or just style?",
+       "size": 30,
+       "tone": "amber"
+      },
+      {
+       "icon": "mgr",
+       "name": "person",
+       "x": 60,
+       "y": 80,
+       "s": 1.0,
+       "label": "the manager",
+       "tone": "blue"
+      },
+      {
+       "box": "pitch",
+       "x": 220,
+       "y": 95,
+       "w": 520,
+       "h": 90,
+       "text": "beat the S&P 500 by 3 points a year",
+       "size": 22,
+       "sub": "“it's stock-picking skill”",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This lesson gives you the standard way to check. Take out the returns that come from well-known patterns, which anyone can buy cheaply. Then see what's left over. What's left over is what people call alpha.",
+     "do": [
+      {
+       "box": "al",
+       "x": 120,
+       "y": 220,
+       "w": 560,
+       "h": 80,
+       "text": "alpha = what's left after the known patterns",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Those known patterns are called factors. Four are famous: the market, size, value and momentum. By the end, you'll know how each one is built, and why currency traders have the very same thing under another name.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 150,
+       "y": 360,
+       "text": "market",
+       "tone": "blue"
+      },
+      {
+       "chip": "c2",
+       "x": 310,
+       "y": 360,
+       "text": "size",
+       "tone": "purple"
+      },
+      {
+       "chip": "c3",
+       "x": 470,
+       "y": 360,
+       "text": "value",
+       "tone": "purple"
+      },
+      {
+       "chip": "c4",
+       "x": 640,
+       "y": 360,
+       "text": "momentum",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One yardstick: CAPM",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start where the CAPM lesson left off. CAPM says one thing drives a stock's expected return: how much it's exposed to the whole market.",
+     "speak": "Start where the cap M lesson left off. cap M says one thing drives a stock's expected return: how much it's exposed to the whole market.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "CAPM: one factor",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 120,
+       "size": 36,
+       "parts": [
+        [
+         "R − Rf",
+         "lhs"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "α",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "β (Rm − Rf)",
+         "mkt",
+         null,
+         true
+        ],
+        [
+         " + ε",
+         "eps",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the left is the stock's excess return. That's its return minus the risk-free rate, the return you'd get on cash.",
+     "do": [
+      {
+       "hl": "c",
+       "part": "lhs",
+       "tone": "purple"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 185,
+       "text": "the stock's return, minus cash",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Next is the market term. Beta, the loading, says how much market exposure the stock carries, times the market's own excess return.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "p1",
+        "mkt"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "mkt",
+       "tone": "blue"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 480,
+       "y": 185,
+       "text": "loading × the market's excess return",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And here's the key idea for this whole lesson. The market term is itself a strategy. Buy the whole market, fund it at the cash rate, and measure what that round trip returns each period.",
+     "do": [
+      {
+       "box": "strat",
+       "x": 130,
+       "y": 230,
+       "w": 540,
+       "h": 80,
+       "text": "the market factor IS a strategy",
+       "size": 22,
+       "sub": "buy the market, pay the cash rate, measure it",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then alpha is whatever the market can't explain. That's the number the manager's whole pitch rests on. And epsilon is just the noise of each period.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "a",
+        "eps"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "a",
+       "tone": "green"
+      },
+      {
+       "box": "ab",
+       "x": 130,
+       "y": 335,
+       "w": 540,
+       "h": 70,
+       "text": "α = return the factor doesn't explain",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two stubborn patterns",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "CAPM is elegant. But it's incomplete in a specific, well-documented way.",
+     "speak": "cap M is elegant. But it's incomplete in a specific, well-documented way.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what one beta can't describe",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Sort stocks by size, meaning their total market value. Decade after decade, in market after market, the smallest stocks earned more than CAPM's own beta said they should. That's the size effect.",
+     "speak": "Sort stocks by size, meaning their total market value. Decade after decade, in market after market, the smallest stocks earned more than cap M's own beta said they should. That's the size effect.",
+     "do": [
+      {
+       "box": "sz",
+       "x": 40,
+       "y": 90,
+       "w": 345,
+       "h": 120,
+       "text": "SIZE EFFECT",
+       "size": 24,
+       "sub": "small stocks beat their beta",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Now sort by book-to-market instead. That's the company's accounting book value, divided by what the market says it's worth. A high ratio means the market is pricing the company cheaply.",
+     "do": [
+      {
+       "box": "bm",
+       "x": 415,
+       "y": 90,
+       "w": 345,
+       "h": 120,
+       "text": "book-to-market",
+       "size": 24,
+       "sub": "book value ÷ market value",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Those cheap stocks, called value stocks, also beat their CAPM prediction. And the richly priced ones, called growth stocks, fell short of theirs. That's the value effect.",
+     "speak": "Those cheap stocks, called value stocks, also beat their cap M prediction. And the richly priced ones, called growth stocks, fell short of theirs. That's the value effect.",
+     "do": [
+      {
+       "box": "vl",
+       "x": 415,
+       "y": 230,
+       "w": 345,
+       "h": 100,
+       "text": "VALUE EFFECT",
+       "size": 24,
+       "sub": "cheap beat beta; rich lagged",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Both patterns survive controlling for beta. Both are too large and too lasting to wave away as noise. And remember the joint-hypothesis problem from the EMH class: an anomaly can mean your model of normal returns was missing something. This is that story.",
+     "speak": "Both patterns survive controlling for beta. Both are too large and too lasting to wave away as noise. And remember the joint-hypothesis problem from the E M H class: an anomaly can mean your model of normal returns was missing something. This is that story.",
+     "do": [
+      {
+       "box": "both",
+       "x": 40,
+       "y": 230,
+       "w": 345,
+       "h": 100,
+       "text": "both survive beta",
+       "size": 24,
+       "sub": "too big to be noise",
+       "tone": "red"
+      },
+      {
+       "note": "emh",
+       "x": 400,
+       "y": 380,
+       "text": "EMH class: an anomaly may mean the model was incomplete",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Measure the patterns as portfolios",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Fama and French's answer, in 1993, is worth sitting with because of what it isn't. It isn't a claim that CAPM's logic is wrong. And it isn't a better estimate of beta.",
+     "speak": "Fama and French's answer, in 1993, is worth sitting with because of what it isn't. It isn't a claim that cap M's logic is wrong. And it isn't a better estimate of beta.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "don't fix beta: add thermometers",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "th0",
+       "name": "thermo",
+       "x": 70,
+       "y": 90,
+       "s": 0.95,
+       "label": "the market",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Picture two extra thermometers next to CAPM's one. The first reads how much better small companies are doing than big ones, right now. The second reads how much better cheap companies are doing than expensive ones.",
+     "speak": "Picture two extra thermometers next to cap M's one. The first reads how much better small companies are doing than big ones, right now. The second reads how much better cheap companies are doing than expensive ones.",
+     "do": [
+      {
+       "icon": "th1",
+       "name": "thermo",
+       "x": 330,
+       "y": 90,
+       "s": 0.95,
+       "label": "small vs big",
+       "tone": "purple"
+      },
+      {
+       "icon": "th2",
+       "name": "thermo",
+       "x": 590,
+       "y": 90,
+       "s": 0.95,
+       "label": "cheap vs expensive",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "SMB, small minus big, is the first. Each period, own a diversified basket of small stocks, and sell short a basket of big ones. Selling short means you gain when that basket falls.",
+     "speak": "S M B, small minus big, is the first. Each period, own a diversified basket of small stocks, and sell short a basket of big ones. Selling short means you gain when that basket falls.",
+     "do": [
+      {
+       "box": "smb",
+       "x": 40,
+       "y": 250,
+       "w": 345,
+       "h": 90,
+       "text": "SMB: small minus big",
+       "size": 22,
+       "sub": "long small, short big",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "HML, high minus low, is the second. Own the high book-to-market value stocks, and short the low book-to-market growth stocks.",
+     "speak": "H M L, high minus low, is the second. Own the high book-to-market value stocks, and short the low book-to-market growth stocks.",
+     "do": [
+      {
+       "box": "hml",
+       "x": 415,
+       "y": 250,
+       "w": 345,
+       "h": 90,
+       "text": "HML: high minus low",
+       "size": 22,
+       "sub": "long value, short growth",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Each is zero-cost, or self-financing: the short pays for the long, so the return is just the spread between the two baskets. Each is a real, tradeable portfolio, with monthly returns published since 1993. In the PCA class, factors came out of statistics. Here they're built by hand, from a recipe.",
+     "speak": "Each is zero-cost, or self-financing: the short pays for the long, so the return is just the spread between the two baskets. Each is a real, tradeable portfolio, with monthly returns published since 1993. In the P C A class, factors came out of statistics. Here they're built by hand, from a recipe.",
+     "do": [
+      {
+       "box": "zc",
+       "x": 120,
+       "y": 360,
+       "w": 560,
+       "h": 70,
+       "text": "a real long-short portfolio, not a statistical trick",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The three-factor model",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now we can write the three-factor model. Start with CAPM's regression, carried over unchanged.",
+     "speak": "Now we can write the three-factor model. Start with cap M's regression, carried over unchanged.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Fama-French three-factor model",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 110,
+       "size": 22,
+       "parts": [
+        [
+         "R − Rf = α",
+         "l"
+        ],
+        [
+         " + β_MKT·MKT",
+         "mkt"
+        ],
+        [
+         " + β_SMB·SMB",
+         "smb",
+         null,
+         true
+        ],
+        [
+         " + β_HML·HML",
+         "hml",
+         null,
+         true
+        ],
+        [
+         " + ε",
+         "eps"
+        ]
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "mkt",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Add the size factor's own return, scaled by this stock's size loading. Then add the value factor the same way.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "smb",
+        "hml"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": [
+        "smb",
+        "hml"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Each loading answers one question. How much does this stock's return move with that spread? A big positive size loading means the stock behaves, in part, like a small company, whether or not it technically is one.",
+     "do": [
+      {
+       "box": "ld",
+       "x": 100,
+       "y": 170,
+       "w": 600,
+       "h": 80,
+       "text": "loading = how much of that pattern it carries",
+       "size": 22,
+       "sub": "even if it isn't technically small or cheap",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And alpha changes meaning. It's now the return that none of the three factors explain.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "l",
+       "tone": "green"
+      },
+      {
+       "box": "al",
+       "x": 100,
+       "y": 275,
+       "w": 600,
+       "h": 70,
+       "text": "α now = what market, size AND value miss",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The whole idea in one sentence: build a portfolio that isolates one pattern, then ask every other asset how much of that pattern it secretly contains.",
+     "do": [
+      {
+       "note": "one",
+       "x": 400,
+       "y": 390,
+       "text": "isolate a pattern, then measure everyone's share of it",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Six portfolios",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "SMB and HML aren't abstractions. They come out of a specific, mechanical recipe. Step one: every stock is sorted twice, and independently.",
+     "speak": "S M B and H M L aren't abstractions. They come out of a specific, mechanical recipe. Step one: every stock is sorted twice, and independently.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the double sort",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First by size, with a simple median split. The bigger half is Big, the smaller half is Small.",
+     "do": [
+      {
+       "note": "r0",
+       "x": 150,
+       "y": 162,
+       "text": "Small",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "r1",
+       "x": 150,
+       "y": 247,
+       "text": "Big",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Separately, by book-to-market. The lowest 30% are Low, the growth stocks. The middle 40% are Neutral. The top 30% are High, the value stocks.",
+     "speak": "Separately, by book-to-market. The lowest 30 percent are Low, the growth stocks. The middle 40 percent are Neutral. The top 30 percent are High, the value stocks.",
+     "do": [
+      {
+       "note": "ch",
+       "x": 500,
+       "y": 94,
+       "text": "book-to-market:  low 30%  ·  neutral 40%  ·  high 30%",
+       "size": 18,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Independently means a stock's size bucket has no say in which book-to-market bucket it lands in. So the two sorts cross into six portfolios.",
+     "do": [
+      {
+       "box": "g00",
+       "x": 230,
+       "y": 120,
+       "w": 170,
+       "h": 70,
+       "text": "Small / Low",
+       "size": 20
+      },
+      {
+       "box": "g01",
+       "x": 410,
+       "y": 120,
+       "w": 170,
+       "h": 70,
+       "text": "Small / Neutral",
+       "size": 20
+      },
+      {
+       "box": "g02",
+       "x": 590,
+       "y": 120,
+       "w": 170,
+       "h": 70,
+       "text": "Small / High",
+       "size": 20
+      },
+      {
+       "box": "g10",
+       "x": 230,
+       "y": 205,
+       "w": 170,
+       "h": 70,
+       "text": "Big / Low",
+       "size": 20
+      },
+      {
+       "box": "g11",
+       "x": 410,
+       "y": 205,
+       "w": 170,
+       "h": 70,
+       "text": "Big / Neutral",
+       "size": 20
+      },
+      {
+       "box": "g12",
+       "x": 590,
+       "y": 205,
+       "w": 170,
+       "h": 70,
+       "text": "Big / High",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Inside each one, stocks are value-weighted: bigger holdings count for more, just like an ordinary market index.",
+     "do": [
+      {
+       "box": "vw",
+       "x": 150,
+       "y": 320,
+       "w": 500,
+       "h": 70,
+       "text": "each of the six is value-weighted",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "SMB and HML from the grid",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the same grid. SMB is the average of the three small portfolios, minus the average of the three big ones.",
+     "speak": "Here's the same grid. S M B is the average of the three small portfolios, minus the average of the three big ones.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two factors from one grid",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "gch",
+       "x": 500,
+       "y": 94,
+       "text": "book-to-market:  low 30%  ·  neutral 40%  ·  high 30%",
+       "size": 18,
+       "tone": "purple"
+      },
+      {
+       "note": "gr0",
+       "x": 150,
+       "y": 162,
+       "text": "Small",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "g00",
+       "x": 230,
+       "y": 120,
+       "w": 170,
+       "h": 70,
+       "text": "Small / Low",
+       "size": 20
+      },
+      {
+       "box": "g01",
+       "x": 410,
+       "y": 120,
+       "w": 170,
+       "h": 70,
+       "text": "Small / Neutral",
+       "size": 20
+      },
+      {
+       "box": "g02",
+       "x": 590,
+       "y": 120,
+       "w": 170,
+       "h": 70,
+       "text": "Small / High",
+       "size": 20
+      },
+      {
+       "note": "gr1",
+       "x": 150,
+       "y": 247,
+       "text": "Big",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "g10",
+       "x": 230,
+       "y": 205,
+       "w": 170,
+       "h": 70,
+       "text": "Big / Low",
+       "size": 20
+      },
+      {
+       "box": "g11",
+       "x": 410,
+       "y": 205,
+       "w": 170,
+       "h": 70,
+       "text": "Big / Neutral",
+       "size": 20
+      },
+      {
+       "box": "g12",
+       "x": 590,
+       "y": 205,
+       "w": 170,
+       "h": 70,
+       "text": "Big / High",
+       "size": 20
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 330,
+       "size": 28,
+       "tone": "purple",
+       "parts": [
+        [
+         "SMB = avg(3 small) − avg(3 big)",
+         "a"
+        ]
+       ]
+      },
+      {
+       "pulse": "g00"
+      },
+      {
+       "pulse": "g01"
+      },
+      {
+       "pulse": "g02"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson's self-test. Why average across all three book-to-market columns, instead of just comparing, say, small value against big growth? Pause and decide.",
+     "ask": {
+      "q": "SMB averages the small row across all three book-to-market columns. Why bother?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because each side then holds the same mix of value and growth. The value tilt cancels out, so what's left is a clean size spread.",
+     "do": [
+      {
+       "note": "sn",
+       "x": 400,
+       "y": 372,
+       "text": "same value mix on both sides → a clean size spread",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "HML works the other way round. Take the average of the two high portfolios, minus the average of the two low ones. Averaging across small and big purges the size tilt. And the Neutral column is left out of HML entirely.",
+     "speak": "H M L works the other way round. Take the average of the two high portfolios, minus the average of the two low ones. Averaging across small and big purges the size tilt. And the Neutral column is left out of H M L entirely.",
+     "do": [
+      {
+       "hide": "sn"
+      },
+      {
+       "hide": "s"
+      },
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 330,
+       "size": 28,
+       "tone": "purple",
+       "parts": [
+        [
+         "HML = avg(2 high) − avg(2 low)",
+         "a"
+        ]
+       ]
+      },
+      {
+       "dim": "g01"
+      },
+      {
+       "dim": "g11"
+      },
+      {
+       "pulse": "g02"
+      },
+      {
+       "pulse": "g12"
+      }
+     ]
+    },
+    {
+     "say": "So each factor is cleaned of the other's tilt by construction, not by regression.",
+     "do": [
+      {
+       "note": "hn",
+       "x": 400,
+       "y": 390,
+       "text": "cleaned by construction, not by regression",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "No peeking at the future",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The last step of the recipe is about time. The portfolios are rebuilt once a year, each June in the original construction.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the deliberate lag",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "ck",
+       "name": "clock",
+       "x": 60,
+       "y": 80,
+       "s": 1.0,
+       "label": "rebuild each June",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the book value used is from the previous fiscal year-end, not the latest one. That lag is there on purpose. No portfolio is ever formed with accounting data that wasn't public yet.",
+     "do": [
+      {
+       "box": "lag",
+       "x": 230,
+       "y": 95,
+       "w": 520,
+       "h": 90,
+       "text": "use LAST year's book value",
+       "size": 22,
+       "sub": "only what was public at the time",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's the point-in-time rule from the Feature Engineering and Leakage lesson. A feature must be built only from information already published when you use it.",
+     "do": [
+      {
+       "box": "pit",
+       "x": 230,
+       "y": 210,
+       "w": 520,
+       "h": 80,
+       "text": "point-in-time: known on the day",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A sort built on book values the market couldn't have known yet is look-ahead bias: a signal quietly reaching into its own future. It isn't measuring a tradeable strategy. It's measuring an impossible one.",
+     "do": [
+      {
+       "box": "lk",
+       "x": 230,
+       "y": 315,
+       "w": 520,
+       "h": 90,
+       "text": "skip the lag → look-ahead bias",
+       "size": 22,
+       "sub": "an impossible, leakage-inflated strategy",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Back to the manager",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our manager, beating the S&P 500 by three points a year. Run their returns through CAPM alone, and you might well see a large, significant alpha.",
+     "speak": "Back to our manager, beating the S and P 500 by three points a year. Run their returns through cap M alone, and you might well see a large, significant alpha.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a small-cap value manager",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "capm",
+       "x": 40,
+       "y": 90,
+       "w": 345,
+       "h": 110,
+       "text": "CAPM only",
+       "size": 24,
+       "sub": "a big alpha",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "CAPM has nowhere else to put the fact that the fund holds small, cheap stocks, as a stated style.",
+     "speak": "cap M has nowhere else to put the fact that the fund holds small, cheap stocks, as a stated style.",
+     "do": [
+      {
+       "note": "why",
+       "x": 212,
+       "y": 235,
+       "text": "nowhere else for the style to go",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Run the same returns through the three-factor model, and the story often changes. Big loadings on SMB and HML. And an alpha that shrinks toward zero, or even turns negative.",
+     "speak": "Run the same returns through the three-factor model, and the story often changes. Big loadings on S M B and H M L. And an alpha that shrinks toward zero, or even turns negative.",
+     "do": [
+      {
+       "box": "ff",
+       "x": 415,
+       "y": 90,
+       "w": 345,
+       "h": 110,
+       "text": "three-factor",
+       "size": 24,
+       "sub": "big SMB + HML, alpha → 0",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The manager wasn't necessarily picking better stocks. The fund was just long the same tilts SMB and HML already measure. And any diversified investor could buy that tilt directly, far more cheaply than paying an active manager's fee.",
+     "speak": "The manager wasn't necessarily picking better stocks. The fund was just long the same tilts S M B and H M L already measure. And any diversified investor could buy that tilt directly, far more cheaply than paying an active manager's fee.",
+     "do": [
+      {
+       "box": "fee",
+       "x": 120,
+       "y": 290,
+       "w": 560,
+       "h": 90,
+       "text": "the tilt is cheap to buy directly",
+       "size": 22,
+       "sub": "so what fee is it worth?",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Carhart's fourth factor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 1997 Mark Carhart was studying whether good mutual funds stay good. He found a fourth pattern that survived even after market, size and value.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "momentum: winners keep winning",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "up",
+       "name": "up",
+       "x": 60,
+       "y": 75,
+       "s": 0.9,
+       "label": "past winners",
+       "tone": "green"
+      },
+      {
+       "icon": "dn",
+       "name": "down",
+       "x": 640,
+       "y": 75,
+       "s": 0.9,
+       "label": "past losers",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Stocks that did well over the last twelve months kept doing well for a while. Stocks that did badly kept doing badly. That's continuation, called momentum.",
+     "do": [
+      {
+       "box": "cont",
+       "x": 200,
+       "y": 90,
+       "w": 400,
+       "h": 80,
+       "text": "continuation, not bounce-back",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The ranking uses months t−12 through t−2, and skips the most recent month on purpose.",
+     "speak": "The ranking uses months t minus 12 through t minus 2, and skips the most recent month on purpose.",
+     "do": [
+      {
+       "box": "win",
+       "x": 40,
+       "y": 220,
+       "w": 520,
+       "h": 70,
+       "text": "rank on months t−12 … t−2",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "skip",
+       "x": 570,
+       "y": 220,
+       "w": 190,
+       "h": 70,
+       "text": "skip t−1",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Why skip it? Because of short-term reversal. Last month's move tends to partly reverse the next month, for reasons unrelated to momentum.",
+     "do": [
+      {
+       "note": "rv",
+       "x": 665,
+       "y": 320,
+       "text": "last month tends to reverse",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then go long the winners, typically the top tenth, and short the losers, the bottom tenth. That spread is UMD, up minus down, also written MOM. It becomes a fourth regressor, exactly like the others.",
+     "speak": "Then go long the winners, typically the top tenth, and short the losers, the bottom tenth. That spread is U M D, up minus down, also written M O M. It becomes a fourth regressor, exactly like the others.",
+     "do": [
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 385,
+       "size": 24,
+       "parts": [
+        [
+         "three-factor model",
+         "old"
+        ],
+        [
+         " + β_UMD·UMD",
+         "new",
+         "amber"
+        ],
+        [
+         " + ε",
+         "eps"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why momentum gets its own line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Value investing says: buy things that got cheap, and wait for them to bounce back. Momentum says almost the opposite: buy things already going up, because they tend to keep going up for a while.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two different instincts",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "v",
+       "x": 40,
+       "y": 90,
+       "w": 345,
+       "h": 100,
+       "text": "VALUE",
+       "size": 22,
+       "sub": "buy cheap, await the bounce",
+       "tone": "blue"
+      },
+      {
+       "box": "m",
+       "x": 415,
+       "y": 90,
+       "w": 345,
+       "h": 100,
+       "text": "MOMENTUM",
+       "size": 22,
+       "sub": "buy what's rising, ride it",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question. Could Carhart simply have folded momentum into the value factor? Pause and decide.",
+     "ask": {
+      "q": "Could momentum just be folded into the value factor, HML?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "No. They're genuinely different bets, and sometimes they disagree. A stock can look cheap, a value buy, while it's still falling, a momentum sell. In some periods value and momentum have even been negatively correlated.",
+     "do": [
+      {
+       "box": "dis",
+       "x": 120,
+       "y": 215,
+       "w": 560,
+       "h": 80,
+       "text": "cheap AND still falling",
+       "size": 22,
+       "sub": "value says buy · momentum says sell",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's not a flaw. It's what makes holding both useful. Two factors that don't move in lockstep combine into a smoother whole, the same reason a two-asset portfolio benefits from low or negative covariance.",
+     "do": [
+      {
+       "box": "div",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 80,
+       "text": "not in lockstep → diversifying",
+       "size": 22,
+       "sub": "so momentum earns its own line",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five factors, briefly",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 2015 Fama and French extended their model again, with two more factors. This time the motive was an argument, not just an anomaly hunt.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the five-factor model (2015)",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A stock's price is the present value of its expected future cash. So, holding everything else fixed, a firm expected to be more profitable should have a higher expected return.",
+     "do": [
+      {
+       "box": "rmw",
+       "x": 40,
+       "y": 90,
+       "w": 345,
+       "h": 120,
+       "text": "RMW: robust minus weak",
+       "size": 21,
+       "sub": "long high profit, short low",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And a firm investing more aggressively should have a lower one, because that investment competes with cash that would otherwise be paid out.",
+     "do": [
+      {
+       "box": "cma",
+       "x": 415,
+       "y": 90,
+       "w": 345,
+       "h": 120,
+       "text": "CMA: conservative minus aggressive",
+       "size": 19,
+       "sub": "long low investment, short high",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Both are built with the same double-sort recipe as SMB and HML.",
+     "speak": "Both are built with the same double-sort recipe as S M B and H M L.",
+     "do": [
+      {
+       "note": "same",
+       "x": 400,
+       "y": 245,
+       "text": "same double-sort recipe",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The five-factor model is the modern academic standard. Notice that momentum is not one of its five. In practice, the three, four and five factor versions are all still in use, chosen by context.",
+     "do": [
+      {
+       "box": "std",
+       "x": 120,
+       "y": 290,
+       "w": 560,
+       "h": 100,
+       "text": "five factors = academic standard",
+       "size": 22,
+       "sub": "no momentum · 3, 4 and 5 all still used",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: CAPM alone",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Time for the worked example. Stock Q is a small value stock. In one made-up period, the market's excess return was 2.0%, SMB was 1.5%, HML was 1.0%, and UMD was 0.5%.",
+     "speak": "Time for the worked example. Stock Q is a small value stock. In one made-up period, the market's excess return was 2 point nought percent, S M B was 1 point five percent, H M L was 1 point nought percent, and U M D was nought point five percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Stock Q, one illustrative period",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "fr",
+       "x": 560,
+       "y": 80,
+       "w": 210,
+       "h": 160,
+       "text": "MKT 2.0%\nSMB 1.5%\nHML 1.0%\nUMD 0.5%",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 70,
+       "w": 500,
+       "h": 350,
+       "title": "excess return, %",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        5
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         0.9,
+         "actual"
+        ],
+        [
+         2.1,
+         "CAPM"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "Q actually returned 4.10% over cash.",
+     "speak": "Q actually returned 4 point one percent over cash.",
+     "do": [
+      {
+       "bars": "ba",
+       "chart": "k",
+       "data": [
+        [
+         0.9,
+         4.1,
+         "4.10",
+         "green"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "A CAPM regression gives Q a beta of 1.30. So CAPM predicts 1.30 times 2.0, which is 2.60%.",
+     "speak": "A cap M regression gives Q a beta of 1 point three. So cap M predicts 1 point three times 2 point nought, which is 2 point six percent.",
+     "do": [
+      {
+       "bars": "bc",
+       "chart": "k",
+       "data": [
+        [
+         2.1,
+         2.6,
+         "2.60",
+         "red"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "box": "cp",
+       "x": 560,
+       "y": 260,
+       "w": 210,
+       "h": 70,
+       "text": "1.30 × 2.0",
+       "size": 22,
+       "sub": "= 2.60%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That misses by 1.50 points. And that beta is probably too high. A one-factor regression has nowhere else to put the part of Q's return that comes from size and value, so it loads onto the only beta it has.",
+     "speak": "That misses by 1 point five points. And that beta is probably too high. A one-factor regression has nowhere else to put the part of Q's return that comes from size and value, so it loads onto the only beta it has.",
+     "do": [
+      {
+       "box": "ms",
+       "x": 560,
+       "y": 345,
+       "w": 210,
+       "h": 70,
+       "text": "miss: 1.50",
+       "size": 21,
+       "sub": "an overloaded beta",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: four factors",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the four-factor model. With somewhere for size and value to go, the market loading drops to 1.10. Alpha is 0.30, and the market term is 1.10 times 2.0, or 2.20.",
+     "speak": "Now the four-factor model. With somewhere for size and value to go, the market loading drops to 1 point one. Alpha is nought point three, and the market term is 1 point one times 2 point nought, or 2 point two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "every term = loading × factor return",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 80,
+       "size": 26,
+       "parts": [
+        [
+         "0.30",
+         "a",
+         "green"
+        ],
+        [
+         " + 1.10×2.0",
+         "m",
+         "blue"
+        ],
+        [
+         " + 0.80×1.5",
+         "s",
+         "purple",
+         true
+        ],
+        [
+         " + 0.60×1.0",
+         "h",
+         "purple",
+         true
+        ],
+        [
+         " − 0.10×0.5",
+         "u",
+         "red",
+         true
+        ],
+        [
+         " = 4.25%",
+         "tot",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 110,
+       "w": 720,
+       "h": 320,
+       "title": "contribution, % points",
+       "xd": [
+        0,
+        7
+       ],
+       "yd": [
+        -0.8,
+        4.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         0.7,
+         "α"
+        ],
+        [
+         1.7,
+         "MKT"
+        ],
+        [
+         2.7,
+         "SMB"
+        ],
+        [
+         3.7,
+         "HML"
+        ],
+        [
+         4.7,
+         "UMD"
+        ],
+        [
+         5.8,
+         "total"
+        ],
+        [
+         6.5,
+         "actual"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b1",
+       "chart": "k",
+       "data": [
+        [
+         0.7,
+         0.3,
+         "0.30",
+         "green"
+        ],
+        [
+         1.7,
+         2.2,
+         "2.20",
+         "blue"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "Q loads 0.80 on size, so with SMB at 1.5% that's 1.20 points. It loads 0.60 on value, so with HML at 1.0% that's 0.60 points.",
+     "speak": "Q loads nought point eight on size, so with S M B at 1 point five percent that's 1 point two points. It loads nought point six on value, so with H M L at 1 point nought percent that's nought point six points.",
+     "do": [
+      {
+       "reveal": "w",
+       "part": [
+        "s",
+        "h"
+       ]
+      },
+      {
+       "bars": "b2",
+       "chart": "k",
+       "data": [
+        [
+         2.7,
+         1.2,
+         "1.20",
+         "purple"
+        ],
+        [
+         3.7,
+         0.6,
+         "0.60",
+         "purple"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "Its momentum loading is a small negative, minus 0.10, which fits value and momentum pulling apart. That's minus 0.05 points.",
+     "speak": "Its momentum loading is a small negative, minus nought point one, which fits value and momentum pulling apart. That's minus nought point nought five points.",
+     "do": [
+      {
+       "reveal": "w",
+       "part": "u"
+      },
+      {
+       "bars": "b3",
+       "chart": "k",
+       "data": [
+        [
+         4.7,
+         -0.05,
+         "−0.05",
+         "red"
+        ]
+       ],
+       "bw": 50
+      }
+     ]
+    },
+    {
+     "say": "Add it up: 4.25%. Against an actual 4.10%, that's a miss of just 0.15 points, compared with CAPM's 1.50.",
+     "speak": "Add it up: 4 point two five percent. Against an actual 4 point one percent, that's a miss of just nought point one five points, compared with cap M's 1 point five.",
+     "do": [
+      {
+       "reveal": "w",
+       "part": "tot"
+      },
+      {
+       "hl": "w",
+       "part": "tot",
+       "tone": "amber"
+      },
+      {
+       "bars": "b4",
+       "chart": "k",
+       "data": [
+        [
+         5.8,
+         4.25,
+         "4.25",
+         "amber"
+        ],
+        [
+         6.5,
+         4.1,
+         "4.10",
+         "green"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Try the lesson's predict-first question. Suppose Q had no value tilt at all, so its HML loading is zero, and everything else stays the same. What's the prediction now? Pause and work it out.",
+     "speak": "Try the lesson's predict-first question. Suppose Q had no value tilt at all, so its H M L loading is zero, and everything else stays the same. What's the prediction now? Pause and work it out.",
+     "ask": {
+      "q": "Set Q's HML loading to 0 and keep everything else. What is the predicted return?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "w",
+       "part": "h",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "3.65%. The value term was 0.60 points, and 4.25 minus 0.60 is 3.65. Every term is just loading times factor return, so each one switches on and off by itself. The extra factors don't change what happened. They explain more of it, and leave less to call alpha.",
+     "speak": "3 point six five percent. The value term was nought point six points, and 4 point two five minus nought point six is 3 point six five. Every term is just loading times factor return, so each one switches on and off by itself. The extra factors don't change what happened. They explain more of it, and leave less to call alpha.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "note": "ans",
+       "chart": "k",
+       "at": [
+        2.7,
+        3.9
+       ],
+       "text": "no value tilt: 4.25 − 0.60 = 3.65%",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One round from the lesson's practice. Alpha is 0.10. The four terms are already worked out: market 1.35, size minus 0.40, value minus 0.40, and momentum 0.75.",
+     "speak": "One round from the lesson's practice. Alpha is nought point one. The four terms are already worked out: market 1 point three five, size minus nought point four, value minus nought point four, and momentum nought point seven five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: add the terms",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "y",
+       "x": 400,
+       "y": 130,
+       "size": 30,
+       "parts": [
+        [
+         "0.10",
+         "a",
+         "green"
+        ],
+        [
+         " + 1.35",
+         "m",
+         "blue"
+        ],
+        [
+         " − 0.40",
+         "s",
+         "red"
+        ],
+        [
+         " − 0.40",
+         "h",
+         "red"
+        ],
+        [
+         " + 0.75",
+         "u",
+         "purple"
+        ],
+        [
+         " = ?",
+         "q",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "box": "in",
+       "x": 110,
+       "y": 190,
+       "w": 580,
+       "h": 100,
+       "text": "loadings 0.9, −0.2, 0.4, 0.3",
+       "size": 21,
+       "sub": "factors MKT 1.5, SMB 2.0, HML −1.0, UMD 2.5",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "What's the predicted excess return? Pause and add them up.",
+     "ask": {
+      "q": "0.10 + 1.35 − 0.40 − 0.40 + 0.75 = ?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "1.40%. Notice the size and value terms are negative. A negative loading, or a bad month for a factor, pulls the prediction down.",
+     "speak": "1 point four percent. Notice the size and value terms are negative. A negative loading, or a bad month for a factor, pulls the prediction down.",
+     "do": [
+      {
+       "hide": "y"
+      },
+      {
+       "eq": "y2",
+       "x": 400,
+       "y": 130,
+       "size": 30,
+       "parts": [
+        [
+         "0.10 + 1.35 − 0.40 − 0.40 + 0.75",
+         "a"
+        ],
+        [
+         " = 1.40%",
+         "q",
+         "green"
+        ]
+       ]
+      },
+      {
+       "box": "neg",
+       "x": 110,
+       "y": 320,
+       "w": 580,
+       "h": 80,
+       "text": "negative loading or a bad factor month",
+       "size": 22,
+       "sub": "pulls the prediction down",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Currencies have factors too",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The Interest Rate Parity lesson met the forward premium puzzle. Uncovered parity, or UIP, predicts a higher-yielding currency should fall, on average, by about its rate advantage.",
+     "speak": "The Interest Rate Parity lesson met the forward premium puzzle. Uncovered parity, or U I P, predicts a higher-yielding currency should fall, on average, by about its rate advantage.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the carry trade is a factor",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "uip",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 100,
+       "text": "UIP predicts",
+       "size": 22,
+       "sub": "high yielder falls by the gap",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Fama, in 1984, found the opposite sign, again and again. The carry trade, long high-yielding currencies and short low-yielding funding currencies, exists because that prediction fails.",
+     "do": [
+      {
+       "box": "fam",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 100,
+       "text": "the data, since 1984",
+       "size": 22,
+       "sub": "the opposite sign",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. In what precise sense is the carry trade the same story as a Fama-French factor, not just a loose analogy? Pause and decide.",
+     "ask": {
+      "q": "In what precise sense is the FX carry trade 'the same story' as a Fama-French factor?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "A simple baseline model makes a clean prediction. A systematic long-short portfolio earns a return that prediction can't explain. And the honest response is to formalize that spread as its own factor. Same structure, different market.",
+     "do": [
+      {
+       "box": "map",
+       "x": 40,
+       "y": 215,
+       "w": 720,
+       "h": 170,
+       "text": "MKT  →  the dollar factor\nHML  →  FX carry: long high yield, short low\nUMD  →  FX momentum (Menkhoff et al., 2012)\n+ an FX value factor, from real exchange rates",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Currency momentum is built exactly like Carhart's: rank currencies by trailing return, long the winners, short the losers. And the dollar factor is the broad exposure every pair carries some of.",
+     "do": [
+      {
+       "pulse": "map"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Paid for a risk, not free",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The recipe is identical in both markets: rank a universe, go long one end, short the other, and track the spread. What differs is the story of why each spread earns a premium.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same move, different stories",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "hs",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 110,
+       "text": "value premium:",
+       "size": 22,
+       "sub": "distress risk, or mispricing?",
+       "tone": "blue"
+      },
+      {
+       "box": "cs",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 110,
+       "text": "carry premium:",
+       "size": 22,
+       "sub": "crash or consumption risk?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For carry, the debate is crash risk or global consumption risk, with Lustig and Verdelhan, in 2007, on the consumption side. Either way it's pay for bearing a risk. It isn't a mispricing waiting to be arbitraged away.",
+     "do": [
+      {
+       "note": "lv",
+       "x": 588,
+       "y": 215,
+       "text": "Lustig & Verdelhan (2007)",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the risk does bite. Carry is short a fat left tail. In 2024, as yen-funded positions unwound, Aussie-yen fell about 17% from 11 July to 5 August.",
+     "speak": "And the risk does bite. Carry is short a fat left tail. In 2024, as yen-funded positions unwound, Aussie-yen fell about 17 percent from 11 July to 5 August.",
+     "do": [
+      {
+       "icon": "crash",
+       "name": "down",
+       "x": 60,
+       "y": 240,
+       "s": 0.9,
+       "label": "AUD/JPY ≈ −17%",
+       "tone": "red"
+      },
+      {
+       "box": "cr",
+       "x": 200,
+       "y": 250,
+       "w": 560,
+       "h": 80,
+       "text": "11 July → 5 August 2024",
+       "size": 22,
+       "sub": "carry giving back years in weeks",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Value has its own version: it lagged through much of the 2010s. A persistent premium is pay for something. The model not explaining it yet is not the same as it being free.",
+     "do": [
+      {
+       "box": "fr",
+       "x": 200,
+       "y": 345,
+       "w": 560,
+       "h": 75,
+       "text": "value lagged for much of the 2010s",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: currency alpha",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill from the lesson, an illustrative fund pitch. An FX manager shows several years of steady returns. A regression on the broad dollar alone can't explain them, so they call the rest alpha.",
+     "speak": "A drill from the lesson, an illustrative fund pitch. An F X manager shows several years of steady returns. A regression on the broad dollar alone can't explain them, so they call the rest alpha.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustrative pitch, not a real fund",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "bk",
+       "x": 120,
+       "y": 75,
+       "w": 560,
+       "h": 80,
+       "text": "usually long high yield, short low yield",
+       "size": 21,
+       "sub": "plus some trend-following · stock-picker's fee",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here are four choices. Allocate, since the dollar doesn't explain it. Regress on the dollar, carry and FX momentum, and see what alpha survives. Allocate only to the part that isn't carry. Or treat carry as free and lever it up. Pause and decide.",
+     "speak": "Here are four choices. Allocate, since the dollar doesn't explain it. Regress on the dollar, carry and F X momentum, and see what alpha survives. Allocate only to the part that isn't carry. Or treat carry as free and lever it up. Pause and decide.",
+     "ask": {
+      "q": "Before allocating to this FX manager: A, B, C or D?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "oa",
+       "x": 40,
+       "y": 175,
+       "w": 345,
+       "h": 70,
+       "text": "A: allocate now",
+       "size": 21
+      },
+      {
+       "box": "ob",
+       "x": 415,
+       "y": 175,
+       "w": 345,
+       "h": 70,
+       "text": "B: dollar + carry + momentum",
+       "size": 20
+      },
+      {
+       "box": "oc",
+       "x": 40,
+       "y": 260,
+       "w": 345,
+       "h": 70,
+       "text": "C: fund only the non-carry part",
+       "size": 20
+      },
+      {
+       "box": "od",
+       "x": 415,
+       "y": 260,
+       "w": 345,
+       "h": 70,
+       "text": "D: lever up the carry",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "B. With only one factor in the regression, any carry or momentum tilt has nowhere to go except alpha. That's the CAPM mistake in currency form. C has the right instinct, but you can't find the non-carry part without the factor regression. And D forgets that carry is short a crash.",
+     "speak": "B. With only one factor in the regression, any carry or momentum tilt has nowhere to go except alpha. That's the cap M mistake in currency form. C has the right instinct, but you can't find the non-carry part without the factor regression. And D forgets that carry is short a crash.",
+     "do": [
+      {
+       "cross": "oa"
+      },
+      {
+       "cross": "od"
+      },
+      {
+       "dim": "oc"
+      },
+      {
+       "pulse": "ob"
+      },
+      {
+       "box": "rule",
+       "x": 120,
+       "y": 350,
+       "w": 560,
+       "h": 75,
+       "text": "take out the known factors first",
+       "size": 22,
+       "sub": "then judge what's left",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The main use is performance attribution. Take a manager's or a strategy's monthly returns, and regress them on the market, size, value, and often momentum.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the standard yardstick",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "pa",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "regress returns on MKT, SMB, HML (+ UMD, RMW, CMA)",
+       "size": 22,
+       "sub": "the loadings = a style profile",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The loadings read as a style profile: how much size, value and momentum tilt the strategy carries. Only the alpha that survives is attributable to something the factors don't already explain. It's routine due diligence at allocators.",
+     "do": [
+      {
+       "box": "dd",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 70,
+       "text": "only surviving alpha counts as skill",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It's also a product category. If these premia are real and lasting, a fund can harvest them without claiming any skill at all, for a fraction of an active fee. That's smart beta and factor ETFs. Dimensional Fund Advisors, which worked with Fama and French, built its funds around these premia, and Kenneth French publishes the factor returns free online.",
+     "speak": "It's also a product category. If these premia are real and lasting, a fund can harvest them without claiming any skill at all, for a fraction of an active fee. That's smart beta and factor E T Fs. Dimensional Fund Advisors, which worked with Fama and French, built its funds around these premia, and Kenneth French publishes the factor returns free online.",
+     "do": [
+      {
+       "box": "sb",
+       "x": 40,
+       "y": 270,
+       "w": 345,
+       "h": 90,
+       "text": "smart beta, factor ETFs",
+       "size": 22,
+       "sub": "the premia, cheaply",
+       "tone": "purple"
+      },
+      {
+       "box": "kf",
+       "x": 415,
+       "y": 270,
+       "w": 345,
+       "h": 90,
+       "text": "factor returns",
+       "size": 22,
+       "sub": "published free online",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "In currencies, the same thing is a systematic carry and momentum overlay: long-short baskets across many pairs, built to harvest a factor, not to bet on any single pair.",
+     "do": [
+      {
+       "note": "fx",
+       "x": 400,
+       "y": 400,
+       "text": "FX: carry and momentum baskets across many pairs",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways these models get misread. One: treating a factor premium as a free lunch. A long-run average premium and one period's return are not the same promise.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where factor models get misread",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 150,
+       "text": "1. a premium is\nnot a free lunch",
+       "size": 22,
+       "sub": "it's pay for a risk",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: confusing explained by known factors with no real skill. A manager who deliberately tilted to small value stocks for decades made a real bet. It's just cheap to copy now, which changes the fee, not whether the return was real.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 150,
+       "text": "2. explained ≠\nworthless",
+       "size": 22,
+       "sub": "it changes the fee",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: forgetting the look-ahead discipline inside the construction itself. A factor built from book values nobody could have known isn't a tradeable strategy at all.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 250,
+       "w": 345,
+       "h": 150,
+       "text": "3. forgetting\nthe lag",
+       "size": 22,
+       "sub": "look-ahead inside the factor",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: treating a published academic factor as validated on your own data. Published carry and momentum factors are real findings. That's a different claim from a specific signal, with your own costs and your own walk-forward test, clearing an honest bar.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 415,
+       "y": 250,
+       "w": 345,
+       "h": 150,
+       "text": "4. published ≠\nvalidated here",
+       "size": 22,
+       "sub": "test it on your own data",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now what our desk has found. This desk trades currencies and gold, not stocks, so there's no literal SMB, HML or UMD here. That's expected, not a gap.",
+     "speak": "Now what our desk has found. This desk trades currencies and gold, not stocks, so there's no literal S M B, H M L or U M D here. That's expected, not a gap.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The closest analog, the lesson reports, is a cross-sectional basket across 26 currency and gold instruments. It ranks each one by its distance from the week's opening price, with a follow-the-leaders sign and a fade-the-extremes sign. Walk-forward over 10 years, its out-of-sample t was 0.44, inside its own shuffled noise range of minus 2.05 to plus 1.68. An edge wasn't shown.",
+     "speak": "The closest analog, the lesson reports, is a cross-sectional basket across 26 currency and gold instruments. It ranks each one by its distance from the week's opening price, with a follow-the-leaders sign and a fade-the-extremes sign. Walk-forward over 10 years, its out-of-sample t was nought point four four, inside its own shuffled noise range of minus 2 point nought five to plus 1 point six eight. An edge wasn't shown.",
+     "do": [
+      {
+       "box": "xs",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 85,
+       "text": "FX cross-sectional basket (the lesson's result)",
+       "size": 22,
+       "sub": "OOS t 0.44 · shuffled null −2.05 to +1.68 · not shown",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The lesson says a rate-differential basket was still waiting on data. That line is out of date: the ledger has since banked a related test. Ranking nine currencies by the change in their rate gap with the dollar earned 0.95% a year, Sharpe 0.13, from 1976 to 2026, and added nothing beyond carry and FX momentum. That's a null.",
+     "speak": "The lesson says a rate-differential basket was still waiting on data. That line is out of date: the ledger has since banked a related test. Ranking nine currencies by the change in their rate gap with the dollar earned nought point nine five percent a year, Sharpe nought point one three, from 1976 to 2026, and added nothing beyond carry and F X momentum. That's a null.",
+     "do": [
+      {
+       "box": "rd",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 85,
+       "text": "rate-gap momentum (rate-diff-xsmom)",
+       "size": 22,
+       "sub": "+0.95% a year, Sharpe 0.13 · nothing beyond carry",
+       "tone": "red"
+      },
+      {
+       "note": "od",
+       "x": 400,
+       "y": 280,
+       "text": "lesson box out of date: this has now been run",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The same code ranking by the rate level itself, which is carry, earned 5.0% a year, Sharpe 0.54, from 1976 to 2014. So the construction works, and carry is the part that pays. That was on monthly rates. Daily market-priced rates haven't been tested here.",
+     "speak": "The same code ranking by the rate level itself, which is carry, earned 5 point nought percent a year, Sharpe nought point five four, from 1976 to 2014. So the construction works, and carry is the part that pays. That was on monthly rates. Daily market-priced rates haven't been tested here.",
+     "do": [
+      {
+       "box": "cy",
+       "x": 40,
+       "y": 300,
+       "w": 345,
+       "h": 120,
+       "text": "carry by rate level\n1976-2014",
+       "size": 21,
+       "sub": "+5.0%/yr, Sharpe 0.54",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And upgrades like residual cross-sectional momentum, or carry filtered by momentum, were too small to tell. 5.7 years on seven pairs can only detect a Sharpe gain of about 1.4. So don't quote the carry basket's recent out-of-sample result as an edge.",
+     "speak": "And upgrades like residual cross-sectional momentum, or carry filtered by momentum, were too small to tell. 5 point seven years on seven pairs can only detect a Sharpe gain of about 1 point four. So don't quote the carry basket's recent out-of-sample result as an edge.",
+     "do": [
+      {
+       "box": "fv",
+       "x": 415,
+       "y": 300,
+       "w": 345,
+       "h": 120,
+       "text": "factor upgrades\n(fx-factor-book-v2)",
+       "size": 21,
+       "sub": "too small to tell",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. CAPM's one beta misses the size and value effects. Fama and French added SMB and HML, real long-short portfolios built from a six-way double sort, with a deliberate lag.",
+     "speak": "Let's recap. cap M's one beta misses the size and value effects. Fama and French added S M B and H M L, real long-short portfolios built from a six-way double sort, with a deliberate lag.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 90,
+       "text": "size + value: SMB and HML",
+       "size": 22,
+       "sub": "six portfolios, two sorts, last year's book value",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Carhart added momentum, UMD: last year's winners minus losers, skipping the latest month. It often moves against value, so it earns its own line.",
+     "speak": "Carhart added momentum, U M D: last year's winners minus losers, skipping the latest month. It often moves against value, so it earns its own line.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 90,
+       "text": "momentum: UMD, months t−12 to t−2",
+       "size": 22,
+       "sub": "different from value, so it diversifies",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Before you call a return alpha, take out the market, size, value and momentum, and see what's actually left. In currencies, take out the dollar, carry and FX momentum. And a premium is pay for a risk, not a free lunch.",
+     "speak": "Before you call a return alpha, take out the market, size, value and momentum, and see what's actually left. In currencies, take out the dollar, carry and F X momentum. And a premium is pay for a risk, not a free lunch.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 285,
+       "w": 680,
+       "h": 90,
+       "text": "alpha = what's left after the factors",
+       "size": 22,
+       "sub": "FX: dollar, carry, momentum · premia are pay for risk",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the factor calculator, three practice rounds and the reading list. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 410,
+       "text": "full lesson: the calculator, practice rounds and reading list",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
