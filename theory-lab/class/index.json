@@ -311,7 +311,7 @@
   {
    "slug": "research-pipeline-hypothesis-to-backtest",
    "title": "The research pipeline, from scratch",
-   "minutes": 20,
+   "minutes": 19,
    "blurb": "Five stages, in order: a mechanism, the plainest test, counted tweaks, a bar written first, and an honest out-of-sample number.",
    "lesson": "lessons/research-pipeline-hypothesis-to-backtest.html"
   },
