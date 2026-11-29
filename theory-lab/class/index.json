@@ -302,6 +302,13 @@
    "lesson": "lessons/fed-corridor-iorb-srf-discount-window.html"
   },
   {
+   "slug": "fokker-planck-equation",
+   "title": "The Fokker-Planck equation, from scratch",
+   "minutes": 20,
+   "blurb": "How a whole cloud of random outcomes changes shape over time, why that rule has no randomness in it, and why it is the mirror image of Black-Scholes.",
+   "lesson": "lessons/fokker-planck-equation.html"
+  },
+  {
    "slug": "foundation-algebra-functions",
    "title": "Algebra and functions, from scratch",
    "minutes": 20,
