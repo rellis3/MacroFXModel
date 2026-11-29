@@ -659,6 +659,13 @@
    "lesson": "lessons/kalman-filter.html"
   },
   {
+   "slug": "kalman-smoother-ekf-ukf",
+   "title": "The Kalman smoother, EKF and UKF, from scratch",
+   "minutes": 20,
+   "blurb": "Two upgrades to the Kalman filter: a backward pass that sharpens the past with hindsight (and why it must never feed a backtest), and two ways to handle curved links, a ruler or a few scouts.",
+   "lesson": "lessons/kalman-smoother-ekf-ukf.html"
+  },
+  {
    "slug": "kelly-criterion",
    "title": "The Kelly criterion, from scratch",
    "minutes": 19,
