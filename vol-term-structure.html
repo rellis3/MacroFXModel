@@ -75,12 +75,13 @@
 
   <div class="card">
     <h2>Where we are</h2>
-    <div class="lead">The data passed its checks, but the time-of-day adjustment did not pass its own flatness test, so I stopped before measuring speed and acceleration.</div>
-    <div class="p">Step A1 is done: ten years of 1-minute prices for EURUSD, GBPUSD, gold and NQ were turned into volatility at six horizons. The data is clean enough to use. Step A2 removed most of the "it's always busy at 13:30" effect (the day's busy-to-quiet ratio fell from about 32–54× to 1.7–3.0×), but the rule I set before running was 1.5× or better, and every instrument missed it. What is left is mostly a few very large data surprises plus some releases the adjustment under-weights. Next: you decide whether I fix the adjustment (my recommendation, about half a day of work) or move on with it as it is. A3 and A4 have not started, and nothing here tests whether vol predicts anything yet.</div>
+    <div class="lead">The data has now been checked against a second, independent copy and holds up. The time-of-day adjustment failed its last fix round at the 5-minute horizon, so, as agreed beforehand, the 5-minute horizon is dropped and A3 will start from 30 minutes.</div>
+    <div class="p">A1 is done: ten years of 1-minute prices for EURUSD, GBPUSD, gold and NQ were turned into volatility at six horizons. A second round of data checks found the prices match a separately downloaded copy on 100% of shared minutes, with no impossible bars or crossed quotes, and the release calendar's clock is right. The only fix was taking five NQ days when US markets were shut out of the data. A2 got three tries at removing the daily rhythm. The third, with the top 1% of surprise days set aside, came close on FX (EURUSD 1.41, GBPUSD 1.35 against a 1.5 limit) but missed the daily-cycle check by a hair (0.053 and 0.055 against 0.05). Gold (1.54) and NQ (3.91) missed clearly. We said run 3 was the last, so the 5-minute horizon is recorded as too clock-driven to use. Next: the A3 brief below (start from 30 minutes), waiting for your go. Nothing here tests whether vol predicts anything yet.</div>
     <div class="steps">
       <div class="step"><b>A1 · Build the vol surface</b><span class="chip c-done">done</span></div>
-      <div class="step"><b>A2 · Remove the time-of-day pattern</b><span class="chip c-fail">built, check failed</span></div>
-      <div class="step"><b>A3 · Speed and acceleration</b><span class="chip c-wait">not started</span></div>
+      <div class="step"><b>Data checks, round 2</b><span class="chip c-done">done: prices clean</span></div>
+      <div class="step"><b>A2 · Remove the time-of-day pattern</b><span class="chip c-fail">closed: 5-min horizon dropped</span></div>
+      <div class="step"><b>A3 · Speed and acceleration</b><span class="chip c-wait">brief ready, waiting for go</span></div>
       <div class="step"><b>A4 · Vol states and transitions</b><span class="chip c-wait">not started</span></div>
     </div>
     <div class="note">Programme: <code>plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md</code> (the plan, built from C.OG's message: "from 1-5 min all the way to 1-4 weeks… first derivatives… second derivative"). Register row <code>vol-term-structure-surface</code>. Data window 2016-10-03 to 2026-08-20; the lockbox after 2026-08-21 is untouched.</div>
@@ -116,17 +117,36 @@
     </div>
   </div>
 
+  <!-- Data checks round 2 -->
+  <div class="card" id="dchecks">
+    <h2>Data checks, round 2 <span class="chip c-done">done</span></h2>
+    <div class="four">
+      <div class="part"><div class="k">What we did</div><div class="p">You asked for the data to be checked as hard as possible. A1 had checked the price file against itself. This round checked it against a <b>second, independently downloaded copy</b> (the bid/ask files, read only up to 20 Aug 2026 so nothing after the lockbox is touched), and checked the release calendar against <b>how the market actually reacted</b>.</div></div>
+      <div class="part"><div class="k">What we found</div><div class="p" id="dcFound"></div></div>
+      <div class="part"><div class="k">Why it matters</div><div class="p">"Perfect data" can't be proved, but it can be made to fail in specific ways, and it didn't. Two independent downloads agreeing minute for minute is the strongest evidence available that the prices are real. The one thing found and fixed, NQ's closed days, would otherwise have read as unusually calm days and fed false "compression" readings into A4.</div></div>
+    </div>
+    <div class="part" style="margin-top:6px"><div class="k">Evidence</div>
+      <div class="tw"><table id="tbDC"></table></div>
+      <div class="note" id="dcNotes"></div>
+      <div class="note">File: <code>tables/a0_data_checks_all.json</code> · script <code>scripts/vol-term-structure/a0_data_checks.py</code> · the checks and their pass rules were written in book §11 before running.</div>
+    </div>
+  </div>
+
   <!-- A2 -->
   <div class="card" id="a2">
-    <h2>Step A2 · Remove the time-of-day pattern <span class="chip c-fail">built, check failed</span></h2>
+    <h2>Step A2 · Remove the time-of-day pattern <span class="chip c-fail">closed: 5-min horizon dropped</span></h2>
     <div class="four">
       <div class="part"><div class="k">What we did</div><div class="p">Markets are always busier at the London open, at 13:30 US data and at the New York open, so raw 5-minute vol mostly tells you the time. We divided each minute's move by how big that minute usually is (deseasonalising: taking out the predictable daily rhythm), using only past data. That covers the time of day, the weekday, and scheduled releases by type (payrolls, CPI, FOMC, central banks, others). What is left should be "unusual" movement only.</div></div>
       <div class="part"><div class="k">What we found</div><div class="p" id="a2found"></div></div>
-      <div class="part"><div class="k">Why it matters</div><div class="p">If the adjustment leaves a bump at 13:30, then later "vol is igniting" signals will fire more at 13:30 just because it is 13:30. The NQ daily-cycle check (0.149 against a limit of 0.05) says that is still happening on NQ, and partly on gold. Speed and acceleration built on this would partly be measuring the clock again, which is why I stopped here instead of going on to A3.</div></div>
+      <div class="part"><div class="k">Why it matters</div><div class="p">If the adjustment leaves a bump at 13:30, later "vol is igniting" signals fire more at 13:30 just because it is 13:30. After three tries the 5-minute horizon still carries some of the clock, so speed and acceleration built on it would partly measure the time of day. That's why the 5-minute horizon is dropped. A 30-minute window averages a release's spike over 30 minutes, so the leftover clock effect should be much smaller there. A3 checks that first instead of assuming it.</div></div>
+    </div>
+    <div class="part" style="margin:10px 0"><div class="k">Run 3 (the last fix round) against the rule fixed before it ran</div>
+      <div class="tw"><table id="tbR3"></table></div>
+      <div class="note">Rule from the brief: with the top 1% of days set aside, busiest &divide; quietest 5 minutes &le; 1.5 <b>and</b> daily-cycle bump &lt; 0.05, on all four. Run 3 changed four things: release sizes by type <i>and</i> time of day, lower-impact US releases at the 08:30/10:00 New York minutes, no smoothing across the 08:00, 14:30 and 21:00 cliff edges, and NQ's five full-closure days removed.</div>
     </div>
     <h3>The day's shape, before and after</h3>
     <div class="tabs" id="tabsA2"></div>
-    <div class="legend"><span><i style="background:var(--s2)"></i>before: raw</span><span><i style="background:var(--s1)"></i>after: adjusted</span><span><i style="background:var(--s3)"></i>target: flat at 1</span></div>
+    <div class="legend"><span><i style="background:var(--s2)"></i>before: raw</span><span><i style="background:var(--s3)"></i>run 2</span><span><i style="background:var(--s1)"></i>run 3 (final)</span></div>
     <div class="chart" id="chA2"></div>
     <div class="look">How busy each 5 minutes of the London day is compared with that day's average, over ~2,550 days (log scale, so equal steps are equal ratios). Orange is the raw market rhythm: quiet Asia, the 07:00–08:00 London open, the 13:30 spike. Blue is after the adjustment. It should hug the grey line at 1, and mostly does, but notice the leftover blip at 13:30 and, on NQ, around the 14:30 open and 21:00 close.</div>
     <h3>Two example days (EURUSD, June 2025)</h3>
@@ -142,6 +162,8 @@
         <li><b>The calendar misses some releases.</b> 13–49% of the leftover sits on days with no listed release at 13:30 (lower-impact releases at the same minute aren't loaded). The ECB press conference (13:30 London) is also under-adjusted (2.9× on its 70 days).</li>
         <li><b>My smoothing blurs sharp steps.</b> I averaged each minute with its 2 neighbours on each side, which smears the NQ 14:30 cash open and 21:00 close. That's why NQ is the worst.</li>
         <li><b>I changed the method once after seeing results</b> (run 1: four broad release classes, Major only, EURUSD 1.63; run 2: eight release types plus medium-impact releases, 1.75). Run 2 is cleaner in the mismatch weeks (9.1 → 4.5) but not flatter overall. Both runs are recorded.</li>
+        <li><b>Run 3 (briefed in advance, your go) still failed.</b> FX now passes the flatness part (EURUSD 1.41, GBPUSD 1.35) but misses the daily-cycle check by a hair (0.053, 0.055 against 0.05). Gold misses both (1.54, 0.098), and its plain average actually got <i>worse</i> (1.69 → 2.13, worst at 15:15 London): splitting releases by time of day leaves some time slots with too few past releases to estimate well. NQ is worst (3.91, 0.151). Its problems are the 13:30 data minute and the hour after the cash close, which a 23-hour CFD clock can't describe well.</li>
+        <li><b>No fourth round.</b> Three rounds on the same ten years is already some tuning to the answer, so the rule written before run 3 stands. The 5-minute horizon is dropped and recorded as a limit of the method.</li>
       </ul>
     </div>
     <div class="part" style="margin-top:6px"><div class="k">Evidence</div>
@@ -152,12 +174,12 @@
 
   <!-- A3 -->
   <div class="card" id="a3">
-    <h2>Step A3 · Level, slope, speed and acceleration <span class="chip c-wait">not started</span></h2>
+    <h2>Step A3 · Level, slope, speed and acceleration <span class="chip c-wait">brief ready, waiting for go</span></h2>
     <div class="four">
-      <div class="part"><div class="k">What we will do</div><div class="p">For each horizon: where vol sits against its own past year (level), short vol minus long vol (slope), how fast vol is changing (speed), and whether that change is speeding up (acceleration). We'll try a small family of smoothing choices, check how much the four overlap, and confirm each one can be computed live without changing after the fact.</div></div>
-      <div class="part"><div class="k">What we found</div><div class="p">Nothing yet. It is blocked by A2.</div></div>
+      <div class="part"><div class="k">What we will do</div><div class="p">For each horizon from 30 minutes up (30m, 2h, 1d, 1w, 4w): where vol sits against its own past year (level), short vol compared with long vol (slope), how fast vol is changing (speed), and whether that change is speeding up (acceleration). We'll try a small family of smoothing choices, check how much the four overlap, and confirm each one can be computed live without changing after the fact. The brief is in the blue card below.</div></div>
+      <div class="part"><div class="k">What we found</div><div class="p">Nothing yet: waiting for your go.</div></div>
       <div class="part"><div class="k">Why it matters</div><div class="p">This is the first cheap place the idea can fail. If acceleration turns out to be mostly speed and level in disguise, it isn't a separate signal and gets dropped. The only earlier second-derivative test in this repo (VIX, daily) found nothing.</div></div>
-      <div class="part"><div class="k">Evidence</div><div class="p">The settings are already fixed in <code>scripts/vol-term-structure/common.py</code>: horizons 5m/30m/2h/1d/1w/4w; slope pairs 5m/2h, 30m/1d, 2h/1w, 1d/4w; lag ½, 1 or 2 × the horizon; smoothing 3, 5 or 10 steps.</div></div>
+      <div class="part"><div class="k">Evidence</div><div class="p">The settings are planned in the book (§5 A3) and listed in <code>scripts/vol-term-structure/common.py</code>: horizons 30m/2h/1d/1w/4w (5m dropped after A2); slope pairs 30m/1d, 2h/1w, 1d/4w (5m/2h dropped); lag ½, 1 or 2 × the horizon; smoothing 3, 5 or 10 steps.</div></div>
     </div>
     <div class="chart diagram" id="dgSpeed"></div>
     <div class="look">An illustration, not data: the same vol line (top), its speed (middle) and its acceleration (bottom). Acceleration turns down before vol peaks. That early turn is what C.OG's "second derivative" would be looking for, and whether it holds up in real data, beyond noise, is what A3 checks.</div>
@@ -177,29 +199,33 @@
   </div>
 
   <div class="card" id="nextrun" style="border-color:var(--blue)">
-    <h2>Next run: what we would test and why <span class="chip c-wait">waiting for your go</span></h2>
-    <div class="lead">Run 3 of A2: can we take the clock out of 1-minute moves well enough that what's left is genuinely unusual movement?</div>
+    <h2>Next run: A3, what we would test and why <span class="chip c-wait">waiting for your go</span></h2>
+    <div class="lead">Can level, slope, speed and acceleration of vol be measured reliably, live, from 30 minutes up, and are they really four different things?</div>
     <div class="four">
-      <div class="part"><div class="k">Why it matters</div><div class="p">Speed, acceleration and the four vol states are all built on these adjusted moves. If the clock leaks through, a "vol is igniting" reading would fire at 13:30 because it is 13:30. That would look like a finding and be nothing.</div></div>
-      <div class="part"><div class="k">What changes, and why</div><ul class="p">
-        <li><b>Release factor by type and clock time.</b> Jobless claims (13:30) and oil inventories (15:30) were averaged together, so 13:30 was under-adjusted. These releases were 41&ndash;84% of the leftover.</li>
-        <li><b>Load lower-impact releases at the US data minutes.</b> 13&ndash;49% of the leftover was on days with "no release" listed at 13:30.</li>
-        <li><b>No smoothing across cliff edges</b> (NQ 14:30 open, 21:00 close, 08:00 London open). Smoothing turned a cliff into a slope and made a fake dip before the open.</li>
-        <li><b>Judge flatness two ways:</b> the plain average, and an average that ignores the top 1% of days.</li>
+      <div class="part"><div class="k">Why it matters</div><div class="p">This is the cheapest place C.OG's idea can fail. If acceleration is just speed and level in disguise, it isn't a second derivative worth having. If a variable changes its story when the smoothing changes slightly, or would have read differently live than in hindsight, nothing built on it can be trusted. No forward outcome is scored: this only checks that the measuring tools work.</div></div>
+      <div class="part"><div class="k">What we'll do, in order</div><ul class="p">
+        <li><b>First, is 30 minutes clean of the clock?</b> The same daily-cycle check that failed at 5 minutes, run on the 30-minute vs 1-day slope. An instrument that fails is flagged, and its intraday readings are labelled "partly clock" (its daily-and-up readings are unaffected).</li>
+        <li><b>Build the variables</b> at 30m, 2h, 1d, 1w and 4w, from the run-3 adjusted moves: level, slope (30m/1d, 2h/1w, 1d/4w), speed and acceleration, each over the planned family of 3 lags × 3 smoothings.</li>
+        <li><b>Live test:</b> recompute everything on data cut off at three past dates and check the values at the cut are identical to the full-history values.</li>
+        <li><b>Overlap test:</b> how much of acceleration is explained by level and speed.</li>
       </ul></div>
-      <div class="part"><div class="k">Pass rule, fixed before the run</div><div class="p">Without the top 1% of days, busiest &divide; quietest 5 minutes &le; 1.5 on all four, <b>and</b> the daily-cycle bump &lt; 0.05 on all four. The plain average is reported but doesn't decide. This is the last fix round: a fourth try on the same data would be tuning to the answer.</div></div>
-      <div class="part"><div class="k">What each outcome leads to</div><div class="p"><b>All pass</b> &rarr; A3 starts. <b>FX and gold pass, NQ fails</b> &rarr; A3 on the three; NQ waits for a cash-hours version. <b>Broad fail</b> &rarr; drop the 5-minute horizon and start A3 from 30 minutes, recorded as a limit of the method.</div></div>
-      <div class="part"><div class="k">The idea worth learning</div><div class="p">A seasonal adjustment answers "how busy is 13:30 <i>usually</i>?" It can't know today's CPI will be a shock, and those shock days are exactly what we want to catch, so they should still look unusual. Judging on a plain average lets a handful of shock days fail the test; ignoring the top 1% asks whether the usual day is flat, which is the adjustment's actual job. The danger is trimming until anything passes, which is why the 1% is fixed now.</div></div>
-      <div class="part"><div class="k">Cost</div><div class="p">About 30&ndash;45 minutes on the laptop. Nothing is scored against future prices. Full brief: book &sect;11 (<code>plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md</code>).</div></div>
+      <div class="part"><div class="k">Pass rules, fixed before the run</div><ul class="p">
+        <li><b>Clock check at 30 minutes:</b> daily-cycle bump &lt; 0.05, per instrument.</li>
+        <li><b>Live:</b> values at each cut-off match the full-history values (difference &lt; 1e-9). Any mismatch means lookahead, and the run stops.</li>
+        <li><b>Stable:</b> a variable is kept only if its readings correlate &ge; 0.8 between neighbouring smoothing settings.</li>
+        <li><b>Separate:</b> if level + speed + speed one lag earlier explain &ge; 95% of acceleration, acceleration is not a separate variable and is dropped.</li>
+      </ul></div>
+      <div class="part"><div class="k">What each outcome leads to</div><div class="p"><b>All four kinds survive</b> → A4 (the state map) uses all of them. <b>Acceleration redundant or unstable</b> → dropped, and A4 uses level, slope and speed (C.OG's second derivative recorded as not measurable separately here). <b>Live test fails</b> → stop and fix the code before anything else.</div></div>
+      <div class="part"><div class="k">The idea worth learning</div><div class="p">Every time you take a difference (vol → speed → acceleration), noise roughly doubles relative to signal, because you subtract two noisy readings. Smoothing fights that, but it adds delay: a heavily smoothed acceleration may turn only after vol has already peaked, which defeats the point. That trade-off is why acceleration is usually the first casualty, and why the "neighbouring settings" test matters.</div></div>
+      <div class="part"><div class="k">Cost</div><div class="p">About 1–2 hours on the laptop. Nothing is scored against future prices. Full brief: book &sect;11.</div></div>
     </div>
   </div>
 
   <div class="qbox">
     <h2>Questions for the owner</h2>
     <ol>
-      <li><b>A2 failed its own flatness rule. Which way?</b> (a) <i>Recommended:</i> one more fix round (release factor keyed by release type <i>and</i> clock time, lower-impact releases at the US data minutes loaded, no smoothing across the NQ open and close), and judge flatness with the mean <i>and</i> a trimmed mean that ignores the top 1% of days. Same 1.5 rule. If that fails, stop the 5-minute horizon and start A3 from 30 minutes. (b) Accept today's adjustment and go on to A3, with a label saying 13:30 and the NQ open and close are still partly seasonal. (c) Change the rule.</li>
-      <li><b>Should surprise days count against flatness?</b> A seasonal adjustment can't know that today's CPI will be a shock. I'd propose judging flatness without the top 1% of days and keeping the full-mean figure as a second number, so a big surprise still reads as "unusual vol", which is what the programme wants to detect.</li>
-      <li><b>Lower-impact releases.</b> Loading every "Standard" release at the US data minutes would roughly double the calendar. OK to use them for the adjustment only?</li>
+      <li><b>Go for A3 as briefed?</b> (blue card above: start from 30 minutes, live test, stability and overlap checks, no forward outcomes).</li>
+      <li><b>NQ.</b> Its problems sit at the 13:30 data minute and the hour after the cash close. Later, would you like a cash-hours-only NQ version (14:30–21:00 London) as its own small brief, or keep NQ on the 23-hour CFD clock with the "partly clock" label?</li>
       <li><b>Gold's weekday effect</b> looks large lately (Mondays about 1.3×, Wednesdays about 0.8× the average). Keep the weekday factor trailing one year, as now, or shorten it?</li>
       <li><b>The integrity script</b> (<code>node scripts/data_integrity.mjs</code>) hung for 90 minutes on this laptop with no output, and I stopped it. Its last report (2026-11-14) and a direct file check agree that the M1 cache ends 2026-08-20 23:59 UTC. Do you want that script looked at separately?</li>
     </ol>
@@ -385,13 +411,14 @@ function dgMap() {
 
   // ---- A2 ----
   const a2 = n => I[n].a2, v60 = n => a2(n).variants['60'];
-  document.getElementById('a2found').innerHTML = `The adjustment takes out most of the rhythm: the busiest 5 minutes ÷ the quietest 5 minutes fell from <b>${INS.map(n => f(a2(n).before.max_min_5m, 0) + '×').join(' / ')}</b> to <b>${INS.map(n => f(v60(n).after.max_min_5m) + '×').join(' / ')}</b> (${INS.map(n => NAME[n]).join(' / ')}). A payroll or CPI minute that was about 13× an average minute is now about 1.1×. But the rule was 1.5× or better, and <b>none of the four passes</b>. Most of the day is flat to within about ±12–15%; what's left sits at 13:30 London on all four, and on NQ also around the 14:30 open and the 21:00 close.`;
+  document.getElementById('a2found').innerHTML = `Run 2 (before the final round) took out most of the rhythm: the busiest 5 minutes ÷ the quietest 5 minutes fell from <b>${INS.map(n => f(a2(n).before.max_min_5m, 0) + '×').join(' / ')}</b> to <b>${INS.map(n => f(v60(n).after.max_min_5m) + '×').join(' / ')}</b> (${INS.map(n => NAME[n]).join(' / ')}). A payroll or CPI minute that was about 13× an average minute is now about 1.1×. But the rule was 1.5× or better, and <b>none of the four passes</b>. Most of the day is flat to within about ±12–15%; what's left sits at 13:30 London on all four, and on NQ also around the 14:30 open and the 21:00 close.`;
   tabs(document.getElementById('tabsA2'), INS, n => NAME[n], n => {
     const p = I[n].profile;
     lineChart(document.getElementById('chA2'), [
       { name: 'before (raw)', color: 'var(--s2)', xs: p.london_min, ys: p.before },
-      { name: 'after (adjusted)', color: 'var(--s1)', xs: p.london_min, ys: p.after, w: 2.4 },
-      { name: 'flat target', color: 'var(--s3)', xs: p.london_min, ys: p.london_min.map(() => 1), dash: '5 4', w: 1.5, noTip: true }],
+      { name: 'run 2', color: 'var(--s3)', xs: p.london_min, ys: p.after, w: 1.4, op: .8 },
+      { name: 'run 3 (final)', color: 'var(--s1)', xs: p.london_min, ys: (I[n].a2_run3 || {}).profile_after || p.after, w: 2.4 },
+      { name: 'flat target', color: 'var(--s3)', xs: p.london_min, ys: p.london_min.map(() => 1), dash: '5 4', w: 1, noTip: true }],
       { logY: true, yMin: 0.15, yMax: 12, yTicks: [0.25, 0.5, 1, 2, 4, 8], yFmt: v => v + '×', xTicks: [0, 180, 360, 420, 480, 720, 810, 870, 1080, 1260], xFmt: hm, tipX: m => hm(m) + ' London', tipFmt: v => f(v, 2) + '×', xlabel: 'time of day, London', ylabel: 'busyness vs the day average', h: 320, aria: 'Average busyness by time of day before and after adjustment' });
   });
   const exs = D.examples;
@@ -419,7 +446,40 @@ function dgMap() {
     ['Daily-cycle bump, before → after (limit 0.05)', n => f(v60(n).acf_before.bump_1session, 3) + ' → ' + f(v60(n).acf_after.bump_1session, 3)],
     ['Release clusters used', n => v60(n).n_release_clusters.toLocaleString()],
     ['Days scored', n => a2(n).variants && I[n].a2 && D.instruments[n].gate0.sessions_in_window.toLocaleString()]];
-  document.getElementById('tbA2').innerHTML = `<thead><tr><th>Measure</th>${INS.map(n => `<th>${NAME[n]}</th>`).join('')}</tr></thead><tbody>` + rowsA2.map(([l, fn]) => `<tr><td class="wrapc">${l}</td>${INS.map(n => `<td>${fn(n)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  document.getElementById('tbA2').innerHTML = `<thead><tr><th>Run 2</th>${INS.map(n => `<th>${NAME[n]}</th>`).join('')}</tr></thead><tbody>` + rowsA2.map(([l, fn]) => `<tr><td class="wrapc">${l}</td>${INS.map(n => `<td>${fn(n)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  // ---- run 3 table ----
+  const r3 = n => I[n].a2_run3;
+  if (r3('EURUSD')) {
+    const yes = ok => ok ? '<span class="chip c-done">yes</span>' : '<span class="chip c-fail">no</span>';
+    const rowsR3 = [
+      ['Top 1% of days set aside: busiest ÷ quietest (≤ 1.5)', n => `${f(r3(n).after.trimmed_max_min_5m)} ${r3(n).after.trimmed_max_min_5m <= 1.5 ? '✓' : '✗'}`],
+      ['Daily-cycle bump (< 0.05)', n => `${f(r3(n).acf_after, 3)} ${r3(n).acf_after < 0.05 ? '✓' : '✗'}`],
+      ['Pass the run-3 rule?', n => yes(r3(n).pass)],
+      ['Worst / quietest slot (top 1% set aside)', n => hm(r3(n).after.trimmed_argmax_5m) + ' / ' + hm(r3(n).after.trimmed_argmin_5m)],
+      ['Plain average busiest ÷ quietest: run 2 → run 3', n => f(v60(n).after.max_min_5m) + ' → ' + f(r3(n).after.max_min_5m)],
+      ['95th ÷ 5th percentile slot (top 1% set aside)', n => f(r3(n).after.trimmed_p95_p5_5m)],
+      ['Same, with 20- / 120-day memory', n => r3(n).trimmed_N20_N120.map(x => f(x)).join(' / ')],
+      ['Release minute after adjustment (1 = ordinary)', n => f(r3(n).release_minute_after) + '×'],
+      ['Release clusters used', n => r3(n).clusters.toLocaleString()],
+      ['Market-closure days removed', n => r3(n).dropped_closure_days.length ? r3(n).dropped_closure_days.join(', ') : '–']];
+    document.getElementById('tbR3').innerHTML = `<thead><tr><th>Run 3</th>${INS.map(n => `<th>${NAME[n]}</th>`).join('')}</tr></thead><tbody>` + rowsR3.map(([l, fn]) => `<tr><td class="wrapc">${l}</td>${INS.map(n => `<td>${fn(n)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+  }
+  // ---- data checks ----
+  const DC = D.data_checks;
+  if (DC) {
+    const pf = ok => ok ? '<span class="chip c-done">pass</span>' : '<span class="chip c-fail">fail</span>';
+    document.getElementById('dcFound').innerHTML = `<b>The prices are as clean as we can show.</b> The research file and the independent download agree on <b>${INS.map(n => pc(DC[n].D1_match, 4)).join(' / ')}</b> of the minutes both contain (${INS.map(n => NAME[n]).join(' / ')}), across ${INS.map(n => DC[n].D2_bars.toLocaleString()).join(' / ')} bars. No bar is impossible (high below low and so on) and no quote is crossed (ask below bid). The <b>calendar's clock is right</b>: where a release clearly moves price, the busiest minute is the listed minute in ${INS.map(n => DC[n].D5_clear_ok + ' of ' + DC[n].D5_clear).join(' / ')} type-years. One real issue was found and fixed: on <b>NQ, five days when US markets were fully shut</b> (the Bush and Carter funerals, three Good Fridays) looked like frozen, calm days. They are now left out.`;
+    const rowsDC = [
+      ['D1 · same price in an independent download', n => `${pc(DC[n].D1_match, 4)} of shared minutes · ${pf(DC[n].D1_pass)}`],
+      ['D2 · impossible bars', n => `0 of ${DC[n].D2_bars.toLocaleString()} · ${pf(DC[n].D2_pass)}`],
+      ['D3 · frozen ≥ 30 min in liquid hours', n => `${DC[n].D3_days} days · ${pf(DC[n].D3_pass)}`],
+      ['D4 · crossed quotes (ask below bid)', n => `${DC[n].D4_crossed} · ${pf(DC[n].D4_pass)}`],
+      ['Typical spread (bid/ask file)', n => f(DC[n].D4_spread_bp, 2) + ' bp'],
+      ['D5 · release peaks on the listed minute (all type-years)', n => `${DC[n].D5_ok} of ${DC[n].D5_cells} · ${pf(DC[n].D5_pass)}`],
+      ['…where the release clearly moves price', n => `${DC[n].D5_clear_ok} of ${DC[n].D5_clear}`]];
+    document.getElementById('tbDC').innerHTML = `<thead><tr><th>Check</th>${INS.map(n => `<th>${NAME[n]}</th>`).join('')}</tr></thead><tbody>` + rowsDC.map(([l, fn]) => `<tr><td class="wrapc">${l}</td>${INS.map(n => `<td>${fn(n)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+    document.getElementById('dcNotes').innerHTML = `Why some rules fail as written, and why that isn't a data error. <b>D3:</b> FX and gold's two frozen days are the shared broker outages (12 May 2022, 20 May 2024); NQ's ${DC.NQ.D3_days} are those plus US closures and the March 2020 circuit-breaker halts. The halts were real market conditions, so they stay in. <b>D5:</b> low-impact releases cause no visible spike, so their "busiest minute" is noise. NQ's US data peaks land 60 minutes late because the 14:30 cash open is bigger than the 13:30 release. Gold's FOMC peaks land 30 minutes early because the group includes the press conference, which starts half an hour after the decision. 2020 CPI looked off, so all twelve 2020 timestamps were checked by hand: all correct (13:30 London in winter and summer). Covid-era volatility simply swamped the CPI reaction. <b>D6:</b> low-impact US releases are thin in the 2016 calendar (${(D.data_checks_D6[0] || {}).count || '–'} rows against a median of ${(D.data_checks_D6[0] || {}).median || '–'}), which only touches the warm-up period.`;
+  }
 })();
 </script>
 </body>

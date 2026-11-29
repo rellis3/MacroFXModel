@@ -44,15 +44,19 @@ BUCKETS = [(-15, -5), (-5, 0), (0, 1), (1, 5), (5, 15), (15, 30), (30, 60), (60,
 CLASSES = EVENT_TYPES
 GROUP = {c: (1 if "moderate" in c else 0) for c in CLASSES}     # fallback pool: Major-type vs Moderate
 N_MAIN = 60
+RUN = 2                 # set by --run; run 3 = book section 11 brief (type x clock release factor, Standard US
+                        # releases at 08:30/10:00 NY, no pooling across step edges, NQ closure days out, trimmed check)
+STEP_KEYS = np.array([480, 870, 1260])      # 08:00 London open, 14:30 NY cash open, 21:00 NY close (hybrid-clock keys)
+NQ_CLOSED = ["2018-12-05", "2025-01-09", "2021-04-02", "2023-04-07", "2026-04-03"]   # D3: US full closures
 
 
-def event_layout(dates, utc0, currencies):
+def event_layout(dates, utc0, currencies, off=None):
     """Per-minute release bucket / class / event id (-1 none). Later releases overwrite overlapping minutes."""
     S = len(dates)
     bucket = np.full((S, NMIN), -1, dtype=np.int8)
     cls = np.full((S, NMIN), -1, dtype=np.int8)
     eid = np.full((S, NMIN), -1, dtype=np.int32)
-    ev = load_events(currencies)
+    ev = load_events(currencies, include_standard=RUN >= 3)
     ev = ev[ev["t"] < pd.Timestamp(CAL_END + pd.Timedelta(days=1)).tz_localize("UTC")]
     t_sec = ((ev["t"] - pd.Timestamp("1970-01-01", tz="UTC")) // pd.Timedelta(seconds=1)).to_numpy().astype(np.int64)
     pos = np.searchsorted(utc0, t_sec, side="right") - 1
@@ -70,7 +74,8 @@ def event_layout(dates, utc0, currencies):
                 bucket[p, a:z] = b
                 cls[p, a:z] = ci
                 eid[p, a:z] = len(rows)
-        rows.append((p, m0, ci))
+        rk = m0 if (off is None or m0 < 720) else m0 + int(off[p])     # release clock (hybrid key)
+        rows.append((p, m0, ci, rk))
     unknown = np.asarray(dates > CAL_END)
     return bucket, cls, eid, rows, unknown
 
@@ -86,9 +91,14 @@ def shape_profile(r, keys, mask, N, cap):
     np.add.at(val, (rows[ok], keys[ok]), rr[ok])
     np.add.at(cnt, (rows[ok], keys[ok]), 1.0)
     pv, pc = np.zeros_like(val), np.zeros_like(cnt)
+    seg = np.searchsorted(STEP_KEYS, np.arange(NKEY), side="right")
     for d in range(-2, 3):
-        pv += np.roll(val, d, axis=1)
-        pc += np.roll(cnt, d, axis=1)
+        src = np.arange(NKEY) - d
+        ok_d = (src >= 0) & (src < NKEY)
+        if RUN >= 3:                     # never pool across a step edge (open / close)
+            ok_d &= seg == seg[np.clip(src, 0, NKEY - 1)]
+        pv += np.roll(val, d, axis=1) * ok_d
+        pc += np.roll(cnt, d, axis=1) * ok_d
     cs_v = np.vstack([np.zeros(NKEY), np.cumsum(pv, 0)])
     cs_c = np.vstack([np.zeros(NKEY), np.cumsum(pc, 0)])
     lo = np.maximum(0, np.arange(S) - N)
@@ -106,7 +116,7 @@ def deseasonalise(r, present, dates, utc0, currencies, N):
     m = np.arange(NMIN)
     keys_h = np.where(m[None, :] < 720, m[None, :], m[None, :] + off[:, None]).astype(int)
     keys_l = np.repeat(m[None, :], S, 0)
-    bucket, cls, eid, evrows, unknown = event_layout(dates, utc0, currencies)
+    bucket, cls, eid, evrows, unknown = event_layout(dates, utc0, currencies, off)
     evmask = bucket >= 0
     absr = np.where(r != 0, np.abs(r), np.nan)
     rsd = np.nanmedian(absr, axis=1) * 1.4826
@@ -147,7 +157,8 @@ def deseasonalise(r, present, dates, utc0, currencies, N):
     E = np.ones((S, NMIN))
     hist = {(c, b): [] for c in range(len(CLASSES)) for b in range(len(BUCKETS))}
     allhist = {(g, b): [] for g in (0, 1) for b in range(len(BUCKETS))}
-    for e, (sidx, m0, ci) in enumerate(evrows):
+    clockhist = {}
+    for e, (sidx, m0, ci, rk) in enumerate(evrows):
         sel = eid[sidx] == e
         for b in range(len(BUCKETS)):
             mm = sel & (bucket[sidx] == b)
@@ -155,7 +166,10 @@ def deseasonalise(r, present, dates, utc0, currencies, N):
                 continue
             h = hist[(ci, b)][-100:]
             gk = (GROUP[CLASSES[ci]], b)
-            if len(h) >= 8:
+            hc = clockhist.setdefault((ci, rk, b), [])
+            if RUN >= 3 and len(hc) >= 8:
+                f = float(np.mean(hc[-100:]))
+            elif len(h) >= 8:
                 f = float(np.mean(h))
             elif len(allhist[gk]) >= 8:
                 f = float(np.mean(allhist[gk][-100:]))
@@ -166,6 +180,7 @@ def deseasonalise(r, present, dates, utc0, currencies, N):
             if np.isfinite(ratio):
                 hist[(ci, b)].append(ratio)
                 allhist[gk].append(ratio)
+                hc.append(ratio)
     fac = shape * W[:, None] * E
     nohist = np.arange(S) < N                          # no trailing profile yet: warm-up, set to 0 and never used
     rt = np.nan_to_num(r / np.sqrt(fac), nan=0.0, posinf=0.0, neginf=0.0)
@@ -185,7 +200,13 @@ def flatness(x2, sel):
     by_min = m.mean(0)
     by5 = by_min.reshape(-1, 5).mean(1)
     odd, even = m[1::2].mean(0).reshape(-1, 5).mean(1), m[0::2].mean(0).reshape(-1, 5).mean(1)
+    # trimmed (run 3 brief): per 5-min bucket, leave out the top 1% of sessions
+    m5 = m.reshape(len(m), -1, 5).mean(2)
+    keep_n = int(np.floor(0.99 * len(m5)))
+    tr5 = np.sort(m5, axis=0)[:keep_n].mean(0)
     return {"split_half_corr_5m": float(np.corrcoef(odd, even)[0, 1]),
+            "trimmed_max_min_5m": float(tr5.max() / tr5.min()), "trimmed_argmax_5m": int(tr5.argmax()) * 5,
+            "trimmed_argmin_5m": int(tr5.argmin()) * 5, "trimmed_p95_p5_5m": float(np.percentile(tr5, 95) / np.percentile(tr5, 5)),
             "max_min_5m": float(by5.max() / by5.min()), "max_min_1m": float(by_min.max() / by_min.min()),
             "p95_p5_5m": float(np.percentile(by5, 95) / np.percentile(by5, 5)),
             "cv_5m": float(by5.std() / by5.mean()), "argmax_5m": int(by5.argmax()) * 5,
@@ -219,9 +240,16 @@ def run(name):
     r, present = z["r"], z["present"]
     dates = pd.DatetimeIndex(pd.to_datetime(z["dates"]))
     utc0 = z["utc0"]
+    zd = z["dates"]
+    dropped = []
+    if RUN >= 3 and name == "NQ":
+        keep_s = ~np.isin(zd, NQ_CLOSED)
+        dropped = [str(d) for d in zd[~keep_s]]
+        r, present, dates, utc0, zd = r[keep_s], present[keep_s], dates[keep_s], utc0[keep_s], zd[keep_s]
+    sfx = "" if RUN < 3 else f"_run{RUN}"
     cur = INSTRUMENTS[name][1]
     sel = np.asarray(dates >= WINDOW_START)
-    res = {"instrument": name, "n_sessions": int(sel.sum())}
+    res = {"instrument": name, "run": RUN, "n_sessions": int(sel.sum()), "dropped_closure_days": dropped}
     before, prof_before = flatness(r ** 2, sel)
     res["before"] = before
     variants = {}
@@ -247,6 +275,7 @@ def run(name):
                                     for i, d in enumerate(["Mon", "Tue", "Wed", "Thu", "Fri"])},
             "n_release_clusters": info["n_events"],
             "flat": after["max_min_5m"] <= 1.5,
+            "flat_trimmed": after["trimmed_max_min_5m"] <= 1.5,
         }
         if N == N_MAIN:
             keep = (rt, info, prof_after)
@@ -256,17 +285,18 @@ def run(name):
             variants[N]["no_daily_cycle"] = variants[N]["acf_after"]["bump_1session"] < 0.05
     res["variants"] = variants
     res["flat_main"] = variants[N_MAIN]["flat"]
+    res["pass_run3_rule"] = bool(variants[N_MAIN]["flat_trimmed"] and variants[N_MAIN]["no_daily_cycle"])
     rt, info, prof_after = keep
-    np.savez_compressed(DATA / f"a2_rtilde_{name}.npz", rt=rt, unknown=info["unknown"],
-                        dates=z["dates"], shape_last=info["shape"][-1], W=info["W"])
+    np.savez_compressed(DATA / f"a2_rtilde_{name}{sfx}.npz", rt=rt, unknown=info["unknown"],
+                        dates=zd, shape_last=info["shape"][-1], W=info["W"])
     pd.DataFrame({"london_min": np.arange(0, NMIN, 5), "before": prof_before, "after": prof_after}).to_csv(
-        TABLES / f"a2_profile_5m_{name}.csv", index=False, float_format="%.5g")
+        TABLES / f"a2_profile_5m_{name}{sfx}.csv", index=False, float_format="%.5g")
     # example shape: mean shape over 2025 sessions (what the deseasonaliser divides by)
     s25 = np.asarray(dates.year == 2025)
     pd.DataFrame({"london_min": np.arange(NMIN), "shape_2025_mean": info["shape"][s25].mean(0)}).to_csv(
-        TABLES / f"a2_shape_2025_{name}.csv", index=False, float_format="%.5g")
-    save_json(res, TABLES / f"a2_validation_{name}.json")
-    print(f"[A2] {name}: before 5m max/min {before['max_min_5m']:.2f} -> after(N=60) "
+        TABLES / f"a2_shape_2025_{name}{sfx}.csv", index=False, float_format="%.5g")
+    save_json(res, TABLES / f"a2_validation_{name}{sfx}.json")
+    print(f"[A2 run {RUN}] {name}: trimmed {variants[N_MAIN]['after']['trimmed_max_min_5m']:.2f} pass={res['pass_run3_rule']} | before 5m max/min {before['max_min_5m']:.2f} -> after(N=60) "
           f"{variants[N_MAIN]['after']['max_min_5m']:.2f} flat={res['flat_main']} "
           f"bump {variants[N_MAIN]['acf_before']['bump_1session']:.3f}->{variants[N_MAIN]['acf_after']['bump_1session']:.3f}",
           flush=True)
@@ -275,5 +305,10 @@ def run(name):
 
 if __name__ == "__main__":
     import sys
-    for n in (sys.argv[1:] or list(INSTRUMENTS)):
+    args = sys.argv[1:]
+    if "--run" in args:
+        i = args.index("--run")
+        RUN = int(args[i + 1])
+        args = args[:i] + args[i + 2:]
+    for n in (args or list(INSTRUMENTS)):
         run(n)

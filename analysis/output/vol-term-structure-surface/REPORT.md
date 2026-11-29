@@ -9,8 +9,9 @@
 | Step | Status |
 |---|---|
 | A1 surface + Gate 0 | **done**. Data fit for use, with the exceptions listed below |
-| A2 deseasonalise | **built, validation FAILED** (pre-declared flatness rule max/min ≤ 1.5, 5-minute buckets). Stopped here, as instructed |
-| A3 state variables | **not started** (blocked by A2) |
+| A2 deseasonalise | **closed: failed three rounds** (run 3 rule: top-1%-trimmed max/min ≤ 1.5 and daily-cycle bump < 0.05). The 5-minute horizon is dropped; A3 starts from 30 minutes |
+| Data checks D1-D6 (run 3) | **done**: prices clean against an independent download; NQ closure days removed |
+| A3 state variables | **brief written, waiting for owner go** (book §11) |
 | A4 state map | **not started** (blocked by A2) |
 
 ## Data
@@ -148,3 +149,46 @@ Not started. A3 needs r̃ from a passed A2. The design (horizons, pairs, lag fam
 
 Rebuild: `cd scripts/vol-term-structure && python a1_surface.py && python a2_seasonal.py && for n in EURUSD GBPUSD
 GOLD NQ; do python a2_diag_release.py $n; done && python build_page_data.py` (about 15 minutes on the laptop).
+
+## Data checks D1-D6 (run 3, owner request)
+
+Brief and pass rules: book §11, written before running. Script `scripts/vol-term-structure/a0_data_checks.py`,
+output `tables/a0_data_checks_all.json`. The second source (`data/m1_bidask`) is read with a row filter at
+2026-08-20 23:59 UTC, so no lockbox row is loaded (asserted in code).
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| D1 minutes in both files (min of the two shares) | 99.46% | 99.45% | 99.42% | 99.43% |
+| D1 close identical (rel. 1e-6) on shared minutes | 100% | 100% | 100% | 99.9999% |
+| D2 impossible bars | 0 | 0 | 0 | 0 |
+| D3 frozen ≥ 30 min, 07-17 London (non-holiday) | 2 | 2 | 2 | 15 (fail) |
+| D4 crossed quotes | 0 | 0 | 0 | 0 |
+| D5 release peaks at listed minute: all / clear-reaction type-years | 67/99, 45/47 | 73/98, 56/59 | 51/66, 33/40 | 37/66, 27/42 |
+
+- D1, D2, D4 pass. The research file is the more complete of the two (0.5% of its minutes are missing from the bid/ask file).
+- D3: the two shared days are broker outages (2022-05-12, 2024-05-20). NQ adds US full closures (2018-12-05, 2025-01-09,
+  Good Fridays 2021-04-02, 2023-04-07, 2026-04-03), now removed from NQ in run 3, and the March 2020 circuit-breaker
+  halts, which are kept as real market conditions.
+- D5 fails as written. Low-impact types have no visible reaction (peak/median < 3), so their argmax is noise. NQ's US
+  data peaks at +60 to +61 minutes are the 14:30 cash open. Gold's FOMC −30 is the press-conference rows in the same
+  group. 2020 US CPI: all 12 timestamps hand-checked against the clock (13:30 London both seasons); the reaction was
+  small next to Covid-era moves. No clock fault found.
+- D6: USD Standard 2016 has 906 rows against a median of 1,820 (warm-up period only).
+
+## A2 run 3 (final fix round, briefed before running)
+
+Changes: release factor by type × release clock time (fallback type, then group); Standard US releases at 08:30/10:00
+New York added; no ±2-minute pooling across the 08:00, 14:30 and 21:00 step edges; NQ closure days removed; flatness
+judged on a per-bucket top-1%-trimmed mean as well. Outputs `tables/a2_validation_<INSTR>_run3.json`,
+`tables/a2_profile_5m_<INSTR>_run3.csv`; run 2 files are kept unchanged.
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| trimmed max/min (≤ 1.5) | 1.41 | 1.35 | 1.54 | 3.91 |
+| daily-cycle bump (< 0.05) | 0.053 | 0.055 | 0.098 | 0.151 |
+| plain max/min, run 2 → run 3 | 1.75 → 1.58 | 1.75 → 1.61 | 1.69 → 2.13 | 3.02 → 2.84 |
+| trimmed worst / quietest slot | 07:00 / 00:55 | 07:00 / 00:55 | 02:00 / 00:55 | 13:30 / 21:25 |
+| trimmed p95/p5 | 1.17 | 1.19 | 1.21 | 1.26 |
+| **pass** | **no** | **no** | **no** | **no** |
+
+Broad fail. As written in the brief, the 5-minute horizon is dropped and A3 starts from 30 minutes. No fourth round.

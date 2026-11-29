@@ -454,6 +454,7 @@ Answers narrow the search families, which cuts the multiplicity penalty.
 | 2026-11-29 | Book started from the owner's DM with C.OG, Claude's `/cog` answer and a second AI's review. §2 checked against the Evidence Book. Data access blocked in this cloud session (no M1 cache, OANDA 401). Nothing run. |
 | 2026-11-29 | Folded in the useful parts of a ChatGPT version of the plan (§0.3 item 3): Gates 0-1, the 2×2 state map, quantile calibration, GARCH benchmark, ambiguous label, price-only baseline, stepwise context groups, purge/embargo, lockbox check, extra C.OG questions. |
 | 2026-11-29 | Phase 1 started on the laptop (register row `vol-term-structure-surface`, EXPLORATORY). **A1 done**: surface at 5m-4w plus bipower and Parkinson for EURUSD, GBPUSD, GOLD, NQ, 2016-10-03 to 2026-08-20 (the 2026-08-21 session is a 1-hour stub in the local cache, dropped). Gate 0 passes; the rules that failed as written are explained (missing minutes in quiet years = no-tick minutes; short Fridays in US/UK clock-mismatch weeks). **A2 built, validation FAILED**: the 5-minute max/min fell from 32-54x to 1.75 / 1.75 / 1.69 / 3.02 against a 1.5 rule, and the leftover is the 13:30 tails, Moderate releases pooled across clock times, calendar gaps and NQ open/close smoothing. Stopped before A3 as instructed; A3/A4 not started. Page: [vol-term-structure.html](../vol-term-structure.html). Report: `analysis/output/vol-term-structure-surface/REPORT.md`. Needs owner: how to fix A2 (questions box on the page). Note: the §4 data-access blocker applies to cloud sessions only; the laptop cache has all four instruments. |
+| 2026-11-29 | **Data checks D1-D6 and A2 run 3 (owner go).** Prices match an independent download (`data/m1_bidask`, read only to 2026-08-20) on 100% of shared minutes (NQ 99.9999%); no impossible bars, no crossed quotes; calendar clock right wherever releases move price (45/47, 56/59, 33/40, 27/42 clear-reaction type-years; misses explained: NQ peaks at the 14:30 cash open, the FOMC group includes the press conference, 2020 CPI timestamps hand-checked correct). Fixed: five NQ US full-closure days removed. A2 run 3 FAILED the pre-written rule (top-1%-trimmed 5-min max/min <= 1.5 and daily-cycle bump < 0.05): EURUSD 1.41/0.053, GBPUSD 1.35/0.055, GOLD 1.54/0.098, NQ 3.91/0.151. As briefed: the 5-minute horizon is dropped and recorded as a limit of the method; A3 starts from 30 minutes. A3 brief written (section 11), waiting for go. |
 
 ---
 
@@ -543,3 +544,60 @@ it can be, before A2 run 3 is judged.
 **One idea worth learning.** "Perfect data" is never provable. What we can do is have the data fail in specific,
 named ways and see whether it does. Cross-checking against an independent copy, and against how the market actually
 reacted, catches errors that checking a file against itself never will.
+
+### Run 3 outcome (2026-11-29)
+
+| | Top 1% of days set aside: max/min (<= 1.5) | Daily-cycle bump (< 0.05) | Pass |
+|---|---|---|---|
+| EURUSD | 1.41 | 0.053 | no (bump by a hair) |
+| GBPUSD | 1.35 | 0.055 | no (bump by a hair) |
+| GOLD | 1.54 | 0.098 | no |
+| NQ | 3.91 | 0.151 | no |
+
+Broad fail, so the pre-written consequence applies: **the 5-minute horizon is dropped** (too clock-driven after three
+rounds) and A3 starts from 30 minutes. Gold's plain average got worse in run 3 (1.69 -> 2.13, worst slot 15:15 London):
+splitting releases by time of day leaves some slots with too few past releases. NQ's leftovers are the 13:30 data
+minute and the hour after the cash close. Data checks D1-D6: see the section 10 log line and
+`analysis/output/vol-term-structure-surface/tables/a0_data_checks_all.json`.
+
+### A3 brief: level, slope, speed and acceleration from 30 minutes up (PROPOSED, waiting for the owner's go)
+
+**What we are testing.** Whether level, slope, speed and acceleration of vol can be measured reliably, live, at
+30m, 2h, 1d, 1w and 4w for EURUSD, GBPUSD, gold and NQ, and whether they really are four different things.
+No forward outcome is scored. This only checks that the measuring tools work.
+
+**Why it matters.** This is the cheapest place C.OG's idea can fail. If acceleration is just speed and level in
+disguise, the second derivative adds nothing. A variable that changes its story when the smoothing changes slightly,
+or that would have read differently live than in hindsight, can't support anything built on it.
+
+**What we'll do, in order:**
+1. **Is 30 minutes clean of the clock?** Run the same daily-cycle check that failed at 5 minutes on the 30m/1d slope,
+   using the run-3 adjusted moves.
+2. **Build the variables** from the run-3 adjusted moves: level (percentile in its own trailing year), slope
+   (30m/1d, 2h/1w, 1d/4w), speed and acceleration of each horizon, and speed and acceleration of each slope, over the
+   family lag {h/2, h, 2h} x EMA span {3, 5, 10} x h.
+3. **Live test:** recompute everything on data cut off at three past dates (2019-06-28, 2022-03-31, 2025-01-31) and
+   compare the values at each cut with the full-history values.
+4. **Stability:** correlation between neighbouring smoothing settings (span 3 vs 5, 5 vs 10; lag h/2 vs h, h vs 2h).
+5. **Overlap:** R^2 of acceleration on (level, speed), and on (level, speed, speed one lag earlier); correlations of
+   all variables with each other.
+
+**Pass rules (fixed now):**
+- Clock check at 30 minutes: daily-cycle bump < 0.05 per instrument. A failing instrument is flagged and its intraday
+  readings are labelled "partly clock". Its daily-and-up readings are unaffected.
+- Live: every value at every cut-off matches the full-history value within 1e-9. Any mismatch means lookahead, and the
+  run stops until it's fixed.
+- Stable: a variable is kept only if it correlates >= 0.8 with each neighbouring setting.
+- Separate: if (level, speed, speed one lag earlier) explain >= 95% of acceleration (R^2), acceleration is not a
+  separate variable and is dropped from A4.
+
+**What each outcome leads to.** All survive -> A4 uses all of them. Acceleration redundant or unstable -> dropped,
+and A4 uses level, slope and speed (recorded as "C.OG's second derivative not separately measurable here"). Live test
+fails -> stop and fix before anything else.
+
+**One idea worth learning.** Each difference (vol -> speed -> acceleration) roughly doubles the noise relative to the
+signal, because it subtracts two noisy readings. Smoothing fights the noise but adds delay: a heavily smoothed
+acceleration may only turn after vol has already peaked, which defeats its purpose. That trade-off is why
+acceleration is usually the first casualty, and why the neighbouring-settings test matters.
+
+**Cost.** About 1-2 hours on the laptop.

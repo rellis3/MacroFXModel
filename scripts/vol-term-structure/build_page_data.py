@@ -41,6 +41,17 @@ for name in INSTRUMENTS:
                     "after": prof["after"].round(4).tolist()},
         "diag": diag,
     }
+    r3p = TABLES / f"a2_validation_{name}_run3.json"
+    if r3p.exists():
+        r3 = json.loads(r3p.read_text())
+        pr3 = pd.read_csv(TABLES / f"a2_profile_5m_{name}_run3.csv")
+        v = r3["variants"]["60"]
+        page["instruments"][name]["a2_run3"] = {
+            "after": v["after"], "acf_after": v["acf_after"]["bump_1session"], "pass": r3["pass_run3_rule"],
+            "trimmed_N20_N120": [r3["variants"]["20"]["after"]["trimmed_max_min_5m"], r3["variants"]["120"]["after"]["trimmed_max_min_5m"]],
+            "mismatch_p95_p5": v["mismatch_weeks"]["after_hybrid_clock"]["p95_p5_5m"],
+            "release_minute_after": v["release_minute_mean_norm_r2"]["after"], "clusters": v["n_release_clusters"],
+            "dropped_closure_days": r3["dropped_closure_days"], "profile_after": pr3["after"].round(4).tolist()}
 
 for name, day, lab in EXAMPLES:
     g = np.load(DATA / f"a1_grid_{name}.npz", allow_pickle=True)
@@ -62,5 +73,19 @@ for name, day, lab in EXAMPLES:
                              "vol30_raw_bp": (1e4 * v_raw[::5]).round(3).tolist(),
                              "vol30_ds_bp": (1e4 * v_ds[::5]).round(3).tolist(),
                              "baseline_bp": round(float(1e4 * base), 3)})
+dc = TABLES / "a0_data_checks_all.json"
+if dc.exists():
+    D = json.loads(dc.read_text())
+    page["data_checks"] = {n: {"D1_both": min(x["D1"]["share_of_research_in_second"], x["D1"]["share_of_second_in_research"]),
+                               "D1_match": x["D1"]["close_match_share"], "D1_pass": x["D1"]["pass"],
+                               "D2_bars": x["D2"]["bars"], "D2_pass": x["D2"]["pass"],
+                               "D3_days": x["D3"]["non_holiday"], "D3_pass": x["D3"]["pass"], "D3_list": x["D3"]["list"],
+                               "D4_crossed": x["D4"]["crossed_close"] + x["D4"]["crossed_open"], "D4_pass": x["D4"]["pass"],
+                               "D4_spread_bp": x["D4"]["median_spread_bp"],
+                               "D5_cells": x["D5"]["n_cells"], "D5_ok": x["D5"]["n_ok"],
+                               "D5_clear": x["D5"]["clear_reaction_cells"], "D5_clear_ok": x["D5"]["clear_reaction_ok"],
+                               "D5_pass": x["D5"]["pass"]}
+                           for n, x in D["instruments"].items()}
+    page["data_checks_D6"] = D["D6"]["fails"]
 save_json(page, OUT / "page_data.json")
 print("wrote", OUT / "page_data.json", round((OUT / "page_data.json").stat().st_size / 1024), "KB")
