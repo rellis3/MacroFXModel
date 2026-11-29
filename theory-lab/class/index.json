@@ -358,6 +358,13 @@
    "lesson": "lessons/gradient-boosting.html"
   },
   {
+   "slug": "graph-theory-centrality",
+   "title": "Graph theory and centrality, from scratch",
+   "minutes": 18,
+   "blurb": "Which node in a network matters most? Count links, count the routes you sit on, or weigh who you know: three honest answers that crown different winners on the same seven currencies. No maths background needed.",
+   "lesson": "lessons/graph-theory-centrality.html"
+  },
+  {
    "slug": "hedging-with-options",
    "title": "Hedging with options, from scratch",
    "minutes": 19,
