@@ -197,6 +197,13 @@
    "lesson": "lessons/foundation-algebra-functions.html"
   },
   {
+   "slug": "foundation-multivariable-calculus",
+   "title": "Partial derivatives, from scratch",
+   "minutes": 20,
+   "blurb": "Turn one dial, freeze the rest: partial derivatives, the gradient, the Hessian and the chain rule, and why the option Greeks are all partial derivatives. No maths background needed.",
+   "lesson": "lessons/foundation-multivariable-calculus.html"
+  },
+  {
    "slug": "foundation-trig-logs-exponentials",
    "title": "Trig, logs and exponentials, from scratch",
    "minutes": 18,
