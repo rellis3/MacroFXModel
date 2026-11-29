@@ -1,0 +1,3045 @@
+{
+ "slug": "institutional-order-flow-imbalance",
+ "title": "Order flow imbalance and the microprice, from scratch",
+ "lesson": "lessons/institutional-order-flow-imbalance.html",
+ "minutes": 18,
+ "blurb": "What a fast desk watches at the top of the book: order flow imbalance from quote updates, queue imbalance, and the microprice that leans toward the thinner side before the price moves.",
+ "sources": [
+  "lessons/institutional-order-flow-imbalance.html",
+  "js/deskEvidence.js: orderflow-lead, orderflow-lead-aggressor, footprint-absorption, flow-range-flow",
+  "oi_recon/orderflow_bars.py (empty ofi column)"
+ ],
+ "scenes": [
+  {
+   "title": "Watching the lines",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a deli counter with two lines. One line is buyers, waiting at the best price on their side. The other is sellers, waiting at theirs.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two lines at the counter",
+       "size": 28
+      },
+      {
+       "icon": "buy",
+       "name": "crowd",
+       "x": 110,
+       "y": 80,
+       "s": 1.1,
+       "tone": "green",
+       "label": "buyers' line"
+      },
+      {
+       "icon": "sell",
+       "name": "crowd",
+       "x": 580,
+       "y": 80,
+       "s": 1.1,
+       "tone": "red",
+       "label": "sellers' line"
+      }
+     ]
+    },
+    {
+     "say": "One way to study the shop is a security camera: footage of people already served, judged afterwards.",
+     "do": [
+      {
+       "box": "cam",
+       "x": 40,
+       "y": 260,
+       "w": 340,
+       "h": 90,
+       "text": "the camera",
+       "sub": "who already got served",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The other way is to stand at the front and watch the lines themselves grow and shrink. If the buyer line keeps growing while the seller line gets shorter, pressure is building. You see it before anyone is served.",
+     "do": [
+      {
+       "box": "eye",
+       "x": 420,
+       "y": 260,
+       "w": 340,
+       "h": 90,
+       "text": "watch the lines",
+       "sub": "pressure, before any trade",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "icon": "up",
+       "name": "up",
+       "x": 245,
+       "y": 95,
+       "s": 0.6,
+       "tone": "green"
+      },
+      {
+       "icon": "dn",
+       "name": "down",
+       "x": 495,
+       "y": 95,
+       "s": 0.6,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That second view is this lesson: the two signals a live desk watches on every update.",
+     "do": [
+      {
+       "note": "two",
+       "x": 400,
+       "y": 400,
+       "text": "order flow imbalance  ·  the microprice",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The top of the book",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The limit order books class built the book: two ladders of prices. Here we only need the top rung on each side.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the top of the book",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "The best ask is the lowest price a seller is waiting to accept. We'll call that price Pa, and the size resting there Qa.",
+     "speak": "The best ask is the lowest price a seller is waiting to accept. We'll call that price P a, and the size resting there Q a.",
+     "do": [
+      {
+       "box": "ak",
+       "x": 230,
+       "y": 80,
+       "w": 340,
+       "h": 84,
+       "text": "best ask  Pa = 1.10050",
+       "sub": "Qa = 400 resting",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The best bid is the highest price a buyer is waiting to pay. Its price is Pb, and the size resting there is Qb.",
+     "speak": "The best bid is the highest price a buyer is waiting to pay. Its price is P b, and the size resting there is Q b.",
+     "do": [
+      {
+       "box": "bd",
+       "x": 230,
+       "y": 230,
+       "w": 340,
+       "h": 84,
+       "text": "best bid  Pb = 1.10040",
+       "sub": "Qb = 400 resting",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "spr",
+       "x": 400,
+       "y": 204,
+       "text": "— the spread: one pip —",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "A pip is the usual unit for a currency move, here 0.0001. Now the question for this whole lesson. Given how the top of the book looks right now, and how it just changed, which way is the price likely to go in the next few ticks?",
+     "speak": "A pip is the usual unit for a currency move, here nought point nought nought nought one. Now the question for this whole lesson. Given how the top of the book looks right now, and how it just changed, which way is the price likely to go in the next few ticks?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 370,
+       "text": "which way are the next few ticks leaning?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where do these ideas come from? Classic order flow measures were built from trades, each signed as a buy or a sell.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 28
+      },
+      {
+       "box": "old",
+       "x": 40,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "older measures",
+       "sub": "signed trades",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Most of what happens on an electronic book is quotes being added, cancelled and refilled. And that activity moves price before trades do.",
+     "do": [
+      {
+       "box": "q",
+       "x": 430,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "most book events",
+       "sub": "add · cancel · refill",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In 2014, Rama Cont, Arseniy Kukanov and Sasha Stoikov showed that over short intervals, price changes in US stocks are close to a straight line in the net imbalance of best-quote events. The slope gets smaller when the book is deeper.",
+     "speak": "In twenty fourteen, Rama Cont, Arseniy Kukanov and Sasha Stoikov showed that over short intervals, price changes in US stocks are close to a straight line in the net imbalance of best-quote events. The slope gets smaller when the book is deeper.",
+     "do": [
+      {
+       "box": "c14",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 84,
+       "text": "2014 · Cont, Kukanov & Stoikov",
+       "sub": "price change ≈ a straight line in quote imbalance",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In 2018, Stoikov turned queue imbalance into a fair value estimate, the microprice, that forecasts the next midpoint better than the midpoint itself. Today both are standard inputs for high-frequency market makers and execution algorithms.",
+     "speak": "In twenty eighteen, Stoikov turned queue imbalance into a fair value estimate, the microprice, that forecasts the next midpoint better than the midpoint itself. Today both are standard inputs for high-frequency market makers and execution algorithms.",
+     "do": [
+      {
+       "box": "s18",
+       "x": 40,
+       "y": 304,
+       "w": 720,
+       "h": 84,
+       "text": "2018 · Stoikov's microprice",
+       "sub": "a better guess at the next mid than the mid",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why not just watch trades?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The earlier lessons in this group work from trades, a record of what already happened. Trade classification, which has its own class, guesses who pushed each trade.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "trades, or the book?",
+       "size": 28
+      },
+      {
+       "box": "tr",
+       "x": 40,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "a trade",
+       "sub": "someone crossed the spread",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But a trade only happens when someone crosses the spread, the gap between the best bid and the best ask. So trades arrive late, after an aggressor has already acted. The aggressor is the one who crossed.",
+     "do": [
+      {
+       "note": "late",
+       "x": 205,
+       "y": 196,
+       "text": "arrives late",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Most book events aren't trades at all: an order added, cancelled, or a price improved. Pressure often shows up there first.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 430,
+       "y": 80,
+       "w": 330,
+       "h": 54,
+       "text": "an order is added",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "e2",
+       "x": 430,
+       "y": 142,
+       "w": 330,
+       "h": 54,
+       "text": "an order is cancelled",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "e3",
+       "x": 430,
+       "y": 204,
+       "w": 330,
+       "h": 54,
+       "text": "a price is improved",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So here's a question. Trade classification and order flow imbalance both try to measure buying against selling pressure. What is the basic difference in the data each one uses? Pause and decide.",
+     "ask": {
+      "q": "Trade classification and order flow imbalance both measure buying vs selling pressure. What is the difference in the data each uses?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "qq",
+       "x": 400,
+       "y": 310,
+       "text": "what data does each one use?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Trade classification uses executed trades, and works out afterwards who the aggressor was. Order flow imbalance uses the changes in the best bid and ask, price and size, from one book update to the next. That includes every update where nothing traded, so it can show pressure before any trade happens.",
+     "do": [
+      {
+       "hide": "qq"
+      },
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 300,
+       "w": 330,
+       "h": 100,
+       "text": "trade classification",
+       "sub": "executed trades, after the fact",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "a2",
+       "x": 430,
+       "y": 300,
+       "w": 330,
+       "h": 100,
+       "text": "order flow imbalance",
+       "sub": "every bid/ask change",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "OFI: the bid side",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Order flow imbalance, or OFI, is a tug of war. Don't watch the players' faces. Watch which way the rope slides as people join or let go.",
+     "speak": "Order flow imbalance, or O F I, is a tug of war. Don't watch the players' faces. Watch which way the rope slides as people join or let go.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "order flow imbalance: the bid side",
+       "size": 28
+      },
+      {
+       "line": "rope",
+       "points": [
+        [
+         220,
+         92
+        ],
+        [
+         580,
+         92
+        ]
+       ],
+       "width": 4
+      },
+      {
+       "chip": "knot",
+       "x": 400,
+       "y": 92,
+       "text": "rope",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Each time the book updates, compare it with the update just before. The bid side gets a score, called eb. There are three cases.",
+     "speak": "Each time the book updates, compare it with the update just before. The bid side gets a score, called e b. There are three cases.",
+     "do": [
+      {
+       "move": "knot",
+       "x": 340,
+       "y": 92
+      },
+      {
+       "note": "eb",
+       "x": 400,
+       "y": 140,
+       "text": "bid score  eb,  one per update",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Case one: the bid price moved up. Someone will pay more than a moment ago. The score is the whole new bid size, so it's positive.",
+     "do": [
+      {
+       "eq": "c1",
+       "x": 400,
+       "y": 200,
+       "size": 28,
+       "parts": [
+        [
+         "bid price up:  ",
+         "k",
+         "green"
+        ],
+        [
+         "eb = new Qb",
+         "v",
+         null,
+         true
+        ],
+        [
+         "   (+)",
+         "s",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "c1",
+       "part": [
+        "v",
+        "s"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Case two: the bid price stayed the same, but its size changed. The score is the new size minus the old size. Size added counts plus. Size pulled counts minus.",
+     "do": [
+      {
+       "eq": "c2",
+       "x": 400,
+       "y": 275,
+       "size": 28,
+       "parts": [
+        [
+         "bid price same:  ",
+         "k",
+         "blue"
+        ],
+        [
+         "eb = new Qb − old Qb",
+         "v",
+         null,
+         true
+        ],
+        [
+         "   (±)",
+         "s",
+         "blue",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "c2",
+       "part": [
+        "v",
+        "s"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Case three: the bid price dropped. The old bid is gone, used up or pulled. The score is minus the old size, so it's negative.",
+     "do": [
+      {
+       "eq": "c3",
+       "x": 400,
+       "y": 350,
+       "size": 28,
+       "parts": [
+        [
+         "bid price down:  ",
+         "k",
+         "red"
+        ],
+        [
+         "eb = − old Qb",
+         "v",
+         null,
+         true
+        ],
+        [
+         "   (−)",
+         "s",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "c3",
+       "part": [
+        "v",
+        "s"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "OFI: the ask side, mirrored",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The ask side gets its own score, ea, built as a mirror image. If the ask price dropped toward the buyers, the score is the new ask size. If the ask price stayed put, it's the new size minus the old. If the ask price rose, it's minus the old ask size.",
+     "speak": "The ask side gets its own score, e a, built as a mirror image. If the ask price dropped toward the buyers, the score is the new ask size. If the ask price stayed put, it's the new size minus the old. If the ask price rose, it's minus the old ask size.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the ask side, mirrored",
+       "size": 28
+      },
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 76,
+       "w": 240,
+       "h": 84,
+       "text": "ask price down",
+       "sub": "ea = new Qa",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "k2",
+       "x": 280,
+       "y": 76,
+       "w": 240,
+       "h": 84,
+       "text": "ask price same",
+       "sub": "ea = new − old Qa",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "k3",
+       "x": 530,
+       "y": 76,
+       "w": 240,
+       "h": 84,
+       "text": "ask price up",
+       "sub": "ea = − old Qa",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then one update's OFI is the bid score minus the ask score.",
+     "speak": "Then one update's O F I is the bid score minus the ask score.",
+     "do": [
+      {
+       "eq": "o",
+       "x": 400,
+       "y": 210,
+       "size": 40,
+       "parts": [
+        [
+         "OFI",
+         "l",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "eb",
+         "b",
+         "green"
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "ea",
+         "a",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "o",
+       "part": [
+        "m",
+        "a"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's a puzzle. The ask size shrinks, and the ask price doesn't move. Nothing traded against the bid. Why should that count as buying pressure, a positive OFI? Pause and decide.",
+     "speak": "Here's a puzzle. The ask size shrinks, and the ask price doesn't move. Nothing traded against the bid. Why should that count as buying pressure, a positive O F I? Pause and decide.",
+     "ask": {
+      "q": "The ask size shrinks at an unchanged price. Why is that a positive contribution to OFI?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hl": "o",
+       "part": [
+        "m",
+        "a"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The sellers resting at that price have gone, whether a trade took them or they cancelled. Less supply there means less in the way of the price moving up. The ask score is new minus old, so it's negative. And subtracting a negative number adds to OFI.",
+     "speak": "The sellers resting at that price have gone, whether a trade took them or they cancelled. Less supply there means less in the way of the price moving up. The ask score is new minus old, so it's negative. And subtracting a negative number adds to O F I.",
+     "do": [
+      {
+       "hl": "o"
+      },
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 260,
+       "w": 320,
+       "h": 84,
+       "text": "ask 400 → 300",
+       "sub": "ea = 300 − 400 = −100",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "w2",
+       "x": 440,
+       "y": 260,
+       "w": 320,
+       "h": 84,
+       "text": "OFI = 0 − (−100)",
+       "sub": "= +100: buying pressure",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "w1",
+        "w2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So a thinning ask reads as buying pressure, not as nothing.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 390,
+       "text": "a thinning ask is buying pressure",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four rules, then add them up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That gives four plain rules. One: the bid price goes up, or the bid size grows. More buy interest. Positive.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four rules",
+       "size": 28
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 74,
+       "w": 345,
+       "h": 104,
+       "text": "1. bid up, or bid grows",
+       "sub": "more buy interest: +",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two: the bid size shrinks, or the bid price drops. Buy interest pulled or used up, and not replaced. Negative.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 415,
+       "y": 74,
+       "w": 345,
+       "h": 104,
+       "text": "2. bid shrinks, or drops",
+       "sub": "buy interest gone: −",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: the ask size shrinks, or the ask price drops. Sellers thinning out, or giving ground to buyers. After the sign flip, that's positive too.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 196,
+       "w": 345,
+       "h": 104,
+       "text": "3. ask shrinks, or drops",
+       "sub": "sellers thinning: +",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Four: add up the OFI of every update in a short window, say the last second, or the last 50 events. That gives one number. Positive means net buying pressure. Negative means net selling pressure.",
+     "speak": "Four: add up the O F I of every update in a short window, say the last second, or the last 50 events. That gives one number. Positive means net buying pressure. Negative means net selling pressure.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 415,
+       "y": 196,
+       "w": 345,
+       "h": 104,
+       "text": "4. add up a short window",
+       "sub": "one number, + or −",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "eq": "sum",
+       "x": 400,
+       "y": 370,
+       "size": 32,
+       "parts": [
+        [
+         "window OFI = ",
+         "l"
+        ],
+        [
+         "sum of every update's OFI",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The midpoint misses something",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second signal. The usual fair price is the midpoint, halfway between the best bid and the best ask.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the naive midpoint",
+       "size": 28
+      },
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 100,
+       "size": 36,
+       "parts": [
+        [
+         "M = ",
+         "l"
+        ],
+        [
+         "(Pb + Pa)",
+         "top",
+         "amber"
+        ],
+        [
+         " ÷ 2",
+         "d"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take the book from our worked example. The bid is 1.10040 and the ask is 1.10050. So the midpoint is 1.100450.",
+     "speak": "Take the book from our worked example. The bid is one point one nought nought four nought and the ask is one point one nought nought five nought. So the midpoint is one point one nought nought four five nought.",
+     "do": [
+      {
+       "eq": "mn",
+       "x": 400,
+       "y": 160,
+       "size": 30,
+       "parts": [
+        [
+         "M = (1.10040 + 1.10050) ÷ 2 = ",
+         "l"
+        ],
+        [
+         "1.100450",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But notice what it ignores. In that book, 900 is resting on the bid and only 300 on the ask. The midpoint would be exactly the same if the sizes were the other way round. It looks at the two prices, never at the size behind them.",
+     "do": [
+      {
+       "chart": "bz",
+       "x": 230,
+       "y": 196,
+       "w": 340,
+       "h": 230,
+       "title": "resting size at the touch",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        1250
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1,000"
+        ]
+       ],
+       "xt": [],
+       "pl": 50
+      },
+      {
+       "bars": "bb",
+       "chart": "bz",
+       "data": [
+        [
+         1,
+         900,
+         "bid 900",
+         "green"
+        ],
+        [
+         2,
+         300,
+         "ask 300",
+         "red"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "note": "ig",
+       "x": 690,
+       "y": 300,
+       "text": "the midpoint\nignores this",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The microprice",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the tug of war. Ten people on one side of the rope, two on the other. You'd bet the rope drifts toward the two-person side, where there's less holding it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the microprice",
+       "size": 28
+      },
+      {
+       "box": "t10",
+       "x": 40,
+       "y": 72,
+       "w": 250,
+       "h": 70,
+       "text": "ten people",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "t2",
+       "x": 510,
+       "y": 72,
+       "w": 250,
+       "h": 70,
+       "text": "two people",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "t10",
+        "t2"
+       ],
+       "label": "the rope drifts",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The microprice writes that bet down. Weight each side's price by the size on the opposite side.",
+     "do": [
+      {
+       "eq": "mp",
+       "x": 400,
+       "y": 200,
+       "size": 34,
+       "parts": [
+        [
+         "Pmicro = ",
+         "l"
+        ],
+        [
+         "(",
+         "o"
+        ],
+        [
+         "Pb·Qa",
+         "b"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "Pa·Qb",
+         "a"
+        ],
+        [
+         ")",
+         "c"
+        ],
+        [
+         " ÷ ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "(Qb + Qa)",
+         "n",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The bid price is weighted by the ask size. The ask price is weighted by the bid size. Then divide by the total size, so the answer is an average of the two prices.",
+     "do": [
+      {
+       "hl": "mp",
+       "part": [
+        "b",
+        "a"
+       ],
+       "tone": "amber"
+      },
+      {
+       "reveal": "mp",
+       "part": [
+        "d",
+        "n"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Why the opposite side's size, and not its own? Pause and decide.",
+     "ask": {
+      "q": "Why does the microprice weight each side's price by the OPPOSITE side's resting size?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hl": "mp"
+      }
+     ]
+    },
+    {
+     "say": "Heavy size on one side is a wall that has to be worked through before the price can get there. So the price is less likely to move toward the heavy side. Weighting by the opposite size puts the big weight on the lighter side's price. The estimate leans toward the thin side, the one that's easier to push through.",
+     "do": [
+      {
+       "box": "why",
+       "x": 60,
+       "y": 262,
+       "w": 680,
+       "h": 74,
+       "text": "heavy side = a wall   →   lean toward the thin side",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "With our numbers: 1.10040 times 300, plus 1.10050 times 900, all over 1,200. That's 1.100475, a quarter of a pip above the midpoint.",
+     "speak": "With our numbers: one point one nought nought four nought times 300, plus one point one nought nought five nought times 900, all over twelve hundred. That's one point one nought nought four seven five, a quarter of a pip above the midpoint.",
+     "do": [
+      {
+       "eq": "mpn",
+       "x": 400,
+       "y": 390,
+       "size": 26,
+       "parts": [
+        [
+         "(1.10040·300 + 1.10050·900) ÷ 1,200 = ",
+         "l"
+        ],
+        [
+         "1.100475",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Queue imbalance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Underneath the microprice is a simpler number: queue imbalance, or QI. It's the bid size minus the ask size, over the total.",
+     "speak": "Underneath the microprice is a simpler number: queue imbalance, or Q I. It's the bid size minus the ask size, over the total.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "queue imbalance",
+       "size": 28
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "QI = ",
+         "l"
+        ],
+        [
+         "(Qb − Qa)",
+         "top",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "(Qb + Qa)",
+         "bot"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It runs from minus one, with every unit of size on the ask, a seller-heavy book, to plus one, with everything on the bid. Zero means a perfectly balanced book.",
+     "do": [
+      {
+       "chart": "nl",
+       "x": 80,
+       "y": 170,
+       "w": 640,
+       "h": 140,
+       "title": "",
+       "xd": [
+        -1.5,
+        1.5
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [],
+       "xt": [
+        [
+         -1,
+         "−1: all on the ask"
+        ],
+        [
+         0,
+         "0: balanced"
+        ],
+        [
+         1,
+         "+1: all on the bid"
+        ]
+       ],
+       "pl": 20
+      },
+      {
+       "series": "nls",
+       "chart": "nl",
+       "pts": [
+        [
+         -1,
+         0.4
+        ],
+        [
+         1,
+         0.4
+        ]
+       ],
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Our book: 900 minus 300, over 1,200, is 0.5. The bid holds three units of size for every one on the ask.",
+     "speak": "Our book: 900 minus 300, over twelve hundred, is nought point five. The bid holds three units of size for every one on the ask.",
+     "do": [
+      {
+       "dot": "us",
+       "chart": "nl",
+       "at": [
+        0.5,
+        0.4
+       ],
+       "text": "our book: 0.5",
+       "dy": -16
+      },
+      {
+       "eq": "qn",
+       "x": 400,
+       "y": 380,
+       "size": 32,
+       "parts": [
+        [
+         "QI = (900 − 300) ÷ 1,200 = ",
+         "l"
+        ],
+        [
+         "0.5",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One is the other, rearranged",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the neat part. The microprice and queue imbalance aren't just related. One is the other, rearranged.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from the microprice to QI",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "Call the half spread h, half the gap between bid and ask. Then the bid is the midpoint minus h, and the ask is the midpoint plus h.",
+     "do": [
+      {
+       "eq": "s1",
+       "x": 400,
+       "y": 100,
+       "size": 30,
+       "parts": [
+        [
+         "Pb = M − h",
+         "b",
+         "green"
+        ],
+        [
+         "   and   ",
+         "g"
+        ],
+        [
+         "Pa = M + h",
+         "a",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Put those into the microprice formula. The midpoint factors out completely. What's left is h times the bid size minus the ask size, which is exactly the top of QI.",
+     "speak": "Put those into the microprice formula. The midpoint factors out completely. What's left is h times the bid size minus the ask size, which is exactly the top of Q I.",
+     "do": [
+      {
+       "eq": "s2",
+       "x": 400,
+       "y": 175,
+       "size": 28,
+       "parts": [
+        [
+         "Pmicro = [ ",
+         "l"
+        ],
+        [
+         "M·(Qa + Qb)",
+         "m",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "h·(Qb − Qa)",
+         "h",
+         "amber"
+        ],
+        [
+         " ] ÷ (Qb + Qa)",
+         "d"
+        ]
+       ]
+      },
+      {
+       "hl": "s2",
+       "part": "h",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Divide through, and QI appears on its own. The microprice is the midpoint, plus half the spread, times the queue imbalance.",
+     "speak": "Divide through, and Q I appears on its own. The microprice is the midpoint, plus half the spread, times the queue imbalance.",
+     "do": [
+      {
+       "hl": "s2"
+      },
+      {
+       "eq": "s3",
+       "x": 400,
+       "y": 255,
+       "size": 40,
+       "parts": [
+        [
+         "Pmicro = ",
+         "l"
+        ],
+        [
+         "M",
+         "m",
+         "blue"
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "(S/2)",
+         "h",
+         "amber",
+         true
+        ],
+        [
+         " · ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "QI",
+         "q",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "s3",
+       "part": [
+        "p",
+        "h",
+        "x",
+        "q"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Check it with our book: 1.100450, plus 0.00005 times 0.5, is 1.100475. The same answer as before.",
+     "speak": "Check it with our book: one point one nought nought four five nought, plus nought point nought nought nought nought five times nought point five, is one point one nought nought four seven five. The same answer as before.",
+     "do": [
+      {
+       "eq": "s4",
+       "x": 400,
+       "y": 330,
+       "size": 28,
+       "parts": [
+        [
+         "1.100450 + 0.00005 × 0.5 = ",
+         "l"
+        ],
+        [
+         "1.100475",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And for a balanced book, QI is zero, so the microprice is just the midpoint. A bid-heavy book pulls it up toward the ask.",
+     "speak": "And for a balanced book, Q I is zero, so the microprice is just the midpoint. A bid-heavy book pulls it up toward the ask.",
+     "do": [
+      {
+       "note": "bal",
+       "x": 400,
+       "y": 400,
+       "text": "QI = 0  →  microprice = midpoint",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A book that quietly tilts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the worked example: four snapshots of a small, made-up currency book. Snapshot one: bid 1.10040 with 400 resting, ask 1.10050 with 400. Balanced. QI is zero, and the microprice sits right on the midpoint.",
+     "speak": "Now the worked example: four snapshots of a small, made-up currency book. Snapshot one: bid one point one nought nought four nought with 400 resting, ask one point one nought nought five nought with 400. Balanced. Q I is zero, and the microprice sits right on the midpoint.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 320,
+       "y": 66,
+       "w": 450,
+       "h": 340,
+       "title": "the four snapshots",
+       "xd": [
+        0.6,
+        4.4
+       ],
+       "yd": [
+        36,
+        63
+       ],
+       "yt": [
+        [
+         40,
+         "1.1004"
+        ],
+        [
+         50,
+         "1.1005"
+        ],
+        [
+         60,
+         "1.1006"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "n = 1"
+        ],
+        [
+         2,
+         "n = 2"
+        ],
+        [
+         3,
+         "n = 3"
+        ],
+        [
+         4,
+         "n = 4"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "box": "ask",
+       "x": 30,
+       "y": 70,
+       "w": 260,
+       "h": 74,
+       "text": "ask 1.10050",
+       "sub": "size 400",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "bid",
+       "x": 30,
+       "y": 188,
+       "w": 260,
+       "h": 74,
+       "text": "bid 1.10040",
+       "sub": "size 400",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "qi",
+       "x": 30,
+       "y": 282,
+       "w": 125,
+       "h": 74,
+       "text": "QI",
+       "sub": "0.00",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "of",
+       "x": 165,
+       "y": 282,
+       "w": 125,
+       "h": 74,
+       "text": "OFI",
+       "sub": "—",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "mp",
+       "x": 30,
+       "y": 368,
+       "w": 260,
+       "h": 62,
+       "text": "micro 1.100450",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "dot": "d0",
+       "chart": "c",
+       "at": [
+        1,
+        45.0
+       ],
+       "text": ""
+      },
+      {
+       "note": "lb",
+       "chart": "c",
+       "at": [
+        1,
+        40.0
+       ],
+       "text": "bid",
+       "dx": 0,
+       "dy": 22,
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "note": "la",
+       "chart": "c",
+       "at": [
+        1,
+        50.0
+       ],
+       "text": "ask",
+       "dx": 0,
+       "dy": -14,
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "lm",
+       "chart": "c",
+       "at": [
+        1,
+        45.0
+       ],
+       "text": "mid",
+       "dx": -26,
+       "dy": 6,
+       "size": 18
+      },
+      {
+       "dot": "p0",
+       "chart": "c",
+       "at": [
+        1,
+        45.0
+       ],
+       "text": ""
+      }
+     ]
+    },
+    {
+     "say": "Snapshot two. Neither price moves, but the bid grows from 400 to 600. The bid score is plus 200, and the ask score is zero. So OFI is plus 200.",
+     "speak": "Snapshot two. Neither price moves, but the bid grows from 400 to 600. The bid score is plus 200, and the ask score is zero. So O F I is plus 200.",
+     "do": [
+      {
+       "sub": "bid",
+       "text": "size 600"
+      },
+      {
+       "pulse": "bid"
+      },
+      {
+       "sub": "of",
+       "text": "+200"
+      },
+      {
+       "series": "b1",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         40.0
+        ],
+        [
+         2,
+         40.0
+        ]
+       ],
+       "width": 2.2,
+       "tone": "green",
+       "ms": 700
+      },
+      {
+       "series": "a1",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         50.0
+        ],
+        [
+         2,
+         50.0
+        ]
+       ],
+       "width": 2.2,
+       "tone": "red",
+       "ms": 700
+      },
+      {
+       "series": "m1",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         45.0
+        ],
+        [
+         2,
+         45.0
+        ]
+       ],
+       "width": 2.2,
+       "dash": true,
+       "ms": 700
+      },
+      {
+       "series": "p1",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         45.0
+        ],
+        [
+         2,
+         46.0
+        ]
+       ],
+       "width": 3.2,
+       "tone": "amber",
+       "ms": 700
+      }
+     ]
+    },
+    {
+     "say": "QI rises to 0.2, and the microprice edges up to 1.100460. The midpoint hasn't moved at all.",
+     "speak": "Q I rises to nought point two, and the microprice edges up to one point one nought nought four six nought. The midpoint hasn't moved at all.",
+     "do": [
+      {
+       "count": "qi",
+       "from": 0,
+       "to": 0.2,
+       "dp": 2
+      },
+      {
+       "hide": "mp"
+      },
+      {
+       "box": "mp2",
+       "x": 30,
+       "y": 368,
+       "w": 260,
+       "h": 62,
+       "text": "micro 1.100460",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "lp",
+       "chart": "c",
+       "at": [
+        2,
+        46.0
+       ],
+       "text": "microprice",
+       "dx": 0,
+       "dy": -14,
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Snapshot three. The bid keeps growing, to 900. And now the ask thins, from 400 to 300. The bid score is plus 300, and the ask score is minus 100. So OFI is 300 minus minus 100: plus 400.",
+     "speak": "Snapshot three. The bid keeps growing, to 900. And now the ask thins, from 400 to 300. The bid score is plus 300, and the ask score is minus 100. So O F I is 300 minus minus 100: plus 400.",
+     "do": [
+      {
+       "sub": "bid",
+       "text": "size 900"
+      },
+      {
+       "sub": "ask",
+       "text": "size 300"
+      },
+      {
+       "pulse": "ask"
+      },
+      {
+       "sub": "of",
+       "text": "+400"
+      },
+      {
+       "series": "b2",
+       "chart": "c",
+       "pts": [
+        [
+         2,
+         40.0
+        ],
+        [
+         3,
+         40.0
+        ]
+       ],
+       "width": 2.2,
+       "tone": "green",
+       "ms": 700
+      },
+      {
+       "series": "a2",
+       "chart": "c",
+       "pts": [
+        [
+         2,
+         50.0
+        ],
+        [
+         3,
+         50.0
+        ]
+       ],
+       "width": 2.2,
+       "tone": "red",
+       "ms": 700
+      },
+      {
+       "series": "m2",
+       "chart": "c",
+       "pts": [
+        [
+         2,
+         45.0
+        ],
+        [
+         3,
+         45.0
+        ]
+       ],
+       "width": 2.2,
+       "dash": true,
+       "ms": 700
+      },
+      {
+       "series": "p2",
+       "chart": "c",
+       "pts": [
+        [
+         2,
+         46.0
+        ],
+        [
+         3,
+         47.5
+        ]
+       ],
+       "width": 3.2,
+       "tone": "amber",
+       "ms": 700
+      }
+     ]
+    },
+    {
+     "say": "QI is now 0.5. The microprice has pulled to 1.100475, a quarter pip above a midpoint that still hasn't budged.",
+     "speak": "Q I is now nought point five. The microprice has pulled to one point one nought nought four seven five, a quarter pip above a midpoint that still hasn't budged.",
+     "do": [
+      {
+       "count": "qi",
+       "from": 0.2,
+       "to": 0.5,
+       "dp": 2
+      },
+      {
+       "hide": "mp2"
+      },
+      {
+       "box": "mp3",
+       "x": 30,
+       "y": 368,
+       "w": 260,
+       "h": 62,
+       "text": "micro 1.100475",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Then the price moves",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's where we are. Two straight updates of buying pressure, and a book three to one on the bid. So what happens next? Will the next price move be up, or down? Pause and decide.",
+     "ask": {
+      "q": "The bid built from 400 to 900 and the ask thinned to 300, with no price change. Which way is the next price move?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "chart": "c",
+       "x": 320,
+       "y": 66,
+       "w": 450,
+       "h": 340,
+       "title": "the four snapshots",
+       "xd": [
+        0.6,
+        4.4
+       ],
+       "yd": [
+        36,
+        63
+       ],
+       "yt": [
+        [
+         40,
+         "1.1004"
+        ],
+        [
+         50,
+         "1.1005"
+        ],
+        [
+         60,
+         "1.1006"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "n = 1"
+        ],
+        [
+         2,
+         "n = 2"
+        ],
+        [
+         3,
+         "n = 3"
+        ],
+        [
+         4,
+         "n = 4"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "box": "ask",
+       "x": 30,
+       "y": 70,
+       "w": 260,
+       "h": 74,
+       "text": "ask 1.10050",
+       "sub": "size 300",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "bid",
+       "x": 30,
+       "y": 188,
+       "w": 260,
+       "h": 74,
+       "text": "bid 1.10040",
+       "sub": "size 900",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "qi",
+       "x": 30,
+       "y": 282,
+       "w": 125,
+       "h": 74,
+       "text": "QI",
+       "sub": "0.50",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "of",
+       "x": 165,
+       "y": 282,
+       "w": 125,
+       "h": 74,
+       "text": "OFI",
+       "sub": "+400",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "mp",
+       "x": 30,
+       "y": 368,
+       "w": 260,
+       "h": 62,
+       "text": "micro 1.100475",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "dot": "d0",
+       "chart": "c",
+       "at": [
+        1,
+        45.0
+       ],
+       "text": ""
+      },
+      {
+       "note": "lb",
+       "chart": "c",
+       "at": [
+        1,
+        40.0
+       ],
+       "text": "bid",
+       "dx": 0,
+       "dy": 22,
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "note": "la",
+       "chart": "c",
+       "at": [
+        1,
+        50.0
+       ],
+       "text": "ask",
+       "dx": 0,
+       "dy": -14,
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "lm",
+       "chart": "c",
+       "at": [
+        1,
+        45.0
+       ],
+       "text": "mid",
+       "dx": -26,
+       "dy": 6,
+       "size": 18
+      },
+      {
+       "series": "b1",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         40.0
+        ],
+        [
+         2,
+         40.0
+        ]
+       ],
+       "width": 2.2,
+       "tone": "green"
+      },
+      {
+       "series": "a1",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         50.0
+        ],
+        [
+         2,
+         50.0
+        ]
+       ],
+       "width": 2.2,
+       "tone": "red"
+      },
+      {
+       "series": "m1",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         45.0
+        ],
+        [
+         2,
+         45.0
+        ]
+       ],
+       "width": 2.2,
+       "dash": true
+      },
+      {
+       "series": "p1",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         45.0
+        ],
+        [
+         2,
+         46.0
+        ]
+       ],
+       "width": 3.2,
+       "tone": "amber"
+      },
+      {
+       "series": "b2",
+       "chart": "c",
+       "pts": [
+        [
+         2,
+         40.0
+        ],
+        [
+         3,
+         40.0
+        ]
+       ],
+       "width": 2.2,
+       "tone": "green"
+      },
+      {
+       "series": "a2",
+       "chart": "c",
+       "pts": [
+        [
+         2,
+         50.0
+        ],
+        [
+         3,
+         50.0
+        ]
+       ],
+       "width": 2.2,
+       "tone": "red"
+      },
+      {
+       "series": "m2",
+       "chart": "c",
+       "pts": [
+        [
+         2,
+         45.0
+        ],
+        [
+         3,
+         45.0
+        ]
+       ],
+       "width": 2.2,
+       "dash": true
+      },
+      {
+       "series": "p2",
+       "chart": "c",
+       "pts": [
+        [
+         2,
+         46.0
+        ],
+        [
+         3,
+         47.5
+        ]
+       ],
+       "width": 3.2,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Up. At snapshot four, both prices tick up a pip. The new best bid is 1.10050 with 500, and the new best ask is 1.10060 with 350.",
+     "speak": "Up. At snapshot four, both prices tick up a pip. The new best bid is one point one nought nought five nought with 500, and the new best ask is one point one nought nought six nought with 350.",
+     "do": [
+      {
+       "hide": "ask"
+      },
+      {
+       "hide": "bid"
+      },
+      {
+       "box": "ask4",
+       "x": 30,
+       "y": 70,
+       "w": 260,
+       "h": 74,
+       "text": "ask 1.10060",
+       "sub": "size 350",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "bid4",
+       "x": 30,
+       "y": 188,
+       "w": 260,
+       "h": 74,
+       "text": "bid 1.10050",
+       "sub": "size 500",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "series": "b3",
+       "chart": "c",
+       "pts": [
+        [
+         3,
+         40.0
+        ],
+        [
+         4,
+         50.0
+        ]
+       ],
+       "width": 2.2,
+       "tone": "green",
+       "ms": 700
+      },
+      {
+       "series": "a3",
+       "chart": "c",
+       "pts": [
+        [
+         3,
+         50.0
+        ],
+        [
+         4,
+         60.0
+        ]
+       ],
+       "width": 2.2,
+       "tone": "red",
+       "ms": 700
+      },
+      {
+       "series": "m3",
+       "chart": "c",
+       "pts": [
+        [
+         3,
+         45.0
+        ],
+        [
+         4,
+         55.0
+        ]
+       ],
+       "width": 2.2,
+       "dash": true,
+       "ms": 700
+      },
+      {
+       "series": "p3",
+       "chart": "c",
+       "pts": [
+        [
+         3,
+         47.5
+        ],
+        [
+         4,
+         55.9
+        ]
+       ],
+       "width": 3.2,
+       "tone": "amber",
+       "ms": 700
+      }
+     ]
+    },
+    {
+     "say": "Both sides moved price, so we use the price cases. The bid improved, so its score is the new size, 500. The ask rose, so its score is minus the old size, minus 300.",
+     "do": [
+      {
+       "pulse": "bid4"
+      },
+      {
+       "pulse": "ask4"
+      }
+     ]
+    },
+    {
+     "say": "OFI is 500 minus minus 300: plus 800, the biggest reading yet. QI is 0.18, and the microprice is 1.100559. The price moved the way the book had been leaning.",
+     "speak": "O F I is 500 minus minus 300: plus 800, the biggest reading yet. Q I is nought point one eight, and the microprice is one point one nought nought five five nine. The price moved the way the book had been leaning.",
+     "do": [
+      {
+       "sub": "of",
+       "text": "+800"
+      },
+      {
+       "count": "qi",
+       "from": 0.5,
+       "to": 0.18,
+       "dp": 2
+      },
+      {
+       "hide": "mp"
+      },
+      {
+       "box": "mp4",
+       "x": 30,
+       "y": 368,
+       "w": 260,
+       "h": 62,
+       "text": "micro 1.100559",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Add up the window: 200, plus 400, plus 800, is 1,400. One number, built only from book updates, with no trades at all. It's a hand-built picture of how it works, not a live market run.",
+     "speak": "Add up the window: 200, plus 400, plus 800, is fourteen hundred. One number, built only from book updates, with no trades at all. It's a hand-built picture of how it works, not a live market run.",
+     "do": [
+      {
+       "note": "sum",
+       "x": 545,
+       "y": 428,
+       "text": "window OFI: 200 + 400 + 800 = 1,400",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try one in your head. Same prices. With 900 on the bid and 300 on the ask, the microprice was 1.100475. Now swap them: 300 on the bid, 900 on the ask. What's the microprice? Pause and work it out.",
+     "speak": "Try one in your head. Same prices. With 900 on the bid and 300 on the ask, the microprice was one point one nought nought four seven five. Now swap them: 300 on the bid, 900 on the ask. What's the microprice? Pause and work it out.",
+     "ask": {
+      "q": "Bid 1.10040 with 300, ask 1.10050 with 900. What is the microprice?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 28
+      },
+      {
+       "box": "sw",
+       "x": 40,
+       "y": 76,
+       "w": 340,
+       "h": 96,
+       "text": "bid 1.10040 · 300\nask 1.10050 · 900",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "QI is 300 minus 900, over 1,200: minus 0.5. So the microprice is 1.100450 minus 0.00005 times 0.5, which is 1.100425. A quarter pip below the midpoint, leaning toward the bid, which is now the thin side.",
+     "speak": "Q I is 300 minus 900, over twelve hundred: minus nought point five. So the microprice is one point one nought nought four five nought minus nought point nought nought nought nought five times nought point five, which is one point one nought nought four two five. A quarter pip below the midpoint, leaning toward the bid, which is now the thin side.",
+     "do": [
+      {
+       "box": "swa",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 96,
+       "text": "QI = −0.5",
+       "sub": "micro = 1.100425",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Set both sizes equal, and QI is zero. The microprice snaps back onto the midpoint.",
+     "speak": "Set both sizes equal, and Q I is zero. The microprice snaps back onto the midpoint.",
+     "do": [
+      {
+       "note": "eqn",
+       "x": 210,
+       "y": 320,
+       "text": "equal sizes → on the mid",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One more. A book has a midpoint of 1.2050, a spread of 0.0004, and a QI of minus 0.4. What's the microprice, and which side does it lean toward? Pause and decide.",
+     "speak": "One more. A book has a midpoint of one point two nought five nought, a spread of nought point nought nought nought four, and a Q I of minus nought point four. What's the microprice, and which side does it lean toward? Pause and decide.",
+     "ask": {
+      "q": "Midpoint 1.2050, spread 0.0004, QI = −0.4. What is the microprice, and which way does it lean?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "q4",
+       "x": 420,
+       "y": 76,
+       "w": 340,
+       "h": 96,
+       "text": "M = 1.2050 · S = 0.0004\nQI = −0.4",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Half the spread is 0.0002. Times minus 0.4, that's minus 0.00008. So the microprice is 1.20492, below the midpoint. A negative QI means more size on the ask, so it leans down, toward the lighter bid.",
+     "speak": "Half the spread is nought point nought nought nought two. Times minus nought point four, that's minus nought point nought nought nought nought eight. So the microprice is one point two nought four nine two, below the midpoint. A negative Q I means more size on the ask, so it leans down, toward the lighter bid.",
+     "do": [
+      {
+       "box": "q4a",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 96,
+       "text": "1.2050 − 0.00008",
+       "sub": "= 1.20492, toward the bid",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Leaning the quotes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where does this get used? Picture a market-making desk. It quotes both a bid and an ask in a currency pair all day, and re-marks them every time the book updates.",
+     "speak": "Where does this get used? Picture a market making desk. It quotes both a bid and an ask in a currency pair all day, and re-marks them every time the book updates.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the book tilts under your quotes",
+       "size": 28
+      },
+      {
+       "box": "s",
+       "x": 40,
+       "y": 74,
+       "w": 720,
+       "h": 84,
+       "text": "bid 400 → 900 · ask 400 → 300 · prices unmoved",
+       "sub": "QI 0.5 · OFI +200, then +400",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Marking quotes off the plain midpoint assumes the book is always balanced, which is almost never true. So with our tilted book, what should it do?",
+     "do": []
+    },
+    {
+     "say": "Doing nothing is the bad choice. The stale offer on the thin ask is the one an informed buyer lifts, just before the move.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 178,
+       "w": 350,
+       "h": 76,
+       "text": "do nothing",
+       "sub": "picked off on the thin ask",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Pulling the offer is safe, but the desk stops making a two-sided market. Skewing far up for an hour misreads the signal: it speaks to the next few ticks, and the 900 could vanish an instant later.",
+     "speak": "Pulling the offer is safe, but the desk stops making a two sided market. Skewing far up for an hour misreads the signal: it speaks to the next few ticks, and the 900 could vanish an instant later.",
+     "do": [
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 178,
+       "w": 350,
+       "h": 76,
+       "text": "pull the offer",
+       "sub": "safe, but loses flow",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 270,
+       "w": 350,
+       "h": 76,
+       "text": "skew far up for an hour",
+       "sub": "wrong horizon",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's answer: re-centre both quotes on the microprice, leaning them up a little, and keep updating on every book event. OFI is the early warning. The microprice is the reference price the desk quotes around.",
+     "speak": "The lesson's answer: re-centre both quotes on the microprice, leaning them up a little, and keep updating on every book event. O F I is the early warning. The microprice is the reference price the desk quotes around.",
+     "do": [
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 270,
+       "w": 350,
+       "h": 76,
+       "text": "re-centre on the microprice",
+       "sub": "lean a little, keep updating",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "il",
+       "x": 400,
+       "y": 400,
+       "text": "an illustration built on the lesson's book, not a historical episode",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways desks use these signals. One: as short-horizon features, feeding models that look a fraction of a second to a few seconds ahead.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how desks use it",
+       "size": 28
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 74,
+       "w": 345,
+       "h": 110,
+       "text": "1. short-horizon features",
+       "sub": "under a second to seconds",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: as a truer reference price. Desks marking profit and loss, or judging whether a resting order is at a good price, often use the microprice instead of the midpoint.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 415,
+       "y": 74,
+       "w": 345,
+       "h": 110,
+       "text": "2. a truer reference price",
+       "sub": "the microprice, not the mid",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three: timing aggressive orders. An execution algorithm can cross the spread when the imbalance already favours its side. That's cheaper than crossing into resistance.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 204,
+       "w": 345,
+       "h": 110,
+       "text": "3. when to cross the spread",
+       "sub": "go with the imbalance",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four: a live partner to the slower tools. PIN and Glosten-Milgrom estimate from history how much trading is informed. OFI and the microprice are what the desk watches tick by tick while those sit in the background.",
+     "speak": "Four: a live partner to the slower tools. pin and Glosten Milgrom estimate from history how much trading is informed. O F I and the microprice are what the desk watches tick by tick while those sit in the background.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 415,
+       "y": 204,
+       "w": 345,
+       "h": 110,
+       "text": "4. live partner to PIN",
+       "sub": "tick by tick, not history",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "note": "nx",
+       "x": 400,
+       "y": 370,
+       "text": "next: execution algorithms, market depth, Avellaneda-Stoikov",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways these signals quietly mislead. One: treating displayed size as committed size. Size can be cancelled an instant after you see it. Spoofing, posting size you never mean to trade, fakes a QI reading on purpose.",
+     "speak": "Four ways these signals quietly mislead. One: treating displayed size as committed size. Size can be cancelled an instant after you see it. Spoofing, posting size you never mean to trade, fakes a Q I reading on purpose.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where it goes wrong",
+       "size": 28,
+       "tone": "red"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 74,
+       "w": 345,
+       "h": 110,
+       "text": "displayed = committed",
+       "sub": "it can vanish; spoofing",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: reading OFI's sign as who is right. Strong positive OFI says buying pressure is building. It doesn't say whether that's new information, or just a big uninformed order working through the book.",
+     "speak": "Two: reading O F I's sign as who is right. Strong positive O F I says buying pressure is building. It doesn't say whether that's new information, or just a big uninformed order working through the book.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 415,
+       "y": 74,
+       "w": 345,
+       "h": 110,
+       "text": "OFI sign = who is right",
+       "sub": "pressure, not information",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: stretching the horizon. Both signals are built for the next few updates or ticks. Treating one reading as a forecast for minutes or hours is a category error. The queue can refill or reverse within the same second.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 204,
+       "w": 345,
+       "h": 110,
+       "text": "a forecast for hours",
+       "sub": "built for the next few ticks",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: looking only at the top of the book. A book can be thin at the touch, with plenty of size one or two levels back. Desks that need that extend both ideas to several levels.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 415,
+       "y": 204,
+       "w": 345,
+       "h": 110,
+       "text": "top of book is everything",
+       "sub": "depth sits further back",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Closing the arc",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This is the last lesson in its group, so here is how the five fit together. One: trade classification signs each past trade as buyer or seller initiated.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "five lessons, one desk",
+       "size": 28
+      },
+      {
+       "box": "l1",
+       "x": 30,
+       "y": 80,
+       "w": 130,
+       "h": 110,
+       "text": "1\ntrades",
+       "sub": "classify",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two and three: Roll and Glosten-Milgrom explain and estimate why a spread exists at all. Four: PIN estimates how much of a day's trading is informed.",
+     "speak": "Two and three: Roll and Glosten Milgrom explain and estimate why a spread exists at all. Four: pin estimates how much of a day's trading is informed.",
+     "do": [
+      {
+       "box": "l2",
+       "x": 190,
+       "y": 80,
+       "w": 130,
+       "h": 110,
+       "text": "2–3\nspread",
+       "sub": "Roll, G-M",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "l3",
+       "x": 350,
+       "y": 80,
+       "w": 130,
+       "h": 110,
+       "text": "4\nPIN",
+       "sub": "informed?",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "l1",
+        "l2"
+       ]
+      },
+      {
+       "arrow": [
+        "l2",
+        "l3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Five, this lesson, asks the live version of the same question. What do the book's own updates say about pressure and fair value, right now?",
+     "do": [
+      {
+       "box": "l4",
+       "x": 510,
+       "y": 80,
+       "w": 260,
+       "h": 110,
+       "text": "5\nOFI + microprice",
+       "sub": "right now",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "l3",
+        "l4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So these don't replace PIN. A high PIN reading is background that might make a desk trade more carefully overall. OFI and the microprice are what that same desk watches, update by update, while it trades. Different timescales, different questions.",
+     "speak": "So these don't replace pin. A high pin reading is background that might make a desk trade more carefully overall. O F I and the microprice are what that same desk watches, update by update, while it trades. Different timescales, different questions.",
+     "do": [
+      {
+       "box": "h",
+       "x": 40,
+       "y": 230,
+       "w": 340,
+       "h": 90,
+       "text": "lessons 1 to 4",
+       "sub": "history, after the fact",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "n",
+       "x": 420,
+       "y": 230,
+       "w": 340,
+       "h": 90,
+       "text": "lesson 5",
+       "sub": "live, every update",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "nr",
+       "x": 400,
+       "y": 370,
+       "text": "neither replaces the other",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has our own desk tested? The lesson's box says no order flow imbalance code exists here, and the nearest thing is a cost estimate for order book data. That box is now partly out of date.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28
+      },
+      {
+       "note": "ood",
+       "x": 400,
+       "y": 74,
+       "text": "(the lesson's \"nothing here\" box is partly out of date)",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The desk has since pulled futures trade data, with the exchange's flag for which side was the aggressor. Its order flow bars even have a slot for OFI, still empty until book data is bought. The main spot currency venue, OANDA, still has no order book at all.",
+     "speak": "The desk has since pulled futures trade data, with the exchange's flag for which side was the aggressor. Its order flow bars even have a slot for O F I, still empty until book data is bought. The main spot currency venue, Oanda, still has no order book at all.",
+     "do": [
+      {
+       "box": "td",
+       "x": 40,
+       "y": 96,
+       "w": 345,
+       "h": 84,
+       "text": "futures trade data",
+       "sub": "with the aggressor flag",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "bk",
+       "x": 415,
+       "y": 96,
+       "w": 345,
+       "h": 84,
+       "text": "order book history",
+       "sub": "none yet: OFI slot empty",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So trade-based flow was tested. Does buy and sell imbalance in a five minute bar predict the next five or fifteen minutes? On Nasdaq futures, nothing found. On euro and yen futures, signed by the exchange flag, nothing found. The tests were big enough to see a useful effect.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 196,
+       "w": 720,
+       "h": 60,
+       "text": "trade imbalance leads the next 5 to 15 min: nothing found",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Heavy aggressive volume against a bar's close, the footprint absorption idea, wasn't shown as an edge. Both versions of the trade lost about 0.3 R, where R is the amount risked.",
+     "speak": "Heavy aggressive volume against a bar's close, the footprint absorption idea, wasn't shown as an edge. Both versions of the trade lost about nought point three R, where R is the amount risked.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 40,
+       "y": 266,
+       "w": 720,
+       "h": 60,
+       "text": "footprint absorption as an edge: not shown",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One small positive. Flow over the last hour helped forecast the next hour's range, how far price travels, not its direction. But only by about 0.2%. Real, and too small to be worth using.",
+     "speak": "One small positive. Flow over the last hour helped forecast the next hour's range, how far price travels, not its direction. But only by about nought point two percent. Real, and too small to be worth using.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 336,
+       "w": 720,
+       "h": 60,
+       "text": "flow and next hour's range: real, about 0.2%, too small to use",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Still untested here",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "And this lesson's own two signals, book OFI and the microprice? Neither has been tested here. Both need order book history: every best bid and ask, price and size, update by update.",
+     "speak": "And this lesson's own two signals, book O F I and the microprice? Neither has been tested here. Both need order book history: every best bid and ask, price and size, update by update.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "still untested here",
+       "size": 28
+      },
+      {
+       "box": "u",
+       "x": 60,
+       "y": 76,
+       "w": 680,
+       "h": 90,
+       "text": "book OFI · queue imbalance · microprice",
+       "sub": "not tested here: needs order book history",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Careful with the words. Trade imbalance, from executed trades, is not order flow imbalance, from the book's quotes. Only the first has been tested.",
+     "do": [
+      {
+       "box": "ti",
+       "x": 60,
+       "y": 196,
+       "w": 320,
+       "h": 90,
+       "text": "trade imbalance",
+       "sub": "tested: nothing found",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "bi",
+       "x": 420,
+       "y": 196,
+       "w": 320,
+       "h": 90,
+       "text": "book OFI",
+       "sub": "not tested",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the trade tests looked five to fifteen minutes ahead. The lesson's signals speak to the next few ticks. So those nulls don't say the book version fails. It is still open.",
+     "do": [
+      {
+       "note": "op",
+       "x": 400,
+       "y": 340,
+       "text": "a null on trades is not a verdict on the book",
+       "size": 23,
+       "tone": "blue"
+      },
+      {
+       "note": "op2",
+       "x": 400,
+       "y": 390,
+       "text": "description, not advice",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Order flow imbalance is built from book updates, not trades. Each side scores whether its price improved, held with a size change, or fell, with mirrored signs, summed over a short window.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 74,
+       "w": 680,
+       "h": 84,
+       "text": "OFI: watch the queues, not the prints",
+       "sub": "bid score − ask score, summed over a window",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The microprice weights each price by the opposite side's size. It's the midpoint plus half the spread times queue imbalance, so it leans toward the lighter, easier side.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 60,
+       "y": 176,
+       "w": 680,
+       "h": 84,
+       "text": "microprice = M + (S/2) · QI",
+       "sub": "leans toward the thin side",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Both live on displayed size that can vanish an instant later, and both speak only to the next few ticks, at the top of the book.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 60,
+       "y": 278,
+       "w": 680,
+       "h": 84,
+       "text": "short horizon · top of book · size can vanish",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live book you can edit, and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: edit the book and watch the microprice move",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
