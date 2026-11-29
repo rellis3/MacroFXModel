@@ -1016,6 +1016,13 @@
    "lesson": "lessons/sabr-model.html"
   },
   {
+   "slug": "sde-existence-uniqueness",
+   "title": "When does an SDE have one answer? From scratch",
+   "minutes": 20,
+   "blurb": "Writing an equation down doesn't make a solution exist: the two conditions that guarantee exactly one, GBM passing with real numbers, the square root that fails, and an equation whose answer ends at t = 1. No maths background needed.",
+   "lesson": "lessons/sde-existence-uniqueness.html"
+  },
+  {
    "slug": "second-order-greeks",
    "title": "Second-order Greeks, from scratch",
    "minutes": 19,
