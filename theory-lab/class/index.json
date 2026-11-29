@@ -197,6 +197,13 @@
    "lesson": "lessons/foundation-algebra-functions.html"
   },
   {
+   "slug": "foundation-trig-logs-exponentials",
+   "title": "Trig, logs and exponentials, from scratch",
+   "minutes": 18,
+   "blurb": "A point walking round a circle, Bernoulli's interest puzzle, and why log returns add up when percentages don't. No maths background needed.",
+   "lesson": "lessons/foundation-trig-logs-exponentials.html"
+  },
+  {
    "slug": "four-markets-four-questions",
    "title": "Four markets, four questions, from scratch",
    "minutes": 20,
