@@ -211,6 +211,13 @@
    "lesson": "lessons/foundation-multivariable-calculus.html"
   },
   {
+   "slug": "foundation-optimization-basics",
+   "title": "Optimization basics, from scratch",
+   "minutes": 20,
+   "blurb": "How calculus finds the best value of something: flat slopes, fences and Lagrange multipliers, ending at the maths under Markowitz portfolios. No maths background needed.",
+   "lesson": "lessons/foundation-optimization-basics.html"
+  },
+  {
    "slug": "foundation-trig-logs-exponentials",
    "title": "Trig, logs and exponentials, from scratch",
    "minutes": 18,
