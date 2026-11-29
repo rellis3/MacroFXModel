@@ -820,6 +820,13 @@
    "lesson": "lessons/overconfidence-overtrading.html"
   },
   {
+   "slug": "particle-filter",
+   "title": "The particle filter, from scratch",
+   "minutes": 20,
+   "blurb": "When the world won't fit a bell curve, track it with a crowd of guesses: move them, weigh them by the data, and refresh the crowd when it collapses. No maths background needed.",
+   "lesson": "lessons/particle-filter.html"
+  },
+  {
    "slug": "payoff-shape-vs-greek-signs",
    "title": "Same Greeks, different risk, from scratch",
    "minutes": 19,
