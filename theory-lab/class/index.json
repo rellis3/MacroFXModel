@@ -36,6 +36,13 @@
    "lesson": "lessons/central-bank-policy.html"
   },
   {
+   "slug": "collateral-margin-repo-markets",
+   "title": "Collateral, margin and repo, from scratch",
+   "minutes": 20,
+   "blurb": "The two kinds of margin, why $100 of collateral counts for less, how a repo is really a loan, and how March 2020 turned it all into a margin spiral.",
+   "lesson": "lessons/collateral-margin-repo-markets.html"
+  },
+  {
    "slug": "cornish-fisher-expansion",
    "title": "The Cornish-Fisher expansion, from scratch",
    "minutes": 17,
@@ -150,7 +157,7 @@
   {
    "slug": "heston-model",
    "title": "The Heston model, from scratch",
-   "minutes": 18,
+   "minutes": 17,
    "blurb": "Volatility gets its own rubber band and its own randomness, tied to price by one correlation: the two Heston equations built piece by piece, simulated, and turned into the skew.",
    "lesson": "lessons/heston-model.html"
   },
