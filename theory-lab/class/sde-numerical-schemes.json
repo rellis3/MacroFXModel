@@ -1,0 +1,4613 @@
+{
+ "slug": "sde-numerical-schemes",
+ "title": "Simulating random paths: Euler-Maruyama and Milstein, from scratch",
+ "lesson": "lessons/sde-numerical-schemes.html",
+ "minutes": 17,
+ "blurb": "How a computer steps a random price model forward, why path accuracy and average accuracy differ, and the one term Milstein adds.",
+ "sources": [
+  "lessons/sde-numerical-schemes.html",
+  "js/deskEvidence.js: no entry for these schemes (method lesson)"
+ ],
+ "scenes": [
+  {
+   "title": "No formula, so simulate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a model for how a price moves. Each tiny moment, it gets a steady push called the drift, plus a random kick. This is a stochastic differential equation, an SDE for short.",
+     "speak": "Here's a model for how a price moves. Each tiny moment, it gets a steady push called the drift, plus a random kick. This is a stochastic differential equation, an S D E for short.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 70,
+       "size": 40,
+       "parts": [
+        [
+         "dX = ",
+         "l"
+        ],
+        [
+         "μ dt",
+         "dr",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "σ dW",
+         "kk",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 250,
+       "y": 125,
+       "text": "drift: the steady push",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 560,
+       "y": 125,
+       "text": "kick: the random part",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "An earlier lesson showed that an equation like this has one genuine solution. But it never told us how to compute it.",
+     "do": [
+      {
+       "box": "b0",
+       "x": 150,
+       "y": 165,
+       "w": 500,
+       "h": 70,
+       "text": "a solution exists ✓   …but what is it?",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For a few special cases there's an exact formula. Geometric Brownian motion, or GBM, the textbook price model, is one, thanks to Itô's lemma.",
+     "speak": "For a few special cases there's an exact formula. Geometric Brownian motion, or G B M, the textbook price model, is one, thanks to Ito's lemma.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 260,
+       "w": 320,
+       "h": 90,
+       "text": "GBM",
+       "size": 22,
+       "tone": "green",
+       "sub": "exact formula exists"
+      }
+     ]
+    },
+    {
+     "say": "For almost every other model worth building, stochastic volatility, local volatility, jumps, there's no formula at all. The only way to get a number is to simulate it, one small time step at a time.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 260,
+       "w": 320,
+       "h": 90,
+       "text": "Heston, local vol, jumps",
+       "size": 20,
+       "tone": "red",
+       "sub": "no formula: simulate"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 400,
+       "text": "this lesson: the two standard ways, and how good each one is",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Euler's method",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with no randomness at all. Ordinary Euler's method traces out a curve you can't solve. Stand where you are, read the slope the equation gives you, and take one small, straight step along it. Then repeat.",
+     "speak": "Start with no randomness at all. Ordinary Oiler's method traces out a curve you can't solve. Stand where you are, read the slope the equation gives you, and take one small, straight step along it. Then repeat.",
+     "do": [
+      {
+       "chart": "o",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 360,
+       "title": "a curve traced by straight steps",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0.5,
+        7.8
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         7,
+         "7"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "start"
+        ],
+        [
+         0.5,
+         "halfway"
+        ],
+        [
+         1,
+         "end"
+        ]
+       ],
+       "pl": 46,
+       "pr": 110
+      },
+      {
+       "series": "tr",
+       "chart": "o",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.025,
+         1.051
+        ],
+        [
+         0.05,
+         1.105
+        ],
+        [
+         0.075,
+         1.162
+        ],
+        [
+         0.1,
+         1.221
+        ],
+        [
+         0.125,
+         1.284
+        ],
+        [
+         0.15,
+         1.35
+        ],
+        [
+         0.175,
+         1.419
+        ],
+        [
+         0.2,
+         1.492
+        ],
+        [
+         0.225,
+         1.568
+        ],
+        [
+         0.25,
+         1.649
+        ],
+        [
+         0.275,
+         1.733
+        ],
+        [
+         0.3,
+         1.822
+        ],
+        [
+         0.325,
+         1.916
+        ],
+        [
+         0.35,
+         2.014
+        ],
+        [
+         0.375,
+         2.117
+        ],
+        [
+         0.4,
+         2.226
+        ],
+        [
+         0.425,
+         2.34
+        ],
+        [
+         0.45,
+         2.46
+        ],
+        [
+         0.475,
+         2.586
+        ],
+        [
+         0.5,
+         2.718
+        ],
+        [
+         0.525,
+         2.858
+        ],
+        [
+         0.55,
+         3.004
+        ],
+        [
+         0.575,
+         3.158
+        ],
+        [
+         0.6,
+         3.32
+        ],
+        [
+         0.625,
+         3.49
+        ],
+        [
+         0.65,
+         3.669
+        ],
+        [
+         0.675,
+         3.857
+        ],
+        [
+         0.7,
+         4.055
+        ],
+        [
+         0.725,
+         4.263
+        ],
+        [
+         0.75,
+         4.482
+        ],
+        [
+         0.775,
+         4.711
+        ],
+        [
+         0.8,
+         4.953
+        ],
+        [
+         0.825,
+         5.207
+        ],
+        [
+         0.85,
+         5.474
+        ],
+        [
+         0.875,
+         5.755
+        ],
+        [
+         0.9,
+         6.05
+        ],
+        [
+         0.925,
+         6.36
+        ],
+        [
+         0.95,
+         6.686
+        ],
+        [
+         0.975,
+         7.029
+        ],
+        [
+         1.0,
+         7.389
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900,
+       "label": "true curve",
+       "lat": [
+        1,
+        7.389
+       ],
+       "ldx": 10,
+       "ldy": 0,
+       "lanchor": "start"
+      },
+      {
+       "series": "e4",
+       "chart": "o",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         0.25,
+         1.5
+        ],
+        [
+         0.5,
+         2.25
+        ],
+        [
+         0.75,
+         3.375
+        ],
+        [
+         1.0,
+         5.062
+        ]
+       ],
+       "tone": "red",
+       "ms": 1400,
+       "label": "4 steps",
+       "lat": [
+        1,
+        5.062
+       ],
+       "ldx": 10,
+       "ldy": 0,
+       "lanchor": "start"
+      },
+      {
+       "dot": "ed0",
+       "chart": "o",
+       "at": [
+        0,
+        1.0
+       ],
+       "text": "",
+       "r": 4.5
+      },
+      {
+       "dot": "ed1",
+       "chart": "o",
+       "at": [
+        0.25,
+        1.5
+       ],
+       "text": "",
+       "r": 4.5
+      },
+      {
+       "dot": "ed2",
+       "chart": "o",
+       "at": [
+        0.5,
+        2.25
+       ],
+       "text": "",
+       "r": 4.5
+      },
+      {
+       "dot": "ed3",
+       "chart": "o",
+       "at": [
+        0.75,
+        3.375
+       ],
+       "text": "",
+       "r": 4.5
+      },
+      {
+       "dot": "ed4",
+       "chart": "o",
+       "at": [
+        1.0,
+        5.062
+       ],
+       "text": "",
+       "r": 4.5
+      }
+     ]
+    },
+    {
+     "say": "The method assumes the slope stays fixed for the whole step. That's wrong, which is why the red line falls short. But take smaller steps and the error shrinks.",
+     "do": [
+      {
+       "series": "e8",
+       "chart": "o",
+       "pts": [
+        [
+         0,
+         1.0
+        ],
+        [
+         0.125,
+         1.25
+        ],
+        [
+         0.25,
+         1.562
+        ],
+        [
+         0.375,
+         1.953
+        ],
+        [
+         0.5,
+         2.441
+        ],
+        [
+         0.625,
+         3.052
+        ],
+        [
+         0.75,
+         3.815
+        ],
+        [
+         0.875,
+         4.768
+        ],
+        [
+         1.0,
+         5.96
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400,
+       "label": "8 steps",
+       "lat": [
+        1,
+        5.96
+       ],
+       "ldx": 10,
+       "ldy": 0,
+       "lanchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Its whole appeal is honesty about its own crudeness. It is wrong in a way you can measure, and the wrongness shrinks as the steps do.",
+     "do": [
+      {
+       "note": "o1",
+       "x": 330,
+       "y": 130,
+       "text": "smaller steps → smaller error",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Now add a random gust",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's picture for the random version: predict a drunk person's next stumble.",
+     "do": [
+      {
+       "icon": "pp",
+       "name": "person",
+       "x": 40,
+       "y": 190,
+       "s": 0.9,
+       "label": "wobbly walker"
+      }
+     ]
+    },
+    {
+     "say": "Take their current direction of travel, the drift, and move a small step along it. That's the blue part.",
+     "do": [
+      {
+       "line": "w0",
+       "points": [
+        [
+         160,
+         250
+        ],
+        [
+         230,
+         250
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "note": "wd",
+       "x": 195,
+       "y": 230,
+       "text": "drift",
+       "size": 18,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then add one random shove, sized by how wobbly they are. That's the amber part. Repeat, step after step.",
+     "do": [
+      {
+       "line": "w1",
+       "points": [
+        [
+         230,
+         250
+        ],
+        [
+         230,
+         212
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w2",
+       "points": [
+        [
+         230,
+         212
+        ],
+        [
+         300,
+         212
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w3",
+       "points": [
+        [
+         300,
+         212
+        ],
+        [
+         300,
+         238
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w4",
+       "points": [
+        [
+         300,
+         238
+        ],
+        [
+         370,
+         238
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w5",
+       "points": [
+        [
+         370,
+         238
+        ],
+        [
+         370,
+         218
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w6",
+       "points": [
+        [
+         370,
+         218
+        ],
+        [
+         440,
+         218
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w7",
+       "points": [
+        [
+         440,
+         218
+        ],
+        [
+         440,
+         262
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w8",
+       "points": [
+        [
+         440,
+         262
+        ],
+        [
+         510,
+         262
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w9",
+       "points": [
+        [
+         510,
+         262
+        ],
+        [
+         510,
+         232
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w10",
+       "points": [
+        [
+         510,
+         232
+        ],
+        [
+         580,
+         232
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w11",
+       "points": [
+        [
+         580,
+         232
+        ],
+        [
+         580,
+         250
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w12",
+       "points": [
+        [
+         580,
+         250
+        ],
+        [
+         650,
+         250
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "line": "w13",
+       "points": [
+        [
+         650,
+         250
+        ],
+        [
+         650,
+         216
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 350
+      },
+      {
+       "note": "ws",
+       "x": 270,
+       "y": 190,
+       "text": "shove",
+       "size": 18,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You don't get their exact path, because the shoves are random. You get a plausible one. That's Euler-Maruyama: Euler's method with a random gust at every step.",
+     "speak": "You don't get their exact path, because the shoves are random. You get a plausible one. That's Oiler Maruyama: Oiler's method with a random gust at every step.",
+     "do": [
+      {
+       "note": "w9",
+       "x": 400,
+       "y": 60,
+       "text": "Euler-Maruyama = Euler's method + a random gust",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Euler-Maruyama step",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the recipe. Chop the time from zero to T into N equal steps, each of length Δt, which is T over N.",
+     "speak": "Here's the recipe. Chop the time from zero to T into N equal steps, each of length delta t, which is T over N.",
+     "do": [
+      {
+       "line": "tl",
+       "points": [
+        [
+         90,
+         330
+        ],
+        [
+         710,
+         330
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "line": "tk0",
+       "points": [
+        [
+         90,
+         318
+        ],
+        [
+         90,
+         342
+        ]
+       ],
+       "width": 3,
+       "ms": 200
+      },
+      {
+       "line": "tk1",
+       "points": [
+        [
+         245,
+         318
+        ],
+        [
+         245,
+         342
+        ]
+       ],
+       "width": 3,
+       "ms": 200
+      },
+      {
+       "line": "tk2",
+       "points": [
+        [
+         400,
+         318
+        ],
+        [
+         400,
+         342
+        ]
+       ],
+       "width": 3,
+       "ms": 200
+      },
+      {
+       "line": "tk3",
+       "points": [
+        [
+         555,
+         318
+        ],
+        [
+         555,
+         342
+        ]
+       ],
+       "width": 3,
+       "ms": 200
+      },
+      {
+       "line": "tk4",
+       "points": [
+        [
+         710,
+         318
+        ],
+        [
+         710,
+         342
+        ]
+       ],
+       "width": 3,
+       "ms": 200
+      },
+      {
+       "note": "tn0",
+       "x": 90,
+       "y": 365,
+       "text": "t₀ = 0",
+       "size": 19,
+       "anchor": "middle"
+      },
+      {
+       "note": "tn1",
+       "x": 245,
+       "y": 365,
+       "text": "t₁",
+       "size": 19,
+       "anchor": "middle"
+      },
+      {
+       "note": "tn2",
+       "x": 400,
+       "y": 365,
+       "text": "t₂",
+       "size": 19,
+       "anchor": "middle"
+      },
+      {
+       "note": "tn3",
+       "x": 555,
+       "y": 365,
+       "text": "t₃",
+       "size": 19,
+       "anchor": "middle"
+      },
+      {
+       "note": "tn4",
+       "x": 710,
+       "y": 365,
+       "text": "t₄ = T",
+       "size": 19,
+       "anchor": "middle"
+      },
+      {
+       "note": "tdt",
+       "x": 167,
+       "y": 300,
+       "text": "Δt = T / N",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "From the current value Xₙ, the next value Xₙ₊₁ starts as plain Euler: add the drift times the step.",
+     "speak": "From the current value X n, the next value X n plus 1 starts as plain Oiler: add the drift times the step.",
+     "do": [
+      {
+       "eq": "em",
+       "x": 400,
+       "y": 80,
+       "size": 32,
+       "parts": [
+        [
+         "Xₙ₊₁ = Xₙ",
+         "a"
+        ],
+        [
+         " + μ(Xₙ,tₙ) Δt",
+         "dr",
+         "blue"
+        ],
+        [
+         " + σ(Xₙ,tₙ) ΔWₙ",
+         "sh",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "em",
+       "part": "dr",
+       "tone": "blue"
+      },
+      {
+       "note": "q1",
+       "x": 250,
+       "y": 135,
+       "text": "deterministic step = plain Euler",
+       "size": 19,
+       "anchor": "middle",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then add the random shock: the diffusion, sigma, times ΔWₙ, a fresh random draw for this step. That one term is the entire difference from ordinary Euler.",
+     "speak": "Then add the random shock: the diffusion, sigma, times delta W, a fresh random draw for this step. That one term is the entire difference from ordinary Oiler.",
+     "do": [
+      {
+       "reveal": "em",
+       "part": "sh"
+      },
+      {
+       "hl": "em",
+       "part": "sh",
+       "tone": "amber"
+      },
+      {
+       "note": "q2",
+       "x": 580,
+       "y": 135,
+       "text": "random shock: the only addition",
+       "size": 19,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Both mu and sigma are read at where you are now. Then you take the step, and do it again, N times.",
+     "do": [
+      {
+       "hl": "em"
+      },
+      {
+       "box": "bq",
+       "x": 220,
+       "y": 190,
+       "w": 360,
+       "h": 70,
+       "text": "read μ and σ at Xₙ → step → repeat",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How big is the shove?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How big is that random draw? In practice it's made as the square root of Δt, times Z, where Z is a standard bell-curve draw of typical size one.",
+     "speak": "How big is that random draw? In practice it's made as the square root of delta t, times Z, where Z is a standard bell-curve draw of typical size one.",
+     "do": [
+      {
+       "eq": "dw",
+       "x": 400,
+       "y": 70,
+       "size": 40,
+       "parts": [
+        [
+         "ΔWₙ = ",
+         "a"
+        ],
+        [
+         "√Δt",
+         "r",
+         "amber"
+        ],
+        [
+         " · Zₙ",
+         "z"
+        ]
+       ]
+      },
+      {
+       "note": "z1",
+       "x": 400,
+       "y": 125,
+       "text": "Zₙ: a fresh standard normal draw, typical size 1",
+       "size": 20,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "The square root is the same fact Itô's lemma was built on: random moves grow with the square root of time. Now here's a puzzle from the lesson.",
+     "speak": "The square root is the same fact Ito's lemma was built on: random moves grow with the square root of time. Now here's a puzzle from the lesson.",
+     "do": [
+      {
+       "box": "z2",
+       "x": 90,
+       "y": 170,
+       "w": 620,
+       "h": 90,
+       "text": "price 100, drift 10%, vol 30%, step Δt = 0.01",
+       "size": 21,
+       "tone": "blue",
+       "sub": "typical draw ΔW = 0.1"
+      }
+     ]
+    },
+    {
+     "say": "The drift term is 0.10 times 100 times 0.01, which is 0.10. The shock term is 0.30 times 100 times 0.1. How big is the shock, and how does it compare with the drift? Pause and work it out.",
+     "speak": "The drift term is nought point one nought times 100 times nought point nought one, which is nought point one nought. The shock term is nought point three nought times 100 times nought point one. How big is the shock, and how does it compare with the drift? Pause and work it out.",
+     "ask": {
+      "q": "Drift term = 0.10. Shock term = 0.30 × 100 × 0.1 = ? How many times the drift?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The shock is 3, thirty times the drift. Over a short step, the square root of Δt is far bigger than Δt itself, so the noise dominates.",
+     "speak": "The shock is 3, thirty times the drift. Over a short step, the square root of delta t is far bigger than delta t itself, so the noise dominates.",
+     "do": [
+      {
+       "box": "z3",
+       "x": 90,
+       "y": 290,
+       "w": 290,
+       "h": 90,
+       "text": "drift term",
+       "size": 22,
+       "tone": "blue",
+       "sub": "0.10"
+      },
+      {
+       "box": "z4",
+       "x": 420,
+       "y": 290,
+       "w": 290,
+       "h": 90,
+       "text": "shock term",
+       "size": 22,
+       "tone": "amber",
+       "sub": "3.00  (30× bigger)"
+      },
+      {
+       "note": "z5",
+       "x": 400,
+       "y": 415,
+       "text": "Δt = 0.01 but √Δt = 0.1: noise wins on short steps",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the setup",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do the lesson's worked example by hand. The model is GBM. The drift is mu times the price, and the shock size is sigma times the price.",
+     "speak": "Let's do the lesson's worked example by hand. The model is G B M. The drift is mu times the price, and the shock size is sigma times the price.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 70,
+       "size": 36,
+       "parts": [
+        [
+         "Xₙ₊₁ = Xₙ + ",
+         "a"
+        ],
+        [
+         "μ Xₙ Δt",
+         "d",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "σ Xₙ ΔWₙ",
+         "s",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Start at 100. Drift 0.10, or 10% a year. Volatility 0.30, or 30%. One year, in four steps of a quarter year each, so Δt is 0.25.",
+     "speak": "Start at 100. Drift nought point one nought, or 10 percent a year. Volatility nought point three nought, or 30 percent. One year, in four steps of a quarter year each, so delta t is nought point two five.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 130,
+       "w": 170,
+       "h": 80,
+       "text": "X₀ = 100",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 225,
+       "y": 130,
+       "w": 170,
+       "h": 80,
+       "text": "μ = 0.10",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "k3",
+       "x": 410,
+       "y": 130,
+       "w": 170,
+       "h": 80,
+       "text": "σ = 0.30",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "k4",
+       "x": 595,
+       "y": 130,
+       "w": 170,
+       "h": 80,
+       "text": "Δt = 0.25",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then four random draws, from a fixed seed, honestly reported. These are real numbers, not picked to look clean.",
+     "do": [
+      {
+       "note": "kd",
+       "x": 400,
+       "y": 260,
+       "text": "the four random draws ΔW₀ … ΔW₃",
+       "size": 20,
+       "anchor": "middle"
+      },
+      {
+       "chip": "c0",
+       "x": 140,
+       "y": 300,
+       "text": "+0.8453",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "chip": "c1",
+       "x": 295,
+       "y": 300,
+       "text": "−0.2330",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "chip": "c2",
+       "x": 450,
+       "y": 300,
+       "text": "+0.0164",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "chip": "c3",
+       "x": 605,
+       "y": 300,
+       "text": "+0.2038",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Notice the first draw is big and positive. Keep an eye on what it does.",
+     "do": [
+      {
+       "pulse": "c0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step one, by hand",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step one. The drift term is 0.10 times 100 times 0.25.",
+     "speak": "Step one. The drift term is nought point one nought times 100 times nought point two five.",
+     "do": [
+      {
+       "eq": "s1",
+       "x": 400,
+       "y": 60,
+       "size": 28,
+       "parts": [
+        [
+         "X₁ = 100",
+         "a"
+        ],
+        [
+         " + 0.10×100×0.25",
+         "d",
+         "blue"
+        ],
+        [
+         " + 0.30×100×0.8453",
+         "s",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "chart": "p",
+       "x": 60,
+       "y": 150,
+       "w": 680,
+       "h": 280,
+       "title": "the simulated year",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        92,
+        148
+       ],
+       "yt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         120,
+         "120"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         0.75,
+         "0.75"
+        ],
+        [
+         1,
+         "1 year"
+        ]
+       ],
+       "pl": 50,
+       "pr": 24
+      },
+      {
+       "dot": "p0",
+       "chart": "p",
+       "at": [
+        0,
+        100
+       ],
+       "text": "100",
+       "dx": 14,
+       "dy": -14,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "That's 2.50, a gentle blue slope on the chart.",
+     "speak": "That's 2 point five nought, a gentle blue slope on the chart.",
+     "do": [
+      {
+       "eq": "s1b",
+       "x": 400,
+       "y": 105,
+       "size": 28,
+       "parts": [
+        [
+         "= 100 + ",
+         "a"
+        ],
+        [
+         "2.50",
+         "d",
+         "blue"
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "25.36",
+         "s",
+         "amber",
+         true
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "127.86",
+         "r",
+         "green",
+         true
+        ]
+       ]
+      },
+      {
+       "series": "d0",
+       "chart": "p",
+       "pts": [
+        [
+         0.0,
+         100
+        ],
+        [
+         0.25,
+         102.5
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "ms": 500
+      }
+     ]
+    },
+    {
+     "say": "The shock term is 0.30 times 100 times the draw, 0.8453. That's 25.36, the tall amber jump. Add them up: 127.86.",
+     "speak": "The shock term is nought point three nought times 100 times the draw, nought point eight four five three. That's 25 point three six, the tall amber jump. Add them up: 127 point eight six.",
+     "do": [
+      {
+       "reveal": "s1",
+       "part": "s"
+      },
+      {
+       "reveal": "s1b",
+       "part": [
+        "p",
+        "s",
+        "e",
+        "r"
+       ]
+      },
+      {
+       "series": "s0",
+       "chart": "p",
+       "pts": [
+        [
+         0.25,
+         102.5
+        ],
+        [
+         0.25,
+         127.8579
+        ]
+       ],
+       "tone": "amber",
+       "ms": 600
+      },
+      {
+       "dot": "p1",
+       "chart": "p",
+       "at": [
+        0.25,
+        127.8579
+       ],
+       "text": "127.86",
+       "tone": "green",
+       "dy": -16
+      }
+     ]
+    },
+    {
+     "say": "In one quarter year, the shock was ten times the drift. That's the square-root rule at work.",
+     "do": [
+      {
+       "hl": "s1b",
+       "part": [
+        "d",
+        "s"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "pn",
+       "chart": "p",
+       "at": [
+        0.5,
+        104
+       ],
+       "text": "shock = 10× the drift",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Steps two to four",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step two starts at 127.86, and the draw is minus 0.2330. Same drift, same volatility, same step.",
+     "speak": "Step two starts at 127 point eight six, and the draw is minus nought point two three three nought. Same drift, same volatility, same step.",
+     "do": [
+      {
+       "chart": "p",
+       "x": 60,
+       "y": 150,
+       "w": 680,
+       "h": 280,
+       "title": "the simulated year",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        92,
+        148
+       ],
+       "yt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         120,
+         "120"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         0.75,
+         "0.75"
+        ],
+        [
+         1,
+         "1 year"
+        ]
+       ],
+       "pl": 50,
+       "pr": 24
+      },
+      {
+       "dot": "p0",
+       "chart": "p",
+       "at": [
+        0,
+        100
+       ],
+       "text": "100",
+       "dx": 14,
+       "dy": -14,
+       "anchor": "start"
+      },
+      {
+       "series": "d0",
+       "chart": "p",
+       "pts": [
+        [
+         0.0,
+         100
+        ],
+        [
+         0.25,
+         102.5
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "ms": 200
+      },
+      {
+       "series": "s0",
+       "chart": "p",
+       "pts": [
+        [
+         0.25,
+         102.5
+        ],
+        [
+         0.25,
+         127.8579
+        ]
+       ],
+       "tone": "amber",
+       "ms": 300
+      },
+      {
+       "dot": "p1",
+       "chart": "p",
+       "at": [
+        0.25,
+        127.8579
+       ],
+       "text": "127.86",
+       "tone": "green",
+       "dy": -16
+      },
+      {
+       "box": "b2",
+       "x": 470,
+       "y": 60,
+       "w": 300,
+       "h": 76,
+       "text": "from 127.86, ΔW = −0.2330",
+       "size": 20,
+       "tone": "blue",
+       "sub": "?"
+      }
+     ]
+    },
+    {
+     "say": "Where does it land? Pause and work out the drift term and the shock term.",
+     "ask": {
+      "q": "Step 2: X = 127.86, μ = 0.10, σ = 0.30, Δt = 0.25, ΔW = −0.2330. Where does it land?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "The drift still adds 3.20. But the shock is minus 8.94. So it lands at about 122.12. A negative draw easily outweighs the drift.",
+     "speak": "The drift still adds 3 point two nought. But the shock is minus 8 point nine four. So it lands at about 122 point one two. A negative draw easily outweighs the drift.",
+     "do": [
+      {
+       "sub": "b2",
+       "text": "+3.20 − 8.94 → 122.12"
+      },
+      {
+       "series": "d1",
+       "chart": "p",
+       "pts": [
+        [
+         0.25,
+         127.8579
+        ],
+        [
+         0.5,
+         131.054
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "series": "s1",
+       "chart": "p",
+       "pts": [
+        [
+         0.5,
+         131.054
+        ],
+        [
+         0.5,
+         122.1183
+        ]
+       ],
+       "tone": "amber",
+       "ms": 600
+      },
+      {
+       "dot": "p2",
+       "chart": "p",
+       "at": [
+        0.5,
+        122.1183
+       ],
+       "text": "122.12",
+       "tone": "green",
+       "dy": 18
+      }
+     ]
+    },
+    {
+     "say": "Steps three and four use draws of 0.0164 and 0.2038. They take the path to 125.77, then 136.60 at the end of the year.",
+     "speak": "Steps three and four use draws of nought point nought one six four and nought point two nought three eight. They take the path to 125 point seven seven, then 136 point six nought at the end of the year.",
+     "do": [
+      {
+       "series": "d2",
+       "chart": "p",
+       "pts": [
+        [
+         0.5,
+         122.1183
+        ],
+        [
+         0.75,
+         125.171
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "series": "s2",
+       "chart": "p",
+       "pts": [
+        [
+         0.75,
+         125.171
+        ],
+        [
+         0.75,
+         125.7724
+        ]
+       ],
+       "tone": "amber",
+       "ms": 600
+      },
+      {
+       "dot": "p3",
+       "chart": "p",
+       "at": [
+        0.75,
+        125.7724
+       ],
+       "text": "125.77",
+       "tone": "green",
+       "dy": -16
+      },
+      {
+       "series": "d3",
+       "chart": "p",
+       "pts": [
+        [
+         0.75,
+         125.7724
+        ],
+        [
+         1.0,
+         128.917
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "series": "s3",
+       "chart": "p",
+       "pts": [
+        [
+         1.0,
+         128.917
+        ],
+        [
+         1.0,
+         136.6049
+        ]
+       ],
+       "tone": "amber",
+       "ms": 600
+      },
+      {
+       "dot": "p4",
+       "chart": "p",
+       "at": [
+        1.0,
+        136.6049
+       ],
+       "text": "136.60",
+       "tone": "green",
+       "dy": -16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Check against the exact answer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "GBM is one of the rare models with an exact answer, so we can check. Itô's lemma gives this formula.",
+     "speak": "G B M is one of the rare models with an exact answer, so we can check. Ito's lemma gives this formula.",
+     "do": [
+      {
+       "eq": "x",
+       "x": 400,
+       "y": 70,
+       "size": 32,
+       "parts": [
+        [
+         "X(T) = X₀ · exp[ ",
+         "a"
+        ],
+        [
+         "(μ − σ²/2)T",
+         "d",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "σW(T)",
+         "w",
+         "amber"
+        ],
+        [
+         " ]",
+         "z"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It needs W(T), the total random move over the year, on the same random path. That's just the four draws added up: 0.8325.",
+     "speak": "It needs W of T, the total random move over the year, on the same random path. That's just the four draws added up: nought point eight three two five.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 140,
+       "y": 120,
+       "w": 520,
+       "h": 70,
+       "text": "W(T) = 0.8453 − 0.2330 + 0.0164 + 0.2038 = 0.8325",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "hl": "x",
+       "part": "w",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now plug in. Mu minus sigma squared over two is 0.0550. Sigma times W(T) is 0.2497. So the exact value is 100 times e to the 0.3047, which is 135.63.",
+     "speak": "Now plug in. Mu minus sigma squared over two is nought point nought five five nought. Sigma times W of T is nought point two four nine seven. So the exact value is 100 times e to the nought point three nought four seven, which is 135 point six three.",
+     "do": [
+      {
+       "hl": "x"
+      },
+      {
+       "eq": "x2",
+       "x": 400,
+       "y": 230,
+       "size": 32,
+       "parts": [
+        [
+         "= 100 · exp[ ",
+         "a"
+        ],
+        [
+         "0.0550",
+         "d",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "0.2497",
+         "w",
+         "amber"
+        ],
+        [
+         " ] = ",
+         "z"
+        ],
+        [
+         "135.63",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Euler-Maruyama said 136.60. The exact answer is 135.63. The error is 0.98, about 0.72% of the level, from a very coarse grid of just four steps.",
+     "speak": "Oiler Maruyama said 136 point six nought. The exact answer is 135 point six three. The error is nought point nine eight, about nought point seven two percent of the level, from a very coarse grid of just four steps.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 60,
+       "y": 290,
+       "w": 210,
+       "h": 80,
+       "text": "Euler: 136.60",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "x4",
+       "x": 295,
+       "y": 290,
+       "w": 210,
+       "h": 80,
+       "text": "exact: 135.63",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "x5",
+       "x": 530,
+       "y": 290,
+       "w": 210,
+       "h": 80,
+       "text": "error: 0.98",
+       "size": 22,
+       "tone": "red",
+       "sub": "0.72% of level"
+      }
+     ]
+    },
+    {
+     "say": "One path is not proof of anything. It shows the mechanics of the check. Proving how fast the error shrinks needs many paths, at many step sizes. We'll get there.",
+     "do": [
+      {
+       "note": "x6",
+       "x": 400,
+       "y": 410,
+       "text": "one draw ≠ a convergence rate",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, with new numbers from the lesson. The price is 80. Drift 0.08, volatility 0.25, step 0.25, and the draw is minus 0.3.",
+     "speak": "Your turn, with new numbers from the lesson. The price is 80. Drift nought point nought eight, volatility nought point two five, step nought point two five, and the draw is minus nought point three.",
+     "do": [
+      {
+       "eq": "y",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "Xₙ₊₁ = Xₙ + ",
+         "a"
+        ],
+        [
+         "μ Xₙ Δt",
+         "d",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "σ Xₙ ΔWₙ",
+         "s",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "box": "y1",
+       "x": 120,
+       "y": 125,
+       "w": 560,
+       "h": 70,
+       "text": "Xₙ = 80 · μ = 0.08 · σ = 0.25 · Δt = 0.25 · ΔW = −0.3",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Work out the drift term, the shock term, and the next value. Pause and try it.",
+     "ask": {
+      "q": "X = 80, μ = 0.08, σ = 0.25, Δt = 0.25, ΔW = −0.3. Drift term, shock term, next value?",
+      "wait": 10
+     },
+     "do": []
+    },
+    {
+     "say": "The drift term is 0.08 times 80 times 0.25, which is 1.6. The shock term is 0.25 times 80 times minus 0.3, which is minus 6. So the next value is 75.6.",
+     "speak": "The drift term is nought point nought eight times 80 times nought point two five, which is 1 point six. The shock term is nought point two five times 80 times minus nought point three, which is minus 6. So the next value is 75 point six.",
+     "do": [
+      {
+       "box": "y2",
+       "x": 60,
+       "y": 230,
+       "w": 210,
+       "h": 80,
+       "text": "drift",
+       "size": 22,
+       "tone": "blue",
+       "sub": "+1.60"
+      },
+      {
+       "box": "y3",
+       "x": 295,
+       "y": 230,
+       "w": 210,
+       "h": 80,
+       "text": "shock",
+       "size": 22,
+       "tone": "amber",
+       "sub": "−6.00"
+      },
+      {
+       "box": "y4",
+       "x": 530,
+       "y": 230,
+       "w": 210,
+       "h": 80,
+       "text": "next value",
+       "size": 22,
+       "tone": "green",
+       "sub": "75.60"
+      }
+     ]
+    },
+    {
+     "say": "Same pattern as before. The shock is much bigger than the drift, and it sets the direction.",
+     "do": [
+      {
+       "note": "y5",
+       "x": 400,
+       "y": 370,
+       "text": "the shock, not the drift, decides each step",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The path between the points",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the true path, in blue, driven by exactly the same randomness, just filled in at fine time resolution between the four quarter points.",
+     "do": [
+      {
+       "chart": "q",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 330,
+       "title": "same randomness: true path vs four Euler steps",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        90,
+        150
+       ],
+       "yt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         120,
+         "120"
+        ],
+        [
+         140,
+         "140"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         0.75,
+         "0.75"
+        ],
+        [
+         1,
+         "1 year"
+        ]
+       ],
+       "pl": 50,
+       "pr": 150
+      },
+      {
+       "series": "qt",
+       "chart": "q",
+       "pts": [
+        [
+         0.0,
+         100.0
+        ],
+        [
+         0.0078,
+         103.35
+        ],
+        [
+         0.0156,
+         102.62
+        ],
+        [
+         0.0234,
+         106.43
+        ],
+        [
+         0.0312,
+         107.71
+        ],
+        [
+         0.0391,
+         110.26
+        ],
+        [
+         0.0469,
+         112.7
+        ],
+        [
+         0.0547,
+         112.06
+        ],
+        [
+         0.0625,
+         113.56
+        ],
+        [
+         0.0703,
+         114.28
+        ],
+        [
+         0.0781,
+         113.33
+        ],
+        [
+         0.0859,
+         114.02
+        ],
+        [
+         0.0938,
+         120.38
+        ],
+        [
+         0.1016,
+         111.66
+        ],
+        [
+         0.1094,
+         111.65
+        ],
+        [
+         0.1172,
+         113.81
+        ],
+        [
+         0.125,
+         117.28
+        ],
+        [
+         0.1328,
+         122.35
+        ],
+        [
+         0.1406,
+         126.79
+        ],
+        [
+         0.1484,
+         123.11
+        ],
+        [
+         0.1562,
+         125.13
+        ],
+        [
+         0.1641,
+         122.08
+        ],
+        [
+         0.1719,
+         121.11
+        ],
+        [
+         0.1797,
+         122.46
+        ],
+        [
+         0.1875,
+         122.74
+        ],
+        [
+         0.1953,
+         127.61
+        ],
+        [
+         0.2031,
+         127.84
+        ],
+        [
+         0.2109,
+         129.82
+        ],
+        [
+         0.2188,
+         130.8
+        ],
+        [
+         0.2266,
+         134.5
+        ],
+        [
+         0.2344,
+         132.07
+        ],
+        [
+         0.2422,
+         134.37
+        ],
+        [
+         0.25,
+         130.65
+        ],
+        [
+         0.2578,
+         129.96
+        ],
+        [
+         0.2656,
+         132.36
+        ],
+        [
+         0.2734,
+         128.91
+        ],
+        [
+         0.2812,
+         131.13
+        ],
+        [
+         0.2891,
+         130.94
+        ],
+        [
+         0.2969,
+         133.75
+        ],
+        [
+         0.3047,
+         129.21
+        ],
+        [
+         0.3125,
+         127.83
+        ],
+        [
+         0.3203,
+         130.14
+        ],
+        [
+         0.3281,
+         123.38
+        ],
+        [
+         0.3359,
+         127.01
+        ],
+        [
+         0.3438,
+         125.46
+        ],
+        [
+         0.3516,
+         127.59
+        ],
+        [
+         0.3594,
+         130.29
+        ],
+        [
+         0.3672,
+         129.38
+        ],
+        [
+         0.375,
+         126.48
+        ],
+        [
+         0.3828,
+         126.19
+        ],
+        [
+         0.3906,
+         123.59
+        ],
+        [
+         0.3984,
+         124.05
+        ],
+        [
+         0.4062,
+         125.28
+        ],
+        [
+         0.4141,
+         129.06
+        ],
+        [
+         0.4219,
+         123.36
+        ],
+        [
+         0.4297,
+         127.18
+        ],
+        [
+         0.4375,
+         125.85
+        ],
+        [
+         0.4453,
+         127.38
+        ],
+        [
+         0.4531,
+         127.46
+        ],
+        [
+         0.4609,
+         126.83
+        ],
+        [
+         0.4688,
+         125.92
+        ],
+        [
+         0.4766,
+         125.88
+        ],
+        [
+         0.4844,
+         121.56
+        ],
+        [
+         0.4922,
+         125.1
+        ],
+        [
+         0.5,
+         123.51
+        ],
+        [
+         0.5078,
+         120.86
+        ],
+        [
+         0.5156,
+         121.7
+        ],
+        [
+         0.5234,
+         121.84
+        ],
+        [
+         0.5312,
+         119.95
+        ],
+        [
+         0.5391,
+         117.54
+        ],
+        [
+         0.5469,
+         115.51
+        ],
+        [
+         0.5547,
+         116.71
+        ],
+        [
+         0.5625,
+         116.88
+        ],
+        [
+         0.5703,
+         117.5
+        ],
+        [
+         0.5781,
+         118.34
+        ],
+        [
+         0.5859,
+         116.82
+        ],
+        [
+         0.5938,
+         117.77
+        ],
+        [
+         0.6016,
+         113.93
+        ],
+        [
+         0.6094,
+         117.01
+        ],
+        [
+         0.6172,
+         115.21
+        ],
+        [
+         0.625,
+         111.07
+        ],
+        [
+         0.6328,
+         112.85
+        ],
+        [
+         0.6406,
+         112.41
+        ],
+        [
+         0.6484,
+         115.73
+        ],
+        [
+         0.6562,
+         120.98
+        ],
+        [
+         0.6641,
+         119.79
+        ],
+        [
+         0.6719,
+         120.29
+        ],
+        [
+         0.6797,
+         121.04
+        ],
+        [
+         0.6875,
+         119.56
+        ],
+        [
+         0.6953,
+         116.12
+        ],
+        [
+         0.7031,
+         120.88
+        ],
+        [
+         0.7109,
+         122.8
+        ],
+        [
+         0.7188,
+         127.79
+        ],
+        [
+         0.7266,
+         127.62
+        ],
+        [
+         0.7344,
+         126.42
+        ],
+        [
+         0.7422,
+         123.61
+        ],
+        [
+         0.75,
+         125.84
+        ],
+        [
+         0.7578,
+         123.01
+        ],
+        [
+         0.7656,
+         120.63
+        ],
+        [
+         0.7734,
+         124.81
+        ],
+        [
+         0.7812,
+         124.85
+        ],
+        [
+         0.7891,
+         135.54
+        ],
+        [
+         0.7969,
+         135.15
+        ],
+        [
+         0.8047,
+         134.74
+        ],
+        [
+         0.8125,
+         137.64
+        ],
+        [
+         0.8203,
+         135.77
+        ],
+        [
+         0.8281,
+         136.76
+        ],
+        [
+         0.8359,
+         136.08
+        ],
+        [
+         0.8438,
+         134.13
+        ],
+        [
+         0.8516,
+         133.86
+        ],
+        [
+         0.8594,
+         134.5
+        ],
+        [
+         0.8672,
+         137.04
+        ],
+        [
+         0.875,
+         137.23
+        ],
+        [
+         0.8828,
+         135.55
+        ],
+        [
+         0.8906,
+         135.02
+        ],
+        [
+         0.8984,
+         131.64
+        ],
+        [
+         0.9062,
+         134.88
+        ],
+        [
+         0.9141,
+         130.2
+        ],
+        [
+         0.9219,
+         133.2
+        ],
+        [
+         0.9297,
+         132.93
+        ],
+        [
+         0.9375,
+         129.75
+        ],
+        [
+         0.9453,
+         130.86
+        ],
+        [
+         0.9531,
+         128.74
+        ],
+        [
+         0.9609,
+         133.02
+        ],
+        [
+         0.9688,
+         132.07
+        ],
+        [
+         0.9766,
+         133.32
+        ],
+        [
+         0.9844,
+         133.66
+        ],
+        [
+         0.9922,
+         133.75
+        ],
+        [
+         1.0,
+         135.63
+        ],
+        [
+         1.0,
+         135.63
+        ]
+       ],
+       "tone": "blue",
+       "ms": 2200,
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "And here are Euler-Maruyama's four straight segments, in red.",
+     "speak": "And here are Oiler Maruyama's four straight segments, in red.",
+     "do": [
+      {
+       "series": "qe",
+       "chart": "q",
+       "pts": [
+        [
+         0.0,
+         100
+        ],
+        [
+         0.25,
+         127.86
+        ],
+        [
+         0.5,
+         122.12
+        ],
+        [
+         0.75,
+         125.77
+        ],
+        [
+         1.0,
+         136.6
+        ]
+       ],
+       "tone": "red",
+       "ms": 1200
+      },
+      {
+       "dot": "qd0",
+       "chart": "q",
+       "at": [
+        0.0,
+        100
+       ],
+       "text": ""
+      },
+      {
+       "dot": "qd1",
+       "chart": "q",
+       "at": [
+        0.25,
+        127.86
+       ],
+       "text": ""
+      },
+      {
+       "dot": "qd2",
+       "chart": "q",
+       "at": [
+        0.5,
+        122.12
+       ],
+       "text": ""
+      },
+      {
+       "dot": "qd3",
+       "chart": "q",
+       "at": [
+        0.75,
+        125.77
+       ],
+       "text": ""
+      },
+      {
+       "dot": "qd4",
+       "chart": "q",
+       "at": [
+        1.0,
+        136.6
+       ],
+       "text": ""
+      }
+     ]
+    },
+    {
+     "say": "The red path gets the overall drift and the rough shape. But with only four straight lines, it can't follow the wiggles in between. It even ends at a different value.",
+     "do": [
+      {
+       "dot": "qx",
+       "chart": "q",
+       "at": [
+        1,
+        135.63
+       ],
+       "text": "exact 135.63",
+       "dx": 12,
+       "dy": 12,
+       "anchor": "start"
+      },
+      {
+       "dot": "qy",
+       "chart": "q",
+       "at": [
+        1,
+        136.6049
+       ],
+       "text": "Euler 136.60",
+       "dx": 12,
+       "dy": -12,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "That gap, between the true path and its coarse copy, is what the next idea measures.",
+     "do": [
+      {
+       "note": "q9",
+       "x": 400,
+       "y": 420,
+       "text": "the gap between the paths = the strong error",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two kinds of accurate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How accurate is this scheme? That is really two different questions, and mixing them up is the most common confusion in this subject.",
+     "do": [
+      {
+       "note": "a0",
+       "x": 400,
+       "y": 40,
+       "text": "\"how accurate?\" is two questions",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Strong accuracy asks: did I get this one person's actual stumbling path right, step for step? It measures the average size of the gap between the simulated endpoint and the true one, on the same random path.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "strong: does the path match?",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "eq": "a2",
+       "x": 210,
+       "y": 200,
+       "size": 21,
+       "parts": [
+        [
+         "avg | simulated end − true end |",
+         "a",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Weak accuracy only asks: if I simulate a thousand people, does the average outcome look right? It compares the average of some function of the endpoint, like an option payoff, not the paths themselves.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "weak: do the statistics match?",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "eq": "a4",
+       "x": 590,
+       "y": 200,
+       "size": 21,
+       "parts": [
+        [
+         "| avg f(simulated) − avg f(true) |",
+         "a",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "You can get the average right while getting nearly every single path wrong in its details.",
+     "do": [
+      {
+       "icon": "ic1",
+       "name": "person",
+       "x": 160,
+       "y": 255,
+       "s": 0.85,
+       "label": "one walker"
+      },
+      {
+       "icon": "ic2",
+       "name": "crowd",
+       "x": 540,
+       "y": 255,
+       "s": 0.85,
+       "label": "a thousand walkers"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which one does a payoff need?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Which one matters depends on what you're pricing.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 60,
+       "w": 340,
+       "h": 80,
+       "text": "needs STRONG",
+       "size": 22,
+       "tone": "blue",
+       "sub": "the path itself"
+      },
+      {
+       "box": "u2",
+       "x": 420,
+       "y": 60,
+       "w": 340,
+       "h": 80,
+       "text": "needs WEAK",
+       "size": 22,
+       "tone": "purple",
+       "sub": "only the endpoint"
+      }
+     ]
+    },
+    {
+     "say": "If the payoff depends on the path, you need strong accuracy. A barrier option, which switches on or off if the price touches a level. An Asian option, which pays on an average price. Or hedging along a simulated path.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 165,
+       "w": 340,
+       "h": 160,
+       "text": "barrier options\nAsian options\nhedging along a path",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "If only the final price matters, like a plain European option, you need only weak accuracy. The scheme may get every path wrong, as long as the spread of endpoints comes out right.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 420,
+       "y": 165,
+       "w": 340,
+       "h": 160,
+       "text": "plain European call\nor put",
+       "size": 22
+      },
+      {
+       "note": "u5",
+       "x": 400,
+       "y": 380,
+       "text": "the same scheme, two very different accuracy needs",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The two speeds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "We measure how fast each error shrinks as the step gets smaller. A scheme has order gamma if its error behaves like Δt to the power gamma.",
+     "speak": "We measure how fast each error shrinks as the step gets smaller. A scheme has order gamma if its error behaves like delta t to the power gamma.",
+     "do": [
+      {
+       "eq": "o",
+       "x": 400,
+       "y": 70,
+       "size": 40,
+       "parts": [
+        [
+         "error ∝ ",
+         "a"
+        ],
+        [
+         "(Δt)",
+         "b"
+        ],
+        [
+         " to the power ",
+         "p"
+        ],
+        [
+         "γ",
+         "g",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The standard result, from Kloeden and Platen in 1992: Euler-Maruyama has strong order 0.5, and weak order 1.0.",
+     "speak": "The standard result, from Kloeden and Platen in 1992: Oiler Maruyama has strong order nought point five, and weak order 1 point nought.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 90,
+       "y": 120,
+       "w": 290,
+       "h": 90,
+       "text": "strong order",
+       "size": 22,
+       "tone": "blue",
+       "sub": "0.5"
+      },
+      {
+       "box": "o2",
+       "x": 420,
+       "y": 120,
+       "w": 290,
+       "h": 90,
+       "text": "weak order",
+       "size": 22,
+       "tone": "purple",
+       "sub": "1.0"
+      }
+     ]
+    },
+    {
+     "say": "So here's a question. With strong order 0.5, if you halve the step, by how much does the path error shrink? Pause and decide.",
+     "speak": "So here's a question. With strong order nought point five, if you halve the step, by how much does the path error shrink? Pause and decide.",
+     "ask": {
+      "q": "Strong order 0.5: halve the step size. The path error shrinks by what factor?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Only by about 1.41 times, the square root of 2. Slow going. With order 1.0, halving the step halves the error.",
+     "speak": "Only by about 1 point four one times, the square root of 2. Slow going. With order 1 point nought, halving the step halves the error.",
+     "do": [
+      {
+       "sub": "o1",
+       "text": "0.5: halve Δt → error ÷ 1.41"
+      },
+      {
+       "sub": "o2",
+       "text": "1.0: halve Δt → error ÷ 2"
+      }
+     ]
+    },
+    {
+     "say": "That's why a vanilla pricer can live with a fairly coarse Euler grid, while a barrier pricer can't. The average converges at double the rate of the path.",
+     "speak": "That's why a vanilla pricer can live with a fairly coarse Oiler grid, while a barrier pricer can't. The average converges at double the rate of the path.",
+     "do": [
+      {
+       "note": "o3",
+       "x": 400,
+       "y": 290,
+       "text": "the average converges at double the rate of the path",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "note": "o4",
+       "x": 400,
+       "y": 340,
+       "text": "coarse grid: fine for vanillas, risky for barriers",
+       "size": 20,
+       "anchor": "middle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The term Euler throws away",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Can we make the path itself more accurate? Euler-Maruyama's weak spot is a term it drops. Expand the equation the way Itô's lemma does, and the next term involves ΔW squared. Euler simply discards it.",
+     "speak": "Can we make the path itself more accurate? Oiler Maruyama's weak spot is a term it drops. Expand the equation the way Ito's lemma does, and the next term involves delta W squared. Oiler simply discards it.",
+     "do": [
+      {
+       "eq": "mi",
+       "x": 400,
+       "y": 80,
+       "size": 32,
+       "parts": [
+        [
+         "Xₙ₊₁ = Xₙ + μΔt + σΔWₙ",
+         "a"
+        ],
+        [
+         " + ½σσ′(ΔWₙ² − Δt)",
+         "m",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The Milstein scheme, from 1974, keeps it. One extra correction, shown in green.",
+     "do": [
+      {
+       "reveal": "mi",
+       "part": "m"
+      },
+      {
+       "hl": "mi",
+       "part": "m",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here σ′ is how fast the volatility itself changes as the level moves. Euler assumes the wobbliness stays constant through each step. Milstein corrects for the wobbliness changing a little as you go.",
+     "speak": "Here sigma prime is how fast the volatility itself changes as the level moves. Oiler assumes the wobbliness stays constant through each step. Milstein corrects for the wobbliness changing a little as you go.",
+     "do": [
+      {
+       "box": "mb",
+       "x": 120,
+       "y": 140,
+       "w": 560,
+       "h": 80,
+       "text": "σ′ = how fast σ changes with the level",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Why ΔW squared minus Δt? The squared draw averages out to Δt, so the bracket averages zero. It's the same flavour as Itô's extra term, but applied to the volatility itself.",
+     "speak": "Why delta W squared minus delta t? The squared draw averages out to delta t, so the bracket averages zero. It's the same flavour as Ito's extra term, but applied to the volatility itself.",
+     "do": [
+      {
+       "box": "mc",
+       "x": 120,
+       "y": 245,
+       "w": 560,
+       "h": 80,
+       "text": "ΔW² averages Δt → bracket averages 0",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The payoff: strong order rises from 0.5 to 1.0. A real, provable gain in tracking the path.",
+     "speak": "The payoff: strong order rises from nought point five to 1 point nought. A real, provable gain in tracking the path.",
+     "do": [
+      {
+       "hl": "mi"
+      },
+      {
+       "note": "md",
+       "x": 400,
+       "y": 380,
+       "text": "Milstein: strong order 0.5 → 1.0",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Milstein for GBM",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For GBM this is easy. Sigma of x is sigma times x, so its slope, σ′, is just the constant sigma.",
+     "speak": "For G B M this is easy. Sigma of x is sigma times x, so its slope, sigma prime, is just the constant sigma.",
+     "do": [
+      {
+       "eq": "mg",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "σ(x) = σx  ⇒  ",
+         "a"
+        ],
+        [
+         "σ′ = σ",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "eq": "mh",
+       "x": 400,
+       "y": 130,
+       "size": 30,
+       "parts": [
+        [
+         "extra term = ",
+         "a"
+        ],
+        [
+         "½ σ² Xₙ (ΔWₙ² − Δt)",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Let's run it on the worked example's first step. Half of 0.09, times 100, times 0.8453 squared minus 0.25.",
+     "speak": "Let's run it on the worked example's first step. Half of nought point nought nine, times 100, times nought point eight four five three squared minus nought point two five.",
+     "do": [
+      {
+       "box": "mm",
+       "x": 80,
+       "y": 180,
+       "w": 640,
+       "h": 70,
+       "text": "½ × 0.09 × 100 × (0.7145 − 0.25) = 4.5 × 0.4645 = 2.09",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So Milstein would add 2.09 to that first step, landing at 129.95 instead of 127.86. The exact value at that moment, on the same draw, is 130.65. Milstein's step lands much closer.",
+     "speak": "So Milstein would add 2 point nought nine to that first step, landing at 129 point nine five instead of 127 point eight six. The exact value at that moment, on the same draw, is 130 point six five. Milstein's step lands much closer.",
+     "do": [
+      {
+       "box": "mn",
+       "x": 40,
+       "y": 270,
+       "w": 230,
+       "h": 80,
+       "text": "Euler step 1",
+       "size": 22,
+       "tone": "blue",
+       "sub": "127.86"
+      },
+      {
+       "box": "mo",
+       "x": 285,
+       "y": 270,
+       "w": 230,
+       "h": 80,
+       "text": "Milstein step 1",
+       "size": 22,
+       "tone": "green",
+       "sub": "129.95"
+      },
+      {
+       "box": "mx",
+       "x": 530,
+       "y": 270,
+       "w": 230,
+       "h": 80,
+       "text": "exact at t = 0.25",
+       "size": 21,
+       "tone": "purple",
+       "sub": "130.65"
+      }
+     ]
+    },
+    {
+     "say": "For a general local-volatility surface, the cost is real. You must derive σ′, or estimate it numerically, which adds an error of its own.",
+     "speak": "For a general local-volatility surface, the cost is real. You must derive sigma prime, or estimate it numerically, which adds an error of its own.",
+     "do": [
+      {
+       "note": "mp",
+       "x": 400,
+       "y": 400,
+       "text": "general surfaces: σ′ has to be derived or estimated",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The convergence study",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real test from the lesson: 20,000 simulated paths of GBM, with drift 0.08 and volatility 0.25, at six step counts from 4 to 128 steps a year.",
+     "speak": "Now the real test from the lesson: 20,000 simulated paths of G B M, with drift nought point nought eight and volatility nought point two five, at six step counts from 4 to 128 steps a year.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 340,
+       "title": "path error vs steps per year (log scales)",
+       "xd": [
+        1.7,
+        7.3
+       ],
+       "yd": [
+        -2.05,
+        0.45
+       ],
+       "yt": [
+        [
+         0,
+         "1"
+        ],
+        [
+         -1,
+         "0.1"
+        ],
+        [
+         -2,
+         "0.01"
+        ]
+       ],
+       "xt": [
+        [
+         2.0,
+         "4"
+        ],
+        [
+         3.0,
+         "8"
+        ],
+        [
+         4.0,
+         "16"
+        ],
+        [
+         5.0,
+         "32"
+        ],
+        [
+         6.0,
+         "64"
+        ],
+        [
+         7.0,
+         "128"
+        ]
+       ],
+       "pl": 50,
+       "pr": 24
+      }
+     ]
+    },
+    {
+     "say": "Euler-Maruyama's average path error falls from 1.82 to 0.33. About 1.4 times smaller each time the steps double. The fitted slope is 0.49, right on the theory's 0.5.",
+     "speak": "Oiler Maruyama's average path error falls from 1 point eight two to nought point three three. About 1 point four times smaller each time the steps double. The fitted slope is nought point four nine, right on the theory's nought point five.",
+     "do": [
+      {
+       "series": "em",
+       "chart": "c",
+       "pts": [
+        [
+         2.0,
+         0.259
+        ],
+        [
+         3.0,
+         0.117
+        ],
+        [
+         4.0,
+         -0.026
+        ],
+        [
+         5.0,
+         -0.173
+        ],
+        [
+         6.0,
+         -0.325
+        ],
+        [
+         7.0,
+         -0.478
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1300,
+       "label": "Euler: 1.82 → 0.33, slope 0.49",
+       "lat": [
+        6.3,
+        0.05
+       ],
+       "ldx": 0,
+       "ldy": 0,
+       "lsize": 17
+      }
+     ]
+    },
+    {
+     "say": "Milstein falls from 0.42 to 0.014. It halves every time. Fitted slope 0.98, right on the theory's 1.0.",
+     "speak": "Milstein falls from nought point four two to nought point nought one four. It halves every time. Fitted slope nought point nine eight, right on the theory's 1 point nought.",
+     "do": [
+      {
+       "series": "mil",
+       "chart": "c",
+       "pts": [
+        [
+         2.0,
+         -0.377
+        ],
+        [
+         3.0,
+         -0.662
+        ],
+        [
+         4.0,
+         -0.955
+        ],
+        [
+         5.0,
+         -1.25
+        ],
+        [
+         6.0,
+         -1.55
+        ],
+        [
+         7.0,
+         -1.848
+        ]
+       ],
+       "tone": "green",
+       "ms": 1300,
+       "label": "Milstein: 0.42 → 0.014, slope 0.98",
+       "lat": [
+        5.4,
+        -0.75
+       ],
+       "ldx": 0,
+       "ldy": 0,
+       "lsize": 17
+      }
+     ]
+    },
+    {
+     "say": "And Milstein's line sits below Euler's at every step size tested, not just in the limit. A study exactly like this is how you check a new engine converges as the theory promises.",
+     "speak": "And Milstein's line sits below Oiler's at every step size tested, not just in the limit. A study exactly like this is how you check a new engine converges as the theory promises.",
+     "do": [
+      {
+       "note": "cn",
+       "x": 400,
+       "y": 425,
+       "text": "Milstein lower at every step size tested",
+       "size": 20,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why not always Milstein?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So why doesn't everyone use Milstein? Two costs.",
+     "do": [
+      {
+       "note": "w0",
+       "x": 400,
+       "y": 45,
+       "text": "Milstein is not free",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First, it needs σ′, the derivative of the volatility. That's trivial for GBM, but a real burden for a volatility surface defined only by numbers.",
+     "speak": "First, it needs sigma prime, the derivative of the volatility. That's trivial for G B M, but a real burden for a volatility surface defined only by numbers.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 90,
+       "w": 680,
+       "h": 80,
+       "text": "1. it needs σ′ for every model",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, with several correlated assets, the full Milstein scheme needs an extra random integral called the Lévy area. It's expensive to simulate accurately.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 80,
+       "text": "2. many assets: the Lévy area, expensive to simulate",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So many multi-asset engines stay with plain Euler-Maruyama. They accept the slower path accuracy, and use finer steps where the path matters.",
+     "speak": "So many multi-asset engines stay with plain Oiler Maruyama. They accept the slower path accuracy, and use finer steps where the path matters.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 90,
+       "text": "many multi-asset engines: plain Euler",
+       "size": 22,
+       "tone": "green",
+       "sub": "+ finer steps where the path matters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach the trading floor? Closed formulas exist for European options under simple models. But Asian options, barriers, and almost anything with stochastic volatility have none.",
+     "do": [
+      {
+       "note": "h0",
+       "x": 400,
+       "y": 45,
+       "text": "pricing the options no formula covers",
+       "size": 24,
+       "anchor": "middle",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Milstein published his correction in 1974. In 1977, Phelim Boyle priced options by simulating price paths. In 1990, Kemna and Vorst used simulation for average-rate options. In 2008, Andersen gave a special scheme for the Heston model, where plain Euler is biased.",
+     "speak": "Milstein published his correction in 1974. In 1977, Phelim Boyle priced options by simulating price paths. In 1990, Kemna and Vorst used simulation for average-rate options. In 2008, Andersen gave a special scheme for the Heston model, where plain Oiler is biased.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 30,
+       "y": 90,
+       "w": 170,
+       "h": 90,
+       "text": "1974",
+       "size": 22,
+       "tone": "blue",
+       "sub": "Milstein"
+      },
+      {
+       "box": "h2",
+       "x": 220,
+       "y": 90,
+       "w": 170,
+       "h": 90,
+       "text": "1977",
+       "size": 22,
+       "tone": "blue",
+       "sub": "Boyle"
+      },
+      {
+       "box": "h3",
+       "x": 410,
+       "y": 90,
+       "w": 170,
+       "h": 90,
+       "text": "1990",
+       "size": 22,
+       "tone": "blue",
+       "sub": "Kemna & Vorst"
+      },
+      {
+       "box": "h4",
+       "x": 600,
+       "y": 90,
+       "w": 170,
+       "h": 90,
+       "text": "2008",
+       "size": 22,
+       "tone": "blue",
+       "sub": "Andersen"
+      }
+     ]
+    },
+    {
+     "say": "Today the Euler step is the inner loop of exotic option pricers, of counterparty-exposure engines called CVA, and of simulated value-at-risk, VaR.",
+     "speak": "Today the Oiler step is the inner loop of exotic option pricers, of counterparty-exposure engines called C V A, and of simulated value-at-risk, V A R.",
+     "do": [
+      {
+       "box": "h5",
+       "x": 30,
+       "y": 220,
+       "w": 230,
+       "h": 80,
+       "text": "exotic pricers",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "h6",
+       "x": 285,
+       "y": 220,
+       "w": 230,
+       "h": 80,
+       "text": "CVA engines",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "h7",
+       "x": 540,
+       "y": 220,
+       "w": 230,
+       "h": 80,
+       "text": "simulated VaR",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That makes the time step a risk choice. Too coarse, and bias leaks into the price.",
+     "do": [
+      {
+       "note": "h8",
+       "x": 400,
+       "y": 360,
+       "text": "the time step is a risk choice",
+       "size": 26,
+       "anchor": "middle",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The barrier trap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the classic trap. A desk prices vanilla currency calls with Euler-Maruyama on a daily grid, and the prices have converged nicely.",
+     "speak": "Here's the classic trap. A desk prices vanilla currency calls with Oiler Maruyama on a daily grid, and the prices have converged nicely.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 300,
+       "title": "one simulated path, checked once a day",
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        91,
+        108
+       ],
+       "yt": [
+        [
+         95,
+         "barrier"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         105,
+         "105"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "day 0"
+        ],
+        [
+         1,
+         "day 1"
+        ],
+        [
+         2,
+         "day 2"
+        ],
+        [
+         3,
+         "day 3"
+        ],
+        [
+         4,
+         "day 4"
+        ],
+        [
+         5,
+         "day 5"
+        ],
+        [
+         6,
+         "day 6"
+        ]
+       ],
+       "pl": 70,
+       "pr": 24
+      },
+      {
+       "series": "rb",
+       "chart": "r",
+       "pts": [
+        [
+         0,
+         95.0
+        ],
+        [
+         6,
+         95.0
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Now a client wants a down-and-in call. It only comes alive if the price touches a lower barrier before expiry. Look at this path: checked once a day, it never touches.",
+     "do": [
+      {
+       "series": "rd",
+       "chart": "r",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         96.36
+        ],
+        [
+         2,
+         99.2
+        ],
+        [
+         3,
+         98.51
+        ],
+        [
+         4,
+         97.09
+        ],
+        [
+         5,
+         101.72
+        ],
+        [
+         6,
+         99.39
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900
+      },
+      {
+       "dot": "rp0",
+       "chart": "r",
+       "at": [
+        0,
+        100.0
+       ],
+       "text": ""
+      },
+      {
+       "dot": "rp1",
+       "chart": "r",
+       "at": [
+        1,
+        96.36
+       ],
+       "text": ""
+      },
+      {
+       "dot": "rp2",
+       "chart": "r",
+       "at": [
+        2,
+        99.2
+       ],
+       "text": ""
+      },
+      {
+       "dot": "rp3",
+       "chart": "r",
+       "at": [
+        3,
+        98.51
+       ],
+       "text": ""
+      },
+      {
+       "dot": "rp4",
+       "chart": "r",
+       "at": [
+        4,
+        97.09
+       ],
+       "text": ""
+      },
+      {
+       "dot": "rp5",
+       "chart": "r",
+       "at": [
+        5,
+        101.72
+       ],
+       "text": ""
+      },
+      {
+       "dot": "rp6",
+       "chart": "r",
+       "at": [
+        6,
+        99.39
+       ],
+       "text": ""
+      }
+     ]
+    },
+    {
+     "say": "But the finer path in between dips right through the barrier. The daily grid stepped over the touch.",
+     "do": [
+      {
+       "series": "rf",
+       "chart": "r",
+       "pts": [
+        [
+         0.0,
+         100.0
+        ],
+        [
+         0.05,
+         98.31
+        ],
+        [
+         0.1,
+         97.37
+        ],
+        [
+         0.15,
+         95.99
+        ],
+        [
+         0.2,
+         95.96
+        ],
+        [
+         0.25,
+         97.25
+        ],
+        [
+         0.3,
+         97.64
+        ],
+        [
+         0.35,
+         98.94
+        ],
+        [
+         0.4,
+         98.92
+        ],
+        [
+         0.45,
+         99.69
+        ],
+        [
+         0.5,
+         99.06
+        ],
+        [
+         0.55,
+         99.4
+        ],
+        [
+         0.6,
+         98.7
+        ],
+        [
+         0.65,
+         98.5
+        ],
+        [
+         0.7,
+         98.54
+        ],
+        [
+         0.75,
+         98.39
+        ],
+        [
+         0.8,
+         96.68
+        ],
+        [
+         0.85,
+         97.44
+        ],
+        [
+         0.9,
+         98.01
+        ],
+        [
+         0.95,
+         98.39
+        ],
+        [
+         1.0,
+         96.36
+        ],
+        [
+         1.05,
+         96.56
+        ],
+        [
+         1.1,
+         94.99
+        ],
+        [
+         1.15,
+         94.98
+        ],
+        [
+         1.2,
+         96.0
+        ],
+        [
+         1.25,
+         95.4
+        ],
+        [
+         1.3,
+         94.82
+        ],
+        [
+         1.35,
+         93.53
+        ],
+        [
+         1.4,
+         94.71
+        ],
+        [
+         1.45,
+         96.46
+        ],
+        [
+         1.5,
+         96.83
+        ],
+        [
+         1.55,
+         96.45
+        ],
+        [
+         1.6,
+         96.87
+        ],
+        [
+         1.65,
+         97.65
+        ],
+        [
+         1.7,
+         97.23
+        ],
+        [
+         1.75,
+         97.67
+        ],
+        [
+         1.8,
+         98.12
+        ],
+        [
+         1.85,
+         99.35
+        ],
+        [
+         1.9,
+         99.51
+        ],
+        [
+         1.95,
+         100.68
+        ],
+        [
+         2.0,
+         99.2
+        ],
+        [
+         2.05,
+         100.75
+        ],
+        [
+         2.1,
+         101.18
+        ],
+        [
+         2.15,
+         102.47
+        ],
+        [
+         2.2,
+         102.0
+        ],
+        [
+         2.25,
+         101.93
+        ],
+        [
+         2.3,
+         100.92
+        ],
+        [
+         2.35,
+         100.73
+        ],
+        [
+         2.4,
+         100.09
+        ],
+        [
+         2.45,
+         100.28
+        ],
+        [
+         2.5,
+         99.6
+        ],
+        [
+         2.55,
+         99.27
+        ],
+        [
+         2.6,
+         98.88
+        ],
+        [
+         2.65,
+         98.92
+        ],
+        [
+         2.7,
+         99.43
+        ],
+        [
+         2.75,
+         98.79
+        ],
+        [
+         2.8,
+         98.36
+        ],
+        [
+         2.85,
+         97.95
+        ],
+        [
+         2.9,
+         97.59
+        ],
+        [
+         2.95,
+         97.62
+        ],
+        [
+         3.0,
+         98.51
+        ],
+        [
+         3.05,
+         99.04
+        ],
+        [
+         3.1,
+         98.6
+        ],
+        [
+         3.15,
+         99.29
+        ],
+        [
+         3.2,
+         99.3
+        ],
+        [
+         3.25,
+         99.02
+        ],
+        [
+         3.3,
+         99.1
+        ],
+        [
+         3.35,
+         98.4
+        ],
+        [
+         3.4,
+         98.81
+        ],
+        [
+         3.45,
+         99.1
+        ],
+        [
+         3.5,
+         99.58
+        ],
+        [
+         3.55,
+         99.54
+        ],
+        [
+         3.6,
+         98.53
+        ],
+        [
+         3.65,
+         98.07
+        ],
+        [
+         3.7,
+         96.94
+        ],
+        [
+         3.75,
+         96.22
+        ],
+        [
+         3.8,
+         96.45
+        ],
+        [
+         3.85,
+         97.05
+        ],
+        [
+         3.9,
+         98.0
+        ],
+        [
+         3.95,
+         97.69
+        ],
+        [
+         4.0,
+         97.09
+        ],
+        [
+         4.05,
+         98.41
+        ],
+        [
+         4.1,
+         99.29
+        ],
+        [
+         4.15,
+         98.88
+        ],
+        [
+         4.2,
+         98.31
+        ],
+        [
+         4.25,
+         99.81
+        ],
+        [
+         4.3,
+         100.41
+        ],
+        [
+         4.35,
+         100.82
+        ],
+        [
+         4.4,
+         99.02
+        ],
+        [
+         4.45,
+         98.07
+        ],
+        [
+         4.5,
+         98.23
+        ],
+        [
+         4.55,
+         98.27
+        ],
+        [
+         4.6,
+         98.84
+        ],
+        [
+         4.65,
+         98.2
+        ],
+        [
+         4.7,
+         98.12
+        ],
+        [
+         4.75,
+         98.33
+        ],
+        [
+         4.8,
+         99.88
+        ],
+        [
+         4.85,
+         101.75
+        ],
+        [
+         4.9,
+         101.16
+        ],
+        [
+         4.95,
+         101.25
+        ],
+        [
+         5.0,
+         101.72
+        ],
+        [
+         5.05,
+         102.4
+        ],
+        [
+         5.1,
+         102.72
+        ],
+        [
+         5.15,
+         101.32
+        ],
+        [
+         5.2,
+         100.1
+        ],
+        [
+         5.25,
+         101.21
+        ],
+        [
+         5.3,
+         100.38
+        ],
+        [
+         5.35,
+         101.42
+        ],
+        [
+         5.4,
+         101.39
+        ],
+        [
+         5.45,
+         102.13
+        ],
+        [
+         5.5,
+         100.2
+        ],
+        [
+         5.55,
+         99.08
+        ],
+        [
+         5.6,
+         99.73
+        ],
+        [
+         5.65,
+         99.31
+        ],
+        [
+         5.7,
+         100.13
+        ],
+        [
+         5.75,
+         99.35
+        ],
+        [
+         5.8,
+         99.35
+        ],
+        [
+         5.85,
+         99.33
+        ],
+        [
+         5.9,
+         98.81
+        ],
+        [
+         5.95,
+         98.26
+        ],
+        [
+         6.0,
+         99.39
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1800,
+       "width": 2
+      },
+      {
+       "dot": "rl",
+       "chart": "r",
+       "at": [
+        1.35,
+        93.53
+       ],
+       "text": "touch missed",
+       "dy": 18
+      }
+     ]
+    },
+    {
+     "say": "A colleague says: run the barrier through the same engine and the same daily grid. What should you do? Pause and decide.",
+     "ask": {
+      "q": "Same daily grid for the barrier? Or ten times more paths? Or Milstein? Or something else?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "Run a convergence study for the barrier. Price it on finer and finer grids until the price stops moving. More paths don't help, since every path still checks only once a day. Milstein helps the path, but still only looks once a day, so you still check the step.",
+     "do": [
+      {
+       "note": "rr",
+       "x": 400,
+       "y": 405,
+       "text": "price on finer grids until the price stops moving",
+       "size": 22,
+       "anchor": "middle",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two errors, two levers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more trap. Shrinking Δt reduces one kind of error. Does it also reduce the random noise from only simulating a limited number of paths? Pause and decide.",
+     "speak": "One more trap. Shrinking delta t reduces one kind of error. Does it also reduce the random noise from only simulating a limited number of paths? Pause and decide.",
+     "ask": {
+      "q": "Does a smaller time step also reduce Monte Carlo noise from a finite number of paths?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 70,
+       "w": 320,
+       "h": 90,
+       "text": "smaller step Δt",
+       "size": 22,
+       "tone": "blue",
+       "sub": "cuts: ?"
+      }
+     ]
+    },
+    {
+     "say": "No. They're two separate errors with two separate levers. A smaller step cuts the discretization bias, the error from chopping time into pieces.",
+     "do": [
+      {
+       "sub": "t1",
+       "text": "cuts: discretization bias"
+      }
+     ]
+    },
+    {
+     "say": "Monte Carlo noise comes from averaging a finite number of paths. Only more paths cut it, and its standard error shrinks like one over the square root of the number of paths.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 70,
+       "w": 320,
+       "h": 90,
+       "text": "more paths",
+       "size": 22,
+       "tone": "purple",
+       "sub": "cuts: sampling noise"
+      },
+      {
+       "eq": "t3",
+       "x": 580,
+       "y": 210,
+       "size": 28,
+       "parts": [
+        [
+         "noise ∝ 1 / √paths",
+         "a",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And an order like 0.5 or 1.0 is about the average error across many runs. It promises nothing about any single path, which can still be far off.",
+     "speak": "And an order like nought point five or 1 point nought is about the average error across many runs. It promises nothing about any single path, which can still be far off.",
+     "do": [
+      {
+       "box": "t4",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 90,
+       "text": "an order is about the average error,\nnot a guarantee for one path",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it's used, and our desk",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners use all this? Euler-Maruyama is the default in almost every Monte Carlo library. It's simple, and its weak order 1.0 is enough for plain pricing.",
+     "speak": "How do practitioners use all this? Oiler Maruyama is the default in almost every Monte Carlo library. It's simple, and its weak order 1 point nought is enough for plain pricing.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 40,
+       "y": 60,
+       "w": 230,
+       "h": 120,
+       "text": "default:\nEuler-Maruyama",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Milstein, or higher-order schemes built the same way, get saved for path-dependent products: barriers, Asians, and early exercise.",
+     "do": [
+      {
+       "box": "g2",
+       "x": 285,
+       "y": 60,
+       "w": 230,
+       "h": 120,
+       "text": "upgrade where\nthe path matters",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And before trusting a new pricer, they run a convergence study like the one we saw, and check the slope against the theory.",
+     "do": [
+      {
+       "box": "g3",
+       "x": 530,
+       "y": 60,
+       "w": 230,
+       "h": 120,
+       "text": "check the slope:\n0.5 or 1.0?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "What about our own desk? This is a method lesson. The evidence ledger has no desk test of these schemes, so there's no desk result to report. It's maths to understand, not a trade signal.",
+     "do": [
+      {
+       "box": "g4",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 110,
+       "text": "our desk: no test of these schemes in the ledger",
+       "size": 22,
+       "tone": "purple",
+       "sub": "a method lesson, description not advice"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Euler-Maruyama is Euler's method plus a random shock each step, sized by the square root of the step.",
+     "speak": "Let's recap. Oiler Maruyama is Oiler's method plus a random shock each step, sized by the square root of the step.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30,
+       "anchor": "middle"
+      },
+      {
+       "box": "z1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "Euler-Maruyama = Euler + σ √Δt Z each step",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Strong accuracy asks whether the path matches. Weak asks whether the average matches. Euler-Maruyama is strong order 0.5, weak order 1.0, so match the step size to the payoff.",
+     "speak": "Strong accuracy asks whether the path matches. Weak asks whether the average matches. Oiler Maruyama is strong order nought point five, weak order 1 point nought, so match the step size to the payoff.",
+     "do": [
+      {
+       "box": "z2",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 80,
+       "text": "path: order 0.5 · average: order 1.0 → match step to payoff",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Milstein adds one term, a half sigma sigma prime, times ΔW squared minus Δt. That lifts strong order to 1.0, at the cost of needing σ′.",
+     "speak": "Milstein adds one term, a half sigma sigma prime, times delta W squared minus delta t. That lifts strong order to 1 point nought, at the cost of needing sigma prime.",
+     "do": [
+      {
+       "box": "z3",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 80,
+       "text": "Milstein: + ½σσ′(ΔW² − Δt) → path order 1.0",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator for one step, and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: a live one-step calculator and practice rounds",
+       "size": 19,
+       "anchor": "middle"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

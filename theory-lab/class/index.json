@@ -1044,6 +1044,13 @@
    "lesson": "lessons/sde-existence-uniqueness.html"
   },
   {
+   "slug": "sde-numerical-schemes",
+   "title": "Simulating random paths: Euler-Maruyama and Milstein, from scratch",
+   "minutes": 17,
+   "blurb": "How a computer steps a random price model forward, why path accuracy and average accuracy differ, and the one term Milstein adds.",
+   "lesson": "lessons/sde-numerical-schemes.html"
+  },
+  {
    "slug": "second-order-greeks",
    "title": "Second-order Greeks, from scratch",
    "minutes": 19,
