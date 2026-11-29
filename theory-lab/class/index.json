@@ -213,7 +213,7 @@
   {
    "slug": "options-contract-mechanics",
    "title": "Options contract mechanics, from scratch",
-   "minutes": 17,
+   "minutes": 19,
    "blurb": "What is actually printed on an option: per-share quotes and the multiplier, intrinsic and time value, the real cost of the spread, and how each market's contract ends.",
    "lesson": "lessons/options-contract-mechanics.html"
   },
