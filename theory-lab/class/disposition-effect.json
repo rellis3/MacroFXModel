@@ -1,0 +1,2846 @@
+{
+ "slug": "disposition-effect",
+ "title": "Selling winners, holding losers, from scratch",
+ "lesson": "lessons/disposition-effect.html",
+ "minutes": 18,
+ "blurb": "The disposition effect for beginners: why people bank winners and keep losers, how PGR and PLR measure it fairly, what 10,000 real accounts showed, and the tax it costs.",
+ "sources": [
+  "lessons/disposition-effect.html",
+  "js/deskEvidence.js: none (lesson verdict is untested; no ledger entry on how the desk's trades are closed)"
+ ],
+ "scenes": [
+  {
+   "title": "A box of toys",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine you have a box of toys to swap with friends. Some are now worth more than you paid. Some are worth less.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a box of toys to swap",
+       "size": 28
+      },
+      {
+       "box": "good",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "worth more now",
+       "sub": "the good ones",
+       "tone": "green"
+      },
+      {
+       "box": "bad",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "worth less now",
+       "sub": "the broken ones",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "You keep swapping away the good ones, because swapping a good toy feels like winning.",
+     "do": [
+      {
+       "box": "away",
+       "x": 60,
+       "y": 200,
+       "w": 320,
+       "h": 70,
+       "text": "swapped away",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And you keep the broken ones, because giving them up would mean admitting you made a bad swap.",
+     "do": [
+      {
+       "box": "kept",
+       "x": 420,
+       "y": 200,
+       "w": 320,
+       "h": 70,
+       "text": "kept, 'just in case'",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "After a while, your box is full of broken toys. That's the whole idea of this class. Investors do exactly this with stocks, and it has been measured in thousands of real accounts.",
+     "do": [
+      {
+       "box": "end",
+       "x": 160,
+       "y": 300,
+       "w": 480,
+       "h": 100,
+       "text": "a box full of broken toys",
+       "sub": "and it has been measured",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Selling winners, holding losers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 1985, Hersh Shefrin and Meir Statman gave it a name: the disposition effect. It's the habit of selling winners too early and riding losers too long.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the disposition effect (1985)",
+       "size": 28
+      },
+      {
+       "box": "def",
+       "x": 90,
+       "y": 75,
+       "w": 620,
+       "h": 80,
+       "text": "sell winners too early, ride losers too long",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why would anyone do that? Selling a winner closes a story with a happy ending. You were right, and the gain is safe.",
+     "do": [
+      {
+       "box": "w",
+       "x": 60,
+       "y": 180,
+       "w": 320,
+       "h": 90,
+       "text": "sell a winner",
+       "sub": "happy ending: 'I was right'",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Selling a loser closes a story with an unhappy ending, and the regret is real and immediate. Holding it keeps the story open. Maybe it comes back.",
+     "do": [
+      {
+       "box": "l",
+       "x": 420,
+       "y": 180,
+       "w": 320,
+       "h": 90,
+       "text": "sell a loser",
+       "sub": "regret, right now",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Shefrin and Statman used four ingredients. The loss-aversion curve from the last lesson. Mental accounting, where each position is its own little account you want to close in the black. Regret aversion. And the plain difficulty of self-control.",
+     "do": [
+      {
+       "chip": "i1",
+       "x": 110,
+       "y": 310,
+       "text": "the S-curve",
+       "tone": "blue"
+      },
+      {
+       "chip": "i2",
+       "x": 300,
+       "y": 310,
+       "text": "mental accounts",
+       "tone": "blue"
+      },
+      {
+       "chip": "i3",
+       "x": 500,
+       "y": 310,
+       "text": "regret",
+       "tone": "blue"
+      },
+      {
+       "chip": "i4",
+       "x": 660,
+       "y": 310,
+       "text": "self-control",
+       "tone": "blue"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "four ingredients",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The S-curve, acted out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the curve from the previous lesson, how a gain or a loss feels. Across is the profit or loss on a position, measured from what you paid. Up is how it feels.",
+     "do": [
+      {
+       "chart": "v",
+       "x": 40,
+       "y": 60,
+       "w": 450,
+       "h": 370,
+       "title": "how a gain or loss feels",
+       "xd": [
+        -1,
+        1
+       ],
+       "yd": [
+        -2.1,
+        1.1
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "worse"
+        ],
+        [
+         1,
+         "better"
+        ]
+       ],
+       "xt": [
+        [
+         -1,
+         "loss"
+        ],
+        [
+         0,
+         "entry"
+        ],
+        [
+         1,
+         "gain"
+        ]
+       ],
+       "pl": 56,
+       "pr": 30
+      },
+      {
+       "series": "c",
+       "chart": "v",
+       "pts": [
+        [
+         -1.0,
+         -2.0
+        ],
+        [
+         -0.95,
+         -1.954
+        ],
+        [
+         -0.9,
+         -1.907
+        ],
+        [
+         -0.85,
+         -1.859
+        ],
+        [
+         -0.8,
+         -1.809
+        ],
+        [
+         -0.75,
+         -1.757
+        ],
+        [
+         -0.7,
+         -1.703
+        ],
+        [
+         -0.65,
+         -1.648
+        ],
+        [
+         -0.6,
+         -1.589
+        ],
+        [
+         -0.55,
+         -1.528
+        ],
+        [
+         -0.5,
+         -1.464
+        ],
+        [
+         -0.45,
+         -1.396
+        ],
+        [
+         -0.4,
+         -1.324
+        ],
+        [
+         -0.35,
+         -1.247
+        ],
+        [
+         -0.3,
+         -1.163
+        ],
+        [
+         -0.25,
+         -1.072
+        ],
+        [
+         -0.2,
+         -0.969
+        ],
+        [
+         -0.15,
+         -0.852
+        ],
+        [
+         -0.1,
+         -0.71
+        ],
+        [
+         -0.05,
+         -0.519
+        ],
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.05,
+         0.26
+        ],
+        [
+         0.1,
+         0.355
+        ],
+        [
+         0.15,
+         0.426
+        ],
+        [
+         0.2,
+         0.485
+        ],
+        [
+         0.25,
+         0.536
+        ],
+        [
+         0.3,
+         0.582
+        ],
+        [
+         0.35,
+         0.623
+        ],
+        [
+         0.4,
+         0.662
+        ],
+        [
+         0.45,
+         0.698
+        ],
+        [
+         0.5,
+         0.732
+        ],
+        [
+         0.55,
+         0.764
+        ],
+        [
+         0.6,
+         0.795
+        ],
+        [
+         0.65,
+         0.824
+        ],
+        [
+         0.7,
+         0.852
+        ],
+        [
+         0.75,
+         0.879
+        ],
+        [
+         0.8,
+         0.904
+        ],
+        [
+         0.85,
+         0.929
+        ],
+        [
+         0.9,
+         0.954
+        ],
+        [
+         0.95,
+         0.977
+        ],
+        [
+         1.0,
+         1.0
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1800,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "On the gain side it bends over. That's concave, and it makes a sure gain feel better than a gamble. So you lock gains in by selling.",
+     "do": [
+      {
+       "box": "g",
+       "x": 520,
+       "y": 80,
+       "w": 250,
+       "h": 100,
+       "text": "gains: concave",
+       "sub": "lock them in: sell",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On the loss side it's convex, and steeper. A sure loss feels worse than a gamble on getting back. So you hold, and gamble rather than book it.",
+     "do": [
+      {
+       "box": "l",
+       "x": 520,
+       "y": 200,
+       "w": 250,
+       "h": 100,
+       "text": "losses: convex",
+       "sub": "gamble: hold on",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The last lesson was about single choices. This one is what the curve does to a whole portfolio over months. You end up holding a collection of your worst ideas, while your best ones have been sold.",
+     "do": [
+      {
+       "box": "p",
+       "x": 520,
+       "y": 320,
+       "w": 250,
+       "h": 100,
+       "text": "the portfolio",
+       "sub": "worst ideas kept",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The market doesn't know your price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the key fact. The market doesn't know or care what price you paid.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "who knows your entry price?",
+       "size": 28
+      },
+      {
+       "icon": "you",
+       "name": "person",
+       "x": 90,
+       "y": 80,
+       "s": 1.1,
+       "label": "you: bought at $40"
+      },
+      {
+       "icon": "mk",
+       "name": "globe",
+       "x": 590,
+       "y": 80,
+       "s": 1.1,
+       "label": "the market: no idea"
+      }
+     ]
+    },
+    {
+     "say": "Whether you should hold a stock tomorrow depends on its future, not on your entry.",
+     "do": [
+      {
+       "box": "f",
+       "x": 230,
+       "y": 110,
+       "w": 340,
+       "h": 80,
+       "text": "what matters: its future",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The disposition effect is what happens when your entry price gets a vote anyway.",
+     "do": [
+      {
+       "box": "v",
+       "x": 160,
+       "y": 260,
+       "w": 480,
+       "h": 90,
+       "text": "your entry price gets a vote",
+       "sub": "it shouldn't",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it's one of the best-measured biases in finance. It's been found in real brokerage records, in other countries, in laboratory markets and among professionals. By the end of this class, you can measure it in your own trades with two numbers.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "measure it yourself: two numbers",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why counting sales fails",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How would you measure this fairly? The obvious test is to count. Here's a question from the lesson. Someone says: I sold more winners than losers last year. Is that evidence of the disposition effect? Pause and decide.",
+     "ask": {
+      "q": "Why is 'I sold more winners than losers last year' not evidence of the disposition effect?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "'I sold more winners than losers'",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "It isn't. In a rising market most positions are winners. Say you hold ten, and eight are up.",
+     "do": [
+      {
+       "chip": "c0",
+       "x": 80,
+       "y": 100,
+       "text": "winner",
+       "tone": "green"
+      },
+      {
+       "chip": "c1",
+       "x": 230,
+       "y": 100,
+       "text": "winner",
+       "tone": "green"
+      },
+      {
+       "chip": "c2",
+       "x": 380,
+       "y": 100,
+       "text": "winner",
+       "tone": "green"
+      },
+      {
+       "chip": "c3",
+       "x": 530,
+       "y": 100,
+       "text": "winner",
+       "tone": "green"
+      },
+      {
+       "chip": "c4",
+       "x": 680,
+       "y": 100,
+       "text": "winner",
+       "tone": "green"
+      },
+      {
+       "chip": "c5",
+       "x": 80,
+       "y": 155,
+       "text": "winner",
+       "tone": "green"
+      },
+      {
+       "chip": "c6",
+       "x": 230,
+       "y": 155,
+       "text": "winner",
+       "tone": "green"
+      },
+      {
+       "chip": "c7",
+       "x": 380,
+       "y": 155,
+       "text": "winner",
+       "tone": "green"
+      },
+      {
+       "chip": "c8",
+       "x": 530,
+       "y": 155,
+       "text": "loser",
+       "tone": "red"
+      },
+      {
+       "chip": "c9",
+       "x": 680,
+       "y": 155,
+       "text": "loser",
+       "tone": "red"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 220,
+       "text": "a rising market: 8 up, 2 down",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now sell half of everything, completely at random, with no feelings at all. That's four winners and one loser. It looks like a strong bias, but it's just what was in the account.",
+     "do": [
+      {
+       "dim": "c1"
+      },
+      {
+       "dim": "c3"
+      },
+      {
+       "dim": "c5"
+      },
+      {
+       "dim": "c7"
+      },
+      {
+       "dim": "c9"
+      },
+      {
+       "box": "s",
+       "x": 100,
+       "y": 250,
+       "w": 600,
+       "h": 70,
+       "text": "sold at random (faded): 4 winners, 1 loser",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fix is to compare what was sold with what could have been sold. Four out of eight winners is one half. One out of two losers is also one half. No tilt at all. That comparison is the whole method.",
+     "do": [
+      {
+       "box": "f",
+       "x": 100,
+       "y": 340,
+       "w": 600,
+       "h": 80,
+       "text": "4 of 8 winners = ½ · 1 of 2 losers = ½",
+       "sub": "same share: no bias",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four boxes on a sale day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Terrance Odean built that method. On each day an investor sells anything, every position in the account goes into one of four boxes, measured against its own buy price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on each sale day, every position goes in a box",
+       "size": 24
+      },
+      {
+       "note": "c1",
+       "x": 255,
+       "y": 90,
+       "text": "sold that day",
+       "size": 21
+      },
+      {
+       "note": "c2",
+       "x": 575,
+       "y": 90,
+       "text": "held that day",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A winner, above its buy price, that was sold that day is a realised gain, R G for short.",
+     "do": [
+      {
+       "note": "r1",
+       "x": 85,
+       "y": 165,
+       "text": "winner",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "rg",
+       "x": 140,
+       "y": 115,
+       "w": 230,
+       "h": 100,
+       "text": "RG",
+       "sub": "realised gain",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A winner that was held is a paper gain, P G. On paper only, because you haven't banked it.",
+     "do": [
+      {
+       "box": "pg",
+       "x": 460,
+       "y": 115,
+       "w": 230,
+       "h": 100,
+       "text": "PG",
+       "sub": "paper gain",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Below the buy price and sold is a realised loss, R L. Below the buy price and held is a paper loss, P L.",
+     "do": [
+      {
+       "note": "r2",
+       "x": 85,
+       "y": 290,
+       "text": "loser",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "rl",
+       "x": 140,
+       "y": 240,
+       "w": 230,
+       "h": 100,
+       "text": "RL",
+       "sub": "realised loss",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "pl",
+       "x": 460,
+       "y": 240,
+       "w": 230,
+       "h": 100,
+       "text": "PL",
+       "sub": "paper loss",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Add the counts up over every sale day. Then two simple shares do the rest.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "add the counts over every sale day",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building PGR",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with the winners. On each sale day, count every winner you could have sold: the ones you did sell, R G, plus the ones you held, P G.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "proportion of gains realised",
+       "size": 28
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 150,
+       "size": 46,
+       "parts": [
+        [
+         "PGR = ",
+         "lhs",
+         null,
+         true
+        ],
+        [
+         "RG",
+         "top",
+         "green",
+         true
+        ],
+        [
+         " / ",
+         "sl",
+         null,
+         true
+        ],
+        [
+         "(RG + PG)",
+         "den",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 200,
+       "text": "every winner you could have sold",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now put the winners you actually sold on top.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "top",
+        "sl"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "top",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's P G R, the proportion of gains realised. Of the winners you could have sold, it's the share you did.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "lhs"
+      },
+      {
+       "hl": "e"
+      },
+      {
+       "box": "m",
+       "x": 150,
+       "y": 240,
+       "w": 500,
+       "h": 80,
+       "text": "share of available winners banked",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Because it divides by what was available, a rising market can't inflate it.",
+     "do": [
+      {
+       "box": "r",
+       "x": 150,
+       "y": 340,
+       "w": 500,
+       "h": 80,
+       "text": "a rising market can't inflate it",
+       "sub": "it divides by what was available",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "PLR and the gap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Do the same for losers. Of the losing positions you could have sold, what share did you sell? That's P L R, the proportion of losses realised.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two shares, one gap",
+       "size": 28
+      },
+      {
+       "eq": "e1",
+       "x": 220,
+       "y": 120,
+       "size": 30,
+       "parts": [
+        [
+         "PGR = ",
+         "a"
+        ],
+        [
+         "RG / (RG + PG)",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "eq": "e2",
+       "x": 580,
+       "y": 120,
+       "size": 30,
+       "parts": [
+        [
+         "PLR = ",
+         "a"
+        ],
+        [
+         "RL / (RL + PL)",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "If your entry price didn't affect your selling, the two shares would be about equal.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 220,
+       "size": 44,
+       "parts": [
+        [
+         "PGR − PLR",
+         "d"
+        ],
+        [
+         "  > 0",
+         "z",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 265,
+       "text": "no bias: about zero",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A gap above zero means you bank winners more readily than you take losses. That gap is the disposition effect, as a number.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": "z"
+      },
+      {
+       "hl": "g",
+       "part": "z",
+       "tone": "amber"
+      },
+      {
+       "hide": "n"
+      },
+      {
+       "box": "b",
+       "x": 150,
+       "y": 290,
+       "w": 500,
+       "h": 100,
+       "text": "gap above zero",
+       "sub": "winners banked more readily",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One warning. These shares measure a tendency across many decisions. They can't tell you whether any one sale was right.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "note": "w",
+       "x": 400,
+       "y": 420,
+       "text": "a tendency over many sales, not a verdict on one",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Score one sale day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try one yourself. On a sale day you hold five winners and three losers. You sell two winners and no losers. What are P G R and P L R for that day? Pause and work it out.",
+     "ask": {
+      "q": "5 winners and 3 losers; you sell 2 winners and 0 losers. What are PGR and PLR?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "5 winners, 3 losers: sell 2 winners, 0 losers",
+       "size": 24
+      },
+      {
+       "box": "w",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "winners: 5",
+       "sub": "sold 2, held 3",
+       "tone": "green"
+      },
+      {
+       "box": "l",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "losers: 3",
+       "sub": "sold 0, held 3",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "R G is 2 and P G is 3. So P G R is 2 out of 5, which is 0.40.",
+     "speak": "R G is 2 and P G is 3. So P G R is 2 out of 5, which is nought point four nought.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 230,
+       "size": 36,
+       "parts": [
+        [
+         "PGR = 2 / (2 + 3) = ",
+         "a"
+        ],
+        [
+         "0.40",
+         "v",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "R L is 0 and P L is 3. So P L R is 0 out of 3, which is zero.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 300,
+       "size": 36,
+       "parts": [
+        [
+         "PLR = 0 / (0 + 3) = ",
+         "a"
+        ],
+        [
+         "0",
+         "v",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A gap of 0.40. That's a strong disposition-style day. One day on its own proves nothing, but count enough of them and a pattern shows.",
+     "speak": "A gap of nought point four nought. That's a strong disposition-style day. One day on its own proves nothing, but count enough of them and a pattern shows.",
+     "do": [
+      {
+       "box": "g",
+       "x": 200,
+       "y": 340,
+       "w": 400,
+       "h": 80,
+       "text": "gap = 0.40",
+       "sub": "a strong disposition-style day",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 10,000 accounts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real thing. In the 1990s, Terrance Odean got the trading records of 10,000 randomly selected accounts at a large US discount broker, from 1987 to 1993. Real investors, trading their own money, with no advice from the broker.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Odean (1998): 10,000 real accounts",
+       "size": 26
+      },
+      {
+       "icon": "crowd",
+       "name": "crowd",
+       "x": 60,
+       "y": 90,
+       "s": 1.0,
+       "label": "1987 to 1993"
+      },
+      {
+       "chart": "od",
+       "x": 300,
+       "y": 70,
+       "w": 300,
+       "h": 360,
+       "title": "on sale days",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        0.2
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.1,
+         "0.10"
+        ],
+        [
+         0.2,
+         "0.20"
+        ]
+       ],
+       "xt": [
+        [
+         0.5,
+         "PGR"
+        ],
+        [
+         1.5,
+         "PLR"
+        ]
+       ],
+       "pl": 50,
+       "pt": 40
+      }
+     ]
+    },
+    {
+     "say": "He applied the four boxes to every sale day in the data. Investors realised 14.8% of the gains available to them.",
+     "speak": "He applied the four boxes to every sale day in the data. Investors realised 14 point eight percent of the gains available to them.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "od",
+       "data": [
+        [
+         0.5,
+         0.148,
+         "0.148",
+         "green"
+        ]
+       ],
+       "bw": 60,
+       "ms": 1000
+      }
+     ]
+    },
+    {
+     "say": "But only 9.8% of the losses.",
+     "speak": "But only nine point eight percent of the losses.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "od",
+       "data": [
+        [
+         1.5,
+         0.098,
+         "0.098",
+         "red"
+        ]
+       ],
+       "bw": 60,
+       "ms": 1000
+      }
+     ]
+    },
+    {
+     "say": "0.148 divided by 0.098 is about 1.5. On any sale day, a winner was about one and a half times as likely to be sold as a loser.",
+     "speak": "nought point one four eight divided by nought point nought nine eight is about one point five. On any sale day, a winner was about one and a half times as likely to be sold as a loser.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 700,
+       "y": 200,
+       "size": 28,
+       "parts": [
+        [
+         "0.148 / 0.098",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "e2",
+       "x": 700,
+       "y": 250,
+       "size": 34,
+       "parts": [
+        [
+         "≈ 1.5×",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 700,
+       "y": 300,
+       "text": "winners sold",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 700,
+       "y": 325,
+       "text": "more readily",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Was it the bias, or a good reason?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Odean then checked the innocent explanations. Rebalancing, trimming a position that has grown too big, didn't account for it. Neither did the higher trading costs of low-priced shares. The pattern held up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "checking the innocent explanations",
+       "size": 26
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 75,
+       "w": 320,
+       "h": 80,
+       "text": "rebalancing?",
+       "sub": "didn't explain it",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "r2",
+       "x": 420,
+       "y": 75,
+       "w": 320,
+       "h": 80,
+       "text": "costs of cheap shares?",
+       "sub": "didn't explain it",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "There's one more defence. I sold the winner because it had run its course. I kept the loser because it was due a bounce. If that were true, the kept losers should do better next. Odean tested it. What do you think he found? Pause and decide.",
+     "ask": {
+      "q": "Over the next year, did the winners investors sold or the losers they kept do better?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 80,
+       "text": "'the winner had run its course, the loser is due a bounce'",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Over the following year, the winners investors sold beat the losers they kept, by about 3.4 percentage points, in returns above the market. On average, the bounce never came.",
+     "speak": "Over the following year, the winners investors sold beat the losers they kept, by about three point four percentage points, in returns above the market. On average, the bounce never came.",
+     "do": [
+      {
+       "box": "res",
+       "x": 160,
+       "y": 285,
+       "w": 480,
+       "h": 100,
+       "text": "sold winners beat kept losers",
+       "sub": "by about 3.4 points, next year",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "These investors would have done better doing the exact opposite of their instinct.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 418,
+       "text": "the opposite of instinct would have done better",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Six stocks, one cash need",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a hands-on example from the lesson, with made-up names and round numbers. You hold six stocks, and you need $9,500 in cash by Friday.",
+     "speak": "Now a hands-on example from the lesson, with made-up names and round numbers. You hold six stocks, and you need 9,500 dollars in cash by Friday.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "six stocks · need $9,500 by Friday",
+       "size": 26
+      },
+      {
+       "box": "Alder",
+       "x": 40,
+       "y": 75,
+       "w": 225,
+       "h": 80,
+       "text": "Alder +$1,200",
+       "sub": "worth $5,200",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "Cedar",
+       "x": 285,
+       "y": 75,
+       "w": 225,
+       "h": 80,
+       "text": "Cedar +$1,200",
+       "sub": "worth $6,200",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "Elm",
+       "x": 530,
+       "y": 75,
+       "w": 225,
+       "h": 80,
+       "text": "Elm +$600",
+       "sub": "worth $6,600",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "Birch",
+       "x": 40,
+       "y": 167,
+       "w": 225,
+       "h": 80,
+       "text": "Birch −$2,000",
+       "sub": "worth $6,000",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "Delta",
+       "x": 285,
+       "y": 167,
+       "w": 225,
+       "h": 80,
+       "text": "Delta −$1,200",
+       "sub": "worth $3,800",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "Fir",
+       "x": 530,
+       "y": 167,
+       "w": 225,
+       "h": 80,
+       "text": "Fir −$900",
+       "sub": "worth $3,600",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Each is measured against its own buy price. Three are winners: Alder and Cedar up $1,200 each, and Elm up $600. Three are losers: Birch down $2,000, Delta down $1,200, and Fir down $900.",
+     "speak": "Each is measured against its own buy price. Three are winners: Alder and Cedar up 1,200 dollars each, and Elm up 600 dollars. Three are losers: Birch down 2,000 dollars, Delta down 1,200 dollars, and Fir down 900 dollars.",
+     "do": [
+      {
+       "pulse": "Alder"
+      },
+      {
+       "pulse": "Cedar"
+      },
+      {
+       "pulse": "Elm"
+      },
+      {
+       "pulse": "Birch"
+      },
+      {
+       "pulse": "Delta"
+      },
+      {
+       "pulse": "Fir"
+      },
+      {
+       "box": "tray",
+       "x": 40,
+       "y": 270,
+       "w": 500,
+       "h": 150,
+       "text": ""
+      },
+      {
+       "note": "trl",
+       "x": 56,
+       "y": 292,
+       "text": "sold today",
+       "size": 18,
+       "anchor": "start"
+      },
+      {
+       "box": "cash",
+       "x": 560,
+       "y": 290,
+       "w": 200,
+       "h": 100,
+       "text": "cash raised",
+       "sub": "$0",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Predict first. Say you sell Alder, a winner, and Birch, a loser, and keep the rest. What's your P G R for this sale day? Pause and decide.",
+     "ask": {
+      "q": "You sell Alder (a winner) and Birch (a loser). What is PGR for this sale day?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "move": "Alder",
+       "x": 55,
+       "y": 320
+      },
+      {
+       "move": "Birch",
+       "x": 300,
+       "y": 320
+      }
+     ]
+    },
+    {
+     "say": "Three winners were available and you sold one, so P G R is 1 out of 3, about 0.33. You also sold one of three losers, so P L R is 0.33 too. No tilt. It raises $11,200, which is enough.",
+     "speak": "Three winners were available and you sold one, so P G R is 1 out of 3, about nought point three three. You also sold one of three losers, so P L R is nought point three three too. No tilt. It raises 11,200 dollars, which is enough.",
+     "do": [
+      {
+       "count": "cash",
+       "from": 0,
+       "to": 11200,
+       "dp": 0,
+       "pre": "$"
+      },
+      {
+       "note": "pq",
+       "x": 650,
+       "y": 418,
+       "text": "PGR ⅓ · PLR ⅓",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The instinct sale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now make the sale instinct wants: the two big winners, Alder and Cedar. Selling a winner feels like being right. Together they raise $11,400.",
+     "speak": "Now make the sale instinct wants: the two big winners, Alder and Cedar. Selling a winner feels like being right. Together they raise 11,400 dollars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "instinct: sell the two big winners",
+       "size": 26
+      },
+      {
+       "box": "Alder",
+       "x": 40,
+       "y": 75,
+       "w": 225,
+       "h": 80,
+       "text": "Alder +$1,200",
+       "sub": "sold",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "Cedar",
+       "x": 40,
+       "y": 165,
+       "w": 225,
+       "h": 80,
+       "text": "Cedar +$1,200",
+       "sub": "sold",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "cash",
+       "x": 285,
+       "y": 75,
+       "w": 190,
+       "h": 80,
+       "text": "cash",
+       "sub": "$11,400",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That realises +$2,400 of gains. At an illustrative tax rate of 20%, that's a $480 bill, paid now.",
+     "speak": "That realises plus 2,400 dollars of gains. At an illustrative tax rate of 20 percent, that's a 480 dollars bill, paid now.",
+     "do": [
+      {
+       "box": "tax",
+       "x": 285,
+       "y": 165,
+       "w": 190,
+       "h": 80,
+       "text": "tax due",
+       "sub": "$480",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "tn",
+       "x": 257,
+       "y": 280,
+       "text": "20% of $2,400",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Score the sale day. Three winners could have been sold and you sold two: P G R is 2 out of 3, or 0.67. Three losers could have been sold and you sold none: P L R is zero.",
+     "speak": "Score the sale day. Three winners could have been sold and you sold two: P G R is 2 out of 3, or nought point six seven. Three losers could have been sold and you sold none: P L R is zero.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 500,
+       "y": 70,
+       "w": 270,
+       "h": 340,
+       "title": "this sale day",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        1.0
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0.5,
+         "PGR"
+        ],
+        [
+         1.5,
+         "PLR"
+        ]
+       ],
+       "pl": 50,
+       "pt": 40
+      },
+      {
+       "bars": "b",
+       "chart": "d",
+       "data": [
+        [
+         0.5,
+         0.667,
+         "0.67",
+         "green"
+        ],
+        [
+         1.5,
+         0.001,
+         "0",
+         "red"
+        ]
+       ],
+       "bw": 50,
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "That's the disposition effect in one sale. And you're now left holding Birch, Delta and Fir, the three losers.",
+     "do": [
+      {
+       "box": "left",
+       "x": 40,
+       "y": 310,
+       "w": 435,
+       "h": 100,
+       "text": "still holding:",
+       "sub": "Birch, Delta, Fir: all losers",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The tax-aware sale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the other way. Put the winners back and sell the two biggest losers, Birch and Delta. They raise $9,800. Still enough.",
+     "speak": "Now the other way. Put the winners back and sell the two biggest losers, Birch and Delta. They raise 9,800 dollars. Still enough.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the other way: sell the two biggest losers",
+       "size": 26
+      },
+      {
+       "box": "Birch",
+       "x": 40,
+       "y": 75,
+       "w": 225,
+       "h": 80,
+       "text": "Birch −$2,000",
+       "sub": "sold",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "Delta",
+       "x": 40,
+       "y": 165,
+       "w": 225,
+       "h": 80,
+       "text": "Delta −$1,200",
+       "sub": "sold",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "cash",
+       "x": 285,
+       "y": 75,
+       "w": 190,
+       "h": 80,
+       "text": "cash",
+       "sub": "$9,800",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That realises −$3,200. A realised loss can offset gains elsewhere, so at 20% it's worth up to $640 of tax saved.",
+     "speak": "That realises minus 3,200 dollars. A realised loss can offset gains elsewhere, so at 20 percent it's worth up to 640 dollars of tax saved.",
+     "do": [
+      {
+       "box": "tax",
+       "x": 285,
+       "y": 165,
+       "w": 190,
+       "h": 80,
+       "text": "tax saved",
+       "sub": "up to $640",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "This time P G R is zero and P L R is 2 out of 3.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 500,
+       "y": 70,
+       "w": 270,
+       "h": 340,
+       "title": "this sale day",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        1.0
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0.5,
+         "PGR"
+        ],
+        [
+         1.5,
+         "PLR"
+        ]
+       ],
+       "pl": 50,
+       "pt": 40
+      },
+      {
+       "bars": "b",
+       "chart": "d",
+       "data": [
+        [
+         0.5,
+         0.001,
+         "0",
+         "green"
+        ],
+        [
+         1.5,
+         0.667,
+         "0.67",
+         "red"
+        ]
+       ],
+       "bw": 50,
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "Same cash need. The portfolio's total value is identical either way. But the tax outcome is $1,120 apart: $480 paid against up to $640 saved. And you now own the opposite set of stocks. Odean's data says which set tends to do better next: the winners.",
+     "speak": "Same cash need. The portfolio's total value is identical either way. But the tax outcome is 1,120 dollars apart: 480 dollars paid against up to 640 dollars saved. And you now own the opposite set of stocks. Odean's data says which set tends to do better next: the winners.",
+     "do": [
+      {
+       "box": "gap",
+       "x": 40,
+       "y": 270,
+       "w": 435,
+       "h": 140,
+       "text": "tax gap: $480 + $640\n= $1,120",
+       "sub": "same cash, same total value",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Tax-backwards, and December",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's simplest picture. When you sell something for more than you paid, the tax collector takes a slice. When you sell for less, the tax collector gives you a little credit.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the tax collector",
+       "size": 28
+      },
+      {
+       "icon": "tx",
+       "name": "govt",
+       "x": 340,
+       "y": 70,
+       "s": 1.0,
+       "label": "tax office"
+      },
+      {
+       "box": "g",
+       "x": 40,
+       "y": 95,
+       "w": 270,
+       "h": 90,
+       "text": "sell a gain",
+       "sub": "taxed now",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "l",
+       "x": 490,
+       "y": 95,
+       "w": 270,
+       "h": 90,
+       "text": "sell a loss",
+       "sub": "a credit to offset",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So tax logic says the opposite of the bias. Defer gains, and take losses. George Constantinides showed in 1983 that tax-optimal trading does exactly that.",
+     "do": [
+      {
+       "box": "rule",
+       "x": 140,
+       "y": 215,
+       "w": 520,
+       "h": 80,
+       "text": "tax logic: take losses, defer gains",
+       "sub": "Constantinides, 1983",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In Odean's data, the pattern reversed in just one month: December. That's when US investors sell losers to cut their tax bill. In December, losses were realised more readily than gains.",
+     "do": [
+      {
+       "box": "dec",
+       "x": 140,
+       "y": 315,
+       "w": 520,
+       "h": 80,
+       "text": "December only: losses sold more readily",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So people knew losses were worth taking. They just needed a deadline to get past the reluctance. It's a choice, not something they couldn't do.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "they needed a deadline",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Not just one dataset",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It isn't just one dataset. Mark Grinblatt and Matti Keloharju found the same reluctance to realise losses in Finland's complete national shareholding records, in 2001.",
+     "speak": "It isn't just one dataset. Mark Grinblatt and Matti Kello-harr-you found the same reluctance to realise losses in Finland's complete national shareholding records, in 2001.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "found again, and again",
+       "size": 28
+      },
+      {
+       "box": "fi",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "Finland, every account",
+       "sub": "Grinblatt & Keloharju, 2001",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Martin Weber and Colin Camerer produced it in a laboratory market in 1998. The made-up stocks were built so that a past rise made a further rise more likely. So holding losers there can't be a sensible bet on a bounce. People did it anyway.",
+     "do": [
+      {
+       "box": "lab",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "a lab market",
+       "sub": "Weber & Camerer, 1998",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And it reaches prices. Andrea Frazzini, in 2006, estimated the gains and losses sitting in each stock from mutual-fund holdings. Prices under-reacted to news. Holders sitting on gains sold into good news too early. Holders sitting on losses refused to sell into bad news.",
+     "speak": "And it reaches prices. Andrea Frat-seeni, in 2006, estimated the gains and losses sitting in each stock from mutual-fund holdings. Prices under-reacted to news. Holders sitting on gains sold into good news too early. Holders sitting on losses refused to sell into bad news.",
+     "do": [
+      {
+       "box": "fz",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "prices under-react",
+       "sub": "Frazzini, 2006",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Grinblatt and Bing Han, in 2005, linked the same mechanism to momentum in stock returns.",
+     "do": [
+      {
+       "box": "mo",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "linked to momentum",
+       "sub": "Grinblatt & Han, 2005",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook version breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Not every sale of a winner is the bias. Trimming a position that has grown to an oversized share of the book is risk management. And a profit target set before entry is a plan, not a feeling.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "not every winner sold is the bias",
+       "size": 26
+      },
+      {
+       "box": "tr",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "trimming an oversized bet",
+       "sub": "risk management",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "pt",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "a target set at entry",
+       "sub": "a plan, not a feeling",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And there's a gap in the method. Another question from the lesson. You only ever hold one position at a time. How do you check yourself for the disposition effect? Pause and decide.",
+     "ask": {
+      "q": "You only ever hold one position at a time. How do you check yourself for the disposition effect?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "one",
+       "x": 160,
+       "y": 190,
+       "w": 480,
+       "h": 80,
+       "text": "one position at a time?",
+       "sub": "no paper gains or losses to count",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "P G R and P L R need other open positions on the sale day, so they don't apply. Instead, compare how long you held losing trades with how long you held winners. Compare the average loss size with the average win size too. Losers held clearly longer than winners is the fingerprint.",
+     "do": [
+      {
+       "box": "fp",
+       "x": 160,
+       "y": 295,
+       "w": 480,
+       "h": 110,
+       "text": "losers held longer than winners",
+       "sub": "the one-at-a-time fingerprint",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A good strategy, a flat year",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's trading scenario. A swing trader's journal shows 60% winners. That feels like a good strategy, but the account is flat over the year.",
+     "speak": "Here's the lesson's trading scenario. A swing trader's journal shows 60 percent winners. That feels like a good strategy, but the account is flat over the year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "60% winners, flat year",
+       "size": 28
+      },
+      {
+       "chart": "hd",
+       "x": 40,
+       "y": 70,
+       "w": 330,
+       "h": 340,
+       "title": "average days held",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        10
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "xt": [
+        [
+         0.5,
+         "winners"
+        ],
+        [
+         1.5,
+         "losers"
+        ]
+       ],
+       "pl": 44,
+       "pt": 40
+      }
+     ]
+    },
+    {
+     "say": "The audit explains it. Winners were held 3 days on average. Losers were held 9.",
+     "do": [
+      {
+       "bars": "b",
+       "chart": "hd",
+       "data": [
+        [
+         0.5,
+         3,
+         "3 days",
+         "green"
+        ],
+        [
+         1.5,
+         9,
+         "9 days",
+         "red"
+        ]
+       ],
+       "bw": 60,
+       "ms": 1000
+      }
+     ]
+    },
+    {
+     "say": "And the average loss was about 1.5 times the average win. So call a win 1, and a loss 1.5. Per trade, you expect 0.6 times 1, minus 0.4 times 1.5.",
+     "speak": "And the average loss was about one point five times the average win. So call a win 1, and a loss one point five. Per trade, you expect nought point six times 1, minus nought point four times one point five.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 590,
+       "y": 140,
+       "size": 30,
+       "parts": [
+        [
+         "0.6 × 1",
+         "w",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "0.4 × 1.5",
+         "l",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 590,
+       "y": 185,
+       "text": "wins × size − losses × size",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "That's 0.6 minus 0.6, which is zero. The edge is real. The disposition effect is giving all of it back.",
+     "speak": "That's nought point six minus nought point six, which is zero. The edge is real. The disposition effect is giving all of it back.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 590,
+       "y": 250,
+       "size": 40,
+       "parts": [
+        [
+         "= 0",
+         "z",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The fix isn't a new signal. It's a written exit rule, applied to both sides.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 420,
+       "y": 300,
+       "w": 340,
+       "h": 100,
+       "text": "written exit rule",
+       "sub": "applied to both sides",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Audit your last 20 trades",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson has a self-audit tool. For each of your last 20 exits, note whether it closed as a win or a loss.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "audit your last 20 exits",
+       "size": 28
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 75,
+       "w": 225,
+       "h": 100,
+       "text": "win or loss?",
+       "sub": "→ RG or RL",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Note how many other open positions were in profit and in loss at that moment. Those are your paper gains and paper losses. And note how many days you held it. Your broker's trade history has all of this.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 287,
+       "y": 75,
+       "w": 225,
+       "h": 100,
+       "text": "others open\nup / down",
+       "sub": "→ PG and PL",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 535,
+       "y": 75,
+       "w": 225,
+       "h": 100,
+       "text": "days held",
+       "sub": "→ hold times",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A worked round from the lesson. R G is 3, P G is 7, R L is 1 and P L is 9. P G R is 3 out of 10, or 0.30. P L R is 1 out of 10, or 0.10. A winner was three times as likely to be sold.",
+     "speak": "A worked round from the lesson. R G is 3, P G is 7, R L is 1 and P L is 9. P G R is 3 out of 10, or nought point three nought. P L R is 1 out of 10, or nought point one nought. A winner was three times as likely to be sold.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 220,
+       "y": 230,
+       "size": 30,
+       "parts": [
+        [
+         "PGR = 3/10 = 0.30",
+         "a",
+         "green"
+        ]
+       ]
+      },
+      {
+       "eq": "e1",
+       "x": 580,
+       "y": 230,
+       "size": 30,
+       "parts": [
+        [
+         "PLR = 1/10 = 0.10",
+         "b",
+         "red"
+        ]
+       ]
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 280,
+       "size": 32,
+       "parts": [
+        [
+         "ratio = 3×",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But be careful. Twenty trades is a small sample. A ratio of P G R to P L R between about 0.8 and 1.25 is no clear pattern either way.",
+     "speak": "But be careful. Twenty trades is a small sample. A ratio of P G R to P L R between about nought point eight and one point two five is no clear pattern either way.",
+     "do": [
+      {
+       "box": "w",
+       "x": 140,
+       "y": 320,
+       "w": 520,
+       "h": 90,
+       "text": "20 trades: 0.8 to 1.25 = no clear pattern",
+       "sub": "a small sample",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners deal with it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do professionals handle it? First, exits written at entry. A stop and a target, or a trailing rule, decided while flat. Then the exit is a plan being carried out, not a judgement made while feeling the P&L.",
+     "speak": "So how do professionals handle it? First, exits written at entry. A stop and a target, or a trailing rule, decided while flat. Then the exit is a plan being carried out, not a judgement made while feeling the P and L.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four habits",
+       "size": 28
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "exits written\nat entry",
+       "sub": "decided while flat",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Second, the fresh-eyes test. For each holding, ask: if I had this much cash instead, would I buy this today? A no is a sell, whatever the entry price.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "fresh eyes:\nwould I buy it today?",
+       "sub": "a no is a sell",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Third, tax-loss harvesting. Deliberately realising losses to offset gains, in the spirit of Constantinides. Check your local wash-sale rules first.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "tax-loss\nharvesting",
+       "sub": "check wash-sale rules",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, measure, don't guess. Run the self-audit every quarter. Professionals review the exits, not just the entries. Most disposition is invisible until it's counted.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "measure,\ndon't guess",
+       "sub": "review exits each quarter",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "You need $10,000: which one goes?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One last drill. You need $10,000 this week. Two holdings are each worth about $10,000. One is up 40%, and you feel it has run its course. The other is down 30%, and you feel it's due a bounce.",
+     "speak": "One last drill. You need 10,000 dollars this week. Two holdings are each worth about 10,000 dollars. One is up 40 percent, and you feel it has run its course. The other is down 30 percent, and you feel it's due a bounce.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "need $10,000 · each worth $10,000",
+       "size": 26
+      },
+      {
+       "box": "u",
+       "x": 60,
+       "y": 75,
+       "w": 320,
+       "h": 100,
+       "text": "up 40%",
+       "sub": "'it has run its course'",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "d",
+       "x": 420,
+       "y": 75,
+       "w": 320,
+       "h": 100,
+       "text": "down 30%",
+       "sub": "'it's due a bounce'",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Instinct sells the winner. That realises a taxable gain of about $2,857, around $571 of tax at 20%. And a usable loss sits idle.",
+     "speak": "Instinct sells the winner. That realises a taxable gain of about 2,857 dollars, around 571 dollars of tax at 20 percent. And a usable loss sits idle.",
+     "do": [
+      {
+       "sub": "u",
+       "text": "sell: ≈ $571 tax"
+      }
+     ]
+    },
+    {
+     "say": "The fresh-eyes test asks of each: if I had $10,000 in cash, would I buy this today? Sell the one you wouldn't buy. If it's a toss-up, sell the loser. Its realised loss of about $4,286 can offset up to about $857 of tax.",
+     "speak": "The fresh-eyes test asks of each: if I had 10,000 dollars in cash, would I buy this today? Sell the one you wouldn't buy. If it's a toss-up, sell the loser. Its realised loss of about 4,286 dollars can offset up to about 857 dollars of tax.",
+     "do": [
+      {
+       "sub": "d",
+       "text": "sell: up to ≈ $857 saved"
+      },
+      {
+       "box": "fe",
+       "x": 120,
+       "y": 200,
+       "w": 560,
+       "h": 90,
+       "text": "would I buy this today?",
+       "sub": "a toss-up: tax breaks the tie",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two tempting middle paths. Selling half of each banks some of the tax offset, but still lets the entry prices vote. Waiting for the loser to get back to even, and borrowing meanwhile, is the break-even effect from the last lesson. The market doesn't know about back to even.",
+     "do": [
+      {
+       "box": "h",
+       "x": 60,
+       "y": 315,
+       "w": 320,
+       "h": 100,
+       "text": "half of each",
+       "sub": "entry prices still vote",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "e",
+       "x": 420,
+       "y": 315,
+       "w": 320,
+       "h": 100,
+       "text": "wait to break even",
+       "sub": "a point only you know",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four pitfalls. One: counting sales instead of opportunities. I sold 12 winners and 8 losers says nothing in a rising market.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "counting sales",
+       "sub": "count opportunities instead",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: over-correcting. Dumping every loser instantly isn't the cure. Following a pre-set exit rule is.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "over-correcting",
+       "sub": "follow a pre-set rule",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: anchoring on the entry when you've averaged in. If you bought at three prices, which one is the entry? Your brain picks the one that tells the nicest story. Use the average cost, or better, the fresh-eyes test.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "which entry?",
+       "sub": "average cost, or fresh eyes",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: treating tax as an afterthought. The tax difference between selling winners and selling losers is real money, every year, and it compounds.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "tax as an afterthought",
+       "sub": "it compounds",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk measured? The claim that cutting losers and letting winners run beats the reverse hasn't been tested here. That's still the current position in the desk's evidence ledger.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28
+      },
+      {
+       "box": "u",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 90,
+       "text": "cut losers, let winners run?",
+       "sub": "not tested here",
+       "size": 23,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The ledger tests claims about markets, not how the desk's own trades are closed. So there's no P G R and P L R, and no holding-time comparison, on record. The evidence in this class is from investors in published studies.",
+     "do": [
+      {
+       "box": "l",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 70,
+       "text": "no ledger entry on how the desk closes trades",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson writes down how a fair test would work. Score P G R and P L R on every exit day in the desk's trade log, and compare winners' and losers' median hold times. The bar, fixed in advance, is a gap above 0.05 that a bootstrap over sale days says isn't zero, measured against a shuffle of the winner and loser labels.",
+     "speak": "The lesson writes down how a fair test would work. Score P G R and P L R on every exit day in the desk's trade log, and compare winners' and losers' median hold times. The bar, fixed in advance, is a gap above nought point nought five that a bootstrap over sale days says isn't zero, measured against a shuffle of the winner and loser labels.",
+     "do": [
+      {
+       "box": "h",
+       "x": 60,
+       "y": 265,
+       "w": 680,
+       "h": 90,
+       "text": "a fair test: gap > 0.05, beats a label shuffle",
+       "sub": "written down, not yet run",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The desk's research does fix exit rules in advance, which keeps discretionary exits out of the studies. And the Bot Audit page shows each live bot's median hold, and how far winners and losers ran. That's the raw material, not a verdict.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "raw material: the Bot Audit trade log",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The disposition effect is the S-curve acted out on a portfolio. You bank gains, and you avoid booking losses.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 85,
+       "text": "sell winners early, ride losers long",
+       "sub": "the S-curve on a portfolio",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Measure it with P G R and P L R: of what you could have sold, what share you did. Odean's 10,000 accounts showed 0.148 against 0.098, a winner about 1.5 times as likely to be sold. And it cost them twice: the sold winners beat the kept losers by about 3.4 points, and the tax went the wrong way.",
+     "speak": "Measure it with P G R and P L R: of what you could have sold, what share you did. Odean's 10,000 accounts showed nought point one four eight against nought point nought nine eight, a winner about one point five times as likely to be sold. And it cost them twice: the sold winners beat the kept losers by about three point four points, and the tax went the wrong way.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 85,
+       "text": "PGR 0.148 vs PLR 0.098: about 1.5×",
+       "sub": "costs twice: returns and tax",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So ask of every holding: would I buy this today? Write exits at entry, and audit your own last 20 trades. On this desk, it's untested.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 85,
+       "text": "would I buy this today?",
+       "sub": "exits at entry · audit your 20",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the six-stock sale you can click through, practice rounds, and the self-audit for your own trades. The market doesn't know your entry price, so don't let it vote. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the six-stock sale, practice rounds, your own audit",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
