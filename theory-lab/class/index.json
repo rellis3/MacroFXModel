@@ -302,6 +302,13 @@
    "lesson": "lessons/girsanov-risk-neutral.html"
   },
   {
+   "slug": "gradient-boosting",
+   "title": "Gradient boosting, from scratch",
+   "minutes": 19,
+   "blurb": "Build trees one at a time, each one fixing what the trees before it still get wrong: one full round by hand, where the word gradient comes from, and why the strongest method is not proof of an edge. No maths background needed.",
+   "lesson": "lessons/gradient-boosting.html"
+  },
+  {
    "slug": "hedging-with-options",
    "title": "Hedging with options, from scratch",
    "minutes": 19,

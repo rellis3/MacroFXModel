@@ -1,0 +1,2853 @@
+{
+ "slug": "gradient-boosting",
+ "title": "Gradient boosting, from scratch",
+ "lesson": "lessons/gradient-boosting.html",
+ "minutes": 19,
+ "blurb": "Build trees one at a time, each one fixing what the trees before it still get wrong: one full round by hand, where the word gradient comes from, and why the strongest method is not proof of an edge. No maths background needed.",
+ "sources": [
+  "lessons/gradient-boosting.html",
+  "js/deskEvidence.js: vol-line-touch-layers-meta, live-range-features, extreme-in-probability"
+ ],
+ "scenes": [
+  {
+   "title": "A committee of specialists",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a picture. You want to estimate the price of a house. Your first helper is crude: they just guess the average price of every house in the dataset.",
+     "do": [
+      {
+       "icon": "hs",
+       "name": "house",
+       "x": 40,
+       "y": 120,
+       "s": 1.1,
+       "label": "what's it worth?",
+       "tone": "blue"
+      },
+      {
+       "box": "e1",
+       "x": 220,
+       "y": 60,
+       "w": 530,
+       "h": 76,
+       "text": "helper 1: guess the average",
+       "sub": "wrong for almost every house",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That guess is wrong for almost every single house. But it's a reasonable place to start.",
+     "do": []
+    },
+    {
+     "say": "The second helper doesn't predict the price from scratch. They only look at how wrong the first guess was, house by house. Too low here, too high there. And they try to predict that error.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 220,
+       "y": 160,
+       "w": 530,
+       "h": 76,
+       "text": "helper 2: predict helper 1's error",
+       "sub": "add that correction on",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "e1",
+        "e2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add that correction to the first guess, and the combined estimate is better. The third helper looks only at whatever is still wrong after the first two. And so on.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 220,
+       "y": 260,
+       "w": 530,
+       "h": 76,
+       "text": "helper 3: predict what's still wrong",
+       "sub": "after helpers 1 and 2",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "e2",
+        "e3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "No single helper is a great forecaster. Each one just solves a narrower, easier problem: what did everyone before me still get wrong? That, exactly, is gradient boosting.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "each new helper fixes the leftover mistake",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Side by side, or one after another",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If you've watched the decision trees and random forests class, you know a forest. It grows many trees side by side, each on its own resample of the data, and averages them at the end.",
+     "do": [
+      {
+       "note": "t1",
+       "x": 400,
+       "y": 40,
+       "text": "a forest (bagging): side by side",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "dat",
+       "x": 60,
+       "y": 100,
+       "w": 130,
+       "h": 60,
+       "text": "data",
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 280,
+       "y": 62,
+       "w": 170,
+       "h": 44,
+       "text": "tree 1",
+       "size": 20
+      },
+      {
+       "box": "b2",
+       "x": 280,
+       "y": 112,
+       "w": 170,
+       "h": 44,
+       "text": "tree 2",
+       "size": 20
+      },
+      {
+       "box": "b3",
+       "x": 280,
+       "y": 162,
+       "w": 170,
+       "h": 44,
+       "text": "tree 3",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "dat",
+        "b1"
+       ]
+      },
+      {
+       "arrow": [
+        "dat",
+        "b2"
+       ]
+      },
+      {
+       "arrow": [
+        "dat",
+        "b3"
+       ]
+      },
+      {
+       "box": "avg",
+       "x": 560,
+       "y": 100,
+       "w": 170,
+       "h": 60,
+       "text": "average",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "b1",
+        "avg"
+       ]
+      },
+      {
+       "arrow": [
+        "b2",
+        "avg"
+       ]
+      },
+      {
+       "arrow": [
+        "b3",
+        "avg"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The trees never see each other's output. That averaging can only get you so far: down to a floor set by how alike the trees are.",
+     "do": [
+      {
+       "note": "fl",
+       "x": 400,
+       "y": 232,
+       "text": "trees never look at each other",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Now think back to the helpers. How do you think boosting trains its trees differently? Pause and decide.",
+     "ask": {
+      "q": "A forest trains its trees independently, all at once. How does boosting train them?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "One after another, in a strict chain. Tree two can't even be trained until tree one is done, because tree two's whole target is what tree one left wrong.",
+     "do": [
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 270,
+       "text": "boosting: one after another",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "c0",
+       "x": 30,
+       "y": 300,
+       "w": 100,
+       "h": 70,
+       "text": "F₀",
+       "sub": "the mean",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "c1",
+       "x": 165,
+       "y": 300,
+       "w": 140,
+       "h": 70,
+       "text": "tree 1",
+       "sub": "on the gaps",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "c2",
+       "x": 335,
+       "y": 300,
+       "w": 105,
+       "h": 70,
+       "text": "F₁",
+       "sub": "better",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "c3",
+       "x": 475,
+       "y": 300,
+       "w": 140,
+       "h": 70,
+       "text": "tree 2",
+       "sub": "on the gaps",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "c4",
+       "x": 640,
+       "y": 300,
+       "w": 100,
+       "h": 70,
+       "text": "F₂",
+       "sub": "better",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "c0",
+        "c1"
+       ]
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ]
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ]
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Two mechanisms, one goal. A forest mainly reduces variance, by averaging away independent noise. Boosting mainly reduces bias, by chasing down the error that's left, round after round.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "forest: averages away variance  ·  boosting: chases down bias",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five points and a first guess",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's do one full round by hand. Five points, at x equals 1, 2, 3, 4 and 5. Their targets, the values we want to predict, are 3, 5, 6, 9 and 12.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 350,
+       "title": "the five training points",
+       "xd": [
+        0.5,
+        5.5
+       ],
+       "yd": [
+        0,
+        14
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         12,
+         "12"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "x = 1"
+        ],
+        [
+         2,
+         "x = 2"
+        ],
+        [
+         3,
+         "x = 3"
+        ],
+        [
+         4,
+         "x = 4"
+        ],
+        [
+         5,
+         "x = 5"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        1,
+        3
+       ],
+       "text": "3",
+       "dx": -16,
+       "dy": 0,
+       "anchor": "end"
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        2,
+        5
+       ],
+       "text": "5",
+       "dx": -16,
+       "dy": 0,
+       "anchor": "end"
+      },
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        3,
+        6
+       ],
+       "text": "6",
+       "dx": -16,
+       "dy": 0,
+       "anchor": "end"
+      },
+      {
+       "dot": "d4",
+       "chart": "c",
+       "at": [
+        4,
+        9
+       ],
+       "text": "9",
+       "dx": -16,
+       "dy": 0,
+       "anchor": "end"
+      },
+      {
+       "dot": "d5",
+       "chart": "c",
+       "at": [
+        5,
+        12
+       ],
+       "text": "12",
+       "dx": -16,
+       "dy": 0,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Boosting starts with one constant guess, the same for every point. With the usual loss, squared error, that guess is just the average. Three plus five plus six plus nine plus twelve is thirty-five. Divided by five, that's seven.",
+     "do": [
+      {
+       "series": "f0",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         7
+        ],
+        [
+         5.5,
+         7
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "F₀ = 7",
+       "lat": [
+        5.2,
+        7
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "We call this first guess F nought. It's helper one from the house story: a sensible start, and wrong for every single point.",
+     "do": [
+      {
+       "note": "n",
+       "x": 260,
+       "y": 120,
+       "text": "F₀ = mean = 35 / 5 = 7",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Measure what's still wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Next, measure how wrong the guess is at each point. That gap is called the residual: the true value, minus the guess.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 80,
+       "w": 700,
+       "h": 340,
+       "title": "the gaps: residual = y − F₀",
+       "xd": [
+        0.5,
+        5.5
+       ],
+       "yd": [
+        0,
+        14
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         12,
+         "12"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "x = 1"
+        ],
+        [
+         2,
+         "x = 2"
+        ],
+        [
+         3,
+         "x = 3"
+        ],
+        [
+         4,
+         "x = 4"
+        ],
+        [
+         5,
+         "x = 5"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        1,
+        3
+       ],
+       "text": "3",
+       "dx": -16,
+       "dy": 0,
+       "anchor": "end"
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        2,
+        5
+       ],
+       "text": "5",
+       "dx": -16,
+       "dy": 0,
+       "anchor": "end"
+      },
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        3,
+        6
+       ],
+       "text": "6",
+       "dx": -16,
+       "dy": 0,
+       "anchor": "end"
+      },
+      {
+       "dot": "d4",
+       "chart": "c",
+       "at": [
+        4,
+        9
+       ],
+       "text": "9",
+       "dx": -16,
+       "dy": 0,
+       "anchor": "end"
+      },
+      {
+       "dot": "d5",
+       "chart": "c",
+       "at": [
+        5,
+        12
+       ],
+       "text": "12",
+       "dx": -16,
+       "dy": 0,
+       "anchor": "end"
+      },
+      {
+       "series": "f0",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         7
+        ],
+        [
+         5.5,
+         7
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "F₀ = 7",
+       "lat": [
+        5.2,
+        7
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "The first point is 3, and the guess is 7, so its residual is minus 4. The guess is four too high. The last point is 12, so its residual is plus 5. Five too low.",
+     "do": [
+      {
+       "series": "g1",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         7
+        ],
+        [
+         1,
+         3
+        ]
+       ],
+       "tone": "red",
+       "width": 3.5,
+       "label": "−4",
+       "lat": [
+        1,
+        5
+       ],
+       "ldx": 22,
+       "ldy": 0
+      },
+      {
+       "series": "g5",
+       "chart": "c",
+       "pts": [
+        [
+         5,
+         7
+        ],
+        [
+         5,
+         12
+        ]
+       ],
+       "tone": "red",
+       "width": 3.5,
+       "label": "+5",
+       "lat": [
+        5,
+        9.5
+       ],
+       "ldx": 22,
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "The others are minus 2, minus 1 and plus 2. So the five residuals are minus 4, minus 2, minus 1, plus 2 and plus 5.",
+     "do": [
+      {
+       "series": "g2",
+       "chart": "c",
+       "pts": [
+        [
+         2,
+         7
+        ],
+        [
+         2,
+         5
+        ]
+       ],
+       "tone": "red",
+       "width": 3.5,
+       "label": "−2",
+       "lat": [
+        2,
+        6
+       ],
+       "ldx": 22,
+       "ldy": 0
+      },
+      {
+       "series": "g3",
+       "chart": "c",
+       "pts": [
+        [
+         3,
+         7
+        ],
+        [
+         3,
+         6
+        ]
+       ],
+       "tone": "red",
+       "width": 3.5,
+       "label": "−1",
+       "lat": [
+        3,
+        6.5
+       ],
+       "ldx": 22,
+       "ldy": 0
+      },
+      {
+       "series": "g4",
+       "chart": "c",
+       "pts": [
+        [
+         4,
+         7
+        ],
+        [
+         4,
+         9
+        ]
+       ],
+       "tone": "red",
+       "width": 3.5,
+       "label": "+2",
+       "lat": [
+        4,
+        8
+       ],
+       "ldx": 22,
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "Here's the key move. The next tree is not trained on the original targets at all. It's trained on these gaps.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 40,
+       "text": "tree 1 learns the gaps, not y",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A tree fit to the gaps",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So plot just the residuals: minus 4, minus 2, minus 1, plus 2 and plus 5.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 50,
+       "y": 80,
+       "w": 700,
+       "h": 340,
+       "title": "residuals r₀ = y − F₀",
+       "xd": [
+        0.5,
+        5.5
+       ],
+       "yd": [
+        -5.5,
+        6.5
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -4,
+         "−4"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2"
+        ],
+        [
+         4,
+         "+4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "x = 1"
+        ],
+        [
+         2,
+         "x = 2"
+        ],
+        [
+         3,
+         "x = 3"
+        ],
+        [
+         4,
+         "x = 4"
+        ],
+        [
+         5,
+         "x = 5"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "rb",
+       "chart": "r",
+       "data": [
+        [
+         1,
+         -4.0,
+         "−4",
+         "red"
+        ],
+        [
+         2,
+         -2.0,
+         "−2",
+         "red"
+        ],
+        [
+         3,
+         -1.0,
+         "−1",
+         "red"
+        ],
+        [
+         4,
+         2.0,
+         "+2",
+         "green"
+        ],
+        [
+         5,
+         5.0,
+         "+5",
+         "green"
+        ]
+       ],
+       "bw": 46
+      }
+     ]
+    },
+    {
+     "say": "Now fit the smallest possible tree: a single split, called a stump, or a depth-one tree. The best cut here is between x equals 3 and x equals 4.",
+     "speak": "Now fit the smallest possible tree: a single split, called a stump, or a depth one tree. The best cut here is between x equals 3 and x equals 4.",
+     "do": [
+      {
+       "series": "cut",
+       "chart": "r",
+       "pts": [
+        [
+         3.5,
+         -5.5
+        ],
+        [
+         3.5,
+         6.5
+        ]
+       ],
+       "tone": "purple",
+       "dash": true,
+       "label": "split: x ≤ 3",
+       "lat": [
+        3.5,
+        6.5
+       ],
+       "ldx": 0,
+       "ldy": -2
+      }
+     ]
+    },
+    {
+     "say": "Each leaf answers with the average residual on its side. On the left, minus 4, minus 2 and minus 1 make minus 7. Over three, that's minus 2.333.",
+     "speak": "Each leaf answers with the average residual on its side. On the left, minus 4, minus 2 and minus 1 make minus 7. Over three, that's minus 2 point three three three.",
+     "do": [
+      {
+       "series": "hl",
+       "chart": "r",
+       "pts": [
+        [
+         0.6,
+         -2.333
+        ],
+        [
+         3.4,
+         -2.333
+        ]
+       ],
+       "tone": "amber",
+       "width": 4.5,
+       "label": "−2.333",
+       "lat": [
+        1.5,
+        -2.333
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "On the right, 2 plus 5 is 7. Over two, that's plus 3.5.",
+     "speak": "On the right, 2 plus 5 is 7. Over two, that's plus 3 point five.",
+     "do": [
+      {
+       "series": "hr",
+       "chart": "r",
+       "pts": [
+        [
+         3.6,
+         3.5
+        ],
+        [
+         5.4,
+         3.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 4.5,
+       "label": "+3.5",
+       "lat": [
+        4.5,
+        3.5
+       ],
+       "ldy": -16
+      }
+     ]
+    },
+    {
+     "say": "So tree one, called h one, says: for the first three points, come down by about two and a third. For the last two, go up by three and a half.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 40,
+       "text": "h₁: −2.333 if x ≤ 3,  +3.5 if x > 3",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Add only half",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now add the tree's correction to the guess. But not all of it. We multiply it by a small number called nu, the shrinkage rate, also called the learning rate. Here nu is 0.5, so we add half.",
+     "speak": "Now add the tree's correction to the guess. But not all of it. We multiply it by a small number called nu, the shrinkage rate, also called the learning rate. Here nu is nought point five, so we add half.",
+     "do": [
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 40,
+       "size": 32,
+       "parts": [
+        [
+         "F₁ = ",
+         "l"
+        ],
+        [
+         "F₀",
+         "f0",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "ν",
+         "nu",
+         "amber"
+        ],
+        [
+         " · ",
+         "d"
+        ],
+        [
+         "h₁",
+         "h",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 72,
+       "w": 700,
+       "h": 300,
+       "title": "after one round",
+       "xd": [
+        0.5,
+        5.5
+       ],
+       "yd": [
+        0,
+        14
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         12,
+         "12"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "x = 1"
+        ],
+        [
+         2,
+         "x = 2"
+        ],
+        [
+         3,
+         "x = 3"
+        ],
+        [
+         4,
+         "x = 4"
+        ],
+        [
+         5,
+         "x = 5"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        1,
+        3
+       ],
+       "text": "3",
+       "dy": -16
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        2,
+        5
+       ],
+       "text": "5",
+       "dy": 18
+      },
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        3,
+        6
+       ],
+       "text": "6",
+       "dy": -16
+      },
+      {
+       "dot": "d4",
+       "chart": "c",
+       "at": [
+        4,
+        9
+       ],
+       "text": "9",
+       "dy": -16
+      },
+      {
+       "dot": "d5",
+       "chart": "c",
+       "at": [
+        5,
+        12
+       ],
+       "text": "12",
+       "dy": -16
+      },
+      {
+       "series": "f0",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         7
+        ],
+        [
+         5.5,
+         7
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "F₀ = 7",
+       "lat": [
+        5.2,
+        7
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "On the left, 7 plus half of minus 2.333 is 5.833. On the right, 7 plus half of 3.5 is 8.75.",
+     "speak": "On the left, 7 plus half of minus two point three three three is five point eight three three. On the right, 7 plus half of three point five is eight point seven five.",
+     "do": [
+      {
+       "series": "f1",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         5.833
+        ],
+        [
+         3.5,
+         5.833
+        ],
+        [
+         3.5,
+         8.75
+        ],
+        [
+         5.5,
+         8.75
+        ]
+       ],
+       "tone": "amber",
+       "width": 4,
+       "ms": 1400,
+       "label": "F₁",
+       "lat": [
+        1.2,
+        5.833
+       ],
+       "ldy": -16
+      },
+      {
+       "note": "nl",
+       "x": 250,
+       "y": 400,
+       "text": "7 + 0.5 × (−2.333) = 5.833",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "nr",
+       "x": 590,
+       "y": 400,
+       "text": "7 + 0.5 × 3.5 = 8.75",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the first point moves from 7 down to about 5.8. It doesn't go all the way to 4.667, which is where the full correction would take it.",
+     "speak": "So the first point moves from 7 down to about 5 point eight. It doesn't go all the way to 4 point six six seven, which is where the full correction would take it.",
+     "do": [
+      {
+       "hl": "u",
+       "part": "nu",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Turn the shrinkage off",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why hold back? Let's try it the other way. Keep the same point: the target is 3, the guess is 7, the leaf says minus 2.333. Now turn shrinkage off, so nu equals 1. What's the new prediction for this point? Pause and work it out.",
+     "speak": "Why hold back? Let's try it the other way. Keep the same point: the target is 3, the guess is 7, the leaf says minus two point three three three. Now turn shrinkage off, so nu equals 1. What's the new prediction for this point? Pause and work it out.",
+     "ask": {
+      "q": "Target 3, guess 7, leaf −2.333, and ν = 1. What is the new prediction F₁?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 50,
+       "size": 32,
+       "parts": [
+        [
+         "F₁ = 7 + ",
+         "a"
+        ],
+        [
+         "1",
+         "nu",
+         "amber"
+        ],
+        [
+         " × (−2.333) = ",
+         "b"
+        ],
+        [
+         "?",
+         "q",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It's 4.667. That point's residual shrinks to minus 1.667 in one go. That looks great, for that point.",
+     "speak": "It's 4 point six six seven. That point's residual shrinks to minus 1 point six six seven in one go. That looks great, for that point.",
+     "do": [
+      {
+       "hide": "u"
+      },
+      {
+       "eq": "u2",
+       "x": 400,
+       "y": 50,
+       "size": 32,
+       "parts": [
+        [
+         "F₁ = 7 + 1 × (−2.333) = ",
+         "a"
+        ],
+        [
+         "4.667",
+         "q",
+         "green"
+        ]
+       ]
+      },
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 100,
+       "w": 320,
+       "h": 96,
+       "text": "x = 1, target 3",
+       "sub": "gap −2.833 → −1.667",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But the whole leaf moves together. The point at x equals 3 has a target of 6. It was only 1 below the guess. With the full step it ends up 1.333 above. With the half step, it was just 0.167 above.",
+     "speak": "But the whole leaf moves together. The point at x equals 3 has a target of 6. It was only 1 below the guess. With the full step it ends up 1 point three three three above. With the half step, it was just nought point one six seven above.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 420,
+       "y": 100,
+       "w": 320,
+       "h": 96,
+       "text": "x = 3, target 6",
+       "sub": "ν=0.5: +0.167 · ν=1: +1.333",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A full-strength step chases this round's leaf average too hard. Each tree also fits a little of that round's noise, and the full step bakes it all in.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 240,
+       "w": 680,
+       "h": 90,
+       "text": "ν = 1: each tree overcorrects",
+       "sub": "and fits that round's noise",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A pinch of salt",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's an everyday picture. A recipe tastes slightly bland. You add a pinch of salt, taste again, then decide on the next pinch. You don't dump in a whole spoonful after one taste.",
+     "do": [
+      {
+       "box": "sp",
+       "x": 60,
+       "y": 60,
+       "w": 330,
+       "h": 90,
+       "text": "one big spoonful",
+       "sub": "overreacts to one taste",
+       "tone": "red"
+      },
+      {
+       "box": "pn",
+       "x": 410,
+       "y": 60,
+       "w": 330,
+       "h": 90,
+       "text": "pinch, taste, pinch",
+       "sub": "many small corrections",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's shrinkage. A small nu, commonly between 0.01 and 0.3, means many more rounds to reach the same overall fit.",
+     "speak": "That's shrinkage. A small nu, commonly between nought point nought one and nought point three, means many more rounds to reach the same overall fit.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 76,
+       "text": "small ν (0.01–0.3) → many more rounds M",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But each step is more careful, and in practice the finished model generalises better, meaning it does better on data it hasn't seen.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 276,
+       "w": 680,
+       "h": 76,
+       "text": "each step careful → generalises better",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It's the same theme as the forest: many trees, none of them trusted too much on their own. A forest gets there by averaging. Boosting gets there with small steps.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "forest: averaging   ·   boosting: small steps",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Leftovers, roughly halved",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our five points, after one round. Here are the old gaps, and the new ones, the target minus F one.",
+     "do": [
+      {
+       "note": "hx",
+       "x": 110,
+       "y": 60,
+       "text": "x",
+       "size": 22
+      },
+      {
+       "note": "h0",
+       "x": 110,
+       "y": 100,
+       "text": "before",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "h1",
+       "x": 110,
+       "y": 140,
+       "text": "after",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "x0",
+       "x": 250,
+       "y": 60,
+       "text": "1",
+       "size": 22
+      },
+      {
+       "note": "x1",
+       "x": 360,
+       "y": 60,
+       "text": "2",
+       "size": 22
+      },
+      {
+       "note": "x2",
+       "x": 470,
+       "y": 60,
+       "text": "3",
+       "size": 22
+      },
+      {
+       "note": "x3",
+       "x": 580,
+       "y": 60,
+       "text": "4",
+       "size": 22
+      },
+      {
+       "note": "x4",
+       "x": 690,
+       "y": 60,
+       "text": "5",
+       "size": 22
+      },
+      {
+       "note": "a0",
+       "x": 250,
+       "y": 100,
+       "text": "−4",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "a1",
+       "x": 360,
+       "y": 100,
+       "text": "−2",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "a2",
+       "x": 470,
+       "y": 100,
+       "text": "−1",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "a3",
+       "x": 580,
+       "y": 100,
+       "text": "+2",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "a4",
+       "x": 690,
+       "y": 100,
+       "text": "+5",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "b0",
+       "x": 250,
+       "y": 140,
+       "text": "−2.833",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "b1",
+       "x": 360,
+       "y": 140,
+       "text": "−0.833",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "b2",
+       "x": 470,
+       "y": 140,
+       "text": "+0.167",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "b3",
+       "x": 580,
+       "y": 140,
+       "text": "+0.25",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "b4",
+       "x": 690,
+       "y": 140,
+       "text": "+3.25",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Most of them got smaller. Add up their sizes, ignoring the signs. Before the round, the total was 14. After just one round, it's 7.333. Roughly halved.",
+     "speak": "Most of them got smaller. Add up their sizes, ignoring the signs. Before the round, the total was 14. After just one round, it's 7 point three three three. Roughly halved.",
+     "do": [
+      {
+       "chart": "s",
+       "x": 180,
+       "y": 175,
+       "w": 440,
+       "h": 245,
+       "title": "total leftover error, Σ|residual|",
+       "xd": [
+        0.3,
+        2.7
+       ],
+       "yd": [
+        0,
+        16
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         7,
+         "7"
+        ],
+        [
+         14,
+         "14"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "before"
+        ],
+        [
+         2,
+         "after round 1"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "sb",
+       "chart": "s",
+       "data": [
+        [
+         1,
+         14.0,
+         "14",
+         "red"
+        ],
+        [
+         2,
+         7.33,
+         "7.33",
+         "green"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "Round two would fit a new tree to these new gaps, using exactly the same steps, and shrink what's left again. Every later round repeats the same move on whatever is still unexplained.",
+     "do": [
+      {
+       "note": "n",
+       "x": 690,
+       "y": 300,
+       "text": "round 2:\nsame move,\nnew gaps",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The formula, one piece at a time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's write down what we just did. Start with one constant guess, F nought. For squared error it's the mean: in our example, 7.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 80,
+       "size": 36,
+       "parts": [
+        [
+         "F₁(x) = ",
+         "l"
+        ],
+        [
+         "F₀",
+         "f0",
+         "blue"
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "ν · ",
+         "nu",
+         "amber",
+         true
+        ],
+        [
+         "h₁(x)",
+         "h",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "a",
+       "part": "f0",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Add a small tree, h one, trained on what is still wrong: the residuals.",
+     "do": [
+      {
+       "reveal": "a",
+       "part": [
+        "p",
+        "h"
+       ]
+      },
+      {
+       "hl": "a",
+       "part": "h",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 135,
+       "text": "a tree on the residuals",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Apply only part of its correction: nu times h one.",
+     "do": [
+      {
+       "reveal": "a",
+       "part": "nu"
+      },
+      {
+       "hl": "a",
+       "part": "nu",
+       "tone": "amber"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 135,
+       "text": "only part of it",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then repeat. Every round starts from the model so far, and adds a shrunk tree fit to that model's leftover error. In symbols: F m equals F m minus one, plus nu times h m.",
+     "do": [
+      {
+       "hl": "a"
+      },
+      {
+       "hide": "n2"
+      },
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 230,
+       "size": 38,
+       "parts": [
+        [
+         "Fₘ(x) = ",
+         "l"
+        ],
+        [
+         "Fₘ₋₁(x)",
+         "prev",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "ν",
+         "nu",
+         "amber"
+        ],
+        [
+         " · ",
+         "d"
+        ],
+        [
+         "hₘ(x)",
+         "h",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 300,
+       "text": "round m, for m = 1, 2, 3 …",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Each round m is just our worked example again, run on whatever error is left.",
+     "do": [
+      {
+       "hl": "g",
+       "part": [
+        "prev",
+        "h"
+       ],
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three parts, and the sum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The update has three named parts. F m minus one is the ensemble so far: everything built in the earlier rounds, combined.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 50,
+       "size": 36,
+       "parts": [
+        [
+         "Fₘ(x) = ",
+         "l"
+        ],
+        [
+         "Fₘ₋₁(x)",
+         "prev"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "ν",
+         "nu"
+        ],
+        [
+         " · ",
+         "d"
+        ],
+        [
+         "hₘ(x)",
+         "h"
+        ]
+       ]
+      },
+      {
+       "hl": "g",
+       "part": "prev",
+       "tone": "blue"
+      },
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 110,
+       "w": 235,
+       "h": 110,
+       "text": "Fₘ₋₁(x)",
+       "sub": "the ensemble so far",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "h m is this round's correction: a fresh tree, fit to what's still wrong right now.",
+     "do": [
+      {
+       "hl": "g",
+       "part": "h",
+       "tone": "amber"
+      },
+      {
+       "box": "k2",
+       "x": 283,
+       "y": 110,
+       "w": 235,
+       "h": 110,
+       "text": "hₘ(x)",
+       "sub": "this round's tree",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And nu is the shrinkage rate: how much of that correction is actually applied. Typically small, between 0.01 and 0.3.",
+     "speak": "And nu is the shrinkage rate: how much of that correction is actually applied. Typically small, between nought point nought one and nought point three.",
+     "do": [
+      {
+       "hl": "g",
+       "part": "nu",
+       "tone": "purple"
+      },
+      {
+       "box": "k3",
+       "x": 536,
+       "y": 110,
+       "w": 234,
+       "h": 110,
+       "text": "ν",
+       "sub": "shrinkage, 0.01–0.3",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Unroll the loop, and the final model after M rounds is simply the starting guess, plus every round's shrunk correction, added up. The big sigma just means add them all.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 300,
+       "size": 38,
+       "tone": "green",
+       "parts": [
+        [
+         "after M rounds:  F₀ + ",
+         "a"
+        ],
+        [
+         "Σ",
+         "sig",
+         "amber"
+        ],
+        [
+         " ν · hₘ(x)",
+         "b"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "sum over m = 1 … M",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The general recipe",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The general recipe comes from Jerome Friedman, in 2001. It needs one more word: the loss. A loss function is a score for how wrong a prediction is. Squared error is one choice.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "gradient boosting, Friedman (2001)",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 70,
+       "text": "1. start with the best constant",
+       "sub": "squared error: the mean",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Step two: for every training point, compute the pseudo-residual. That's the negative gradient of the loss with respect to the current prediction. The gradient is the slope: how the loss changes if you nudge the prediction. So the negative gradient points, per point, the way that would most reduce that point's loss.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 40,
+       "y": 155,
+       "w": 720,
+       "h": 70,
+       "text": "2. pseudo-residuals = −(slope of the loss)",
+       "sub": "per point: which way to nudge",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Step three: fit a fresh regression tree to those pseudo-residuals, using exactly the splitting from the trees class. Its target is the pseudo-residual, not the original value.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 70,
+       "text": "3. fit a new tree to them (not to y)",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Step four: add the new tree's correction, shrunk by nu. Then repeat steps two to four, for M rounds.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 40,
+       "y": 325,
+       "w": 720,
+       "h": 70,
+       "text": "4. add ν × the tree, repeat for M rounds",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the word gradient comes from",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "But hold on. In our example we fit the tree to plain residuals. Where's the gradient? Take squared error: the loss is a half, times y minus F, squared. What do you think the negative gradient works out to? Pause and decide.",
+     "ask": {
+      "q": "For squared-error loss, ½(y − F)², what does the negative gradient work out to?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "l",
+       "x": 400,
+       "y": 70,
+       "size": 38,
+       "parts": [
+        [
+         "L(y, F) = ½ (y − F)²",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take the slope with respect to F. The half and the square cancel, and you get F minus y.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 160,
+       "size": 36,
+       "parts": [
+        [
+         "∂L / ∂F = ",
+         "a"
+        ],
+        [
+         "F − y",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Flip the sign for the negative gradient, and it's y minus F. That's the ordinary residual. For squared error, fit a tree to the negative gradient means exactly: fit a tree to what's left over.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 250,
+       "size": 40,
+       "parts": [
+        [
+         "r = −(F − y) = ",
+         "a"
+        ],
+        [
+         "y − F",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 310,
+       "text": "negative gradient = the residual",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Back to the house. Guess 300,000 dollars, and it's really worth 340,000. The residual is 40,000 dollars: the exact gap the next tree should learn to close.",
+     "speak": "Back to the house. Guess three hundred thousand dollars, and it's really worth three hundred and forty thousand. The residual is forty thousand dollars: the exact gap the next tree should learn to close.",
+     "do": [
+      {
+       "box": "hb",
+       "x": 130,
+       "y": 345,
+       "w": 540,
+       "h": 72,
+       "text": "guess $300,000, worth $340,000",
+       "sub": "residual = $40,000: what the next tree learns",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Other losses, same loop",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So why bother with the word gradient at all? Because the same machine works for other losses. Each one just swaps in a different slope for step two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "change the loss, keep the four steps",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "l1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 66,
+       "text": "squared error → predict a number",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Log-loss is used for classification, when the answer is yes or no. Huber loss is used to be robust to outliers, the odd extreme point. Quantile loss predicts a chosen percentile, say a high or low end of the range, instead of the middle.",
+     "do": [
+      {
+       "box": "l2",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 66,
+       "text": "log-loss → yes / no classification",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "l3",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 66,
+       "text": "Huber loss → robust to outliers",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "l4",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 66,
+       "text": "quantile loss → a chosen percentile",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One small detail. Friedman's version also resets each new leaf's value to whatever minimises the real loss in that leaf. For squared error, that's just the leaf's mean residual, exactly as we did.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 415,
+       "text": "leaf value = what minimises the loss there (squared error: the mean)",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, with new numbers. Five points again, with targets 2, 6, 7, 11 and 14, and nu equals 0.5.",
+     "speak": "Your turn, with new numbers. Five points again, with targets 2, 6, 7, 11 and 14, and nu equals nought point five.",
+     "do": [
+      {
+       "box": "y",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 64,
+       "text": "y = 2, 6, 7, 11, 14  ·  ν = 0.5",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The mean is 40 over 5, which is 8. So the residuals are minus 6, minus 2, minus 1, plus 3 and plus 6.",
+     "do": [
+      {
+       "box": "f",
+       "x": 60,
+       "y": 130,
+       "w": 680,
+       "h": 64,
+       "text": "F₀ = 8  ·  gaps: −6, −2, −1, +3, +6",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The best split is again x at most 3. The left leaf is minus 6, minus 2, minus 1, over three: minus 3. The right leaf is 3 plus 6, over two: 4.5. The left side updates to 8 plus half of minus 3, which is 6.5.",
+     "speak": "The best split is again x at most 3. The left leaf is minus 6, minus 2, minus 1, over three: minus 3. The right leaf is 3 plus 6, over two: 4 point five. The left side updates to 8 plus half of minus 3, which is 6 point five.",
+     "do": [
+      {
+       "box": "lf",
+       "x": 60,
+       "y": 210,
+       "w": 330,
+       "h": 80,
+       "text": "left leaf −3",
+       "sub": "8 + 0.5 × (−3) = 6.5",
+       "tone": "green"
+      },
+      {
+       "box": "rt",
+       "x": 410,
+       "y": 210,
+       "w": 330,
+       "h": 80,
+       "text": "right leaf +4.5",
+       "sub": "8 + 0.5 × 4.5 = ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now you finish it. What does the right side update to? Pause and work it out.",
+     "ask": {
+      "q": "F₀ = 8, right leaf = 4.5, ν = 0.5. What is F₁ for x > 3?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "8 plus half of 4.5 is 8 plus 2.25: 10.25. Same four moves as before, every round.",
+     "speak": "8 plus half of 4 point five is 8 plus 2 point two five: 10 point two five. Same four moves as before, every round.",
+     "do": [
+      {
+       "sub": "rt",
+       "text": "8 + 0.5 × 4.5 = 10.25"
+      },
+      {
+       "pulse": "rt"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "F₁(x > 3) = 10.25",
+       "size": 30,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A great knife, not a recipe",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the most important honest point in the lesson. Gradient-boosted trees are the dominant, most consistently winning method on tabular data, meaning tables of rows and feature columns. That is well evidenced, as a claim about the method.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 86,
+       "text": "claim 1: the method is strong",
+       "sub": "the top general tool on tabular data",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It says nothing about whether your particular set of FX or macro features holds a real, tradeable edge. That's a separate question, answered only by honest out-of-sample testing on that exact feature set, with realistic costs.",
+     "speak": "It says nothing about whether your particular set of F X or macro features holds a real, tradeable edge. That's a separate question, answered only by honest out-of-sample testing on that exact feature set, with realistic costs.",
+     "do": [
+      {
+       "box": "f",
+       "x": 60,
+       "y": 186,
+       "w": 680,
+       "h": 86,
+       "text": "claim 2: these features hold an edge",
+       "sub": "separate: test it out of sample, after costs",
+       "tone": "red"
+      },
+      {
+       "note": "ne",
+       "x": 400,
+       "y": 167,
+       "text": "≠",
+       "size": 30,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of the world's best-selling kitchen knife. It's genuinely great. That tells you nothing about whether it's the right tool for tonight's recipe.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 305,
+       "text": "a great knife ≠ the right recipe",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And because boosting is flexible enough to fit noise very convincingly, leak-free out-of-sample testing becomes more important with a model this powerful, not less.",
+     "do": [
+      {
+       "box": "w",
+       "x": 60,
+       "y": 335,
+       "w": 680,
+       "h": 76,
+       "text": "more power → stricter testing, not less",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Most quant data is a table: one row per stock-day, or per event, with dozens or hundreds of feature columns. Linear models miss the nonlinear structure. Neural networks are hard to tune on tables and need lots of data.",
+     "do": [
+      {
+       "box": "tb",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 76,
+       "text": "quant data = a big table of features",
+       "sub": "linear misses curves; neural nets hard to tune here",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Boosting, a 1990s machine-learning idea, entered finance through credit scoring and default prediction, then return prediction. Gu, Kelly and Xiu, in 2020, included boosted trees among the models that beat linear regressions on US stock returns.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 60,
+       "y": 142,
+       "w": 680,
+       "h": 70,
+       "text": "credit scoring → returns: Gu, Kelly & Xiu (2020)",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "What made it everyday desk tooling was fast, regularised software: XGBoost, by Chen and Guestrin in 2016, and Microsoft's LightGBM in 2017. They train on millions of rows in minutes, and handle missing values natively.",
+     "speak": "What made it everyday desk tooling was fast, regularised software: X G Boost, by Chen and Guestrin in 2016, and Microsoft's Light G B M in 2017. They train on millions of rows in minutes, and handle missing values natively.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 60,
+       "y": 226,
+       "w": 680,
+       "h": 70,
+       "text": "XGBoost (2016) · LightGBM (2017): millions of rows",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In the research pipeline, it takes in the tree machinery and leak-free features, from the feature engineering class. It hands on to a purged walk-forward test, then a deflated Sharpe ratio, to discount for the many variants tried. It's the model most likely to find a real pattern, and the most likely to fit noise.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 320,
+       "w": 200,
+       "h": 70,
+       "text": "features",
+       "sub": "leak-free",
+       "size": 21
+      },
+      {
+       "box": "p2",
+       "x": 300,
+       "y": 320,
+       "w": 200,
+       "h": 70,
+       "text": "boosted model",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "p3",
+       "x": 545,
+       "y": 320,
+       "w": 225,
+       "h": 70,
+       "text": "walk-forward",
+       "sub": "then deflated Sharpe",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "arrow": [
+        "p2",
+        "p3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three libraries, one core",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Almost nobody writes Friedman's algorithm from scratch today. Three libraries dominate. XGBoost adds a penalty on tree complexity, the number of leaves and the size of leaf values, right inside training. It also learns where to send missing values, and uses fast histogram-based split finding.",
+     "speak": "Almost nobody writes Friedman's algorithm from scratch today. Three libraries dominate. X G Boost adds a penalty on tree complexity, the number of leaves and the size of leaf values, right inside training. It also learns where to send missing values, and uses fast histogram-based split finding.",
+     "do": [
+      {
+       "box": "x",
+       "x": 30,
+       "y": 60,
+       "w": 240,
+       "h": 150,
+       "text": "XGBoost",
+       "sub": "complexity penalty",
+       "tone": "blue"
+      },
+      {
+       "note": "xn",
+       "x": 150,
+       "y": 235,
+       "text": "+ missing values\n+ histograms",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "LightGBM grows trees leaf-wise, expanding whichever leaf cuts the loss most, and leans hard on histograms. It's often noticeably faster, but leaf-wise growth is a bit more prone to overfit small datasets without careful depth control.",
+     "speak": "Light G B M grows trees leaf-wise, expanding whichever leaf cuts the loss most, and leans hard on histograms. It's often noticeably faster, but leaf-wise growth is a bit more prone to overfit small datasets without careful depth control.",
+     "do": [
+      {
+       "box": "g",
+       "x": 280,
+       "y": 60,
+       "w": 240,
+       "h": 150,
+       "text": "LightGBM",
+       "sub": "leaf-wise, fast",
+       "tone": "green"
+      },
+      {
+       "note": "gn",
+       "x": 400,
+       "y": 235,
+       "text": "watch depth on\nsmall data",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "CatBoost is built around careful handling of categories, like a currency name. It avoids the target leakage that naive target-encoding can bring in, and uses an ordering scheme to reduce a bias from re-using the same data across rounds.",
+     "do": [
+      {
+       "box": "c",
+       "x": 530,
+       "y": 60,
+       "w": 240,
+       "h": 150,
+       "text": "CatBoost",
+       "sub": "safe categories",
+       "tone": "purple"
+      },
+      {
+       "note": "cn",
+       "x": 650,
+       "y": 235,
+       "text": "no naive\ntarget-encoding",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "All three keep the same core: fit each tree to the loss's negative gradient, and shrink its step. The extras are about speed and messy real data, not a different algorithm.",
+     "do": [
+      {
+       "box": "core",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 80,
+       "text": "same core: negative gradient + shrinkage",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three ways boosting quietly goes wrong. One: too many rounds overfits. Each round can only lower the training error, so with enough rounds and a big enough nu, training error heads toward zero, just like a tree that never stops. Early stopping on a genuine validation set is standard, not optional.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 50,
+       "y": 50,
+       "w": 700,
+       "h": 90,
+       "text": "1. too many rounds → memorises noise",
+       "sub": "early stopping on a genuine validation set",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: from the training curve alone, fitting noise looks identical to fitting signal. Even a validation loss can fall right along with it, if that split leaked information, like a look-ahead feature, or a category encoding fit on all the data before splitting. Only data held out in time tells them apart.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 50,
+       "y": 160,
+       "w": 700,
+       "h": 90,
+       "text": "2. noise looks like signal",
+       "sub": "a leaked validation split falls too",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: the built-in feature importance scores carry the same bias as a forest's. They favour features with many possible cut-offs. The fix is unchanged: prefer permutation importance, or a proper held-out check.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 50,
+       "y": 270,
+       "w": 700,
+       "h": 90,
+       "text": "3. built-in importance is biased",
+       "sub": "prefer permutation importance",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The leakage ideas are in the feature engineering class, and the honest split is in walk-forward and purged cross-validation.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "see: feature engineering class · walk-forward & purged CV",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The loss curve that never stops falling",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An illustrative afternoon, not a real event. You fit a boosted model to daily FX features, predicting next-day returns, with nu at 0.1. After a few thousand rounds, the training loss is still falling.",
+     "speak": "An illustrative afternoon, not a real event. You fit a boosted model to daily F X features, predicting next-day returns, with nu at nought point one. After a few thousand rounds, the training loss is still falling.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 50,
+       "w": 680,
+       "h": 90,
+       "text": "training loss: still falling after thousands of rounds",
+       "sub": "validation (random 20% of rows, same years): falling too",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The validation loss is falling too. It's measured on a random 20 percent of rows, from the same years. A colleague says the curves prove it generalises, and wants to size it up. Is that a real edge? What do you do? Pause and decide.",
+     "ask": {
+      "q": "Both curves still fall, on a random 20% of rows from the same years. Is that evidence of edge? What do you do?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "Not yet. The training curve proves nothing, because every round lowers it. And rows picked at random from the same years share regimes and neighbouring days with the training rows, so that validation loss can fall right along with an overfit model.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 60,
+       "y": 165,
+       "w": 330,
+       "h": 66,
+       "text": "more rounds, trade it",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "cross": "x1"
+      },
+      {
+       "box": "x2",
+       "x": 410,
+       "y": 165,
+       "w": 330,
+       "h": 66,
+       "text": "ν = 1, converge faster",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "cross": "x2"
+      }
+     ]
+    },
+    {
+     "say": "A smaller nu is not wrong, but with the same leaky validation set you still can't tell when to stop. The answer: re-split by time, hold out a later period with a purge gap, early-stop on that, and test it net of costs.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 100,
+       "text": "re-split by time, purge gap, early-stop there",
+       "sub": "then test net of costs",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So, what did our own desk find? The lesson page calls this a concept, with no desk verdict box. But boosted models have been tested here, and the ledger has three results that fit this lesson's warning.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "desk ledger: boosted models tested here",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "First, a boosted meta-model, a filter on top of an existing rule, tried to pick the best fifth of touches of our volatility lines. On unseen data, its picks still lost 0.038 R per trade, where R is one unit of risk. All touches lost 0.094 R. It avoided some losses, but picked no winners. The ledger banks it as underpowered: too small to tell, and says not to trade through it.",
+     "speak": "First, a boosted meta-model, a filter on top of an existing rule, tried to pick the best fifth of touches of our volatility lines. On unseen data, its picks still lost nought point nought three eight R per trade, where R is one unit of risk. All touches lost nought point nought nine four R. It avoided some losses, but picked no winners. The ledger banks it as underpowered: too small to tell, and says not to trade through it.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 96,
+       "text": "boosted filter on vol-line touches: −0.038R a trade",
+       "sub": "vs −0.094R for all · avoids losses, no winners · underpowered",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, on whether the day's high or low is already in, a boosted model with many indicators did beat the simple page model. But a model with only the geometry, how far price has pulled back, the hour, and the range used, got almost all of that. The indicators added under half a percent. The ledger banks the indicators as null: nothing found.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 40,
+       "y": 176,
+       "w": 720,
+       "h": 96,
+       "text": "high/low already in: indicators add < 0.5% over geometry",
+       "sub": "the power came from simple inputs · null for indicators",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third, a plain count table on those same simple inputs reached 96 percent of what a boosted geometry model did, and its probabilities are well calibrated. That one held up, and it's the simple table that runs on the site. Description, not a direction call.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 96,
+       "text": "a plain count table reaches 96% of the boosted model",
+       "sub": "held up (validated) · the simple table is what's used",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 418,
+       "text": "a strong method found little the simple inputs didn't already have",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Boosting builds trees one after another, each fit to what the ensemble so far still gets wrong. For squared error, that's literally the residual.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 74,
+       "w": 660,
+       "h": 80,
+       "text": "Each new tree fits what's still wrong",
+       "sub": "squared error: the residual",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each tree's correction is shrunk by nu. Small steps take more rounds, but generalise better.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 172,
+       "w": 660,
+       "h": 80,
+       "text": "Fₘ = Fₘ₋₁ + ν · hₘ: small steps",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the strongest general method is not proof that your features hold an edge. A model this flexible needs the strictest test: early stopping and validation on data held out in time, after costs.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 80,
+       "text": "Great method ≠ proven edge: test out of sample",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live update calculator and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: live update calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
