@@ -421,6 +421,13 @@
    "lesson": "lessons/institutional-covar.html"
   },
   {
+   "slug": "institutional-factor-marginal-component-var",
+   "title": "Marginal, component and factor VaR, from scratch",
+   "minutes": 17,
+   "blurb": "Split one VaR number into exact slices by position and by risk factor, with a three-position book worked by hand. No maths background needed.",
+   "lesson": "lessons/institutional-factor-marginal-component-var.html"
+  },
+  {
    "slug": "institutional-fama-french-carhart",
    "title": "Fama-French and Carhart, from scratch",
    "minutes": 19,
