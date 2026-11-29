@@ -77,6 +77,7 @@ table.pp td{font-family:var(--mono);white-space:nowrap;padding:6px}
       <select id="day" class="btn" aria-label="Day"></select>
       <button id="run" class="btn" type="button" title="Full run: analysts, the global and currency debates, asset desks, risk desk, then the Head (~32 calls, about $1.50-2)">Run now</button>
       <button id="quick" class="btn" type="button" title="Analysts and the Head only (~12 calls, about $1)">Quick run</button>
+      <button id="trial" class="btn" type="button" title="Runs the desk twice on the selected day's saved pack (same inputs both times) and compares the two books: does the desk say the same thing? Saved apart, never as the day's book. Two full runs, about $3-4.">Consistency test</button>
       <a class="btn" href="desk-office.html">Desk Office →</a>
     </div>
   </div>
@@ -286,6 +287,31 @@ async function start(mode) {
   if (!r.ok && !r.job) { $('out').innerHTML = `<div class="panel fail">${esc(r.error)}</div>`; return; }
   poll();   // 409 (already running) also lands here and shows the run in progress
 }
+// Consistency test (owner 2026-11-29): two runs on one saved pack, compared (POST/GET /api/desk-run/trial, js/deskConsistency.js)
+async function trialShow(date) {
+  const t = await getJson(`/api/desk-run/trial?date=${date}`).catch(e => ({ ok: false, error: e.message }));
+  if (!t.ok) { $('out').innerHTML = `<div class="panel fail">${esc(t.error)}</div>`; return; }
+  const j = t.job;
+  if (j?.status === 'running' && j.date === date) { $('out').innerHTML = `<div class="panel running"><div class="big">Consistency test on ${esc(date)}: ${esc(j.stage)}</div><div class="bar"><i></i></div><div class="muted">Two full runs, about 20-40 minutes. You can leave this page.</div></div>`; setTimeout(() => trialShow(date), 10000); return; }
+  if (j?.status === 'error' && j.date === date) { $('out').innerHTML = `<div class="panel fail">The consistency test failed: ${esc(j.error)}</div>`; return; }
+  const tr = t.trial; if (!tr) { $('out').innerHTML = '<div class="panel">No consistency test saved for this day.</div>'; return; }
+  const rows = (tr.compare?.currencies?.rows ?? []).map(r => `<tr><td>${esc(r.name)}</td><td>${sgn(r.a)}</td><td>${sgn(r.b)}</td><td>${r.sameSide ? 'same side' : r.opposite ? '<b>opposite</b>' : 'one at 0'}</td></tr>`).join('');
+  const cards = (tr.compare?.cards?.rows ?? []).map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.a)}</td><td>${esc(r.b)}</td><td>${r.opposite ? '<b>opposite</b>' : 'one flat'}</td></tr>`).join('');
+  $('out').innerHTML = `<div class="panel"><div class="big">Consistency test · ${esc(tr.date)}</div><p>${esc(tr.summary)}</p>${tr.compareControl ? `<p class="muted">Single-prompt control, same test: ${esc(tr.compareControl.currencies.sameSide)} of ${esc(tr.compareControl.currencies.n)} currencies on the same side; ${esc(tr.compareControl.cards.sameSide)} of ${esc(tr.compareControl.cards.n)} cards in the same direction.</p>` : ''}
+<h3>Currency biases, run 1 vs run 2</h3><table><tr><th>Currency</th><th>Run 1</th><th>Run 2</th><th></th></tr>${rows}</table>
+${cards ? `<h3>Cards whose direction differed</h3><table><tr><th>Market</th><th>Run 1</th><th>Run 2</th><th></th></tr>${cards}</table>` : ''}
+<p class="muted">Same saved pack both times (built ${esc(tr.packBuiltAt)}), no yesterday's book and no engines, so only the model differs. ${esc(tr.rolesNote)}.</p></div>`;
+}
+$('trial').addEventListener('click', async () => {
+  const date = $('day').value || null;
+  if (!date) return;
+  const t = await getJson(`/api/desk-run/trial?date=${date}`).catch(() => null);
+  if (t?.trial && !confirm(`A consistency test for ${date} is already saved. Run it again (two full runs, about $3-4)?`)) return trialShow(date);
+  if (!t?.trial && !confirm(`Run the desk twice on ${date}'s saved pack and compare? Two full runs, about $3-4.`)) return;
+  const r = await getJson(`/api/desk-run/trial?date=${date}&n=2`, { method: 'POST' }).catch(e => ({ ok: false, error: e.message }));
+  if (!r.ok && !r.job) { $('out').innerHTML = `<div class="panel fail">${esc(r.error)}</div>`; return; }
+  trialShow(date);
+});
 $('run').addEventListener('click', () => start('full'));
 $('quick').addEventListener('click', () => start('quick'));
 $('day').addEventListener('change', e => load(e.target.value));
