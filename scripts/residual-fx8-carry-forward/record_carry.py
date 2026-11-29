@@ -51,19 +51,35 @@ def _rate_series(text):
     return s
 
 
+def _fetch_fred(sid):
+    """The same FRED series, as CSV text (date,value). The official API (FRED_KEY, as other Railway jobs use) first, because
+    fredgraph.csv is slow or refused from cloud hosts; then fredgraph.csv; short timeouts so a slow host cannot stall the run."""
+    key = os.environ.get("FRED_KEY")
+    if key:
+        try:
+            url = f"https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={key}&file_type=json"
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "macrofx-research"}), timeout=20) as r:
+                obs = json.load(r)["observations"]
+            return "date,value\n" + "\n".join(f"{o['date']},{o['value']}" for o in obs)
+        except Exception:
+            pass
+    try:
+        req = urllib.request.Request(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}", headers={"User-Agent": "macrofx-research"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return r.read().decode()
+    except Exception:
+        return None
+
+
 def load_rates(live=True):
     """Returns ({ccy: series}, stale_flag). live=False reads only the committed files (the reproduction check)."""
     out, stale = {}, False
     for c, k in RATE_IDS.items():
         sid = f"IR3TIB01{k}M156N"
         text = None
-        if live:
-            try:
-                req = urllib.request.Request(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}",
-                                             headers={"User-Agent": "macrofx-research"})
-                with urllib.request.urlopen(req, timeout=60) as r:
-                    text = r.read().decode()
-            except Exception:
+        if live and not stale:                       # one failure: use the committed copies for the rest (bounded run time)
+            text = _fetch_fred(sid)
+            if text is None:
                 stale = True
         if text is None:
             text = open(os.path.join(COMMITTED, f"macro_{sid}.csv")).read()

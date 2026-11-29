@@ -8942,8 +8942,7 @@ app.get('/api/residual-fx8-forward', async (_req, res) => {
     if (!payload?.latest) return res.json({ ok: false, error: 'no record yet: the Railway recorder runs nightly at 22:40 London (service residualFx8Forward)' });
     const craw = await kv.get('residual_fx8_carry_forward_v1').catch(() => null), cp = craw ? JSON.parse(craw) : null;
     // the last recorder run in this process (since the last deploy): what it printed or why it failed, so a broken night is visible
-    const lastRun = _rfx8Run ? { source: _rfx8Run.source, startedAt: new Date(_rfx8Run.startedAt).toISOString(), done: _rfx8Run.done,
-      result: _rfx8Run.result ?? null, error: _rfx8Run.error ?? null } : null;
+    const lr = await kv.get('residual_fx8_forward_lastrun_v1').catch(() => null), lastRun = lr ? JSON.parse(lr) : null;
     res.json({ ok: true, ...payload, carryShadow: cp?.data ?? null, lastRun });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -8961,7 +8960,11 @@ let _rfx8Run = null;
 function _rfx8Tick(source) {
   if (_rfx8Run && !_rfx8Run.done) return _rfx8Run;
   const run = { startedAt: Date.now(), done: false, source };
+  // progress is also written to KV (permanent), because Railway redeploys often and an in-memory note dies with the process
+  const note = stage => kv.put('residual_fx8_forward_lastrun_v1', JSON.stringify({ source, startedAt: new Date(run.startedAt).toISOString(),
+    at: new Date().toISOString(), stage, result: run.result ?? null, error: run.error ?? null })).catch(() => {});
   run.promise = (async () => {
+    await note('started');
     fs.mkdirSync(_RFX8_DIR, { recursive: true });
     for (const [name, key] of _RFX8_FILES) {
       const v = await kv.getStrict(key), file = path.join(_RFX8_DIR, name);
@@ -8977,6 +8980,7 @@ function _rfx8Tick(source) {
     const summary = JSON.parse(fs.readFileSync(path.join(_RFX8_DIR, 'summary.json'), 'utf8'));
     summary.recorder = 'railway';
     await kv.put('residual_fx8_forward_v1', JSON.stringify({ key: 'residual_fx8_forward_v1', data: summary, timestamp: Date.now() }));
+    await note('main record saved; carry shadow running');
     // The carry-guard shadow (forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md) runs after the main record, reading its
     // financing log. Its own files and summary live under residual_fx8_carry_forward_*; a failure here never touches the main record.
     let shadow = 'carry shadow: not run';
@@ -9001,7 +9005,7 @@ function _rfx8Tick(source) {
   })()
     .then(r => { run.result = r; console.log(`[residual-fx8-forward] ${source}: ${r}`); })
     .catch(e => { run.error = e?.message || String(e); console.error('[residual-fx8-forward]', run.error); })
-    .finally(() => { run.done = true; });
+    .finally(() => { run.done = true; return note(run.error ? 'failed' : 'done'); });
   _rfx8Run = run;
   return run;
 }
