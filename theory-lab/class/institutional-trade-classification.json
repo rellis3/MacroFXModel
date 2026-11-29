@@ -1,0 +1,4018 @@
+{
+ "slug": "institutional-trade-classification",
+ "title": "Trade classification, from scratch",
+ "lesson": "lessons/institutional-trade-classification.html",
+ "minutes": 18,
+ "blurb": "No trade print says who started it. How the tick rule, the quote rule, Lee-Ready and bulk volume classification guess the side, and how far to trust the guess.",
+ "sources": [
+  "lessons/institutional-trade-classification.html",
+  "js/deskEvidence.js: footprint-absorption, orderflow-lead, orderflow-lead-aggressor, tpo-ib-flow, value-migration-nq-delta-proxy"
+ ],
+ "scenes": [
+  {
+   "title": "A print with no label",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a trade, exactly as the market reports it. A price, a size, and a time. That's all there is.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a trade print",
+       "size": 28
+      },
+      {
+       "box": "tp",
+       "x": 200,
+       "y": 75,
+       "w": 400,
+       "h": 80,
+       "text": "price · size · time",
+       "sub": "everything the tape records",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Notice what's missing. Nothing says whether the buyer or the seller was the one in a hurry. The one who showed up demanding to trade right now.",
+     "do": [
+      {
+       "note": "miss",
+       "x": 400,
+       "y": 192,
+       "text": "missing: who was in a hurry, buyer or seller?",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Picture a vending machine across the room. You can't see whose hand feeds in the coins, but you can see the display. If a purchase registers above the price just shown, someone probably paid up rather than wait.",
+     "do": [
+      {
+       "icon": "person",
+       "name": "person",
+       "x": 120,
+       "y": 225,
+       "s": 0.95,
+       "label": "can't see who",
+       "tone": "purple"
+      },
+      {
+       "icon": "coin",
+       "name": "coin",
+       "x": 330,
+       "y": 225,
+       "s": 0.95,
+       "label": "can see the price",
+       "tone": "amber",
+       "sym": "$"
+      },
+      {
+       "icon": "up",
+       "name": "up",
+       "x": 540,
+       "y": 225,
+       "s": 0.95,
+       "label": "paid up? in a hurry",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Trade classification is that guessing game, made formal. It looks at the print, and the quote standing just before it, and infers the side. It's an inference, not a label in the data.",
+     "do": [
+      {
+       "note": "inf",
+       "x": 400,
+       "y": 425,
+       "text": "an inference, not a label",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why care? Because every order-flow number you'll meet needs that side. Buy volume, sell volume, and the gap between them.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "everything rests on the guess",
+       "size": 28
+      },
+      {
+       "box": "base",
+       "x": 150,
+       "y": 255,
+       "w": 500,
+       "h": 70,
+       "text": "trade sign: buy or sell?",
+       "sub": "guessed by a classifier",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A toxicity score like VPIN. The probability of informed trading, called PIN. Order-flow imbalance. All of them take signed buys and sells as their input.",
+     "speak": "A toxicity score like V PIN. The probability of informed trading, called PIN. Order-flow imbalance. All of them take signed buys and sells as their input.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "VPIN",
+       "sub": "toxicity",
+       "tone": "blue"
+      },
+      {
+       "box": "m2",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "PIN",
+       "sub": "informed share",
+       "tone": "blue"
+      },
+      {
+       "box": "m3",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "imbalance",
+       "sub": "buys minus sells",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "base",
+        "m1"
+       ]
+      },
+      {
+       "arrow": [
+        "base",
+        "m2"
+       ]
+      },
+      {
+       "arrow": [
+        "base",
+        "m3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So get the classifier wrong, and every metric built on top of it is measuring the classifier, not the market.",
+     "do": [
+      {
+       "note": "wr",
+       "x": 400,
+       "y": 365,
+       "text": "wrong sign in → artifact out",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "You've met one of these methods already. The VPIN class split each bucket with bulk volume classification. This class names it properly, and puts it beside the methods that sign one trade at a time.",
+     "speak": "You've met one of these methods already. The V PIN class split each bucket with bulk volume classification. This class names it properly, and puts it beside the methods that sign one trade at a time.",
+     "do": [
+      {
+       "note": "vp",
+       "x": 400,
+       "y": 428,
+       "text": "the VPIN class used one already: bulk volume classification",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The consolidated tape, the public record of every trade, reports price, size and time. Not who started it. And for years there was no agreed way to infer that sign.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 28
+      },
+      {
+       "box": "h0",
+       "x": 40,
+       "y": 72,
+       "w": 720,
+       "h": 62,
+       "text": "the tape: price, size, time · no sign, no agreed way to guess it",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "In 1991, Charles Lee and Mark Ready published a method. Use the quote first, the tick rule for ties, and compare each trade with the quote from five seconds earlier.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 150,
+       "w": 345,
+       "h": 80,
+       "text": "1991: Lee & Ready",
+       "sub": "quote first, tick for ties",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Once NYSE trade and quote data, called TAQ, arrived in 1993, it became the default way to sign trades.",
+     "speak": "Once N Y S E trade and quote data, called T A Q, arrived in 1993, it became the default way to sign trades.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 415,
+       "y": 150,
+       "w": 345,
+       "h": 80,
+       "text": "1993 on: TAQ data",
+       "sub": "the default way to sign trades",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Later work in 2000 and 2007 tuned it for Nasdaq. And in 2012, Easley, López de Prado and O'Hara proposed bulk volume classification for high-frequency data.",
+     "speak": "Later work in 2000 and 2007 tuned it for Nasdaq. And in 2012, Easley, Lopez de Prado and O Hara proposed bulk volume classification for high-frequency data.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 245,
+       "w": 345,
+       "h": 80,
+       "text": "2000, 2007: tuned",
+       "sub": "for Nasdaq",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "h4",
+       "x": 415,
+       "y": 245,
+       "w": 345,
+       "h": 80,
+       "text": "2012: bulk volume",
+       "sub": "Easley, López de Prado, O'Hara",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Today it's a data-preparation step under order-flow signals and cost analysis. And where a feed carries an aggressor flag, as CME futures data does, no guess is needed.",
+     "speak": "Today it's a data-preparation step under order-flow signals and cost analysis. And where a feed carries an aggressor flag, as C M E futures data does, no guess is needed.",
+     "do": [
+      {
+       "box": "h5",
+       "x": 40,
+       "y": 345,
+       "w": 720,
+       "h": 76,
+       "text": "today: plumbing under every signed-flow number",
+       "sub": "a feed with an aggressor flag (CME futures) needs no guess",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The tick rule",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with the crudest rule. Imagine guessing whether someone turned a speaker up or down, only by hearing whether it's louder or quieter than a second ago. No dial to look at.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "rule 1: the tick rule",
+       "size": 28
+      },
+      {
+       "icon": "mega",
+       "name": "megaphone",
+       "x": 40,
+       "y": 75,
+       "s": 0.9,
+       "label": "louder or quieter?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The tick rule does that with prices. Compare this trade's price, P t, with the price of the trade just before it, P t minus one. Nothing else.",
+     "do": [
+      {
+       "eq": "tk",
+       "x": 470,
+       "y": 125,
+       "size": 40,
+       "parts": [
+        [
+         "Pₜ",
+         "p",
+         "blue"
+        ],
+        [
+         "  vs  ",
+         "v"
+        ],
+        [
+         "Pₜ₋₁",
+         "q",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Higher than before is an uptick: call it a buy. Lower is a downtick: call it a sell.",
+     "do": [
+      {
+       "box": "up",
+       "x": 40,
+       "y": 215,
+       "w": 345,
+       "h": 80,
+       "text": "higher → buy",
+       "sub": "an uptick",
+       "tone": "green"
+      },
+      {
+       "box": "dn",
+       "x": 415,
+       "y": 215,
+       "w": 345,
+       "h": 80,
+       "text": "lower → sell",
+       "sub": "a downtick",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now the tricky case. The price is exactly the same as the last trade. How does the tick rule classify it? Pause and decide.",
+     "ask": {
+      "q": "Under the tick rule, how is a trade classified if its price is unchanged from the trade before?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "It copies the last sign. A zero tick, an unchanged price, inherits whatever the trade before it was called. It isn't left undecided, and it isn't automatically a buy or a sell.",
+     "do": [
+      {
+       "box": "zt",
+       "x": 150,
+       "y": 315,
+       "w": 500,
+       "h": 80,
+       "text": "same → copy the last sign",
+       "sub": "a zero tick inherits",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the tick rule is noisy",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That copying matters more than it looks. On a quiet tape, many prints in a row land at the same price.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a quiet tape",
+       "size": 28
+      },
+      {
+       "chart": "qt",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 250,
+       "title": "six prints",
+       "xd": [
+        -0.5,
+        5.5
+       ],
+       "yd": [
+        99.4,
+        101.8
+       ],
+       "yt": [
+        [
+         100,
+         "100"
+        ],
+        [
+         101,
+         "101"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "seed"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "qs",
+       "chart": "qt",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         1,
+         101
+        ],
+        [
+         2,
+         101
+        ],
+        [
+         3,
+         101
+        ],
+        [
+         4,
+         101
+        ],
+        [
+         5,
+         101
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200
+      },
+      {
+       "dot": "q0",
+       "chart": "qt",
+       "at": [
+        0,
+        100
+       ],
+       "text": "",
+       "tone": null
+      },
+      {
+       "dot": "q1",
+       "chart": "qt",
+       "at": [
+        1,
+        101
+       ],
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "dot": "q2",
+       "chart": "qt",
+       "at": [
+        2,
+        101
+       ],
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "dot": "q3",
+       "chart": "qt",
+       "at": [
+        3,
+        101
+       ],
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "dot": "q4",
+       "chart": "qt",
+       "at": [
+        4,
+        101
+       ],
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "dot": "q5",
+       "chart": "qt",
+       "at": [
+        5,
+        101
+       ],
+       "text": "",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The first uptick is a buy. Every print after it just repeats that sign. The rule has no fresh information about any of them.",
+     "do": [
+      {
+       "note": "l1",
+       "chart": "qt",
+       "at": [
+        1,
+        101
+       ],
+       "dy": -22,
+       "text": "buy",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "l2",
+       "chart": "qt",
+       "at": [
+        2,
+        101
+       ],
+       "dy": -22,
+       "text": "copy",
+       "size": 19,
+       "tone": "purple"
+      },
+      {
+       "note": "l3",
+       "chart": "qt",
+       "at": [
+        3,
+        101
+       ],
+       "dy": -22,
+       "text": "copy",
+       "size": 19,
+       "tone": "purple"
+      },
+      {
+       "note": "l4",
+       "chart": "qt",
+       "at": [
+        4,
+        101
+       ],
+       "dy": -22,
+       "text": "copy",
+       "size": 19,
+       "tone": "purple"
+      },
+      {
+       "note": "l5",
+       "chart": "qt",
+       "at": [
+        5,
+        101
+       ],
+       "dy": -22,
+       "text": "copy",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Its one honest selling point is that it needs only prices. No quote data at all. That's why it's kept as the fallback inside a better method, not used alone when better data exists.",
+     "do": [
+      {
+       "box": "sp",
+       "x": 40,
+       "y": 335,
+       "w": 720,
+       "h": 80,
+       "text": "needs only a price series",
+       "sub": "so it's the fallback, not the main tool",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The quote rule",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second rule looks at the display itself. Picture a fruit stand showing a fair halfway price for apples. Pay more than halfway, and you were probably in a rush to buy. Pay less, and you were in a rush to sell.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "rule 2: the quote rule",
+       "size": 28
+      },
+      {
+       "box": "fr",
+       "x": 150,
+       "y": 80,
+       "w": 500,
+       "h": 76,
+       "text": "paid above halfway? in a rush to buy",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The halfway price is the midpoint. Add the best bid, the highest price on offer to buy, to the best ask, the lowest price on offer to sell. Then halve it. A quote of 99 and 101 gives a mid of 100.",
+     "do": [
+      {
+       "hide": "fr"
+      },
+      {
+       "eq": "md",
+       "x": 400,
+       "y": 112,
+       "size": 36,
+       "parts": [
+        [
+         "Mid",
+         "m",
+         "amber"
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "(Bid + Ask)",
+         "ba",
+         "blue",
+         true
+        ],
+        [
+         " / 2",
+         "h",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "md",
+       "part": [
+        "e",
+        "ba",
+        "h"
+       ]
+      },
+      {
+       "line": "la",
+       "points": [
+        [
+         60,
+         175
+        ],
+        [
+         400,
+         175
+        ]
+       ],
+       "tone": "green",
+       "width": 3
+      },
+      {
+       "line": "lm",
+       "points": [
+        [
+         60,
+         260
+        ],
+        [
+         400,
+         260
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "line": "lb",
+       "points": [
+        [
+         60,
+         345
+        ],
+        [
+         400,
+         345
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "note": "na",
+       "x": 70,
+       "y": 160,
+       "text": "ask 101",
+       "size": 19,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "note": "nm",
+       "x": 70,
+       "y": 245,
+       "text": "mid 100",
+       "size": 19,
+       "tone": "amber",
+       "anchor": "start"
+      },
+      {
+       "note": "nb",
+       "x": 70,
+       "y": 330,
+       "text": "bid 99",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Then compare the trade price with that mid. Above it, call it a buy: a buyer was probably eager enough to lift the offer. Below it, a sell: a seller hit the bid.",
+     "do": [
+      {
+       "hl": "md"
+      },
+      {
+       "box": "qa",
+       "x": 450,
+       "y": 150,
+       "w": 310,
+       "h": 56,
+       "text": "above mid → buy",
+       "tone": "green"
+      },
+      {
+       "box": "qb",
+       "x": 450,
+       "y": 316,
+       "w": 310,
+       "h": 56,
+       "text": "below mid → sell",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And exactly at the mid? Hold that thought for a moment.",
+     "do": [
+      {
+       "box": "qm",
+       "x": 450,
+       "y": 233,
+       "w": 310,
+       "h": 56,
+       "text": "at the mid → ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It uses where buyers and sellers were actually waiting, not just where the last print landed. So it's generally the stronger rule, when the quotes are reliable and correctly timed.",
+     "do": [
+      {
+       "note": "str",
+       "x": 400,
+       "y": 410,
+       "text": "stronger than the tick rule, if the quotes are good",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lee-Ready: quote first",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So here's the question. A trade prints exactly at the bid-ask midpoint. What does the quote rule conclude? Pause and decide.",
+     "ask": {
+      "q": "A trade prints exactly at the bid-ask midpoint. What does the quote rule alone conclude?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "rule 3: Lee-Ready (1991)",
+       "size": 28
+      },
+      {
+       "box": "qq",
+       "x": 150,
+       "y": 85,
+       "w": 500,
+       "h": 70,
+       "text": "price = mid exactly",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Nothing. A trade dead centre fits a buyer or a seller equally well. The quote rule alone has no basis to pick a side.",
+     "do": [
+      {
+       "sub": "qq",
+       "text": "quote rule: undecided"
+      }
+     ]
+    },
+    {
+     "say": "That's the gap Lee and Ready filled. Compare the trade with the mid of the quote in effect a short lag before it. Above the mid: buy. Below: sell. Most trades are settled right there.",
+     "do": [
+      {
+       "hide": "qq"
+      },
+      {
+       "box": "tr",
+       "x": 40,
+       "y": 205,
+       "w": 150,
+       "h": 64,
+       "text": "a trade",
+       "tone": "blue"
+      },
+      {
+       "box": "cm",
+       "x": 235,
+       "y": 190,
+       "w": 270,
+       "h": 94,
+       "text": "price vs\nlagged mid",
+       "tone": "blue"
+      },
+      {
+       "box": "ob",
+       "x": 560,
+       "y": 90,
+       "w": 200,
+       "h": 60,
+       "text": "above: buy",
+       "tone": "green"
+      },
+      {
+       "box": "os",
+       "x": 560,
+       "y": 207,
+       "w": 200,
+       "h": 60,
+       "text": "below: sell",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "tr",
+        "cm"
+       ]
+      },
+      {
+       "arrow": [
+        "cm",
+        "ob"
+       ]
+      },
+      {
+       "arrow": [
+        "cm",
+        "os"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Only when the trade lands exactly on the mid does it fall back to the tick rule. That's the tick rule's one and only job inside Lee-Ready: breaking that exact tie.",
+     "do": [
+      {
+       "box": "ot",
+       "x": 540,
+       "y": 324,
+       "w": 240,
+       "h": 80,
+       "text": "exactly at:\ntick rule",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "cm",
+        "ot"
+       ]
+      },
+      {
+       "note": "one",
+       "x": 230,
+       "y": 360,
+       "text": "quote rule first,\ntick rule only for ties",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The five-second lag",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more detail. Lee-Ready doesn't use the quote stamped closest to the trade. It uses the quote in effect a short lag earlier. In the original paper, commonly five seconds.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "why look back five seconds?",
+       "size": 28
+      },
+      {
+       "line": "tl",
+       "points": [
+        [
+         60,
+         180
+        ],
+        [
+         740,
+         180
+        ]
+       ],
+       "tone": null,
+       "width": 3
+      },
+      {
+       "line": "k1",
+       "points": [
+        [
+         200,
+         165
+        ],
+        [
+         200,
+         195
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "note": "n1",
+       "x": 200,
+       "y": 145,
+       "text": "quote used",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "n1b",
+       "x": 200,
+       "y": 220,
+       "text": "5 s before",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Why? On the slower tapes of 1991, a trade and the quote update it caused could carry almost the same timestamp.",
+     "do": [
+      {
+       "line": "k2",
+       "points": [
+        [
+         520,
+         165
+        ],
+        [
+         520,
+         195
+        ]
+       ],
+       "tone": "blue",
+       "width": 4
+      },
+      {
+       "note": "n2",
+       "x": 520,
+       "y": 145,
+       "text": "the trade",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "line": "k3",
+       "points": [
+        [
+         560,
+         165
+        ],
+        [
+         560,
+         195
+        ]
+       ],
+       "tone": "red",
+       "width": 4
+      },
+      {
+       "note": "n3",
+       "x": 600,
+       "y": 220,
+       "text": "quote reacts to it",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Compare against that update, and you'd be comparing the trade with a quote that had already moved because of the trade itself. The effect would be standing in for the cause.",
+     "do": [
+      {
+       "box": "bad",
+       "x": 420,
+       "y": 270,
+       "w": 340,
+       "h": 76,
+       "text": "the quote after the trade",
+       "sub": "already reacted to it",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Stepping back a few seconds avoids that. Hold on to this number, five seconds, because modern markets are about to make it a problem.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 270,
+       "w": 340,
+       "h": 76,
+       "text": "the quote before it",
+       "sub": "not yet reacted",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: nine trades",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run the rules on the lesson's toy tape. A seed trade at 100 sets the start, then nine trades follow. Each shaded bar is the quote just before that trade: bid at the bottom, ask at the top, the mid dashed.",
+     "do": [
+      {
+       "chart": "tp",
+       "x": 30,
+       "y": 60,
+       "w": 740,
+       "h": 330,
+       "title": "the lesson's 9-trade toy tape",
+       "xd": [
+        -0.6,
+        9.6
+       ],
+       "yd": [
+        95.3,
+        103.4
+       ],
+       "yt": [
+        [
+         96,
+         "96"
+        ],
+        [
+         98,
+         "98"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         102,
+         "102"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "seed"
+        ],
+        [
+         1,
+         "t1"
+        ],
+        [
+         2,
+         "t2"
+        ],
+        [
+         3,
+         "t3"
+        ],
+        [
+         4,
+         "t4"
+        ],
+        [
+         5,
+         "t5"
+        ],
+        [
+         6,
+         "t6"
+        ],
+        [
+         7,
+         "t7"
+        ],
+        [
+         8,
+         "t8"
+        ],
+        [
+         9,
+         "t9"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "dot": "d0",
+       "chart": "tp",
+       "at": [
+        0,
+        100
+       ],
+       "text": "",
+       "tone": null,
+       "r": 6
+      },
+      {
+       "gap": "g1",
+       "chart": "tp",
+       "top": [
+        [
+         0.7,
+         101
+        ],
+        [
+         1.3,
+         101
+        ]
+       ],
+       "bot": [
+        [
+         0.7,
+         99
+        ],
+        [
+         1.3,
+         99
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid1",
+       "chart": "tp",
+       "pts": [
+        [
+         0.7,
+         100.0
+        ],
+        [
+         1.3,
+         100.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g2",
+       "chart": "tp",
+       "top": [
+        [
+         1.7,
+         102
+        ],
+        [
+         2.3,
+         102
+        ]
+       ],
+       "bot": [
+        [
+         1.7,
+         100
+        ],
+        [
+         2.3,
+         100
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid2",
+       "chart": "tp",
+       "pts": [
+        [
+         1.7,
+         101.0
+        ],
+        [
+         2.3,
+         101.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g3",
+       "chart": "tp",
+       "top": [
+        [
+         2.7,
+         101
+        ],
+        [
+         3.3,
+         101
+        ]
+       ],
+       "bot": [
+        [
+         2.7,
+         99
+        ],
+        [
+         3.3,
+         99
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid3",
+       "chart": "tp",
+       "pts": [
+        [
+         2.7,
+         100.0
+        ],
+        [
+         3.3,
+         100.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g4",
+       "chart": "tp",
+       "top": [
+        [
+         3.7,
+         99
+        ],
+        [
+         4.3,
+         99
+        ]
+       ],
+       "bot": [
+        [
+         3.7,
+         97
+        ],
+        [
+         4.3,
+         97
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid4",
+       "chart": "tp",
+       "pts": [
+        [
+         3.7,
+         98.0
+        ],
+        [
+         4.3,
+         98.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g5",
+       "chart": "tp",
+       "top": [
+        [
+         4.7,
+         102
+        ],
+        [
+         5.3,
+         102
+        ]
+       ],
+       "bot": [
+        [
+         4.7,
+         100
+        ],
+        [
+         5.3,
+         100
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid5",
+       "chart": "tp",
+       "pts": [
+        [
+         4.7,
+         101.0
+        ],
+        [
+         5.3,
+         101.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g6",
+       "chart": "tp",
+       "top": [
+        [
+         5.7,
+         102
+        ],
+        [
+         6.3,
+         102
+        ]
+       ],
+       "bot": [
+        [
+         5.7,
+         100
+        ],
+        [
+         6.3,
+         100
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid6",
+       "chart": "tp",
+       "pts": [
+        [
+         5.7,
+         101.0
+        ],
+        [
+         6.3,
+         101.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g7",
+       "chart": "tp",
+       "top": [
+        [
+         6.7,
+         100
+        ],
+        [
+         7.3,
+         100
+        ]
+       ],
+       "bot": [
+        [
+         6.7,
+         98
+        ],
+        [
+         7.3,
+         98
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid7",
+       "chart": "tp",
+       "pts": [
+        [
+         6.7,
+         99.0
+        ],
+        [
+         7.3,
+         99.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g8",
+       "chart": "tp",
+       "top": [
+        [
+         7.7,
+         99
+        ],
+        [
+         8.3,
+         99
+        ]
+       ],
+       "bot": [
+        [
+         7.7,
+         97
+        ],
+        [
+         8.3,
+         97
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid8",
+       "chart": "tp",
+       "pts": [
+        [
+         7.7,
+         98.0
+        ],
+        [
+         8.3,
+         98.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g9",
+       "chart": "tp",
+       "top": [
+        [
+         8.7,
+         98
+        ],
+        [
+         9.3,
+         98
+        ]
+       ],
+       "bot": [
+        [
+         8.7,
+         96
+        ],
+        [
+         9.3,
+         96
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid9",
+       "chart": "tp",
+       "pts": [
+        [
+         8.7,
+         97.0
+        ],
+        [
+         9.3,
+         97.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      }
+     ]
+    },
+    {
+     "say": "Trade one prints at 101. That's up from 100, so the tick rule says buy. The quote is 99 and 101, mid 100, and 101 is above it, so the quote rule says buy too. They agree.",
+     "do": [
+      {
+       "dot": "d1",
+       "chart": "tp",
+       "at": [
+        1,
+        101
+       ],
+       "text": "",
+       "tone": "green",
+       "r": 7
+      },
+      {
+       "note": "c1",
+       "chart": "tp",
+       "at": [
+        1,
+        102.9
+       ],
+       "text": "buy",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Trade two also prints at 101, against 100 and 102. The mid is 101, so the quote rule can't decide. Lee-Ready reaches for the tick rule: a zero tick, so it inherits trade one's buy.",
+     "do": [
+      {
+       "dot": "d2",
+       "chart": "tp",
+       "at": [
+        2,
+        101
+       ],
+       "text": "",
+       "tone": "amber",
+       "r": 7
+      },
+      {
+       "note": "c2",
+       "chart": "tp",
+       "at": [
+        2,
+        102.9
+       ],
+       "text": "tie→buy",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Trade three drops to 99, against 99 and 101. A downtick, and below the mid of 100. Both rules say sell.",
+     "do": [
+      {
+       "dot": "d3",
+       "chart": "tp",
+       "at": [
+        3,
+        99
+       ],
+       "text": "",
+       "tone": "red",
+       "r": 7
+      },
+      {
+       "note": "c3",
+       "chart": "tp",
+       "at": [
+        3,
+        102.9
+       ],
+       "text": "sell",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Look at trade four. It prints at 99 again, the same as trade three. But the quote has dropped to 97 and 99, so the mid is now 98. What does the tick rule say? And the quote rule? Pause and decide.",
+     "ask": {
+      "q": "Trade four prints at 99, same as trade three, but the quote is now 97/99. Tick rule? Quote rule?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "dot": "d4",
+       "chart": "tp",
+       "at": [
+        4,
+        99
+       ],
+       "text": "",
+       "tone": "amber",
+       "r": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the rules disagree",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The tick rule sees no price change, so it copies trade three: sell. The quote rule sees 99 sitting above the new mid of 98: buy. They disagree, and Lee-Ready sides with the quote. Buy.",
+     "do": [
+      {
+       "chart": "tp",
+       "x": 30,
+       "y": 60,
+       "w": 740,
+       "h": 330,
+       "title": "the lesson's 9-trade toy tape",
+       "xd": [
+        -0.6,
+        9.6
+       ],
+       "yd": [
+        95.3,
+        103.4
+       ],
+       "yt": [
+        [
+         96,
+         "96"
+        ],
+        [
+         98,
+         "98"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         102,
+         "102"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "seed"
+        ],
+        [
+         1,
+         "t1"
+        ],
+        [
+         2,
+         "t2"
+        ],
+        [
+         3,
+         "t3"
+        ],
+        [
+         4,
+         "t4"
+        ],
+        [
+         5,
+         "t5"
+        ],
+        [
+         6,
+         "t6"
+        ],
+        [
+         7,
+         "t7"
+        ],
+        [
+         8,
+         "t8"
+        ],
+        [
+         9,
+         "t9"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "dot": "d0",
+       "chart": "tp",
+       "at": [
+        0,
+        100
+       ],
+       "text": "",
+       "tone": null,
+       "r": 6
+      },
+      {
+       "gap": "g1",
+       "chart": "tp",
+       "top": [
+        [
+         0.7,
+         101
+        ],
+        [
+         1.3,
+         101
+        ]
+       ],
+       "bot": [
+        [
+         0.7,
+         99
+        ],
+        [
+         1.3,
+         99
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid1",
+       "chart": "tp",
+       "pts": [
+        [
+         0.7,
+         100.0
+        ],
+        [
+         1.3,
+         100.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g2",
+       "chart": "tp",
+       "top": [
+        [
+         1.7,
+         102
+        ],
+        [
+         2.3,
+         102
+        ]
+       ],
+       "bot": [
+        [
+         1.7,
+         100
+        ],
+        [
+         2.3,
+         100
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid2",
+       "chart": "tp",
+       "pts": [
+        [
+         1.7,
+         101.0
+        ],
+        [
+         2.3,
+         101.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g3",
+       "chart": "tp",
+       "top": [
+        [
+         2.7,
+         101
+        ],
+        [
+         3.3,
+         101
+        ]
+       ],
+       "bot": [
+        [
+         2.7,
+         99
+        ],
+        [
+         3.3,
+         99
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid3",
+       "chart": "tp",
+       "pts": [
+        [
+         2.7,
+         100.0
+        ],
+        [
+         3.3,
+         100.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g4",
+       "chart": "tp",
+       "top": [
+        [
+         3.7,
+         99
+        ],
+        [
+         4.3,
+         99
+        ]
+       ],
+       "bot": [
+        [
+         3.7,
+         97
+        ],
+        [
+         4.3,
+         97
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid4",
+       "chart": "tp",
+       "pts": [
+        [
+         3.7,
+         98.0
+        ],
+        [
+         4.3,
+         98.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g5",
+       "chart": "tp",
+       "top": [
+        [
+         4.7,
+         102
+        ],
+        [
+         5.3,
+         102
+        ]
+       ],
+       "bot": [
+        [
+         4.7,
+         100
+        ],
+        [
+         5.3,
+         100
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid5",
+       "chart": "tp",
+       "pts": [
+        [
+         4.7,
+         101.0
+        ],
+        [
+         5.3,
+         101.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g6",
+       "chart": "tp",
+       "top": [
+        [
+         5.7,
+         102
+        ],
+        [
+         6.3,
+         102
+        ]
+       ],
+       "bot": [
+        [
+         5.7,
+         100
+        ],
+        [
+         6.3,
+         100
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid6",
+       "chart": "tp",
+       "pts": [
+        [
+         5.7,
+         101.0
+        ],
+        [
+         6.3,
+         101.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g7",
+       "chart": "tp",
+       "top": [
+        [
+         6.7,
+         100
+        ],
+        [
+         7.3,
+         100
+        ]
+       ],
+       "bot": [
+        [
+         6.7,
+         98
+        ],
+        [
+         7.3,
+         98
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid7",
+       "chart": "tp",
+       "pts": [
+        [
+         6.7,
+         99.0
+        ],
+        [
+         7.3,
+         99.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g8",
+       "chart": "tp",
+       "top": [
+        [
+         7.7,
+         99
+        ],
+        [
+         8.3,
+         99
+        ]
+       ],
+       "bot": [
+        [
+         7.7,
+         97
+        ],
+        [
+         8.3,
+         97
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid8",
+       "chart": "tp",
+       "pts": [
+        [
+         7.7,
+         98.0
+        ],
+        [
+         8.3,
+         98.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "gap": "g9",
+       "chart": "tp",
+       "top": [
+        [
+         8.7,
+         98
+        ],
+        [
+         9.3,
+         98
+        ]
+       ],
+       "bot": [
+        [
+         8.7,
+         96
+        ],
+        [
+         9.3,
+         96
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.2
+      },
+      {
+       "series": "mid9",
+       "chart": "tp",
+       "pts": [
+        [
+         8.7,
+         97.0
+        ],
+        [
+         9.3,
+         97.0
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 300
+      },
+      {
+       "dot": "d1",
+       "chart": "tp",
+       "at": [
+        1,
+        101
+       ],
+       "text": "",
+       "tone": "green",
+       "r": 7
+      },
+      {
+       "note": "c1",
+       "chart": "tp",
+       "at": [
+        1,
+        102.9
+       ],
+       "text": "buy",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "dot": "d2",
+       "chart": "tp",
+       "at": [
+        2,
+        101
+       ],
+       "text": "",
+       "tone": "amber",
+       "r": 7
+      },
+      {
+       "note": "c2",
+       "chart": "tp",
+       "at": [
+        2,
+        102.9
+       ],
+       "text": "tie→buy",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "dot": "d3",
+       "chart": "tp",
+       "at": [
+        3,
+        99
+       ],
+       "text": "",
+       "tone": "red",
+       "r": 7
+      },
+      {
+       "note": "c3",
+       "chart": "tp",
+       "at": [
+        3,
+        102.9
+       ],
+       "text": "sell",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "dot": "d4",
+       "chart": "tp",
+       "at": [
+        4,
+        99
+       ],
+       "text": "",
+       "tone": "green",
+       "r": 7
+      },
+      {
+       "note": "c4",
+       "chart": "tp",
+       "at": [
+        4,
+        102.9
+       ],
+       "text": "buy*",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Trades five and six are easy. 102 is an uptick and above the mid of 101: buy. Then 100 is a downtick and below the mid of 101: sell.",
+     "do": [
+      {
+       "dot": "d5",
+       "chart": "tp",
+       "at": [
+        5,
+        102
+       ],
+       "text": "",
+       "tone": "green",
+       "r": 7
+      },
+      {
+       "note": "c5",
+       "chart": "tp",
+       "at": [
+        5,
+        102.9
+       ],
+       "text": "buy",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "dot": "d6",
+       "chart": "tp",
+       "at": [
+        6,
+        100
+       ],
+       "text": "",
+       "tone": "red",
+       "r": 7
+      },
+      {
+       "note": "c6",
+       "chart": "tp",
+       "at": [
+        6,
+        102.9
+       ],
+       "text": "sell",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Trade seven is trade four again. The price stays at 100, so the tick rule copies the sell. But the quote has slipped to 98 and 100, mid 99, so Lee-Ready says buy.",
+     "do": [
+      {
+       "dot": "d7",
+       "chart": "tp",
+       "at": [
+        7,
+        100
+       ],
+       "text": "",
+       "tone": "green",
+       "r": 7
+      },
+      {
+       "note": "c7",
+       "chart": "tp",
+       "at": [
+        7,
+        102.9
+       ],
+       "text": "buy*",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Trades eight and nine agree again: a sell at 97, then a buy at 98.",
+     "do": [
+      {
+       "dot": "d8",
+       "chart": "tp",
+       "at": [
+        8,
+        97
+       ],
+       "text": "",
+       "tone": "red",
+       "r": 7
+      },
+      {
+       "note": "c8",
+       "chart": "tp",
+       "at": [
+        8,
+        102.9
+       ],
+       "text": "sell",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "dot": "d9",
+       "chart": "tp",
+       "at": [
+        9,
+        98
+       ],
+       "text": "",
+       "tone": "green",
+       "r": 7
+      },
+      {
+       "note": "c9",
+       "chart": "tp",
+       "at": [
+        9,
+        102.9
+       ],
+       "text": "buy",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "series": "path",
+       "chart": "tp",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         1,
+         101
+        ],
+        [
+         2,
+         101
+        ],
+        [
+         3,
+         99
+        ],
+        [
+         4,
+         99
+        ],
+        [
+         5,
+         102
+        ],
+        [
+         6,
+         100
+        ],
+        [
+         7,
+         100
+        ],
+        [
+         8,
+         97
+        ],
+        [
+         9,
+         98
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1500,
+       "width": 2.5
+      }
+     ]
+    },
+    {
+     "say": "So, one tie, and two starred trades where the rules disagree. At both, the price hadn't moved but the quote had drifted down. Lee-Ready trusts the quote, on the idea that it carries more information than a tick. Whether that still holds on modern markets is the open question.",
+     "do": [
+      {
+       "note": "sum",
+       "x": 400,
+       "y": 420,
+       "text": "* tick rule says sell, quote rule says buy: Lee-Ready follows the quote",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where Lee-Ready slips today",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Lee-Ready is still the academic standard on historical exchange data. But published work, notably by Chakrabarty, Li, Nguyen and Van Ness, finds it gets more trades wrong on modern electronic markets. That's a measured finding, not an opinion.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "accuracy degrades on modern markets",
+       "size": 28
+      },
+      {
+       "box": "ck",
+       "x": 100,
+       "y": 72,
+       "w": 600,
+       "h": 66,
+       "text": "Chakrabarty, Li, Nguyen & Van Ness",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Can you name a reason it might slip? Think about what's changed since 1991. Pause and decide.",
+     "ask": {
+      "q": "Name a specific reason Lee-Ready gets more trades wrong on modern electronic markets.",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "The studies cite three. Odd-lot trades, smaller than the standard lot, which are common now and were rare then.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 165,
+       "w": 230,
+       "h": 110,
+       "text": "odd lots",
+       "sub": "common now",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Sub-penny pricing, which packs far more possible price levels into the same tick-size band the original algorithm assumed.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 285,
+       "y": 165,
+       "w": 230,
+       "h": 110,
+       "text": "sub-penny",
+       "sub": "many more levels",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And quotes now updating in microseconds to low milliseconds. Against that, a fixed five-second look-back is far too coarse to do the job it was built for.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 530,
+       "y": 165,
+       "w": 230,
+       "h": 110,
+       "text": "fast quotes",
+       "sub": "5 s is too coarse",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The usual fix in modern research is a much shorter lag, or a more careful sequencing rule. The underlying logic isn't abandoned.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 100,
+       "y": 310,
+       "w": 600,
+       "h": 80,
+       "text": "fix: a shorter lag, careful sequencing",
+       "sub": "keep the logic",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Classify the bar, not the trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a different approach. Every rule so far signs one trade at a time. Bulk volume classification, BVC for short, doesn't sign any single trade.",
+     "speak": "Now a different approach. Every rule so far signs one trade at a time. Bulk volume classification, B V C for short, doesn't sign any single trade.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "rule 4: bulk volume classification",
+       "size": 28
+      },
+      {
+       "box": "pt",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 84,
+       "text": "trade by trade",
+       "sub": "tick, quote, Lee-Ready",
+       "tone": "blue"
+      },
+      {
+       "box": "bk",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 84,
+       "text": "a whole bar at once",
+       "sub": "BVC",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The everyday picture: don't ask each customer at an apple stall whether they were buying or selling. Ask one question about the whole afternoon. Did the apple price go up a lot, a little, or not at all?",
+     "do": [
+      {
+       "icon": "crowd",
+       "name": "crowd",
+       "x": 120,
+       "y": 185,
+       "s": 1.0,
+       "label": "the whole crowd",
+       "tone": "purple"
+      },
+      {
+       "icon": "up",
+       "name": "up",
+       "x": 330,
+       "y": 185,
+       "s": 1.0,
+       "label": "how far did price go?",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If it shot up, guess most of the afternoon's volume was eager buyers. If it barely moved, guess an even mix. It never checks any one customer.",
+     "do": [
+      {
+       "box": "gs",
+       "x": 520,
+       "y": 200,
+       "w": 240,
+       "h": 110,
+       "text": "up a lot →\nmostly buys",
+       "sub": "flat → 50/50",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It's exactly the split the VPIN class built. Let's set it out again briefly, so you can compare it with Lee-Ready.",
+     "speak": "It's exactly the split the V PIN class built. Let's set it out again briefly, so you can compare it with Lee-Ready.",
+     "do": [
+      {
+       "note": "vp",
+       "x": 400,
+       "y": 400,
+       "text": "the same split as the VPIN class",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The BVC split",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with the bar's price change, delta P. That's the close minus the open, over one bar.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the BVC split",
+       "size": 28
+      },
+      {
+       "eq": "bv",
+       "x": 400,
+       "y": 115,
+       "size": 42,
+       "parts": [
+        [
+         "buy share = ",
+         "l"
+        ],
+        [
+         "Φ(",
+         "f",
+         "amber",
+         true
+        ],
+        [
+         "ΔP",
+         "dp",
+         "blue"
+        ],
+        [
+         " / ",
+         "sl",
+         null,
+         true
+        ],
+        [
+         "σ",
+         "sg",
+         "purple",
+         true
+        ],
+        [
+         ")",
+         "f2",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "bv",
+       "part": "dp",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Divide it by sigma, the typical bar-to-bar move, estimated from recent history. The result is a z-score: how many typical moves this bar made.",
+     "do": [
+      {
+       "reveal": "bv",
+       "part": [
+        "sl",
+        "sg"
+       ]
+      },
+      {
+       "hl": "bv",
+       "part": [
+        "dp",
+        "sl",
+        "sg"
+       ],
+       "tone": "purple"
+      },
+      {
+       "box": "zz",
+       "x": 200,
+       "y": 170,
+       "w": 400,
+       "h": 60,
+       "text": "z = how many typical moves",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Then pass that z through phi, the standard normal curve's running total from the VPIN class. It turns any z into a number between 0 and 1. That number is the buy share of the bar's volume.",
+     "speak": "Then pass that z through phi, the standard normal curve's running total from the V PIN class. It turns any z into a number between 0 and 1. That number is the buy share of the bar's volume.",
+     "do": [
+      {
+       "reveal": "bv",
+       "part": [
+        "f",
+        "f2"
+       ]
+      },
+      {
+       "hl": "bv",
+       "part": [
+        "f",
+        "f2"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Multiply the bar's volume V by that share to get buy volume. Whatever is left is sell volume. BVC always splits the whole bar between the two sides, and never leaves any unclassified.",
+     "speak": "Multiply the bar's volume V by that share to get buy volume. Whatever is left is sell volume. B V C always splits the whole bar between the two sides, and never leaves any unclassified.",
+     "do": [
+      {
+       "hl": "bv"
+      },
+      {
+       "eq": "vs",
+       "x": 400,
+       "y": 262,
+       "size": 30,
+       "parts": [
+        [
+         "V_buy = V × buy share",
+         "a",
+         "green"
+        ]
+       ]
+      },
+      {
+       "eq": "vs2",
+       "x": 400,
+       "y": 306,
+       "size": 30,
+       "parts": [
+        [
+         "V_sell = V − V_buy",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The trade-off: BVC needs no quotes at all, only price and volume in bars. That's why VPIN chose it for fast futures data.",
+     "speak": "The trade-off: B V C needs no quotes at all, only price and volume in bars. That's why V PIN chose it for fast futures data.",
+     "do": [
+      {
+       "box": "nq",
+       "x": 150,
+       "y": 345,
+       "w": 500,
+       "h": 76,
+       "text": "no quotes needed",
+       "sub": "price and volume only",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four toy bars",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's example holds sigma fixed at 0.0004 for four bars, so only the price change varies. Here is the normal curve that turns each z into a buy share.",
+     "speak": "The lesson's example holds sigma fixed at nought point nought nought nought 4 for four bars, so only the price change varies. Here is the normal curve that turns each z into a buy share.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "sigma fixed at 0.0004",
+       "size": 28
+      },
+      {
+       "chart": "cd",
+       "x": 30,
+       "y": 62,
+       "w": 470,
+       "h": 360,
+       "title": "buy share = Φ(z)",
+       "xd": [
+        -3,
+        3
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "z = 0"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 52
+      },
+      {
+       "series": "cv",
+       "chart": "cd",
+       "pts": [
+        [
+         -3.0,
+         0.0013
+        ],
+        [
+         -2.9,
+         0.0019
+        ],
+        [
+         -2.8,
+         0.0026
+        ],
+        [
+         -2.7,
+         0.0035
+        ],
+        [
+         -2.6,
+         0.0047
+        ],
+        [
+         -2.5,
+         0.0062
+        ],
+        [
+         -2.4,
+         0.0082
+        ],
+        [
+         -2.3,
+         0.0107
+        ],
+        [
+         -2.2,
+         0.0139
+        ],
+        [
+         -2.1,
+         0.0179
+        ],
+        [
+         -2.0,
+         0.0228
+        ],
+        [
+         -1.9,
+         0.0287
+        ],
+        [
+         -1.8,
+         0.0359
+        ],
+        [
+         -1.7,
+         0.0446
+        ],
+        [
+         -1.6,
+         0.0548
+        ],
+        [
+         -1.5,
+         0.0668
+        ],
+        [
+         -1.4,
+         0.0808
+        ],
+        [
+         -1.3,
+         0.0968
+        ],
+        [
+         -1.2,
+         0.1151
+        ],
+        [
+         -1.1,
+         0.1357
+        ],
+        [
+         -1.0,
+         0.1587
+        ],
+        [
+         -0.9,
+         0.1841
+        ],
+        [
+         -0.8,
+         0.2119
+        ],
+        [
+         -0.7,
+         0.242
+        ],
+        [
+         -0.6,
+         0.2743
+        ],
+        [
+         -0.5,
+         0.3085
+        ],
+        [
+         -0.4,
+         0.3446
+        ],
+        [
+         -0.3,
+         0.3821
+        ],
+        [
+         -0.2,
+         0.4207
+        ],
+        [
+         -0.1,
+         0.4602
+        ],
+        [
+         0.0,
+         0.5
+        ],
+        [
+         0.1,
+         0.5398
+        ],
+        [
+         0.2,
+         0.5793
+        ],
+        [
+         0.3,
+         0.6179
+        ],
+        [
+         0.4,
+         0.6554
+        ],
+        [
+         0.5,
+         0.6915
+        ],
+        [
+         0.6,
+         0.7257
+        ],
+        [
+         0.7,
+         0.758
+        ],
+        [
+         0.8,
+         0.7881
+        ],
+        [
+         0.9,
+         0.8159
+        ],
+        [
+         1.0,
+         0.8413
+        ],
+        [
+         1.1,
+         0.8643
+        ],
+        [
+         1.2,
+         0.8849
+        ],
+        [
+         1.3,
+         0.9032
+        ],
+        [
+         1.4,
+         0.9192
+        ],
+        [
+         1.5,
+         0.9332
+        ],
+        [
+         1.6,
+         0.9452
+        ],
+        [
+         1.7,
+         0.9554
+        ],
+        [
+         1.8,
+         0.9641
+        ],
+        [
+         1.9,
+         0.9713
+        ],
+        [
+         2.0,
+         0.9772
+        ],
+        [
+         2.1,
+         0.9821
+        ],
+        [
+         2.2,
+         0.9861
+        ],
+        [
+         2.3,
+         0.9893
+        ],
+        [
+         2.4,
+         0.9918
+        ],
+        [
+         2.5,
+         0.9938
+        ],
+        [
+         2.6,
+         0.9953
+        ],
+        [
+         2.7,
+         0.9965
+        ],
+        [
+         2.8,
+         0.9974
+        ],
+        [
+         2.9,
+         0.9981
+        ],
+        [
+         3.0,
+         0.9987
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "Bar B closed flat. z is zero, and phi of zero is exactly a half. Fifty-fifty, the no-evidence case. That's guaranteed by the curve's symmetry, not luck.",
+     "do": [
+      {
+       "dot": "pB",
+       "chart": "cd",
+       "at": [
+        0,
+        0.5
+       ],
+       "text": "B 50%",
+       "dx": 12,
+       "dy": 14,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "box": "bB",
+       "x": 530,
+       "y": 70,
+       "w": 240,
+       "h": 70,
+       "text": "B: ΔP 0",
+       "sub": "50% buy",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Bar D rose 0.0004, one typical move. z is 1, and phi gives 0.8413. So 84.13% buy, 15.87% sell.",
+     "speak": "Bar D rose nought point nought nought nought 4, one typical move. z is 1, and phi gives nought point 8 4 1 3. So 84 point 1 3 percent buy, 15 point 8 7 percent sell.",
+     "do": [
+      {
+       "dot": "pD",
+       "chart": "cd",
+       "at": [
+        1,
+        0.8413
+       ],
+       "text": "D 84.1%",
+       "dx": 12,
+       "dy": 14,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "box": "bD",
+       "x": 530,
+       "y": 155,
+       "w": 240,
+       "h": 70,
+       "text": "D: z = +1",
+       "sub": "84.13% buy",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Bar A rose 0.0008, twice as far. z is 2, and phi gives 0.9772: 97.72% buy. Notice it's more extreme, but not twice as extreme. The curve flattens as it nears 1.",
+     "speak": "Bar A rose nought point nought nought nought 8, twice as far. z is 2, and phi gives nought point 9 7 7 2: 97 point 7 2 percent buy. Notice it's more extreme, but not twice as extreme. The curve flattens as it nears 1.",
+     "do": [
+      {
+       "dot": "pA",
+       "chart": "cd",
+       "at": [
+        2,
+        0.9772
+       ],
+       "text": "A 97.7%",
+       "dx": 0,
+       "dy": 26,
+       "tone": "green"
+      },
+      {
+       "box": "bA",
+       "x": 530,
+       "y": 240,
+       "w": 240,
+       "h": 70,
+       "text": "A: z = +2",
+       "sub": "97.72% buy",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And bar C fell 0.0002, half a typical move. z is minus a half, phi gives 0.3085. So 30.85% buy, and mostly sell.",
+     "speak": "And bar C fell nought point nought nought nought 2, half a typical move. z is minus a half, phi gives nought point 3 nought 8 5. So 30 point 8 5 percent buy, and mostly sell.",
+     "do": [
+      {
+       "dot": "pC",
+       "chart": "cd",
+       "at": [
+        -0.5,
+        0.3085
+       ],
+       "text": "C 30.9%",
+       "dx": -12,
+       "dy": -12,
+       "anchor": "end",
+       "tone": "red"
+      },
+      {
+       "box": "bC",
+       "x": 530,
+       "y": 325,
+       "w": 240,
+       "h": 70,
+       "text": "C: z = −0.5",
+       "sub": "30.85% buy",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. A bar has volume 2,000. Its standardised price change gives phi equal to 0.30. How much buy volume, and how much sell? Pause and work it out.",
+     "speak": "Your turn. A bar has volume 2,000. Its standardised price change gives phi equal to nought point 3 nought. How much buy volume, and how much sell? Pause and work it out.",
+     "ask": {
+      "q": "V = 2,000 and Φ = 0.30. What are buy volume and sell volume under BVC?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 28
+      },
+      {
+       "box": "q3",
+       "x": 100,
+       "y": 75,
+       "w": 600,
+       "h": 80,
+       "text": "V = 2,000 · Φ = 0.30",
+       "sub": "V_buy? V_sell?",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Buy volume is 2,000 times 0.30, which is 600. Sell volume is the rest: 1,400. A share below a half means the price fell against its usual move, so most of the bar, 70% here, is called selling.",
+     "speak": "Buy volume is 2,000 times nought point 3 nought, which is 600. Sell volume is the rest: 1,400. A share below a half means the price fell against its usual move, so most of the bar, 70 percent here, is called selling.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 100,
+       "y": 170,
+       "w": 600,
+       "h": 70,
+       "text": "600 buy · 1,400 sell",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "One more, from the lesson's calculator. With bar D's numbers, 841.3 units of a 1,000-unit bar are called buys. Now flip the move to minus 0.0004. How many are called buys now? Pause and decide.",
+     "speak": "One more, from the lesson's calculator. With bar D's numbers, 841 point 3 units of a 1,000-unit bar are called buys. Now flip the move to minus nought point nought nought nought 4. How many are called buys now? Pause and decide.",
+     "ask": {
+      "q": "Bar D with the move flipped to −0.0004. How many of 1,000 units are called buys?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "q4",
+       "x": 100,
+       "y": 260,
+       "w": 600,
+       "h": 70,
+       "text": "ΔP = −0.0004, σ = 0.0004 → buys?",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "158.7. z is now minus one, and the curve is symmetric. So phi of minus one is one minus 0.8413, which is 0.1587. The buy and sell shares simply swap.",
+     "speak": "158 point 7. z is now minus one, and the curve is symmetric. So phi of minus one is one minus nought point 8 4 1 3, which is nought point 1 5 8 7. The buy and sell shares simply swap.",
+     "do": [
+      {
+       "box": "a4",
+       "x": 100,
+       "y": 345,
+       "w": 600,
+       "h": 70,
+       "text": "158.7 buy · 841.3 sell: the shares swap",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A bar, not a trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the catch. BVC labels the bar, never the trades inside it. It only asks what share of the whole bar was probably buying.",
+     "speak": "Now the catch. B V C labels the bar, never the trades inside it. It only asks what share of the whole bar was probably buying.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "BVC labels the bar",
+       "size": 28
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 110,
+       "text": "many small trades",
+       "sub": "up one typical move",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "c2",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 110,
+       "text": "one large order",
+       "sub": "up one typical move",
+       "tone": "purple",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Picture two bars that both rise one typical move. In one, a wave of many small informed trades pushed it up. In the other, one large resting order was lifted by a single counterparty.",
+     "do": []
+    },
+    {
+     "say": "BVC gives them the identical split, 84% buy. It can't tell them apart, because it never looks below the bar.",
+     "speak": "B V C gives them the identical split, 84 percent buy. It can't tell them apart, because it never looks below the bar.",
+     "do": [
+      {
+       "box": "sp",
+       "x": 200,
+       "y": 270,
+       "w": 400,
+       "h": 70,
+       "text": "same split: 84% buy",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "c1",
+        "sp"
+       ]
+      },
+      {
+       "arrow": [
+        "c2",
+        "sp"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It's a statistical proxy for the direction of the crowd, not a checked tag on each trade. The VPIN class flagged the same caveat, because it's the same method.",
+     "speak": "It's a statistical proxy for the direction of the crowd, not a checked tag on each trade. The V PIN class flagged the same caveat, because it's the same method.",
+     "do": [
+      {
+       "note": "px",
+       "x": 400,
+       "y": 380,
+       "text": "a proxy for aggregate direction, not a per-trade tag",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why FX leans on BVC",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So which method fits which market? Lee-Ready needs a true, correctly timed record of the best bid and ask at every single trade.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the data decides",
+       "size": 28
+      },
+      {
+       "box": "lr",
+       "x": 40,
+       "y": 75,
+       "w": 345,
+       "h": 110,
+       "text": "Lee-Ready needs",
+       "sub": "the quote at every trade",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Exchange-listed stocks and futures publish exactly that, as one consolidated quote record. TAQ is the classic example.",
+     "speak": "Exchange-listed stocks and futures publish exactly that, as one consolidated quote record. T A Q is the classic example.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 415,
+       "y": 75,
+       "w": 345,
+       "h": 110,
+       "text": "exchanges: one tape",
+       "sub": "TAQ, consolidated quotes",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "FX spot and most over-the-counter markets are different. Trading is spread across many dealers and venues, each quoting its own book. There's no single best bid and offer tape.",
+     "speak": "F X spot and most over-the-counter markets are different. Trading is spread across many dealers and venues, each quoting its own book. There's no single best bid and offer tape.",
+     "do": [
+      {
+       "icon": "b1",
+       "name": "bank",
+       "x": 60,
+       "y": 215,
+       "s": 0.7,
+       "tone": "purple",
+       "label": "dealer A"
+      },
+      {
+       "icon": "b2",
+       "name": "bank",
+       "x": 200,
+       "y": 215,
+       "s": 0.7,
+       "tone": "purple",
+       "label": "dealer B"
+      },
+      {
+       "icon": "b3",
+       "name": "bank",
+       "x": 340,
+       "y": 215,
+       "s": 0.7,
+       "tone": "purple",
+       "label": "dealer C"
+      },
+      {
+       "note": "nf",
+       "x": 210,
+       "y": 350,
+       "text": "FX: many books, no one tape",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Rebuilding one trustworthy quote series from all of them is a much harder problem. So a price-and-volume method like BVC suits FX. And a feed that marks the aggressor directly leaves nothing to guess.",
+     "speak": "Rebuilding one trustworthy quote series from all of them is a much harder problem. So a price-and-volume method like B V C suits F X. And a feed that marks the aggressor directly leaves nothing to guess.",
+     "do": [
+      {
+       "box": "fxb",
+       "x": 450,
+       "y": 215,
+       "w": 310,
+       "h": 80,
+       "text": "FX: BVC fits",
+       "sub": "price and volume only",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "fl",
+       "x": 450,
+       "y": 315,
+       "w": 310,
+       "h": 80,
+       "text": "aggressor flag",
+       "sub": "no guess needed",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: signing EUR/USD flow",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill. You want buy and sell volume for a VPIN-style signal on EUR/USD spot. You have trade prices and volumes from several liquidity providers, but quotes from only one, with timestamps sometimes out of order.",
+     "speak": "A drill. You want buy and sell volume for a V PIN-style signal on euro dollar spot. You have trade prices and volumes from several liquidity providers, but quotes from only one, with timestamps sometimes out of order.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "which classifier?",
+       "size": 28
+      },
+      {
+       "box": "A",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "A. Lee-Ready",
+       "sub": "5 s lag, one provider's quotes",
+       "size": 20
+      },
+      {
+       "box": "B",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "B. BVC on volume bars",
+       "sub": "σ from recent history only",
+       "size": 20
+      },
+      {
+       "box": "C",
+       "x": 40,
+       "y": 180,
+       "w": 350,
+       "h": 90,
+       "text": "C. tick rule",
+       "sub": "on the combined prints",
+       "size": 20
+      },
+      {
+       "box": "D",
+       "x": 410,
+       "y": 180,
+       "w": 350,
+       "h": 90,
+       "text": "D. skip the signing",
+       "sub": "use raw, unsigned volume",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Which do you build on? Pause and choose.",
+     "ask": {
+      "q": "Lee-Ready, BVC on volume bars, the tick rule, or raw unsigned volume?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "B. Bulk volume classification needs only price and volume, which you have for every venue. That's why VPIN was built on it. Just remember it signs bars, not trades.",
+     "speak": "B. Bulk volume classification needs only price and volume, which you have for every venue. That's why V PIN was built on it. Just remember it signs bars, not trades.",
+     "do": [
+      {
+       "pulse": "B"
+      },
+      {
+       "dim": "A"
+      },
+      {
+       "dim": "C"
+      },
+      {
+       "dim": "D"
+      },
+      {
+       "box": "why",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 66,
+       "text": "B uses the data you really have",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A fails: one provider's book isn't the market, the timestamps are unreliable, and five seconds is far too coarse. C runs, but unchanged prices just copy the last sign. And D can't work: toxicity is about the gap between buying and selling, and unsigned volume rises with both.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 395,
+       "text": "an illustrative decision, not a real episode",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice, the choice is driven by what data you have, not by an accuracy ranking in the abstract.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "Lee-Ready is the default on historical exchange data with a real consolidated quote history. It's the standard other studies can be compared against. Its slip on modern markets is a caveat to handle, not a reason it was dropped.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 100,
+       "text": "Lee-Ready: historical exchange data",
+       "sub": "the comparable standard · handle its modern slip",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "BVC is the natural choice when good trade-by-trade quotes aren't cheap, or when you want a real-time, volume-bucketed signal like VPIN. Its cost is precision on any single trade.",
+     "speak": "B V C is the natural choice when good trade-by-trade quotes aren't cheap, or when you want a real-time, volume-bucketed signal like V PIN. Its cost is precision on any single trade.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 40,
+       "y": 195,
+       "w": 720,
+       "h": 100,
+       "text": "BVC: no quotes, or a bucketed signal",
+       "sub": "costs per-trade precision",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Like interviewing every customer at the door, which needs a clerk there all day. Versus checking the till once an hour.",
+     "do": [
+      {
+       "note": "an",
+       "x": 400,
+       "y": 340,
+       "text": "a clerk at the door, or a look at the till",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four pitfalls. One: treating any of these as ground truth. Even Lee-Ready, on the data it was built for, gets some trades wrong.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "four pitfalls",
+       "size": 28
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 76,
+       "text": "1. a classifier's output is not ground truth",
+       "sub": "every one is a guess",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: using the five-second lag unexamined on fast modern data. It was tuned to the tapes of 1991.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 158,
+       "w": 720,
+       "h": 76,
+       "text": "2. the 5 s lag on fast data",
+       "sub": "tuned to 1991 tapes",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: forgetting that BVC classifies a bar, not a trade. Many small trades and one big one get the same split.",
+     "speak": "Three: forgetting that B V C classifies a bar, not a trade. Many small trades and one big one get the same split.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 246,
+       "w": 720,
+       "h": 76,
+       "text": "3. BVC signs the bar, not the trade",
+       "sub": "it can't see inside the bar",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: picking a method by tradition rather than data. On data too sparse or too fast for it, Lee-Ready does worse than a properly set-up BVC, not better.",
+     "speak": "Four: picking a method by tradition rather than data. On data too sparse or too fast for it, Lee-Ready does worse than a properly set-up B V C, not better.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 334,
+       "w": 720,
+       "h": 76,
+       "text": "4. tradition over data",
+       "sub": "the data you have picks the method",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. The lesson's status box says none of this is built or tested here. That's out of date. Lee-Ready and the quote rule still haven't been tested. But the tick rule and a bulk-volume style split have been, against the exchange's own aggressor flag.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28
+      },
+      {
+       "box": "t0",
+       "x": 40,
+       "y": 68,
+       "w": 720,
+       "h": 56,
+       "text": "lesson box out of date: tick rule and BVC-style splits were used",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "How good was the guess? Correlation scores how closely two series move together, from minus one to plus one. On Nasdaq futures, tick-rule imbalance matched the true flagged imbalance closely: plus 0.91. On euro and yen futures, only about 0.5.",
+     "speak": "How good was the guess? Correlation scores how closely two series move together, from minus one to plus one. On Nasdaq futures, tick-rule imbalance matched the true flagged imbalance closely: plus nought point 9 1. On euro and yen futures, only about nought point 5.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 136,
+       "w": 350,
+       "h": 84,
+       "text": "tick rule vs true flag",
+       "sub": "Nasdaq +0.91 · euro, yen ≈ 0.5",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A bulk-volume style split from one-minute bars did worse. On index futures, about 0.50 per half hour, and only 0.15 to 0.25 around breakouts. On one Nasdaq day, 0.60, but just 0.10 on the part the price move itself doesn't explain.",
+     "speak": "A bulk-volume style split from one-minute bars did worse. On index futures, about nought point 5 nought per half hour, and only nought point 1 5 to nought point 2 5 around breakouts. On one Nasdaq day, nought point 6 nought, but just nought point 1 nought on the part the price move itself doesn't explain.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 410,
+       "y": 136,
+       "w": 350,
+       "h": 84,
+       "text": "BVC-style vs true flag",
+       "sub": "≈ 0.5 overall, 0.10 beyond price",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Did signed flow predict anything? A five-minute bar's imbalance was tested against the next five and fifteen minutes. Nothing was found, with the tick rule on Nasdaq futures or the exchange flag on euro and yen futures. Both tests were large enough to see an effect.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 40,
+       "y": 232,
+       "w": 720,
+       "h": 70,
+       "text": "imbalance → next 5 or 15 minutes: nothing found",
+       "sub": "tick rule (Nasdaq) and exchange flag (euro, yen)",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "One reason is built in. A tick-rule sign comes from the price itself, so it can't lead the price by construction. The quote-matched version, Lee-Ready style, is the untested follow-up. It needs bid and ask history the desk doesn't record yet.",
+     "do": [
+      {
+       "box": "t4",
+       "x": 40,
+       "y": 314,
+       "w": 720,
+       "h": 56,
+       "text": "a price-made sign can't lead price · Lee-Ready: untested here",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So on this desk, signed flow describes the tape. A forecast from it hasn't been shown. And how far to trust the split depends on which rule made it, and on which market.",
+     "do": [
+      {
+       "note": "t5",
+       "x": 400,
+       "y": 405,
+       "text": "know which rule made the sign, and on which market",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A print never says who started it. The tick rule compares with the last price, the quote rule with the mid. Lee-Ready uses the quote first, and the tick rule only for exact ties.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 72,
+       "w": 660,
+       "h": 84,
+       "text": "Lee-Ready: quote rule first, tick for ties",
+       "sub": "toy tape: trades 4 and 7 split the two rules",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Bulk volume classification splits a whole bar by phi of the price change over its typical move. A flat bar is fifty-fifty. It needs no quotes, but it labels the bar, not the trades.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 172,
+       "w": 660,
+       "h": 84,
+       "text": "BVC: buy share = Φ(ΔP / σ)",
+       "sub": "no quotes needed · labels the bar",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And every signed-flow number is a guess. On our data, the tick rule tracked the true flag well on Nasdaq futures, loosely on euro and yen. And signed flow didn't forecast the next few minutes.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 272,
+       "w": 660,
+       "h": 84,
+       "text": "signed flow is an inference",
+       "sub": "know which rule made it",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live BVC calculator and three practice rounds. Thanks for watching.",
+     "speak": "The full lesson has a live B V C calculator and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: a live BVC calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

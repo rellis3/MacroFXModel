@@ -449,6 +449,13 @@
    "lesson": "lessons/institutional-roll-spread-estimator.html"
   },
   {
+   "slug": "institutional-trade-classification",
+   "title": "Trade classification, from scratch",
+   "minutes": 18,
+   "blurb": "No trade print says who started it. How the tick rule, the quote rule, Lee-Ready and bulk volume classification guess the side, and how far to trust the guess.",
+   "lesson": "lessons/institutional-trade-classification.html"
+  },
+  {
    "slug": "interest-rate-parity",
    "title": "Interest rate parity, from scratch",
    "minutes": 20,
