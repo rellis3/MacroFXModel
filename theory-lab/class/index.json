@@ -701,6 +701,13 @@
    "lesson": "lessons/markowitz-black-litterman.html"
   },
   {
+   "slug": "mcmc-metropolis-gibbs",
+   "title": "MCMC: Metropolis-Hastings and Gibbs, from scratch",
+   "minutes": 20,
+   "blurb": "When a posterior has no formula, walk on it: step uphill always and downhill sometimes, let the visits trace the shape, then check the walk before you trust it. No maths background needed.",
+   "lesson": "lessons/mcmc-metropolis-gibbs.html"
+  },
+  {
    "slug": "merton-jump-diffusion",
    "title": "Merton jump-diffusion, from scratch",
    "minutes": 18,
