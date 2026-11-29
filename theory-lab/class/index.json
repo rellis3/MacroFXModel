@@ -295,6 +295,13 @@
    "lesson": "lessons/kelly-criterion.html"
   },
   {
+   "slug": "limits-integrals-annuity-factors",
+   "title": "Limits, integrals and annuity factors, from scratch",
+   "minutes": 18,
+   "blurb": "Why duration is a derivative, a perpetuity is a limit and continuous discounting is an integral, with the annuity factor derived in three lines. No maths background needed.",
+   "lesson": "lessons/limits-integrals-annuity-factors.html"
+  },
+  {
    "slug": "linear-algebra-matrices",
    "title": "Vectors, matrices and eigenvectors, from scratch",
    "minutes": 18,

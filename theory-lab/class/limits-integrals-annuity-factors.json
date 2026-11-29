@@ -1,0 +1,4141 @@
+{
+ "slug": "limits-integrals-annuity-factors",
+ "title": "Limits, integrals and annuity factors, from scratch",
+ "lesson": "lessons/limits-integrals-annuity-factors.html",
+ "minutes": 18,
+ "blurb": "Why duration is a derivative, a perpetuity is a limit and continuous discounting is an integral, with the annuity factor derived in three lines. No maths background needed.",
+ "sources": [
+  "lessons/limits-integrals-annuity-factors.html",
+  "js/deskEvidence.js: none (concept lesson, not built or tested here)"
+ ],
+ "scenes": [
+  {
+   "title": "Desk words, maths ideas",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Rates traders use words like duration, perpetuity and continuous discounting. They sound like separate pieces of bond folklore.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a desk word is a maths idea in disguise",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "d1",
+       "x": 60,
+       "y": 90,
+       "w": 270,
+       "h": 70,
+       "text": "duration",
+       "tone": "blue"
+      },
+      {
+       "box": "d2",
+       "x": 60,
+       "y": 190,
+       "w": 270,
+       "h": 70,
+       "text": "perpetuity",
+       "tone": "blue"
+      },
+      {
+       "box": "d3",
+       "x": 60,
+       "y": 290,
+       "w": 270,
+       "h": 70,
+       "text": "continuous discounting",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "This class shows they're not. Duration is a derivative, which is a slope. A perpetuity is a limit. And continuous discounting is an integral, which is a sum.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 470,
+       "y": 90,
+       "w": 270,
+       "h": 70,
+       "text": "a derivative (a slope)",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "box": "m2",
+       "x": 470,
+       "y": 190,
+       "w": 270,
+       "h": 70,
+       "text": "a limit",
+       "tone": "amber"
+      },
+      {
+       "box": "m3",
+       "x": 470,
+       "y": 290,
+       "w": 270,
+       "h": 70,
+       "text": "an integral (a sum)",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "d1",
+        "m1"
+       ]
+      },
+      {
+       "arrow": [
+        "d2",
+        "m2"
+       ]
+      },
+      {
+       "arrow": [
+        "d3",
+        "m3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "You don't need any maths background. If you watched the Time Value of Money and Bond Pricing classes, you've already met the ingredients.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "underneath all three: one idea, the limit",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Underneath all three sits one idea, called the limit. So that's where we start.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Walking to a door",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine walking towards a door. Each step, you cover half the distance that's left. Then half of what's left after that.",
+     "do": [
+      {
+       "chart": "dr",
+       "x": 40,
+       "y": 70,
+       "w": 420,
+       "h": 280,
+       "title": "distance left to the door",
+       "xd": [
+        -0.6,
+        8.6
+       ],
+       "yd": [
+        0,
+        1.15
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "start"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8 steps"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "db",
+       "chart": "dr",
+       "data": [
+        [
+         0,
+         1.0,
+         "1",
+         "blue"
+        ],
+        [
+         1,
+         0.5,
+         "½",
+         "blue"
+        ],
+        [
+         2,
+         0.25,
+         "¼",
+         "blue"
+        ],
+        [
+         3,
+         0.125,
+         "⅛",
+         "blue"
+        ],
+        [
+         4,
+         0.0625,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.03125,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.015625,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.0078125,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.00390625,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 26
+      }
+     ]
+    },
+    {
+     "say": "You never actually touch the door. But you get closer than any distance anyone can name, however tiny. The door is the limit: the spot you're closing in on, even if you never stand on it.",
+     "do": [
+      {
+       "box": "lb",
+       "x": 490,
+       "y": 110,
+       "w": 280,
+       "h": 120,
+       "text": "never arrive,\nbut get as close\nas anyone likes",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Mathematicians write it like this. The limit, as x heads towards a, of f of x, equals L.",
+     "do": [
+      {
+       "eq": "L",
+       "x": 400,
+       "y": 395,
+       "size": 36,
+       "parts": [
+        [
+         "lim",
+         "lim"
+        ],
+        [
+         " x→a ",
+         "xa",
+         null,
+         true
+        ],
+        [
+         " f(x)",
+         "f",
+         null,
+         true
+        ],
+        [
+         "  =  L",
+         "L",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "L",
+       "part": [
+        "xa",
+        "f",
+        "L"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The arrow part says the input x gets pushed closer and closer to a target, a. It doesn't have to reach it.",
+     "do": [
+      {
+       "hl": "L",
+       "part": "xa",
+       "tone": "blue"
+      },
+      {
+       "box": "xa",
+       "x": 490,
+       "y": 250,
+       "w": 280,
+       "h": 50,
+       "text": "x → a: input heads to a",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And L is the single value the output settles near. There's a stricter version, called epsilon-delta: for any tolerance you name, inputs close enough to a land inside it. Everything in this class only needs the plain reading.",
+     "speak": "And L is the single value the output settles near. There's a stricter version, called epsilon delta: for any tolerance you name, inputs close enough to a land inside it. Everything in this class only needs the plain reading.",
+     "do": [
+      {
+       "hl": "L",
+       "part": "L",
+       "tone": "amber"
+      },
+      {
+       "box": "lL",
+       "x": 490,
+       "y": 310,
+       "w": 280,
+       "h": 50,
+       "text": "L: where the output settles",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The derivative is a limit",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The most important limit you've already met is the derivative, from the Calculus for Finance class. It's the slope of a curve at one point.",
+     "do": [
+      {
+       "eq": "D",
+       "x": 400,
+       "y": 45,
+       "size": 30,
+       "parts": [
+        [
+         "f′(x) = ",
+         "a"
+        ],
+        [
+         "lim h→0 ",
+         "lim",
+         null,
+         true
+        ],
+        [
+         "[ f(x+h) − f(x) ] / h",
+         "q"
+        ]
+       ]
+      },
+      {
+       "hl": "D",
+       "part": "q",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Take a small gap, h. Measure how far the curve rises over that gap, and divide by the gap. That's an average slope. Then shrink the gap towards zero.",
+     "do": [
+      {
+       "reveal": "D",
+       "part": "lim"
+      },
+      {
+       "hl": "D",
+       "part": "lim",
+       "tone": "amber"
+      },
+      {
+       "chart": "sc",
+       "x": 40,
+       "y": 80,
+       "w": 480,
+       "h": 340,
+       "title": "a curve we'll meet soon: A(5, y)",
+       "xd": [
+        0,
+        0.15
+       ],
+       "yd": [
+        2.5,
+        5.25
+       ],
+       "yt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "xt": [
+        [
+         0.04,
+         "4%"
+        ],
+        [
+         0.08,
+         "8%"
+        ],
+        [
+         0.12,
+         "12%"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "cv",
+       "chart": "sc",
+       "pts": [
+        [
+         0.001,
+         4.985
+        ],
+        [
+         0.004,
+         4.9406
+        ],
+        [
+         0.007,
+         4.8967
+        ],
+        [
+         0.01,
+         4.8534
+        ],
+        [
+         0.013,
+         4.8108
+        ],
+        [
+         0.016,
+         4.7687
+        ],
+        [
+         0.019,
+         4.7272
+        ],
+        [
+         0.022,
+         4.6862
+        ],
+        [
+         0.025,
+         4.6458
+        ],
+        [
+         0.028,
+         4.606
+        ],
+        [
+         0.031,
+         4.5667
+        ],
+        [
+         0.034,
+         4.5279
+        ],
+        [
+         0.037,
+         4.4896
+        ],
+        [
+         0.04,
+         4.4518
+        ],
+        [
+         0.043,
+         4.4146
+        ],
+        [
+         0.046,
+         4.3778
+        ],
+        [
+         0.049,
+         4.3415
+        ],
+        [
+         0.052,
+         4.3056
+        ],
+        [
+         0.055,
+         4.2703
+        ],
+        [
+         0.058,
+         4.2354
+        ],
+        [
+         0.061,
+         4.2009
+        ],
+        [
+         0.064,
+         4.1669
+        ],
+        [
+         0.067,
+         4.1333
+        ],
+        [
+         0.07,
+         4.1002
+        ],
+        [
+         0.073,
+         4.0675
+        ],
+        [
+         0.076,
+         4.0352
+        ],
+        [
+         0.079,
+         4.0033
+        ],
+        [
+         0.082,
+         3.9718
+        ],
+        [
+         0.085,
+         3.9406
+        ],
+        [
+         0.088,
+         3.9099
+        ],
+        [
+         0.091,
+         3.8796
+        ],
+        [
+         0.094,
+         3.8496
+        ],
+        [
+         0.097,
+         3.82
+        ],
+        [
+         0.1,
+         3.7908
+        ],
+        [
+         0.103,
+         3.7619
+        ],
+        [
+         0.106,
+         3.7334
+        ],
+        [
+         0.109,
+         3.7052
+        ],
+        [
+         0.112,
+         3.6774
+        ],
+        [
+         0.115,
+         3.6499
+        ],
+        [
+         0.118,
+         3.6227
+        ],
+        [
+         0.121,
+         3.5959
+        ],
+        [
+         0.124,
+         3.5693
+        ],
+        [
+         0.127,
+         3.5431
+        ],
+        [
+         0.13,
+         3.5172
+        ],
+        [
+         0.133,
+         3.4916
+        ],
+        [
+         0.136,
+         3.4663
+        ],
+        [
+         0.139,
+         3.4413
+        ],
+        [
+         0.142,
+         3.4166
+        ],
+        [
+         0.145,
+         3.3922
+        ],
+        [
+         0.148,
+         3.3681
+        ]
+       ],
+       "tone": "chalk",
+       "ms": 1200
+      },
+      {
+       "dot": "p0",
+       "chart": "sc",
+       "at": [
+        0.04,
+        4.4518
+       ],
+       "text": "",
+       "tone": "amber"
+      },
+      {
+       "series": "s1",
+       "chart": "sc",
+       "pts": [
+        [
+         0.0,
+         4.9109
+        ],
+        [
+         0.12,
+         3.5336
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.4
+      },
+      {
+       "box": "k1",
+       "x": 545,
+       "y": 90,
+       "w": 225,
+       "h": 70,
+       "text": "gap 400bp",
+       "sub": "slope −11.48",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Watch what happens as the gap shrinks. The line through the two points rotates, and settles onto the true slope at 4%, which is minus 12.51.",
+     "speak": "Watch what happens as the gap shrinks. The line through the two points rotates, and settles onto the true slope at 4 percent, which is minus 12 point five one.",
+     "do": [
+      {
+       "dim": "s1"
+      },
+      {
+       "series": "s2",
+       "chart": "sc",
+       "pts": [
+        [
+         0.0,
+         4.9412
+        ],
+        [
+         0.12,
+         3.4731
+        ]
+       ],
+       "tone": "purple",
+       "width": 2.2
+      },
+      {
+       "box": "k2",
+       "x": 545,
+       "y": 175,
+       "w": 225,
+       "h": 70,
+       "text": "gap 100bp",
+       "sub": "slope −12.23",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "series": "tg",
+       "chart": "sc",
+       "pts": [
+        [
+         0.0,
+         4.9521
+        ],
+        [
+         0.12,
+         3.4513
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "box": "k3",
+       "x": 545,
+       "y": 260,
+       "w": 225,
+       "h": 70,
+       "text": "gap → 0",
+       "sub": "slope −12.51",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That settling is exactly what the little lim under the formula means. The curve itself is the value of five years of one-dollar payments. We'll build it properly in a few minutes.",
+     "do": [
+      {
+       "note": "nn",
+       "x": 655,
+       "y": 375,
+       "text": "the settling\n= the limit",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Differentiating a bond's price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now aim that at a bond. From the Bond Pricing class: a bond's price is every cash flow, divided by one plus the yield, raised to how many periods away it lands, all added up.",
+     "do": [
+      {
+       "eq": "P",
+       "x": 400,
+       "y": 55,
+       "size": 34,
+       "parts": [
+        [
+         "P(y) = ",
+         "a"
+        ],
+        [
+         "Σ ",
+         "sum"
+        ],
+        [
+         "CFₜ",
+         "cf"
+        ],
+        [
+         " / (1+y)ᵗ",
+         "den"
+        ]
+       ]
+      },
+      {
+       "hl": "P",
+       "part": "cf",
+       "tone": "blue"
+      },
+      {
+       "note": "pn",
+       "x": 400,
+       "y": 100,
+       "text": "CF: a coupon, or the last coupon plus the face value",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "To get its slope, differentiate each term on its own. The power rule says the slope of one plus y, to the minus t, is minus t, times one plus y, to the minus t minus one.",
+     "do": [
+      {
+       "hl": "P"
+      },
+      {
+       "eq": "pr",
+       "x": 400,
+       "y": 160,
+       "size": 28,
+       "parts": [
+        [
+         "d/dy (1+y)⁻ᵗ = ",
+         "a"
+        ],
+        [
+         "−t",
+         "m",
+         "red"
+        ],
+        [
+         " (1+y)⁻ᵗ⁻¹",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Apply that to every term and you get the slope of the price, written d P by d y.",
+     "do": [
+      {
+       "eq": "dp",
+       "x": 400,
+       "y": 250,
+       "size": 36,
+       "parts": [
+        [
+         "dP/dy = ",
+         "a"
+        ],
+        [
+         "−",
+         "minus",
+         "red"
+        ],
+        [
+         " Σ ",
+         "s"
+        ],
+        [
+         "t·CFₜ",
+         "w"
+        ],
+        [
+         " / (1+y)ᵗ⁺¹",
+         "d"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each cash flow is now weighted by how many periods away it lands. And the bottom has one extra power of one plus y.",
+     "do": [
+      {
+       "hl": "dp",
+       "part": [
+        "w",
+        "d"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "wn",
+       "x": 400,
+       "y": 300,
+       "text": "far-away cash flows count for more",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now look at the signs. The time, the cash flow and the bottom are all positive, with a minus sign in front of every term. So when the yield rises, does the price rise or fall? Pause and decide.",
+     "ask": {
+      "q": "Every term of dP/dy is positive pieces with a minus sign in front. When the yield rises, does the price rise or fall?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hl": "dp",
+       "part": "minus",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It falls. Every single term is negative, so a higher yield can't raise any discounted cash flow. That's the algebra behind the rule from the Bond Pricing class: price and yield move in opposite directions.",
+     "do": [
+      {
+       "hl": "dp"
+      },
+      {
+       "box": "op",
+       "x": 120,
+       "y": 340,
+       "w": 560,
+       "h": 70,
+       "text": "yield up → price down: proved, not observed",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Duration, read off a speedometer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Think of a speedometer. Duration answers one question: if the interest rate wiggled by a tiny amount, how much would the bond's price wiggle back?",
+     "do": [
+      {
+       "eq": "Dm",
+       "x": 400,
+       "y": 45,
+       "size": 36,
+       "parts": [
+        [
+         "D_mod = ",
+         "a"
+        ],
+        [
+         "−",
+         "m",
+         null,
+         true
+        ],
+        [
+         " 1/P",
+         "p",
+         null,
+         true
+        ],
+        [
+         " × dP/dy",
+         "d"
+        ]
+       ]
+      },
+      {
+       "hl": "Dm",
+       "part": "d",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The raw slope is always negative for a plain bond. So modified duration flips the sign and divides by the price. That turns dollars per unit of yield into a positive number that doesn't depend on the bond's size, quoted in years.",
+     "do": [
+      {
+       "reveal": "Dm",
+       "part": [
+        "m",
+        "p"
+       ]
+      },
+      {
+       "hl": "Dm",
+       "part": [
+        "m",
+        "p"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "b1",
+       "x": 30,
+       "y": 90,
+       "w": 210,
+       "h": 80,
+       "text": "dP/dy",
+       "sub": "raw slope, negative",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 295,
+       "y": 90,
+       "w": 210,
+       "h": 80,
+       "text": "− 1/P",
+       "sub": "flip sign, scale",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "b3",
+       "x": 560,
+       "y": 90,
+       "w": 210,
+       "h": 80,
+       "text": "D_mod",
+       "sub": "positive, in years",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ]
+      },
+      {
+       "arrow": [
+        "b2",
+        "b3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Let's do one. A two-year bond, $1,000 face, paying a 5% coupon of $50 a year, priced at a 5% yield. That's a par bond, so the price is exactly $1,000.",
+     "speak": "Let's do one. A two-year bond, 1,000 dollars face, paying a 5 percent coupon of 50 dollars a year, priced at a 5 percent yield. That's a par bond, so the price is exactly 1,000 dollars.",
+     "do": [
+      {
+       "hl": "Dm"
+      },
+      {
+       "note": "w0",
+       "x": 400,
+       "y": 205,
+       "text": "2 years · $1,000 face · $50 coupon · 5% yield · P = $1,000",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Year one: one times 50, over 1.05 squared, is 45.35. Year two: two times 1,050, over 1.05 cubed, is 1,814.06. Added up and with the minus sign, the slope is minus 1,859.41.",
+     "speak": "Year one: one times 50, over one point nought five squared, is 45 point three five. Year two: two times 1,050, over one point nought five cubed, is 1,814 point nought six. Added up and with the minus sign, the slope is minus 1,859 point four one.",
+     "do": [
+      {
+       "eq": "w1",
+       "x": 400,
+       "y": 255,
+       "size": 26,
+       "parts": [
+        [
+         "dP/dy = −[ ",
+         "a"
+        ],
+        [
+         "1×50/1.05²",
+         "y1",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "2×1,050/1.05³",
+         "y2",
+         "purple"
+        ],
+        [
+         " ]",
+         "b"
+        ]
+       ]
+      },
+      {
+       "eq": "w2",
+       "x": 400,
+       "y": 300,
+       "size": 26,
+       "parts": [
+        [
+         "= −[ ",
+         "a"
+        ],
+        [
+         "45.35",
+         "y1",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "1,814.06",
+         "y2",
+         "purple"
+        ],
+        [
+         " ] = −1,859.41",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Flip the sign and divide by the $1,000 price: modified duration is 1.8594 years. Every input was already sitting in the price formula.",
+     "speak": "Flip the sign and divide by the 1,000 dollars price: modified duration is 1 point eight five nine four years. Every input was already sitting in the price formula.",
+     "do": [
+      {
+       "eq": "w3",
+       "x": 400,
+       "y": 350,
+       "size": 30,
+       "tone": "green",
+       "parts": [
+        [
+         "D_mod = 1,859.41 / 1,000 = 1.8594 years",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And the desk number built on top is DV01, the dollar value of a one basis point move. A basis point is one hundredth of a percent. DV01 is the price, times modified duration, times 0.0001.",
+     "speak": "And the desk number built on top is D V oh one, the dollar value of a one basis point move. A basis point is one hundredth of a percent. D V oh one is the price, times modified duration, times nought point nought nought nought one.",
+     "do": [
+      {
+       "note": "dv",
+       "x": 400,
+       "y": 405,
+       "text": "DV01 = P × D_mod × 0.0001",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Integrals: adding thin slices",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the sibling idea, the integral. Picture a bond's coupons arriving closer and closer together: yearly, then monthly, then every second. Each payment shrinks, so the total paid per year stays the same.",
+     "do": [
+      {
+       "chart": "rs",
+       "x": 40,
+       "y": 80,
+       "w": 450,
+       "h": 330,
+       "title": "illustration: discount factor over 10 years",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        1.1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10 yrs"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "by",
+       "chart": "rs",
+       "data": [
+        [
+         0.5,
+         0.9753,
+         ""
+        ],
+        [
+         1.5,
+         0.9277,
+         ""
+        ],
+        [
+         2.5,
+         0.8825,
+         ""
+        ],
+        [
+         3.5,
+         0.8395,
+         ""
+        ],
+        [
+         4.5,
+         0.7985,
+         ""
+        ],
+        [
+         5.5,
+         0.7596,
+         ""
+        ],
+        [
+         6.5,
+         0.7225,
+         ""
+        ],
+        [
+         7.5,
+         0.6873,
+         ""
+        ],
+        [
+         8.5,
+         0.6538,
+         ""
+        ],
+        [
+         9.5,
+         0.6219,
+         ""
+        ]
+       ],
+       "bw": 32
+      }
+     ]
+    },
+    {
+     "say": "In the limit, it isn't a list of lump payments any more. It's a smooth trickle of cash. Adding up a smooth trickle is exactly what an integral does.",
+     "do": [
+      {
+       "hide": "by"
+      },
+      {
+       "bars": "bq",
+       "chart": "rs",
+       "data": [
+        [
+         0.125,
+         0.9938,
+         ""
+        ],
+        [
+         0.375,
+         0.9814,
+         ""
+        ],
+        [
+         0.625,
+         0.9692,
+         ""
+        ],
+        [
+         0.875,
+         0.9572,
+         ""
+        ],
+        [
+         1.125,
+         0.9453,
+         ""
+        ],
+        [
+         1.375,
+         0.9336,
+         ""
+        ],
+        [
+         1.625,
+         0.922,
+         ""
+        ],
+        [
+         1.875,
+         0.9105,
+         ""
+        ],
+        [
+         2.125,
+         0.8992,
+         ""
+        ],
+        [
+         2.375,
+         0.888,
+         ""
+        ],
+        [
+         2.625,
+         0.877,
+         ""
+        ],
+        [
+         2.875,
+         0.8661,
+         ""
+        ],
+        [
+         3.125,
+         0.8553,
+         ""
+        ],
+        [
+         3.375,
+         0.8447,
+         ""
+        ],
+        [
+         3.625,
+         0.8342,
+         ""
+        ],
+        [
+         3.875,
+         0.8239,
+         ""
+        ],
+        [
+         4.125,
+         0.8136,
+         ""
+        ],
+        [
+         4.375,
+         0.8035,
+         ""
+        ],
+        [
+         4.625,
+         0.7935,
+         ""
+        ],
+        [
+         4.875,
+         0.7837,
+         ""
+        ],
+        [
+         5.125,
+         0.7739,
+         ""
+        ],
+        [
+         5.375,
+         0.7643,
+         ""
+        ],
+        [
+         5.625,
+         0.7548,
+         ""
+        ],
+        [
+         5.875,
+         0.7455,
+         ""
+        ],
+        [
+         6.125,
+         0.7362,
+         ""
+        ],
+        [
+         6.375,
+         0.7271,
+         ""
+        ],
+        [
+         6.625,
+         0.718,
+         ""
+        ],
+        [
+         6.875,
+         0.7091,
+         ""
+        ],
+        [
+         7.125,
+         0.7003,
+         ""
+        ],
+        [
+         7.375,
+         0.6916,
+         ""
+        ],
+        [
+         7.625,
+         0.683,
+         ""
+        ],
+        [
+         7.875,
+         0.6745,
+         ""
+        ],
+        [
+         8.125,
+         0.6661,
+         ""
+        ],
+        [
+         8.375,
+         0.6579,
+         ""
+        ],
+        [
+         8.625,
+         0.6497,
+         ""
+        ],
+        [
+         8.875,
+         0.6416,
+         ""
+        ],
+        [
+         9.125,
+         0.6337,
+         ""
+        ],
+        [
+         9.375,
+         0.6258,
+         ""
+        ],
+        [
+         9.625,
+         0.618,
+         ""
+        ],
+        [
+         9.875,
+         0.6103,
+         ""
+        ]
+       ],
+       "bw": 8,
+       "ms": 700
+      },
+      {
+       "box": "tr",
+       "x": 520,
+       "y": 90,
+       "w": 250,
+       "h": 90,
+       "text": "lumps → a trickle",
+       "sub": "slices get thinner",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Formally: chop time into slices of width delta t. Take the value in each slice, times the width, add them up, and let the slices become infinitely thin.",
+     "do": [
+      {
+       "hide": "bq"
+      },
+      {
+       "gap": "ar",
+       "chart": "rs",
+       "top": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.25,
+         0.9876
+        ],
+        [
+         0.5,
+         0.9753
+        ],
+        [
+         0.75,
+         0.9632
+        ],
+        [
+         1.0,
+         0.9512
+        ],
+        [
+         1.25,
+         0.9394
+        ],
+        [
+         1.5,
+         0.9277
+        ],
+        [
+         1.75,
+         0.9162
+        ],
+        [
+         2.0,
+         0.9048
+        ],
+        [
+         2.25,
+         0.8936
+        ],
+        [
+         2.5,
+         0.8825
+        ],
+        [
+         2.75,
+         0.8715
+        ],
+        [
+         3.0,
+         0.8607
+        ],
+        [
+         3.25,
+         0.85
+        ],
+        [
+         3.5,
+         0.8395
+        ],
+        [
+         3.75,
+         0.829
+        ],
+        [
+         4.0,
+         0.8187
+        ],
+        [
+         4.25,
+         0.8086
+        ],
+        [
+         4.5,
+         0.7985
+        ],
+        [
+         4.75,
+         0.7886
+        ],
+        [
+         5.0,
+         0.7788
+        ],
+        [
+         5.25,
+         0.7691
+        ],
+        [
+         5.5,
+         0.7596
+        ],
+        [
+         5.75,
+         0.7501
+        ],
+        [
+         6.0,
+         0.7408
+        ],
+        [
+         6.25,
+         0.7316
+        ],
+        [
+         6.5,
+         0.7225
+        ],
+        [
+         6.75,
+         0.7136
+        ],
+        [
+         7.0,
+         0.7047
+        ],
+        [
+         7.25,
+         0.6959
+        ],
+        [
+         7.5,
+         0.6873
+        ],
+        [
+         7.75,
+         0.6788
+        ],
+        [
+         8.0,
+         0.6703
+        ],
+        [
+         8.25,
+         0.662
+        ],
+        [
+         8.5,
+         0.6538
+        ],
+        [
+         8.75,
+         0.6456
+        ],
+        [
+         9.0,
+         0.6376
+        ],
+        [
+         9.25,
+         0.6297
+        ],
+        [
+         9.5,
+         0.6219
+        ],
+        [
+         9.75,
+         0.6142
+        ],
+        [
+         10.0,
+         0.6065
+        ]
+       ],
+       "bot": [
+        [
+         0.0,
+         0
+        ],
+        [
+         0.25,
+         0
+        ],
+        [
+         0.5,
+         0
+        ],
+        [
+         0.75,
+         0
+        ],
+        [
+         1.0,
+         0
+        ],
+        [
+         1.25,
+         0
+        ],
+        [
+         1.5,
+         0
+        ],
+        [
+         1.75,
+         0
+        ],
+        [
+         2.0,
+         0
+        ],
+        [
+         2.25,
+         0
+        ],
+        [
+         2.5,
+         0
+        ],
+        [
+         2.75,
+         0
+        ],
+        [
+         3.0,
+         0
+        ],
+        [
+         3.25,
+         0
+        ],
+        [
+         3.5,
+         0
+        ],
+        [
+         3.75,
+         0
+        ],
+        [
+         4.0,
+         0
+        ],
+        [
+         4.25,
+         0
+        ],
+        [
+         4.5,
+         0
+        ],
+        [
+         4.75,
+         0
+        ],
+        [
+         5.0,
+         0
+        ],
+        [
+         5.25,
+         0
+        ],
+        [
+         5.5,
+         0
+        ],
+        [
+         5.75,
+         0
+        ],
+        [
+         6.0,
+         0
+        ],
+        [
+         6.25,
+         0
+        ],
+        [
+         6.5,
+         0
+        ],
+        [
+         6.75,
+         0
+        ],
+        [
+         7.0,
+         0
+        ],
+        [
+         7.25,
+         0
+        ],
+        [
+         7.5,
+         0
+        ],
+        [
+         7.75,
+         0
+        ],
+        [
+         8.0,
+         0
+        ],
+        [
+         8.25,
+         0
+        ],
+        [
+         8.5,
+         0
+        ],
+        [
+         8.75,
+         0
+        ],
+        [
+         9.0,
+         0
+        ],
+        [
+         9.25,
+         0
+        ],
+        [
+         9.5,
+         0
+        ],
+        [
+         9.75,
+         0
+        ],
+        [
+         10.0,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "dc",
+       "chart": "rs",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.25,
+         0.9876
+        ],
+        [
+         0.5,
+         0.9753
+        ],
+        [
+         0.75,
+         0.9632
+        ],
+        [
+         1.0,
+         0.9512
+        ],
+        [
+         1.25,
+         0.9394
+        ],
+        [
+         1.5,
+         0.9277
+        ],
+        [
+         1.75,
+         0.9162
+        ],
+        [
+         2.0,
+         0.9048
+        ],
+        [
+         2.25,
+         0.8936
+        ],
+        [
+         2.5,
+         0.8825
+        ],
+        [
+         2.75,
+         0.8715
+        ],
+        [
+         3.0,
+         0.8607
+        ],
+        [
+         3.25,
+         0.85
+        ],
+        [
+         3.5,
+         0.8395
+        ],
+        [
+         3.75,
+         0.829
+        ],
+        [
+         4.0,
+         0.8187
+        ],
+        [
+         4.25,
+         0.8086
+        ],
+        [
+         4.5,
+         0.7985
+        ],
+        [
+         4.75,
+         0.7886
+        ],
+        [
+         5.0,
+         0.7788
+        ],
+        [
+         5.25,
+         0.7691
+        ],
+        [
+         5.5,
+         0.7596
+        ],
+        [
+         5.75,
+         0.7501
+        ],
+        [
+         6.0,
+         0.7408
+        ],
+        [
+         6.25,
+         0.7316
+        ],
+        [
+         6.5,
+         0.7225
+        ],
+        [
+         6.75,
+         0.7136
+        ],
+        [
+         7.0,
+         0.7047
+        ],
+        [
+         7.25,
+         0.6959
+        ],
+        [
+         7.5,
+         0.6873
+        ],
+        [
+         7.75,
+         0.6788
+        ],
+        [
+         8.0,
+         0.6703
+        ],
+        [
+         8.25,
+         0.662
+        ],
+        [
+         8.5,
+         0.6538
+        ],
+        [
+         8.75,
+         0.6456
+        ],
+        [
+         9.0,
+         0.6376
+        ],
+        [
+         9.25,
+         0.6297
+        ],
+        [
+         9.5,
+         0.6219
+        ],
+        [
+         9.75,
+         0.6142
+        ],
+        [
+         10.0,
+         0.6065
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "eq": "R",
+       "x": 400,
+       "y": 42,
+       "size": 28,
+       "parts": [
+        [
+         "∫ f(t) dt = ",
+         "a"
+        ],
+        [
+         "lim Δt→0 ",
+         "lim",
+         "amber"
+        ],
+        [
+         "Σ f(tᵢ) Δt",
+         "s",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Apply it to discounting. A cash flow rate C F of t, in dollars per unit of time, discounted continuously with e to the minus r t from the Time Value of Money class. The present value is the integral.",
+     "do": [
+      {
+       "hide": "R"
+      },
+      {
+       "eq": "I",
+       "x": 400,
+       "y": 42,
+       "size": 30,
+       "parts": [
+        [
+         "PV = ∫₀ᵀ ",
+         "a"
+        ],
+        [
+         "CF(t)",
+         "cf",
+         "blue"
+        ],
+        [
+         " ",
+         "s"
+        ],
+        [
+         "e⁻ʳᵗ",
+         "e",
+         "amber"
+        ],
+        [
+         " dt",
+         "dt"
+        ]
+       ]
+      },
+      {
+       "box": "c1",
+       "x": 520,
+       "y": 200,
+       "w": 250,
+       "h": 80,
+       "text": "CF(t)",
+       "sub": "cash per unit of time",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 520,
+       "y": 300,
+       "w": 250,
+       "h": 80,
+       "text": "e⁻ʳᵗ",
+       "sub": "continuous discount",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Nothing exotic. It's the same adding-up as the ordinary present value sum, just for a smooth trickle instead of a few coupon dates.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "The annuity factor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the star of the show. The annuity factor is what a stream of $1 payments, one per period, is worth today. It sits inside every coupon bond, and inside every swap.",
+     "speak": "Now the star of the show. The annuity factor is what a stream of 1 dollar payments, one per period, is worth today. It sits inside every coupon bond, and inside every swap.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "annuity factor = value today of $1 a period",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "chart": "af",
+       "x": 40,
+       "y": 150,
+       "w": 440,
+       "h": 270,
+       "title": "$1 a year for 5 years, at 4%: each payment today",
+       "xd": [
+        0.3,
+        5.7
+       ],
+       "yd": [
+        0,
+        1.15
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "$1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "yr 1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "pl": 44,
+       "size": 17
+      },
+      {
+       "bars": "fb",
+       "chart": "af",
+       "data": [
+        [
+         1,
+         0.96154,
+         "0.962",
+         "amber"
+        ],
+        [
+         2,
+         0.92456,
+         "0.925",
+         "amber"
+        ],
+        [
+         3,
+         0.889,
+         "0.889",
+         "amber"
+        ],
+        [
+         4,
+         0.8548,
+         "0.855",
+         "amber"
+        ],
+        [
+         5,
+         0.82193,
+         "0.822",
+         "amber"
+        ]
+       ],
+       "bw": 46
+      }
+     ]
+    },
+    {
+     "say": "Each payment is worth the one before it, divided by one plus the yield. Call one over one plus y by the letter x. Then the annuity factor is x, plus x squared, and so on, up to x to the n.",
+     "do": [
+      {
+       "eq": "A",
+       "x": 400,
+       "y": 90,
+       "size": 32,
+       "parts": [
+        [
+         "A(n,y) = ",
+         "a"
+        ],
+        [
+         "x + x² + ⋯ + xⁿ",
+         "s",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "xd",
+       "x": 400,
+       "y": 125,
+       "text": "where x = 1/(1+y)",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "At 4% for five years, add the five by hand: 0.96154, 0.92456, 0.88900, 0.85480 and 0.82193. The total is 4.45182.",
+     "speak": "At 4 percent for five years, add the five by hand: nought point nine six one five four, nought point nine two four five six, nought point eight eight nine nought nought, nought point eight five four eight nought and nought point eight two one nine three. The total is 4 point four five one eight two.",
+     "do": [
+      {
+       "box": "hs",
+       "x": 510,
+       "y": 200,
+       "w": 260,
+       "h": 90,
+       "text": "sum of the five",
+       "sub": "= 4.45182",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Five is easy. Thirty, or three hundred, is not. Think of a pile of ever-smaller chocolate bars: you want its weight without weighing every bar. There's a trick, and it's algebra, not an assertion.",
+     "do": [
+      {
+       "note": "ch",
+       "x": 640,
+       "y": 340,
+       "text": "a shortcut\nfor any n?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Multiply, shift, subtract",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Write the sum out in a row. Each term is the one before times x.",
+     "do": [
+      {
+       "note": "rA",
+       "x": 110,
+       "y": 120,
+       "text": "A =",
+       "size": 30
+      },
+      {
+       "note": "a1",
+       "x": 350,
+       "y": 120,
+       "text": "x",
+       "size": 30
+      },
+      {
+       "note": "a2",
+       "x": 440,
+       "y": 120,
+       "text": "+ x²",
+       "size": 30
+      },
+      {
+       "note": "a3",
+       "x": 530,
+       "y": 120,
+       "text": "+ ⋯",
+       "size": 30
+      },
+      {
+       "note": "a4",
+       "x": 630,
+       "y": 120,
+       "text": "+ xⁿ⁻¹",
+       "size": 30
+      },
+      {
+       "note": "a5",
+       "x": 730,
+       "y": 120,
+       "text": "+ xⁿ",
+       "size": 30
+      }
+     ]
+    },
+    {
+     "say": "Now multiply the whole row by one plus y. One plus y, times x, is exactly one, so every power drops down by one. The x becomes 1, x squared becomes x, and so on.",
+     "do": [
+      {
+       "note": "rB",
+       "x": 110,
+       "y": 210,
+       "text": "(1+y)A =",
+       "size": 30,
+       "tone": "blue"
+      },
+      {
+       "note": "b0",
+       "x": 260,
+       "y": 210,
+       "text": "1",
+       "size": 30,
+       "tone": "blue"
+      },
+      {
+       "note": "b1",
+       "x": 350,
+       "y": 210,
+       "text": "+ x",
+       "size": 30,
+       "tone": "blue"
+      },
+      {
+       "note": "b2",
+       "x": 440,
+       "y": 210,
+       "text": "+ x²",
+       "size": 30,
+       "tone": "blue"
+      },
+      {
+       "note": "b3",
+       "x": 530,
+       "y": 210,
+       "text": "+ ⋯",
+       "size": 30,
+       "tone": "blue"
+      },
+      {
+       "note": "b4",
+       "x": 630,
+       "y": 210,
+       "text": "+ xⁿ⁻¹",
+       "size": 30,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the shifted row has a new 1 at the front, and it's lost the last term. Now subtract the top row from the bottom row. Which terms are left over? Pause and decide.",
+     "ask": {
+      "q": "Subtract the top row (A) from the bottom row ((1+y)A). Which terms survive?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "pulse": "b0"
+      },
+      {
+       "pulse": "a5"
+      }
+     ]
+    },
+    {
+     "say": "Only the two ends. Every middle term, from x up to x to the n minus one, is in both rows and cancels. What's left is the 1 at the front, minus x to the n at the back.",
+     "do": [
+      {
+       "dim": "a1"
+      },
+      {
+       "dim": "a2"
+      },
+      {
+       "dim": "a3"
+      },
+      {
+       "dim": "a4"
+      },
+      {
+       "dim": "b1"
+      },
+      {
+       "dim": "b2"
+      },
+      {
+       "dim": "b3"
+      },
+      {
+       "dim": "b4"
+      },
+      {
+       "line": "xa0",
+       "points": [
+        [
+         318,
+         134
+        ],
+        [
+         382,
+         106
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "ms": 250
+      },
+      {
+       "line": "xa1",
+       "points": [
+        [
+         408,
+         134
+        ],
+        [
+         472,
+         106
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "ms": 250
+      },
+      {
+       "line": "xa2",
+       "points": [
+        [
+         498,
+         134
+        ],
+        [
+         562,
+         106
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "ms": 250
+      },
+      {
+       "line": "xa3",
+       "points": [
+        [
+         598,
+         134
+        ],
+        [
+         662,
+         106
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "ms": 250
+      },
+      {
+       "line": "xb1",
+       "points": [
+        [
+         318,
+         224
+        ],
+        [
+         382,
+         196
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "ms": 250
+      },
+      {
+       "line": "xb2",
+       "points": [
+        [
+         408,
+         224
+        ],
+        [
+         472,
+         196
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "ms": 250
+      },
+      {
+       "line": "xb3",
+       "points": [
+        [
+         498,
+         224
+        ],
+        [
+         562,
+         196
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "ms": 250
+      },
+      {
+       "line": "xb4",
+       "points": [
+        [
+         598,
+         224
+        ],
+        [
+         662,
+         196
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "ms": 250
+      },
+      {
+       "eq": "S",
+       "x": 400,
+       "y": 310,
+       "size": 36,
+       "parts": [
+        [
+         "(1+y)A − A = ",
+         "a"
+        ],
+        [
+         "1",
+         "one",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "xⁿ",
+         "xn",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's the chocolate-bar trick. Compare the pile with a slightly shifted copy of itself. Almost everything overlaps, and only the two mismatched ends are left.",
+     "do": [
+      {
+       "note": "cb",
+       "x": 400,
+       "y": 385,
+       "text": "shifted copy − original = the two ends",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Solve, then check",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Tidy the left side. One plus y, times A, minus A, is A times y. So y times A equals one minus x to the n.",
+     "do": [
+      {
+       "eq": "L1",
+       "x": 400,
+       "y": 60,
+       "size": 30,
+       "parts": [
+        [
+         "(1+y)A − A = A[(1+y) − 1] = ",
+         "a"
+        ],
+        [
+         "yA",
+         "ya",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Put x back as one over one plus y, and divide both sides by y. That's the closed form of the annuity factor.",
+     "do": [
+      {
+       "eq": "F",
+       "x": 400,
+       "y": 150,
+       "size": 40,
+       "parts": [
+        [
+         "A(n,y) = ",
+         "a"
+        ],
+        [
+         "[ 1 − (1+y)⁻ⁿ ]",
+         "num"
+        ],
+        [
+         " / ",
+         "sl"
+        ],
+        [
+         "y",
+         "den"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The top is one minus the final discount factor, the bit that survived the cancelling. The bottom is the yield per period.",
+     "do": [
+      {
+       "hl": "F",
+       "part": "num",
+       "tone": "blue"
+      },
+      {
+       "note": "nu",
+       "x": 330,
+       "y": 200,
+       "text": "one minus the last discount factor",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "hl": "F",
+       "part": "den",
+       "tone": "amber"
+      },
+      {
+       "note": "de",
+       "x": 620,
+       "y": 200,
+       "text": "the yield",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Check it. At five years and 4%, 1.04 to the minus 5 is 0.82193. One minus that is 0.17807. Divide by 0.04, and you get 4.4518.",
+     "speak": "Check it. At five years and 4 percent, one point nought four to the minus 5 is nought point eight two one nine three. One minus that is nought point one seven eight nought seven. Divide by nought point nought four, and you get 4 point four five one eight.",
+     "do": [
+      {
+       "hl": "F"
+      },
+      {
+       "eq": "C",
+       "x": 400,
+       "y": 270,
+       "size": 30,
+       "parts": [
+        [
+         "A(5, 4%) = (1 − 0.82193) / 0.04 = ",
+         "a"
+        ],
+        [
+         "4.4518",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's the same as adding the five discount factors by hand, to four decimal places. The closed form is nothing more than the same sum, squeezed into one line.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 180,
+       "y": 320,
+       "w": 440,
+       "h": 80,
+       "text": "hand sum 4.45182 = formula 4.4518",
+       "sub": "the same sum, compressed",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Payments forever",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now take the first limit. Let the payments run longer and longer. Here's $1 a year at 5%, for 5, 10, 20, 40 and 80 years.",
+     "speak": "Now take the first limit. Let the payments run longer and longer. Here's 1 dollar a year at 5 percent, for 5, 10, 20, 40 and 80 years.",
+     "do": [
+      {
+       "chart": "pp",
+       "x": 40,
+       "y": 80,
+       "w": 460,
+       "h": 340,
+       "title": "value today of $1 a year, at 5%",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        23
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "5 yrs"
+        ],
+        [
+         2,
+         "10"
+        ],
+        [
+         3,
+         "20"
+        ],
+        [
+         4,
+         "40"
+        ],
+        [
+         5,
+         "80"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "pb",
+       "chart": "pp",
+       "data": [
+        [
+         1,
+         4.33,
+         "4.33",
+         "blue"
+        ],
+        [
+         2,
+         7.72,
+         "7.72",
+         "blue"
+        ],
+        [
+         3,
+         12.46,
+         "12.46",
+         "blue"
+        ],
+        [
+         4,
+         17.16,
+         "17.16",
+         "blue"
+        ],
+        [
+         5,
+         19.6,
+         "19.60",
+         "blue"
+        ]
+       ],
+       "bw": 50,
+       "ms": 1400
+      }
+     ]
+    },
+    {
+     "say": "Each extra year adds a smaller discounted dollar, so the total climbs more and more slowly. 4.33, 7.72, 12.46, 17.16, and 19.60.",
+     "speak": "Each extra year adds a smaller discounted dollar, so the total climbs more and more slowly. 4 point three three, 7 point seven two, 12 point four six, 17 point one six, and 19 point six nought.",
+     "do": [
+      {
+       "series": "pl",
+       "chart": "pp",
+       "pts": [
+        [
+         0.4,
+         20
+        ],
+        [
+         5.6,
+         20
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "1/y = 20",
+       "lat": [
+        1.4,
+        20
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "Here's why. When the yield is above zero, one plus y to the minus n shrinks to nothing as n grows. So the annuity factor heads to one over y. That's a perpetuity: 20 at a 5% yield, 25 at 4%.",
+     "speak": "Here's why. When the yield is above zero, one plus y to the minus n shrinks to nothing as n grows. So the annuity factor heads to one over y. That's a perpetuity: 20 at a 5 percent yield, 25 at 4 percent.",
+     "do": [
+      {
+       "eq": "PL",
+       "x": 640,
+       "y": 110,
+       "size": 24,
+       "parts": [
+        [
+         "n → ∞:  ",
+         "a"
+        ],
+        [
+         "(1+y)⁻ⁿ → 0",
+         "z",
+         "red"
+        ]
+       ]
+      },
+      {
+       "eq": "PL2",
+       "x": 640,
+       "y": 160,
+       "size": 30,
+       "tone": "green",
+       "parts": [
+        [
+         "A → 1/y",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "pv",
+       "x": 640,
+       "y": 200,
+       "text": "5% → 20   ·   4% → 25",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Your turn. At 4%, five years of payments are worth 4.4518. Stretch it to 200 years, forty times as many payments. What's the annuity factor now? Pause and decide.",
+     "speak": "Your turn. At 4 percent, five years of payments are worth 4 point four five one eight. Stretch it to 200 years, forty times as many payments. What's the annuity factor now? Pause and decide.",
+     "ask": {
+      "q": "At 4%, 5 years of $1 payments are worth 4.4518. What are 200 years worth?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "About 24.99. One point oh four to the minus 200 is only about 0.0004. Forty times the payments, but not even six times the value, because far-away payments are worth almost nothing today. It's closing in on 25, like the walk to the door.",
+     "speak": "About 24 point nine nine. One point oh four to the minus 200 is only about nought point nought nought nought four. Forty times the payments, but not even six times the value, because far-away payments are worth almost nothing today. It's closing in on 25, like the walk to the door.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 520,
+       "y": 250,
+       "w": 250,
+       "h": 110,
+       "text": "200 years at 4%",
+       "sub": "≈ 24.99, never 25",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Compounding faster and faster",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a second limit hiding in the same formula. Remember from the Time Value of Money class: compound m times a period, push m to infinity, and you get e.",
+     "do": [
+      {
+       "eq": "E",
+       "x": 400,
+       "y": 50,
+       "size": 32,
+       "parts": [
+        [
+         "lim m→∞ (1 + r/m)ᵐ = ",
+         "a"
+        ],
+        [
+         "eʳ",
+         "e",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So each ordinary discount factor, one plus y to the minus t, turns into e to the minus y t.",
+     "do": [
+      {
+       "eq": "E2",
+       "x": 400,
+       "y": 120,
+       "size": 30,
+       "parts": [
+        [
+         "(1+y)⁻ᵗ",
+         "a",
+         "blue"
+        ],
+        [
+         "  →  ",
+         "ar"
+        ],
+        [
+         "e⁻ʸᵗ",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Spread the dollar smoothly through each period as well, and the sum becomes an integral, from zero to n, of e to the minus y t. Its answer has exactly the same shape as before.",
+     "do": [
+      {
+       "eq": "E3",
+       "x": 400,
+       "y": 195,
+       "size": 30,
+       "parts": [
+        [
+         "∫₀ⁿ e⁻ʸᵗ dt = ",
+         "a"
+        ],
+        [
+         "(1 − e⁻ʸⁿ) / y",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "box": "q1",
+       "x": 90,
+       "y": 250,
+       "w": 280,
+       "h": 80,
+       "text": "[1 − (1+y)⁻ⁿ] / y",
+       "sub": "discrete",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 430,
+       "y": 250,
+       "w": 280,
+       "h": 80,
+       "text": "(1 − e⁻ʸⁿ) / y",
+       "sub": "continuous",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "q1",
+        "q2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And notice: that's just the present value integral from a few minutes ago, with a constant cash flow of one. The same idea, a special case.",
+     "do": [
+      {
+       "note": "sc",
+       "x": 400,
+       "y": 360,
+       "text": "= PV integral with CF(t) = 1",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Both limits push something to infinity. For the perpetuity, it was the number of payments, n. Here, what's being pushed to infinity? Pause and decide.",
+     "ask": {
+      "q": "The perpetuity limit sends the number of payments n to infinity. What does this second limit send to infinity?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "The number of compounding slices inside each period, m. Different variables, different questions. One asks what a stream that never ends is worth. The other asks what happens when compounding becomes continuous.",
+     "do": [
+      {
+       "note": "dq",
+       "x": 400,
+       "y": 405,
+       "text": "n → ∞: forever   ·   m → ∞: continuous",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The annuity's own duration",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now differentiate the annuity factor itself, the same move we made on the bond. Using the quotient rule and tidying up, its modified duration has a clean form.",
+     "do": [
+      {
+       "eq": "AD",
+       "x": 400,
+       "y": 60,
+       "size": 32,
+       "parts": [
+        [
+         "D_mod = ",
+         "a"
+        ],
+        [
+         "1/y",
+         "p1",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "n / ( (1+y)[(1+y)ⁿ − 1] )",
+         "p2",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "At 4% over five years: one over 0.04 is 25. And 1.04 to the fifth, minus one, is 0.21665.",
+     "speak": "At 4 percent over five years: one over nought point nought four is 25. And one point nought four to the fifth, minus one, is nought point two one six six five.",
+     "do": [
+      {
+       "hl": "AD",
+       "part": "p1",
+       "tone": "blue"
+      },
+      {
+       "eq": "A1",
+       "x": 400,
+       "y": 140,
+       "size": 28,
+       "parts": [
+        [
+         "1/0.04 = ",
+         "a"
+        ],
+        [
+         "25",
+         "b",
+         "blue"
+        ],
+        [
+         "   ·   (1.04)⁵ − 1 = 0.21665",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Five, over 1.04 times 0.21665, is 22.191. So the modified duration is 25 minus 22.191, about 2.809 years.",
+     "speak": "Five, over one point nought four times nought point two one six six five, is 22 point one nine one. So the modified duration is 25 minus 22 point one nine one, about 2 point eight nought nine years.",
+     "do": [
+      {
+       "hl": "AD",
+       "part": "p2",
+       "tone": "purple"
+      },
+      {
+       "eq": "A2",
+       "x": 400,
+       "y": 210,
+       "size": 30,
+       "parts": [
+        [
+         "D_mod = 25 − 22.191 ≈ ",
+         "a"
+        ],
+        [
+         "2.809 years",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "There's a second kind of duration, called Macaulay duration: the average time until you're paid, weighted by what each payment is worth. Modified is Macaulay divided by one plus y. So Macaulay is 2.809 times 1.04, about 2.922 years.",
+     "speak": "There's a second kind of duration, called Macaulay duration: the average time until you're paid, weighted by what each payment is worth. Modified is Macaulay divided by one plus y. So Macaulay is 2 point eight nought nine times one point nought four, about 2 point nine two two years.",
+     "do": [
+      {
+       "hl": "AD"
+      },
+      {
+       "eq": "A3",
+       "x": 400,
+       "y": 275,
+       "size": 28,
+       "parts": [
+        [
+         "D_Mac = 2.809 × 1.04 ≈ ",
+         "a"
+        ],
+        [
+         "2.922 years",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A little under three years, though the payments run to year five. That makes sense: the closer payments are worth more today, so they pull the average time back.",
+     "do": [
+      {
+       "box": "mc",
+       "x": 150,
+       "y": 320,
+       "w": 500,
+       "h": 80,
+       "text": "2.92 years, well inside the 5-year life",
+       "sub": "near payments weigh more",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Check it with a bump",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a second, completely separate route. Don't differentiate at all. Just nudge the yield 10 basis points each way, and reprice.",
+     "do": [
+      {
+       "box": "u",
+       "x": 60,
+       "y": 70,
+       "w": 300,
+       "h": 80,
+       "text": "A at 3.9%",
+       "sub": "≈ 4.4644",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "dn",
+       "x": 440,
+       "y": 70,
+       "w": 300,
+       "h": 80,
+       "text": "A at 4.1%",
+       "sub": "≈ 4.4393",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The change, divided by the 0.002 gap, is about minus 12.5063. Divide that by the price of 4.45182, flip the sign, and you get 2.80925 years.",
+     "speak": "The change, divided by the nought point nought nought two gap, is about minus 12 point five nought six three. Divide that by the price of 4 point four five one eight two, flip the sign, and you get 2 point eight nought nine two five years.",
+     "do": [
+      {
+       "eq": "B1",
+       "x": 400,
+       "y": 200,
+       "size": 28,
+       "parts": [
+        [
+         "(4.4393 − 4.4644) / 0.002 ≈ −12.5063",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "B2",
+       "x": 400,
+       "y": 250,
+       "size": 28,
+       "parts": [
+        [
+         "D_mod ≈ 12.5063 / 4.45182 ≈ ",
+         "a"
+        ],
+        [
+         "2.80925",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The formula said 2.80924. The bump says 2.80925. They don't match exactly. Is that a mistake? Pause and decide.",
+     "speak": "The formula said 2 point eight nought nine two four. The bump says 2 point eight nought nine two five. They don't match exactly. Is that a mistake? Pause and decide.",
+     "ask": {
+      "q": "Formula: 2.80924 years. Bump: 2.80925 years. Is the tiny mismatch a mistake?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "cf",
+       "x": 400,
+       "y": 300,
+       "text": "formula 2.80924   vs   bump 2.80925",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "No. The formula is the exact limit, as the gap shrinks to zero. The bump uses a small gap that isn't zero, so it only approximates that limit. The gap is about 0.0004%, and a smaller bump would shrink it further.",
+     "speak": "No. The formula is the exact limit, as the gap shrinks to zero. The bump uses a small gap that isn't zero, so it only approximates that limit. The gap is about nought point nought nought nought four percent, and a smaller bump would shrink it further.",
+     "do": [
+      {
+       "box": "nm",
+       "x": 110,
+       "y": 335,
+       "w": 580,
+       "h": 80,
+       "text": "not a mistake: a finite gap, not zero",
+       "sub": "the same limit, approximated",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two independent routes, one number. Duration isn't a separate formula to memorise. It's this annuity factor, differentiated.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Forward rates: a slope of the curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more desk word. The spot yield, r of t, is today's yield for borrowing until time t. Curve-fitting models, like Nelson-Siegel, draw a smooth line through these.",
+     "speak": "One more desk word. The spot yield, r of t, is today's yield for borrowing until time t. Curve-fitting models, like Nelson Siegel, draw a smooth line through these.",
+     "do": [
+      {
+       "chart": "fw",
+       "x": 40,
+       "y": 140,
+       "w": 440,
+       "h": 280,
+       "title": "illustration: an upward-sloping curve",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0.8,
+        3.6
+       ],
+       "yt": [],
+       "xt": [
+        [
+         0,
+         "now"
+        ],
+        [
+         10,
+         "maturity →"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "sp",
+       "chart": "fw",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.5,
+         1.307
+        ],
+        [
+         1.0,
+         1.5669
+        ],
+        [
+         1.5,
+         1.7869
+        ],
+        [
+         2.0,
+         1.9732
+        ],
+        [
+         2.5,
+         2.1308
+        ],
+        [
+         3.0,
+         2.2642
+        ],
+        [
+         3.5,
+         2.3772
+        ],
+        [
+         4.0,
+         2.4728
+        ],
+        [
+         4.5,
+         2.5537
+        ],
+        [
+         5.0,
+         2.6222
+        ],
+        [
+         5.5,
+         2.6802
+        ],
+        [
+         6.0,
+         2.7293
+        ],
+        [
+         6.5,
+         2.7709
+        ],
+        [
+         7.0,
+         2.8061
+        ],
+        [
+         7.5,
+         2.8358
+        ],
+        [
+         8.0,
+         2.861
+        ],
+        [
+         8.5,
+         2.8824
+        ],
+        [
+         9.0,
+         2.9004
+        ],
+        [
+         9.5,
+         2.9157
+        ],
+        [
+         10.0,
+         2.9287
+        ]
+       ],
+       "tone": "blue",
+       "label": "spot r(t)",
+       "lat": [
+        8.5,
+        2.8823670567151405
+       ],
+       "ldy": 18
+      }
+     ]
+    },
+    {
+     "say": "The forward rate is the rate locked in today for a tiny period starting at t. It's defined as a derivative: the slope of t times r of t.",
+     "do": [
+      {
+       "eq": "FR",
+       "x": 400,
+       "y": 45,
+       "size": 32,
+       "parts": [
+        [
+         "f(t) = d/dt [ t · r(t) ]",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "fn",
+       "x": 640,
+       "y": 175,
+       "text": "expected short rate\n+ a term premium:\nnot a pure forecast",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Use the product rule, and it splits in two. Today's spot yield, plus t times the slope of the spot curve.",
+     "do": [
+      {
+       "eq": "FR2",
+       "x": 400,
+       "y": 95,
+       "size": 32,
+       "parts": [
+        [
+         "f(t) = ",
+         "a"
+        ],
+        [
+         "r(t)",
+         "r",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "t · r′(t)",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Think of a road trip. The spot yield is your average speed so far. The forward rate is your speed right now. If your average keeps climbing, your speed now must be running above it.",
+     "do": [
+      {
+       "series": "fd",
+       "chart": "fw",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.5,
+         1.5892
+        ],
+        [
+         1.0,
+         2.0446
+        ],
+        [
+         1.5,
+         2.3935
+        ],
+        [
+         2.0,
+         2.6577
+        ],
+        [
+         2.5,
+         2.8551
+        ],
+        [
+         3.0,
+         3.0
+        ],
+        [
+         3.5,
+         3.1038
+        ],
+        [
+         4.0,
+         3.1757
+        ],
+        [
+         4.5,
+         3.2231
+        ],
+        [
+         5.0,
+         3.2518
+        ],
+        [
+         5.5,
+         3.2665
+        ],
+        [
+         6.0,
+         3.2707
+        ],
+        [
+         6.5,
+         3.2673
+        ],
+        [
+         7.0,
+         3.2586
+        ],
+        [
+         7.5,
+         3.2463
+        ],
+        [
+         8.0,
+         3.2316
+        ],
+        [
+         8.5,
+         3.2157
+        ],
+        [
+         9.0,
+         3.1991
+        ],
+        [
+         9.5,
+         3.1826
+        ],
+        [
+         10.0,
+         3.1665
+        ]
+       ],
+       "tone": "amber",
+       "label": "forward f(t)",
+       "lat": [
+        5.0,
+        3.251834137116749
+       ],
+       "ldy": -16
+      },
+      {
+       "box": "rd",
+       "x": 510,
+       "y": 280,
+       "w": 260,
+       "h": 120,
+       "text": "flat curve: f = r\nrising curve: f > r",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This is old maths. In 1671, Johan de Witt valued Dutch government life annuities as sums of discounted payments, weighted by the chance of being alive to collect.",
+     "do": [
+      {
+       "line": "tl",
+       "points": [
+        [
+         50,
+         130
+        ],
+        [
+         750,
+         130
+        ]
+       ],
+       "tone": "chalk",
+       "width": 3
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 160,
+       "w": 170,
+       "h": 90,
+       "text": "1671",
+       "sub": "de Witt",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "icon": "scroll",
+       "name": "scroll",
+       "x": 85,
+       "y": 40,
+       "s": 0.75
+      }
+     ]
+    },
+    {
+     "say": "In 1693, Halley's life table put that on firmer data.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 225,
+       "y": 160,
+       "w": 170,
+       "h": 90,
+       "text": "1693",
+       "sub": "Halley",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "From the 1930s, the level-payment mortgage spread in the US. Each payment is the loan divided by the annuity factor.",
+     "speak": "From the 1930s, the level payment mortgage spread in the U S. Each payment is the loan divided by the annuity factor.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 410,
+       "y": 160,
+       "w": 170,
+       "h": 90,
+       "text": "1930s",
+       "sub": "mortgages",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "icon": "house",
+       "name": "house",
+       "x": 455,
+       "y": 40,
+       "s": 0.75
+      }
+     ]
+    },
+    {
+     "say": "And as the swap market grew from the 1980s, the same sum became the swap annuity. It sets the par swap rate, measures a swap's sensitivity to its fixed rate, called its PV01, and multiplies Black's formula when swaptions are priced.",
+     "speak": "And as the swap market grew from the 1980s, the same sum became the swap annuity. It sets the par swap rate, measures a swap's sensitivity to its fixed rate, called its P V oh one, and multiplies Black's formula when swaptions are priced.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 595,
+       "y": 160,
+       "w": 170,
+       "h": 90,
+       "text": "1980s on",
+       "sub": "swaps",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "box": "hj",
+       "x": 80,
+       "y": 290,
+       "w": 640,
+       "h": 110,
+       "text": "one factor turns a rate into a value,\nand a value back into a rate",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A desk hedges with DV01",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's an illustrative trading day. A desk has just sold $10 million face of a 10-year Treasury note, priced near 100, with a modified duration of 8.50 years.",
+     "speak": "Here's an illustrative trading day. A desk has just sold 10 million dollars face of a 10 year Treasury note, priced near 100, with a modified duration of 8 point five nought years.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "illustrative: short $10m of 10-year notes",
+       "size": 24
+      },
+      {
+       "eq": "H1",
+       "x": 400,
+       "y": 95,
+       "size": 28,
+       "parts": [
+        [
+         "DV01 = 10,000,000 × 8.50 × 0.0001 = ",
+         "a"
+        ],
+        [
+         "$8,500 per bp",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's a DV01 of $8,500 per basis point. Being short, a 1bp fall in yield costs the desk $8,500. A 1bp rise gains $8,500.",
+     "speak": "That's a D V oh one of 8,500 dollars per basis point. Being short, a 1 basis point fall in yield costs the desk 8,500 dollars. A 1 basis point rise gains 8,500 dollars.",
+     "do": [
+      {
+       "box": "sb",
+       "x": 60,
+       "y": 140,
+       "w": 320,
+       "h": 90,
+       "text": "short note",
+       "sub": "yield down 1bp: −$8,500",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The desk hedges with 10-year Treasury futures. Say each contract has a DV01 of about $85. Should the desk buy or sell futures, and how many? Pause and decide.",
+     "speak": "The desk hedges with 10-year Treasury futures. Say each contract has a D V oh one of about 85 dollars. Should the desk buy or sell futures, and how many? Pause and decide.",
+     "ask": {
+      "q": "Short $8,500 per bp of notes. A future has a DV01 of about $85. Buy or sell, and how many?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "fb",
+       "x": 420,
+       "y": 140,
+       "w": 320,
+       "h": 90,
+       "text": "one future",
+       "sub": "DV01 ≈ $85",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Buy 100. A long future gains when yields fall, the mirror image of the short note. And the count is one DV01 divided by the other: 8,500 over 85 is 100.",
+     "speak": "Buy 100. A long future gains when yields fall, the mirror image of the short note. And the count is one D V oh one divided by the other: 8,500 over 85 is 100.",
+     "do": [
+      {
+       "eq": "H2",
+       "x": 400,
+       "y": 275,
+       "size": 32,
+       "parts": [
+        [
+         "N = 8,500 / 85 = ",
+         "a"
+        ],
+        [
+         "100 contracts",
+         "b",
+         "green"
+        ],
+        [
+         "  (buy)",
+         "c",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Check it. Yields rise a basis point: the note gains $8,500, the futures lose 100 times $85. Net roughly flat. Selling 100 instead would double the risk, to about $17,000 a basis point.",
+     "speak": "Check it. Yields rise a basis point: the note gains 8,500, dollars the futures lose 100 times 85 dollars. Net roughly flat. Selling 100 instead would double the risk, to about 17,000 dollars a basis point.",
+     "do": [
+      {
+       "box": "ck",
+       "x": 60,
+       "y": 315,
+       "w": 330,
+       "h": 90,
+       "text": "+$8,500 − 100 × $85",
+       "sub": "≈ flat",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "wr",
+       "x": 410,
+       "y": 315,
+       "w": 330,
+       "h": 90,
+       "text": "sell 100 instead",
+       "sub": "≈ $17,000 a bp open",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The $85 is an illustrative round number: real desks compute it from the future's cheapest-to-deliver bond. And the hedge is only exact for small moves, because duration is a local slope.",
+     "speak": "The 85 dollars is an illustrative round number: real desks compute it from the future's cheapest-to-deliver bond. And the hedge is only exact for small moves, because duration is a local slope.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "How desks really compute it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice, duration is almost never worked out by hand. Callable bonds, mortgage-backed securities and structured notes have no clean price formula to differentiate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "effective duration: bump, reprice, divide",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So desks bump the whole yield curve up a little and reprice through the full model. Then bump it down and reprice again. Then take the difference: exactly the check we just did on the annuity.",
+     "do": [
+      {
+       "eq": "Ef",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "D_eff ≈ −(1/P) · ",
+         "a"
+        ],
+        [
+         "[ P(y+ε) − P(y−ε) ]",
+         "b",
+         "blue"
+        ],
+        [
+         " / 2ε",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The annuity factor also shows up by name in swaps. The par swap rate is one minus the last discount factor, divided by the sum of the discount factors. That bottom is the annuity factor, allowing for a curve that isn't flat.",
+     "do": [
+      {
+       "eq": "K",
+       "x": 400,
+       "y": 210,
+       "size": 30,
+       "parts": [
+        [
+         "K_par = ",
+         "a"
+        ],
+        [
+         "(1 − DF(Tₙ))",
+         "t"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "Σ DF(tᵢ)",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "kn",
+       "x": 560,
+       "y": 255,
+       "text": "= the annuity factor",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A swap's fixed leg is just a level annuity. That's why swap risk is quoted as PV01: the same DV01 idea, applied to that annuity.",
+     "speak": "A swap's fixed leg is just a level annuity. That's why swap risk is quoted as P V oh one: the same D V oh one idea, applied to that annuity.",
+     "do": [
+      {
+       "box": "pv",
+       "x": 150,
+       "y": 310,
+       "w": 500,
+       "h": 80,
+       "text": "fixed leg = level annuity",
+       "sub": "its risk = PV01",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three common mistakes. First: using duration for big moves. Duration is a straight-line guess from a curved price. For a small move it's accurate. For a big one the curve bends away, and you need convexity, the subject of the Duration and Convexity lesson.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where this goes wrong",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 90,
+       "text": "1. duration for big moves",
+       "sub": "a straight line on a curve: add convexity",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second: thinking the annuity factor is one universal number for a bond. Day-count rules, like actual over 360 or 30 over 360, and the compounding frequency all change its exact value. Pin the convention down first.",
+     "speak": "Second: thinking the annuity factor is one universal number for a bond. Day count rules, like actual over 360 or 30 over 360, and the compounding frequency all change its exact value. Pin the convention down first.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 90,
+       "text": "2. \"the\" annuity factor",
+       "sub": "day count and compounding change it",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third: mixing up the two durations. Macaulay is an average time, in years. Modified is a price sensitivity. Modified equals Macaulay divided by one plus y over m, where m is payments a year. Swap one for the other and you're off by that factor, usually small, never zero.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 90,
+       "text": "3. Macaulay ≠ modified",
+       "sub": "D_mod = D_Mac / (1 + y/m)",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This lesson is a concept lesson. Nothing in it has been built or tested on our desk, and it isn't a market claim. It's maths, and the maths is exact.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 110,
+       "y": 80,
+       "w": 580,
+       "h": 100,
+       "text": "concept only: not built or tested here",
+       "sub": "maths, not a market claim",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Why traders care: duration, DV01, PV01 and par swap rates are all this lesson's maths. Knowing where they come from tells you when they stop being accurate.",
+     "speak": "Why traders care: duration, D V oh one, P V oh one and par swap rates are all this lesson's maths. Knowing where they come from tells you when they stop being accurate.",
+     "do": [
+      {
+       "box": "wc",
+       "x": 110,
+       "y": 220,
+       "w": 580,
+       "h": 100,
+       "text": "know where the number comes from",
+       "sub": "and when it stops being accurate",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A big move, an odd convention, or a curve where the smooth limit no longer matches the real payments. Those are the moments it matters.",
+     "do": [
+      {
+       "note": "wm",
+       "x": 400,
+       "y": 380,
+       "text": "big move · odd convention · limit ≠ reality",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A limit means getting as close as you like, without needing to arrive. Every derivative and integral is built from it.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "A limit: as close as you like, never arriving",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Duration is a derivative: differentiate the price, flip the sign, divide by price. A bump-and-reprice gets the same number.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "Duration = −(1/P) dP/dy, or bump and reprice",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the annuity factor is a geometric series: multiply, subtract, solve. Run it forever and it heads to one over y. Compound continuously and it becomes the integral.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "A = [1 − (1+y)⁻ⁿ]/y  →  1/y, and an integral",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator, the secant chart to drag, and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: calculator, secant chart, practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
