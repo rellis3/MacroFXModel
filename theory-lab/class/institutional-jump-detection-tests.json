@@ -1,0 +1,3223 @@
+{
+ "slug": "institutional-jump-detection-tests",
+ "title": "Finding the jump: Lee-Mykland, from scratch",
+ "lesson": "lessons/institutional-jump-detection-tests.html",
+ "minutes": 21,
+ "blurb": "How to tell which single return was a jump, why the bar rises with the number of tests, and why you must take the time of day out first. No maths background needed.",
+ "sources": [
+  "lessons/institutional-jump-detection-tests.html",
+  "js/deskEvidence.js: jump-diffusion, jump-after-path, jump-after-intensity, jump-next-day-miss"
+ ],
+ "scenes": [
+  {
+   "title": "Which minute was the jump?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the Bipower Variation class, we split a day's total variance into two parts. A smooth, wiggly part, and a jump part. That gave us one number per day: how much of today was jumpy.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "bipower variation: one number per day",
+       "size": 26
+      },
+      {
+       "box": "bv",
+       "x": 200,
+       "y": 75,
+       "w": 400,
+       "h": 90,
+       "text": "today's jump share",
+       "size": 22,
+       "sub": "one number for the whole day",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That number is useful. But think about what it can't tell you. Was it one enormous jump, or four modest ones?",
+     "do": [
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 195,
+       "w": 230,
+       "h": 90,
+       "text": "how many?",
+       "size": 21,
+       "sub": "one, or four?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "When did it happen? At the London open, around a data release, or in a quiet overnight session? And which return, exactly, was it?",
+     "do": [
+      {
+       "box": "q2",
+       "x": 285,
+       "y": 195,
+       "w": 230,
+       "h": 90,
+       "text": "when?",
+       "size": 21,
+       "sub": "open? release? night?",
+       "tone": "red"
+      },
+      {
+       "box": "q3",
+       "x": 530,
+       "y": 195,
+       "w": 230,
+       "h": 90,
+       "text": "which return?",
+       "size": 21,
+       "sub": "the exact bar",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A daily ratio has already thrown that away. This class builds the test that answers it. It runs at every single return in the day and asks: is this one too big to be ordinary?",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 340,
+       "text": "a test run at every return, one at a time",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 385,
+       "text": "Lee & Mykland, 2008 · fixed by Boudt, Croux & Laurent, 2011",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How late is too late?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a friend who shows up 20 minutes late. Is that alarming?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "is 20 minutes late alarming?",
+       "size": 26
+      },
+      {
+       "icon": "f",
+       "name": "clock",
+       "x": 350,
+       "y": 70,
+       "s": 1.0,
+       "label": "20 minutes late",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It depends entirely on the friend. For one who always runs 30 minutes behind, 20 minutes late is nothing. For one who has never been more than 2 minutes late, it's a real red flag.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 210,
+       "w": 340,
+       "h": 90,
+       "text": "usually 30 min late",
+       "size": 22,
+       "sub": "20 min: nothing",
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 210,
+       "w": 340,
+       "h": 90,
+       "text": "never over 2 min late",
+       "size": 22,
+       "sub": "20 min: red flag",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So you judge the lateness against a yardstick: how late this person usually is. That's exactly the Lee-Mykland idea. Judge each return against how big returns usually are right around that moment.",
+     "speak": "So you judge the lateness against a yardstick: how late this person usually is. That's exactly the Lee Mykland idea. Judge each return against how big returns usually are right around that moment.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 345,
+       "text": "judge each return against its own yardstick",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And one more rule. Today's lateness must not be used to build the yardstick that judges today. Otherwise one huge delay would make itself look normal.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "the return being judged stays out of its own yardstick",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A little history. In 2006, Barndorff-Nielsen and Shephard built a day-level test. It compares realized variance with bipower variation, and can say a session held a jump. But not when.",
+     "speak": "A little history. In 2006, Barndorff Nielsen and Shephard built a day-level test. It compares realized variance with bipower variation, and can say a session held a jump. But not when.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from the day to the single return",
+       "size": 26
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 75,
+       "w": 230,
+       "h": 110,
+       "text": "2006\nday-level test",
+       "size": 20,
+       "sub": "a jump today, not when",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 2008, Suzanne Lee and Per Mykland tested each intraday return on its own. Each one is judged against a local, jump-robust volatility estimate.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 285,
+       "y": 75,
+       "w": 230,
+       "h": 110,
+       "text": "2008\nLee & Mykland",
+       "size": 20,
+       "sub": "each return tested",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In 2011, Boudt, Croux and Laurent adjusted the test for the way volatility changes through the day. And Lee, in 2012, used such tests to tie jumps to scheduled economic announcements.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 530,
+       "y": 75,
+       "w": 230,
+       "h": 110,
+       "text": "2011\nBoudt, Croux, Laurent",
+       "size": 20,
+       "sub": "time-of-day fix",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Why would a desk want the exact return? Three uses. Tag announcement jumps in event studies. Strip jumps out of realized volatility before forecasting it. And count how often and how big jumps are, for jump-diffusion option models.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 220,
+       "w": 230,
+       "h": 90,
+       "text": "tag the jump",
+       "size": 21,
+       "sub": "tie it to a release",
+       "tone": "blue"
+      },
+      {
+       "box": "u2",
+       "x": 285,
+       "y": 220,
+       "w": 230,
+       "h": 90,
+       "text": "clean the input",
+       "size": 21,
+       "sub": "jumps out of RV",
+       "tone": "blue"
+      },
+      {
+       "box": "u3",
+       "x": 530,
+       "y": 220,
+       "w": 230,
+       "h": 90,
+       "text": "count the jumps",
+       "size": 21,
+       "sub": "for option models",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Those cleaner inputs feed models you may have met already: HAR-RV for volatility forecasts, and the Merton jump-diffusion model for option prices.",
+     "speak": "Those cleaner inputs feed models you may have met already: HAR R V for volatility forecasts, and the Merton jump-diffusion model for option prices.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 360,
+       "text": "feeds: HAR-RV · Merton jump-diffusion",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The local yardstick",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths, one piece at a time. Call each short return r, numbered i equals 1, 2, 3, and so on through the day. Think of five-minute bars.",
+     "speak": "Now the maths, one piece at a time. Call each short return r, numbered i equals 1, 2, 3, and so on through the day. Think of five minute bars.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 1: build the yardstick",
+       "size": 26
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 120,
+       "size": 32,
+       "parts": [
+        [
+         "σ̂ᵢ²",
+         "lhs",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "1/(K−2)",
+         "k",
+         null,
+         true
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "Σ",
+         "sum",
+         null,
+         true
+        ],
+        [
+         " |rⱼ| |rⱼ₋₁|",
+         "p",
+         null,
+         true
+        ],
+        [
+         "  (j < i)",
+         "w",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the left, sigma hat i. That's the yardstick for return i: how big returns have typically been just around it.",
+     "do": [
+      {
+       "hl": "s",
+       "part": "lhs",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 180,
+       "text": "σ̂ᵢ: the typical size of a move around return i",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The building block is borrowed from bipower variation. Take two neighbouring returns, ignore their signs, and multiply their sizes together.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": "p"
+      },
+      {
+       "hl": "s",
+       "part": "p",
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 220,
+       "text": "|rⱼ| |rⱼ₋₁|: two neighbours' sizes multiplied",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Why pairs? Because a jump's neighbours are usually ordinary. A big jump times an ordinary neighbour hardly moves the average, the same trick as in the bipower class.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 260,
+       "text": "jump × ordinary neighbour: the average hardly moves",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Add up those products over the K returns just before i, and average them. K is the window: how many neighbours feed the yardstick. At five-minute bars, Lee and Mykland recommend K equals 270, and that's what this repo uses.",
+     "speak": "Add up those products over the K returns just before i, and average them. K is the window: how many neighbours feed the yardstick. At five minute bars, Lee and Mykland recommend K equals 270, and that's what this repo uses.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": [
+        "k",
+        "x",
+        "sum",
+        "w"
+       ]
+      },
+      {
+       "hl": "s",
+       "part": [
+        "k",
+        "sum",
+        "w"
+       ],
+       "tone": "green"
+      },
+      {
+       "hl": "s"
+      },
+      {
+       "box": "kb",
+       "x": 160,
+       "y": 300,
+       "w": 480,
+       "h": 90,
+       "text": "K = 270 returns before i",
+       "size": 22,
+       "sub": "the window, at five-minute bars",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Keep the suspect out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Notice what the window leaves out. It uses only the returns before i. Never r i itself.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the window never includes the return being tested",
+       "size": 24
+      },
+      {
+       "box": "c0",
+       "x": 70,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "text": "",
+       "size": 14,
+       "tone": "blue"
+      },
+      {
+       "box": "c1",
+       "x": 126,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "text": "",
+       "size": 14,
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 182,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "text": "",
+       "size": 14,
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 238,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "text": "",
+       "size": 14,
+       "tone": "blue"
+      },
+      {
+       "box": "c4",
+       "x": 294,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "text": "",
+       "size": 14,
+       "tone": "blue"
+      },
+      {
+       "box": "c5",
+       "x": 350,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "text": "",
+       "size": 14,
+       "tone": "blue"
+      },
+      {
+       "box": "c6",
+       "x": 406,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "text": "",
+       "size": 14,
+       "tone": "blue"
+      },
+      {
+       "box": "c7",
+       "x": 462,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "text": "",
+       "size": 14,
+       "tone": "blue"
+      },
+      {
+       "box": "c8",
+       "x": 518,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "text": "",
+       "size": 14,
+       "tone": "blue"
+      },
+      {
+       "box": "c9",
+       "x": 574,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "text": "",
+       "size": 14,
+       "tone": "blue"
+      },
+      {
+       "box": "c10",
+       "x": 630,
+       "y": 90,
+       "w": 50,
+       "h": 50,
+       "text": "",
+       "size": 14
+      },
+      {
+       "pulse": "c10"
+      },
+      {
+       "note": "ci",
+       "x": 683,
+       "y": 165,
+       "text": "rᵢ",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "cw",
+       "x": 330,
+       "y": 165,
+       "text": "the window: returns before i",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Why is that so important? Why must the yardstick leave out the very return it's judging? Pause and decide.",
+     "ask": {
+      "q": "Why does Lee-Mykland's local volatility estimate deliberately leave out the return being tested?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Because if a real jump leaked into its own yardstick, the yardstick would swell right around the jump. The jump would then look normal against an inflated measure. The test would blind itself to the very thing it exists to catch.",
+     "do": [
+      {
+       "box": "bad",
+       "x": 120,
+       "y": 210,
+       "w": 560,
+       "h": 90,
+       "text": "include rᵢ: the jump props up its own yardstick",
+       "size": 21,
+       "sub": "and hides",
+       "tone": "red"
+      },
+      {
+       "box": "good",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 90,
+       "text": "exclude rᵢ: the yardstick stays clean",
+       "size": 21,
+       "sub": "the jump stands out",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The test statistic",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step two is short. Divide the return being tested by its yardstick.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 2: how many yardsticks big?",
+       "size": 26
+      },
+      {
+       "eq": "L",
+       "x": 400,
+       "y": 130,
+       "size": 46,
+       "parts": [
+        [
+         "Lᵢ",
+         "lhs",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "rᵢ",
+         "num",
+         null,
+         true
+        ],
+        [
+         " / ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "σ̂ᵢ",
+         "den",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top, the return r i, the one under suspicion.",
+     "do": [
+      {
+       "reveal": "L",
+       "part": "num"
+      },
+      {
+       "hl": "L",
+       "part": "num",
+       "tone": "red"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 200,
+       "text": "rᵢ: the return being tested",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Underneath, its local yardstick, sigma hat i, built only from its neighbours.",
+     "do": [
+      {
+       "reveal": "L",
+       "part": [
+        "d",
+        "den"
+       ]
+      },
+      {
+       "hl": "L",
+       "part": "den",
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 240,
+       "text": "σ̂ᵢ: its neighbours' typical size",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So L i says how many typical moves this one return is worth. A large L says: this return is big compared with what has been normal right around it. Back to the friend: L is today's lateness divided by their usual lateness.",
+     "do": [
+      {
+       "hl": "L"
+      },
+      {
+       "box": "fr",
+       "x": 160,
+       "y": 290,
+       "w": 480,
+       "h": 90,
+       "text": "L = today's lateness ÷ usual lateness",
+       "size": 21,
+       "sub": "big L: unusually big for here",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The hard part, and the reason this needed a whole paper, is deciding how big L must be. Because we compute it at every return in the day.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 415,
+       "text": "how big is big, when you test every return?",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A thousand coin-flippers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the trap. Flip one coin and get heads: no surprise. Now ask a thousand people to flip a coin ten times each.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "more chances, more flukes",
+       "size": 26
+      },
+      {
+       "icon": "c1",
+       "name": "coin",
+       "x": 120,
+       "y": 80,
+       "s": 1.0,
+       "label": "one flip",
+       "tone": "blue"
+      },
+      {
+       "icon": "c2",
+       "name": "crowd",
+       "x": 560,
+       "y": 80,
+       "s": 1.0,
+       "label": "a thousand people",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Someone getting ten heads in a row isn't surprising any more. With a thousand tries, a run that rare is bound to show up somewhere.",
+     "do": [
+      {
+       "box": "fl",
+       "x": 160,
+       "y": 230,
+       "w": 480,
+       "h": 80,
+       "text": "10 heads in a row, somewhere",
+       "size": 22,
+       "sub": "expected, with enough tries",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Testing every return in a day is exactly this. A full day of five-minute bars is 288 tests. Even with no jumps at all, the biggest of 288 ordinary moves will look large.",
+     "speak": "Testing every return in a day is exactly this. A full day of five minute bars is 288 tests. Even with no jumps at all, the biggest of 288 ordinary moves will look large.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 350,
+       "text": "a day of 5-minute bars = 288 tests",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the bar for \"surprising\" has to rise with the number of tests. It can't stay fixed.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "the threshold must rise with the number of tests",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The maximum is not a bell curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Under the no-jump assumption, called the null hypothesis, each L on its own behaves roughly like a standard bell-curve score. But the day's question is about the biggest one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one score vs the biggest of many",
+       "size": 26
+      },
+      {
+       "box": "one",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "one Lᵢ",
+       "size": 22,
+       "sub": "roughly bell-shaped",
+       "tone": "blue"
+      },
+      {
+       "box": "max",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "the biggest |Lᵢ| of the day",
+       "size": 22,
+       "sub": "a different object",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So if each score is roughly bell-shaped, why isn't the day's maximum bell-shaped too? Pause and decide.",
+     "ask": {
+      "q": "Why does the day's biggest |L| follow a different law from the bell curve, even though each single L is roughly normal?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Because a maximum is a different kind of number. A result from extreme value theory, the Fisher-Tippett-Gnedenko theorem, says the maximum of many bell-curve draws settles into a Gumbel distribution, not another bell curve.",
+     "speak": "Because a maximum is a different kind of number. A result from extreme value theory, the Fisher, Tippett, Gnedenko theorem, says the maximum of many bell-curve draws settles into a Gumbel distribution, not another bell curve.",
+     "do": [
+      {
+       "box": "g",
+       "x": 120,
+       "y": 215,
+       "w": 560,
+       "h": 90,
+       "text": "maximum of many normals → Gumbel",
+       "size": 22,
+       "sub": "an extreme-value law (see the EVT class)",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Bell-curve tails thin out very fast. So the biggest value grows, but only slowly, as you add tests: roughly with the square root of the log of n. That slow, known growth is what sets the threshold.",
+     "speak": "Bell curve tails thin out very fast. So the biggest value grows, but only slowly, as you add tests: roughly with the square root of the log of n. That slow, known growth is what sets the threshold.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 350,
+       "text": "the maximum grows slowly with n, in a known shape",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "a flat \"4-sigma\" rule ignores n",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The critical value",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the rule. Flag return i if the size of L i beats a critical value built from the Gumbel law.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 3: the bar to clear",
+       "size": 26
+      },
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 110,
+       "size": 40,
+       "parts": [
+        [
+         "|Lᵢ| > ",
+         "lhs",
+         "amber"
+        ],
+        [
+         "Cₙ",
+         "C",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "Sₙ",
+         "S",
+         null,
+         true
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "G(α)",
+         "a",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "C n is the Gumbel's location: where the day's biggest ordinary score usually lands. S n is its spread. Both depend only on n, the number of returns tested.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "C",
+        "p",
+        "S"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": [
+        "C",
+        "S"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "Cₙ, Sₙ: location and spread, set by n alone",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The last piece comes from alpha, the false-alarm rate you choose per day. With alpha 1%, about one day in a hundred with no jumps at all would still show one, purely by chance. This repo uses 1%.",
+     "speak": "The last piece comes from alpha, the false-alarm rate you choose per day. With alpha 1 percent, about one day in a hundred with no jumps at all would still show one, purely by chance. This repo uses 1 percent.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "x",
+        "a"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "a",
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 205,
+       "text": "α = 1%: false alarms on about 1 jump-free day in 100",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The exact formula has a few logs and a constant, root two over pi, which corrects a small bias in the bipower average. The full lesson writes it out. What matters is what it gives.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "chart": "cv",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 200,
+       "title": "critical value at α = 1%, by number of returns tested",
+       "xd": [
+        0,
+        300
+       ],
+       "yd": [
+        4.6,
+        5.6
+       ],
+       "yt": [
+        [
+         4.8,
+         "4.8"
+        ],
+        [
+         5.2,
+         "5.2"
+        ],
+        [
+         5.6,
+         "5.6"
+        ]
+       ],
+       "xt": [
+        [
+         10,
+         "10"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         200,
+         "200"
+        ],
+        [
+         288,
+         "288"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "cc",
+       "chart": "cv",
+       "pts": [
+        [
+         10,
+         4.7984
+        ],
+        [
+         15,
+         4.8176
+        ],
+        [
+         20,
+         4.8492
+        ],
+        [
+         25,
+         4.8808
+        ],
+        [
+         30,
+         4.9102
+        ],
+        [
+         35,
+         4.9371
+        ],
+        [
+         40,
+         4.9616
+        ],
+        [
+         45,
+         4.9841
+        ],
+        [
+         50,
+         5.0048
+        ],
+        [
+         55,
+         5.024
+        ],
+        [
+         60,
+         5.0419
+        ],
+        [
+         65,
+         5.0585
+        ],
+        [
+         70,
+         5.0742
+        ],
+        [
+         75,
+         5.0889
+        ],
+        [
+         80,
+         5.1028
+        ],
+        [
+         85,
+         5.1159
+        ],
+        [
+         90,
+         5.1284
+        ],
+        [
+         95,
+         5.1403
+        ],
+        [
+         100,
+         5.1517
+        ],
+        [
+         105,
+         5.1625
+        ],
+        [
+         110,
+         5.1729
+        ],
+        [
+         115,
+         5.1829
+        ],
+        [
+         120,
+         5.1924
+        ],
+        [
+         125,
+         5.2017
+        ],
+        [
+         130,
+         5.2105
+        ],
+        [
+         135,
+         5.2191
+        ],
+        [
+         140,
+         5.2274
+        ],
+        [
+         145,
+         5.2354
+        ],
+        [
+         150,
+         5.2432
+        ],
+        [
+         155,
+         5.2507
+        ],
+        [
+         160,
+         5.258
+        ],
+        [
+         165,
+         5.2651
+        ],
+        [
+         170,
+         5.272
+        ],
+        [
+         175,
+         5.2786
+        ],
+        [
+         180,
+         5.2852
+        ],
+        [
+         185,
+         5.2915
+        ],
+        [
+         190,
+         5.2977
+        ],
+        [
+         195,
+         5.3037
+        ],
+        [
+         200,
+         5.3096
+        ],
+        [
+         205,
+         5.3154
+        ],
+        [
+         210,
+         5.321
+        ],
+        [
+         215,
+         5.3265
+        ],
+        [
+         220,
+         5.3318
+        ],
+        [
+         225,
+         5.3371
+        ],
+        [
+         230,
+         5.3422
+        ],
+        [
+         235,
+         5.3473
+        ],
+        [
+         240,
+         5.3522
+        ],
+        [
+         245,
+         5.357
+        ],
+        [
+         250,
+         5.3618
+        ],
+        [
+         255,
+         5.3664
+        ],
+        [
+         260,
+         5.371
+        ],
+        [
+         265,
+         5.3754
+        ],
+        [
+         270,
+         5.3798
+        ],
+        [
+         275,
+         5.3842
+        ],
+        [
+         280,
+         5.3884
+        ],
+        [
+         285,
+         5.3926
+        ],
+        [
+         290,
+         5.3967
+        ],
+        [
+         295,
+         5.4007
+        ],
+        [
+         300,
+         5.4046
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1600,
+       "width": 2.6
+      }
+     ]
+    },
+    {
+     "say": "For 10 returns, the bar is 4.80. For 78, it's 5.10. For a full day of 288 five-minute bars, it's 5.40. More tests, a higher bar.",
+     "speak": "For 10 returns, the bar is 4 point eight nought. For 78, it's 5 point one nought. For a full day of 288 five minute bars, it's 5 point four nought. More tests, a higher bar.",
+     "do": [
+      {
+       "dot": "d1",
+       "chart": "cv",
+       "at": [
+        10,
+        4.8
+       ],
+       "text": "4.80",
+       "dx": 8,
+       "dy": -10,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "dot": "d2",
+       "chart": "cv",
+       "at": [
+        78,
+        5.1
+       ],
+       "text": "5.10",
+       "dx": 0,
+       "dy": -14,
+       "anchor": "middle",
+       "tone": "amber"
+      },
+      {
+       "dot": "d3",
+       "chart": "cv",
+       "at": [
+        288,
+        5.4
+       ],
+       "text": "5.40",
+       "dx": -8,
+       "dy": -14,
+       "anchor": "end",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You'll often hear a rule of thumb: anything past about 4 or 5 is probably a jump. That isn't arbitrary. It's roughly where this curve happens to land for common sample sizes. But it's a simplification riding on that coincidence, not the rule. The real bar moves with n.",
+     "do": [
+      {
+       "note": "rt",
+       "chart": "cv",
+       "at": [
+        290,
+        4.72
+       ],
+       "text": "\"about 4 or 5\": close by coincidence, not the rule",
+       "size": 18,
+       "tone": "purple",
+       "anchor": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Breakfast and dinner",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the problem a plain test walks straight into. Back to our friend. Suppose they're always 25 minutes late to breakfast, and always on time for dinner.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "late to breakfast, on time for dinner",
+       "size": 26
+      },
+      {
+       "box": "bk",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "breakfast",
+       "size": 22,
+       "sub": "always 25 min late",
+       "tone": "amber"
+      },
+      {
+       "box": "dn",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "dinner",
+       "size": 22,
+       "sub": "always on time",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If you average the whole day into one yardstick, you'd call them suspiciously late at breakfast. And a little lateness at dinner would hide. Neither is unusual once you condition on the time.",
+     "do": [
+      {
+       "box": "avg",
+       "x": 160,
+       "y": 195,
+       "w": 480,
+       "h": 90,
+       "text": "one all-day yardstick",
+       "size": 22,
+       "sub": "wrong at both ends of the day",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Intraday volatility does exactly this. It has a well-documented U-shape: busy at the open, quiet in the middle of the session, busy again into the close.",
+     "do": [
+      {
+       "hide": "bk"
+      },
+      {
+       "hide": "dn"
+      },
+      {
+       "hide": "avg"
+      },
+      {
+       "chart": "u",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 320,
+       "title": "typical move by bar in the lesson's toy session (bp)",
+       "xd": [
+        0.5,
+        10.5
+       ],
+       "yd": [
+        0,
+        22
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "open"
+        ],
+        [
+         5.5,
+         "midday"
+        ],
+        [
+         10,
+         "close"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "us",
+       "chart": "u",
+       "pts": [
+        [
+         1,
+         18
+        ],
+        [
+         2,
+         14
+        ],
+        [
+         3,
+         9
+        ],
+        [
+         4,
+         6
+        ],
+        [
+         5,
+         4
+        ],
+        [
+         6,
+         4
+        ],
+        [
+         7,
+         6
+        ],
+        [
+         8,
+         9
+        ],
+        [
+         9,
+         14
+        ],
+        [
+         10,
+         18
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1400,
+       "width": 2.8
+      },
+      {
+       "note": "ul",
+       "chart": "u",
+       "at": [
+        1.3,
+        19.5
+       ],
+       "text": "open 18",
+       "size": 19,
+       "tone": "purple",
+       "anchor": "start"
+      },
+      {
+       "note": "um",
+       "chart": "u",
+       "at": [
+        5.5,
+        2.2
+       ],
+       "text": "midday 4",
+       "size": 19,
+       "tone": "purple",
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "A plain test with a wide window blends this all together into one flat yardstick. In the toy session, that's the session average, 10.2 basis points.",
+     "speak": "A plain test with a wide window blends this all together into one flat yardstick. In the toy session, that's the session average, 10 point two basis points.",
+     "do": [
+      {
+       "series": "fl",
+       "chart": "u",
+       "pts": [
+        [
+         0.6,
+         10.2
+        ],
+        [
+         10.4,
+         10.2
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 700,
+       "width": 2.4
+      },
+      {
+       "note": "fll",
+       "chart": "u",
+       "at": [
+        3.2,
+        12.6
+       ],
+       "text": "one flat yardstick ≈ 10.2",
+       "size": 19,
+       "tone": "red",
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "So which way does each error run? At the open, and at midday, what goes wrong? Pause and decide.",
+     "ask": {
+      "q": "Against one flat yardstick, what goes wrong at the busy open, and what goes wrong in the quiet middle?",
+      "wait": 8
+     },
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Wrong in both directions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "At the open and close, the flat yardstick is too small for what's normal there. So a perfectly ordinary big open bar looks huge, and gets flagged. A false alarm.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the plain test errs both ways",
+       "size": 26
+      },
+      {
+       "box": "fp",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 120,
+       "text": "open & close\nyardstick too small",
+       "size": 22,
+       "sub": "→ false alarms",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In the quiet middle, the flat yardstick is too big. So a genuine jump, which only needs to be big for midday, hides underneath. A miss.",
+     "do": [
+      {
+       "box": "fn",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 120,
+       "text": "midday\nyardstick too big",
+       "size": 22,
+       "sub": "→ missed jumps",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's how big that swing is. The standard bar of 5.40 never changes. But in raw size, at the open's typical 18 basis points, a move needs about 97 basis points to clear it.",
+     "speak": "Here's how big that swing is. The standard bar of 5 point four nought never changes. But in raw size, at the open's typical 18 basis points, a move needs about 97 basis points to clear it.",
+     "do": [
+      {
+       "box": "o",
+       "x": 40,
+       "y": 230,
+       "w": 340,
+       "h": 100,
+       "text": "open, own baseline 18 bp",
+       "size": 21,
+       "sub": "needs ≈ 97 bp",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At midday's typical 4 basis points, it needs only about 21.6. Against the flat 10.2, it needs about 55, everywhere. So a plain test misses every midday jump between 22 and 55 basis points.",
+     "speak": "At midday's typical 4 basis points, it needs only about 21 point six. Against the flat 10 point two, it needs about 55, everywhere. So a plain test misses every midday jump between 22 and 55 basis points.",
+     "do": [
+      {
+       "box": "m",
+       "x": 420,
+       "y": 230,
+       "w": 340,
+       "h": 100,
+       "text": "midday, own baseline 4 bp",
+       "size": 21,
+       "sub": "needs ≈ 21.6 bp",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 380,
+       "text": "flat yardstick: ≈ 55 bp everywhere",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 418,
+       "text": "the practical bar swings about 4.5× through the day",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The fix: deseasonalise first",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Boudt, Croux and Laurent's fix is simple to say. Before testing, divide every return by its own time of day's typical size.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 4: take the clock out first",
+       "size": 26
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 120,
+       "size": 44,
+       "parts": [
+        [
+         "r̃ᵢ",
+         "lhs",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "rᵢ",
+         "r",
+         null,
+         true
+        ],
+        [
+         " / ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "f_tod(i)",
+         "f",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "f is the periodicity factor for that time of day: how big returns typically run then, relative to the session average. A factor of 1.8 means 1.8 times the average. A factor of 0.5 means half.",
+     "speak": "f is the periodicity factor for that time of day: how big returns typically run then, relative to the session average. A factor of 1 point eight means 1 point eight times the average. A factor of nought point five means half.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "r",
+        "d",
+        "f"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "f",
+       "tone": "amber"
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 90,
+       "text": "f = 1.8",
+       "size": 22,
+       "sub": "a busy time: 1.8× average",
+       "tone": "amber"
+      },
+      {
+       "box": "f2",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 90,
+       "text": "f = 0.5",
+       "size": 22,
+       "sub": "a quiet time: half",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The result, r tilde, is the deseasonalised return: the clock taken out. That is what goes into the same Lee-Mykland test, yardstick and threshold and all.",
+     "speak": "The result, r tilde, is the deseasonalised return: the clock taken out. That is what goes into the same Lee Mykland test, yardstick and threshold and all.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "lhs",
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 320,
+       "text": "then run the same test on r̃: L = r̃ / σ̂",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Think of grading how loud a classroom is. Grade recess against typical recess noise, and nap time against typical nap-time quiet. Then ask whether a moment was unusually loud.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 375,
+       "text": "recess against recess, nap time against nap time",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Estimating the factor takes some care. The obvious way is the standard deviation of returns in each time slot, across many past days. But that's the same contamination problem again, one level up: any jumps that landed in that slot would inflate its factor.",
+     "do": [
+      {
+       "hide": "f1"
+      },
+      {
+       "hide": "f2"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "hide": "n2"
+      },
+      {
+       "box": "na",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "plain spread per time slot",
+       "size": 21,
+       "sub": "inflated by jumps in that slot",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the paper uses a weighted standard deviation, WSD: a spread that turns down the weight on outliers. It's computed in each time slot across many historical days.",
+     "speak": "So the paper uses a weighted standard deviation, W S D: a spread that turns down the weight on outliers. It's computed in each time slot across many historical days.",
+     "do": [
+      {
+       "box": "ws",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 100,
+       "text": "weighted standard deviation",
+       "size": 21,
+       "sub": "outliers turned down",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then the factors are rescaled so they average 1 across the session. Busy times sit above 1, quiet times below.",
+     "do": [
+      {
+       "box": "one",
+       "x": 160,
+       "y": 315,
+       "w": 480,
+       "h": 90,
+       "text": "factors average 1 across the day",
+       "size": 22,
+       "sub": "busy above 1 · quiet below 1",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A toy session of ten bars",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's see it work on the lesson's toy session. Ten bars, with a U-shaped typical size: 18, 14, 9, 6, 4, then 4, 6, 9, 14, 18 basis points. A basis point is one hundredth of a percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the lesson's toy session (bp)",
+       "size": 26
+      },
+      {
+       "chart": "ts",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 330,
+       "title": "",
+       "xd": [
+        0.3,
+        10.7
+       ],
+       "yd": [
+        -20,
+        62
+       ],
+       "yt": [
+        [
+         -20,
+         "−20"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         60,
+         "60"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "bar 1"
+        ],
+        [
+         5.5,
+         "midday"
+        ],
+        [
+         10,
+         "bar 10"
+        ]
+       ],
+       "zero": true,
+       "pl": 50
+      },
+      {
+       "series": "tb",
+       "chart": "ts",
+       "pts": [
+        [
+         1,
+         18
+        ],
+        [
+         2,
+         14
+        ],
+        [
+         3,
+         9
+        ],
+        [
+         4,
+         6
+        ],
+        [
+         5,
+         4
+        ],
+        [
+         6,
+         4
+        ],
+        [
+         7,
+         6
+        ],
+        [
+         8,
+         9
+        ],
+        [
+         9,
+         14
+        ],
+        [
+         10,
+         18
+        ]
+       ],
+       "tone": "purple",
+       "dash": true,
+       "ms": 1200,
+       "width": 2.4,
+       "label": "typical size",
+       "lat": [
+        3,
+        9
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Every bar's actual return equals its own typical size, with alternating signs. Except two.",
+     "do": [
+      {
+       "bars": "tr",
+       "chart": "ts",
+       "data": [
+        [
+         2,
+         -14,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         9,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         -6,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         4,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         -6,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         9,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         -14,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         18,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 30
+      }
+     ]
+    },
+    {
+     "say": "Bar 1, the open, moves plus 55. A big open bar, but nowhere near unheard of for an open.",
+     "do": [
+      {
+       "bars": "t1",
+       "chart": "ts",
+       "data": [
+        [
+         1,
+         55,
+         "+55",
+         "amber"
+        ]
+       ],
+       "bw": 30
+      }
+     ]
+    },
+    {
+     "say": "Bar 6, deep in the quiet middle, moves plus 25. That's the session's one genuine jump, planted exactly where ordinary moves are smallest.",
+     "do": [
+      {
+       "bars": "t6",
+       "chart": "ts",
+       "data": [
+        [
+         6,
+         25,
+         "+25",
+         "red"
+        ]
+       ],
+       "bw": 30
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 430,
+       "text": "only bar 6 is a real jump",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The plain test gets it backwards",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, the plain test on the raw returns. With only 10 tests, the Gumbel bar is 4.80.",
+     "speak": "First, the plain test on the raw returns. With only 10 tests, the Gumbel bar is 4 point eight nought.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "plain Lee-Mykland, raw returns",
+       "size": 26
+      },
+      {
+       "chart": "lc",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 250,
+       "title": "L statistic (threshold 4.80 for n = 10)",
+       "xd": [
+        0.3,
+        5.7
+       ],
+       "yd": [
+        0,
+        6.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1.5,
+         "bar 1 (open)"
+        ],
+        [
+         4.5,
+         "bar 6 (midday)"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "th",
+       "chart": "lc",
+       "pts": [
+        [
+         0.4,
+         4.8
+        ],
+        [
+         5.6,
+         4.8
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "note": "thl",
+       "chart": "lc",
+       "at": [
+        5.6,
+        4.8
+       ],
+       "text": "4.80",
+       "size": 19,
+       "tone": "red",
+       "anchor": "end",
+       "dy": -8
+      }
+     ]
+    },
+    {
+     "say": "Bar 1. Its yardstick, from the bipower pairs of the other nine bars, is 10.52 basis points. 55 divided by 10.52 is 5.23. Over 4.80, so it's flagged. A false alarm: it was just a busy open.",
+     "speak": "Bar 1. Its yardstick, from the bipower pairs of the other nine bars, is 10 point five two basis points. 55 divided by 10 point five two is 5 point two three. Over 4 point eight nought, so it's flagged. A false alarm: it was just a busy open.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 70,
+       "text": "bar 1: 55 ÷ 10.52 = 5.23",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "bars": "b1",
+       "chart": "lc",
+       "data": [
+        [
+         1,
+         5.23,
+         "plain 5.23",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Bar 6. Its yardstick is 14.17, far bigger than midday's usual 4. 25 divided by 14.17 is only 1.76. The real jump is missed.",
+     "speak": "Bar 6. Its yardstick is 14 point one seven, far bigger than midday's usual 4. 25 divided by 14 point one seven is only 1 point seven six. The real jump is missed.",
+     "do": [
+      {
+       "box": "p6",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 70,
+       "text": "bar 6: 25 ÷ 14.17 = 1.76",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "bars": "b6",
+       "chart": "lc",
+       "data": [
+        [
+         4,
+         1.76,
+         "plain 1.76",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "Both verdicts are wrong, and both for the same reason. The whole-day yardstick doesn't know the open is supposed to run hot, or that midday is supposed to be quiet.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "The corrected test gets both right",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the fix. The session's average typical size is 10.2. So bar 1's factor is 18 over 10.2, which is 1.7647. Bar 6's is 4 over 10.2, which is 0.3922.",
+     "speak": "Now the fix. The session's average typical size is 10 point two. So bar 1's factor is 18 over 10 point two, which is 1 point seven six four seven. Bar 6's is 4 over 10 point two, which is nought point three nine two two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "deseasonalise, then the same test",
+       "size": 26
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 80,
+       "text": "bar 1: f = 18 ÷ 10.2 = 1.7647",
+       "size": 20,
+       "sub": "the factor",
+       "tone": "blue"
+      },
+      {
+       "box": "f6",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 80,
+       "text": "bar 6: f = 4 ÷ 10.2 = 0.3922",
+       "size": 20,
+       "sub": "the factor",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Divide each return by its factor. Every ordinary bar becomes exactly 10.2, because each already matched its own typical size. Bar 1 becomes 31.17. Bar 6 becomes 63.75: still enormous.",
+     "speak": "Divide each return by its factor. Every ordinary bar becomes exactly 10 point two, because each already matched its own typical size. Bar 1 becomes 31 point one seven. Bar 6 becomes 63 point seven five: still enormous.",
+     "do": [
+      {
+       "sub": "f1",
+       "text": "55 ÷ 1.7647 = 31.17"
+      },
+      {
+       "sub": "f6",
+       "text": "25 ÷ 0.3922 = 63.75"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 180,
+       "text": "every ordinary bar becomes ±10.2",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Bar 1's new yardstick is 15.51. So L is 31.17 over 15.51, which is 2.01. Cleared, comfortably.",
+     "speak": "Bar 1's new yardstick is 15 point five one. So L is 31 point one seven over 15 point five one, which is 2 point nought one. Cleared, comfortably.",
+     "do": [
+      {
+       "chart": "lk",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 225,
+       "title": "L after the time-of-day fix (threshold 4.80)",
+       "xd": [
+        0.3,
+        5.7
+       ],
+       "yd": [
+        0,
+        6.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1.5,
+         "bar 1 (open)"
+        ],
+        [
+         4.5,
+         "bar 6 (midday)"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "th",
+       "chart": "lk",
+       "pts": [
+        [
+         0.4,
+         4.8
+        ],
+        [
+         5.6,
+         4.8
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 500
+      },
+      {
+       "bars": "g1",
+       "chart": "lk",
+       "data": [
+        [
+         1.5,
+         2.01,
+         "fixed 2.01",
+         "green"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Bar 6's yardstick is 11.60. L is 63.75 over 11.60, which is 5.50. Above 4.80: flagged. The plain test got both bars backwards. The corrected test gets both right.",
+     "speak": "Bar 6's yardstick is 11 point six nought. L is 63 point seven five over 11 point six nought, which is 5 point five nought. Above 4 point eight nought: flagged. The plain test got both bars backwards. The corrected test gets both right.",
+     "do": [
+      {
+       "bars": "g6",
+       "chart": "lk",
+       "data": [
+        [
+         4.5,
+         5.5,
+         "fixed 5.50",
+         "green"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try one from the lesson's practice rounds. A full day of five-minute bars, so the bar is 5.40. The session's average typical move is 12 basis points.",
+     "speak": "Try one from the lesson's practice rounds. A full day of five minute bars, so the bar is 5 point four nought. The session's average typical move is 12 basis points.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: a midday bar",
+       "size": 26
+      },
+      {
+       "box": "g",
+       "x": 140,
+       "y": 75,
+       "w": 520,
+       "h": 100,
+       "text": "session average 12 bp · bar 5.40",
+       "size": 20,
+       "sub": "midday typical 4.8 bp · move +28 bp · σ̂ = 12.5 bp",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A midday bar whose typical move is 4.8 basis points jumps plus 28. Its yardstick is 12.5. So the factor is 4.8 over 12, which is 0.40. Divide, and the deseasonalised return is 70. Is L above 5.40? Pause and work it out.",
+     "speak": "A midday bar whose typical move is 4 point eight basis points jumps plus 28. Its yardstick is 12 point five. So the factor is 4 point eight over 12, which is nought point four nought. Divide, and the deseasonalised return is 70. Is L above 5 point four nought? Pause and work it out.",
+     "ask": {
+      "q": "Factor 0.40, deseasonalised return 70, yardstick 12.5. What is L, and does it clear 5.40?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "y",
+       "x": 400,
+       "y": 230,
+       "size": 26,
+       "parts": [
+        [
+         "f = 0.40",
+         "f",
+         "blue"
+        ],
+        [
+         "  ·  ",
+         "s"
+        ],
+        [
+         "r̃ = 28 ÷ 0.40 = 70",
+         "r",
+         "blue"
+        ],
+        [
+         "  ·  ",
+         "s2"
+        ],
+        [
+         "L = 70 ÷ 12.5 = 5.60",
+         "L",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "70 divided by 12.5 is 5.60. It clears 5.40, so it's flagged. The plain read, 28 divided by 12.5, is only 2.24, and would have waved it through.",
+     "speak": "70 divided by 12 point five is 5 point six nought. It clears 5 point four nought, so it's flagged. The plain read, 28 divided by 12 point five, is only 2 point two four, and would have waved it through.",
+     "do": [
+      {
+       "reveal": "y",
+       "part": "L"
+      },
+      {
+       "hl": "y",
+       "part": "L",
+       "tone": "green"
+      },
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 290,
+       "w": 340,
+       "h": 100,
+       "text": "corrected: L = 5.60",
+       "size": 22,
+       "sub": "flagged",
+       "tone": "green"
+      },
+      {
+       "box": "no",
+       "x": 420,
+       "y": 290,
+       "w": 340,
+       "h": 100,
+       "text": "plain: 28 ÷ 12.5 = 2.24",
+       "size": 22,
+       "sub": "waved through",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "This repo's own detector",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Unusually, this repo has a working version of both pieces. It's a file called jump_detect_lm.py.",
+     "speak": "Unusually, this repo has a working version of both pieces. It's a file called jump detect L M dot P Y.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "jump_detect_lm.py: both pieces, live",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One function builds the yardstick from the K returns strictly before each one. Another builds the Gumbel critical value, with the root two over pi constant folded in, just as the paper does.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 75,
+       "w": 230,
+       "h": 100,
+       "text": "local_sigma",
+       "size": 20,
+       "sub": "the yardstick",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 285,
+       "y": 75,
+       "w": 230,
+       "h": 100,
+       "text": "lm_threshold",
+       "size": 20,
+       "sub": "the Gumbel bar",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A third is the time-of-day fix. It uses 30-minute slots, 48 a day, with a median absolute return per slot. That's a simpler stand-in, in the same spirit as the paper's weighted standard deviation.",
+     "do": [
+      {
+       "box": "c",
+       "x": 530,
+       "y": 75,
+       "w": 230,
+       "h": 100,
+       "text": "periodicity",
+       "size": 20,
+       "sub": "30-minute slots",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The factors are fitted only on the first 60% of each instrument's history, and applied unchanged after that. So the correction never peeks at the data it later judges.",
+     "speak": "The factors are fitted only on the first 60 percent of each instrument's history, and applied unchanged after that. So the correction never peeks at the data it later judges.",
+     "do": [
+      {
+       "box": "is",
+       "x": 140,
+       "y": 200,
+       "w": 520,
+       "h": 80,
+       "text": "factors fitted on the first 60% only",
+       "size": 21,
+       "sub": "never peeks at what it judges",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The settings: five-minute bars, K equals 270, and alpha 1%, a stated false-alarm rate of 1% per day. Two other modules use its output.",
+     "speak": "The settings: five minute bars, K equals 270, and alpha 1 percent, a stated false alarm rate of 1 percent per day. Two other modules use its output.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 320,
+       "text": "5-minute bars · K = 270 · α = 1%",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 365,
+       "text": "used by jump_regime_book.py and jump_exhaustion.py",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two bugs, found by plotting",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The first draft had two bugs. Neither showed up in the overall numbers. Both were caught only by plotting when in the day the detections landed.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two bugs, caught by a time-of-day plot",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Bug one: the yardstick window was rebuilt fresh each day. With K equals 270 five-minute bars, it couldn't fill until about 11 hours into the session. So the detector was blind to a London-open jump.",
+     "speak": "Bug one: the yardstick window was rebuilt fresh each day. With K equals 270 five minute bars, it couldn't fill until about 11 hours into the session. So the detector was blind to a London open jump.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 120,
+       "text": "window rebuilt each day\nK = 270 fills ≈ 11 h in",
+       "size": 20,
+       "sub": "blind at the London open",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The fix: run the window continuously across the instrument's whole history, then map detections back to days afterwards.",
+     "do": [
+      {
+       "sub": "b1",
+       "text": "fixed: run it continuously"
+      }
+     ]
+    },
+    {
+     "say": "Bug two: the time-of-day correction was simply missing. The file's own self-test measures the damage. Synthetic data, no jumps at all, with a busy window three times as volatile planted in each day.",
+     "do": [
+      {
+       "chart": "bg",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 330,
+       "title": "false jumps, pure-diffusion test",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        1150
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1,000"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "raw"
+        ],
+        [
+         2,
+         "corrected"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "The raw detector flagged 1,020 false jumps. Deseasonalised, just 3. That's the whole case for the correction, in one picture.",
+     "do": [
+      {
+       "bars": "bb",
+       "chart": "bg",
+       "data": [
+        [
+         1,
+         1020,
+         "1,020",
+         "red"
+        ],
+        [
+         2,
+         3,
+         "3",
+         "green"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "box": "b2",
+       "x": 40,
+       "y": 230,
+       "w": 340,
+       "h": 110,
+       "text": "correction missing",
+       "size": 20,
+       "sub": "1,020 false jumps → 3",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your detector fires at the open",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A scenario from the lesson. You clean jumps out of your realized volatility before forecasting it. Your detector runs the plain test on five-minute bars, with the 5.40 bar and one whole-session yardstick of about 10.2.",
+     "speak": "A scenario from the lesson. You clean jumps out of your realized volatility before forecasting it. Your detector runs the plain test on five minute bars, with the 5 point four nought bar and one whole-session yardstick of about 10 point two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your detector fires at the open, again",
+       "size": 26
+      },
+      {
+       "box": "s",
+       "x": 120,
+       "y": 75,
+       "w": 560,
+       "h": 90,
+       "text": "plain test · bar 5.40 · flat yardstick 10.2 bp",
+       "size": 20,
+       "sub": "this morning: +60 bp open bar, L = 5.88",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "This morning it flagged a 60 basis point opening bar, L equals 5.88, as it does most mornings. The open's typical move is 18. Do you trust the flag, add the time-of-day correction, raise the bar to 6, or switch to one-minute bars? Pause and decide.",
+     "speak": "This morning it flagged a 60 basis point opening bar, L equals 5 point eight eight, as it does most mornings. The open's typical move is 18. Do you trust the flag, add the time of day correction, raise the bar to 6, or switch to one minute bars? Pause and decide.",
+     "ask": {
+      "q": "Trust the flag, add the time-of-day correction, raise the threshold to 6, or switch to 1-minute bars?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 190,
+       "w": 170,
+       "h": 80,
+       "text": "trust it",
+       "size": 21
+      },
+      {
+       "box": "o2",
+       "x": 225,
+       "y": 190,
+       "w": 170,
+       "h": 80,
+       "text": "correct it",
+       "size": 21
+      },
+      {
+       "box": "o3",
+       "x": 410,
+       "y": 190,
+       "w": 170,
+       "h": 80,
+       "text": "raise to 6",
+       "size": 21
+      },
+      {
+       "box": "o4",
+       "x": 595,
+       "y": 190,
+       "w": 170,
+       "h": 80,
+       "text": "1-min bars",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Add the correction. Against the open's own 18, the move scores about 3.33, nowhere near 5.40. Trusting the flag would strip ordinary open bars every morning, and bias your forecast low.",
+     "speak": "Add the correction. Against the open's own 18, the move scores about 3 point three three, nowhere near 5 point four nought. Trusting the flag would strip ordinary open bars every morning, and bias your forecast low.",
+     "do": [
+      {
+       "pulse": "o2"
+      },
+      {
+       "cross": "o1"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 310,
+       "text": "60 ÷ 18 ≈ 3.33: cleared",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Raising the bar to 6 stops this one false alarm, but makes the midday misses worse. And one-minute bars with the same settings add noise and break the false-alarm rate you chose. Fix the yardstick, not the threshold.",
+     "do": [
+      {
+       "cross": "o3"
+      },
+      {
+       "cross": "o4"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 370,
+       "text": "fix the yardstick, not the threshold",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two limits to keep in view every time this test is used. First: the settings belong to one bar size.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two quiet ways this goes wrong",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 130,
+       "text": "settings belong to\none bar size",
+       "size": 21,
+       "sub": "K, n and the bar, retuned",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "K, n and the critical value are all tied to the bar size. K equals 270 was chosen for five-minute bars, partly because one-minute FX returns carry extra microstructure noise. That's the bid-ask flicker, measured in this repo at roughly 1.05 to 1.19 times the five-minute realized variance.",
+     "speak": "K, n and the critical value are all tied to the bar size. K equals 270 was chosen for five minute bars, partly because one minute F X returns carry extra microstructure noise. That's the bid ask flicker, measured in this repo at roughly 1 point nought five to 1 point one nine times the five minute realized variance.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 210,
+       "y": 235,
+       "text": "1-minute noise: ≈ 1.05–1.19× RV",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Second: a flag says nothing about why. It says the return was implausibly large for that moment. It can't tell a data release everyone was watching from a thin-liquidity flash move nobody was positioned for.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 130,
+       "text": "a flag is not a cause",
+       "size": 21,
+       "sub": "release, or flash move?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Suppose the detector flags a jump on a day with a major scheduled release. Does that prove the release caused it? Pause and decide.",
+     "ask": {
+      "q": "The detector flags a jump on a day with a major release. Does the statistic prove the release caused it?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. In this repo's own checks, jump days are only 1.15 to 1.31 times more likely on major-event days. And roughly a quarter to a third of a day's first jump lands within 5 minutes of a release. That still leaves many jumps with no calendar explanation at all.",
+     "speak": "No. In this repo's own checks, jump days are only 1 point one five to 1 point three one times more likely on major-event days. And roughly a quarter to a third of a day's first jump lands within 5 minutes of a release. That still leaves many jumps with no calendar explanation at all.",
+     "do": [
+      {
+       "box": "ev",
+       "x": 120,
+       "y": 280,
+       "w": 560,
+       "h": 110,
+       "text": "major-event days:\n1.15–1.31× more likely to be jump days",
+       "size": 19,
+       "sub": "¼ to ⅓ of first jumps within ±5 min of a release",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what did our own tests find? The headline: jumps here describe the volatility regime, not direction.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "desk tests: regime, not direction",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The measurement itself held up. Jumps are real and identifiable. But splitting moves into jumps and diffusion didn't predict what comes next. So use it to describe what kind of move just happened, not to forecast the next one.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "jump vs diffusion\nreal, identifiable",
+       "size": 20,
+       "sub": "no forward payoff",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "After a five-minute Lee-Mykland burst, 8,385 first bursts across 34 markets, no follow and no fade paid after costs. A burst is a description, not an entry.",
+     "speak": "After a five-minute Lee Mykland burst, 8,385 first bursts across 34 markets, no follow and no fade paid after costs. A burst is a description, not an entry.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 110,
+       "text": "after a burst\n8,385 bursts",
+       "size": 20,
+       "sub": "no trade after costs",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The lesson says detected jumps are close to independent from day to day. The evidence book now adds a small refinement: burst days follow burst days a little more than the calendar says. That's description only, and the lesson's box is slightly behind on it.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 40,
+       "y": 205,
+       "w": 350,
+       "h": 110,
+       "text": "do bursts cluster?\na little",
+       "size": 20,
+       "sub": "newer than the lesson",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And a jump-driven big day carries slightly less into tomorrow than a smooth one, a few percent. That fits the lesson's point that jumps tell you something about how fast volatility calms down afterwards. It doesn't mean widen tomorrow's lines.",
+     "do": [
+      {
+       "box": "e4",
+       "x": 410,
+       "y": 205,
+       "w": 350,
+       "h": 110,
+       "text": "after a jump day\ncarries a little less",
+       "size": 20,
+       "sub": "into tomorrow",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "None of this is a trading signal. It's measurement: what kind of day it was, and when the jump came.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 360,
+       "text": "measurement, not a signal",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "on the desk: Jump vs Diffusion shows today's flagged times",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Lee-Mykland tests one return at a time. It divides the return by a local bipower yardstick that leaves that return out, so a jump can't hide inside its own measure.",
+     "speak": "Let's recap. Lee Mykland tests one return at a time. It divides the return by a local bipower yardstick that leaves that return out, so a jump can't hide inside its own measure.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "L = return ÷ its neighbours' yardstick",
+       "size": 22,
+       "sub": "the tested return stays out",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The day's biggest score follows a Gumbel law, not a bell curve. So the bar rises with the number of tests: 4.80 for 10 returns, 5.40 for a full day of 288.",
+     "speak": "The day's biggest score follows a Gumbel law, not a bell curve. So the bar rises with the number of tests: 4 point eight nought for 10 returns, 5 point four nought for a full day of 288.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "the bar rises with the number of tests",
+       "size": 22,
+       "sub": "Gumbel: 4.80 at n = 10 · 5.40 at n = 288",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And volatility is U-shaped through the day. Divide each return by its own time of day's typical size first, the Boudt-Croux-Laurent fix, and the false alarms at the open and the misses at midday are fixed together.",
+     "speak": "And volatility is U-shaped through the day. Divide each return by its own time of day's typical size first, the Boudt, Croux, Laurent fix, and the false alarms at the open and the misses at midday are fixed together.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "take the clock out before testing",
+       "size": 21,
+       "sub": "fixes open false alarms and midday misses together",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That completes the four-part toolkit. Merton models the possibility of jumps. Realized variance, HAR-RV and bipower variation measure them in total. And this test pins down the exact one. The full lesson has the live calculator and more practice rounds. Thanks for watching.",
+     "speak": "That completes the four-part toolkit. Merton models the possibility of jumps. Realized variance, HAR R V and bipower variation measure them in total. And this test pins down the exact one. The full lesson has the live calculator and more practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "kit",
+       "x": 400,
+       "y": 375,
+       "text": "model it (Merton) · measure it (RV, bipower) · pin it down (this test)",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "note": "end",
+       "x": 400,
+       "y": 415,
+       "text": "full lesson: the live calculator and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

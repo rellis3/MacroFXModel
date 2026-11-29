@@ -435,6 +435,13 @@
    "lesson": "lessons/institutional-hill-estimator.html"
   },
   {
+   "slug": "institutional-jump-detection-tests",
+   "title": "Finding the jump: Lee-Mykland, from scratch",
+   "minutes": 21,
+   "blurb": "How to tell which single return was a jump, why the bar rises with the number of tests, and why you must take the time of day out first. No maths background needed.",
+   "lesson": "lessons/institutional-jump-detection-tests.html"
+  },
+  {
    "slug": "institutional-kyle-obizhaeva-invariance",
    "title": "Market microstructure invariance, from scratch",
    "minutes": 16,
