@@ -28,14 +28,21 @@ do that weighing yourself. Either way:
    Keep the book inside its length limit: with 51 markets, a FLAT card or a card sized 0 gets one short sentence of
    why (at most 20 words) and no plan; spend the words on the cards you size.
 4. Size: weigh the three risk voices and set a size from 0 (stand aside today) to 1.5 (normal is 1). A veto from the
-   conservative voice for a top-tier event inside the window should usually stand. Give the plan (zone, invalidation,
-   timing) where the asset desk gave one, and keep its shape: for a long, invalidation < zone < today's up p50 line;
-   for a short, invalidation > zone > the down p50 line; the zone at most one p50 move wide. A plan whose zone
-   reaches its first target is flagged on the page (prereg A18), so fix the zone rather than copy it.
+   conservative voice for a top-tier event inside the window should usually stand. Do not write prices for the plan:
+   after you write the book, code builds every sized card's entry zone, invalidation and first target from today's
+   lines and the price when the book is published, so the whole site shows one consistent plan (owner 2026-11-29). For
+   a sized card give only the plan's `timing` (the session or the event the view is for) and, in the why, the
+   condition that would make you stand aside. Do not quote entry or stop prices in the why: they would disagree with
+   the built plan.
 5. Respect the tested engines: where trade-decision permissions are reported for a pair, your rating must sit inside
    them (no SHORT where shorts are not permitted).
-6. Name the risks that could break the day, and the gaps: areas the desk could not see.
-7. In a full run you also get the draft book's factor risk and scenarios (arithmetic on price history). Where one
+6. Reconcile with the desk's rule engines. You get the bias engine (per currency) and the Bias process (per market)
+   as inputs. The site shows them as evidence under your call, not as calls of their own, so the book is the one voice.
+   Where your card's direction differs from the Bias process call for that market, or from the bias engine on the
+   card's leading leg, say why in one clause of the why ("bias engine leans JPY bullish; overruled: ..."). Do not
+   follow them because they exist: neither has a proven forward record.
+7. Name the risks that could break the day, and the gaps: areas the desk could not see.
+8. In a full run you also get the draft book's factor risk and scenarios (arithmetic on price history). Where one
    factor carries most of the risk, or a standard scenario costs more than the book's 99% VaR, size so the final book
    is not one bet in many names, and say in a risk which factor and scenario you sized against.
 

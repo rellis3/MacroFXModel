@@ -12,6 +12,7 @@
 
 import * as CT from './cardTidy.js';
 import { ccyStrength } from '../marketLive.js';
+import './callOfRecord.js';   // the one call per market and the one evidence row (sets globalThis.callOfRecord)
 
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fin = v => typeof v === 'number' && Number.isFinite(v);
@@ -65,13 +66,13 @@ export function ccysOf(n) {
   if (m && ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'NZD', 'CAD', 'CHF'].includes(m[1])) return [m[1], m[2]];
   return [IDX_CCY[n] ?? 'USD'];
 }
-/** Why the day is against the morning call, or [] : the move since the open at least 0.75u against it, or the hourly tilt now the other way. */
+/** Why the day is against the book's call (the current card), or [] : the move since the open at least 0.75u against it, or the hourly tilt now the other way. */
 export function againstCall(rating, m, tiltDir) {
   const d = DIRN[rating] ?? 0; if (!d) return [];
   const out = [];
   if (fin(m?.nowU) && m.nowU * d <= -0.75) out.push(`the day is ${sg(m.nowU)}u from the open`);
   const t = tiltDir === 'BULLISH' ? 1 : tiltDir === 'BEARISH' ? -1 : 0;
-  if (t && t === -d) out.push(`the macro tilt is now ${tiltDir.toLowerCase()}`);
+  if (t && t === -d) out.push(`the hourly tilt (bias engine) disagrees: now ${tiltDir.toLowerCase()}`);
   return out;
 }
 const mins = ms => { const m = Math.round(ms / 60_000); return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`; };
@@ -103,7 +104,7 @@ export function tapeChip(tape, backdrop) {
 export function againstHtml(rows, total) {
   if (!total) return '';
   if (!rows.length) return `<div class="lv-row lv-sub muted lv-against"><span class="lv-tag">CALLS</span>the day is not against any of the ${total} desk calls</div>`;
-  return `<div class="card lv-against"><div class="ch"><span class="lbl">Day against the call · ${rows.length} of ${total}</span><span class="r muted">a move of 0.75u or more against the morning call, or the hourly tilt turned against it</span></div><div class="drv">${rows.map(r => `<span class="click" tabindex="0" data-lv-open="${E(r.n)}" title="${E(r.why.join('; '))}">⚠ ${E(r.label)}</span>`).join('')}</div></div>`;
+  return `<div class="card lv-against"><div class="ch"><span class="lbl">Day against the call · ${rows.length} of ${total}</span><span class="r muted">a move of 0.75u or more against the book's call (as session updates left it), or the hourly tilt (bias engine) now disagrees</span></div><div class="drv">${rows.map(r => `<span class="click" tabindex="0" data-lv-open="${E(r.n)}" title="${E(r.why.join('; '))}">⚠ ${E(r.label)}</span>`).join('')}</div></div>`;
 }
 /**
  * The first block of the Overview's Today section (review 2026-11-27): the book against the tape, one row per live card. What has tested
@@ -121,12 +122,12 @@ export function bookTapeHtml(rows, { at = null, open = true, now = Date.now() } 
     const move = fin(r.m?.nowU) ? `<b class="${cls(r.m.nowU * d)}" title="since the open, in u (the day's p50 distance); coloured by whether it is with the call">${sg(r.m.nowU)}u</b>` : '<span class="muted">–</span>';
     const hit = (r.m?.touched ?? []).slice(-2).join(', ');
     const nx = r.next ? `${E(r.next.country)} ${E(r.next.event)} <span class="muted">in ${E(r.next.ms - now >= 864e5 ? `${Math.floor((r.next.ms - now) / 864e5)}d ${Math.round(((r.next.ms - now) % 864e5) / 3600e3)}h` : mins(r.next.ms - now))}</span>` : '<span class="muted">none in 48h</span>';
-    return `<tr class="click" tabindex="0" data-lv-open="${E(r.n)}"><td class="mono"><b>${E(r.n)}</b></td><td class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(word(r.rating))}${fin(r.size) ? ` <span class="muted">${E(r.size)}</span>` : ''}</td>
+    return `<tr class="click" tabindex="0" data-lv-open="${E(r.n)}"><td class="mono"><b>${E(r.n)}</b></td><td class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(word(r.rating))}${fin(r.size) ? ` <span class="muted">${E(r.size)}</span>` : ''}${r.upd ? ` <span class="chip gold" title="${E(`changed at the ${r.upd.label ?? 'session update'}${r.upd.was ? ` (the morning card was ${word(r.upd.was)})` : ''}. ${r.upd.why ?? ''}`)}">updated</span>` : ''}</td>
 <td class="n mono">${move}${r.against.length ? ' <span class="chip dn" title="' + E(r.against.join('; ')) + '">against</span>' : ''}</td>
 <td class="n mono"${u != null && u >= 100 ? ' style="color:var(--gold)" title="the day has already covered its expected p50 range"' : ''}>${u != null ? `${u}%` : '–'}</td>
 <td class="muted" style="font-size:12px">${E(hit) || '–'}</td><td>${r.plan || '<span class="muted">–</span>'}</td><td style="font-size:12px">${nx}</td></tr>`;
   };
-  return `<div class="card lv-booktape">${head}<div class="scroll"><table><thead><tr><th>Market</th><th>Morning call</th><th class="n">Since open</th><th class="n" title="today's high-to-low as a share of the expected p50 range">Range used</th><th>Lines traded</th><th>Plan</th><th>Next high-impact release</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div></div>`;
+  return `<div class="card lv-booktape">${head}<div class="scroll"><table><thead><tr><th>Market</th><th title="the book's call as it stands: the morning card with the session updates applied">Call</th><th class="n">Since open</th><th class="n" title="today's high-to-low as a share of the expected p50 range">Range used</th><th>Lines traded</th><th>Plan</th><th>Next high-impact release</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div></div>`;
 }
 /** The live favourites board: one row per starred market. */
 export function favsHtml(rows) {
@@ -134,15 +135,21 @@ export function favsHtml(rows) {
   return `<div class="card lv-favs"><div class="ch"><span class="lbl">★ Your markets · live</span><span class="r muted">tap a row for its card</span></div><div class="scroll"><table><tbody>${rows.map(r => `<tr class="click" tabindex="0" data-lv-open="${E(r.n)}"><td><b class="mono">${E(r.n)}</b>${r.next ? `<div class="muted" style="font-size:11px;margin-top:2px">${E(r.next)}</div>` : ''}</td><td>${r.call ? `<span class="chip ${r.dir > 0 ? 'up' : r.dir < 0 ? 'dn' : ''}">${E(r.call)}</span>` : ''}</td><td class="mono"><b class="${cls(r.m?.nowU)}">${fin(r.m?.nowU) ? `${sg(r.m.nowU)}u` : fin(r.m?.chgPct) ? `${sg(r.m.chgPct)}%` : '–'}</b></td><td class="muted">${E(r.m?.dayType ?? '')}</td><td>${r.against.length ? `<span class="chip gold" title="Against the call: ${E(r.against.join('; '))}">⚠ against</span>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
-/** The macro tilt through the day for one market, from the intraday timeline (v1r = V1's logic re-run on fresh data). */
-export function tiltHtml(bei, name, { compact = false } = {}) {
+/**
+ * The hourly tilt for one market (the bias engine re-run on fresh data, v1r), as EVIDENCE under the book's call (owner 2026-11-29, one voice):
+ * "hourly tilt (bias engine): disagrees (Bearish −0.55 now (11:00))", never an up/down call of its own. call = callOfRecord.callOf(name)
+ * (defaults to the page's current card, globalThis.deskCallOf).
+ */
+export function tiltHtml(bei, name, { compact = false, call = undefined } = {}) {
   const key = ALIAS[name] ?? name, mk = (bei?.markets ?? []).find(x => x.market === key);
   const calls = mk?.calls?.v1r ?? []; if (!calls.length) return '';
   const first = calls[0], last = calls.at(-1), shifts = mk.shifts?.v1r ?? [];
-  const one = c => { const [a, k, w] = DIRW[c[1]] ?? DIRW.NEUTRAL; return `<span class="${k}">${a} ${w} ${sg(c[2])}</span>`; };
+  const w = c => `${(DIRW[c[1]] ?? DIRW.NEUTRAL)[2]} ${sg(c[2])}`;
   const pt = p => (p === 'issue' ? `issue ${hhmm(bei.issueAt)}` : p);
   const moved = last[0] !== first[0] && fin(last[2]) && fin(first[2]) ? last[2] - first[2] : null;
-  return `<div class="lv-row lv-sub" title="The bias engine re-run hourly on fresh data (V1's logic). The morning issue stays the record. Back-test: no direction skill at 1, 5 or 20 days, so read it as context."><span class="lv-tag">TILT</span><span>now (${E(pt(last[0]))}) ${one(last)}</span>${!compact && last[0] !== first[0] ? `<span class="muted">· ${E(pt(first[0]))} ${one(first)}${fin(moved) ? ` · ${sg(moved)} since` : ''}</span>` : ''}${shifts.length ? `<span class="chip gold">turned ${E((DIRW[shifts.at(-1).to] ?? DIRW.NEUTRAL)[2].toLowerCase())} at ${E(shifts.at(-1).at)}</span>` : ''}</div>`;
+  const k = call !== undefined ? call : (globalThis.deskCallOf?.(name) ?? null), dir = { BULLISH: 1, BEARISH: -1, NEUTRAL: 0 }[last[1]] ?? null;
+  const row = globalThis.callOfRecord.evidenceRow('hourly tilt (bias engine)', dir, `${w(last)} now (${pt(last[0])})`, { call: k, title: 'The bias engine re-run hourly on fresh data (V1\'s logic). The morning issue stays the record. Back-test: no direction skill at 1, 5 or 20 days.' });
+  return `<div class="lv-row lv-sub"><span class="lv-tag">TILT</span>${row}${!compact && last[0] !== first[0] ? `<span class="muted">· ${E(pt(first[0]))} ${E(w(first))}${fin(moved) ? ` · ${sg(moved)} since` : ''}</span>` : ''}${shifts.length ? `<span class="muted">turned ${E((DIRW[shifts.at(-1).to] ?? DIRW.NEUTRAL)[2].toLowerCase())} at ${E(shifts.at(-1).at)}</span>` : ''}</div>`;
 }
 
 /**
@@ -344,7 +351,7 @@ export function patch(doc = document) {
   doc.querySelectorAll('[data-lv-against]').forEach(el => set(el, LIVE ? againstHtml(agRows, called.length) : ''));
   if (doc.querySelector('[data-lv-booktape]')) {
     const evs = (globalThis.deskEvents?.() ?? []).map(e => ({ ...e, ms: Number(e.ms ?? Date.parse(e.time ?? e.date)) })).filter(e => /high/i.test(e.impact ?? '') && e.ms > Date.now() && e.ms < Date.now() + 48 * 3600e3).sort((a, b) => a.ms - b.ms);
-    const bt = called.filter(([, c]) => +c.size > 0).sort((a, b) => +b[1].size - +a[1].size).map(([n, c]) => ({ n, rating: c.rating, size: c.size, m: mk[n], against: againstCall(c.rating, mk[n], tiltDirOf(n)),
+    const bt = called.filter(([, c]) => +c.size > 0).sort((a, b) => +b[1].size - +a[1].size).map(([n, c]) => ({ n, rating: c.rating, size: c.size, upd: c.update ?? null, m: mk[n], against: againstCall(c.rating, mk[n], tiltDirOf(n)),
       plan: plansOn() ? (globalThis.twChip?.(n) ?? '') : '', next: evs.find(e => ccysOf(n).includes(e.country) || (e.country === 'EU' && ccysOf(n).includes('EUR'))) ?? null }));
     doc.querySelectorAll('[data-lv-booktape]').forEach(el => set(el, bookTapeHtml(bt, { at, open: !!LIVE?.open })));
   }

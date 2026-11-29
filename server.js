@@ -324,6 +324,7 @@ import { timelineText as _evTlText } from './js/eveningTimeline.js';
 import { EVENING_V2_ADDENDUM as _EV2_ADD } from './js/eveningPromptV2.js';
 import { moveTiming as _efTiming, timingText as _efTimingText, releasesText as _efReleases, headlinesText as _efHeadlines, ratesText as _efRates, pastEvents as _efPast, RATE_SERIES as _EF_RATES } from './js/eveningFacts.js';
 import { runDesk as _runDesk, runSummary as _deskRunSummary } from './js/deskRun.js';
+import { engineSections as _deskEngineSections } from './js/deskEngines.js';
 import { COST_REPORT_URL as _AC_URL, costReportQuery as _acQuery, parseCostReport as _acParse, dayFlag as _acFlag } from './js/anthropicCost.js';   // Anthropic's own daily cost figures (Admin API)
 import { alertStep as _spAlertStep, alertText as _spAlertText, addCall as _spAdd, emptyDay as _spEmpty, mergeDays as _spMerge, daySummary as _spSummary, capCheck as _spCap, callerFromStack as _spCaller, utcDay as _spDay, LIST_PRICES as _SP_PRICES } from './js/aiSpend.js';   // the model-spend ledger (KV, by day and caller)
 import { styleExamples as _deskStyleExamples, renderDeskNewsletter as _renderDeskNewsletter } from './js/deskNewsletter.js';
@@ -5071,10 +5072,22 @@ async function _deskRun(trigger, job, mode = 'full') {
     const [ev, ca] = await Promise.all(['events', 'calendar-ahead'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 60_000 })));
     releases = _rpUpcoming(_calDedupe([...(Array.isArray(ev.json) ? ev.json : ev.json?.events ?? []), ...(ca.json?.rows ?? [])]), rows, Date.now());
   } catch (e) { console.warn('[desk-run] releases ahead:', e.message); }
+  // single voice (prereg A19): the bias engine and the Bias process are inputs the Head reconciles with, not rival calls on the site
+  let engines = [];
+  try {
+    const [be, bp] = await Promise.all(['bias-engine', 'desk-bias-process'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 60_000 })));
+    engines = _deskEngineSections(be.json, bp.json);
+  } catch (e) { console.warn('[desk-run] engines:', e.message); }
   const run = await _runDesk({
-    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases,
+    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines,
     trackRecord: await _ascTrackRecord(),   // the analyst scorecard for the rulings: null unless service analystScorecardFeedback is on (prereg A10)
     bookRisk: _bkrDraftRead,   // §9ak: factor exposure, VaR and scenarios on the draft book, for the risk desk and the Head
+    // the price when the book is published, for the code-built plans (js/planBuilder.js): OANDA mids, one batch call
+    prices: async names => {
+      const ids = names.filter(n => _dsOanda[n]), q = ids.length ? await _fetchSpreads(ids.map(n => _dsOanda[n])) : null, out = {};
+      for (const n of ids) { const p = q?.pairs?.[_dsOanda[n]]; if (Number.isFinite(p?.bid) && Number.isFinite(p?.ask)) out[n] = (p.bid + p.ask) / 2; }
+      return out;
+    },
     exposureCap: Number(process.env.DESK_EXPOSURE_CAP ?? 4),   // per-currency cap in normal-size units; 0 turns it off
     styleExamples: _deskStyleExamples(await _nlLoad().catch(() => []) ?? []),   // the latest regular issues, so the desk edition matches their voice
     parseJson: (txt, label) => _parseModelJson(txt, label),
@@ -8508,7 +8521,11 @@ async function _mlTiltTurns(date) {   // the macro tilt's hourly re-run: markets
   const raw = await kv.get(_BEVI_KEY(date)).catch(() => null); if (!raw) return [];
   const slots = Object.entries(JSON.parse(raw).slots ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)); if (slots.length < 2) return [];
   const [[sl, cur], [, prev]] = [slots.at(-1), slots.at(-2)], out = [];
-  for (const [m, c] of Object.entries(cur.v1r ?? {})) { const p = prev.v1r?.[m]; if (p && p[0] !== c[0] && _ml.cards[m] && !_ml.cards[m].extra) out.push({ key: `tilt:${m}:${sl}`, text: `Macro tilt on ${m} turned ${String(c[0]).toLowerCase()} at the ${sl} re-run (score ${c[1] > 0 ? '+' : ''}${c[1]}; was ${String(p[0]).toLowerCase()})` }); }
+  // one voice (owner 2026-11-29): the tilt is an input; the alert says how it now stands against the book's current call (book + session updates)
+  const run = await _drLoad(date).catch(() => null), view = run?.head?.ok ? _duLiveView(run.head.book, await _duLoad(date).catch(() => ({}))) : {};
+  const SIDE = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 }, rel = (m, d) => { const v = view[m], b = SIDE[v?.rating] ?? 0, t = d === 'BULLISH' ? 1 : d === 'BEARISH' ? -1 : 0, w = String(v?.rating ?? '').replace('STRONG_', 'strong ').toLowerCase();
+    return !v ? '' : !b ? (t ? `; the book is flat on ${m}` : '') : !t ? `; it now stands aside from the book's ${w}` : t === b ? `; it agrees with the book's ${w}` : `; it now disagrees with the book's ${w}`; };
+  for (const [m, c] of Object.entries(cur.v1r ?? {})) { const p = prev.v1r?.[m]; if (p && p[0] !== c[0] && _ml.cards[m] && !_ml.cards[m].extra) out.push({ key: `tilt:${m}:${sl}`, text: `Hourly tilt (bias engine, an input) on ${m} turned ${String(c[0]).toLowerCase()} at the ${sl} re-run (score ${c[1] > 0 ? '+' : ''}${c[1]}; was ${String(p[0]).toLowerCase()})${rel(m, c[0])}. The book's call stands.` }); }
   return out;
 }
 async function _mlTick() {

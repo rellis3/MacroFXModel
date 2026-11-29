@@ -22,6 +22,7 @@ const nums = priceNums;
 export function cardPlan(card) {
   const dir = DIR[card?.rating] ?? 0;
   if (!dir || !(Number(card.size) > 0)) return null;
+  if (card.plan?.state === 'no-entry') return null;   // a code-built plan with no entry today (js/planBuilder.js): nothing to watch
   const L = card.levels, ref = Number.isFinite(L?.open) ? L.open : null;
   // keep only numbers that are prices near today's open (drops "50%", "15:00", "0DTE" and the like)
   const near = v => (ref ? v > ref * 0.9 && v < ref * 1.1 : v > 0);

@@ -50,7 +50,12 @@ test('status strip, then and now, details', () => {
   assert.match(s, /208\.64/); assert.match(s, /▲ \+0\.90u/); assert.match(s, /day against the call/); assert.match(s, /trend up so far/); assert.match(s, /range 50% of the p50 span/); assert.match(s, /risk-on/);
   const t = thenNowHtml({ card, m, against: ['x'], tilt: { turned: 'bullish at 13:00' }, tape: { label: 'risk-on' }, rows: mergedLevels(card, m) });
   assert.match(t, /<b>short<\/b>, low conviction: GBP 0 vs JPY \+1 risk-off haven\./);
-  assert.match(t, /\+0\.90u from the open · up p50 hit · trend up so far · tape risk-on · macro tilt turned bullish at 13:00/);
+  assert.match(t, /\+0\.90u from the open · up p50 hit · trend up so far · tape risk-on · hourly tilt \(bias engine, an input\) turned bullish at 13:00/);
+  assert.doesNotMatch(t, /Call now/, 'an unchanged card has no "call now" row');
+  // a card a session update changed: the morning as written, then the call now (owner 2026-11-29: the current card is the call)
+  const u = thenNowHtml({ card: { ...card, rating: 'FLAT', size: 0, update: { label: 'London open update', was: 'SHORT', why: 'New fact contradicts the short. More.' } }, m: null, rows: [] });
+  assert.match(u, /Morning<\/span><span class=""><b>short<\/b>/);
+  assert.match(u, /Call now<\/span><span class="gold"><b>flat<\/b> 0 <span class="muted">\(London open update\): New fact contradicts the short\.<\/span>/);
   assert.match(t, /Next levels/);
   assert.match(t, /Plan out/);
   assert.equal(details('x', ''), '');
