@@ -141,7 +141,10 @@ def test_voice_call_returns_bytes_and_does_not_retry_a_4xx():
     def flaky(req, timeout):
         m.append(1)
         raise urllib.error.HTTPError(req.full_url, 502, 'no', {}, io.BytesIO(b'{}'))
-    assert hn.podcast_voice('https://h', 'x', 'HOST', opener=flaky, sleep=lambda s: None, log=lambda m: None) is None and len(m) == 3
+    assert hn.podcast_voice('https://h', 'x', 'HOST', opener=flaky, sleep=lambda s: None, log=lambda m: None) is None and len(m) == 8   # rides out a ~2.5 min server restart (a deploy)
+    waits = []
+    hn.podcast_voice('https://h', 'x', 'HOST', opener=flaky, sleep=waits.append, log=lambda m: None)
+    assert waits == [2, 4, 8, 16, 32, 45, 45]
 
 
 def test_flash_hook_arguments():
