@@ -1,0 +1,24 @@
+pct05            IS -0.119 (n 370) | OOS +0.063 (n 854, +54R, w/o top1% -83R, stop 70%) | cancelled 178 | coverage 100.0%
+pct05__vwap2     IS -0.070 (n 334) | OOS +0.125 (n 730, +91R, w/o top1% -34R, stop 70%) | cancelled 177 | coverage 100.0%
+pct10            IS -0.150 (n 354) | OOS +0.082 (n 815, +67R, w/o top1% -66R, stop 70%) | cancelled 211 | coverage 100.0%
+pct10__vwap2     IS -0.089 (n 316) | OOS +0.134 (n 690, +92R, w/o top1% -17R, stop 70%) | cancelled 211 | coverage 100.0%
+pct20            IS -0.162 (n 315) | OOS +0.147 (n 732, +108R, w/o top1% -13R, stop 70%) | cancelled 289 | coverage 100.0%
+pct20__vwap2     IS -0.101 (n 276) | OOS +0.230 (n 612, +141R, w/o top1% +32R, stop 70%) | cancelled 289 | coverage 100.0%
+pct35            IS -0.109 (n 266) | OOS +0.157 (n 607, +95R, w/o top1% -13R, stop 70%) | cancelled 405 | coverage 100.0%
+pct35__vwap2     IS -0.058 (n 230) | OOS +0.252 (n 500, +126R, w/o top1% +44R, stop 70%) | cancelled 405 | coverage 100.0%
+pct50            IS -0.058 (n 218) | OOS +0.068 (n 473, +32R, w/o top1% -50R, stop 72%) | cancelled 537 | coverage 100.0%
+pct50__vwap2     IS -0.026 (n 188) | OOS +0.140 (n 391, +55R, w/o top1% -14R, stop 72%) | cancelled 537 | coverage 100.0%
+usd0.30          IS -0.083 (n 322) | OOS +0.131 (n 803, +105R, w/o top1% -27R, stop 68%) | cancelled 260 | coverage 100.0%
+usd0.30__vwap2   IS -0.024 (n 287) | OOS +0.204 (n 681, +139R, w/o top1% +30R, stop 68%) | cancelled 259 | coverage 100.0%
+usd0.60          IS -0.158 (n 264) | OOS +0.143 (n 724, +104R, w/o top1% -16R, stop 68%) | cancelled 358 | coverage 100.0%
+usd0.60__vwap2   IS -0.126 (n 232) | OOS +0.226 (n 602, +136R, w/o top1% +28R, stop 68%) | cancelled 357 | coverage 100.0%
+usd1.00          IS -0.244 (n 202) | OOS +0.105 (n 625, +66R, w/o top1% -41R, stop 67%) | cancelled 469 | coverage 100.0%
+usd1.00__vwap2   IS -0.246 (n 177) | OOS +0.177 (n 507, +90R, w/o top1% -5R, stop 67%) | cancelled 469 | coverage 100.0%
+usd1.50          IS -0.068 (n 134) | OOS +0.039 (n 485, +19R, w/o top1% -58R, stop 66%) | cancelled 607 | coverage 100.0%
+usd1.50__vwap2   IS -0.051 (n 113) | OOS +0.093 (n 379, +35R, w/o top1% -33R, stop 67%) | cancelled 607 | coverage 100.0%
+usd2.50          IS +0.024 (n 66) | OOS -0.063 (n 318, -20R, w/o top1% -62R, stop 65%) | cancelled 762 | coverage 100.0%
+usd2.50__vwap2   IS +0.071 (n 55) | OOS -0.046 (n 237, -11R, w/o top1% -47R, stop 66%) | cancelled 762 | coverage 100.0%
+PICK: pct50 | OOS 90% CI -0.186,+0.192 | vs base diff -0.244,+0.115 | gates {'G1': False, 'G2': False, 'G3': False} -> NULL
+  by year [[2021.0, 114.0, 0.188], [2022.0, 104.0, -0.328], [2023.0, 115.0, 0.07], [2024.0, 142.0, 0.254], [2025.0, 137.0, -0.135], [2026.0, 79.0, 0.08]]
+PICK__vwap2: usd0.30 | OOS 90% CI +0.028,+0.353 | vs base diff +0.027,+0.120 | gates {'G1': True, 'G2': True, 'G3': True} -> descriptive
+  by year [[2021.0, 157.0, 0.215], [2022.0, 130.0, -0.314], [2023.0, 163.0, 0.253], [2024.0, 198.0, 0.067], [2025.0, 190.0, 0.302], [2026.0, 130.0, 0.211]]
