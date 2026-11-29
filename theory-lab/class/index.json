@@ -806,6 +806,13 @@
    "lesson": "lessons/mcmc-metropolis-gibbs.html"
   },
   {
+   "slug": "mdl-information-criteria",
+   "title": "Minimum description length, from scratch",
+   "minutes": 17,
+   "blurb": "Occam's razor with a ruler: the best model sends the shortest message, model plus leftovers, in bits. Built step by step from Shannon's code to an exact match with BIC. No maths background needed.",
+   "lesson": "lessons/mdl-information-criteria.html"
+  },
+  {
    "slug": "mdp-bellman-equation",
    "title": "MDPs and the Bellman equation, from scratch",
    "minutes": 20,
