@@ -15,6 +15,13 @@
    "lesson": "lessons/action-calibration-scoring.html"
   },
   {
+   "slug": "action-combining-signals",
+   "title": "Combining signals that disagree, from scratch",
+   "minutes": 20,
+   "blurb": "Three indicators say long, two say short: why that is not a vote, how to count correlated signals once, shrink short track records, and treat \"no view\" as a real answer. No maths background needed.",
+   "lesson": "lessons/action-combining-signals.html"
+  },
+  {
    "slug": "action-edge-after-costs",
    "title": "Edges after costs, from scratch",
    "minutes": 16,
