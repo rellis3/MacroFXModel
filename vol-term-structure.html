@@ -176,6 +176,24 @@
     <div class="look">The planned map. Typical path to look for: compression → ignition → expansion → cooling → compression.</div>
   </div>
 
+  <div class="card" id="nextrun" style="border-color:var(--blue)">
+    <h2>Next run: what we would test and why <span class="chip c-wait">waiting for your go</span></h2>
+    <div class="lead">Run 3 of A2: can we take the clock out of 1-minute moves well enough that what's left is genuinely unusual movement?</div>
+    <div class="four">
+      <div class="part"><div class="k">Why it matters</div><div class="p">Speed, acceleration and the four vol states are all built on these adjusted moves. If the clock leaks through, a "vol is igniting" reading would fire at 13:30 because it is 13:30. That would look like a finding and be nothing.</div></div>
+      <div class="part"><div class="k">What changes, and why</div><ul class="p">
+        <li><b>Release factor by type and clock time.</b> Jobless claims (13:30) and oil inventories (15:30) were averaged together, so 13:30 was under-adjusted. These releases were 41&ndash;84% of the leftover.</li>
+        <li><b>Load lower-impact releases at the US data minutes.</b> 13&ndash;49% of the leftover was on days with "no release" listed at 13:30.</li>
+        <li><b>No smoothing across cliff edges</b> (NQ 14:30 open, 21:00 close, 08:00 London open). Smoothing turned a cliff into a slope and made a fake dip before the open.</li>
+        <li><b>Judge flatness two ways:</b> the plain average, and an average that ignores the top 1% of days.</li>
+      </ul></div>
+      <div class="part"><div class="k">Pass rule, fixed before the run</div><div class="p">Without the top 1% of days, busiest &divide; quietest 5 minutes &le; 1.5 on all four, <b>and</b> the daily-cycle bump &lt; 0.05 on all four. The plain average is reported but doesn't decide. This is the last fix round: a fourth try on the same data would be tuning to the answer.</div></div>
+      <div class="part"><div class="k">What each outcome leads to</div><div class="p"><b>All pass</b> &rarr; A3 starts. <b>FX and gold pass, NQ fails</b> &rarr; A3 on the three; NQ waits for a cash-hours version. <b>Broad fail</b> &rarr; drop the 5-minute horizon and start A3 from 30 minutes, recorded as a limit of the method.</div></div>
+      <div class="part"><div class="k">The idea worth learning</div><div class="p">A seasonal adjustment answers "how busy is 13:30 <i>usually</i>?" It can't know today's CPI will be a shock, and those shock days are exactly what we want to catch, so they should still look unusual. Judging on a plain average lets a handful of shock days fail the test; ignoring the top 1% asks whether the usual day is flat, which is the adjustment's actual job. The danger is trimming until anything passes, which is why the 1% is fixed now.</div></div>
+      <div class="part"><div class="k">Cost</div><div class="p">About 30&ndash;45 minutes on the laptop. Nothing is scored against future prices. Full brief: book &sect;11 (<code>plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md</code>).</div></div>
+    </div>
+  </div>
+
   <div class="qbox">
     <h2>Questions for the owner</h2>
     <ol>

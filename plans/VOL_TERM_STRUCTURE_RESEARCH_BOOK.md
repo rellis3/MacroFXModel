@@ -454,3 +454,67 @@ Answers narrow the search families, which cuts the multiplicity penalty.
 | 2026-11-29 | Book started from the owner's DM with C.OG, Claude's `/cog` answer and a second AI's review. §2 checked against the Evidence Book. Data access blocked in this cloud session (no M1 cache, OANDA 401). Nothing run. |
 | 2026-11-29 | Folded in the useful parts of a ChatGPT version of the plan (§0.3 item 3): Gates 0-1, the 2×2 state map, quantile calibration, GARCH benchmark, ambiguous label, price-only baseline, stepwise context groups, purge/embargo, lockbox check, extra C.OG questions. |
 | 2026-11-29 | Phase 1 started on the laptop (register row `vol-term-structure-surface`, EXPLORATORY). **A1 done**: surface at 5m-4w plus bipower and Parkinson for EURUSD, GBPUSD, GOLD, NQ, 2016-10-03 to 2026-08-20 (the 2026-08-21 session is a 1-hour stub in the local cache, dropped). Gate 0 passes; the rules that failed as written are explained (missing minutes in quiet years = no-tick minutes; short Fridays in US/UK clock-mismatch weeks). **A2 built, validation FAILED**: the 5-minute max/min fell from 32-54x to 1.75 / 1.75 / 1.69 / 3.02 against a 1.5 rule, and the leftover is the 13:30 tails, Moderate releases pooled across clock times, calendar gaps and NQ open/close smoothing. Stopped before A3 as instructed; A3/A4 not started. Page: [vol-term-structure.html](../vol-term-structure.html). Report: `analysis/output/vol-term-structure-surface/REPORT.md`. Needs owner: how to fix A2 (questions box on the page). Note: the §4 data-access blocker applies to cloud sessions only; the laptop cache has all four instruments. |
+
+---
+
+## 11. Run briefs (owner rule, 2026-11-29)
+
+C.OG on this kind of build: "You'll be in a really strong position with those new additions. It will take quite a
+while to calibrate and set everything up though." Calibration is a long series of runs, so **before each run** we
+write a short brief here (and on `vol-term-structure.html`) and wait for the owner's go. Each brief says, in plain
+English: what we are testing, why it matters, what changed since the last run and why, the pass rule (fixed before
+the run), what each outcome leads to, one idea worth learning from it, and the cost.
+
+### Runs so far (written after the fact; from here on, briefs come first)
+
+| Run | What we tested | Why | Outcome |
+|---|---|---|---|
+| A1 | Is the 1-minute data clean enough to build vol at six horizons? | Garbage in, garbage out: one clock error or duplicate feed moves every later number | Passed, with explained exceptions (quiet-minute gaps, short Fridays in clock-mismatch weeks) |
+| A2 run 1 | Can a trailing time-of-day + weekday + Major-release adjustment make every minute look equally busy on average? | Without it, short-horizon vol mostly tells the time, and an "ignition" signal would just mean "it's 13:30" | Failed (EURUSD 1.63 vs <= 1.5); leftover bumps at release times |
+| A2 run 2 | Same, with 8 release types and Moderate releases | Run 1's bumps were releases lumped together | Failed (1.69-3.02); leftover = surprise-size tails, Moderate releases pooled across clock times, calendar gaps, NQ open/close blur |
+
+### Run 3 brief: A2, final fix round (PROPOSED, waiting for the owner's go)
+
+**What we are testing.** Whether the daily rhythm can be taken out of 1-minute moves well enough that what is left
+is *unusual* movement, for EURUSD, GBPUSD, gold and NQ, using past data only.
+
+**Why it matters.** Everything after this is built on these adjusted moves: level, slope, speed, acceleration,
+the four vol states. If the clock leaks through, the "vol is igniting" readings in A3-A4 would fire at 13:30
+because it is 13:30, not because something unusual is happening. That would look like a finding and be nothing.
+
+**What changes from run 2, and why:**
+
+1. **Release factor by type *and* clock time.** Weekly jobless claims at 13:30 and oil inventories at 15:30 are
+   both "Moderate US" but move markets very differently, and run 2 averaged them, so 13:30 was under-adjusted. These
+   releases carried 41-84% of the leftover bump.
+2. **Load lower-impact ("Standard") releases at the US data minutes.** 13-49% of the leftover was on days with no
+   listed release at 13:30. Other releases sit at that minute but weren't loaded.
+3. **No smoothing across known step changes** (NQ's 14:30 cash open and 21:00 close, the 08:00 London open). Run 2
+   averaged each minute with its neighbours, which blurs a cliff edge into a slope and leaves a fake dip just before
+   the open.
+4. **Judge flatness two ways:** the plain average (as before) *and* a trimmed average that ignores the top 1% of
+   days. Without the top 1% of days, EURUSD's worst slot was already 1.09.
+
+**Pass rule (fixed now, before the run):**
+- Main: trimmed (top 1% of days removed) busiest-to-quietest 5-minute ratio <= 1.5 on all four instruments, and the
+  daily-cycle bump of the 5m/2h slope < 0.05 on all four.
+- Also reported, not gating: the plain-average ratio (it will stay above 1.5 on surprise days, which is fine:
+  a surprise *should* show up as unusual vol).
+- This is the last fix round. Three rounds on the same data is already some tuning to the answer, so a fourth would
+  not be believed.
+
+**What each outcome leads to:**
+- Pass on all four -> A3 starts (speed, acceleration and how much they overlap).
+- Pass on FX and gold, fail on NQ -> A3 runs on the three that pass; NQ waits for a cash-session-only version.
+- Fail broadly -> drop the 5-minute horizon and start A3 from 30 minutes (one release does far less to a 30-minute
+  window than to a 5-minute one). Recorded as a limit of the method, not hidden.
+
+**One idea worth learning: why the trimmed average.** A seasonal adjustment answers "how busy is 13:30 *usually*?"
+It can never know that today's CPI will be a shock. Those shock days are exactly what the programme wants to catch,
+so they should stay in the data as "unusual". Judging flatness on a plain average lets five shock days in ten years
+fail the test; the trimmed average asks whether the *usual* day is flat, which is the adjustment's actual job. The
+risk, and why it's written down before the run: you could keep trimming until anything passes. So 1% is fixed now and
+won't change after the result.
+
+**Cost.** About 30-45 minutes on the laptop (A2 for four instruments plus the checks); the page and report are
+updated afterwards. Nothing is scored against future prices.
