@@ -1,0 +1,5271 @@
+{
+ "slug": "kalman-filter",
+ "title": "The Kalman filter, from scratch",
+ "lesson": "lessons/kalman-filter.html",
+ "minutes": 22,
+ "blurb": "Track a number you can't see: predict, then move part of the way towards each noisy reading, by a gain the maths works out for you.",
+ "sources": [
+  "lessons/kalman-filter.html",
+  "js/deskEvidence.js: hedge-method-comparison"
+ ],
+ "scenes": [
+  {
+   "title": "A number that won't sit still",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a problem traders have every day. You hold one asset, and you hedge it with another one that tends to move with it.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "a number that won't sit still",
+       "size": 26
+      },
+      {
+       "box": "A",
+       "x": 70,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "asset A",
+       "sub": "a stock index, say",
+       "tone": "blue"
+      },
+      {
+       "box": "B",
+       "x": 500,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "asset B",
+       "sub": "a related future",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Maybe a currency pair and a rate spread, or a stock and its sector fund. You want one number: when A moves one unit, how far does B tend to move? Call that number beta.",
+     "do": [
+      {
+       "arrow": [
+        "A",
+        "B"
+       ],
+       "label": "1 unit → β units",
+       "tone": "amber",
+       "bend": -30
+      }
+     ]
+    },
+    {
+     "say": "A hedge ratio is that kind of number: how many units of A you need to hedge one unit of B.",
+     "do": [
+      {
+       "box": "hr",
+       "x": 150,
+       "y": 210,
+       "w": 500,
+       "h": 80,
+       "text": "hedge ratio = units of A per unit of B",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The standard way to get it is a regression over a lookback window, say the last sixty days. That's ordinary least squares, or OLS, the line of best fit. You get one number, and you treat it as fixed until you re-run it tomorrow.",
+     "speak": "The standard way to get it is a regression over a lookback window, say the last sixty days. That's ordinary least squares, or O L S, the line of best fit. You get one number, and you treat it as fixed until you re-run it tomorrow.",
+     "do": [
+      {
+       "box": "ols",
+       "x": 150,
+       "y": 320,
+       "w": 500,
+       "h": 90,
+       "text": "60-day OLS regression",
+       "sub": "one β, frozen until tomorrow's re-fit",
+       "size": 22,
+       "tone": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What's wrong with a window",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two things are quietly wrong with that. First, look at how much weight each past day gets. Every day inside the window counts the same. Every day outside counts for nothing.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "what's wrong with a window",
+       "size": 26
+      },
+      {
+       "chart": "wc",
+       "x": 30,
+       "y": 70,
+       "w": 350,
+       "h": 280,
+       "title": "weight of each past day (days ago)",
+       "xd": [
+        0,
+        90
+       ],
+       "yd": [
+        0,
+        1.2
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "full"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "yesterday"
+        ],
+        [
+         60,
+         "60"
+        ],
+        [
+         90,
+         "90"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "ws",
+       "chart": "wc",
+       "pts": [
+        [
+         0,
+         1
+        ],
+        [
+         60,
+         1
+        ],
+        [
+         60.01,
+         0
+        ],
+        [
+         90,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "So yesterday counts the same as two months ago. And day sixty-one disappears completely the moment it rolls out, even though nothing in the world changed at that boundary.",
+     "do": [
+      {
+       "dot": "d61",
+       "chart": "wc",
+       "at": [
+        60,
+        0
+       ],
+       "text": "day 61: nothing",
+       "tone": "red",
+       "dx": 0,
+       "dy": -26
+      }
+     ]
+    },
+    {
+     "say": "That produces a real artefact. Here's a simulated sixty-day beta. The true beta never changes. But one odd day sits in the window, and when it falls out the back, the estimate jumps.",
+     "do": [
+      {
+       "chart": "jc",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 280,
+       "title": "a 60-day beta (simulated, true β = 1)",
+       "xd": [
+        60,
+        170
+       ],
+       "yd": [
+        0.6,
+        1.25
+       ],
+       "yt": [
+        [
+         0.7,
+         "0.7"
+        ],
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.2,
+         "1.2"
+        ]
+       ],
+       "xt": [
+        [
+         60,
+         "day 60"
+        ],
+        [
+         101,
+         "101"
+        ],
+        [
+         170,
+         "170"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "jt",
+       "chart": "jc",
+       "pts": [
+        [
+         60,
+         1
+        ],
+        [
+         170,
+         1
+        ]
+       ],
+       "tone": "green",
+       "dash": true
+      },
+      {
+       "series": "js",
+       "chart": "jc",
+       "pts": [
+        [
+         60,
+         0.75
+        ],
+        [
+         61,
+         0.752
+        ],
+        [
+         62,
+         0.748
+        ],
+        [
+         63,
+         0.726
+        ],
+        [
+         64,
+         0.723
+        ],
+        [
+         65,
+         0.717
+        ],
+        [
+         66,
+         0.717
+        ],
+        [
+         67,
+         0.717
+        ],
+        [
+         68,
+         0.719
+        ],
+        [
+         69,
+         0.702
+        ],
+        [
+         70,
+         0.718
+        ],
+        [
+         71,
+         0.742
+        ],
+        [
+         72,
+         0.734
+        ],
+        [
+         73,
+         0.732
+        ],
+        [
+         74,
+         0.748
+        ],
+        [
+         75,
+         0.721
+        ],
+        [
+         76,
+         0.689
+        ],
+        [
+         77,
+         0.681
+        ],
+        [
+         78,
+         0.676
+        ],
+        [
+         79,
+         0.689
+        ],
+        [
+         80,
+         0.702
+        ],
+        [
+         81,
+         0.696
+        ],
+        [
+         82,
+         0.695
+        ],
+        [
+         83,
+         0.705
+        ],
+        [
+         84,
+         0.726
+        ],
+        [
+         85,
+         0.722
+        ],
+        [
+         86,
+         0.705
+        ],
+        [
+         87,
+         0.704
+        ],
+        [
+         88,
+         0.707
+        ],
+        [
+         89,
+         0.699
+        ],
+        [
+         90,
+         0.685
+        ],
+        [
+         91,
+         0.687
+        ],
+        [
+         92,
+         0.689
+        ],
+        [
+         93,
+         0.691
+        ],
+        [
+         94,
+         0.697
+        ],
+        [
+         95,
+         0.701
+        ],
+        [
+         96,
+         0.706
+        ],
+        [
+         97,
+         0.707
+        ],
+        [
+         98,
+         0.711
+        ],
+        [
+         99,
+         0.707
+        ],
+        [
+         100,
+         0.705
+        ],
+        [
+         101,
+         0.972
+        ],
+        [
+         102,
+         0.967
+        ],
+        [
+         103,
+         0.964
+        ],
+        [
+         104,
+         0.973
+        ],
+        [
+         105,
+         0.967
+        ],
+        [
+         106,
+         0.977
+        ],
+        [
+         107,
+         0.972
+        ],
+        [
+         108,
+         0.969
+        ],
+        [
+         109,
+         0.952
+        ],
+        [
+         110,
+         0.946
+        ],
+        [
+         111,
+         0.95
+        ],
+        [
+         112,
+         0.944
+        ],
+        [
+         113,
+         0.953
+        ],
+        [
+         114,
+         0.953
+        ],
+        [
+         115,
+         0.953
+        ],
+        [
+         116,
+         0.965
+        ],
+        [
+         117,
+         0.963
+        ],
+        [
+         118,
+         0.963
+        ],
+        [
+         119,
+         0.961
+        ],
+        [
+         120,
+         0.969
+        ],
+        [
+         121,
+         0.975
+        ],
+        [
+         122,
+         0.979
+        ],
+        [
+         123,
+         0.986
+        ],
+        [
+         124,
+         1.004
+        ],
+        [
+         125,
+         1.019
+        ],
+        [
+         126,
+         1.02
+        ],
+        [
+         127,
+         1.026
+        ],
+        [
+         128,
+         1.031
+        ],
+        [
+         129,
+         1.01
+        ],
+        [
+         130,
+         0.997
+        ],
+        [
+         131,
+         0.987
+        ],
+        [
+         132,
+         0.981
+        ],
+        [
+         133,
+         0.987
+        ],
+        [
+         134,
+         0.982
+        ],
+        [
+         135,
+         0.987
+        ],
+        [
+         136,
+         0.988
+        ],
+        [
+         137,
+         0.992
+        ],
+        [
+         138,
+         0.993
+        ],
+        [
+         139,
+         0.993
+        ],
+        [
+         140,
+         0.995
+        ],
+        [
+         141,
+         0.999
+        ],
+        [
+         142,
+         0.989
+        ],
+        [
+         143,
+         0.987
+        ],
+        [
+         144,
+         0.987
+        ],
+        [
+         145,
+         0.995
+        ],
+        [
+         146,
+         0.998
+        ],
+        [
+         147,
+         1.004
+        ],
+        [
+         148,
+         1.006
+        ],
+        [
+         149,
+         1.022
+        ],
+        [
+         150,
+         1.024
+        ],
+        [
+         151,
+         1.021
+        ],
+        [
+         152,
+         1.019
+        ],
+        [
+         153,
+         1.015
+        ],
+        [
+         154,
+         1.014
+        ],
+        [
+         155,
+         1.016
+        ],
+        [
+         156,
+         1.015
+        ],
+        [
+         157,
+         1.012
+        ],
+        [
+         158,
+         1.011
+        ],
+        [
+         159,
+         1.009
+        ],
+        [
+         160,
+         1.008
+        ],
+        [
+         161,
+         1.012
+        ],
+        [
+         162,
+         1.01
+        ],
+        [
+         163,
+         1.01
+        ],
+        [
+         164,
+         1.006
+        ],
+        [
+         165,
+         0.996
+        ],
+        [
+         166,
+         0.993
+        ],
+        [
+         167,
+         1.0
+        ],
+        [
+         168,
+         1.002
+        ],
+        [
+         169,
+         1.02
+        ],
+        [
+         170,
+         1.027
+        ]
+       ],
+       "tone": "amber",
+       "ms": 2000
+      },
+      {
+       "dot": "jd",
+       "chart": "jc",
+       "at": [
+        101,
+        0.972
+       ],
+       "text": "old day falls out",
+       "tone": "red",
+       "dx": 0,
+       "dy": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, and deeper: real relationships drift. Correlations widen and narrow with the macro regime.",
+     "do": []
+    },
+    {
+     "say": "So a window gives you a number that's either frozen, too slow to react, or re-fit from scratch, too jumpy. We want something in between.",
+     "do": [
+      {
+       "note": "wn",
+       "x": 400,
+       "y": 395,
+       "text": "frozen for 60 days (too slow)  or  re-fit from scratch (too jumpy)",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A boat at night",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture to keep in your head. You're tracking a boat at night. You can't see it. All you get is a noisy radar ping, once a minute.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "a boat at night",
+       "size": 26
+      },
+      {
+       "line": "sea",
+       "points": [
+        [
+         40,
+         250
+        ],
+        [
+         200,
+         244
+        ],
+        [
+         400,
+         252
+        ],
+        [
+         600,
+         245
+        ],
+        [
+         760,
+         250
+        ]
+       ],
+       "tone": "blue",
+       "width": 2.5
+      },
+      {
+       "icon": "boat",
+       "name": "ship",
+       "x": 330,
+       "y": 150,
+       "s": 1.0,
+       "tone": "none"
+      },
+      {
+       "chip": "p1",
+       "x": 250,
+       "y": 300,
+       "text": "ping",
+       "tone": "purple"
+      },
+      {
+       "chip": "p2",
+       "x": 470,
+       "y": 320,
+       "text": "ping",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Boats don't teleport, so before the next ping you guess it's about where it was. You're a bit less sure, though, because time has passed. That's the predict step.",
+     "do": [
+      {
+       "box": "pr",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 80,
+       "text": "1. predict",
+       "sub": "about where it was, less sure",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "chip": "est",
+       "x": 230,
+       "y": 380,
+       "text": "my guess",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then the ping arrives. You don't jump straight to it, because radar is noisy. You don't ignore it either. You move part of the way towards it. That's the update step.",
+     "do": [
+      {
+       "box": "up",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 80,
+       "text": "2. update",
+       "sub": "move part of the way to the ping",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "chip": "new",
+       "x": 590,
+       "y": 380,
+       "text": "new ping",
+       "tone": "purple"
+      },
+      {
+       "move": "est",
+       "x": 450,
+       "y": 380
+      }
+     ]
+    },
+    {
+     "say": "That fraction, how far you move, is called the Kalman gain. Do it every minute, and you get a smooth track.",
+     "do": [
+      {
+       "note": "kg",
+       "x": 400,
+       "y": 428,
+       "text": "how far you move = the Kalman gain",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A drifting hedge ratio is exactly the same problem. Replace the boat's position with a number you can't see directly.",
+     "do": [
+      {
+       "pulse": "est"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The hidden number",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real thing. A Kalman filter rests on two equations. One describes the thing you care about but can't see. The other describes what you can see, with noise on it.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "equation 1: the hidden number",
+       "size": 26
+      },
+      {
+       "eq": "se",
+       "x": 400,
+       "y": 110,
+       "size": 40,
+       "parts": [
+        [
+         "x",
+         "x"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "yesterday's x",
+         "xp",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "w",
+         "w",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The first is the state equation. x is the hidden true value today, the true hedge ratio. You never observe it.",
+     "do": [
+      {
+       "hl": "se",
+       "part": "x",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "x: the true hedge ratio (never seen)",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Read it as: today's true ratio equals yesterday's, plus a small random nudge, called w.",
+     "do": [
+      {
+       "reveal": "se",
+       "part": [
+        "xp",
+        "pl",
+        "w"
+       ]
+      },
+      {
+       "hl": "se",
+       "part": "w",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The nudge has no direction. It's as likely to push up as down. But it has a typical size, set by Q, the process variance. Large Q says the relationship can change quickly. Small Q says it barely creeps.",
+     "do": [
+      {
+       "hl": "se"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "box": "qb",
+       "x": 120,
+       "y": 200,
+       "w": 560,
+       "h": 90,
+       "text": "w: a random nudge, typical size set by Q",
+       "sub": "big Q: can shift quickly · small Q: nearly constant",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Today equals yesterday plus noise, and nothing else. That's called a random walk. Hold on to this: it's a modelling choice, not a law of nature. We'll come back to it.",
+     "do": [
+      {
+       "note": "rw",
+       "x": 400,
+       "y": 340,
+       "text": "a random walk: a choice, not a law",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What we actually see",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second is the observation equation. It links the hidden number to something you can measure.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "equation 2: what we actually see",
+       "size": 26
+      },
+      {
+       "eq": "oe",
+       "x": 400,
+       "y": 110,
+       "size": 40,
+       "parts": [
+        [
+         "y",
+         "y"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "H",
+         "h",
+         null,
+         true
+        ],
+        [
+         " × ",
+         "t",
+         null,
+         true
+        ],
+        [
+         "x",
+         "x",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "v",
+         "v",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "y is what you actually get: say, today's move in asset B. H links the hidden ratio to it. In the hedge case, H is today's move in asset A.",
+     "do": [
+      {
+       "reveal": "oe",
+       "part": [
+        "h",
+        "t",
+        "x"
+       ]
+      },
+      {
+       "hl": "oe",
+       "part": [
+        "y",
+        "h"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 168,
+       "text": "H × x: how far B should have moved if the ratio were exactly x",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then v is the gap: everything the straight-line link doesn't explain. Unrelated news, small trading noise. Its size is set by R, the observation variance.",
+     "do": [
+      {
+       "reveal": "oe",
+       "part": [
+        "pl",
+        "v"
+       ]
+      },
+      {
+       "hl": "oe",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of a bathroom scale that jiggles a pound or two each time you step on. A shaky scale is a big R: don't overreact to one weird reading.",
+     "do": [
+      {
+       "hl": "oe"
+      },
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 70,
+       "y": 215,
+       "s": 1.2,
+       "label": "a jiggly scale",
+       "tone": "none"
+      },
+      {
+       "box": "rb",
+       "x": 300,
+       "y": 220,
+       "w": 450,
+       "h": 110,
+       "text": "R: how noisy one reading is",
+       "sub": "big R: shaky · small R: trust today",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So: two noise settings. Q, how much the truth drifts. R, how noisy each reading is. Keep them apart in your head.",
+     "do": [
+      {
+       "note": "qr",
+       "x": 400,
+       "y": 400,
+       "text": "Q = drift of the truth    ·    R = noise in each reading",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step one: predict",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "With those two equations, the filter is just two steps, run once for every new reading. Step one, predict. We call our estimate x hat, the x with a little hat on.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "step 1: predict (before today's reading)",
+       "size": 26
+      },
+      {
+       "eq": "p1",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "x̂ today",
+         "a",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "x̂ yesterday",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Because the state is a random walk, with no built-in drift, the best guess for today is simply yesterday's estimate. Predict no change.",
+     "do": [
+      {
+       "hl": "p1",
+       "part": "b",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second line is the important one. P is how unsure we are, a variance. Before we look at today's data, it grows by exactly Q.",
+     "do": [
+      {
+       "hl": "p1"
+      },
+      {
+       "eq": "p2",
+       "x": 400,
+       "y": 200,
+       "size": 36,
+       "parts": [
+        [
+         "P today",
+         "a",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "P yesterday",
+         "b"
+        ],
+        [
+         " + Q",
+         "q",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "p2",
+       "part": "q",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Time has passed, the truth may have wandered, so we admit our guess has gone a bit stale. That inflation is what keeps the filter willing to move when new data arrives, instead of growing over-confident.",
+     "do": [
+      {
+       "hl": "p2"
+      },
+      {
+       "box": "pb",
+       "x": 120,
+       "y": 270,
+       "w": 560,
+       "h": 110,
+       "text": "same guess, a little less sure",
+       "sub": "without + Q the filter would stop listening",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The surprise, and how much to believe it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step two, update. Today's reading arrives. Let's build the update one piece at a time. Start with the prediction. With no new data, that's the best guess.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "step 2: update",
+       "size": 26
+      },
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 100,
+       "size": 40,
+       "parts": [
+        [
+         "x̂ new",
+         "n"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "x̂",
+         "p",
+         "blue"
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "K ×",
+         "k",
+         null,
+         true
+        ],
+        [
+         " surprise",
+         "s",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now add the surprise: what you saw, minus what the prediction said you'd see. Its proper name is the innovation, written e.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": [
+        "pl",
+        "s"
+       ]
+      },
+      {
+       "hl": "u",
+       "part": "s",
+       "tone": "amber"
+      },
+      {
+       "eq": "ee",
+       "x": 400,
+       "y": 175,
+       "size": 30,
+       "parts": [
+        [
+         "e = y − H × x̂",
+         "a",
+         "amber"
+        ],
+        [
+         "   (observed − predicted)",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But adding all of the surprise would mean trusting the noisy reading completely. So take only a fraction of it. That fraction is the Kalman gain, K.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": "k"
+      },
+      {
+       "hl": "u",
+       "part": "k",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "How big a fraction? The gain is the prediction's uncertainty over the total uncertainty: prediction, plus reading noise R.",
+     "do": [
+      {
+       "hl": "u"
+      },
+      {
+       "eq": "kg",
+       "x": 400,
+       "y": 260,
+       "size": 38,
+       "parts": [
+        [
+         "K = ",
+         "l"
+        ],
+        [
+         "P × H",
+         "num",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "(H² × P + R)",
+         "den",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With H equal to one, that's simply P over P plus R. A number between nought and one. Unsure prediction, big gain. Noisy reading, small gain.",
+     "do": [
+      {
+       "hl": "kg",
+       "part": [
+        "num",
+        "den"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "h1",
+       "x": 400,
+       "y": 330,
+       "text": "with H = 1:   K = P ÷ (P + R),  between 0 and 1",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's one for you. Suppose each reading is extremely noisy, so R is huge compared with Q. What happens to the gain? Pause and decide.",
+     "ask": {
+      "q": "R (reading noise) is huge compared with Q. What happens to the Kalman gain K?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "It heads towards nought. Each reading is mostly noise and the truth barely drifts, so the filter barely moves.",
+     "do": [
+      {
+       "hl": "kg"
+      },
+      {
+       "box": "k0",
+       "x": 150,
+       "y": 365,
+       "w": 500,
+       "h": 70,
+       "text": "huge R → K near 0 → barely move",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Update, then shrink",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So the full update is two lines. The new estimate is the prediction, plus the gain times the surprise.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the update, in full",
+       "size": 26
+      },
+      {
+       "eq": "u1",
+       "x": 400,
+       "y": 100,
+       "size": 38,
+       "parts": [
+        [
+         "x̂ new",
+         "a"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "x̂",
+         "b"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "K × e",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And the uncertainty shrinks: the new P is one minus K times H, times the predicted P. We've learned something, so we're more sure.",
+     "do": [
+      {
+       "eq": "u2",
+       "x": 400,
+       "y": 175,
+       "size": 38,
+       "parts": [
+        [
+         "P new",
+         "a"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "(1 − K × H)",
+         "c",
+         "green"
+        ],
+        [
+         " × P",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Think of a good detective weighing a fresh tip. Already unsure, and the tip is reliable? Believe it a lot. Already confident, and the tip is shaky? Barely budge. The gain is that instinct, turned into an exact formula.",
+     "do": [
+      {
+       "icon": "det",
+       "name": "person",
+       "x": 60,
+       "y": 230,
+       "s": 1.0,
+       "label": "the detective",
+       "tone": "none"
+      },
+      {
+       "box": "dt",
+       "x": 220,
+       "y": 235,
+       "w": 530,
+       "h": 90,
+       "text": "unsure + reliable tip → move a lot",
+       "sub": "confident + shaky tip → barely budge",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "This is why a Kalman filter isn't just an exponential moving average, an EMA, with a fancy name. An EMA uses one smoothing constant, chosen in advance. The Kalman gain is derived, and it's worked out fresh at every step, because P changes every step.",
+     "speak": "This is why a Kalman filter isn't just an exponential moving average, an E M A, with a fancy name. An E M A uses one smoothing constant, chosen in advance. The Kalman gain is derived, and it's worked out fresh at every step, because P changes every step.",
+     "do": [
+      {
+       "note": "ema",
+       "x": 400,
+       "y": 380,
+       "text": "EMA: one fixed constant  ·  Kalman: gain re-derived every step",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: day one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run it with real numbers. We're tracking a hedge ratio. Our starting estimate is 1.20, and we're deliberately unsure: P is 0.0400, a standard deviation of 0.20.",
+     "speak": "Let's run it with real numbers. We're tracking a hedge ratio. Our starting estimate is 1 point two nought, and we're deliberately unsure: P is nought point nought four nought nought, a standard deviation of nought point two nought.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "worked example · day 1",
+       "size": 26
+      },
+      {
+       "box": "s1",
+       "x": 30,
+       "y": 65,
+       "w": 175,
+       "h": 80,
+       "text": "start 1.20",
+       "sub": "P = 0.0400",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 220,
+       "y": 65,
+       "w": 175,
+       "h": 80,
+       "text": "Q = 0.0009",
+       "sub": "drift sd 0.03",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "We believe the true ratio drifts only slightly per day: Q is 0.0009, a standard deviation of 0.03. A single day's reading is fairly noisy: R is 0.0100, a standard deviation of 0.10. And H is one, so each reading is a direct, noisy read on the ratio.",
+     "speak": "We believe the true ratio drifts only slightly per day: Q is nought point nought nought nought nine, a standard deviation of nought point nought three. A single day's reading is fairly noisy: R is nought point nought one nought nought, a standard deviation of nought point one nought. And H is one, so each reading is a direct, noisy read on the ratio.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 410,
+       "y": 65,
+       "w": 175,
+       "h": 80,
+       "text": "R = 0.0100",
+       "sub": "noise sd 0.10",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "s4",
+       "x": 600,
+       "y": 65,
+       "w": 170,
+       "h": 80,
+       "text": "H = 1",
+       "sub": "direct read",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Predict: the estimate stays 1.20, and P grows by Q, from 0.0400 to 0.0409.",
+     "speak": "Predict: the estimate stays 1 point two nought, and P grows by Q, from nought point nought four nought nought to nought point nought four nought nine.",
+     "do": [
+      {
+       "eq": "d1",
+       "x": 400,
+       "y": 180,
+       "size": 28,
+       "parts": [
+        [
+         "predict:  x̂ = 1.20,   P = 0.0400 + 0.0009 = 0.0409",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Day one's reading is 1.35. The surprise is 1.35 minus 1.20, which is 0.15. The total uncertainty is 0.0409 plus 0.0100, which is 0.0509.",
+     "speak": "Day one's reading is 1 point three five. The surprise is 1 point three five minus 1 point two nought, which is nought point one five. The total uncertainty is nought point nought four nought nine plus nought point nought one nought nought, which is nought point nought five nought nine.",
+     "do": [
+      {
+       "eq": "d2",
+       "x": 400,
+       "y": 220,
+       "size": 28,
+       "parts": [
+        [
+         "surprise e = 0.15,   total = 0.0509",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the gain is 0.0409 over 0.0509, about 0.804. And the estimate moves eighty percent of the way: 1.20 plus 0.804 times 0.15, about 1.321.",
+     "speak": "So the gain is nought point nought four nought nine over nought point nought five nought nine, about nought point eight nought four. And the estimate moves eighty percent of the way: 1 point two nought plus nought point eight nought four times nought point one five, about 1 point three two one.",
+     "do": [
+      {
+       "eq": "d3",
+       "x": 400,
+       "y": 262,
+       "size": 30,
+       "parts": [
+        [
+         "K ≈ 0.804",
+         "k",
+         "amber"
+        ],
+        [
+         "   →   x̂ ≈ ",
+         "m"
+        ],
+        [
+         "1.321",
+         "x",
+         "green"
+        ]
+       ]
+      },
+      {
+       "chart": "nl",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 100,
+       "title": "",
+       "xd": [
+        1.15,
+        1.4
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [],
+       "xt": [
+        [
+         1.2,
+         "1.20"
+        ],
+        [
+         1.25,
+         "1.25"
+        ],
+        [
+         1.3,
+         "1.30"
+        ],
+        [
+         1.35,
+         "1.35"
+        ]
+       ],
+       "pl": 20,
+       "pt": 10
+      },
+      {
+       "dot": "dp",
+       "chart": "nl",
+       "at": [
+        1.2,
+        0.45
+       ],
+       "text": "prediction",
+       "tone": "blue"
+      },
+      {
+       "dot": "dy",
+       "chart": "nl",
+       "at": [
+        1.35,
+        0.45
+       ],
+       "text": "reading",
+       "tone": "purple"
+      },
+      {
+       "dot": "dx",
+       "chart": "nl",
+       "at": [
+        1.321,
+        0.45
+       ],
+       "text": "estimate",
+       "tone": "green",
+       "dy": 22
+      }
+     ]
+    },
+    {
+     "say": "Then the uncertainty shrinks, to about 0.0080. The gain was big because we started unsure, so the filter leaned on the new data.",
+     "speak": "Then the uncertainty shrinks, to about nought point nought nought eight nought. The gain was big because we started unsure, so the filter leaned on the new data.",
+     "do": [
+      {
+       "note": "pn",
+       "x": 400,
+       "y": 420,
+       "text": "P shrinks:  (1 − 0.804) × 0.0409 ≈ 0.0080",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Day two: the gain falls by itself",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Day two. The reading is 1.30. We change no settings at all. Will the gain be bigger or smaller than day one's 0.804? Pause and decide.",
+     "speak": "Day two. The reading is 1 point three nought. We change no settings at all. Will the gain be bigger or smaller than day one's nought point eight nought four? Pause and decide.",
+     "ask": {
+      "q": "Day 2, same Q and R, reading 1.30. Is the gain bigger or smaller than Day 1's 0.804?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "worked example · day 2",
+       "size": 26
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 65,
+       "w": 340,
+       "h": 80,
+       "text": "yesterday: x̂ 1.321",
+       "sub": "P = 0.0080 · same Q and R",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 65,
+       "w": 340,
+       "h": 80,
+       "text": "today's reading 1.30",
+       "sub": "gain: bigger or smaller?",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Smaller. Predict first: yesterday's answer, 1.321, becomes today's starting guess. P grows to 0.0080 plus 0.0009, which is 0.0089.",
+     "speak": "Smaller. Predict first: yesterday's answer, 1 point three two one, becomes today's starting guess. P grows to nought point nought nought eight nought plus nought point nought nought nought nine, which is nought point nought nought eight nine.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 190,
+       "size": 28,
+       "parts": [
+        [
+         "predict:  x̂ = 1.321,   P = 0.0089",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The surprise is 1.30 minus 1.321: minus 0.021. The total uncertainty is 0.0189. So the gain is 0.0089 over 0.0189, about 0.471.",
+     "speak": "The surprise is 1 point three nought minus 1 point three two one: minus nought point nought two one. The total uncertainty is nought point nought one eight nine. So the gain is nought point nought nought eight nine over nought point nought one eight nine, about nought point four seven one.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 240,
+       "size": 28,
+       "parts": [
+        [
+         "e = −0.021,   K = 0.0089 ÷ 0.0189 ≈ ",
+         "a"
+        ],
+        [
+         "0.471",
+         "k",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The estimate barely moves, to about 1.311. And P shrinks again, to about 0.0047.",
+     "speak": "The estimate barely moves, to about 1 point three one one. And P shrinks again, to about nought point nought nought four seven.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 290,
+       "size": 28,
+       "parts": [
+        [
+         "x̂ ≈ ",
+         "a"
+        ],
+        [
+         "1.311",
+         "x",
+         "green"
+        ],
+        [
+         ",   P ≈ 0.0047",
+         "p"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Look at what happened. The gain fell from 0.804 to 0.471 in one step, with nobody touching a setting. It fell only because P shrank after day one. The prior is now more trustworthy compared with one noisy reading.",
+     "speak": "Look at what happened. The gain fell from nought point eight nought four to nought point four seven one in one step, with nobody touching a setting. It fell only because P shrank after day one. The prior is now more trustworthy compared with one noisy reading.",
+     "do": [
+      {
+       "box": "fb",
+       "x": 120,
+       "y": 330,
+       "w": 560,
+       "h": 90,
+       "text": "0.804 → 0.471, no setting changed",
+       "sub": "it fell because P shrank",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The gain settles",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Keep running the recursion, and here's the gain, day by day. It drops fast, then levels off.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the gain, day by day",
+       "size": 26
+      },
+      {
+       "chart": "gc",
+       "x": 40,
+       "y": 65,
+       "w": 470,
+       "h": 340,
+       "title": "Kalman gain K (Q = 0.0009, R = 0.0100)",
+       "xd": [
+        0.3,
+        10.7
+       ],
+       "yd": [
+        0,
+        0.9
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         0.75,
+         "0.75"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "gb",
+       "chart": "gc",
+       "data": [
+        [
+         1,
+         0.804,
+         "0.804",
+         "amber"
+        ],
+        [
+         2,
+         0.472,
+         "0.471",
+         "amber"
+        ],
+        [
+         3,
+         0.36,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.31,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.286,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.273,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.266,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.263,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         0.261,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.26,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 30
+      }
+     ]
+    },
+    {
+     "say": "It settles at about 0.26, a steady state. And that level is set only by the ratio of Q to R. Here Q over R is 0.09, a small ratio, so the steady gain is low.",
+     "speak": "It settles at about nought point two six, a steady state. And that level is set only by the ratio of Q to R. Here Q over R is nought point nought nine, a small ratio, so the steady gain is low.",
+     "do": [
+      {
+       "series": "gs",
+       "chart": "gc",
+       "pts": [
+        [
+         0.3,
+         0.26
+        ],
+        [
+         10.7,
+         0.26
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "dot": "gd",
+       "chart": "gc",
+       "at": [
+        8,
+        0.26
+       ],
+       "text": "steady ≈ 0.26",
+       "tone": "amber",
+       "dy": -20
+      },
+      {
+       "box": "qr",
+       "x": 540,
+       "y": 90,
+       "w": 230,
+       "h": 90,
+       "text": "Q ÷ R = 0.09",
+       "sub": "sets the steady gain",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Once it has some history, the filter trusts its running estimate much more than any single reading.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 540,
+       "y": 200,
+       "w": 230,
+       "h": 90,
+       "text": "low steady gain",
+       "sub": "trust the history",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And here's the payoff. That steady gain is the filter's own effective window length. Nobody set a sixty-day lookback anywhere. It fell out of two variance settings.",
+     "do": [
+      {
+       "box": "nw",
+       "x": 540,
+       "y": 310,
+       "w": 230,
+       "h": 90,
+       "text": "no window chosen",
+       "sub": "memory from Q and R",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: noisier readings",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now you try one. Day one again, everything the same, except the readings are four times noisier: R is 0.0400 instead of 0.0100. What's day one's gain? Pause and work it out.",
+     "speak": "Now you try one. Day one again, everything the same, except the readings are four times noisier: R is nought point nought four nought nought instead of nought point nought one nought nought. What's day one's gain? Pause and work it out.",
+     "ask": {
+      "q": "Day 1 again, but R = 0.0400 (four times noisier). What is the gain K?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "your turn",
+       "size": 26
+      },
+      {
+       "box": "y1",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 90,
+       "text": "same day 1, but R = 0.0400",
+       "sub": "predicted P is still 0.0409",
+       "size": 23,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "About 0.506. The prediction's uncertainty is still 0.0409. So the gain is 0.0409 over 0.0409 plus 0.0400, which is 0.0809.",
+     "speak": "About nought point five nought six. The prediction's uncertainty is still nought point nought four nought nine. So the gain is nought point nought four nought nine over nought point nought four nought nine plus nought point nought four nought nought, which is nought point nought eight nought nine.",
+     "do": [
+      {
+       "eq": "y2",
+       "x": 400,
+       "y": 210,
+       "size": 32,
+       "parts": [
+        [
+         "K = 0.0409 ÷ 0.0809 ≈ ",
+         "a"
+        ],
+        [
+         "0.506",
+         "k",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now the estimate moves only about half way, to about 1.276 instead of 1.321. Noisier readings, smaller gain.",
+     "speak": "Now the estimate moves only about half way, to about 1 point two seven six instead of 1 point three two one. Noisier readings, smaller gain.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 80,
+       "y": 260,
+       "w": 300,
+       "h": 90,
+       "text": "R = 0.0100",
+       "sub": "K 0.804 → 1.321",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "y4",
+       "x": 420,
+       "y": 260,
+       "w": 300,
+       "h": 90,
+       "text": "R = 0.0400",
+       "sub": "K 0.506 → 1.276",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Go the other way, with a very clean reading, R of 0.0010, and the gain jumps towards one.",
+     "speak": "Go the other way, with a very clean reading, R of nought point nought nought one nought, and the gain jumps towards one.",
+     "do": [
+      {
+       "note": "y5",
+       "x": 400,
+       "y": 395,
+       "text": "clean reading (R = 0.0010) → K jumps towards 1",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It's Bayes' rule, one day at a time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the deep idea. This update isn't just similar to Bayesian updating. It is Bayesian updating. If you watched the Bayesian inference class, you'll recognise the three parts.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the update is Bayes' rule",
+       "size": 26
+      },
+      {
+       "box": "b1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 110,
+       "text": "prior",
+       "sub": "?",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 110,
+       "text": "likelihood",
+       "sub": "?",
+       "size": 24,
+       "tone": "purple"
+      },
+      {
+       "box": "b3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 110,
+       "text": "posterior",
+       "sub": "?",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A prior is what you believe before the evidence. So which part of the filter is the prior: the prediction, or today's reading? Pause and decide.",
+     "ask": {
+      "q": "Which part of the Kalman filter plays the role of the prior: the prediction, or today's reading?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "The prediction. The bell curve around x hat, with spread P, is the prior. The observation equation, how likely today's reading is for each possible true value, is the likelihood. And the updated estimate is the posterior.",
+     "do": [
+      {
+       "sub": "b1",
+       "text": "the prediction"
+      },
+      {
+       "sub": "b2",
+       "text": "the reading model"
+      },
+      {
+       "sub": "b3",
+       "text": "the new estimate"
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ],
+       "tone": "none"
+      },
+      {
+       "arrow": [
+        "b2",
+        "b3"
+       ],
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "Normally Bayes' rule needs a hard integral, the evidence term from that class. Here there's a lucky shortcut. A bell-curve prior, and a bell-curve likelihood linked in a straight line, give a bell-curve posterior, with simple closed-form formulas. That property is called conjugacy.",
+     "do": [
+      {
+       "box": "cj",
+       "x": 100,
+       "y": 300,
+       "w": 600,
+       "h": 90,
+       "text": "bell curve in → bell curve out",
+       "sub": "conjugacy: no integral, just the formulas",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And then today's posterior becomes tomorrow's prior. That's why it can run instantly, every day, forever.",
+     "do": [
+      {
+       "arrow": [
+        "b3",
+        "b1"
+       ],
+       "tone": "amber",
+       "bend": -70,
+       "label": "tomorrow's prior",
+       "dash": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Watching it track",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's watch it work over sixty days. This is simulated, so we can show the true hidden ratio, the dashed line. In real life you'd never see it.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "sixty simulated days (Q = 0.0009, R = 0.0100)",
+       "size": 22
+      },
+      {
+       "chart": "tc",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 345,
+       "title": "",
+       "xd": [
+        1,
+        60
+       ],
+       "yd": [
+        0.95,
+        1.65
+       ],
+       "yt": [
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.2,
+         "1.2"
+        ],
+        [
+         1.4,
+         "1.4"
+        ],
+        [
+         1.6,
+         "1.6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         60,
+         "60"
+        ]
+       ],
+       "pl": 46,
+       "pt": 14
+      },
+      {
+       "series": "tt",
+       "chart": "tc",
+       "pts": [
+        [
+         1,
+         1.2
+        ],
+        [
+         2,
+         1.182
+        ],
+        [
+         3,
+         1.173
+        ],
+        [
+         4,
+         1.194
+        ],
+        [
+         5,
+         1.217
+        ],
+        [
+         6,
+         1.205
+        ],
+        [
+         7,
+         1.226
+        ],
+        [
+         8,
+         1.23
+        ],
+        [
+         9,
+         1.247
+        ],
+        [
+         10,
+         1.214
+        ],
+        [
+         11,
+         1.221
+        ],
+        [
+         12,
+         1.203
+        ],
+        [
+         13,
+         1.192
+        ],
+        [
+         14,
+         1.219
+        ],
+        [
+         15,
+         1.189
+        ],
+        [
+         16,
+         1.197
+        ],
+        [
+         17,
+         1.188
+        ],
+        [
+         18,
+         1.207
+        ],
+        [
+         19,
+         1.219
+        ],
+        [
+         20,
+         1.228
+        ],
+        [
+         21,
+         1.218
+        ],
+        [
+         22,
+         1.21
+        ],
+        [
+         23,
+         1.216
+        ],
+        [
+         24,
+         1.235
+        ],
+        [
+         25,
+         1.214
+        ],
+        [
+         26,
+         1.202
+        ],
+        [
+         27,
+         1.197
+        ],
+        [
+         28,
+         1.159
+        ],
+        [
+         29,
+         1.203
+        ],
+        [
+         30,
+         1.173
+        ],
+        [
+         31,
+         1.165
+        ],
+        [
+         32,
+         1.211
+        ],
+        [
+         33,
+         1.207
+        ],
+        [
+         34,
+         1.217
+        ],
+        [
+         35,
+         1.205
+        ],
+        [
+         36,
+         1.233
+        ],
+        [
+         37,
+         1.227
+        ],
+        [
+         38,
+         1.265
+        ],
+        [
+         39,
+         1.244
+        ],
+        [
+         40,
+         1.184
+        ],
+        [
+         41,
+         1.213
+        ],
+        [
+         42,
+         1.248
+        ],
+        [
+         43,
+         1.212
+        ],
+        [
+         44,
+         1.275
+        ],
+        [
+         45,
+         1.27
+        ],
+        [
+         46,
+         1.265
+        ],
+        [
+         47,
+         1.31
+        ],
+        [
+         48,
+         1.333
+        ],
+        [
+         49,
+         1.335
+        ],
+        [
+         50,
+         1.384
+        ],
+        [
+         51,
+         1.374
+        ],
+        [
+         52,
+         1.353
+        ],
+        [
+         53,
+         1.39
+        ],
+        [
+         54,
+         1.409
+        ],
+        [
+         55,
+         1.43
+        ],
+        [
+         56,
+         1.441
+        ],
+        [
+         57,
+         1.435
+        ],
+        [
+         58,
+         1.402
+        ],
+        [
+         59,
+         1.417
+        ],
+        [
+         60,
+         1.42
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "truth",
+       "lat": [
+        57,
+        1.505023812062912
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here are the noisy daily readings. They bounce around the truth by about a tenth either way.",
+     "do": [
+      {
+       "series": "ty",
+       "chart": "tc",
+       "pts": [
+        [
+         1,
+         1.327
+        ],
+        [
+         2,
+         1.122
+        ],
+        [
+         3,
+         1.21
+        ],
+        [
+         4,
+         1.195
+        ],
+        [
+         5,
+         1.132
+        ],
+        [
+         6,
+         1.422
+        ],
+        [
+         7,
+         1.441
+        ],
+        [
+         8,
+         1.146
+        ],
+        [
+         9,
+         1.296
+        ],
+        [
+         10,
+         1.213
+        ],
+        [
+         11,
+         1.294
+        ],
+        [
+         12,
+         1.02
+        ],
+        [
+         13,
+         1.14
+        ],
+        [
+         14,
+         1.272
+        ],
+        [
+         15,
+         1.357
+        ],
+        [
+         16,
+         1.314
+        ],
+        [
+         17,
+         1.205
+        ],
+        [
+         18,
+         1.231
+        ],
+        [
+         19,
+         1.327
+        ],
+        [
+         20,
+         1.27
+        ],
+        [
+         21,
+         1.204
+        ],
+        [
+         22,
+         1.307
+        ],
+        [
+         23,
+         1.005
+        ],
+        [
+         24,
+         1.325
+        ],
+        [
+         25,
+         1.246
+        ],
+        [
+         26,
+         1.05
+        ],
+        [
+         27,
+         1.15
+        ],
+        [
+         28,
+         1.177
+        ],
+        [
+         29,
+         1.102
+        ],
+        [
+         30,
+         1.237
+        ],
+        [
+         31,
+         1.066
+        ],
+        [
+         32,
+         1.195
+        ],
+        [
+         33,
+         1.263
+        ],
+        [
+         34,
+         1.431
+        ],
+        [
+         35,
+         1.246
+        ],
+        [
+         36,
+         1.209
+        ],
+        [
+         37,
+         1.239
+        ],
+        [
+         38,
+         1.385
+        ],
+        [
+         39,
+         1.212
+        ],
+        [
+         40,
+         1.186
+        ],
+        [
+         41,
+         1.119
+        ],
+        [
+         42,
+         1.188
+        ],
+        [
+         43,
+         1.247
+        ],
+        [
+         44,
+         1.116
+        ],
+        [
+         45,
+         1.304
+        ],
+        [
+         46,
+         1.455
+        ],
+        [
+         47,
+         1.253
+        ],
+        [
+         48,
+         1.307
+        ],
+        [
+         49,
+         1.165
+        ],
+        [
+         50,
+         1.405
+        ],
+        [
+         51,
+         1.28
+        ],
+        [
+         52,
+         1.363
+        ],
+        [
+         53,
+         1.321
+        ],
+        [
+         54,
+         1.49
+        ],
+        [
+         55,
+         1.527
+        ],
+        [
+         56,
+         1.393
+        ],
+        [
+         57,
+         1.495
+        ],
+        [
+         58,
+         1.355
+        ],
+        [
+         59,
+         1.465
+        ],
+        [
+         60,
+         1.509
+        ]
+       ],
+       "tone": "none",
+       "width": 1.4,
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "And here's the Kalman estimate, with its uncertainty band. Each reading nudges it, by that day's gain.",
+     "do": [
+      {
+       "gap": "tb",
+       "chart": "tc",
+       "top": [
+        [
+         1,
+         1.392
+        ],
+        [
+         2,
+         1.286
+        ],
+        [
+         3,
+         1.275
+        ],
+        [
+         4,
+         1.264
+        ],
+        [
+         5,
+         1.24
+        ],
+        [
+         6,
+         1.303
+        ],
+        [
+         7,
+         1.353
+        ],
+        [
+         8,
+         1.312
+        ],
+        [
+         9,
+         1.321
+        ],
+        [
+         10,
+         1.306
+        ],
+        [
+         11,
+         1.316
+        ],
+        [
+         12,
+         1.252
+        ],
+        [
+         13,
+         1.236
+        ],
+        [
+         14,
+         1.259
+        ],
+        [
+         15,
+         1.297
+        ],
+        [
+         16,
+         1.315
+        ],
+        [
+         17,
+         1.3
+        ],
+        [
+         18,
+         1.295
+        ],
+        [
+         19,
+         1.317
+        ],
+        [
+         20,
+         1.318
+        ],
+        [
+         21,
+         1.301
+        ],
+        [
+         22,
+         1.316
+        ],
+        [
+         23,
+         1.249
+        ],
+        [
+         24,
+         1.282
+        ],
+        [
+         25,
+         1.285
+        ],
+        [
+         26,
+         1.238
+        ],
+        [
+         27,
+         1.228
+        ],
+        [
+         28,
+         1.228
+        ],
+        [
+         29,
+         1.209
+        ],
+        [
+         30,
+         1.229
+        ],
+        [
+         31,
+         1.2
+        ],
+        [
+         32,
+         1.212
+        ],
+        [
+         33,
+         1.238
+        ],
+        [
+         34,
+         1.301
+        ],
+        [
+         35,
+         1.3
+        ],
+        [
+         36,
+         1.29
+        ],
+        [
+         37,
+         1.29
+        ],
+        [
+         38,
+         1.327
+        ],
+        [
+         39,
+         1.311
+        ],
+        [
+         40,
+         1.292
+        ],
+        [
+         41,
+         1.26
+        ],
+        [
+         42,
+         1.255
+        ],
+        [
+         43,
+         1.266
+        ],
+        [
+         44,
+         1.24
+        ],
+        [
+         45,
+         1.27
+        ],
+        [
+         46,
+         1.331
+        ],
+        [
+         47,
+         1.324
+        ],
+        [
+         48,
+         1.332
+        ],
+        [
+         49,
+         1.302
+        ],
+        [
+         50,
+         1.342
+        ],
+        [
+         51,
+         1.339
+        ],
+        [
+         52,
+         1.358
+        ],
+        [
+         53,
+         1.362
+        ],
+        [
+         54,
+         1.408
+        ],
+        [
+         55,
+         1.452
+        ],
+        [
+         56,
+         1.45
+        ],
+        [
+         57,
+         1.475
+        ],
+        [
+         58,
+         1.457
+        ],
+        [
+         59,
+         1.472
+        ],
+        [
+         60,
+         1.494
+        ]
+       ],
+       "bot": [
+        [
+         1,
+         1.213
+        ],
+        [
+         2,
+         1.148
+        ],
+        [
+         3,
+         1.155
+        ],
+        [
+         4,
+         1.153
+        ],
+        [
+         5,
+         1.133
+        ],
+        [
+         6,
+         1.199
+        ],
+        [
+         7,
+         1.25
+        ],
+        [
+         8,
+         1.21
+        ],
+        [
+         9,
+         1.219
+        ],
+        [
+         10,
+         1.204
+        ],
+        [
+         11,
+         1.214
+        ],
+        [
+         12,
+         1.151
+        ],
+        [
+         13,
+         1.135
+        ],
+        [
+         14,
+         1.157
+        ],
+        [
+         15,
+         1.196
+        ],
+        [
+         16,
+         1.213
+        ],
+        [
+         17,
+         1.198
+        ],
+        [
+         18,
+         1.193
+        ],
+        [
+         19,
+         1.215
+        ],
+        [
+         20,
+         1.216
+        ],
+        [
+         21,
+         1.2
+        ],
+        [
+         22,
+         1.214
+        ],
+        [
+         23,
+         1.147
+        ],
+        [
+         24,
+         1.18
+        ],
+        [
+         25,
+         1.184
+        ],
+        [
+         26,
+         1.136
+        ],
+        [
+         27,
+         1.127
+        ],
+        [
+         28,
+         1.127
+        ],
+        [
+         29,
+         1.107
+        ],
+        [
+         30,
+         1.128
+        ],
+        [
+         31,
+         1.098
+        ],
+        [
+         32,
+         1.11
+        ],
+        [
+         33,
+         1.137
+        ],
+        [
+         34,
+         1.199
+        ],
+        [
+         35,
+         1.198
+        ],
+        [
+         36,
+         1.188
+        ],
+        [
+         37,
+         1.188
+        ],
+        [
+         38,
+         1.226
+        ],
+        [
+         39,
+         1.209
+        ],
+        [
+         40,
+         1.19
+        ],
+        [
+         41,
+         1.158
+        ],
+        [
+         42,
+         1.153
+        ],
+        [
+         43,
+         1.164
+        ],
+        [
+         44,
+         1.139
+        ],
+        [
+         45,
+         1.168
+        ],
+        [
+         46,
+         1.229
+        ],
+        [
+         47,
+         1.222
+        ],
+        [
+         48,
+         1.231
+        ],
+        [
+         49,
+         1.201
+        ],
+        [
+         50,
+         1.24
+        ],
+        [
+         51,
+         1.238
+        ],
+        [
+         52,
+         1.257
+        ],
+        [
+         53,
+         1.26
+        ],
+        [
+         54,
+         1.306
+        ],
+        [
+         55,
+         1.35
+        ],
+        [
+         56,
+         1.348
+        ],
+        [
+         57,
+         1.373
+        ],
+        [
+         58,
+         1.355
+        ],
+        [
+         59,
+         1.37
+        ],
+        [
+         60,
+         1.393
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.25
+      },
+      {
+       "series": "te",
+       "chart": "tc",
+       "pts": [
+        [
+         1,
+         1.302
+        ],
+        [
+         2,
+         1.217
+        ],
+        [
+         3,
+         1.215
+        ],
+        [
+         4,
+         1.209
+        ],
+        [
+         5,
+         1.187
+        ],
+        [
+         6,
+         1.251
+        ],
+        [
+         7,
+         1.302
+        ],
+        [
+         8,
+         1.261
+        ],
+        [
+         9,
+         1.27
+        ],
+        [
+         10,
+         1.255
+        ],
+        [
+         11,
+         1.265
+        ],
+        [
+         12,
+         1.202
+        ],
+        [
+         13,
+         1.186
+        ],
+        [
+         14,
+         1.208
+        ],
+        [
+         15,
+         1.246
+        ],
+        [
+         16,
+         1.264
+        ],
+        [
+         17,
+         1.249
+        ],
+        [
+         18,
+         1.244
+        ],
+        [
+         19,
+         1.266
+        ],
+        [
+         20,
+         1.267
+        ],
+        [
+         21,
+         1.251
+        ],
+        [
+         22,
+         1.265
+        ],
+        [
+         23,
+         1.198
+        ],
+        [
+         24,
+         1.231
+        ],
+        [
+         25,
+         1.235
+        ],
+        [
+         26,
+         1.187
+        ],
+        [
+         27,
+         1.177
+        ],
+        [
+         28,
+         1.177
+        ],
+        [
+         29,
+         1.158
+        ],
+        [
+         30,
+         1.178
+        ],
+        [
+         31,
+         1.149
+        ],
+        [
+         32,
+         1.161
+        ],
+        [
+         33,
+         1.187
+        ],
+        [
+         34,
+         1.25
+        ],
+        [
+         35,
+         1.249
+        ],
+        [
+         36,
+         1.239
+        ],
+        [
+         37,
+         1.239
+        ],
+        [
+         38,
+         1.276
+        ],
+        [
+         39,
+         1.26
+        ],
+        [
+         40,
+         1.241
+        ],
+        [
+         41,
+         1.209
+        ],
+        [
+         42,
+         1.204
+        ],
+        [
+         43,
+         1.215
+        ],
+        [
+         44,
+         1.189
+        ],
+        [
+         45,
+         1.219
+        ],
+        [
+         46,
+         1.28
+        ],
+        [
+         47,
+         1.273
+        ],
+        [
+         48,
+         1.282
+        ],
+        [
+         49,
+         1.251
+        ],
+        [
+         50,
+         1.291
+        ],
+        [
+         51,
+         1.288
+        ],
+        [
+         52,
+         1.308
+        ],
+        [
+         53,
+         1.311
+        ],
+        [
+         54,
+         1.357
+        ],
+        [
+         55,
+         1.401
+        ],
+        [
+         56,
+         1.399
+        ],
+        [
+         57,
+         1.424
+        ],
+        [
+         58,
+         1.406
+        ],
+        [
+         59,
+         1.421
+        ],
+        [
+         60,
+         1.444
+        ]
+       ],
+       "tone": "blue",
+       "width": 3.2,
+       "ms": 2000
+      }
+     ]
+    },
+    {
+     "say": "Notice the band. It starts wide, when there's little history, then narrows within a few days as the filter grows confident. The estimate follows the drift up, without copying every bounce.",
+     "do": [
+      {
+       "note": "tn",
+       "x": 250,
+       "y": 100,
+       "text": "first days: wide band, little history",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The trust dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a question. What if Q is huge compared with R: the truth jumps around a lot, and readings are clean? What happens to the gain? Pause and decide.",
+     "ask": {
+      "q": "Q is huge compared with R (the truth moves a lot, readings are clean). What happens to the gain?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "the trust dial: same readings, fixed gains",
+       "size": 22
+      },
+      {
+       "chart": "fc",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 345,
+       "title": "",
+       "xd": [
+        1,
+        60
+       ],
+       "yd": [
+        0.95,
+        1.65
+       ],
+       "yt": [
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.2,
+         "1.2"
+        ],
+        [
+         1.4,
+         "1.4"
+        ],
+        [
+         1.6,
+         "1.6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         60,
+         "60"
+        ]
+       ],
+       "pl": 46,
+       "pt": 14
+      },
+      {
+       "series": "fy",
+       "chart": "fc",
+       "pts": [
+        [
+         1,
+         1.327
+        ],
+        [
+         2,
+         1.122
+        ],
+        [
+         3,
+         1.21
+        ],
+        [
+         4,
+         1.195
+        ],
+        [
+         5,
+         1.132
+        ],
+        [
+         6,
+         1.422
+        ],
+        [
+         7,
+         1.441
+        ],
+        [
+         8,
+         1.146
+        ],
+        [
+         9,
+         1.296
+        ],
+        [
+         10,
+         1.213
+        ],
+        [
+         11,
+         1.294
+        ],
+        [
+         12,
+         1.02
+        ],
+        [
+         13,
+         1.14
+        ],
+        [
+         14,
+         1.272
+        ],
+        [
+         15,
+         1.357
+        ],
+        [
+         16,
+         1.314
+        ],
+        [
+         17,
+         1.205
+        ],
+        [
+         18,
+         1.231
+        ],
+        [
+         19,
+         1.327
+        ],
+        [
+         20,
+         1.27
+        ],
+        [
+         21,
+         1.204
+        ],
+        [
+         22,
+         1.307
+        ],
+        [
+         23,
+         1.005
+        ],
+        [
+         24,
+         1.325
+        ],
+        [
+         25,
+         1.246
+        ],
+        [
+         26,
+         1.05
+        ],
+        [
+         27,
+         1.15
+        ],
+        [
+         28,
+         1.177
+        ],
+        [
+         29,
+         1.102
+        ],
+        [
+         30,
+         1.237
+        ],
+        [
+         31,
+         1.066
+        ],
+        [
+         32,
+         1.195
+        ],
+        [
+         33,
+         1.263
+        ],
+        [
+         34,
+         1.431
+        ],
+        [
+         35,
+         1.246
+        ],
+        [
+         36,
+         1.209
+        ],
+        [
+         37,
+         1.239
+        ],
+        [
+         38,
+         1.385
+        ],
+        [
+         39,
+         1.212
+        ],
+        [
+         40,
+         1.186
+        ],
+        [
+         41,
+         1.119
+        ],
+        [
+         42,
+         1.188
+        ],
+        [
+         43,
+         1.247
+        ],
+        [
+         44,
+         1.116
+        ],
+        [
+         45,
+         1.304
+        ],
+        [
+         46,
+         1.455
+        ],
+        [
+         47,
+         1.253
+        ],
+        [
+         48,
+         1.307
+        ],
+        [
+         49,
+         1.165
+        ],
+        [
+         50,
+         1.405
+        ],
+        [
+         51,
+         1.28
+        ],
+        [
+         52,
+         1.363
+        ],
+        [
+         53,
+         1.321
+        ],
+        [
+         54,
+         1.49
+        ],
+        [
+         55,
+         1.527
+        ],
+        [
+         56,
+         1.393
+        ],
+        [
+         57,
+         1.495
+        ],
+        [
+         58,
+         1.355
+        ],
+        [
+         59,
+         1.465
+        ],
+        [
+         60,
+         1.509
+        ]
+       ],
+       "tone": "none",
+       "width": 1.4
+      }
+     ]
+    },
+    {
+     "say": "It heads towards one. Any old estimate goes stale fast, and each reading is trustworthy, so the filter moves almost all the way to each new reading. It basically tracks the raw readings.",
+     "do": []
+    },
+    {
+     "say": "Here's the same blend run with a fixed gain of 0.9. It's fast, but it chases noise.",
+     "speak": "Here's the same blend run with a fixed gain of nought point nine. It's fast, but it chases noise.",
+     "do": [
+      {
+       "series": "fh",
+       "chart": "fc",
+       "pts": [
+        [
+         1,
+         1.315
+        ],
+        [
+         2,
+         1.141
+        ],
+        [
+         3,
+         1.203
+        ],
+        [
+         4,
+         1.196
+        ],
+        [
+         5,
+         1.139
+        ],
+        [
+         6,
+         1.394
+        ],
+        [
+         7,
+         1.436
+        ],
+        [
+         8,
+         1.175
+        ],
+        [
+         9,
+         1.284
+        ],
+        [
+         10,
+         1.22
+        ],
+        [
+         11,
+         1.286
+        ],
+        [
+         12,
+         1.046
+        ],
+        [
+         13,
+         1.13
+        ],
+        [
+         14,
+         1.258
+        ],
+        [
+         15,
+         1.347
+        ],
+        [
+         16,
+         1.317
+        ],
+        [
+         17,
+         1.217
+        ],
+        [
+         18,
+         1.23
+        ],
+        [
+         19,
+         1.317
+        ],
+        [
+         20,
+         1.275
+        ],
+        [
+         21,
+         1.211
+        ],
+        [
+         22,
+         1.298
+        ],
+        [
+         23,
+         1.034
+        ],
+        [
+         24,
+         1.296
+        ],
+        [
+         25,
+         1.251
+        ],
+        [
+         26,
+         1.07
+        ],
+        [
+         27,
+         1.142
+        ],
+        [
+         28,
+         1.174
+        ],
+        [
+         29,
+         1.11
+        ],
+        [
+         30,
+         1.224
+        ],
+        [
+         31,
+         1.081
+        ],
+        [
+         32,
+         1.184
+        ],
+        [
+         33,
+         1.255
+        ],
+        [
+         34,
+         1.413
+        ],
+        [
+         35,
+         1.263
+        ],
+        [
+         36,
+         1.214
+        ],
+        [
+         37,
+         1.236
+        ],
+        [
+         38,
+         1.37
+        ],
+        [
+         39,
+         1.228
+        ],
+        [
+         40,
+         1.19
+        ],
+        [
+         41,
+         1.126
+        ],
+        [
+         42,
+         1.182
+        ],
+        [
+         43,
+         1.241
+        ],
+        [
+         44,
+         1.128
+        ],
+        [
+         45,
+         1.286
+        ],
+        [
+         46,
+         1.438
+        ],
+        [
+         47,
+         1.271
+        ],
+        [
+         48,
+         1.303
+        ],
+        [
+         49,
+         1.179
+        ],
+        [
+         50,
+         1.383
+        ],
+        [
+         51,
+         1.29
+        ],
+        [
+         52,
+         1.356
+        ],
+        [
+         53,
+         1.324
+        ],
+        [
+         54,
+         1.473
+        ],
+        [
+         55,
+         1.522
+        ],
+        [
+         56,
+         1.406
+        ],
+        [
+         57,
+         1.486
+        ],
+        [
+         58,
+         1.368
+        ],
+        [
+         59,
+         1.455
+        ],
+        [
+         60,
+         1.503
+        ]
+       ],
+       "tone": "red",
+       "width": 2.4,
+       "label": "gain 0.9",
+       "lat": [
+        8,
+        1.58
+       ],
+       "ms": 1500
+      }
+     ]
+    },
+    {
+     "say": "And here's a fixed gain of 0.1. Smooth, but slow to react to the real drift.",
+     "speak": "And here's a fixed gain of nought point one. Smooth, but slow to react to the real drift.",
+     "do": [
+      {
+       "series": "fl",
+       "chart": "fc",
+       "pts": [
+        [
+         1,
+         1.213
+        ],
+        [
+         2,
+         1.204
+        ],
+        [
+         3,
+         1.204
+        ],
+        [
+         4,
+         1.203
+        ],
+        [
+         5,
+         1.196
+        ],
+        [
+         6,
+         1.219
+        ],
+        [
+         7,
+         1.241
+        ],
+        [
+         8,
+         1.232
+        ],
+        [
+         9,
+         1.238
+        ],
+        [
+         10,
+         1.236
+        ],
+        [
+         11,
+         1.241
+        ],
+        [
+         12,
+         1.219
+        ],
+        [
+         13,
+         1.211
+        ],
+        [
+         14,
+         1.217
+        ],
+        [
+         15,
+         1.231
+        ],
+        [
+         16,
+         1.24
+        ],
+        [
+         17,
+         1.236
+        ],
+        [
+         18,
+         1.236
+        ],
+        [
+         19,
+         1.245
+        ],
+        [
+         20,
+         1.247
+        ],
+        [
+         21,
+         1.243
+        ],
+        [
+         22,
+         1.249
+        ],
+        [
+         23,
+         1.225
+        ],
+        [
+         24,
+         1.235
+        ],
+        [
+         25,
+         1.236
+        ],
+        [
+         26,
+         1.217
+        ],
+        [
+         27,
+         1.211
+        ],
+        [
+         28,
+         1.207
+        ],
+        [
+         29,
+         1.197
+        ],
+        [
+         30,
+         1.201
+        ],
+        [
+         31,
+         1.187
+        ],
+        [
+         32,
+         1.188
+        ],
+        [
+         33,
+         1.196
+        ],
+        [
+         34,
+         1.219
+        ],
+        [
+         35,
+         1.222
+        ],
+        [
+         36,
+         1.22
+        ],
+        [
+         37,
+         1.222
+        ],
+        [
+         38,
+         1.239
+        ],
+        [
+         39,
+         1.236
+        ],
+        [
+         40,
+         1.231
+        ],
+        [
+         41,
+         1.22
+        ],
+        [
+         42,
+         1.217
+        ],
+        [
+         43,
+         1.22
+        ],
+        [
+         44,
+         1.209
+        ],
+        [
+         45,
+         1.219
+        ],
+        [
+         46,
+         1.242
+        ],
+        [
+         47,
+         1.243
+        ],
+        [
+         48,
+         1.25
+        ],
+        [
+         49,
+         1.241
+        ],
+        [
+         50,
+         1.258
+        ],
+        [
+         51,
+         1.26
+        ],
+        [
+         52,
+         1.27
+        ],
+        [
+         53,
+         1.275
+        ],
+        [
+         54,
+         1.297
+        ],
+        [
+         55,
+         1.32
+        ],
+        [
+         56,
+         1.327
+        ],
+        [
+         57,
+         1.344
+        ],
+        [
+         58,
+         1.345
+        ],
+        [
+         59,
+         1.357
+        ],
+        [
+         60,
+         1.372
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "label": "gain 0.1",
+       "lat": [
+        50,
+        1.02
+       ],
+       "ms": 1500
+      }
+     ]
+    },
+    {
+     "say": "That's the trade-off the trust dial controls. The Kalman filter doesn't hand you the dial directly. It sets it from Q and R.",
+     "do": [
+      {
+       "note": "fn",
+       "x": 400,
+       "y": 428,
+       "text": "low gain: smooth but slow  ·  high gain: fast but noisy",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From Apollo to trading desks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where did this come from? Rudolf Kálmán published it in 1960, for control and guidance engineering.",
+     "speak": "Where did this come from? Rudolf Kalman published it in 1960, for control and guidance engineering.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "how it reached trading",
+       "size": 26
+      },
+      {
+       "box": "h1",
+       "x": 30,
+       "y": 70,
+       "w": 230,
+       "h": 100,
+       "text": "1960",
+       "sub": "Kálmán: control",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Its first famous job was the Apollo program. It ran in the guidance computer, fusing noisy sensor readings into a reliable estimate of the spacecraft's position and speed.",
+     "do": [
+      {
+       "icon": "rk",
+       "name": "rocket",
+       "x": 95,
+       "y": 190,
+       "s": 1.0,
+       "label": "Apollo",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It reached economics once people treated a regression coefficient as a hidden state. Andrew Harvey's 1989 book made it part of the standard toolkit.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 100,
+       "text": "1989",
+       "sub": "Harvey's book",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ],
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "Then markets took it up on two fronts. On rates, the yield curve's level, slope and curvature became hidden states read off noisy bond yields. Diebold, Rudebusch and Aruoba's 2006 model is the reference case.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 540,
+       "y": 70,
+       "w": 230,
+       "h": 100,
+       "text": "2006",
+       "sub": "yield-curve states",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "h2",
+        "h3"
+       ],
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "In statistical arbitrage, a 2005 paper called Pairs Trading, by Elliott, van der Hoek and Malcolm, modelled the spread as a hidden mean-reverting state, observed with noise.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 285,
+       "y": 230,
+       "w": 485,
+       "h": 90,
+       "text": "2005: the spread as a hidden state",
+       "sub": "Elliott, van der Hoek & Malcolm",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Today it's the default way a desk tracks a drifting hedge ratio or beta in a pairs book.",
+     "do": [
+      {
+       "note": "hn",
+       "x": 520,
+       "y": 380,
+       "text": "today: the default for a drifting hedge ratio",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In finance, the main use is exactly what we built: time-varying parameter estimation. Take a number you'd normally get from a fixed regression, and track it as a drifting hidden state instead.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "how practitioners use it",
+       "size": 26
+      },
+      {
+       "box": "u1",
+       "x": 30,
+       "y": 70,
+       "w": 740,
+       "h": 80,
+       "text": "a hedge ratio · a market beta · a factor loading · a cointegrating slope",
+       "size": 20,
+       "sub": "each treated as a hidden number that drifts",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Ernest Chan's practitioner book does this for pairs: track the hedge ratio between two cointegrated instruments with a Kalman filter, instead of a rolling regression.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 30,
+       "y": 175,
+       "w": 230,
+       "h": 100,
+       "text": "takes in",
+       "sub": "a noisy hedge ratio",
+       "size": 22,
+       "tone": "none"
+      },
+      {
+       "box": "u3",
+       "x": 285,
+       "y": 175,
+       "w": 230,
+       "h": 100,
+       "text": "Kalman",
+       "sub": "ratio + how sure",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "u4",
+       "x": 540,
+       "y": 175,
+       "w": 230,
+       "h": 100,
+       "text": "hands on",
+       "sub": "a spread to trade",
+       "size": 22,
+       "tone": "none"
+      },
+      {
+       "arrow": [
+        "u2",
+        "u3"
+       ],
+       "tone": "none"
+      },
+      {
+       "arrow": [
+        "u3",
+        "u4"
+       ],
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "The spread that comes out is what the cointegration and mean-reversion classes turn into an entry signal.",
+     "do": [
+      {
+       "pulse": "u4"
+      }
+     ]
+    },
+    {
+     "say": "One boundary to know. This plain filter is the best possible estimator only when the state really follows a straight-line equation, and both noises are truly bell-shaped. For bent, nonlinear links, people use extensions: the Extended Kalman Filter, EKF, and the Unscented, UKF.",
+     "speak": "One boundary to know. This plain filter is the best possible estimator only when the state really follows a straight-line equation, and both noises are truly bell-shaped. For bent, nonlinear links, people use extensions: the Extended Kalman Filter, E K F, and the Unscented, U K F.",
+     "do": [
+      {
+       "box": "u5",
+       "x": 100,
+       "y": 310,
+       "w": 600,
+       "h": 90,
+       "text": "optimal only if linear + Gaussian",
+       "sub": "nonlinear: EKF (linearise) · UKF (sample points)",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfalls: the knobs are still knobs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the traps. The biggest one: treating Q and R as free knobs, and grid-searching them until the backtest looks good.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "pitfall: tuning Q and R on the backtest",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 75,
+       "w": 330,
+       "h": 90,
+       "text": "window length N",
+       "sub": "an honest, visible knob",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 430,
+       "y": 75,
+       "w": 330,
+       "h": 90,
+       "text": "tuned (Q, R) pair",
+       "sub": "the same knob, disguised",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "k1",
+        "k2"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The whole appeal was swapping an arbitrary window length for a principled recursion. But Q and R are choices too. Tune them for the best result, and you haven't escaped overfitting. You've moved it somewhere harder to see.",
+     "do": [
+      {
+       "note": "k3",
+       "x": 400,
+       "y": 200,
+       "text": "relocated, not removed: overfitting in disguise",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second trap: confusing adaptive with reactive. Set Q too large compared with R, and the steady gain approaches one. The estimate whipsaws with every noisy print. That's not more adaptive. It's under-damped.",
+     "do": [
+      {
+       "box": "k4",
+       "x": 40,
+       "y": 230,
+       "w": 720,
+       "h": 70,
+       "text": "Q too big → gain near 1 → chases every print",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. People call both a Kalman beta and a sixty-day rolling beta adaptive. Are they the same thing? Pause and decide.",
+     "ask": {
+      "q": "A Kalman beta and a 60-day rolling beta are both called 'adaptive'. Are they the same thing?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "No. The rolling window gives every day inside equal weight and every day outside zero: a hard cut-off you chose. The Kalman filter fades old information gradually, and its memory comes from Q over R, and can even change step to step. The two can look quite different, especially right after a real regime break.",
+     "do": [
+      {
+       "box": "k5",
+       "x": 40,
+       "y": 325,
+       "w": 720,
+       "h": 90,
+       "text": "rolling: hard cut-off you chose",
+       "sub": "Kalman: gradual fade, memory from Q and R, can change each step",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfalls: the hidden assumptions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Remember the state equation: today equals yesterday, plus a nudge. What is that actually assuming about the hedge ratio? Pause and decide.",
+     "ask": {
+      "q": "What does 'x = yesterday's x + w' assume about the hedge ratio?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "pitfall: the assumptions",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "eq": "a1",
+       "x": 400,
+       "y": 100,
+       "size": 38,
+       "parts": [
+        [
+         "x = yesterday's x + w",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It assumes a random walk. No trend pulling it up or down, and no mean reversion pulling it back to a home value. Just a random nudge each step, and given time it can wander anywhere.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 40,
+       "y": 150,
+       "w": 340,
+       "h": 90,
+       "text": "no trend",
+       "sub": "nothing pulls it one way",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "a3",
+       "x": 420,
+       "y": 150,
+       "w": 340,
+       "h": 90,
+       "text": "no home value",
+       "sub": "it can wander anywhere",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But a cointegrating slope might well have more structure than that. Then a mean-reverting state equation, like the Ornstein-Uhlenbeck form from the mean-reversion class, may be the more honest choice. That needs testing, not assuming.",
+     "do": [
+      {
+       "note": "a4",
+       "x": 400,
+       "y": 275,
+       "text": "maybe mean-reverting (OU) instead: test it, don't assume",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the bell-curve assumption can fail in ways that matter. Real returns often have fat tails. The filter is then still a reasonable estimator, but no longer provably the best. And its uncertainty, P, can understate real tail risk.",
+     "do": [
+      {
+       "box": "a5",
+       "x": 100,
+       "y": 310,
+       "w": 600,
+       "h": 90,
+       "text": "fat tails: still reasonable, not optimal",
+       "sub": "P can understate the real tail risk",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A Monday drill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's practise on an illustrative Monday. After the two worked days, the estimate is 1.311, with uncertainty about 0.0047. This morning's reading comes in at 1.60, far above anything you've seen.",
+     "speak": "Let's practise on an illustrative Monday. After the two worked days, the estimate is 1 point three one one, with uncertainty about nought point nought nought four seven. This morning's reading comes in at 1 point six nought, far above anything you've seen.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "an illustrative Monday",
+       "size": 26
+      },
+      {
+       "box": "m0",
+       "x": 150,
+       "y": 65,
+       "w": 500,
+       "h": 80,
+       "text": "x̂ 1.311 · P 0.0047 · reading 1.60",
+       "sub": "same Q = 0.0009 and R = 0.0100",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "You've got four choices. Move the hedge straight to 1.60. Run the update as specified. Raise Q until the filter would have caught this, then re-run the backtest. Or ignore it as an outlier. Which would you do? Pause and decide.",
+     "speak": "You've got four choices. Move the hedge straight to 1 point six nought. Run the update as specified. Raise Q until the filter would have caught this, then re-run the backtest. Or ignore it as an outlier. Which would you do? Pause and decide.",
+     "ask": {
+      "q": "Reading 1.60 against an estimate of 1.311. Which choice: jump to 1.60, run the update, raise Q, or ignore it?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "box": "o0",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "move straight to 1.60",
+       "size": 22,
+       "tone": "none"
+      },
+      {
+       "box": "o1",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "run the update as set",
+       "size": 22,
+       "tone": "none"
+      },
+      {
+       "box": "o2",
+       "x": 40,
+       "y": 260,
+       "w": 350,
+       "h": 80,
+       "text": "raise Q, re-backtest",
+       "size": 22,
+       "tone": "none"
+      },
+      {
+       "box": "o3",
+       "x": 410,
+       "y": 260,
+       "w": 350,
+       "h": 80,
+       "text": "ignore it, keep 1.311",
+       "size": 22,
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "Run the update. The prediction's uncertainty is 0.0047 plus 0.0009, which is 0.0056. So the gain is about 0.36, and the estimate moves about a third of the way, to roughly 1.415.",
+     "speak": "Run the update. The prediction's uncertainty is nought point nought nought four seven plus nought point nought nought nought nine, which is nought point nought nought five six. So the gain is about nought point three six, and the estimate moves about a third of the way, to roughly 1 point four one five.",
+     "do": [
+      {
+       "hide": "o1"
+      },
+      {
+       "box": "o1g",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "run the update as set",
+       "sub": "K ≈ 0.36 → about 1.415",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Jumping to 1.60 is a gain of one: trusting a single noisy reading completely. Raising Q is tuning on the answer you want, and it makes the filter chase every print from now on.",
+     "speak": "Jumping to 1 point six nought is a gain of one: trusting a single noisy reading completely. Raising Q is tuning on the answer you want, and it makes the filter chase every print from now on.",
+     "do": [
+      {
+       "cross": "o0"
+      },
+      {
+       "cross": "o2"
+      }
+     ]
+    },
+    {
+     "say": "Ignoring it is cautious, and right if it was a bad print. But if the relationship really moved, you've thrown away the only new information you have. One wild reading can't drag it all the way, but several in a row can move it steadily.",
+     "do": [
+      {
+       "dim": "o3"
+      },
+      {
+       "note": "mn",
+       "x": 400,
+       "y": 380,
+       "text": "illustrative, not a real episode: Q and R chosen in advance",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What did this desk's own tests find? The lesson's status box says the Kalman filter isn't built or tested for hedge ratios here. That box is now out of date.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 36,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "v0",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 70,
+       "text": "lesson box: \"not tested here\" is out of date",
+       "size": 21,
+       "sub": "a hedge-method test now includes Kalman",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A later test compared ways of sizing a hedge, Kalman among them, against the desk's sixty-day ratio. Twelve target and hedge sets, across gold, stock indices and currencies. About 2,450 days, each ratio built only from data before the day it hedges.",
+     "do": [
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 160,
+       "text": "desk test: hedge-method-comparison  ·  12 sets  ·  2,451 days, out of sample",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "The Kalman ratio removed about the same daily variance as the plain sixty-day ratio: about a fifth of a percentage point less, within noise. It added nothing reliable.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 40,
+       "y": 180,
+       "w": 340,
+       "h": 100,
+       "text": "Kalman: nothing reliable",
+       "size": 21,
+       "sub": "−0.23 points · within noise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The one method that held up, by a small margin, was a recency-weighted regression, EWMA. It removed about 1.1 percentage points more, and was better on all twelve sets. And the choice of pair mattered far more than the method.",
+     "speak": "The one method that held up, by a small margin, was a recency-weighted regression, E W M A. It removed about 1 point one percentage points more, and was better on all twelve sets. And the choice of pair mattered far more than the method.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 420,
+       "y": 180,
+       "w": 340,
+       "h": 100,
+       "text": "EWMA: held up, small",
+       "size": 21,
+       "sub": "+1.1 points · 12 of 12 sets",
+       "tone": "green"
+      },
+      {
+       "note": "t3",
+       "x": 400,
+       "y": 310,
+       "text": "the pair matters far more than the method",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Read it carefully. That's variance removed, not profit, with no costs, on daily bars. It doesn't say the Kalman filter can't help anywhere. It says that here, on this test, it wasn't shown to beat the plain ratio.",
+     "do": [
+      {
+       "note": "t4",
+       "x": 400,
+       "y": 360,
+       "text": "variance, not P&L · no costs · daily bars",
+       "size": 20
+      },
+      {
+       "note": "t5",
+       "x": 400,
+       "y": 400,
+       "text": "not shown to beat the 60-day ratio here",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Each step is predict, then update. Predict: carry the estimate forward, and grow its uncertainty by Q. Update: move part of the way towards the reading, by the gain, then shrink the uncertainty.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 36,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 65,
+       "w": 680,
+       "h": 85,
+       "text": "predict (P + Q), then update (move by K)",
+       "size": 22,
+       "sub": "run once per reading, forever",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The gain is derived, not chosen: prediction uncertainty over total uncertainty. It's Bayes' rule, one day at a time, and it settles at a level set by Q over R. No window length anywhere.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 85,
+       "text": "K = P ÷ (P + R): Bayes, day by day",
+       "size": 22,
+       "sub": "settles at a level set by Q ÷ R",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But Q and R are still choices. Tune them on the backtest, and the window-length overfit is just hiding. And on this desk's hedge test, Kalman didn't beat the plain sixty-day ratio.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 265,
+       "w": 680,
+       "h": 85,
+       "text": "don't tune Q and R on the backtest",
+       "size": 22,
+       "sub": "desk hedge test: no better than 60-day OLS",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator, practice rounds and the Monday drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: the live calculator, practice rounds and the drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
