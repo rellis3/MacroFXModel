@@ -1163,6 +1163,13 @@
    "lesson": "lessons/stationarity-acf-pacf.html"
   },
   {
+   "slug": "stochastic-pdes",
+   "title": "Stochastic PDEs, from scratch",
+   "minutes": 20,
+   "blurb": "When the thing moving at random is a whole curve, not one number: white noise with no value at a point, the mild solution, the whole forward curve as one equation, and why Hull-White is just its short end. No maths background needed.",
+   "lesson": "lessons/stochastic-pdes.html"
+  },
+  {
    "slug": "stress-testing-scenario-analysis",
    "title": "Stress tests and reverse stress tests, from scratch",
    "minutes": 18,
