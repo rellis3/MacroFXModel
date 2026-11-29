@@ -99,6 +99,13 @@
    "lesson": "lessons/central-bank-policy.html"
   },
   {
+   "slug": "change-point-detection",
+   "title": "Change-point detection, from scratch",
+   "minutes": 17,
+   "blurb": "A jar of coins that rings when something has really changed, the Bayesian version that keeps a list of hunches, and why every alarm is late by design. No maths background needed.",
+   "lesson": "lessons/change-point-detection.html"
+  },
+  {
    "slug": "cointegration",
    "title": "Cointegration, from scratch",
    "minutes": 21,
@@ -356,6 +363,13 @@
    "minutes": 19,
    "blurb": "How big to bet when you have a real edge: why betting everything goes broke, where the Kelly fraction comes from, why twice Kelly grows nothing, why half-Kelly is the practical default, and how LTCM showed what a calm-years variance does. No maths background needed.",
    "lesson": "lessons/kelly-criterion.html"
+  },
+  {
+   "slug": "limit-order-books",
+   "title": "Limit order books, from scratch",
+   "minutes": 18,
+   "blurb": "The ladder behind every quoted price: how orders queue, what a market order really pays as it walks the book, why your place in line can matter more than your price, and the October 2014 Treasury flash rally.",
+   "lesson": "lessons/limit-order-books.html"
   },
   {
    "slug": "limits-integrals-annuity-factors",

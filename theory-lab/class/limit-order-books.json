@@ -1,0 +1,2564 @@
+{
+ "slug": "limit-order-books",
+ "title": "Limit order books, from scratch",
+ "lesson": "lessons/limit-order-books.html",
+ "minutes": 18,
+ "blurb": "The ladder behind every quoted price: how orders queue, what a market order really pays as it walks the book, why your place in line can matter more than your price, and the October 2014 Treasury flash rally.",
+ "sources": [
+  "lessons/limit-order-books.html",
+  "js/deskEvidence.js: orderflow-lead, orderflow-lead-aggressor, footprint-absorption, flow-range-impact, hl-spread-estimator"
+ ],
+ "scenes": [
+  {
+   "title": "Behind the screen price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Open any trading screen and you see two prices. One to sell at, and one to buy at. Here, sell at 1.1004, or buy at 1.1005.",
+     "speak": "Open any trading screen and you see two prices. One to sell at, and one to buy at. Here, sell at 1 point one nought nought four, or buy at 1 point one nought nought five.",
+     "do": [
+      {
+       "box": "scr",
+       "x": 230,
+       "y": 66,
+       "w": 340,
+       "h": 110,
+       "text": "SELL 1.1004  |  BUY 1.1005",
+       "sub": "what the screen shows",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Those are only the top of a whole ladder of orders, waiting at other prices.",
+     "do": [
+      {
+       "note": "lad",
+       "x": 400,
+       "y": 220,
+       "text": "each price is the top of a ladder",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The market microstructure class showed why a spread exists, and why bigger orders move the price more. Both treated the market as one number.",
+     "do": [
+      {
+       "box": "mm",
+       "x": 60,
+       "y": 270,
+       "w": 320,
+       "h": 100,
+       "text": "microstructure class",
+       "sub": "spread and impact as one number",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "This class opens up the real object behind them: the limit order book.",
+     "do": [
+      {
+       "box": "lob",
+       "x": 420,
+       "y": 270,
+       "w": 320,
+       "h": 100,
+       "text": "this class",
+       "sub": "the ladder itself",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "mm",
+        "lob"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A deli counter",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a picture. A deli counter sells one item, but at several prices at once, and each price has its own line of customers.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 60,
+       "y": 70,
+       "w": 210,
+       "h": 80,
+       "text": "$5.00",
+       "sub": "3 in line",
+       "tone": "green"
+      },
+      {
+       "box": "d2",
+       "x": 295,
+       "y": 70,
+       "w": 210,
+       "h": 80,
+       "text": "$5.05",
+       "sub": "7 in line",
+       "tone": "blue"
+      },
+      {
+       "box": "d3",
+       "x": 530,
+       "y": 70,
+       "w": 210,
+       "h": 80,
+       "text": "$5.10",
+       "sub": "2 in line",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A new customer joining the $5.05 line doesn't cut in. They take a ticket and go to the back of that line. To be served there, everyone ahead of them has to be served, or walk away, first.",
+     "speak": "A new customer joining the five oh five line doesn't cut in. They take a ticket and go to the back of that line. To be served there, everyone ahead of them has to be served, or walk away, first.",
+     "do": [
+      {
+       "icon": "tk",
+       "name": "person",
+       "x": 350,
+       "y": 165,
+       "s": 0.8,
+       "tone": "amber",
+       "label": "joins at the back"
+      }
+     ]
+    },
+    {
+     "say": "Now a customer arrives who says: serve me now, whatever it costs.",
+     "do": [
+      {
+       "icon": "imp",
+       "name": "bolt",
+       "x": 80,
+       "y": 285,
+       "s": 0.8,
+       "tone": "red",
+       "label": "\"serve me now\""
+      }
+     ]
+    },
+    {
+     "say": "The counter fills them from the cheapest line first. If that runs out, it moves on to the next cheapest line, and so on, until the order is filled. That impatient customer is a market order.",
+     "do": [
+      {
+       "line": "path",
+       "points": [
+        [
+         165,
+         160
+        ],
+        [
+         400,
+         160
+        ],
+        [
+         635,
+         160
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "box": "mo",
+       "x": 230,
+       "y": 300,
+       "w": 510,
+       "h": 90,
+       "text": "market order: cheapest line first",
+       "sub": "then the next, until filled",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Everyone who was happy to wait in a line is called liquidity. The impatient order eats through those lines, and is said to consume it.",
+     "do": [
+      {
+       "note": "liq",
+       "x": 400,
+       "y": 420,
+       "text": "waiting orders = liquidity  ·  the impatient order consumes it",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two ladders",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real thing. A limit order book has two sides. The bid side holds every resting order to buy. The ask side, also called the offer, holds every resting order to sell.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 62,
+       "w": 230,
+       "h": 44,
+       "text": "1.1007    500",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 112,
+       "w": 230,
+       "h": 44,
+       "text": "1.1006    300",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 162,
+       "w": 230,
+       "h": 44,
+       "text": "1.1005    200",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "spr",
+       "x": 175.0,
+       "y": 227,
+       "text": "— spread —",
+       "size": 18
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 248,
+       "w": 230,
+       "h": 44,
+       "text": "1.1004    400",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 60,
+       "y": 298,
+       "w": 230,
+       "h": 44,
+       "text": "1.1003    250",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "b3",
+       "x": 60,
+       "y": 348,
+       "w": 230,
+       "h": 44,
+       "text": "1.1002    600",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "hask",
+       "x": 520,
+       "y": 100,
+       "text": "asks: orders to SELL",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "hbid",
+       "x": 520,
+       "y": 300,
+       "text": "bids: orders to BUY",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Bids run from the highest price down; the top one is the best bid. Asks run from the lowest price up; the bottom one is the best ask.",
+     "do": [
+      {
+       "pulse": "a1"
+      },
+      {
+       "pulse": "b1"
+      },
+      {
+       "note": "ba",
+       "x": 520,
+       "y": 178,
+       "text": "best ask 1.1005  ·  best bid 1.1004",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Each distinct price is called a level. A level's size is the total amount resting there, added up across every order at that exact price.",
+     "do": [
+      {
+       "note": "lvl",
+       "x": 520,
+       "y": 240,
+       "text": "level = one price  ·  size = all of it",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "And that's the key point. A level isn't one order. It's a queue of many orders from many traders, waiting their turn at that price.",
+     "do": [
+      {
+       "box": "q",
+       "x": 330,
+       "y": 345,
+       "w": 420,
+       "h": 60,
+       "text": "one level = a queue of orders",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Spread and depth",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two numbers fall straight out of this ladder. They are the standard liquidity measures every desk watches.",
+     "do": [
+      {
+       "box": "a3x",
+       "x": 60,
+       "y": 62,
+       "w": 230,
+       "h": 44,
+       "text": "1.1007    500",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "a2x",
+       "x": 60,
+       "y": 112,
+       "w": 230,
+       "h": 44,
+       "text": "1.1006    300",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "a1x",
+       "x": 60,
+       "y": 162,
+       "w": 230,
+       "h": 44,
+       "text": "1.1005    200",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "sprx",
+       "x": 175.0,
+       "y": 227,
+       "text": "— spread —",
+       "size": 18
+      },
+      {
+       "box": "b1x",
+       "x": 60,
+       "y": 248,
+       "w": 230,
+       "h": 44,
+       "text": "1.1004    400",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "b2x",
+       "x": 60,
+       "y": 298,
+       "w": 230,
+       "h": 44,
+       "text": "1.1003    250",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "b3x",
+       "x": 60,
+       "y": 348,
+       "w": 230,
+       "h": 44,
+       "text": "1.1002    600",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The first is the spread: the best ask minus the best bid. 1.1005 minus 1.1004 is 0.0001, which is one pip. It's the cost of demanding to trade immediately, in either direction, right now.",
+     "speak": "The first is the spread: the best ask minus the best bid. 1 point one nought nought five minus 1 point one nought nought four is nought point nought nought nought one, which is one pip. It's the cost of demanding to trade immediately, in either direction, right now.",
+     "do": [
+      {
+       "eq": "sp",
+       "x": 540,
+       "y": 90,
+       "size": 28,
+       "parts": [
+        [
+         "spread = ",
+         "a"
+        ],
+        [
+         "1.1005",
+         "ask",
+         "red"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "1.1004",
+         "bid",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "sp1",
+       "x": 540,
+       "y": 135,
+       "text": "= 0.0001 = 1 pip",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The second is depth: how much size is resting at and near the best prices. Here, 200 on the ask side at the top, and 400 on the bid side.",
+     "do": [
+      {
+       "pulse": "a1x"
+      },
+      {
+       "pulse": "b1x"
+      },
+      {
+       "box": "dp",
+       "x": 330,
+       "y": 180,
+       "w": 420,
+       "h": 80,
+       "text": "depth at the top",
+       "sub": "200 on the ask · 400 on the bid",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A tight spread with lots of size is a liquid market. A wide spread with thin size is an illiquid one, the high lambda world from Kyle's model.",
+     "do": [
+      {
+       "box": "liq",
+       "x": 330,
+       "y": 275,
+       "w": 200,
+       "h": 80,
+       "text": "tight + deep",
+       "sub": "liquid",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "ill",
+       "x": 550,
+       "y": 275,
+       "w": 200,
+       "h": 80,
+       "text": "wide + thin",
+       "sub": "illiquid",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two numbers, one question: what does trading right now cost?",
+     "do": [
+      {
+       "note": "same",
+       "x": 540,
+       "y": 395,
+       "text": "two numbers, one question:",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "same2",
+       "x": 540,
+       "y": 422,
+       "text": "what does trading now cost?",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rule one: price priority",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "When a market order arrives, the exchange's matching engine must decide who gets filled first. Rule one is price priority: better prices always fill before worse ones.",
+     "do": [
+      {
+       "note": "two",
+       "x": 400,
+       "y": 44,
+       "text": "who gets filled first?",
+       "size": 28
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 80,
+       "text": "1. price priority",
+       "sub": "better prices always fill first",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "An incoming market buy always takes the lowest ask in full, before it is ever allowed to touch the next one up. No order can skip a better price to reach a worse one.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 240,
+       "y": 300,
+       "w": 320,
+       "h": 44,
+       "text": "1.1005  first, in full",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "l2",
+       "x": 240,
+       "y": 240,
+       "w": 320,
+       "h": 44,
+       "text": "1.1006  only after that",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "l3",
+       "x": 240,
+       "y": 180,
+       "w": 320,
+       "h": 44,
+       "text": "1.1007  only after that",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "line": "up",
+       "points": [
+        [
+         600,
+         322
+        ],
+        [
+         600,
+         202
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "upn",
+       "x": 615,
+       "y": 262,
+       "text": "↑ in this order",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      },
+      {
+       "note": "nsk",
+       "x": 400,
+       "y": 390,
+       "text": "no skipping a better price",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rule two: first come, first served",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Rule two is time priority, within a price. Among all the orders at the exact same price, the one that arrived first is filled first. Strictly first in, first out, often written FIFO.",
+     "speak": "Rule two is time priority, within a price. Among all the orders at the exact same price, the one that arrived first is filled first. Strictly first in, first out, often written fife oh.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 66,
+       "w": 680,
+       "h": 80,
+       "text": "2. time priority, within a price",
+       "sub": "first in, first out (FIFO)",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "An order placed a millisecond earlier is filled completely ahead of one placed a millisecond later, whatever their sizes.",
+     "do": [
+      {
+       "chip": "o1",
+       "x": 80,
+       "y": 200,
+       "text": "first: 10",
+       "tone": "green"
+      },
+      {
+       "chip": "o2",
+       "x": 230,
+       "y": 200,
+       "text": "second: 50",
+       "tone": "blue"
+      },
+      {
+       "chip": "o3",
+       "x": 400,
+       "y": 200,
+       "text": "third: 1,000",
+       "tone": "blue"
+      },
+      {
+       "note": "dir",
+       "x": 160,
+       "y": 250,
+       "text": "← served from the front",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "It's a checkout line. Cheapest price is served first, and among people at that price, whoever joined the line first. No cutting, however big your cart.",
+     "do": [
+      {
+       "icon": "cl",
+       "name": "crowd",
+       "x": 600,
+       "y": 170,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "a checkout line"
+      }
+     ]
+    },
+    {
+     "say": "Together, these two rules are called price time priority. It's the default at most modern electronic exchanges, across shares, futures and currencies.",
+     "do": [
+      {
+       "box": "ptp",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 80,
+       "text": "price-time priority",
+       "sub": "the rule to know first",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The consequence is big. When you joined a price matters as much as what price you joined at. An order at the back of a long queue can wait all session with no fill.",
+     "do": [
+      {
+       "note": "when",
+       "x": 400,
+       "y": 425,
+       "text": "WHEN you joined matters as much as the price",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The exception: pro-rata",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A small number of venues, common in some futures markets, use a different rule called pro-rata matching.",
+     "speak": "A small number of venues, common in some futures markets, use a different rule called pro rah-ta matching.",
+     "do": [
+      {
+       "note": "pr",
+       "x": 400,
+       "y": 44,
+       "text": "pro-rata: shared out by size",
+       "size": 28,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "An incoming order is shared out across everyone at a price, in proportion to their size, whatever order they arrived in.",
+     "do": [
+      {
+       "box": "fifo",
+       "x": 60,
+       "y": 90,
+       "w": 320,
+       "h": 120,
+       "text": "FIFO",
+       "sub": "fills front to back",
+       "tone": "blue"
+      },
+      {
+       "box": "prr",
+       "x": 420,
+       "y": 90,
+       "w": 320,
+       "h": 120,
+       "text": "pro-rata",
+       "sub": "fills in proportion to size",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Question for you. Under FIFO, what kind of trader gets the advantage? And under pro-rata? Pause and decide.",
+     "speak": "Question for you. Under fife oh, what kind of trader gets the advantage? And under pro rah-ta? Pause and decide.",
+     "ask": {
+      "q": "Under FIFO, what wins you fills at a price? And under pro-rata matching?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "qq",
+       "x": 400,
+       "y": 260,
+       "text": "FIFO rewards … ?    pro-rata rewards … ?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "FIFO rewards being early to a price. A huge order placed later still waits behind a tiny one placed earlier. Pro-rata rewards being large at a price: a big resting order gets a big slice straight away.",
+     "speak": "fife oh rewards being early to a price. A huge order placed later still waits behind a tiny one placed earlier. Pro rah-ta rewards being large at a price: a big resting order gets a big slice straight away.",
+     "do": [
+      {
+       "hide": "qq"
+      },
+      {
+       "sub": "fifo",
+       "text": "rewards being EARLY"
+      },
+      {
+       "sub": "prr",
+       "text": "rewards being LARGE"
+      }
+     ]
+    },
+    {
+     "say": "So check which rule a venue uses before assuming FIFO.",
+     "speak": "So check which rule a venue uses before assuming fife oh.",
+     "do": [
+      {
+       "box": "chk",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 80,
+       "text": "check the venue's rule before assuming FIFO",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Limit orders and market orders",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There are two basic kinds of order. A limit order names a price and a side, and rests in the book until it's matched, cancelled, or it expires. It provides liquidity.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 44,
+       "text": "providing vs taking",
+       "size": 28
+      },
+      {
+       "box": "lim",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 130,
+       "text": "LIMIT order\nnames a price, waits",
+       "sub": "provides liquidity",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Its trader accepts not knowing whether, or when, it fills, in exchange for a better price.",
+     "do": [
+      {
+       "note": "ln",
+       "x": 220,
+       "y": 240,
+       "text": "unsure IF it fills",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A market order names only a size and a side. No price. It demands to trade immediately against whatever is resting, at whatever price that takes. It takes liquidity.",
+     "do": [
+      {
+       "box": "mkt",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 130,
+       "text": "MARKET order\nsize only, trades now",
+       "sub": "takes liquidity",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "mn",
+       "x": 580,
+       "y": 240,
+       "text": "unsure WHAT it pays",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Think of a bike. A limit order is posting, I'll sell my bike for exactly 200 dollars, and waiting for a buyer. A market order is walking into a shop and saying, give me a bike now, whatever it costs.",
+     "speak": "Think of a bike. A limit order is posting, I'll sell my bike for exactly two hundred dollars, and waiting for a buyer. A market order is walking into a shop and saying, give me a bike now, whatever it costs.",
+     "do": [
+      {
+       "box": "bike",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 90,
+       "text": "\"sell for exactly $200\"  vs  \"a bike now, any price\"",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Walking the book",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the worked example. A market buy for 600 units hits our ask side. The best level has only 200.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 50,
+       "y": 110,
+       "w": 230,
+       "h": 50,
+       "text": "1.1007    500",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "w2",
+       "x": 50,
+       "y": 170,
+       "w": 230,
+       "h": 50,
+       "text": "1.1006    300",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "w1",
+       "x": 50,
+       "y": 230,
+       "w": 230,
+       "h": 50,
+       "text": "1.1005    200",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "ord",
+       "x": 50,
+       "y": 310,
+       "w": 230,
+       "h": 80,
+       "text": "market buy",
+       "sub": "600 units",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 60,
+       "size": 24,
+       "parts": [
+        [
+         "cost = ",
+         "a"
+        ],
+        [
+         "200(1.1005)",
+         "l1",
+         "amber",
+         true
+        ],
+        [
+         " + 300(1.1006)",
+         "l2",
+         "amber",
+         true
+        ],
+        [
+         " + 100(1.1007)",
+         "l3",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Level one. It takes all 200 units at 1.1005. That costs 220.10. There are still 400 to fill.",
+     "speak": "Level one. It takes all 200 units at 1 point one nought nought five. That costs 220 point one nought. There are still 400 to fill.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "l1"
+      },
+      {
+       "hl": "c",
+       "part": "l1",
+       "tone": "amber"
+      },
+      {
+       "cross": "w1"
+      },
+      {
+       "sub": "ord",
+       "text": "400 still to fill"
+      },
+      {
+       "note": "n1",
+       "x": 540,
+       "y": 140,
+       "text": "level 1: 220.10, 400 to go",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Level two, one step worse. It takes all 300 units at 1.1006. The running cost is 550.28. Now 100 still to fill.",
+     "speak": "Level two, one step worse. It takes all 300 units at 1 point one nought nought six. The running cost is 550 point two eight. Now 100 still to fill.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "l2"
+      },
+      {
+       "hl": "c",
+       "part": "l2",
+       "tone": "amber"
+      },
+      {
+       "cross": "w2"
+      },
+      {
+       "sub": "ord",
+       "text": "100 still to fill"
+      },
+      {
+       "note": "n2",
+       "x": 540,
+       "y": 190,
+       "text": "level 2: 550.28, 100 to go",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Level three. It needs only 100 of the 500 resting there. The other 400 stay in the book for the next order. Total cost: 660.35.",
+     "speak": "Level three. It needs only 100 of the 500 resting there. The other 400 stay in the book for the next order. Total cost: 660 point three five.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "l3"
+      },
+      {
+       "hl": "c",
+       "part": "l3",
+       "tone": "amber"
+      },
+      {
+       "sub": "ord",
+       "text": "done: 600 filled"
+      },
+      {
+       "note": "w3n",
+       "x": 292,
+       "y": 135,
+       "text": "← 400 stay",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "note": "n3",
+       "x": 540,
+       "y": 240,
+       "text": "level 3: 660.35, done",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's walking the book. When a market order is bigger than the best level, it doesn't fail or wait. It fills level after level, at worse and worse prices, until it's done.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "box": "wtb",
+       "x": 330,
+       "y": 310,
+       "w": 420,
+       "h": 80,
+       "text": "walking the book",
+       "sub": "level after level, worse each time",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What it really paid",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what price did the order really pay? Divide the total cost by the units filled. That's the volume weighted average price, or VWAP.",
+     "speak": "So what price did the order really pay? Divide the total cost by the units filled. That's the volume weighted average price, or V WAP.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 80,
+       "size": 36,
+       "parts": [
+        [
+         "VWAP = ",
+         "a"
+        ],
+        [
+         "660.35",
+         "num",
+         "amber"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "600",
+         "den",
+         "blue"
+        ],
+        [
+         " ≈ 1.10058",
+         "ans",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each level's price is weighted by how much was actually filled there. Work it out, and you get about 1.10058.",
+     "speak": "Each level's price is weighted by how much was actually filled there. Work it out, and you get about 1 point one nought nought five eight.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "ans"
+      },
+      {
+       "hl": "v",
+       "part": "ans",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Compare that with the 1.1005 on the screen. The gap, divided by one pip, is about 0.83 pips. That's the cost of walking the book, read straight off the ladder.",
+     "speak": "Compare that with the 1 point one nought nought five on the screen. The gap, divided by one pip, is about nought point eight three pips. That's the cost of walking the book, read straight off the ladder.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "eq": "pp",
+       "x": 400,
+       "y": 170,
+       "size": 30,
+       "parts": [
+        [
+         "(1.10058 − 1.10050) / 0.0001",
+         "a"
+        ],
+        [
+         "  ≈  0.83 pips worse",
+         "b",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And look what it left behind. The best ask is now 1.1007, two steps up. The spread has gone from one pip to three.",
+     "speak": "And look what it left behind. The best ask is now 1 point one nought nought seven, two steps up. The spread has gone from one pip to three.",
+     "do": [
+      {
+       "box": "left",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 80,
+       "text": "best ask now 1.1007",
+       "sub": "spread: 1 pip → 3 pips",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Kyle's Δp = λQ is a smooth approximation of this ladder.",
+     "speak": "Kyle's delta p equals lambda Q is a smooth approximation of this ladder.",
+     "do": [
+      {
+       "eq": "ky",
+       "x": 400,
+       "y": 370,
+       "size": 32,
+       "parts": [
+        [
+         "Δp = λQ",
+         "a",
+         "blue"
+        ],
+        [
+         "   ≈  the ladder, smoothed",
+         "b"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The depth chart",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Desks often draw the ladder sideways, as a depth chart. Bids on the left, asks on the right. Each bar is the total size resting from the middle out to that price.",
+     "do": [
+      {
+       "chart": "dc",
+       "x": 40,
+       "y": 62,
+       "w": 470,
+       "h": 360,
+       "title": "cumulative size, away from the mid",
+       "xd": [
+        -4,
+        4
+       ],
+       "yd": [
+        0,
+        1450
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1,000"
+        ]
+       ],
+       "xt": [
+        [
+         -3,
+         "1.1002"
+        ],
+        [
+         -2,
+         "1.1003"
+        ],
+        [
+         -1,
+         "1.1004"
+        ],
+        [
+         1,
+         "1.1005"
+        ],
+        [
+         2,
+         "1.1006"
+        ],
+        [
+         3,
+         "1.1007"
+        ]
+       ]
+      },
+      {
+       "bars": "bb",
+       "chart": "dc",
+       "bw": 40,
+       "data": [
+        [
+         -1,
+         400,
+         "400",
+         "green"
+        ],
+        [
+         -2,
+         650,
+         "650",
+         "green"
+        ],
+        [
+         -3,
+         1250,
+         "1,250",
+         "green"
+        ]
+       ]
+      },
+      {
+       "bars": "ab",
+       "chart": "dc",
+       "bw": 40,
+       "data": [
+        [
+         1,
+         200,
+         "200",
+         "red"
+        ],
+        [
+         2,
+         500,
+         "500",
+         "red"
+        ],
+        [
+         3,
+         1000,
+         "1,000",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Both sides step up away from the middle.",
+     "do": [
+      {
+       "box": "shape",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "steps up\naway from mid",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now shade what our 600 unit order ate. All of level one, all of level two, and only part of level three.",
+     "do": [
+      {
+       "bars": "eat",
+       "chart": "dc",
+       "bw": 40,
+       "data": [
+        [
+         1,
+         200,
+         "",
+         "amber"
+        ],
+        [
+         2,
+         500,
+         "",
+         "amber"
+        ],
+        [
+         3,
+         600,
+         "600",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "box": "ate",
+       "x": 540,
+       "y": 200,
+       "w": 230,
+       "h": 100,
+       "text": "amber = eaten",
+       "sub": "by the 600 buy",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The other 400 units at 1.1007 still sit there.",
+     "speak": "The other 400 units at 1 point one nought nought seven still sit there.",
+     "do": [
+      {
+       "box": "part",
+       "x": 540,
+       "y": 320,
+       "w": 230,
+       "h": 100,
+       "text": "400 still\nresting at 1.1007",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Smaller orders, thinner books",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Same ladder: 200, 300 and 500 units. But the market buy is only 450 units. What does it pay on average, and why is it different? Pause and work it out.",
+     "ask": {
+      "q": "A 450-unit market buy against 200 @ 1.1005, 300 @ 1.1006, 500 @ 1.1007: what VWAP does it pay?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 66,
+       "w": 330,
+       "h": 80,
+       "text": "market buy 450",
+       "sub": "VWAP = ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It takes all 200 at the best level, then 250 at level two, and never touches level three. The average is 495.25 over 450, about 1.10056.",
+     "speak": "It takes all 200 at the best level, then 250 at level two, and never touches level three. The average is 495 point two five over 450, about 1 point one nought nought five six.",
+     "do": [
+      {
+       "sub": "t1",
+       "text": "≈ 1.10056, closer to the top"
+      },
+      {
+       "note": "t1n",
+       "x": 225,
+       "y": 175,
+       "text": "200 + 250, never reaches level 3",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Closer to the top than the 600 unit order: cost rises with size, Kyle's claim as plain arithmetic.",
+     "do": [
+      {
+       "pulse": "t1"
+      }
+     ]
+    },
+    {
+     "say": "Now keep the 600 units, but thin out the best level to only 50. The average is now about 1.33 pips worse than 1.1005, not 0.83. More of the order lands on worse levels.",
+     "speak": "Now keep the 600 units, but thin out the best level to only 50. The average is now about 1 point three three pips worse than 1 point one nought nought five, not nought point eight three. More of the order lands on worse levels.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 410,
+       "y": 66,
+       "w": 330,
+       "h": 80,
+       "text": "best level only 50",
+       "sub": "≈ 1.33 pips worse",
+       "tone": "red"
+      },
+      {
+       "note": "t2n",
+       "x": 575,
+       "y": 175,
+       "text": "50 + 300 + 250",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Here's a deeper question. Why is a market order's average price always at least as bad as the best quoted price it started at? And when does that gap get large? Pause and think.",
+     "ask": {
+      "q": "Why is a market order's average price never better than the best quote, and when is the gap large?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q4",
+       "x": 400,
+       "y": 240,
+       "text": "why never better than the top?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Price priority forces the first units to fill at the best price. Every unit after that can only fill there or worse, never better. So the average can only be pulled away from the best price. The gap gets large when the order is big compared with the size resting at the first few levels.",
+     "do": [
+      {
+       "hide": "q4"
+      },
+      {
+       "box": "ans",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 110,
+       "text": "first units at the best price, the rest only worse",
+       "sub": "gap is large when size is big vs depth at the top",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Queue position",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now switch sides, to a resting limit order. The most useful number isn't how close your price is. It's how much size is ahead of you in your own queue.",
+     "do": [
+      {
+       "note": "a",
+       "x": 400,
+       "y": 44,
+       "text": "A = size ahead of you, at your exact price",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Call that A. Your order can't get a single unit of fill until all of A has gone. And A only shrinks two ways.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 110,
+       "size": 28,
+       "parts": [
+        [
+         "A_new = A_old",
+         "a"
+        ],
+        [
+         " − matched",
+         "m",
+         "blue",
+         true
+        ],
+        [
+         " − cancelled",
+         "c",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Matched: an incoming order trades against your queue.",
+     "do": [
+      {
+       "reveal": "q",
+       "part": "m"
+      },
+      {
+       "hl": "q",
+       "part": "m",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Or cancelled: traders ahead of you leave, which helps you too.",
+     "do": [
+      {
+       "reveal": "q",
+       "part": "c"
+      },
+      {
+       "hl": "q",
+       "part": "c",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A small example. You join the back of the best bid queue with 800 units ahead of you. A market sell of 300 arrives. Every one of those 300 comes from the front, from the orders that got there before you.",
+     "do": [
+      {
+       "hl": "q"
+      },
+      {
+       "box": "qa",
+       "x": 50,
+       "y": 180,
+       "w": 300,
+       "h": 90,
+       "text": "before: A = 800",
+       "sub": "you join at the back",
+       "tone": "blue"
+      },
+      {
+       "box": "qb",
+       "x": 430,
+       "y": 180,
+       "w": 320,
+       "h": 90,
+       "text": "after: A = 500",
+       "sub": "a 300 sell, all from ahead",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "qa",
+        "qb"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "You've moved 300 closer, but you're still 500 away from a single fill. You're waiting for other people's trades to happen to you.",
+     "do": [
+      {
+       "box": "qc",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 80,
+       "text": "still 500 away · no fill yet",
+       "sub": "your fill depends on flow ahead of you",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two market makers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A real-world scenario. A market making desk posts a limit buy at the best bid, the moment the session opens, when the queue is empty. It's first in line.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 70,
+       "w": 320,
+       "h": 100,
+       "text": "desk 1",
+       "sub": "joined an empty queue",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Thirty seconds later, a second desk posts the same size at the same price, with 2,000 units already queued ahead of it.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 420,
+       "y": 70,
+       "w": 320,
+       "h": 100,
+       "text": "desk 2",
+       "sub": "2,000 units ahead",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Over the next few minutes only 1,500 units of selling arrive at that price. What single number explains why these two identical orders end up so differently, and what does it depend on? Pause and decide.",
+     "ask": {
+      "q": "Same price, same size. What single number explains the different outcomes, and what does it depend on?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q3",
+       "x": 400,
+       "y": 215,
+       "text": "1,500 units of selling arrive. Which number decides?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The size ahead, A: zero for desk one, 2,000 for desk two. It depends only on arrival time, and how fast the orders ahead get matched or cancelled.",
+     "do": [
+      {
+       "hide": "q3"
+      },
+      {
+       "sub": "m1",
+       "text": "A = 0"
+      },
+      {
+       "sub": "m2",
+       "text": "A = 2,000"
+      }
+     ]
+    },
+    {
+     "say": "So the 1,500 units fill from the front. Desk one is filled completely and earns the spread. Desk two moves from 2,000 behind to 500 behind, and has not one unit of fill.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 250,
+       "w": 320,
+       "h": 90,
+       "text": "filled",
+       "sub": "earns the spread",
+       "tone": "green"
+      },
+      {
+       "box": "r2",
+       "x": 420,
+       "y": 250,
+       "w": 320,
+       "h": 90,
+       "text": "500 still ahead",
+       "sub": "no fill at all",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Same price, same size, same risk. Thirty seconds of queue position made the whole difference.",
+     "do": [
+      {
+       "note": "fin",
+       "x": 400,
+       "y": 390,
+       "text": "queue position can matter more than price",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It happened: 15 October 2014",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real episode. US government bonds, Treasuries, are usually called the deepest market there is.",
+     "do": [
+      {
+       "icon": "gv",
+       "name": "govt",
+       "x": 60,
+       "y": 60,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "US Treasuries"
+      }
+     ]
+    },
+    {
+     "say": "On the morning of 15 October 2014 yields were already falling. US retail sales came in weaker than expected at 8:30 in the morning, New York time. Trading was heavy.",
+     "speak": "On the morning of the fifteenth of October, twenty fourteen yields were already falling. US retail sales came in weaker than expected at eight thirty in the morning, New York time. Trading was heavy.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 220,
+       "y": 70,
+       "w": 520,
+       "h": 80,
+       "text": "8:30: weak retail sales",
+       "sub": "yields already falling, heavy trading",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then, between 9:33 and 9:45, the 10-year yield fell about 16 basis points, and rose straight back again. A falling yield means bond prices jumped up, then fell back.",
+     "speak": "Then, between nine thirty-three and nine forty-five, the ten year yield fell about sixteen basis points, and rose straight back again. A falling yield means bond prices jumped up, then fell back.",
+     "do": [
+      {
+       "line": "yl",
+       "points": [
+        [
+         160,
+         230
+        ],
+        [
+         300,
+         232
+        ],
+        [
+         380,
+         380
+        ],
+        [
+         460,
+         236
+        ],
+        [
+         640,
+         232
+        ]
+       ],
+       "tone": "red",
+       "width": 4
+      },
+      {
+       "note": "yln",
+       "x": 380,
+       "y": 412,
+       "text": "about 16 basis points down and back, in 12 minutes",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "ylt",
+       "x": 380,
+       "y": 200,
+       "text": "9:33 to 9:45",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A move that size, that fast, in that market, was almost unheard of. A later joint report by the Treasury, the Fed and the regulators found no clear news in that window to explain it.",
+     "do": [
+      {
+       "box": "nn",
+       "x": 520,
+       "y": 270,
+       "w": 240,
+       "h": 80,
+       "text": "no clear news",
+       "sub": "in the window",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A thin ladder under stress",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What the report did find is this lesson's ladder, under stress. Trading volume was very high. But the size resting at the best bid and offer was thin all morning, and got thinner.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 66,
+       "w": 230,
+       "h": 90,
+       "text": "volume: huge",
+       "sub": "depth: thin",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Bank dealers, the traditional market makers, pulled back their resting orders.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 285,
+       "y": 66,
+       "w": 225,
+       "h": 90,
+       "text": "bank dealers",
+       "sub": "pull back orders",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Automated trading firms made up most of the volume and kept trading. But they showed little size at any one price, and cancelled and replaced quotes quickly.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 515,
+       "y": 66,
+       "w": 260,
+       "h": 90,
+       "text": "automated firms",
+       "sub": "little size, fast cancels",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So each market order took the top, found little behind it, and moved on, level after level. A thin ladder plus heavy one-way flow was enough.",
+     "do": [
+      {
+       "box": "c4",
+       "x": 140,
+       "y": 190,
+       "w": 520,
+       "h": 90,
+       "text": "orders walk level after level",
+       "sub": "the price steps through the ladder",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c2",
+        "c4"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Put it in our worked example's terms. Cut every level to a tenth, and the same 600 unit order walks right through the ladder and keeps going. The last trade becomes the new price.",
+     "do": [
+      {
+       "box": "c5",
+       "x": 140,
+       "y": 300,
+       "w": 520,
+       "h": 80,
+       "text": "every level ÷ 10 → the order runs out of book",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The deli had its busiest day ever, but each line had only one or two people in it.",
+     "do": [
+      {
+       "note": "deli",
+       "x": 400,
+       "y": 418,
+       "text": "busiest day, shortest lines",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Our worked example treated the book as a fixed photograph. October 2014 shows two things that photo leaves out.",
+     "speak": "Our worked example treated the book as a fixed photograph. October twenty fourteen shows two things that photo leaves out.",
+     "do": [
+      {
+       "icon": "ph",
+       "name": "scroll",
+       "x": 60,
+       "y": 60,
+       "s": 0.8,
+       "tone": "blue",
+       "label": "a photograph"
+      }
+     ]
+    },
+    {
+     "say": "First, volume is not depth. A market can trade huge size with very little resting at any one price, because the same liquidity is posted, hit and replaced in a fraction of a second.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 200,
+       "y": 66,
+       "w": 540,
+       "h": 90,
+       "text": "1. volume is not depth",
+       "sub": "posted, hit and replaced in a blink",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Second, resting size reacts. Market makers cancel in response to the very flow that's about to hit them. So the depth you see when you decide isn't the depth left when your order arrives.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 200,
+       "y": 180,
+       "w": 540,
+       "h": 90,
+       "text": "2. depth runs away",
+       "sub": "what you see is not what you get",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A busy tape, lots of trades, is activity. It isn't information, and it isn't depth.",
+     "do": [
+      {
+       "note": "act",
+       "x": 470,
+       "y": 320,
+       "text": "heavy volume = activity, not depth",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The drill: a hedge in the rally",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's use that. It's about 9:35 that morning, yields falling fast, no headline, huge volume. You must buy a large block of 10-year notes for a client hedge, and the size at the best offer is small.",
+     "speak": "Let's use that. It's about nine thirty-five that morning, yields falling fast, no headline, huge volume. You must buy a large block of ten year notes for a client hedge, and the size at the best offer is small.",
+     "do": [
+      {
+       "box": "dr",
+       "x": 60,
+       "y": 66,
+       "w": 680,
+       "h": 90,
+       "text": "9:35 · big block to buy · thin offer",
+       "sub": "huge volume, no news",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Send it all as one market order? Or work it, with limit orders near the top and buying in slices as depth refills? Pause and decide.",
+     "ask": {
+      "q": "Thin offer, huge volume, no news: one big market order, or work the order in slices?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "o1",
+       "x": 60,
+       "y": 180,
+       "w": 320,
+       "h": 90,
+       "text": "one market order",
+       "sub": "volume can absorb it?",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "o2",
+       "x": 420,
+       "y": 180,
+       "w": 320,
+       "h": 90,
+       "text": "work the order",
+       "sub": "limits + slices",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Working it. Volume isn't depth, so one big market order would walk level after level, at the worst prices of a move with no news behind it.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "pulse": "o2"
+      }
+     ]
+    },
+    {
+     "say": "With no news driving it, patience costs little, and check real depth before each slice. Anyone who bought at market at the low in yields paid the top of a move that reversed within minutes.",
+     "do": [
+      {
+       "note": "drn",
+       "x": 400,
+       "y": 320,
+       "text": "check depth before each slice",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How desks use this",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do desks use the ladder? One: read depth before sizing. Check what's resting near the top, to estimate how many levels an order will walk, and what it'll pay. The same arithmetic as our example, run live.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how desks use the ladder",
+       "size": 28
+      },
+      {
+       "box": "u1",
+       "x": 50,
+       "y": 70,
+       "w": 340,
+       "h": 110,
+       "text": "1. read depth first",
+       "sub": "estimate the walk",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: choose limit or market on purpose. Most execution algorithms are, at heart, a policy for making that choice order by order. That's the execution algorithms class.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 70,
+       "w": 340,
+       "h": 110,
+       "text": "2. limit or market",
+       "sub": "on purpose, order by order",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three: race to be first in the queue, and track your place in it live.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 50,
+       "y": 200,
+       "w": 340,
+       "h": 110,
+       "text": "3. race to the front",
+       "sub": "and track your place",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four: split an order across levels. Rest part of it as limit orders near the top, and cross the spread only for the urgent remainder.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 200,
+       "w": 340,
+       "h": 110,
+       "text": "4. split it",
+       "sub": "rest some, take the rest",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And for a big order spread out over time, the Almgren-Chriss class picks up exactly here.",
+     "speak": "And for a big order spread out over time, the Almgren Chriss class picks up exactly here.",
+     "do": [
+      {
+       "note": "ac",
+       "x": 400,
+       "y": 360,
+       "text": "next: market impact and Almgren-Chriss",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four mistakes to avoid. One: assuming the quoted price is what you'll pay. The best price is only the price for the first unit. Anything bigger than that level walks the book.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where this goes wrong",
+       "size": 28,
+       "tone": "red"
+      },
+      {
+       "box": "p1",
+       "x": 50,
+       "y": 70,
+       "w": 340,
+       "h": 110,
+       "text": "quote = my price",
+       "sub": "only for the first unit",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: treating displayed depth as fixed. A snapshot is a photo of one instant, and orders are cancelled and replaced all the time. Backtests that trust one stale snapshot overstate what was really there.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 70,
+       "w": 340,
+       "h": 110,
+       "text": "depth is fixed",
+       "sub": "a photo, not a guarantee",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: ignoring queue position. Assuming a resting order fills whenever the market trades through its price overstates a passive strategy's fills, sometimes dramatically.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 50,
+       "y": 200,
+       "w": 340,
+       "h": 110,
+       "text": "traded through = filled",
+       "sub": "forgets the queue ahead",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: assuming every venue is FIFO. Some futures markets are pro-rata. Check first.",
+     "speak": "Four: assuming every venue is fife oh. Some futures markets are pro rah-ta. Check first.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 200,
+       "w": 340,
+       "h": 110,
+       "text": "every venue is FIFO",
+       "sub": "some are pro-rata",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And the cousin of all four: a tight spread with thin depth can still be expensive in any real size. Always check both.",
+     "do": [
+      {
+       "note": "both",
+       "x": 400,
+       "y": 370,
+       "text": "check the spread AND the depth",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has our own desk tested? The lesson page says not tested here, which is now out of date.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28
+      },
+      {
+       "note": "ood",
+       "x": 400,
+       "y": 74,
+       "text": "(the lesson's \"not tested\" box is out of date)",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The desk still has no order book data: no record of every resting order, add and cancel. But it does have trade data, with the exchange's flag for which side was the aggressor, the one that crossed the spread.",
+     "do": [
+      {
+       "box": "nb",
+       "x": 50,
+       "y": 100,
+       "w": 340,
+       "h": 90,
+       "text": "book depth data",
+       "sub": "none",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "td",
+       "x": 410,
+       "y": 100,
+       "w": 340,
+       "h": 90,
+       "text": "trade data",
+       "sub": "who crossed the spread",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the trade side was tested. Does buying or selling pressure in a five minute bar predict the next five or fifteen minutes, on euro, yen and Nasdaq futures? Nothing found, and the tests were big enough to see a useful effect.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 50,
+       "y": 215,
+       "w": 700,
+       "h": 60,
+       "text": "trade imbalance leads the next minutes: nothing found",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Heavy aggressive volume against a bar's close, the footprint absorption idea, wasn't shown either. Trading on it lost money, and the flow added nothing.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 50,
+       "y": 285,
+       "w": 700,
+       "h": 60,
+       "text": "footprint absorption as an edge: not shown",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And price impact per contract traded, a stand-in for thin liquidity, was not a usable gate for the next hour's range. That says nothing about real book depth.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 50,
+       "y": 355,
+       "w": 700,
+       "h": 60,
+       "text": "trade-based impact as a liquidity gate: not usable",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Still untested here",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What about the lesson's own two claims? The depth you see is the depth you'll get. And book imbalance tells you where price goes next. Neither has been tested here. Both need full order book data.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 60,
+       "y": 66,
+       "w": 680,
+       "h": 100,
+       "text": "\"the depth you see is the depth you get\"\n\"book imbalance leads price\"",
+       "sub": "not tested here: needs order book data",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Careful with the words. Trade imbalance, from the trades, is not book imbalance, from the resting orders. Only the first has been tested.",
+     "do": [
+      {
+       "box": "ti",
+       "x": 60,
+       "y": 190,
+       "w": 320,
+       "h": 80,
+       "text": "trade imbalance",
+       "sub": "tested: nothing found",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "bi",
+       "x": 420,
+       "y": 190,
+       "w": 320,
+       "h": 80,
+       "text": "book imbalance",
+       "sub": "not tested",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson also suggests a daily stand-in: estimate each day's spread from highs and lows, with the Corwin-Schultz estimator, and see if it widens on stressed days.",
+     "speak": "The lesson also suggests a daily stand-in: estimate each day's spread from highs and lows, with the Corwin Schultz estimator, and see if it widens on stressed days.",
+     "do": [
+      {
+       "box": "cs",
+       "x": 60,
+       "y": 295,
+       "w": 680,
+       "h": 60,
+       "text": "lesson's plan: a daily high-low spread estimate",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But the desk has since checked that estimator against real quoted spreads. It doesn't reproduce them. It overstates them about 6 to 11 times, and mostly tracks the volatility cycle. So that plan would need a better spread measure first.",
+     "speak": "But the desk has since checked that estimator against real quoted spreads. It doesn't reproduce them. It overstates them about six to eleven times, and mostly tracks the volatility cycle. So that plan would need a better spread measure first.",
+     "do": [
+      {
+       "dim": "cs"
+      },
+      {
+       "note": "csn",
+       "x": 400,
+       "y": 395,
+       "text": "estimator checked: overstates 6 to 11×, tracks volatility",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. The book is two ladders of price levels, and every level is a queue. Better prices fill first. At the same price, first come, first served.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "k1",
+       "x": 70,
+       "y": 74,
+       "w": 660,
+       "h": 80,
+       "text": "Two ladders · each level a queue · price-time priority",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A market order bigger than the top level walks the book. It pays the weighted average of every level it touched, 0.83 pips worse in our example, and leaves a wider spread behind.",
+     "speak": "A market order bigger than the top level walks the book. It pays the weighted average of every level it touched, nought point eight three pips worse in our example, and leaves a wider spread behind.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 70,
+       "y": 172,
+       "w": 660,
+       "h": 80,
+       "text": "Market orders walk the book and pay the average",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A resting order waits behind everyone who joined its price first. Queue position can matter more than price. And volume is not depth: depth can leave exactly when you need it.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 80,
+       "text": "Queue position matters · volume is not depth",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson lets you walk the book yourself, with any sizes you like. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: walk the book yourself, live",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

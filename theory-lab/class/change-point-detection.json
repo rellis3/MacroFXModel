@@ -1,0 +1,3333 @@
+{
+ "slug": "change-point-detection",
+ "title": "Change-point detection, from scratch",
+ "lesson": "lessons/change-point-detection.html",
+ "minutes": 17,
+ "blurb": "A jar of coins that rings when something has really changed, the Bayesian version that keeps a list of hunches, and why every alarm is late by design. No maths background needed.",
+ "sources": [
+  "lessons/change-point-detection.html",
+  "js/deskEvidence.js: no change-point / BOCPD entry (lesson's 'not tested here' still current)"
+ ],
+ "scenes": [
+  {
+   "title": "A tripwire, not a weather model",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every strategy, and every market, changes sooner or later. This class is about one narrow question: has something changed, and roughly when?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "has something changed, and roughly when?",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In the class on hidden Markov models, we built a weather model. It names every regime, every switch between them, at every point in history. That's rich, but heavy.",
+     "do": [
+      {
+       "icon": "wx",
+       "name": "globe",
+       "x": 110,
+       "y": 90,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "weather model: every regime"
+      },
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 250,
+       "w": 300,
+       "h": 100,
+       "text": "the full regime picture",
+       "size": 21,
+       "sub": "every state, every switch",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A lot of real monitoring never needs that much. A desk watching a strategy's profit and loss just needs a tripwire.",
+     "do": [
+      {
+       "icon": "tw",
+       "name": "warn",
+       "x": 540,
+       "y": 90,
+       "s": 1.0,
+       "tone": "amber",
+       "label": "tripwire: did it change?"
+      },
+      {
+       "box": "w2",
+       "x": 440,
+       "y": 250,
+       "w": 300,
+       "h": 100,
+       "text": "change-point detection",
+       "size": 21,
+       "sub": "did it change? when?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Change-point detection is that tripwire, run live as new data arrives. Because the question is narrower, the tools are far lighter. We'll meet two: CUSUM, and a Bayesian version called BOCPD.",
+     "speak": "Change-point detection is that tripwire, run live as new data arrives. Because the question is narrower, the tools are far lighter. We'll meet two: cue sum, and a Bayesian version called B O C P D.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "two tools: CUSUM and BOCPD",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A jar of coins",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture to keep in your head. A jar of coins.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the jar",
+       "size": 28
+      },
+      {
+       "icon": "jar",
+       "name": "piggy",
+       "x": 60,
+       "y": 90,
+       "s": 1.3,
+       "tone": "amber",
+       "label": "the jar",
+       "sym": "?"
+      }
+     ]
+    },
+    {
+     "say": "Each day, you look at how far the data sit above normal. You forgive a small amount, called the allowance. Whatever is left over goes into the jar.",
+     "do": [
+      {
+       "box": "j1",
+       "x": 260,
+       "y": 80,
+       "w": 500,
+       "h": 80,
+       "text": "1. how far above normal?",
+       "size": 21,
+       "sub": "forgive the allowance, keep the rest",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If the jar would go below empty, you reset it to empty. And when the jar gets heavier than a set line, the alarm rings.",
+     "do": [
+      {
+       "box": "j2",
+       "x": 260,
+       "y": 175,
+       "w": 500,
+       "h": 80,
+       "text": "2. never below empty",
+       "size": 21,
+       "sub": "reset to zero",
+       "tone": "blue"
+      },
+      {
+       "box": "j3",
+       "x": 260,
+       "y": 270,
+       "w": 500,
+       "h": 80,
+       "text": "3. heavier than the line?",
+       "size": 21,
+       "sub": "the alarm rings",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why the reset? So calm days can't build up a credit. One wild day gets emptied straight back out. Only a run of off days keeps filling the jar.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "one wild day empties out; only a run fills the jar",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the CUSUM formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the same jar, in symbols. CUSUM is short for cumulative sum. Page invented it in 1954, for factory lines: is the machine still making parts at the target size?",
+     "speak": "Now the same jar, in symbols. cue sum is short for cumulative sum. Page invented it in nineteen fifty four, for factory lines: is the machine still making parts at the target size?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 30,
+       "text": "Page's CUSUM, one piece at a time",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Start with today's surprise. x is today's reading. Mu nought is the normal level, the mean before any change. Their difference is how far today sits from normal.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "Sₜ = ",
+         "lhs",
+         null,
+         true
+        ],
+        [
+         "max(0, ",
+         "mx",
+         null,
+         true
+        ],
+        [
+         "Sₜ₋₁ + ",
+         "acc",
+         null,
+         true
+        ],
+        [
+         "(",
+         "o",
+         null,
+         true
+        ],
+        [
+         "xₜ − μ₀",
+         "sur"
+        ],
+        [
+         " − k",
+         "k",
+         null,
+         true
+        ],
+        [
+         ")",
+         "c1",
+         null,
+         true
+        ],
+        [
+         ")",
+         "c2",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "sur",
+       "tone": "amber"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 130,
+       "w": 340,
+       "h": 80,
+       "text": "xₜ − μ₀",
+       "size": 22,
+       "sub": "today's surprise",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Next, forgive a little. The allowance, k, is taken off every step. So ordinary noise comes out negative.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "k"
+      },
+      {
+       "hl": "c",
+       "part": "k",
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 130,
+       "w": 340,
+       "h": 80,
+       "text": "− k",
+       "size": 22,
+       "sub": "the allowance: forgive a little",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then accumulate. Add today's evidence to yesterday's running total, S. A run of moderate surprises can build up.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "acc",
+        "o",
+        "c1"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "acc",
+       "tone": "green"
+      },
+      {
+       "box": "b3",
+       "x": 40,
+       "y": 230,
+       "w": 340,
+       "h": 80,
+       "text": "Sₜ₋₁ + (…)",
+       "size": 22,
+       "sub": "accumulate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then floor it at zero. That's the reset. Calm days can never bank a credit against a future alarm.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "lhs",
+        "mx",
+        "c2"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": [
+        "mx",
+        "c2"
+       ],
+       "tone": "purple"
+      },
+      {
+       "box": "b4",
+       "x": 420,
+       "y": 230,
+       "w": 340,
+       "h": 80,
+       "text": "max(0, …)",
+       "size": 22,
+       "sub": "the floor: reset to empty",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Last, compare with a threshold, h. The alarm rings the first time S goes above h. Two knobs to set: the allowance k, and the threshold h.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "box": "b5",
+       "x": 160,
+       "y": 330,
+       "w": 480,
+       "h": 80,
+       "text": "alarm: first time Sₜ > h",
+       "size": 23,
+       "sub": "two knobs: k and h",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Twelve readings",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run it on the lesson's example. Normal is zero. The allowance is 1. The alarm line is 3.5.",
+     "speak": "Let's run it on the lesson's example. Normal is zero. The allowance is 1. The alarm line is 3 point five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "μ₀ = 0 · k = 1.0 · h = 3.5",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "xa",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 350,
+       "title": "the readings xₜ",
+       "xd": [
+        0.5,
+        12.5
+       ],
+       "yd": [
+        -1,
+        4
+       ],
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         12,
+         "12 steps"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "For seven steps, the readings hover near zero. A little above, a little below. Just noise.",
+     "do": [
+      {
+       "series": "pre",
+       "chart": "xa",
+       "pts": [
+        [
+         1,
+         0.2
+        ],
+        [
+         2,
+         -0.3
+        ],
+        [
+         3,
+         0.5
+        ],
+        [
+         4,
+         -0.1
+        ],
+        [
+         5,
+         0.3
+        ],
+        [
+         6,
+         -0.2
+        ],
+        [
+         7,
+         0.1
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400
+      },
+      {
+       "dot": "p0",
+       "chart": "xa",
+       "at": [
+        1,
+        0.2
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p1",
+       "chart": "xa",
+       "at": [
+        2,
+        -0.3
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p2",
+       "chart": "xa",
+       "at": [
+        3,
+        0.5
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p3",
+       "chart": "xa",
+       "at": [
+        4,
+        -0.1
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p4",
+       "chart": "xa",
+       "at": [
+        5,
+        0.3
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p5",
+       "chart": "xa",
+       "at": [
+        6,
+        -0.2
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "p6",
+       "chart": "xa",
+       "at": [
+        7,
+        0.1
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then at step 8, the level jumps to about 3, and stays there. That's the real change. The question is: when does CUSUM notice?",
+     "speak": "Then at step 8, the level jumps to about 3, and stays there. That's the real change. The question is: when does cue sum notice?",
+     "do": [
+      {
+       "series": "cp",
+       "chart": "xa",
+       "pts": [
+        [
+         8,
+         -1
+        ],
+        [
+         8,
+         4
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "series": "post",
+       "chart": "xa",
+       "pts": [
+        [
+         8,
+         3.2
+        ],
+        [
+         9,
+         2.8
+        ],
+        [
+         10,
+         3.5
+        ],
+        [
+         11,
+         3.1
+        ],
+        [
+         12,
+         2.9
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1000
+      },
+      {
+       "dot": "q7",
+       "chart": "xa",
+       "at": [
+        8,
+        3.2
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "q8",
+       "chart": "xa",
+       "at": [
+        9,
+        2.8
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "q9",
+       "chart": "xa",
+       "at": [
+        10,
+        3.5
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "q10",
+       "chart": "xa",
+       "at": [
+        11,
+        3.1
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "q11",
+       "chart": "xa",
+       "at": [
+        12,
+        2.9
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "cpn",
+       "chart": "xa",
+       "at": [
+        8,
+        1.6
+       ],
+       "text": "true change: step 8",
+       "size": 20,
+       "tone": "red",
+       "anchor": "end",
+       "dx": -10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Filling the jar",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the jar, step by step. The top row is each step's evidence: the reading, minus normal, minus the allowance.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "filling the jar, step by step",
+       "size": 26
+      },
+      {
+       "note": "tn0",
+       "x": 69,
+       "y": 82,
+       "text": "1",
+       "size": 18
+      },
+      {
+       "note": "tn1",
+       "x": 130,
+       "y": 82,
+       "text": "2",
+       "size": 18
+      },
+      {
+       "note": "tn2",
+       "x": 191,
+       "y": 82,
+       "text": "3",
+       "size": 18
+      },
+      {
+       "note": "tn3",
+       "x": 252,
+       "y": 82,
+       "text": "4",
+       "size": 18
+      },
+      {
+       "note": "tn4",
+       "x": 313,
+       "y": 82,
+       "text": "5",
+       "size": 18
+      },
+      {
+       "note": "tn5",
+       "x": 374,
+       "y": 82,
+       "text": "6",
+       "size": 18
+      },
+      {
+       "note": "tn6",
+       "x": 435,
+       "y": 82,
+       "text": "7",
+       "size": 18
+      },
+      {
+       "note": "tn7",
+       "x": 496,
+       "y": 82,
+       "text": "8",
+       "size": 18
+      },
+      {
+       "note": "tn8",
+       "x": 557,
+       "y": 82,
+       "text": "9",
+       "size": 18
+      },
+      {
+       "note": "tn9",
+       "x": 618,
+       "y": 82,
+       "text": "10",
+       "size": 18
+      },
+      {
+       "note": "tn10",
+       "x": 679,
+       "y": 82,
+       "text": "11",
+       "size": 18
+      },
+      {
+       "note": "tn11",
+       "x": 740,
+       "y": 82,
+       "text": "12",
+       "size": 18
+      },
+      {
+       "note": "r1",
+       "x": 400,
+       "y": 108,
+       "text": "this step's evidence: xₜ − μ₀ − k",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "d0",
+       "x": 40,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "−0.8",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "d1",
+       "x": 101,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "−1.3",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "d2",
+       "x": 162,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "−0.5",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "d3",
+       "x": 223,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "−1.1",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "d4",
+       "x": 284,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "−0.7",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "d5",
+       "x": 345,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "−1.2",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "box": "d6",
+       "x": 406,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "−0.9",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For the first seven steps, the evidence is always negative. And now a question from the lesson. Why does the jar stay at exactly zero for all seven? Pause and decide.",
+     "ask": {
+      "q": "Why does S stay at exactly zero from step 1 to step 7?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "r2",
+       "x": 400,
+       "y": 200,
+       "text": "the jar Sₜ",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Because each step's evidence is negative. Adding a negative number to an empty jar would take it below zero. So the floor resets it to zero, every time. That's CUSUM correctly ignoring ordinary noise.",
+     "speak": "Because each step's evidence is negative. Adding a negative number to an empty jar would take it below zero. So the floor resets it to zero, every time. That's cue sum correctly ignoring ordinary noise.",
+     "do": [
+      {
+       "box": "s0",
+       "x": 40,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "0",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "s1",
+       "x": 101,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "0",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "s2",
+       "x": 162,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "0",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "s3",
+       "x": 223,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "0",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "s4",
+       "x": 284,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "0",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "s5",
+       "x": 345,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "0",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "box": "s6",
+       "x": 406,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "0",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Step 8. The reading is 3.2. Take off the allowance, and 2.2 goes in the jar. Is that over the alarm line of 3.5? Not yet.",
+     "speak": "Step 8. The reading is 3 point two. Take off the allowance, and 2 point two goes in the jar. Is that over the alarm line of 3 point five? Not yet.",
+     "do": [
+      {
+       "box": "d7",
+       "x": 467,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "2.2",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "s7",
+       "x": 467,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "2.2",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "note": "n8",
+       "x": 400,
+       "y": 300,
+       "text": "S₈ = max(0, 0 + 2.2) = 2.2 → below 3.5",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the change began at step 8, but there's no alarm at step 8. Here's the lesson's next question. Why does the alarm come at step 9, not at step 8? Pause and decide.",
+     "ask": {
+      "q": "The change is at step 8. Why does the alarm come at step 9, not step 8?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "One step's evidence, 2.2, isn't enough on its own to cross 3.5. Step 9 reads 2.8 and adds 1.8. The jar holds 4.0. That crosses the line. Alarm, one step after the real change.",
+     "speak": "One step's evidence, 2 point two, isn't enough on its own to cross 3 point five. Step 9 reads 2 point eight and adds 1 point eight. The jar holds 4 point nought. That crosses the line. Alarm, one step after the real change.",
+     "do": [
+      {
+       "box": "d8",
+       "x": 528,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "1.8",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "s8",
+       "x": 528,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "4.0",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "n9",
+       "x": 400,
+       "y": 345,
+       "text": "S₉ = 2.2 + 1.8 = 4.0 > 3.5 → alarm at step 9",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "pulse": "s8"
+      }
+     ]
+    },
+    {
+     "say": "After that it just keeps climbing: 6.5, 8.6, 10.5. The jar never empties while the new level lasts.",
+     "speak": "After that it just keeps climbing: 6 point five, 8 point six, 10 point five. The jar never empties while the new level lasts.",
+     "do": [
+      {
+       "box": "d9",
+       "x": 589,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "2.5",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "d10",
+       "x": 650,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "2.1",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "d11",
+       "x": 711,
+       "y": 120,
+       "w": 58,
+       "h": 44,
+       "text": "1.9",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "s9",
+       "x": 589,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "6.5",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "s10",
+       "x": 650,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "8.6",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "s11",
+       "x": 711,
+       "y": 212,
+       "w": 58,
+       "h": 44,
+       "text": "10.5",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "note": "n10",
+       "x": 400,
+       "y": 395,
+       "text": "the one-step lag is the price of ignoring noise",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The detection delay",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the jar's weight on a chart. Flat at zero while the data are just noise.",
+     "do": [
+      {
+       "chart": "sa",
+       "x": 40,
+       "y": 60,
+       "w": 720,
+       "h": 360,
+       "title": "the running tally Sₜ",
+       "xd": [
+        0.5,
+        12.5
+       ],
+       "yd": [
+        0,
+        11.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3.5,
+         "h 3.5"
+        ],
+        [
+         7,
+         "7"
+        ],
+        [
+         10.5,
+         "10.5"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         9,
+         "9"
+        ],
+        [
+         12,
+         "12 steps"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "sz",
+       "chart": "sa",
+       "pts": [
+        [
+         1,
+         0.0
+        ],
+        [
+         2,
+         0.0
+        ],
+        [
+         3,
+         0.0
+        ],
+        [
+         4,
+         0.0
+        ],
+        [
+         5,
+         0.0
+        ],
+        [
+         6,
+         0.0
+        ],
+        [
+         7,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1000
+      }
+     ]
+    },
+    {
+     "say": "The alarm line sits at 3.5.",
+     "speak": "The alarm line sits at three point five.",
+     "do": [
+      {
+       "series": "hl",
+       "chart": "sa",
+       "pts": [
+        [
+         0.5,
+         3.5
+        ],
+        [
+         12.5,
+         3.5
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "note": "hn",
+       "chart": "sa",
+       "at": [
+        2.5,
+        3.5
+       ],
+       "text": "alarm line h = 3.5",
+       "size": 19,
+       "tone": "red",
+       "dy": -12
+      }
+     ]
+    },
+    {
+     "say": "From step 8 it climbs, and it crosses the line at step 9. The shaded gap between the true change and the alarm is the detection delay.",
+     "do": [
+      {
+       "gap": "dl",
+       "chart": "sa",
+       "top": [
+        [
+         8,
+         11.5
+        ],
+        [
+         9,
+         11.5
+        ]
+       ],
+       "bot": [
+        [
+         8,
+         0
+        ],
+        [
+         9,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "su",
+       "chart": "sa",
+       "pts": [
+        [
+         7,
+         0.0
+        ],
+        [
+         8,
+         2.2
+        ],
+        [
+         9,
+         4.0
+        ],
+        [
+         10,
+         6.5
+        ],
+        [
+         11,
+         8.6
+        ],
+        [
+         12,
+         10.5
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400
+      },
+      {
+       "dot": "al",
+       "chart": "sa",
+       "at": [
+        9,
+        4.0
+       ],
+       "text": "alarm at 9",
+       "tone": "red",
+       "dx": 12,
+       "dy": 6,
+       "anchor": "start"
+      },
+      {
+       "note": "dn",
+       "chart": "sa",
+       "at": [
+        8.5,
+        9.5
+       ],
+       "text": "delay",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That delay is not a bug in the arithmetic. It's the honest cost of not tripping on the noise before the change.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 40,
+       "text": "the delay is the price, not a bug",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two knobs, one trade-off",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do you set the two knobs? There's a trade-off, and no free way out of it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "k and h: twitchy or conservative",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Small k and small h. Less is forgiven, and less evidence trips the alarm. Real changes, even small ones, are caught faster. But noise builds up more easily too, so false alarms happen more often. Twitchy.",
+     "do": [
+      {
+       "box": "tw",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 130,
+       "text": "small k, small h",
+       "size": 22,
+       "sub": "faster · more false alarms",
+       "tone": "red"
+      },
+      {
+       "note": "twn",
+       "x": 210,
+       "y": 235,
+       "text": "\"twitchy\"",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Large k and large h. More is forgiven, and more evidence is needed. False alarms on noise are rare. But a real change takes longer to cross the line. Conservative.",
+     "do": [
+      {
+       "box": "cv",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 130,
+       "text": "large k, large h",
+       "size": 22,
+       "sub": "calmer · slower to notice",
+       "tone": "blue"
+      },
+      {
+       "note": "cvn",
+       "x": 590,
+       "y": 235,
+       "text": "\"conservative\"",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every choice sits somewhere on the same curve: false alarms against delay. Picking a point is a real decision, not a bug to engineer away.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 110,
+       "y": 280,
+       "w": 580,
+       "h": 80,
+       "text": "false alarms ⟷ detection delay",
+       "size": 22,
+       "sub": "choosing a point is a real decision",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Turn one knob",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's feel that trade-off with one number. Go back to step 9. The jar held 2.2, the reading was 2.8, and with k equal to 1, the jar reached 4.0. Alarm.",
+     "speak": "Let's feel that trade-off with one number. Go back to step 9. The jar held 2 point two, the reading was 2 point eight, and with k equal to 1, the jar reached 4 point nought. Alarm.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 9 again, with a bigger allowance",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "k = 1.0",
+       "size": 21,
+       "sub": "2.2 + (2.8 − 1.0) = 4.0 → alarm",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now keep everything else the same, but raise the allowance to 1.5. What's the new value in the jar, and does it still ring? Pause and work it out.",
+     "speak": "Now keep everything else the same, but raise the allowance to 1 point five. What's the new value in the jar, and does it still ring? Pause and work it out.",
+     "ask": {
+      "q": "Same step 9, but k = 1.5. What is the new S, and does the alarm still ring?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "k = 1.5",
+       "size": 21,
+       "sub": "2.2 + (2.8 − 1.5) = ?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "2.8 minus 1.5 is 1.3. Add the 2.2 in the jar, and you get 3.5. That lands exactly on the line. The rule needs S to go above h, so the alarm stays quiet.",
+     "speak": "2 point eight minus 1 point five is 1 point three. Add the 2 point two in the jar, and you get 3 point five. That lands exactly on the line. The rule needs S to go above h, so the alarm stays quiet.",
+     "do": [
+      {
+       "sub": "b",
+       "text": "2.2 + 1.3 = 3.5 → not above h"
+      },
+      {
+       "pulse": "b"
+      },
+      {
+       "box": "c",
+       "x": 110,
+       "y": 200,
+       "w": 580,
+       "h": 80,
+       "text": "3.5 is not above 3.5",
+       "size": 22,
+       "sub": "no alarm this step",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Half a unit more allowance bought you one more step of delay. That's the trade-off, in one number. The full lesson lets you change every input and watch it.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 330,
+       "text": "a bit more forgiveness = a bit more delay",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A list of hunches",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second tool. It's called Bayesian Online Changepoint Detection, BOCPD for short. Adams & MacKay published it in 2007.",
+     "speak": "Now the second tool. It's called Bayesian Online Changepoint Detection, B O C P D for short. Adams and MacKay published it in two thousand and seven.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "BOCPD: a probabilistic tripwire",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Instead of one jar, it keeps a list of hunches. Maybe the change happened one step ago. Maybe five steps ago. Maybe twenty. Each hunch has its own probability.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 60,
+       "y": 80,
+       "w": 210,
+       "h": 80,
+       "text": "1 step ago?",
+       "size": 21,
+       "sub": "some chance",
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 295,
+       "y": 80,
+       "w": 210,
+       "h": 80,
+       "text": "5 steps ago?",
+       "size": 21,
+       "sub": "some chance",
+       "tone": "blue"
+      },
+      {
+       "box": "h3",
+       "x": 530,
+       "y": 80,
+       "w": 210,
+       "h": 80,
+       "text": "20 steps ago?",
+       "size": 21,
+       "sub": "some chance",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The thing it tracks is called the run length, r. It's how many steps it has been since the last change. Every time a new point arrives, every hunch gets updated.",
+     "do": [
+      {
+       "box": "rl",
+       "x": 110,
+       "y": 185,
+       "w": 580,
+       "h": 80,
+       "text": "run length rₜ",
+       "size": 22,
+       "sub": "steps since the last change",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That whole live list is the run-length posterior. It never commits to one hard answer. If you saw the class on Bayesian inference, this is the same updating, done every step.",
+     "do": [
+      {
+       "box": "po",
+       "x": 110,
+       "y": 290,
+       "w": 580,
+       "h": 90,
+       "text": "P(rₜ | x₁…xₜ)",
+       "size": 22,
+       "sub": "a probability for every possible run length",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The run-length picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a real BOCPD run on the same twelve readings. The noise level and the hazard, which we'll meet in a moment, are chosen just for the picture. The bars show the chance that the current run began at each step.",
+     "speak": "Here's a real B O C P D run on the same twelve readings. The noise level and the hazard, which we'll meet in a moment, are chosen just for the picture. The bars show the chance that the current run began at each step.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "same twelve readings (noise and H illustrative)",
+       "size": 22
+      },
+      {
+       "chart": "p7",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 300,
+       "title": "after step 7",
+       "xd": [
+        0.4,
+        12.6
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         12,
+         "12"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "chart": "p9",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 300,
+       "title": "after step 9",
+       "xd": [
+        0.4,
+        12.6
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "50%"
+        ],
+        [
+         1,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         12,
+         "12"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "After step 7, most of the belief says one long run, which began back at step 1. Nothing has changed.",
+     "do": [
+      {
+       "bars": "b7",
+       "chart": "p7",
+       "data": [
+        [
+         1,
+         0.859,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         0.026,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         0.022,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         0.02,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.02,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         0.024,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         0.029,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 14
+      }
+     ]
+    },
+    {
+     "say": "After step 9, the belief has moved. Almost all of it now says the current run began at step 8. It tells you not just that something changed, but roughly when, with its own uncertainty.",
+     "do": [
+      {
+       "bars": "b9",
+       "chart": "p9",
+       "data": [
+        [
+         1,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         2,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         3,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         4,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         5,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         6,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         7,
+         0.0,
+         "",
+         "amber"
+        ],
+        [
+         8,
+         0.985,
+         "",
+         "amber"
+        ],
+        [
+         9,
+         0.015,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 14
+      }
+     ]
+    },
+    {
+     "say": "In this toy, the jump is huge next to the noise, so the belief moves fast. With noisy days and a small hazard, it moves only as the evidence piles up.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "x axis: the step where the current run began",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The BOCPD update",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How is each hunch updated? The lesson's update has three ingredients, multiplied, and then added up over every possible previous run length.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 30,
+       "text": "one update, three ingredients",
+       "size": 24
+      },
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 72,
+       "size": 23,
+       "parts": [
+        [
+         "P(rₜ, x₁…xₜ) = Σ ",
+         "lhs"
+        ],
+        [
+         "P(rₜ|rₜ₋₁)",
+         "hz",
+         null,
+         true
+        ],
+        [
+         " · ",
+         "d1",
+         null,
+         true
+        ],
+        [
+         "P(xₜ|run)",
+         "fit",
+         null,
+         true
+        ],
+        [
+         " · ",
+         "d2",
+         null,
+         true
+        ],
+        [
+         "P(rₜ₋₁, x₁…xₜ₋₁)",
+         "old",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, the old belief: how likely each run length was one step ago.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": [
+        "old"
+       ]
+      },
+      {
+       "hl": "u",
+       "part": "old",
+       "tone": "blue"
+      },
+      {
+       "box": "o",
+       "x": 530,
+       "y": 120,
+       "w": 230,
+       "h": 90,
+       "text": "old belief",
+       "size": 21,
+       "sub": "from last step",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, the fit: how well the new point matches what's been seen since that run began. This needs a model of what normal data looks like inside a run. CUSUM only needed a mean and an allowance.",
+     "speak": "Second, the fit: how well the new point matches what's been seen since that run began. This needs a model of what normal data looks like inside a run. cue sum only needed a mean and an allowance.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": [
+        "fit",
+        "d2"
+       ]
+      },
+      {
+       "hl": "u",
+       "part": "fit",
+       "tone": "green"
+      },
+      {
+       "box": "f",
+       "x": 285,
+       "y": 120,
+       "w": 230,
+       "h": 90,
+       "text": "fit",
+       "size": 21,
+       "sub": "does xₜ fit the run?",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Third, the switch: does the run carry on and grow by one, or does a change reset it to zero? That's set by the hazard rate, H.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": [
+        "hz",
+        "d1"
+       ]
+      },
+      {
+       "hl": "u",
+       "part": "hz",
+       "tone": "amber"
+      },
+      {
+       "box": "hb",
+       "x": 40,
+       "y": 120,
+       "w": 230,
+       "h": 90,
+       "text": "switch",
+       "size": 21,
+       "sub": "grow, or reset to 0?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Divide by the total, and you get the posterior: the full list of hunches, fresh after every point.",
+     "do": [
+      {
+       "hl": "u"
+      },
+      {
+       "box": "r",
+       "x": 160,
+       "y": 250,
+       "w": 480,
+       "h": 80,
+       "text": "normalise → P(rₜ | x₁…xₜ)",
+       "size": 22,
+       "sub": "the updated list of hunches",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The hazard rate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The hazard rate, H, is the prior chance that a change happens at any single step. With chance H, the run resets to zero.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 30,
+       "text": "the hazard rate H",
+       "size": 26
+      },
+      {
+       "eq": "hq",
+       "x": 400,
+       "y": 72,
+       "size": 30,
+       "parts": [
+        [
+         "P(rₜ = 0) = H",
+         "z",
+         "red"
+        ],
+        [
+         "   ·   ",
+         "sp",
+         null,
+         true
+        ],
+        [
+         "P(rₜ = rₜ₋₁ + 1) = 1 − H",
+         "g",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With chance one minus H, the run carries on, one step longer. And H is held constant. The odds of a change right now don't depend on how long it's been quiet.",
+     "do": [
+      {
+       "reveal": "hq",
+       "part": [
+        "sp",
+        "g"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A question from the lesson. If H is constant, what does that imply about the gap between changes? Pause and think about what memoryless means.",
+     "ask": {
+      "q": "If the chance of a change is the same at every step, what shape is the wait between changes?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "It implies an exponential prior on the gap, or in steps, its discrete cousin, the geometric distribution. The chance the gap is exactly g steps is H times one minus H, to the power g minus one.",
+     "do": [
+      {
+       "chart": "gp",
+       "x": 60,
+       "y": 120,
+       "w": 680,
+       "h": 260,
+       "title": "chance the gap is g steps (H = 0.1, for the picture)",
+       "xd": [
+        0.4,
+        20.6
+       ],
+       "yd": [
+        0,
+        0.11
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.05,
+         "5%"
+        ],
+        [
+         0.1,
+         "10%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20 steps"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "gb",
+       "chart": "gp",
+       "data": [
+        [
+         1,
+         0.1,
+         "",
+         "purple"
+        ],
+        [
+         2,
+         0.09,
+         "",
+         "purple"
+        ],
+        [
+         3,
+         0.081,
+         "",
+         "purple"
+        ],
+        [
+         4,
+         0.0729,
+         "",
+         "purple"
+        ],
+        [
+         5,
+         0.0656,
+         "",
+         "purple"
+        ],
+        [
+         6,
+         0.059,
+         "",
+         "purple"
+        ],
+        [
+         7,
+         0.0531,
+         "",
+         "purple"
+        ],
+        [
+         8,
+         0.0478,
+         "",
+         "purple"
+        ],
+        [
+         9,
+         0.043,
+         "",
+         "purple"
+        ],
+        [
+         10,
+         0.0387,
+         "",
+         "purple"
+        ],
+        [
+         11,
+         0.0349,
+         "",
+         "purple"
+        ],
+        [
+         12,
+         0.0314,
+         "",
+         "purple"
+        ],
+        [
+         13,
+         0.0282,
+         "",
+         "purple"
+        ],
+        [
+         14,
+         0.0254,
+         "",
+         "purple"
+        ],
+        [
+         15,
+         0.0229,
+         "",
+         "purple"
+        ],
+        [
+         16,
+         0.0206,
+         "",
+         "purple"
+        ],
+        [
+         17,
+         0.0185,
+         "",
+         "purple"
+        ],
+        [
+         18,
+         0.0167,
+         "",
+         "purple"
+        ],
+        [
+         19,
+         0.015,
+         "",
+         "purple"
+        ],
+        [
+         20,
+         0.0135,
+         "",
+         "purple"
+        ]
+       ],
+       "bw": 18
+      },
+      {
+       "note": "ge",
+       "x": 400,
+       "y": 412,
+       "text": "P(gap = g) = H (1 − H)^(g − 1)",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Think of a coin with no memory. Ten heads in a row, and the next flip is still fifty-fifty, not due for tails. BOCPD assumes a change is just as likely tomorrow after three calm days as after three hundred. That's an assumption, not a fact about the world.",
+     "speak": "Think of a coin with no memory. Ten heads in a row, and the next flip is still fifty-fifty, not due for tails. B O C P D assumes a change is just as likely tomorrow after three calm days as after three hundred. That's an assumption, not a fact about the world.",
+     "do": [
+      {
+       "hide": "ge"
+      },
+      {
+       "note": "cn",
+       "x": 400,
+       "y": 412,
+       "text": "memoryless: never \"overdue\" · an assumption, not a law",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One number or a full posterior",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So here's the central contrast between the two tools.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "CUSUM vs BOCPD",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "CUSUM is one number, compared with one line. It has crossed h, or it hasn't. A yes or no.",
+     "speak": "cue sum is one number, compared with one line. It has crossed h, or it hasn't. A yes or no.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 140,
+       "text": "CUSUM\none number, one line",
+       "size": 22,
+       "sub": "yes or no",
+       "tone": "blue"
+      },
+      {
+       "icon": "ci",
+       "name": "bolt",
+       "x": 160,
+       "y": 240,
+       "s": 0.9,
+       "tone": "blue",
+       "label": "a hard tripwire"
+      }
+     ]
+    },
+    {
+     "say": "BOCPD is a whole posterior over when the last change most likely happened, with its own uncertainty. Richer, but it needs a model of what normal data looks like.",
+     "speak": "B O C P D is a whole posterior over when the last change most likely happened, with its own uncertainty. Richer, but it needs a model of what normal data looks like.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 140,
+       "text": "BOCPD\na full posterior",
+       "size": 22,
+       "sub": "needs a model of normal",
+       "tone": "green"
+      },
+      {
+       "icon": "bi",
+       "name": "scales",
+       "x": 540,
+       "y": 240,
+       "s": 0.9,
+       "tone": "green",
+       "label": "weighs every hunch"
+      }
+     ]
+    },
+    {
+     "say": "Both answer the same narrow question. Neither tries to describe every regime, like the hidden Markov model does.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "same narrow question, two ways to answer it",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A monitor on a strategy",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's scenario. Picture a monitor on a strategy's daily profit and loss, watching for a shift in its average.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a CUSUM on a strategy's daily P&L",
+       "size": 24
+      },
+      {
+       "icon": "pl",
+       "name": "scroll",
+       "x": 50,
+       "y": 90,
+       "s": 1.0,
+       "tone": "blue",
+       "label": "daily P&L"
+      }
+     ]
+    },
+    {
+     "say": "A CUSUM on daily profit and loss, or on profit and loss divided by its recent volatility, would build up evidence of a lasting shift, and flag it once it crosses h.",
+     "speak": "A cue sum on daily profit and loss, or on profit and loss divided by its recent volatility, would build up evidence of a lasting shift, and flag it once it crosses h.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 220,
+       "y": 90,
+       "w": 540,
+       "h": 90,
+       "text": "CUSUM on P&L ÷ recent volatility",
+       "size": 21,
+       "sub": "flags a lasting shift",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It's cheap to compute, easy to explain to a risk committee, and immune to single bad or good days by design.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 220,
+       "y": 195,
+       "w": 540,
+       "h": 70,
+       "text": "cheap · easy to explain · ignores single days",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "What it won't tell you is why. Did the market really change underneath the strategy? Or was it just an unlucky run of linked days?",
+     "do": [
+      {
+       "box": "m3",
+       "x": 220,
+       "y": 280,
+       "w": 540,
+       "h": 90,
+       "text": "it never says why",
+       "size": 21,
+       "sub": "real regime change? or an unlucky run?",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This is only a picture of what the tool is for. It has not been built or tested here.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "an illustration, not a built or tested monitor",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: early 2020",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real one, the clearest change point in modern markets. On the 19th of February 2020, the S&P 500 closed at a record high, and the VIX sat in the low teens.",
+     "speak": "Now a real one, the clearest change point in modern markets. On the 19th of February twenty twenty, the S and P 500 closed at a record high, and the vix sat in the low teens.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "February to March 2020",
+       "size": 28
+      },
+      {
+       "chart": "dd",
+       "x": 60,
+       "y": 70,
+       "w": 400,
+       "h": 340,
+       "title": "S&P 500 below its 19 Feb record",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        -38,
+        0
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -10,
+         "−10%"
+        ],
+        [
+         -20,
+         "−20%"
+        ],
+        [
+         -30,
+         "−30%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "27 Feb"
+        ],
+        [
+         2,
+         "16 Mar"
+        ],
+        [
+         3,
+         "23 Mar"
+        ]
+       ],
+       "pl": 54
+      }
+     ]
+    },
+    {
+     "say": "Over that weekend, the outbreak in northern Italy showed the virus had spread well beyond China. Markets fell hard from Monday, the 24th.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 490,
+       "y": 70,
+       "w": 270,
+       "h": 80,
+       "text": "weekend: virus in Italy",
+       "size": 20,
+       "sub": "selling from Mon 24 Feb",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "By the 27th, the index was more than 10% below its record. The fastest correction from an all-time high on record, in six trading days.",
+     "speak": "By the 27th, the index was more than 10 percent below its record. The fastest correction from an all-time high on record, in six trading days.",
+     "do": [
+      {
+       "bars": "d1",
+       "chart": "dd",
+       "data": [
+        [
+         1,
+         -12.0,
+         "−12%",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "e2",
+       "x": 490,
+       "y": 165,
+       "w": 270,
+       "h": 80,
+       "text": "27 Feb: 12% off",
+       "size": 20,
+       "sub": "in six trading days",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On the 16th of March it fell about 12% in a single day, and the VIX closed above 82, a record. By the 23rd, the index was about a third below its February high.",
+     "speak": "On the 16th of March it fell about 12 percent in a single day, and the vix closed above 82, a record. By the 23rd, the index was about a third below its February high.",
+     "do": [
+      {
+       "bars": "d2",
+       "chart": "dd",
+       "data": [
+        [
+         2,
+         -29.5,
+         "−30%",
+         "red"
+        ],
+        [
+         3,
+         -33.9,
+         "−34%",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "e3",
+       "x": 490,
+       "y": 260,
+       "w": 270,
+       "h": 80,
+       "text": "16 Mar: −12% in a day",
+       "size": 20,
+       "sub": "VIX above 82",
+       "tone": "red"
+      },
+      {
+       "box": "e4",
+       "x": 490,
+       "y": 355,
+       "w": 270,
+       "h": 55,
+       "text": "23 Mar: a third down",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Easy in hindsight, late in real time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Look back with an offline method, one that sees the whole year at once. It puts the break around the 20th to the 24th of February. On a chart, it looks like a cliff.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "hindsight vs real time",
+       "size": 28
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 110,
+       "text": "offline fit\nsees the whole year",
+       "size": 21,
+       "sub": "break at 20–24 Feb",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's the trap. An offline fit uses data from after the break to decide where the break was.",
+     "do": [
+      {
+       "note": "o2",
+       "x": 210,
+       "y": 215,
+       "text": "it uses data from after the break",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "An online detector has to decide each day, using only what has arrived so far. One tuned to stay quiet through calm 2019, with its many single bad days that led nowhere, can't cross h on the first big down day.",
+     "speak": "An online detector has to decide each day, using only what has arrived so far. One tuned to stay quiet through calm twenty nineteen, with its many single bad days that led nowhere, can't cross h on the first big down day.",
+     "do": [
+      {
+       "box": "n1",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 110,
+       "text": "online detector\nonly data so far",
+       "size": 21,
+       "sub": "needs several big days",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It needs several large days to fill the jar. By then, the index was already in a correction. A BOCPD with a small hazard, the natural choice after a calm year, has the same problem.",
+     "speak": "It needs several large days to fill the jar. By then, the index was already in a correction. A B O C P D with a small hazard, the natural choice after a calm year, has the same problem.",
+     "do": [
+      {
+       "box": "n2",
+       "x": 110,
+       "y": 245,
+       "w": 580,
+       "h": 70,
+       "text": "by the time it rings, the drop has happened",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Our one-step delay at step 9 becomes several sessions and a double-digit drawdown when each step is a trading day.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 350,
+       "text": "one step late in the toy = several sessions late in 2020",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then it happens again in reverse. The Fed cut rates to near zero on the 15th of March, and announced open-ended bond buying on the 23rd, the day of the low. The index was back at a record by the 18th of August. A detector that had finally flagged the crash then needed weeks of calmer data to flag the recovery.",
+     "do": [
+      {
+       "note": "n4",
+       "x": 400,
+       "y": 400,
+       "text": "and the recovery is flagged late too",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The chain, and the smoke alarm",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the chain the lesson draws. The virus spreads outside China.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "where the delay sits",
+       "size": 26
+      },
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 80,
+       "w": 170,
+       "h": 90,
+       "text": "virus spreads",
+       "size": 19,
+       "sub": "outside China",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Funds sized by volatility, and risk limits, force selling as volatility jumps.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 220,
+       "y": 80,
+       "w": 170,
+       "h": 90,
+       "text": "risk limits",
+       "size": 19,
+       "sub": "cut as vol jumps",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "k1",
+        "k2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The tape: down more than 10% in six sessions.",
+     "speak": "The tape: down more than 10 percent in six sessions.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 410,
+       "y": 80,
+       "w": 170,
+       "h": 90,
+       "text": "the tape",
+       "size": 19,
+       "sub": "−10% in six days",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "k2",
+        "k3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And this lesson's link: online detection flags it only after several big days.",
+     "do": [
+      {
+       "box": "k4",
+       "x": 600,
+       "y": 80,
+       "w": 170,
+       "h": 90,
+       "text": "★ online alarm",
+       "size": 19,
+       "sub": "days later",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "k3",
+        "k4"
+       ]
+      },
+      {
+       "box": "k5",
+       "x": 110,
+       "y": 200,
+       "w": 580,
+       "h": 80,
+       "text": "the alarm confirms what the P&L already shows",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Think of a smoke alarm. One that goes off for toast is useless, so you set it to wait for real smoke. Then, in a real fire, it waits too. Afterwards, anyone can point to when the fire started. The alarm couldn't.",
+     "do": [
+      {
+       "icon": "sa",
+       "name": "fire",
+       "x": 350,
+       "y": 300,
+       "s": 0.85,
+       "tone": "amber",
+       "label": "the smoke alarm"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where does the textbook version break? It assumes a clean shift in one thing, here the mean, with independent noise before and after.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the textbook's assumptions vs 2020",
+       "size": 26
+      },
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 70,
+       "text": "assumes: one clean shift in the mean, independent noise",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "March 2020 shifted the mean and the variance at once, with clustered, linked days. So a mean-shift CUSUM tuned on a calm year was watching the wrong thing, with the wrong noise level.",
+     "speak": "March twenty twenty shifted the mean and the variance at once, with clustered, linked days. So a mean-shift cue sum tuned on a calm year was watching the wrong thing, with the wrong noise level.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 40,
+       "y": 170,
+       "w": 720,
+       "h": 80,
+       "text": "2020: mean and variance shifted together",
+       "size": 21,
+       "sub": "a mean-only CUSUM watched the wrong thing",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And BOCPD's constant hazard says nothing about how violent the change was, once it came. The costliest part of the move happened inside the detection delay.",
+     "speak": "And B O C P D's constant hazard says nothing about how violent the change was, once it came. The costliest part of the move happened inside the detection delay.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 40,
+       "y": 270,
+       "w": 720,
+       "h": 80,
+       "text": "the costliest part came inside the delay",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Scenario drill: 24 February 2020",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's drill. It's Monday the 24th of February 2020. You watch S&P 500 daily returns with a CUSUM, tuned to stay quiet through 2019. Markets are falling hard, and your CUSUM hasn't crossed its line.",
+     "speak": "The lesson's drill. It's Monday the 24th of February twenty twenty. You watch S and P 500 daily returns with a cue sum, tuned to stay quiet through twenty nineteen. Markets are falling hard, and your cue sum hasn't crossed its line.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "Monday 24 February 2020: your CUSUM is quiet",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Four choices. A: wait for the alarm. B: treat the quiet alarm as late by design, check volatility directly, and read any later alarm as confirmation. C: lower the threshold now so it fires today. D: fit an offline model to the year so far. Pause and decide.",
+     "ask": {
+      "q": "24 Feb 2020, CUSUM quiet: wait, treat it as late and check volatility, lower the threshold, or fit an offline model?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "A",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 70,
+       "text": "A · wait for the alarm",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "B",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 70,
+       "text": "B · late by design: check vol",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "C",
+       "x": 40,
+       "y": 155,
+       "w": 350,
+       "h": 70,
+       "text": "C · lower the threshold now",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "D",
+       "x": 410,
+       "y": 155,
+       "w": 350,
+       "h": 70,
+       "text": "D · fit an offline model",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "B. It uses the tool for what it is. The detector was built to ignore single bad days, so silence on the first big day is the delay, not an all-clear. And it's watching only the mean, while the variance is shifting too.",
+     "do": [
+      {
+       "pulse": "B"
+      },
+      {
+       "box": "B2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 70,
+       "text": "B · late by design: check vol",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "why",
+       "x": 40,
+       "y": 245,
+       "w": 720,
+       "h": 60,
+       "text": "silence on day one is the delay, not an all-clear",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "C is your own judgement wearing the detector's clothes. A threshold picked after seeing today will fire on every ordinary bad day later. And D can't see the break yet. Weeks later it will place it neatly, in hindsight.",
+     "do": [
+      {
+       "cross": "C"
+      },
+      {
+       "cross": "D"
+      },
+      {
+       "cross": "A"
+      },
+      {
+       "box": "cd",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 80,
+       "text": "C: the alarm stops meaning anything",
+       "size": 21,
+       "sub": "D: hindsight, not a signal you could trade",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how is this used in practice? CUSUM's roots are in factory quality control: is the line still on target? The same idea carries over to a live trading system.",
+     "speak": "So how is this used in practice? cue sum's roots are in factory quality control: is the line still on target? The same idea carries over to a live trading system.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 26
+      },
+      {
+       "icon": "fa",
+       "name": "factory",
+       "x": 50,
+       "y": 80,
+       "s": 0.95,
+       "tone": "blue",
+       "label": "still on target?"
+      }
+     ]
+    },
+    {
+     "say": "A strategy's realised Sharpe ratio, a hedge's leftover errors, a spread's volatility, an algorithm's fills. All can be watched cheaply, and it's easy to explain: the evidence crossed the line.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 220,
+       "y": 80,
+       "w": 540,
+       "h": 110,
+       "text": "CUSUM: a cheap tripwire",
+       "size": 21,
+       "sub": "Sharpe · hedge errors · spread vol · fills",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "BOCPD comes in when a yes or no isn't enough. For example, how much to discount older data when re-fitting a model: the more likely a recent change, the more weight on recent data.",
+     "speak": "B O C P D comes in when a yes or no isn't enough. For example, how much to discount older data when re-fitting a model: the more likely a recent change, the more weight on recent data.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 220,
+       "y": 210,
+       "w": 540,
+       "h": 110,
+       "text": "BOCPD: how sure, and when",
+       "size": 21,
+       "sub": "feeds decisions, like down-weighting old data",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And when the evidence is honestly unclear, its posterior just stays spread across several run lengths, instead of being forced into a hard call.",
+     "do": [
+      {
+       "note": "u3",
+       "x": 400,
+       "y": 360,
+       "text": "unclear evidence → a spread-out posterior, not a forced call",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways change detection gets over-trusted. One: ignoring the trade-off. There's no setting of k, h, or the hazard H that's free. The one-step lag is the trade-off, not a flaw.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four common pitfalls",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "1. ignoring\nthe trade-off",
+       "size": 21,
+       "sub": "k, h and H all cost",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: treating a change as certain. A CUSUM crossing is a line being crossed, not a probability. BOCPD's posterior is still a model output, resting on its hazard and its model of normal.",
+     "speak": "Two: treating a change as certain. A cue sum crossing is a line being crossed, not a probability. B O C P D's posterior is still a model output, resting on its hazard and its model of normal.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "2. treating it\nas certain",
+       "size": 21,
+       "sub": "a crossing ≠ a probability",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: a constant hazard is an assumption, not a law. If real changes cluster, or grow more likely the longer it's been calm, the posterior is quietly biased.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 240,
+       "w": 350,
+       "h": 150,
+       "text": "3. constant H\nas a law",
+       "size": 21,
+       "sub": "real changes may cluster",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: confusing detecting a change with explaining it. Neither tool says why, or what the new regime looks like. That's the job for the fuller regime models.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 240,
+       "w": 350,
+       "h": 150,
+       "text": "4. detecting ≠\nexplaining",
+       "size": 21,
+       "sub": "it never says why",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk tested? The lesson's verdict: not tested here. The claim would be that a change-point alarm gives you time to act on a new regime.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "desk evidence: not tested here",
+       "size": 26
+      },
+      {
+       "box": "v",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 80,
+       "text": "\"an alarm gives you time to act\"",
+       "size": 22,
+       "sub": "not tested here",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "There is no CUSUM on this desk. One system, the regime bot, does use a BOCPD change probability as an exit rule. But the desk's evidence book holds no test of what followed those alarms, so there's no result to cite. The current evidence book still holds none.",
+     "speak": "There is no cue sum on this desk. One system, the regime bot, does use a B O C P D change probability as an exit rule. But the desk's evidence book holds no test of what followed those alarms, so there's no result to cite. The current evidence book still holds none.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 80,
+       "text": "regime bot uses a BOCPD exit rule",
+       "size": 21,
+       "sub": "no test of what followed: nothing to cite",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson sets out how a fair test would work. Run CUSUM strictly online on daily returns and on 20-day volatility, for the G10 currencies, gold and the S&P 500, from 2005, with the knobs fixed from a trailing five-year window.",
+     "speak": "The lesson sets out how a fair test would work. Run cue sum strictly online on daily returns and on 20-day volatility, for the G ten currencies, gold and the S and P 500, from two thousand and five, with the knobs fixed from a trailing five-year window.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 60,
+       "y": 265,
+       "w": 680,
+       "h": 70,
+       "text": "the test: strictly online, knobs fixed in advance",
+       "size": 20,
+       "sub": "G10 · gold · S&P 500 · from 2005",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Compare the 20 sessions after each alarm with matched quiet days. Grading it on where an offline fit puts the break would only measure hindsight. Meanwhile, the Regime viewer shows how early or late the bot's change probability moves.",
+     "do": [
+      {
+       "note": "v3",
+       "x": 400,
+       "y": 375,
+       "text": "grading on the offline break = grading hindsight",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "v4",
+       "x": 400,
+       "y": 412,
+       "text": "on the desk: Regime viewer plots the BOCPD change probability",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. CUSUM is a jar: add what's left after the allowance, reset at zero, and ring when it passes h. In the example, the change at step 8 rang at step 9.",
+     "speak": "Let's recap. cue sum is a jar: add what's left after the allowance, reset at zero, and ring when it passes h. In the example, the change at step 8 rang at step 9.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "CUSUM: Sₜ = max(0, Sₜ₋₁ + xₜ − μ₀ − k), alarm when Sₜ > h",
+       "size": 21,
+       "sub": "change at 8, alarm at 9",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The knobs trade false alarms against delay. BOCPD keeps a full list of hunches about the run length, and its constant hazard is an assumption, not a fact.",
+     "speak": "The knobs trade false alarms against delay. B O C P D keeps a full list of hunches about the run length, and its constant hazard is an assumption, not a fact.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "k, h, H: false alarms ⟷ delay",
+       "size": 21,
+       "sub": "BOCPD: a posterior over the run length",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And change points are easy in hindsight and late in real time. A detector tells you that something changed, and roughly when. Never why.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "easy in hindsight, late in real time",
+       "size": 21,
+       "sub": "it says that and when, never why",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: the live calculator and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
