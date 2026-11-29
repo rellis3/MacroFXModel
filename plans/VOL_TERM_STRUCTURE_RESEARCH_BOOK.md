@@ -461,6 +461,7 @@ Answers narrow the search families, which cuts the multiplicity penalty.
 | 2026-11-29 | **Data checks D1-D6 and A2 run 3 (owner go).** Prices match an independent download (`data/m1_bidask`, read only to 2026-08-20) on 100% of shared minutes (NQ 99.9999%); no impossible bars, no crossed quotes; calendar clock right wherever releases move price (45/47, 56/59, 33/40, 27/42 clear-reaction type-years; misses explained: NQ peaks at the 14:30 cash open, the FOMC group includes the press conference, 2020 CPI timestamps hand-checked correct). Fixed: five NQ US full-closure days removed. A2 run 3 FAILED the pre-written rule (top-1%-trimmed 5-min max/min <= 1.5 and daily-cycle bump < 0.05): EURUSD 1.41/0.053, GBPUSD 1.35/0.055, GOLD 1.54/0.098, NQ 3.91/0.151. As briefed: the 5-minute horizon is dropped and recorded as a limit of the method; A3 starts from 30 minutes. A3 brief written (section 11), waiting for go. |
 | 2026-11-29 | **C.OG coverage review (owner request: "make sure we are testing all his ideas").** Every line of §0.1 checked against the plan (§12). Four gaps fixed as amendments: (1) his "1-5 min" short end is restored as a same-time-slot version of 5-minute vol (A2's whole-day flattening is not needed for it); (2) "pre positioning" gets a build-up variable (the short/long gap's speed rising while the gap is still small), since the B1 ignition fires only after the jump; (3) the baseline is tested two ways, longer-window realised vol and our forecaster's expected vol; (4) the A5 kill gate no longer stops Track B. Also: a 2-week horizon, and A1's distribution at each horizon is now described (`a1_distribution.py`). New briefs: A1b (how the timeframes relate) and A3 revised, both waiting for go. |
 | 2026-11-29 | **A1b run (owner go).** Same-slot 5m passes its pre-written rule on all four (bump 0.029/0.030/0.037/0.037, hours 0.73-1.37), so 5m returns to A3 as slot-relative. Neighbouring timeframes correlate 0.6-0.8 and the shared-minutes arithmetic explains little; in high-4w regimes short vol is higher and wider; the ignition shape occurs on 0.5-1.6% of snapshots (5% if unrelated). B1's k family to be stated in vol-ratio units (1.5x ≈ top 5%, 2x ≈ top 1-1.7% at 30m+). |
+| 2026-11-29 | **A3 run (owner go).** Live test passes exactly on all four (r~ rebuilt at each cut-off). Clock check at 30m: FX pass, gold 0.341 / NQ 0.313 fail → their intraday readings 'partly clock'. Stability: smoothing changes harmless (≥ 0.84), lag changes not: kept = speed at 1d-4w and the 1d/4w gap speed (all four), plus 30m and short-gap speed on gold/NQ; every acceleration fails (0.25-0.63) → dropped from A4, though it is NOT redundant (R² 0.49-0.94 < 0.95). Build-up fails stability (phi 0.27-0.66). Forecast baseline exists for all four, out of sample from 2020-08-24. |
 
 ---
 
@@ -822,3 +823,110 @@ Same aims, pass rules and order as the §11 A3 brief, with these changes:
   too, not only the A3 variables.
 Cost: about 2 hours.
 
+### A3 outcome (2026-11-29, owner go)
+
+Script `scripts/vol-term-structure/a3_state_vars.py` → `tables/a3_state_<INSTR>.json`; canonical variables for A4 in
+`data/a3_canon_<INSTR>.npz` (gitignored). Statistics on sessions 2017-10-02 → 2026-08-20, 5-minute grid. No forward
+price outcome.
+
+**Live test: PASS on all four.** Every variable, at every cut-off, matches the full-history value exactly, with the
+run-3 adjusted moves rebuilt from the cut-off data as well. Nothing in the chain looks ahead.
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| largest difference at any cut-off (≤ 1e-9) | 0e+00 | 0e+00 | 0e+00 | 0e+00 |
+| values that were missing in one run only | 0 | 0 | 0 | 0 |
+| **live pass** | yes | yes | yes | yes |
+
+**Clock check at 30 minutes: FX passes, gold and NQ fail.** Their 30m/1d gap still carries the daily rhythm, so their
+30-minute and 2-hour readings are labelled **"partly clock"** (daily and up unaffected). This is A2's failure on gold
+and NQ showing up again at 30 minutes. The same-slot 5m pair is much cleaner on both (0.066, 0.105).
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| daily-cycle bump, 30m/1d (< 0.05) | 0.001 | 0.000 | 0.341 | 0.313 |
+| same, 5m-slot/2h · 2h/1w · 1d/4w | 0.033 · 0.001 · -0.085 | 0.039 · 0.002 · -0.078 | 0.066 · 0.086 · -0.057 | 0.105 · 0.144 · -0.043 |
+| **pass** | yes | yes | **no** | **no** |
+
+**Stability (≥ 0.8 with every neighbouring setting).** Shown as the worst neighbour, with the worst *smoothing-only*
+neighbour in brackets; ✗ = fails the written rule:
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| speed 30m | 0.79 (0.97) ✗ | 0.79 (0.97) ✗ | 0.86 (0.96) | 0.87 (0.95) |
+| speed 2h | 0.68 (0.98) ✗ | 0.68 (0.98) ✗ | 0.72 (0.98) ✗ | 0.74 (0.98) ✗ |
+| speed 1d | 0.82 (0.96) | 0.83 (0.96) | 0.81 (0.96) | 0.87 (0.95) |
+| speed 1w | 0.88 (0.95) | 0.88 (0.96) | 0.87 (0.95) | 0.87 (0.95) |
+| speed 2w | 0.87 (0.95) | 0.86 (0.96) | 0.87 (0.96) | 0.87 (0.96) |
+| speed 4w | 0.88 (0.95) | 0.84 (0.95) | 0.85 (0.96) | 0.85 (0.97) |
+| gap speed 5m/2h | 0.70 (0.97) ✗ | 0.69 (0.98) ✗ | 0.84 (0.95) | 0.83 (0.95) |
+| gap speed 30m/1d | 0.78 (0.97) ✗ | 0.79 (0.97) ✗ | 0.86 (0.96) | 0.87 (0.95) |
+| gap speed 2h/1w | 0.68 (0.98) ✗ | 0.68 (0.98) ✗ | 0.72 (0.98) ✗ | 0.74 (0.98) ✗ |
+| gap speed 1d/4w | 0.83 (0.96) | 0.83 (0.95) | 0.82 (0.96) | 0.87 (0.95) |
+| acceleration 30m | 0.46 (0.90) ✗ | 0.46 (0.90) ✗ | 0.60 (0.86) ✗ | 0.61 (0.85) ✗ |
+| acceleration 2h | 0.32 (0.93) ✗ | 0.32 (0.93) ✗ | 0.36 (0.93) ✗ | 0.39 (0.92) ✗ |
+| acceleration 1d | 0.49 (0.88) ✗ | 0.52 (0.87) ✗ | 0.45 (0.89) ✗ | 0.58 (0.86) ✗ |
+| acceleration 1w | 0.62 (0.86) ✗ | 0.63 (0.86) ✗ | 0.60 (0.86) ✗ | 0.59 (0.86) ✗ |
+| acceleration 2w | 0.57 (0.86) ✗ | 0.54 (0.88) ✗ | 0.60 (0.87) ✗ | 0.59 (0.87) ✗ |
+| acceleration 4w | 0.60 (0.84) ✗ | 0.53 (0.86) ✗ | 0.55 (0.89) ✗ | 0.56 (0.89) ✗ |
+| gap acceleration 5m/2h | 0.27 (0.94) ✗ | 0.25 (0.94) ✗ | 0.46 (0.87) ✗ | 0.44 (0.88) ✗ |
+| gap acceleration 30m/1d | 0.46 (0.90) ✗ | 0.46 (0.90) ✗ | 0.60 (0.86) ✗ | 0.61 (0.85) ✗ |
+| gap acceleration 2h/1w | 0.32 (0.93) ✗ | 0.32 (0.93) ✗ | 0.36 (0.93) ✗ | 0.39 (0.92) ✗ |
+| gap acceleration 1d/4w | 0.50 (0.87) ✗ | 0.52 (0.87) ✗ | 0.47 (0.88) ✗ | 0.59 (0.85) ✗ |
+
+- **Changing the smoothing barely matters** (0.84-0.98 for everything). **Changing the lag does:** speed measured over
+  h against 2h, and acceleration over any lag change, fall below 0.8. Under the written rule:
+  - **kept on all four:** speed at 1d, 1w, 2w, 4w and the 1d/4w gap's speed;
+  - **also kept on gold and NQ:** speed at 30m and the 30m/1d and 5m-slot/2h gaps' speed (labelled "partly clock");
+  - **not kept:** 2h speed everywhere, 30m speed and the short gaps' speed on FX, and **every acceleration** (worst
+    neighbour 0.25-0.63).
+- Reading: a lag change asks a different question (how fast vol changed over the last hour vs the last two), so the
+  rule is strict on purpose. Acceleration fails it badly, which is the noise-doubling problem from the brief: what
+  acceleration says depends heavily on which lag you pick.
+
+**Separate (written rule R² ≥ 0.95 → drop): acceleration is NOT redundant.** Contrary to the pre-run worry, the extra
+smoothing breaks the identity, and level plus speed (with or without lagged speed) explain only 0.49-0.94 of it:
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| acceleration 30m: R² on (L, V, V lagged) / on (L, V) | 0.76 / 0.72 | 0.76 / 0.72 | 0.70 / 0.70 | 0.66 / 0.66 |
+| acceleration 2h: R² on (L, V, V lagged) / on (L, V) | 0.64 / 0.49 | 0.64 / 0.49 | 0.73 / 0.59 | 0.75 / 0.63 |
+| acceleration 1d: R² on (L, V, V lagged) / on (L, V) | 0.68 / 0.64 | 0.67 / 0.63 | 0.72 / 0.67 | 0.68 / 0.67 |
+| acceleration 1w: R² on (L, V, V lagged) / on (L, V) | 0.74 / 0.73 | 0.76 / 0.75 | 0.72 / 0.71 | 0.76 / 0.75 |
+| acceleration 2w: R² on (L, V, V lagged) / on (L, V) | 0.82 / 0.80 | 0.84 / 0.81 | 0.77 / 0.75 | 0.80 / 0.78 |
+| acceleration 4w: R² on (L, V, V lagged) / on (L, V) | 0.78 / 0.73 | 0.79 / 0.72 | 0.81 / 0.78 | 0.84 / 0.80 |
+| acceleration 5m/2h: R² on (L, V, V lagged) / on (L, V) | 0.94 / 0.85 | 0.94 / 0.87 | 0.84 / 0.63 | 0.84 / 0.63 |
+| acceleration 30m/1d: R² on (L, V, V lagged) / on (L, V) | 0.76 / 0.72 | 0.76 / 0.72 | 0.70 / 0.70 | 0.66 / 0.66 |
+| acceleration 2h/1w: R² on (L, V, V lagged) / on (L, V) | 0.64 / 0.49 | 0.64 / 0.49 | 0.73 / 0.59 | 0.75 / 0.63 |
+| acceleration 1d/4w: R² on (L, V, V lagged) / on (L, V) | 0.74 / 0.69 | 0.72 / 0.68 | 0.76 / 0.71 | 0.74 / 0.72 |
+
+**Verdict on acceleration:** it is a separate quantity, but not a stable one. Under the written rules it is
+**dropped from A4** and recorded as "C.OG's second derivative is not separately measurable here at a fixed choice
+of lag". Smoothing alone would not have dropped it.
+
+**Build-up (fix 2): fails stability.** On 6.5-10% of the time. Flags agree only 0.27-0.66 (phi) across neighbouring
+settings, so it is not kept as a variable. As a property of the reading (not a price outcome): for 30m and up, a
+build-up is followed by the gap actually opening up within the next lag 18-26% of the time, against 14-20% when it's
+off. A small lift, and none for the same-slot 5m pair.
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| 5m/2h: on / phi (≥ 0.8) / gap opens next if on vs off | 6.5% / 0.31 / 18% vs 18% | 6.6% / 0.34 / 18% vs 18% | 6.5% / 0.27 / 16% vs 17% | 6.5% / 0.27 / 15% vs 18% |
+| 30m/1d: on / phi (≥ 0.8) / gap opens next if on vs off | 8.7% / 0.51 / 24% vs 20% | 8.8% / 0.51 / 24% vs 20% | 9.5% / 0.60 / 23% vs 18% | 9.4% / 0.62 / 21% vs 16% |
+| 2h/1w: on / phi (≥ 0.8) / gap opens next if on vs off | 8.7% / 0.52 / 25% vs 19% | 8.7% / 0.52 / 25% vs 20% | 9.6% / 0.63 / 23% vs 18% | 10.0% / 0.66 / 19% vs 15% |
+| 1d/4w: on / phi (≥ 0.8) / gap opens next if on vs off | 9.1% / 0.56 / 26% vs 19% | 9.1% / 0.53 / 21% vs 19% | 8.9% / 0.53 / 21% vs 17% | 8.9% / 0.58 / 21% vs 14% |
+
+**Forecast baseline (fix 3): available.** `analysis/output/forecast_history/<INSTR>.csv` has a causality-checked,
+point-in-time σ for all four, with no missing values. Rows before 2020-08-24 come from the first walk-forward fold
+(fitted in-sample), so the forecast baseline is cleanly out of sample only from 2020-08-24.
+
+| | EURUSD | GBPUSD | GOLD | NQ |
+|---|---|---|---|---|
+| point-in-time σ history | 2016-03-28 → 2026-08-20 | 2016-03-28 → 2026-08-20 | 2016-03-29 → 2026-08-20 | 2016-03-29 → 2026-08-20 |
+| out-of-sample from | 2020-08-24 | 2020-08-24 | 2020-08-24 | 2020-08-24 |
+
+**What A4 would use under the written rules:** level and slope at every horizon; speed at 1d/1w/2w/4w and the 1d/4w
+gap's speed (all four), plus 30m speed and the short gaps' speed on gold and NQ ("partly clock"). No acceleration, no
+build-up. Open for the owner (book §12 questions): judge stability on smoothing only once a single lag is chosen
+(C.OG question 2, "how do you take the derivatives")? That would keep speed and acceleration everywhere, but it is a
+rule change made after seeing results and would be labelled so.

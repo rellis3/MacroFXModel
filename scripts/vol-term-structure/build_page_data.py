@@ -56,6 +56,14 @@ for name in INSTRUMENTS:
         page["instruments"][name]["a1b"]["corr"] = b["correlation"]["intraday_adjusted"]
         page["instruments"][name]["a1b"]["corr_raw"] = b["correlation"]["intraday_raw"]
         page["instruments"][name]["a1b"]["sgl"] = {q: v for q, v in b["short_given_long"].items()}
+    ap = TABLES / f"a3_state_{name}.json"
+    if ap.exists():
+        a3 = json.loads(ap.read_text())
+        page["instruments"][name]["a3"] = {k: a3[k] for k in ("live", "live_pass", "clock_check_30m_1d", "clock_check_other_pairs",
+                                                               "separate", "build_up", "forecast_baseline", "corr_within_horizon")}
+        page["instruments"][name]["a3"]["stability"] = {k: {"min_pearson": v["min_pearson"], "stable": v["stable"],
+                                                             "min_smooth": min(q["pearson"] for q in v["pairs"][:2])}
+                                                         for k, v in a3["stability"].items()}
     r3p = TABLES / f"a2_validation_{name}_run3.json"
     if r3p.exists():
         r3 = json.loads(r3p.read_text())

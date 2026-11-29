@@ -75,7 +75,7 @@
 
   <div class="card">
     <h2>Where we are</h2>
-    <div class="lead">So far this has been preparation: building the vol numbers and making sure they're right. Nothing has been tested against what happens next. After a line-by-line check of C.OG's message (new card below), the plan has four fixes, A1b (how the timeframes relate to each other) is done, and C.OG's 5-minute short end passed in its new form. A3 is running.</div>
+    <div class="lead">So far this has been preparation: building the vol numbers and making sure they're right. Nothing has been tested against what happens next. After a line-by-line check of C.OG's message (new card below), the plan has four fixes, A1b (how the timeframes relate to each other) is done, and C.OG's 5-minute short end passed in its new form. A3 is done: every reading is exactly what you'd have seen live, and speed is measurable from 1 day up. Acceleration, C.OG's second derivative, gives a different answer depending on the lag you choose, so under the rules set beforehand it's dropped from A4. One decision for you in the questions box.</div>
     <div class="p">New today: the <b>vol distribution at each timeframe</b> (A1 card) and the <b>C.OG coverage check</b>. The short end ("1-5 min") comes back in a simpler form, there's a "build-up" variable for his "pre-positioning", a second baseline (our forecast), and the fade-or-continuation tests no longer depend on beating the HAR model first. Earlier:</div>
     <div class="p">A1 is done: ten years of 1-minute prices for EURUSD, GBPUSD, gold and NQ were turned into volatility at six horizons. A second round of data checks found the prices match a separately downloaded copy on 100% of shared minutes, with no impossible bars or crossed quotes, and the release calendar's clock is right. The only fix was taking five NQ days when US markets were shut out of the data. A2 got three tries at removing the daily rhythm. The third, with the top 1% of surprise days set aside, came close on FX (EURUSD 1.41, GBPUSD 1.35 against a 1.5 limit) but missed the daily-cycle check by a hair (0.053 and 0.055 against 0.05). Gold (1.54) and NQ (3.91) missed clearly. We said run 3 was the last, so the 5-minute horizon is recorded as too clock-driven to use in that form.</div>
     <div class="steps">
@@ -84,7 +84,7 @@
       <div class="step"><b>A1b · Timeframes against each other</b><span class="chip c-done">done: 5 min back</span></div>
       <div class="step"><b>Data checks, round 2</b><span class="chip c-done">done: prices clean</span></div>
       <div class="step"><b>A2 · Remove the time-of-day pattern</b><span class="chip c-fail">closed: 5-min horizon dropped</span></div>
-      <div class="step"><b>A3 · Speed and acceleration</b><span class="chip c-wait">running</span></div>
+      <div class="step"><b>A3 · Speed and acceleration</b><span class="chip c-done">done: speed yes, acceleration no</span></div>
       <div class="step"><b>A4 · Vol states and transitions</b><span class="chip c-wait">not started</span></div>
     </div>
     <div class="note">Programme: <code>plans/VOL_TERM_STRUCTURE_RESEARCH_BOOK.md</code> (the plan, built from C.OG's message: "from 1-5 min all the way to 1-4 weeks… first derivatives… second derivative"). Register row <code>vol-term-structure-surface</code>. Data window 2016-10-03 to 2026-08-20; the lockbox after 2026-08-21 is untouched.</div>
@@ -232,15 +232,19 @@
 
   <!-- A3 -->
   <div class="card" id="a3">
-    <h2>Step A3 · Level, slope, speed and acceleration <span class="chip c-wait">running</span></h2>
+    <h2>Step A3 · Level, slope, speed and acceleration <span class="chip c-done">done: acceleration not stable</span></h2>
     <div class="four">
       <div class="part"><div class="k">What we will do</div><div class="p">For each horizon from 30 minutes up (30m, 2h, 1d, 1w, 2w, 4w, plus a same-time-slot 5-minute version if A1b passes): where vol sits against its own past year (level), short vol compared with long vol (slope), how fast vol is changing (speed), and whether that change is speeding up (acceleration). We'll try a small family of smoothing choices, check how much the four overlap, and confirm each one can be computed live without changing after the fact. New after the coverage check: a <b>build-up</b> reading (the short/long gap widening fast while still small) and a check that we have a past record of our forecast to use as a second baseline. The brief is in the blue card below.</div></div>
-      <div class="part"><div class="k">What we found</div><div class="p">Running now (your go, 29 Nov).</div></div>
+      <div class="part"><div class="k">What we found</div><div class="p" id="a3found"></div></div>
       <div class="part"><div class="k">Why it matters</div><div class="p">This is the first cheap place the idea can fail. If acceleration turns out to be mostly speed and level in disguise, it isn't a separate signal and gets dropped. The only earlier second-derivative test in this repo (VIX, daily) found nothing.</div></div>
       <div class="part"><div class="k">Evidence</div><div class="p">The settings are planned in the book (§5 A3) and listed in <code>scripts/vol-term-structure/common.py</code>: horizons 30m/2h/1d/1w/2w/4w (5m dropped after A2, may return slot-relative); slope pairs 30m/1d, 2h/1w, 1d/4w (5m/2h dropped); lag ½, 1 or 2 × the horizon; smoothing 3, 5 or 10 steps.</div></div>
     </div>
     <div class="chart diagram" id="dgSpeed"></div>
     <div class="look">An illustration, not data: the same vol line (top), its speed (middle) and its acceleration (bottom). Acceleration turns down before vol peaks. That early turn is what C.OG's "second derivative" would be looking for, and whether it holds up in real data, beyond noise, is what A3 checks.</div>
+    <div class="part" style="margin-top:10px"><div class="k">Evidence, all four</div>
+      <div class="tw"><table id="tbA3"></table></div>
+      <div class="note" id="a3notes"></div>
+    </div>
   </div>
 
   <!-- A4 -->
@@ -248,7 +252,7 @@
     <h2>Step A4 · Vol states and how they change <span class="chip c-wait">not started</span></h2>
     <div class="four">
       <div class="part"><div class="k">What we will do</div><div class="p">Sort every moment into one of four states by whether short-term and long-term vol are each high or low against their own history. Then count how often each state turns into each other state (the transition matrix), and how long each state usually lasts. Descriptive only: no profit or forecast is scored here.</div></div>
-      <div class="part"><div class="k">What we found</div><div class="p">Nothing yet. It needs A3's variables first.</div></div>
+      <div class="part"><div class="k">What we found</div><div class="p">Not started. Its brief comes next, after your answer on question 1 below.</div></div>
       <div class="part"><div class="k">Why it matters</div><div class="p">C.OG says "the change between volatility regimes offers big opportunities". This step gives the plain map of which state tends to follow which, and that becomes the hypothesis for the pre-registered tests: the forecast test (A5) and, separately and whatever A5 shows, the fade-or-continuation test (Track B).</div></div>
       <div class="part"><div class="k">Evidence</div><div class="p">The definitions are in the book, §5 A4.</div></div>
     </div>
@@ -257,34 +261,14 @@
   </div>
 
   <div class="card" id="nextrun" style="border-color:var(--blue)">
-    <h2>Running now: A3, level, slope, speed and acceleration (revised) <span class="chip c-wait">your go, 29 Nov</span></h2>
-    <div class="lead">Can level, slope, speed and acceleration of vol be measured reliably, live, from 30 minutes up, and are they really four different things?</div>
-    <div class="four">
-      <div class="part"><div class="k">Why it matters</div><div class="p">This is the cheapest place C.OG's idea can fail. If acceleration is just speed and level in disguise, it isn't a second derivative worth having. If a variable changes its story when the smoothing changes slightly, or would have read differently live than in hindsight, nothing built on it can be trusted. No forward outcome is scored: this only checks that the measuring tools work.</div></div>
-      <div class="part"><div class="k">What we'll do, in order</div><ul class="p">
-        <li><b>First, is 30 minutes clean of the clock?</b> The same daily-cycle check that failed at 5 minutes, on the 30-minute vs 1-day gap. An instrument that fails is flagged and its intraday readings are labelled "partly clock" (daily and up unaffected).</li>
-        <li><b>Build the variables</b> at 30m, 2h, 1d, 1w, <b>2w</b> and 4w (plus same-slot 5m, which passed A1b on all four): level, slope (30m/1d, 2h/1w, 1d/4w), speed and acceleration, each over 3 lags × 3 smoothings.</li>
-        <li><b>New: the build-up reading</b> (fix 2): the gap's speed in its own top 20% while the gap itself is still below its usual top 20%. We report how often it's on, and how often it's followed by the gap actually opening up. That's a property of the reading itself, not a price outcome.</li>
-        <li><b>New: forecast-baseline check</b> (fix 3): does a past record of our expected vol exist for all four from 2016, or can it be rebuilt using only data available at the time?</li>
-        <li><b>Live test:</b> recompute on data cut off at three past dates; values must be identical.</li>
-        <li><b>Overlap test:</b> how much of acceleration is explained by level and speed.</li>
-      </ul></div>
-      <div class="part"><div class="k">Pass rules, fixed before the run</div><ul class="p">
-        <li><b>Clock check at 30 minutes:</b> daily-cycle bump &lt; 0.05, per instrument.</li>
-        <li><b>Live:</b> values at each cut-off match the full-history values (difference &lt; 1e-9). Any mismatch means lookahead, and the run stops.</li>
-        <li><b>Stable:</b> a variable (build-up included) is kept only if its readings correlate &ge; 0.8 between neighbouring smoothing settings.</li>
-        <li><b>Separate:</b> if level + speed + speed one lag earlier explain &ge; 95% of acceleration, acceleration is dropped.</li>
-      </ul></div>
-      <div class="part"><div class="k">What each outcome leads to</div><div class="p"><b>All survive</b> → A4 (the state map) uses them all. <b>Acceleration redundant or unstable</b> → dropped, and A4 uses level, slope, speed and build-up (C.OG's second derivative recorded as not measurable separately here). <b>Live test fails</b> → stop and fix the code first.</div></div>
-      <div class="part"><div class="k">The idea worth learning</div><div class="p">Every time you take a difference (vol → speed → acceleration), noise roughly doubles relative to signal, because you subtract two noisy readings. Smoothing fights that, but it adds delay: a heavily smoothed acceleration may turn only after vol has already peaked, which defeats the point. The build-up reading has the same trade-off: catch it too early and it's noise, too late and the move has started.</div></div>
-      <div class="part"><div class="k">Cost</div><div class="p">About 2 hours on the laptop. Full brief: book &sect;12 (replaces the &sect;11 version).</div></div>
-    </div>
+    <h2>Next: A4, the vol state map <span class="chip c-wait">brief after your answer to question 1</span></h2>
+    <div class="p">A4 sorts every moment into compression / ignition / expansion / cooling and counts which state follows which. What goes into it depends on question 1 below: with the rules as written, it uses level, slope and the speeds that passed, and no acceleration. I'll write the A4 brief (what, why, rules, outcomes) for your go once you've answered. Nothing is scored against future prices in A4 either.</div>
   </div>
 
   <div class="qbox">
     <h2>Questions for the owner</h2>
     <ol>
-      <li><b>A1b and A3:</b> you said go on 29 Nov. A1b is done; A3 is running. Nothing is scored against future prices until you say so.</li>
+      <li><b>Acceleration and the lag (the one real decision).</b> Changing the smoothing barely changes speed or acceleration (0.84–0.98), but changing the <i>lag</i> (how far back you compare) does, and that is what dropped acceleration. Option A, recommended: keep the rule as written. Acceleration is out of A4, recorded as "not measurable at a fixed choice of lag", and we ask C.OG which lag he uses (book §9 question 2). Option B: pick one lag per timeframe now and judge stability on smoothing only. Acceleration and short speeds come back, but that is a rule change after seeing results, and it would be labelled as one.</li>
       <li><b>NQ.</b> Its problems sit at the 13:30 data minute and the hour after the cash close. Later, would you like a cash-hours-only NQ version (14:30–21:00 London) as its own small brief, or keep NQ on the 23-hour CFD clock with the "partly clock" label?</li>
       <li><b>Gold's weekday effect</b> looks large lately (Mondays about 1.3×, Wednesdays about 0.8× the average). Keep the weekday factor trailing one year, as now, or shorten it?</li>
       <li><b>The integrity script</b> (<code>node scripts/data_integrity.mjs</code>) hung for 90 minutes on this laptop with no output, and I stopped it. Its last report (2026-11-14) and a direct file check agree that the M1 cache ends 2026-08-20 23:59 UTC. Do you want that script looked at separately?</li>
@@ -519,6 +503,28 @@ function dgMap() {
       ['Same-slot 5 min ÷ 2 h: share at 2× or more', n => pc(DI(n, '5m/2h').share_ratio_ge['2.0'], 1)]];
     document.getElementById('tbA1b').innerHTML = `<thead><tr><th>Measure</th>${INS.map(n => `<th>${NAME[n]}</th>`).join('')}</tr></thead><tbody>` + rows.map(([l, fn]) => `<tr><td class="wrapc">${l}</td>${INS.map(n => `<td>${fn(n)}</td>`).join('')}</tr>`).join('') + '</tbody>';
     document.getElementById('a1bNotes').innerHTML = `How to read it. "Without shared minutes" compares the short window with the <i>rest</i> of the long window, so the overlap can't inflate the number. The regime split uses the 4-week reading from the <i>previous</i> day's end, ranked against its own past year, so it only uses what was known at the time. <b>Fixed now for the later ignition test:</b> 30-minute vol at 1.5× the 1-day level is roughly the top 5% of moments, and 2× is roughly the top 1–2%. Thresholds of 2.5–3× will give few events. <b>One limit:</b> the same-slot reading doesn't know about scheduled releases, so payrolls at 13:30 reads hot against ordinary 13:30s. That's what we want when detecting a vol event, and the ignition tests keep release-time events in their own group anyway. The same-slot 5-minute reading already compares with the last ~3 months, so it's used only inside its short-vs-long pair, never as a level. Script <code>scripts/vol-term-structure/a1b_cross_horizon.py</code>, files <code>tables/a1b_cross_horizon_&lt;INSTR&gt;.json</code>, full write-up book &sect;12.`;
+  }
+
+  // ---- A3 ----
+  if (I.EURUSD.a3) {
+    const T3 = n => I[n].a3, ST = (n, k) => T3(n).stability[k];
+    const ok = b => b ? '<span class="chip c-done">kept</span>' : '<span class="chip c-fail">not kept</span>';
+    document.getElementById('a3found').innerHTML = `<b>Every reading is exactly what you'd have seen live</b>: recomputed from data cut off in 2019, 2022 and 2025 (including the time-of-day adjustment), every value matches to the last decimal on all four. <b>Speed works from 1 day up</b> on all four, and from 30 minutes on gold and NQ. <b>Acceleration doesn't hold up:</b> it isn't just speed in disguise (level and speed explain ${INS.map(n => f(T3(n).separate['1d'].r2_L_V, 2)).join(' / ')} of it at 1 day, below the 0.95 cut), but what it says changes a lot with the lag chosen (worst agreement ${INS.map(n => f(Math.min(...['30m', '2h', '1d', '1w', '2w', '4w'].map(h => ST(n, 'A|' + h).min_pearson)), 2)).join(' / ')} against the 0.8 needed). The <b>build-up</b> reading fails the same way. Gold and NQ still show the clock at 30 minutes, so their intraday readings are labelled "partly clock".`;
+    const rows = [
+      ['Live test: values identical at 3 cut-offs', n => T3(n).live_pass ? '<span class="chip c-done">pass, exact</span>' : '<span class="chip c-fail">fail</span>'],
+      ['Clock check at 30 min (< 0.05)', n => `${f(T3(n).clock_check_30m_1d.bump, 3)} ${T3(n).clock_check_30m_1d.pass ? '✓' : '✗ partly clock'}`],
+      ['Speed, 30 min: worst neighbour (smoothing only)', n => `${f(ST(n, 'V|30m').min_pearson)} (${f(ST(n, 'V|30m').min_smooth)}) ${ok(ST(n, 'V|30m').stable)}`],
+      ['Speed, 2 h', n => `${f(ST(n, 'V|2h').min_pearson)} (${f(ST(n, 'V|2h').min_smooth)}) ${ok(ST(n, 'V|2h').stable)}`],
+      ['Speed, 1 day', n => `${f(ST(n, 'V|1d').min_pearson)} (${f(ST(n, 'V|1d').min_smooth)}) ${ok(ST(n, 'V|1d').stable)}`],
+      ['Speed, 1 week / 2 weeks / 4 weeks', n => ['1w', '2w', '4w'].map(h => f(ST(n, 'V|' + h).min_pearson)).join(' / ') + ' ' + ok(['1w', '2w', '4w'].every(h => ST(n, 'V|' + h).stable))],
+      ['Gap speed: 5m-slot/2h · 30m/1d · 2h/1w · 1d/4w', n => ['5m/2h', '30m/1d', '2h/1w', '1d/4w'].map(k => f(ST(n, 'VS|' + k).min_pearson) + (ST(n, 'VS|' + k).stable ? '✓' : '✗')).join(' · ')],
+      ['Acceleration, worst over all timeframes (smoothing only)', n => { const ks = ['30m', '2h', '1d', '1w', '2w', '4w'].map(h => 'A|' + h); return `${f(Math.min(...ks.map(k => ST(n, k).min_pearson)))} (${f(Math.min(...ks.map(k => ST(n, k).min_smooth)))}) ${ok(false)}`; }],
+      ['Acceleration explained by level + speed (+ lagged speed), 1 day', n => f(T3(n).separate['1d'].r2_L_V) + ' (' + f(T3(n).separate['1d'].r2_L_V_Vlag) + ')'],
+      ['Build-up: share of time on · agreement across settings', n => pc(T3(n).build_up['30m/1d'].share_on, 1) + ' · ' + f(T3(n).build_up['30m/1d'].min_phi)],
+      ['…gap opens up next, when on vs off (30m/1d)', n => pc(T3(n).build_up['30m/1d'].next_gap_open_if_on, 0) + ' vs ' + pc(T3(n).build_up['30m/1d'].next_gap_open_if_off, 0)],
+      ['Our forecast as a baseline: history from · out of sample from', n => T3(n).forecast_baseline.first + ' · ' + T3(n).forecast_baseline.out_of_sample_from]];
+    document.getElementById('tbA3').innerHTML = `<thead><tr><th>Check</th>${INS.map(n => `<th>${NAME[n]}</th>`).join('')}</tr></thead><tbody>` + rows.map(([l, fn]) => `<tr><td class="wrapc">${l}</td>${INS.map(n => `<td>${fn(n)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+    document.getElementById('a3notes').innerHTML = `How to read it. "Worst neighbour" is the lowest agreement (correlation) between a reading and the same reading with one setting nudged: the smoothing (3 → 5 → 10) or the lag (½ → 1 → 2 × the timeframe). Brackets show the smoothing-only figure. Smoothing hardly matters anywhere. The lag matters, most of all for acceleration, which is the noise problem from the brief: acceleration compares two speeds, each already a difference, so its message depends on how far apart you take them. Before running I worried the "separate" test would drop acceleration automatically. It didn't: acceleration is genuinely its own quantity, just an unsteady one. The build-up gives a small lift (the gap opens next ~18–26% of the time when it's on, against 14–20% when it's off) but its on/off calls disagree too much between settings to keep. Our own forecast history exists for all four from 2016, but it's cleanly out of sample only from 24 Aug 2020. Script <code>scripts/vol-term-structure/a3_state_vars.py</code>, files <code>tables/a3_state_&lt;INSTR&gt;.json</code>, full write-up book &sect;12.`;
   }
 
   // ---- A2 ----
