@@ -96,7 +96,7 @@ test('the map is pinned: in no section, named once; the section lists do not car
   assert.deepEqual(OV_PINNED, ['panel.ov.hero']);
   assert.ok(!ALL_BLOCKS.includes('panel.ov.hero'));
   assert.equal(surfaceById('panel.ov.hero')?.hidden ?? null, null, 'it keeps its own surface id and Access switch, shown by default');
-  assert.deepEqual(OV_SUBS.find(s => s.id === 'today').blocks, ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire']);
+  assert.deepEqual(OV_SUBS.find(s => s.id === 'today').blocks, ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire']);
 });
 test('the glance block and the flag-history card are Today-only: named, and hidden on the other four sections by css', async () => {
   assert.deepEqual(TODAY_ONLY_EXTRAS, ['.fl-host', '.rfs-compact']);

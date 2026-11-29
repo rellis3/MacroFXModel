@@ -1525,6 +1525,8 @@ export const DERIVED = {
      "js/terminal/macroSubtabs.js",
      "js/terminal/mapLayers.js",
      "js/terminal/moneyGlobeCore.js",
+     "js/terminal/movedWhyCore.js",
+     "js/terminal/movedWhyView.js",
      "js/terminal/ratesBoardCore.js",
      "js/terminal/ratesBoardView.js",
      "js/terminal/spreadsDerived.js",
@@ -1582,6 +1584,7 @@ export const DERIVED = {
      "desk-terminal.html",
      "js/terminal/ccyCardCore.js",
      "js/terminal/mapLayers.js",
+     "js/terminal/movedWhyCore.js",
      "js/terminal/ratesBoardView.js",
      "js/terminal/worldMonitorCore.js"
     ],
@@ -3275,6 +3278,7 @@ export const DERIVED = {
      "js/terminal/jarvisModBroadcast.js",
      "js/terminal/jarvisViewDayAhead.js",
      "js/terminal/monitorView.js",
+     "js/terminal/movedWhyCore.js",
      "js/terminal/newsView.js",
      "js/terminal/tabGroupsCore.js",
      "js/terminal/tabRegistry.js",
@@ -4558,6 +4562,11 @@ export const DERIVED = {
      "route": "/api/fx-performance",
      "exists": true,
      "pack": null
+    },
+    {
+     "route": "/api/moved-why",
+     "exists": true,
+     "pack": null
     }
    ],
    "modules": [
@@ -4580,6 +4589,14 @@ export const DERIVED = {
     {
      "file": "js/terminal/worldBoards.js",
      "exists": true
+    },
+    {
+     "file": "js/terminal/movedWhyCore.js",
+     "exists": true
+    },
+    {
+     "file": "js/terminal/movedWhyView.js",
+     "exists": true
     }
    ],
    "names": {
@@ -4588,6 +4605,8 @@ export const DERIVED = {
      "js/terminal/ecoGridView.js",
      "js/terminal/fxPerfCore.js",
      "js/terminal/fxPerfView.js",
+     "js/terminal/movedWhyCore.js",
+     "js/terminal/movedWhyView.js",
      "js/terminal/worldBoards.js",
      "js/terminal/worldMonitorCore.js",
      "js/terminal/worldMonitorView.js"

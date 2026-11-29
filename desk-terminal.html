@@ -1406,6 +1406,7 @@ function overview() {
   $('overview').innerHTML = `<div data-lv-favs></div><div data-lv-speeds></div>
 <div class="sfc" data-surface="panel.ov.book">${D.run.head.book.headline ? `<div class="card" style="margin-bottom:14px"><span class="lbl">Today's book</span><div class="thesis" style="font-size:16px">${esc(D.run.head.book.headline)}</div>${stab ? `<div class="muted" style="font-size:12px;margin-top:6px" title="The stability rule (prereg A20): a view that changes side must name the input that changed; without one, yesterday's direction stands">${esc(stab)}</div>` : ''}</div>` : ''}</div>
 <div class="sfc" data-surface="panel.ov.playbooks"><div class="sec"><h2>The desk's views</h2><span class="lbl">the six strongest calls: direction, conviction, why and what would change it · levels folded under each · tap for the full analysis</span></div><div class="grid g3" style="margin-bottom:14px">${live.map(([n, c]) => playbookCard(n, c)).join('')}</div></div>
+<div class="sfc" data-surface="panel.ov.movedwhy"><div id="ov-movedwhy" style="margin-bottom:14px"></div></div>
 <div class="grid g2"><div class="sfc" data-surface="panel.ov.regime">${regimeCard()}</div><div class="sfc" data-surface="panel.ov.releases">${releasesCard()}</div></div>
 <div class="sec"><h2>News and events</h2></div><div class="sfc" data-surface="panel.ov.wire">${wireCard(D.news)}</div>
 ${ovMoreOpen()}<div class="sfc" data-surface="panel.ov.hero">${heroCard(`The desk's world · ${esc(D.run.date)}`, esc(rankEnds().text), true)}</div>
@@ -1418,6 +1419,7 @@ ${ovMoreOpen()}<div class="sfc" data-surface="panel.ov.hero">${heroCard(`The des
 </div></div>`;
   ovMoreWire();
   wire($('overview'));
+  globalThis.movedWhyFill?.();   // js/terminal/worldBoards.js: What moved and why, from its last fetch
   if (globalThis.deskSurfaceOn('panel.ov.bookintel')) sh(() => globalThis.drawBookIntel?.($('bkintel')));   // js/terminal/bookPanels.js
   mountHero();
   beOverview();

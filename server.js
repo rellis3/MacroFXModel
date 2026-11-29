@@ -40575,21 +40575,88 @@ app.get('/api/world-monitor', async (_req, res) => {
 });
 // The grid's window is the week +- a few days (?back=0..10, ?ahead=0..14 days). Five minutes in memory: an actual appears minutes after the print.
 let _wbEcoCache = { at: 0, key: '', data: null };
+/** The /api/eco-grid payload for a window (cached five minutes); /api/moved-why reads its rows (held-back rows marked) the same way. */
+async function _wbEcoGet(back = 4, ahead = 8) {
+  const key = `${back}|${ahead}`;
+  if (_wbEcoCache.data && _wbEcoCache.key === key && Date.now() - _wbEcoCache.at < 5 * 60_000) return _wbEcoCache.data;
+  const asOf = {}, errors = {};
+  const [week, aheadRows, store, log] = await Promise.all([
+    _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }).then(r => { asOf.calendar = { at: new Date().toISOString(), label: `this week's calendar (${r.source ?? 'ForexFactory'})` }; return r.events ?? []; }).catch(e => { errors.calendar = e.message; return []; }),
+    _calAheadRows().then(r => { asOf.ahead = { at: r.at ? new Date(r.at).toISOString() : null, label: 'rated rows past the week (Nasdaq)' }; return r.rows ?? []; }).catch(e => { errors.ahead = e.message; return []; }),
+    (async () => { if (!_relHistCache.rows || Date.now() - _relHistCache.at > 10 * 60_000) _relHistCache = { at: Date.now(), rows: await _readSurpriseStore() }; asOf.store = { at: new Date(_relHistCache.at).toISOString(), label: `the surprise store (${_relHistCache.rows.length} printed releases)` }; return _relHistCache.rows; })().catch(e => { errors.store = e.message; return []; }),
+    _lsrEnsureLog().then(() => { asOf.reader = { at: _lsr0.lastRun ?? null, label: 'the live surprise reader (held-back rows)' }; return _lsr0.log ?? []; }).catch(e => { errors.reader = e.message; return []; }),
+  ]);
+  const data = { ..._wbEco({ week, ahead: aheadRows, store, log }, { now: Date.now(), back, ahead, asOf }), errors };
+  _wbEcoCache = { at: Date.now(), key, data };
+  return data;
+}
 app.get('/api/eco-grid', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const back = Math.max(0, Math.min(10, parseInt(req.query.back, 10) || 4)), ahead = Math.max(0, Math.min(14, parseInt(req.query.ahead, 10) || 8)), key = `${back}|${ahead}`;
-    if (_wbEcoCache.data && _wbEcoCache.key === key && Date.now() - _wbEcoCache.at < 5 * 60_000) return res.json(_wbEcoCache.data);
-    const asOf = {}, errors = {};
-    const [week, aheadRows, store, log] = await Promise.all([
-      _fetchWeekEvents({ finnhubKey: process.env.FINNHUB_KEY }).then(r => { asOf.calendar = { at: new Date().toISOString(), label: `this week's calendar (${r.source ?? 'ForexFactory'})` }; return r.events ?? []; }).catch(e => { errors.calendar = e.message; return []; }),
-      _calAheadRows().then(r => { asOf.ahead = { at: r.at ? new Date(r.at).toISOString() : null, label: 'rated rows past the week (Nasdaq)' }; return r.rows ?? []; }).catch(e => { errors.ahead = e.message; return []; }),
-      (async () => { if (!_relHistCache.rows || Date.now() - _relHistCache.at > 10 * 60_000) _relHistCache = { at: Date.now(), rows: await _readSurpriseStore() }; asOf.store = { at: new Date(_relHistCache.at).toISOString(), label: `the surprise store (${_relHistCache.rows.length} printed releases)` }; return _relHistCache.rows; })().catch(e => { errors.store = e.message; return []; }),
-      _lsrEnsureLog().then(() => { asOf.reader = { at: _lsr0.lastRun ?? null, label: 'the live surprise reader (held-back rows)' }; return _lsr0.log ?? []; }).catch(e => { errors.reader = e.message; return []; }),
+    const back = Math.max(0, Math.min(10, parseInt(req.query.back, 10) || 4)), ahead = Math.max(0, Math.min(14, parseInt(req.query.ahead, 10) || 8));
+    res.json(await _wbEcoGet(back, ahead));
+  } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
+});
+
+// ── What moved and why (owner request, 2026-11-29): the session's biggest movers by z and the likely causes from data the desk holds ──
+// The rules live in js/terminal/movedWhyCore.js (tested). This is the I/O: the World tab's shared OANDA daily pull (_wbBars), OANDA M15 bars of the session
+// (every market for "today so far", where the price now comes from; only the top movers for the last full day), the global-yields series, the eco-grid rows
+// (held-back rows marked, never used as a cause), the news wire plus its day records, and the speech log. Template text only, no model call. Cached 10 minutes.
+import { buildMovedWhy as _mwBuild, pickSession as _mwPick, universe as _mwUniverse } from './js/terminal/movedWhyCore.js';
+const _MW_TTL_MS = 10 * 60_000, _mw0 = new Map();
+const _mwSym = n => _WB_OANDA[n] ?? _dsOanda[n] ?? null;
+async function _mwM15(ids, session, today) {
+  const out = {}, errors = {}, list = ids.filter(_mwSym); let next = 0;
+  const from = new Date(session.from).toISOString().replace(/\.\d+Z$/, 'Z');
+  await Promise.all(Array.from({ length: 4 }, async () => { while (next < list.length) { const n = list[next++]; try { out[n] = await fetchIntradayOnce(_mwSym(n), 'M15', { from, count: 100, incomplete: today }); } catch (e) { errors[`${n} M15`] = e.message; } } }));
+  return { m15: out, errors };
+}
+async function _mwNews(session) {
+  const st = await _nwLoad().catch(() => ({ wire: [] })), by = new Map();
+  const days = [...new Set([_dpLondonDate(session.from), _dpLondonDate(session.to)])];
+  const recs = await Promise.all(days.map(d => kv.get(_NW_DAY_KEY(d)).then(r => (r ? JSON.parse(r).items ?? [] : [])).catch(() => [])));
+  for (const h of [...(st.wire ?? []), ...recs.flat()]) { if (!h?.title || !Number.isFinite(+h.ms)) continue; const k = h.id ?? `${h.ms}|${h.title}`; if (!by.has(k)) by.set(k, h); }
+  return [...by.values()];
+}
+async function _mwGet(mode) {
+  const c = _mw0.get(mode);
+  if (c?.data && Date.now() - c.at < _MW_TTL_MS) return c.data;
+  if (c?.p) return c.p;
+  const p = (async () => {
+    const now = Date.now(), errors = {}, asOf = {};
+    if (!process.env.OANDA_KEY) throw new Error('OANDA_KEY not configured');
+    const U = _mwUniverse(), priceIds = U.filter(m => m.group !== 'yield').map(m => m.id);
+    const [{ bars, errors: be }, yields, eco, speeches] = await Promise.all([
+      _wbBarsFor(priceIds, Object.fromEntries(priceIds.map(n => [n, _mwSym(n)]))),
+      _mbCached('yields', 4, _mbGlobalYields).then(() => _mbYieldRaw).catch(e => { errors.yields = e.message; return null; }),
+      _wbEcoGet(4, 8).catch(e => { errors.eco = e.message; return null; }),
+      _cbspLoad().then(st => st.log ?? []).catch(e => { errors.speeches = e.message; return []; }),
     ]);
-    const data = { ..._wbEco({ week, ahead: aheadRows, store, log }, { now: Date.now(), back, ahead, asOf }), errors };
-    _wbEcoCache = { at: Date.now(), key, data };
-    res.json(data);
+    Object.assign(errors, be);
+    const lastDate = (bars.EURUSD ?? []).at(-1)?.date ?? null;
+    const session = _mwPick({ now, mode, lastDate });
+    const news = await _mwNews(session).catch(e => { errors.news = e.message; return []; });
+    asOf.oanda = { at: new Date().toISOString(), label: 'OANDA daily closes and M15 bars' };
+    if (yields?.at) asOf.yields = { at: new Date(yields.at).toISOString(), label: 'government yields (FRED, Bank of England, issuers)' };
+    if (eco?.at) asOf.eco = { at: eco.at, label: 'the calendar grid (/api/eco-grid)' };
+    asOf.news = { at: null, label: `the news wire (${news.length} headlines read)` };
+    const inputs = { bars, yields: yields?.series ?? {}, eco: eco?.rows ?? [], news, speeches, session, now, top: 10, errors, asOf };
+    let m15 = {};
+    if (session.mode === 'today') { const r = await _mwM15(priceIds, session, true); m15 = r.m15; Object.assign(errors, r.errors); }
+    else { const first = _mwBuild(inputs); const r = await _mwM15(first.movers.filter(m => m.group !== 'yield').map(m => m.id), session, false); m15 = r.m15; Object.assign(errors, r.errors); }
+    const data = _mwBuild({ ...inputs, m15 });
+    _mw0.set(mode, { at: Date.now(), data, p: null });
+    return data;
+  })().catch(e => { _mw0.set(mode, { ...(c ?? {}), p: null }); if (c?.data) return { ...c.data, stale: true, error: e.message }; throw e; });
+  _mw0.set(mode, { ...(c ?? {}), p });
+  return p;
+}
+// GET /api/moved-why[?session=auto|today|last]: the top movers of the session by z, each with its matched causes, the related rate's move and the times.
+app.get('/api/moved-why', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const mode = ['today', 'last'].includes(String(req.query.session)) ? String(req.query.session) : 'auto';
+    res.json(await _mwGet(mode));
   } catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
 // ══ end of the World tab and the Calendar grid ══

@@ -1,0 +1,186 @@
+// node --test js/terminal/movedWhyCore.test.mjs: the "What moved and why" recap on fixed fixtures (session bounds, z ranking, cause matching and timing,
+// held-back releases never used, "no matched cause", rates moved too, the desk's view against the move, and the view's HTML).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { nyFivePm, sessionBounds, sessionDateAt, pickSession, sessionMove, pathOf, peakWindow, reactionAfter, candidateCauses, rankCauses, universe,
+  yieldMoves, ratesLine, deskLine, buildMovedWhy, CB_RX } from './movedWhyCore.js';
+import { shiftDate } from './fxPerfCore.js';
+import { movedWhyHtml } from './movedWhyView.js';
+import './callOfRecord.js';
+const { callOf } = globalThis.callOfRecord;
+
+// weekday series ending on `end`; a deterministic wiggle of +-0.3% a day, then `last` as the final close
+function series(end, n, base, { last = null, amp = 0.003 } = {}) {
+  const dates = []; let d = end;
+  while (dates.length < n) { const wd = new Date(`${d}T12:00:00Z`).getUTCDay(); if (wd !== 0 && wd !== 6) dates.push(d); d = shiftDate(d, { days: 1 }); }
+  dates.reverse();
+  let p = base;
+  return dates.map((date, i) => { p = i === dates.length - 1 && last != null ? last : p * (1 + amp * Math.sin(i * 1.7)); return { date, close: p, high: p, low: p }; });
+}
+const END = '2026-11-27';   // a Friday
+const S = { mode: 'last', ...sessionBounds(END), partial: false, why: 'the last full day' };
+const T = iso => Date.parse(iso);
+
+test('session bounds: 17:00 New York to 17:00 New York, dated by the close; DST-safe', () => {
+  assert.equal(new Date(nyFivePm('2026-11-27')).toISOString(), '2026-11-27T22:00:00.000Z');   // EST
+  assert.equal(new Date(nyFivePm('2026-07-10')).toISOString(), '2026-07-10T21:00:00.000Z');   // EDT
+  assert.equal(new Date(S.from).toISOString(), '2026-11-26T22:00:00.000Z');
+  assert.equal(sessionDateAt(T('2026-11-27T21:59:00Z')), '2026-11-27');
+  assert.equal(sessionDateAt(T('2026-11-27T22:01:00Z')), '2026-11-28');
+});
+
+test('pickSession: weekend falls back to Friday; auto waits 4 h into the session; today is partial', () => {
+  const sun = pickSession({ now: T('2026-11-29T12:00:00Z'), mode: 'auto', lastDate: '2026-11-27' });
+  assert.equal(sun.mode, 'last'); assert.equal(sun.date, '2026-11-27');
+  const early = pickSession({ now: T('2026-11-30T00:00:00Z'), mode: 'auto', lastDate: '2026-11-27' });   // Monday session, 1 h old
+  assert.equal(early.mode, 'last'); assert.match(early.why, /under 4 h/);
+  const lon = pickSession({ now: T('2026-11-30T10:00:00Z'), mode: 'auto', lastDate: '2026-11-27' });
+  assert.equal(lon.mode, 'today'); assert.equal(lon.date, '2026-11-30'); assert.equal(lon.partial, true); assert.equal(lon.to, T('2026-11-30T10:00:00Z'));
+  assert.equal(pickSession({ now: T('2026-11-30T10:00:00Z'), mode: 'last', lastDate: '2026-11-27' }).date, '2026-11-27');
+  assert.equal(pickSession({ now: T('2026-11-29T12:00:00Z'), mode: 'today', lastDate: '2026-11-27' }).mode, 'last');
+});
+
+test('sessionMove: % against the previous close, z against the past year of daily moves; too little history gives no z', () => {
+  const bars = series(END, 300, 1.10, { last: 1.10 * 0.99 });
+  const prev = bars.at(-2).close;
+  const mv = sessionMove(bars, S, 'pct');
+  assert.ok(mv.ok); assert.ok(Math.abs(mv.move - ((1.089 / prev) - 1) * 100) < 1e-9);
+  assert.ok(mv.z < -2, `a 1% drop on a 0.2% day is unusual: ${mv.z}`);
+  assert.equal(sessionMove(series(END, 60, 1.1), S, 'pct').z, null);
+  const today = { mode: 'today', ...sessionBounds('2026-11-30'), partial: true };
+  const t = sessionMove(bars, today, 'pct', { last: 1.0 });
+  assert.equal(t.prevDate, END); assert.ok(t.move < -8);
+});
+
+// M15 bars of the session: flat, then a 0.8% drop in the hour from 13:30 UTC, then flat
+function m15Drop(prev) {
+  const out = [];
+  for (let t = S.from; t < S.to; t += 15 * 60_000) {
+    const h = (t - T('2026-11-27T13:30:00Z')) / 3600e3;
+    const p = h < 0 ? prev : h < 1 ? prev * (1 - 0.008 * ((h * 4 + 1) / 4)) : prev * 0.99;
+    out.push({ time: t / 1000, close: p });
+  }
+  return out;
+}
+
+test('peakWindow finds the hour of the drop; reactionAfter measures the 30 min after a time', () => {
+  const pts = pathOf(m15Drop(1.1), S, 1.1);
+  const pk = peakWindow(pts, -1, 'pct');
+  assert.ok(pk.from >= T('2026-11-27T13:15:00Z') && pk.from <= T('2026-11-27T13:45:00Z'), new Date(pk.from).toISOString());
+  assert.ok(pk.move < -0.6 && pk.share > 0.6);
+  assert.ok(reactionAfter(pts, T('2026-11-27T13:30:00Z'), 'pct') < -0.3);
+  assert.equal(reactionAfter(pts, T('2026-11-27T03:00:00Z'), 'pct'), 0);
+  assert.equal(peakWindow(pts, 0, 'pct'), null);
+});
+
+const ECO = [
+  { ms: T('2026-11-27T13:30:00Z'), ccy: 'USD', country: 'USD', event: 'Core CPI m/m', impact: 'high', status: 'released', actual: '0.5%', estimate: '0.3%', surpriseText: '+0.2', surprise: 0.2, z: 1.8, held: false },
+  { ms: T('2026-11-27T13:30:00Z'), ccy: 'USD', country: 'USD', event: 'Retail Sales m/m', impact: 'high', status: 'released', actual: '9.9%', estimate: '0.4%', surpriseText: '+9.5', held: true, heldBy: 'reader' },
+  { ms: T('2026-11-27T09:00:00Z'), ccy: 'EUR', country: 'EUR', event: 'German Ifo', impact: 'medium', status: 'released', actual: '88.1', estimate: '88.0', surpriseText: '+0.1', z: 0.1, held: false },
+  { ms: T('2026-11-27T15:00:00Z'), ccy: 'USD', country: 'USD', event: 'FOMC Member Waller Speaks', impact: 'medium', status: 'past', actual: null, estimate: null, held: false },
+  { ms: T('2026-11-27T15:30:00Z'), ccy: 'USD', country: 'USD', event: 'Crude Oil Inventories', impact: 'medium', status: 'released', actual: '-2.1M', estimate: '0.5M', surpriseText: '-2.6M', z: -1.2, held: false },
+  { ms: T('2026-11-25T13:30:00Z'), ccy: 'USD', country: 'USD', event: 'GDP q/q', impact: 'high', status: 'released', actual: '3.0%', estimate: '2.0%', z: 2, held: false },   // another day
+  { ms: T('2026-11-27T10:00:00Z'), ccy: 'JPY', country: 'JPY', event: 'Tokyo CPI', impact: 'low', status: 'released', actual: '2.0%', estimate: '2.0%', held: false },   // low impact
+];
+const NEWS = [
+  { ms: T('2026-11-27T13:36:00Z'), title: 'Dollar jumps after hot US CPI', source: 'Reuters', read: { tier: 1, impact: { USD: 2 } } },
+  { ms: T('2026-11-27T13:36:00Z'), title: 'Dollar jumps after hot US CPI', source: 'Reuters', read: { tier: 1, impact: { USD: 2 } } },   // the same story twice
+  { ms: T('2026-11-27T08:00:00Z'), title: 'Stocks drift ahead of data', source: 'Bloomberg', tier: 2 },
+  { ms: T('2026-11-27T11:00:00Z'), title: 'Euro steadies near lows', source: 'FXStreet', tier: 3 },   // tier 3: not a cause
+  { ms: T('2026-11-27T12:00:00Z'), title: 'Oil slips as OPEC weighs output', source: 'Reuters', tier: 2 },
+];
+const SPEECH = [{ bank: 'ECB', ccy: 'EUR', speaker: 'Lane', title: 'Monetary policy in a changing world', date: '2026-11-27T00:00:00.000Z', score: -0.4 }];
+
+test('candidate causes: held-back releases are never causes and are counted; other days and low impact are dropped', () => {
+  const { causes, held } = candidateCauses({ eco: ECO, news: NEWS, speeches: SPEECH }, S);
+  assert.equal(held, 1);
+  assert.ok(!causes.some(c => /Retail Sales/.test(c.text)), 'the held-back Retail Sales row must never be a cause');
+  assert.ok(!causes.some(c => /GDP|Tokyo CPI|Euro steadies/.test(c.text)));
+  const cpi = causes.find(c => /Core CPI/.test(c.text));
+  assert.equal(cpi.kind, 'release'); assert.match(cpi.text, /0\.5% vs 0\.3% expected \(surprise \+0\.2, z \+1\.8\)/);
+  assert.equal(causes.find(c => /Waller/.test(c.text)).kind, 'cb');
+  const sp = causes.find(c => /Lane/.test(c.text)); assert.equal(sp.kind, 'cb'); assert.equal(sp.timed, false); assert.match(sp.text, /dovish/);
+  assert.ok(CB_RX.test('BoE Gov Bailey Speaks') && CB_RX.test('Fed Interest Rate Decision') && !CB_RX.test('Core CPI m/m'));
+});
+
+test('rankCauses: the release at the move ranks first, news is matched by title, and the timing words are honest', () => {
+  const U = Object.fromEntries(universe().map(m => [m.id, m]));
+  const { causes } = candidateCauses({ eco: ECO, news: NEWS, speeches: SPEECH }, S);
+  const pts = pathOf(m15Drop(1.1), S, 1.1), pk = peakWindow(pts, -1, 'pct');
+  const r = rankCauses(causes, U.EURUSD, { pts, peak: pk, dir: -1, dayMove: -1 });
+  assert.match(r[0].text, /Core CPI/); assert.equal(r[0].timing, 'at the move'); assert.equal(r[0].time, '13:30');
+  const dollar = r.filter(c => /Dollar jumps/.test(c.text)); assert.equal(dollar.length, 1, 'the same headline twice is one cause');
+  assert.equal(dollar[0].timing, 'at the move'); assert.equal(dollar[0].readWith, true, 'USD up = EUR/USD down: the read pointed the move\'s way');
+  assert.equal(r.find(c => /Ifo/.test(c.text)).timing, 'earlier in the session');
+  assert.ok(!r.some(c => /Crude|Oil slips/.test(c.text)), 'an oil inventory row is not a EUR/USD cause');
+  // day level: no bars, every cause is "same day"
+  assert.ok(rankCauses(causes, U.EURUSD, {}).every(c => c.timing === 'same day'));
+  // oil: only the oil row and the oil headline, never the Fed speaker
+  const oil = rankCauses(causes, U.WTI, {});
+  assert.deepEqual(oil.map(c => c.kind).sort(), ['news', 'release']);
+  // an index: the equity headline names it
+  assert.ok(rankCauses(causes, U.SPX500, {}).some(c => /Stocks drift/.test(c.text)) === false, '"Stocks" alone does not name the S&P');
+});
+
+test('yield moves and the rates line: spread for a pair, "the same way" when rates back the move', () => {
+  const y = { USD: { y2: series(END, 300, 4.0, { last: null, amp: 0.002 }), y10: [] }, EUR: { y2: series(END, 300, 2.0, { amp: 0.002 }), y10: [] } };
+  y.USD.y2[y.USD.y2.length - 1] = { ...y.USD.y2.at(-1), close: y.USD.y2.at(-2).close + 0.10 };
+  y.EUR.y2[y.EUR.y2.length - 1] = { ...y.EUR.y2.at(-1), close: y.EUR.y2.at(-2).close + 0.01 };
+  const ym = yieldMoves(y, END);
+  assert.equal(ym.USD2y.bp, 10); assert.equal(ym.EUR2y.bp, 1);
+  const U = Object.fromEntries(universe().map(m => [m.id, m]));
+  const line = ratesLine(U.EURUSD, ym, -1, S);
+  assert.equal(line.with, true); assert.match(line.text, /Germany 2y \+1\.0 bp.*, US 2y \+10\.0 bp/); assert.match(line.text, /2y spread moved −9\.0 bp for EUR: rates moved the same way/);
+  assert.equal(ratesLine(U.WTI, ym, -1, S), null);
+  assert.match(ratesLine(U.USDJPY, {}, 1, S).text, /no US 2y \/ Japan 2y print dated 2026-11-27/);
+});
+
+test('deskLine: the call of record against the move, evidence wording', () => {
+  const mover = { label: 'EUR/USD', move: -1 };
+  assert.equal(deskLine(callOf('EURUSD', { rating: 'SHORT', size: 0.5 }), mover).text, 'the desk is short EUR/USD: the move went its way');
+  assert.equal(deskLine(callOf('EURUSD', { rating: 'LONG' }), mover).rel, 'against');
+  assert.match(deskLine(callOf('EURUSD', { rating: 'LONG', update: { label: 'London open update', at: null } }), mover).text, /\(London open update\): the move went against it/);
+  assert.equal(deskLine(callOf('EURUSD', { rating: 'FLAT' }), mover).rel, 'flat');
+  assert.equal(deskLine(callOf('EURUSD', null), mover), null);
+});
+
+test('buildMovedWhy: ranks by |z|, attaches causes, says "no matched cause" honestly, and lists what it skipped', () => {
+  const bars = {
+    EURUSD: series(END, 300, 1.10, { last: 1.10 * 0.99 }),
+    USDJPY: series(END, 300, 150, { last: 150 * 1.004 }),
+    NZDCHF: series(END, 300, 0.50, { last: 0.50 * 1.012 }),   // a big move with nothing printed for NZD or CHF
+    GOLD: series(END, 60, 2000),                              // too short for a z
+  };
+  bars.EURUSD = bars.EURUSD.map((b, i, a) => (i === a.length - 1 ? b : { ...b, close: b.close }));
+  const prevE = bars.EURUSD.at(-2).close;
+  const out = buildMovedWhy({ bars, m15: { EURUSD: m15Drop(prevE) }, eco: ECO, news: NEWS, speeches: SPEECH, session: S, now: T('2026-11-29T12:00:00Z'), top: 10 });
+  assert.ok(out.ok); assert.equal(out.session.date, END); assert.equal(out.heldBack, 1);
+  const ids = out.movers.map(m => m.id);
+  assert.ok(ids.indexOf('NZDCHF') < ids.indexOf('USDJPY') && ids.indexOf('EURUSD') < ids.indexOf('USDJPY'), ids.join(','));
+  const e = out.movers.find(m => m.id === 'EURUSD');
+  assert.equal(e.intraday, true); assert.match(e.causes[0].text, /Core CPI/); assert.match(e.line, /^EUR\/USD −1\.\d\d% \(z −\d/); assert.match(e.line, /at 13:30, at the move$/);
+  assert.ok(e.causes.length <= 4);
+  const nz = out.movers.find(m => m.id === 'NZDCHF');
+  assert.equal(nz.noCause, true); assert.match(nz.line, /no matched cause$/); assert.equal(nz.intraday, false);
+  assert.ok(out.skipped.some(s => s.id === 'GOLD' && /no z/.test(s.why)));
+  assert.ok(!JSON.stringify(out.movers).includes('Retail Sales'));
+});
+
+test('movedWhyHtml: top 5 with "show all", the desk line, escapes text, and an honest empty state', () => {
+  const movers = Array.from({ length: 8 }, (_, i) => ({ id: i ? `X${i}` : 'EURUSD', label: i ? `X${i}` : 'EUR/USD', group: 'fx', unit: 'pct', move: -1 + i * 0.1, z: -3 + i * 0.2, intraday: false, causes: i ? [] : [{ kind: 'release', time: '13:30', timing: 'at the move', text: 'USD Core CPI <b>0.5%</b>' }], noCause: !!i, rates: i ? null : { text: 'rates moved too: US 2y +10.0 bp', with: true } }));
+  const p = { ok: true, session: { mode: 'last', date: END, why: 'the last full day' }, movers, ranked: 40, heldBack: 1, skipped: [] };
+  const html = movedWhyHtml(p, { max: 5, callOf: m => (m === 'EURUSD' ? callOf(m, { rating: 'SHORT' }) : null) });
+  const visible = html.split('<div class="mw-more" hidden>')[0];
+  assert.equal((visible.match(/class="mw-row"/g) ?? []).length, 5);
+  assert.equal((html.match(/class="mw-row"/g) ?? []).length, 8, 'the rest are in the folded block');
+  assert.match(html, /data-mw-all/); assert.match(html, /Show all 8/);
+  assert.match(html, /the desk is short EUR\/USD: the move went its way/);
+  assert.match(html, /&lt;b&gt;0\.5%&lt;\/b&gt;/); assert.ok(!html.includes('<b>0.5%</b>'));
+  assert.match(html, /no matched cause/);
+  assert.match(html, /1 held-back release not used/);
+  assert.equal((movedWhyHtml(p, { max: 0 }).match(/class="mw-row"/g) ?? []).length, 8);
+  const two = { ...p, movers: [{ ...movers[0], causes: [1, 2, 3].map(i => ({ kind: 'news', time: '1' + i + ':00', timing: 'same day', text: `story ${i}` })) }] };
+  assert.match(movedWhyHtml(two, { maxCauses: 2 }), /\+1 more matched/); assert.ok(!movedWhyHtml(two, { maxCauses: 2 }).includes('story 3'));
+  assert.match(movedWhyHtml({ ok: false, error: 'boom' }), /boom/);
+  assert.match(movedWhyHtml({ ok: true, movers: [], session: { date: END } }), /No market moved/);
+});

@@ -43,3 +43,18 @@
 .eco-src .chip{font-size:9.5px;padding:2px 7px}
 #cal-eco{margin-bottom:14px}
 .wm-t td:first-child,.fxp-t td:first-child{white-space:nowrap}
+/* What moved and why (js/terminal/movedWhyView.js): Today (top 5) and the World tab (all). Rows wrap; nothing scrolls sideways. */
+.mw-card{min-width:0}
+.mw-row{padding:8px 0;border-top:1px solid var(--line2);min-width:0;overflow-wrap:anywhere}
+.mw-row:first-of-type{border-top:0}
+.mw-hd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px}
+.mw-z{color:var(--tx2)}
+.mw-zbig{color:var(--pur2);font-weight:700}
+.mw-cs{margin:4px 0 0;padding-left:0;list-style:none;font-size:12px}
+.mw-c{margin:3px 0;line-height:1.45}
+.mw-t{display:inline-block;min-width:38px;color:var(--tx2)}
+.mw-k{font-size:10px;padding:0 5px}
+.mw-none,.mw-rates{font-size:12px;margin-top:3px}
+.mw-desk{margin-top:4px}
+.mw-all{margin-top:8px}
+.mw-foot{font-size:11px;margin:8px 0 0}

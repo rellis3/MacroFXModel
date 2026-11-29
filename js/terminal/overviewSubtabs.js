@@ -12,7 +12,7 @@ export const OV_SUBS = [
   // 2026-11-29 declutter: Today is the top of the one long page (the headline, the desk's views, the regime, the next releases, the wire); the rest of what Today held
   // (book against the tape, this week, the risk warnings) is the "More on the day" section, which keeps the old 'news' id and alias so #overview/news links still land.
   { id: 'today', alias: 'today', label: 'Today',
-    blocks: ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire'] },
+    blocks: ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.movedwhy', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire'] },
   // every currency read side by side: the desk ranking, the price read in sigma, analyst against price, exposure, the bias engine
   { id: 'currencies', alias: 'currencies', label: 'Currencies',
     blocks: ['panel.ov.strength', 'panel.ov.ccystrength', 'panel.ov.priceread', 'panel.ov.exposure', 'panel.ov.engine'] },
