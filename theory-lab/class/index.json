@@ -15,6 +15,13 @@
    "lesson": "lessons/black-scholes.html"
   },
   {
+   "slug": "bond-pricing-ytm",
+   "title": "Bond pricing and yield to maturity, from scratch",
+   "minutes": 19,
+   "blurb": "What a bond is worth, what its yield really means, and why price and yield always move in opposite directions. No background needed.",
+   "lesson": "lessons/bond-pricing-ytm.html"
+  },
+  {
    "slug": "bootstrapping-monte-carlo",
    "title": "Bootstrapping and Monte Carlo, from scratch",
    "minutes": 20,
@@ -87,7 +94,7 @@
   {
    "slug": "feature-engineering-leakage-reproducibility",
    "title": "Feature engineering, leakage and reproducibility, from scratch",
-   "minutes": 18,
+   "minutes": 19,
    "blurb": "Why every model input must be computable on the day it is dated, the three quiet ways features leak, and why a result you can rerun is not yet a result you can trust. No background needed.",
    "lesson": "lessons/feature-engineering-leakage-reproducibility.html"
   },
