@@ -876,6 +876,13 @@
    "lesson": "lessons/point-in-time-data-survivorship-bias.html"
   },
   {
+   "slug": "policy-gradients-actor-critic",
+   "title": "Policy gradients and actor-critic, from scratch",
+   "minutes": 20,
+   "blurb": "Tune a policy directly, even a continuous one like a position size: the score-function trick, REINFORCE, the advantage and the critic, one softmax update worked by hand, and why a powerful optimizer is not an edge. No maths background needed.",
+   "lesson": "lessons/policy-gradients-actor-critic.html"
+  },
+  {
    "slug": "primer-correlation-regression",
    "title": "Correlation and regression, from scratch",
    "minutes": 21,
