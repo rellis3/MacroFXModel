@@ -736,6 +736,13 @@
    "lesson": "lessons/mcmc-metropolis-gibbs.html"
   },
   {
+   "slug": "mdp-bellman-equation",
+   "title": "MDPs and the Bellman equation, from scratch",
+   "minutes": 20,
+   "blurb": "Value now equals reward now plus the discounted value of what comes next: one identity, a three-state flat/long/short market solved by hand, and why it says hold winners and cut losers.",
+   "lesson": "lessons/mdp-bellman-equation.html"
+  },
+  {
    "slug": "merton-jump-diffusion",
    "title": "Merton jump-diffusion, from scratch",
    "minutes": 18,
