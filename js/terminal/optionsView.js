@@ -257,8 +257,16 @@ export const DEALER_EVIDENCE = {
 };
 const dealerEv = id => DEALER_EVIDENCE[id] ?? (productOf(id) === 'fx' && !/US30|US2000|GOLD/.test(id) ? DEALER_EVIDENCE.fx : DEALER_EVIDENCE.other);
 const dealerChip = id => { const e = dealerEv(id); return `<span class="chip ${EVC[e.word] ?? ''}" title="${esc(e.line)}" style="font-size:9px">${esc(e.word)}</span>`; };
+/** The IV smile's source chip (js/smileChart.js mountSmile `sourceHtml`): the delayed Cboe chain, or the laptop's IBKR pull with its age
+ *  (amber past 2 days, red past 5: LAPTOP_TILES 'index-smile'), from /api/cboe-contracts `source` / `asOfMs` / `ageH`. */
+export function smileSourceHtml(j, { now = Date.now() } = {}) {
+  if (!j?.ok) return '';
+  if (j.source === 'ibkr') return `<span class="chip" title="${esc(`Cboe did not serve its chain (${j.cboeError ?? 'error'}); this is the owner's own IBKR pull, pushed from the laptop by scripts/ibkr/refresh_index_smile.py`)}">IBKR</span> ${tileChip('index-smile', { asOf: j.asOfMs, ageH: j.ageH, now, source: 'laptop IBKR pull (scripts/ibkr/refresh_index_smile.py)' })}`;
+  return `<span class="chip" title="Cboe's free delayed quotes (about 15 minutes behind)">Cboe</span> ${ageChip({ asOf: j.asOfMs, ageH: j.ageH, now, what: 'chain quoted', warnH: 30, badH: 96, source: 'delayed Cboe chain' })}`;
+}
 /** A route error in plain words. */
 const whyNoRead = e => (/Cboe .*403/.test(String(e)) ? 'no read: the Cboe options chain this market is built from was refused today (Cboe blocks the server\'s request), so there is no book to re-price'
+  : /^No .* option chain right now/.test(String(e)) ? `no read: ${String(e).replace(/^No /, 'no ')}`
   : /too thin/i.test(String(e)) ? `no read: ${String(e).replace(/^CME book too thin/i, 'the CME book is too thin')}` : `no read: ${String(e ?? 'no book')}`);
 /** Dealer hedging cards: every market the route covers, the ones it could not read included (with why), each with its own
  *  Evidence Book word; the "what it means" advice only where the effect is validated, and each card's age. */
@@ -272,7 +280,7 @@ export function dealersHtml(hs, { now = Date.now() } = {}) {
 <div class="mono" style="font-size:12px">switch point ${pxf(m.switchPoint)} · ${sg(m.switchDistPct, 2)}% away</div>
 <div style="display:flex;gap:6px;align-items:center;margin:6px 0;font-size:11px"><span class="muted" style="width:46px">fall 1%</span><div style="flex:1;height:8px;background:var(--bg3);border-radius:4px;position:relative"><i style="position:absolute;right:50%;top:0;bottom:0;width:${(dn / Math.max(up, dn, 1) * 50).toFixed(0)}%;background:var(--dn);border-radius:4px"></i><i style="position:absolute;left:50%;top:0;bottom:0;width:${(up / Math.max(up, dn, 1) * 50).toFixed(0)}%;background:var(--up);border-radius:4px"></i></div><span class="muted" style="width:46px;text-align:right">rise 1%</span></div>
 <div style="font-size:12px">${validated ? esc(m.lines?.[4] ?? m.lines?.[0] ?? '') : `<span class="muted">${esc(ev.line)}</span>`}</div>
-<div style="margin-top:4px">${fin(m.asOf) ? ageChip({ asOf: m.asOf, now, what: 'book read', warnH: 30, badH: 72, source: m.book === 'cme' ? 'nightly CME capture' : 'delayed Cboe chain' }) : ''}</div></div>`; };
+<div style="margin-top:4px">${fin(m.asOf) ? ageChip({ asOf: m.asOf, now, what: 'book read', warnH: 30, badH: 72, source: m.book === 'cme' ? 'nightly CME capture' : m.bookSource === 'ibkr' ? 'laptop IBKR pull of the option chain (Cboe refused)' : 'delayed Cboe chain' }) : ''}</div></div>`; };
   const nRead = ms.filter(m => m.state).length;
   return `<div class="opt-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">${ms.map(card).join('')}</div>
 <p class="tt-note">${nRead} of ${ms.length} markets read today. Bars: how much dealers must sell after a 1% fall against buy after a 1% rise (model upper limits; the comparison is what counts). Each card carries its own Evidence Book word: the range effect is validated on the S&amp;P only, so the "what it means" advice is shown there and nowhere else. ${evChip('dealers')}</p>`;

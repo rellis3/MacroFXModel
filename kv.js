@@ -91,6 +91,12 @@ const _CF_EXACT = new Set([
   'xccy_basis_hist',
   'options_skew_v1',        // the laptop's IBKR options-skew pull (scripts/rates_line/refresh_options_skew.py)
   'options_skew_hist',
+  'index_book_ibkr_spx_v1',   // the laptop's IBKR pull of this option chain (scripts/ibkr/refresh_index_smile.py), read when Cboe refuses (js/indexBookSource.js). Also in _worker.js (both lists).
+  'index_book_ibkr_ndx_v1',   // the laptop's IBKR pull of this option chain (scripts/ibkr/refresh_index_smile.py), read when Cboe refuses (js/indexBookSource.js). Also in _worker.js (both lists).
+  'index_book_ibkr_rut_v1',   // the laptop's IBKR pull of this option chain (scripts/ibkr/refresh_index_smile.py), read when Cboe refuses (js/indexBookSource.js). Also in _worker.js (both lists).
+  'index_book_ibkr_spy_v1',   // the laptop's IBKR pull of this option chain (scripts/ibkr/refresh_index_smile.py), read when Cboe refuses (js/indexBookSource.js). Also in _worker.js (both lists).
+  'index_book_ibkr_qqq_v1',   // the laptop's IBKR pull of this option chain (scripts/ibkr/refresh_index_smile.py), read when Cboe refuses (js/indexBookSource.js). Also in _worker.js (both lists).
+  'index_book_ibkr_iwm_v1',   // the laptop's IBKR pull of this option chain (scripts/ibkr/refresh_index_smile.py), read when Cboe refuses (js/indexBookSource.js). Also in _worker.js (both lists).
   'terminal_stress_snaps_v1',   // the first world-stress reading of each London day, for the terminal's Changed tab (14 days)      // one point a day per market and tenor, written by /api/options-skew
   'cb_speech_log_v1',       // central-bank speeches read once each by the model (js/cbSpeeches.js); the model reads cost money and are not re-run. Also in _worker.js (both lists).
   'release_surprise_log_v1', // the live surprise reader's log and its sent-keys dedupe (js/surpriseReader.js): a restart must not resend. Also in _worker.js (both lists).
