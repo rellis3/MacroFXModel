@@ -232,6 +232,13 @@
    "lesson": "lessons/extreme-value-theory.html"
   },
   {
+   "slug": "factor-based-portfolio-construction",
+   "title": "Factor-based portfolio construction, from scratch",
+   "minutes": 20,
+   "blurb": "Describe every currency pair by a few shared traits, then solve for the weights that give you exactly the exposure you want, and why that still doesn't make the factor pay.",
+   "lesson": "lessons/factor-based-portfolio-construction.html"
+  },
+  {
    "slug": "feature-engineering-leakage-reproducibility",
    "title": "Feature engineering, leakage and reproducibility, from scratch",
    "minutes": 19,
