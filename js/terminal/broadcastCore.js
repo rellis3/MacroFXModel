@@ -287,7 +287,7 @@ export const SEGMENTS = [
   // THE WIDE programme's market-wide sections (25 Nov 2026; not in the phone Short): the tone and the news first, the bias after the outlook (morning) or the releases (evening)
   { id: 'tone', name: 'Market Tone', wide: true, keep: 2, segue: '', tiers: [['tone', 'wire'], ['wire']] },
   { id: 'deskview', name: "The Desk's View", wide: true, morning: true, segue: '', tiers: [['deskview']] },
-  { id: 'bias', name: 'The Bias', wide: true, morning: true, segue: '', tiers: [['biasboard']] },
+  { id: 'bias', name: "The Desk's Reading", wide: true, morning: true, segue: '', tiers: [['biasboard']] },
   { id: 'curve', name: 'The Curve', wide: true, segue: '', tiers: [['curve']], ev: null },
   { id: 'stress', name: 'Stress & Positioning', wide: true, keep: 2, segue: '', tiers: [['stress', 'skew'], ['skew']], am: null },
   { id: 'cross', name: 'Cross-Asset', wide: true, words: 75, segue: '', tiers: [['net']], am: null },
@@ -314,7 +314,7 @@ export const GUIDE_TEXT = {
   tone: 'Market tone opens each brief: the tape of how far each market has moved against its usual day, the risk flags and the geopolitical risk index, and the currencies ranked strongest to weakest.',
   wire: 'The news wire: the top stories since the last brief, each with chips showing the markets it touched and which way, green for up and red for down.',
   deskview: "The desk's view: the headline from the morning desk run, where eleven analysts and a head of desk read the data, with its view on each currency from strongly against to strongly for, and the risks it is watching. It is untested and scored every night.",
-  biasboard: "The bias board: the morning's reading, market by market, positive or negative, grouped by asset class, with the main reason behind each. It is a reading of the data, untested.",
+  biasboard: "The desk's board: the desk run's reading this morning, market by market, positive or negative, grouped by asset class, with the main reason behind each. It is the desk's own reading, untested.",
   candles: "The market board: every desk market's candle for the session so far, standing on a trading floor. Height is the move against that market's usual day, so a tall candle is a big day for that market, whatever its price.",
   wx: 'Market weather: one glass panel per asset class and per currency, each with a little weather scene driven by its move today. Calm skies are a quiet day; storms are big moves.',
   reactor: 'The chain reactor: the macro chain as a glowing ring, cut into themes like energy, rates and currencies. Each link is a relationship we expect to hold, say higher yields and a stronger dollar; it glows when it is holding today and breaks when it is not.',

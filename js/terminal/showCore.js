@@ -1,6 +1,6 @@
 // js/terminal/showCore.js: the pure half of Jarvis's SHOW: a narrated, directed tour of the morning. It turns today's data into a list of scenes; each scene says which view to show, where the camera goes
 // and what Jarvis says. The director (jarvisModShow.js) moves on when the narration FINISHES, never on a timer, so the voice always leads the picture. No model call: the words are templates over numbers.
-// DESCRIPTION ONLY. The bias lean is said with its caveat every time: the engine's back-test found no proven direction skill.
+// DESCRIPTION ONLY. The only direction said is the desk's (its book's current call per market); the bias engine is said only as evidence under it, never as a direction of its own.
 import { spokenName } from './jarvisNames.js';
 /** A market in spoken words: Nasdaq, gold, Euro Dollar. */
 export const spoken = k => spokenName(k);
@@ -32,8 +32,12 @@ export function buildScenes(inp = {}) {
     sc.push({ id: 'movers', title: 'The biggest moves', view: 'globe', cam: { focus: mv[0].key }, text: `The biggest moves against their own normal: ${list(top)}.` });
     sc.push({ id: 'candles', title: 'Today as candles', view: 'candles', cam: { fly: true }, text: `Today as candles: green above the floor, red below, sized against each market's usual move. ${bd ? `${bd.up} up, ${bd.dn} down, ${bd.quiet} barely moving.` : ''}` });
   }
-  if (bd && bd.haveLean) {
-    sc.push({ id: 'lean', title: 'The lean', view: 'candles', cam: { fly: true, lean: true }, text: `The engine leans bullish on ${bd.bull}, bearish on ${bd.bear}, neutral on ${bd.flat}. Context only: its back-test found no proven skill at direction.` });
+  // ONE VOICE (owner, 2026-11-29: "Jarvis should only show the direction of the desk"): the direction scene is the desk book's current calls (boardSummary over callOfRecord's current
+  // cards). The bias engine is said only as evidence under them; with no book there is no direction scene at all. The id stays 'lean' because other scenes are placed after it.
+  if (bd && bd.haveCall) {
+    const upd = bd.updated ? ` ${bd.updated === 1 ? 'One call was' : `${bd.updated} calls were`} changed at the session update${bd.updated === 1 ? '' : 's'}.` : '';
+    const ev = bd.ev?.total ? ` As evidence only, the bias engine agrees with the desk on ${bd.ev.agrees} of ${bd.ev.total}.` : '';
+    sc.push({ id: 'lean', title: "The desk's calls", view: 'candles', cam: { fly: true, calls: true }, text: `Over each candle, the desk's own call from its book: long on ${bd.long}, short on ${bd.short}, flat on ${bd.flat}.${upd}${ev}` });
   }
   if (ch) {
     const head = ch.headline ? ch.headline.replace(/\s+/g, ' ') : `${ch.holding} links are holding and ${ch.broken} are broken.`;

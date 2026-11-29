@@ -1,5 +1,5 @@
 // js/terminal/jarvisModShow.js: SHOW, the narrated tour of the morning. Jarvis takes over the screen (cinema mode: the controls fade away), speaks, and the picture FOLLOWS him: each scene changes
-// only when its narration has finished, never on a timer. The camera drifts and flies while he talks (the world, today's candles with a fly-through, the bias lean, the chain, the day ahead).
+// only when its narration has finished, never on a timer. The camera drifts and flies while he talks (the world, today's candles with a fly-through, the desk's calls over the candles, the chain, the day ahead).
 // With the voice off the same words appear as subtitles and the pace is reading speed. Esc ends it. DESCRIPTION ONLY: nothing in it is a forecast or a trade. Words come from showCore.js (templates, no model call).
 import { registerJarvisModule } from './jarvisModules.js';
 import { buildScenes, readSeconds, SHOW_HOOKS, pickRecorderType } from './showCore.js';
@@ -19,7 +19,7 @@ registerJarvisModule({
     const { esc, st } = api, prefs = lsGet();
     let token = 0;
     const ctl = { paused: false, rate: 1, jump: null };
-    pane.innerHTML = `<h3>THE SHOW</h3><p>A narrated tour of your morning: the world, today's candles with a fly-through, the bias lean, the chain and the day ahead. Helix speaks, and the picture follows it, never the other way round. Press Esc to end it.</p>
+    pane.innerHTML = `<h3>THE SHOW</h3><p>A narrated tour of your morning: the world, today's candles with a fly-through, the desk's calls over the candles, the chain and the day ahead. Helix speaks, and the picture follows it, never the other way round. Press Esc to end it.</p>
 <div class="jv-row"><button type="button" data-s="go">▶ START THE SHOW</button><button type="button" data-s="rec" title="Records this browser tab, picture and sound, and gives you a video file to share">⏺ RECORD AS VIDEO</button><button type="button" data-s="voice" title="The one voice setting for every programme (also under VOICE ▾ in the top bar)">${voiceWord(api)}</button><label class="jv-sub">length <select data-s="len"><option value="quick" selected>morning brief (about 2 min)</option><option value="full">full tour (everything)</option></select></label><label class="jv-sub">pace <select data-s="rate"><option value="0.9">calm</option><option value="1" selected>normal</option><option value="1.15">brisk</option></select></label></div>
 <p class="jv-sub" data-s="status">Ready. With the voice off it plays as subtitles at reading speed.</p>
 <p class="jv-sub">RECORD AS VIDEO: the browser will ask what to share. Choose <b>This tab</b> (Helix records its own voice and sound straight from the page, so no audio box to tick), then the show plays and a video file downloads at the end (MP4 where your browser can, otherwise WebM). The voice only reaches the video if it plays through the browser: a Google voice usually does, a built-in Windows voice may not. Keep VOICE ON.</p>`;
@@ -114,7 +114,7 @@ export function sceneMotion(api, scene, dur, alive, ctl, onP = null) {
     let real = null; try { real = st.speakCtl?.progress?.() ?? null; } catch (e) { real = null; }
     const p0 = pMax = Math.max(pMax, Math.min(1, Number.isFinite(real) ? real : el / (Math.max(0.5, dur) * 1000)));
     const p = scene.sync ? p0 : p0 * Math.min(1, Math.max(0.5, dur) / MIN_MOVE_SEC);      // a short line plays only the start of a long move, so nothing whips round
-    if (scene.cam?.fly) { const k = ease(p), z = scene.cam.lean ? lerp(zMax + 0.4, zMin - 0.4, k) : lerp(zMin - 0.4, zMax + 0.4, k); api.flyTo(Math.sin(k * 5) * (api.st.compact ? 0.16 : 0.55), z); }      // a tall phone frame shows little of the field side to side: a narrow swing keeps the board in shot
+    if (scene.cam?.fly) { const k = ease(p), z = scene.cam.calls ? lerp(zMax + 0.4, zMin - 0.4, k) : lerp(zMin - 0.4, zMax + 0.4, k); api.flyTo(Math.sin(k * 5) * (api.st.compact ? 0.16 : 0.55), z); }      // a tall phone frame shows little of the field side to side: a narrow swing keeps the board in shot
     if (scene.cam?.drift) st.zoom = 1 + 0.25 * ease(p);
     try { scene.motion?.(api, p); } catch (e) { /* a scene's camera must never stop the show */ }
     try { onP?.(p0); } catch (e) { /* subtitles only */ }

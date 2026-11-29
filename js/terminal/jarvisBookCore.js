@@ -1,9 +1,10 @@
 // js/terminal/jarvisBookCore.js: the pure half of Jarvis's BOOK view: the desk's written morning calls as towers. DESCRIPTION ONLY: a tower is what the desk WROTE (its own call), never a forecast of ours;
-// the bias engine's lean (no proven direction skill) and what the market actually did today are separate things and are never merged into it.
+// the bias engine is never drawn or merged into it (one voice, owner 2026-11-29: Jarvis shows only the desk's direction), and what the market actually did today is kept separate. The book shows the CURRENT card (session updates applied).
 // Tower height = the card's conviction (low 1, medium 2, high 3); the card's size (0.35 / 0.5 ...) only sets how thick the tower is. A flat card is a low plinth in the card's own state wording
 // (reviewState.js, the same logic the cards use): "Not reviewed" (dashed) is nobody having looked, "Neutral - reviewed" (solid) is a view of no lean.
 import { reviewState } from './reviewState.js';
 import { spoken } from './showCore.js';
+import './callOfRecord.js';
 
 const DIR = { STRONG_LONG: 1, LONG: 1, SHORT: -1, STRONG_SHORT: -1 };
 const CONV = { low: 1, medium: 2, high: 3 };
@@ -13,18 +14,22 @@ export const convWord = c => { const w = String(c?.conviction ?? '').toLowerCase
 
 /**
  * One row per desk market. run = /api/desk-run (full) or ?summary=1 (ratings only: then `partial` is true and a flat card cannot be told apart, so it is "unknown").
+ * upd = /api/desk-update ({ date, slots, live }): the session updates are applied on top (callOfRecord.currentCards, later slots win), so the BOOK shows the desk's CURRENT call, the same
+ * one the Desk Terminal and the candles board show (owner, 2026-11-29: one voice). A row changed by an update carries updated: true and was (the morning rating).
  * Row: { key, state: 'long'|'short'|'neutral'|'unreviewed'|'unknown', call: -1|0|1, strong, conv: 'low'|'medium'|'high'|null, h (height, units), size, why, move: today's oc/usual ratio or null }.
  */
-export function bookRows(run, moves = {}) {
+export function bookRows(run, moves = {}, upd = null) {
   const head = run?.head; if (!head || head.ok === false) return { rows: [], partial: false, date: run?.date ?? null };
-  const cards = head.book?.instruments ?? null, partial = !cards, src = cards ?? Object.fromEntries(Object.entries(head.ratings ?? {}).map(([k, r]) => [k, { rating: r }]));
+  const cards = head.book?.instruments ?? null, partial = !cards, src0 = cards ?? Object.fromEntries(Object.entries(head.ratings ?? {}).map(([k, r]) => [k, { rating: r }]));
+  const same = !!upd && upd.ok !== false && (!upd.date || !run.date || upd.date === run.date), live = same ? (upd.live?.instruments ?? upd.live ?? null) : null;
+  const src = live ? globalThis.callOfRecord.currentCards(src0, live, upd.slots) : src0;
   const rows = [];
   for (const [key, c] of Object.entries(src)) {
     const d = DIR[c?.rating] ?? 0, rs = reviewState(c), conv = convWord(c), strong = /^STRONG/.test(String(c?.rating));
     let state, h;
     if (d !== 0) { state = d > 0 ? 'long' : 'short'; h = CONV[conv] ?? 1; }
     else { state = partial ? 'unknown' : rs.state === 'neutral' ? 'neutral' : 'unreviewed'; h = PLINTH; }
-    const m = moves[key]; rows.push({ key, state, call: d, strong, conv, h, size: Number.isFinite(+c?.size) ? +c.size : null, why: String(c?.why ?? ''), move: m == null ? null : m });
+    const m = moves[key]; rows.push({ key, state, call: d, strong, conv, h, size: Number.isFinite(+c?.size) ? +c.size : null, why: String(c?.update?.why || c?.why || ''), move: m == null ? null : m, updated: !!c?.update, was: c?.update?.was ?? null });
   }
   return { rows, partial, date: run.date ?? null };
 }
@@ -43,8 +48,8 @@ export function moveBar(r, pos, w = 0.07, k = 0.12) {
 
 /** Counts and the biggest conviction, for the legend, the panel and the spoken script. */
 export function bookSummary(rows) {
-  const s = { n: rows.length, long: 0, short: 0, neutral: 0, unreviewed: 0, unknown: 0, calls: 0, flat: 0, top: [], topConv: null };
-  for (const r of rows) s[r.state]++;
+  const s = { n: rows.length, long: 0, short: 0, neutral: 0, unreviewed: 0, unknown: 0, calls: 0, flat: 0, updated: 0, top: [], topConv: null };
+  for (const r of rows) { s[r.state]++; if (r.updated) s.updated++; }
   s.calls = s.long + s.short; s.flat = s.neutral + s.unreviewed + s.unknown;
   const calls = rows.filter(r => r.call !== 0).sort((a, b) => b.h - a.h || (b.size ?? 0) - (a.size ?? 0) || a.key.localeCompare(b.key));
   s.topConv = calls[0]?.conv ?? null; s.top = calls.filter(r => r.h === calls[0]?.h).map(r => r.key);
@@ -58,7 +63,8 @@ export function bookScript(book) {
   const parts = [s.calls ? `The desk has a view on ${s.calls} markets: ${s.long} long and ${s.short} short.` : 'The desk has no long or short call on any market this morning.'];
   if (s.top.length && !book.partial) parts.push(`The biggest conviction is ${s.topConv}, on ${list(s.top.slice(0, 3).map(spoken))}${s.top.length > 3 ? ' and others' : ''}.`);
   if (s.flat) parts.push(book.partial ? `${s.flat} markets are flat.` : s.unreviewed ? `${s.neutral} markets are neutral: the desk looked and has no lean. ${s.unreviewed} were simply not reviewed, which is not a neutral call.` : `${s.flat} markets are neutral: the desk looked at each and has no lean.`);
-  parts.push("That is the desk's own call, written this morning, not a forecast.");
+  if (s.updated) parts.push(`${s.updated === 1 ? 'One call was' : `${s.updated} calls were`} changed at the session update${s.updated === 1 ? '' : 's'}, and the book shows it as it stands now.`);
+  parts.push(s.updated ? "That is the desk's own call, not a forecast." : "That is the desk's own call, written this morning, not a forecast.");
   return parts.join(' ');
 }
 

@@ -8,7 +8,7 @@ Task Scheduler runs this on weekdays at 06:30 ("Jarvis Desk Run"):
   2. open the desk site in the signed-in recorder profile and POST /api/desk-run once
   3. close the browser straight away (the 07:00 broadcast needs the same profile); the run itself carries on on the server
 
-PAID: ONE attempt a day, never retried. A failure is logged (out/desk_run.log) and the 07:00 broadcast falls back to Bias Engine V2.
+PAID: ONE attempt a day, never retried. A failure is logged (out/desk_run.log) and the 07:00 broadcast goes out without the desk's reading (no engine stands in for the desk: one voice, 29 Nov 2026).
 A run already done today (by hand or otherwise) is not started again.
 """
 import json
