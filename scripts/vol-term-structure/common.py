@@ -158,16 +158,19 @@ def save_json(obj, path: Path):
     path.write_text(json.dumps(conv(obj), indent=1), encoding="utf-8")
 
 
-EVENT_TYPES = ["fomc", "nfp", "us_cpi", "cb_local", "us_major", "local_major", "us_moderate", "local_moderate"]
+EVENT_TYPES = ["fomc", "nfp", "us_cpi", "cb_local", "us_major", "local_major", "us_moderate", "local_moderate",
+               "us_standard"]
 
 
-def load_events(currencies) -> pd.DataFrame:
+def load_events(currencies, include_standard: bool = False) -> pd.DataFrame:
     """Scheduled releases for the given currencies from calendar_events.csv (UTC stamps, to 2026-07-02).
 
     Major and Moderate impact (Moderate added after the first A2 run left 13:30 / 15:00 bumps from releases such as
     weekly jobless claims). Exact duplicates dropped; releases at the same UTC minute are one cluster typed by its
     most important member: fomc, nfp, us_cpi, cb_local, us_major, local_major, us_moderate, local_moderate.
     Sessions after the calendar ends are 'unknown'.
+    include_standard (A2 run 3): also Standard-impact US releases stamped at the US data minutes (08:30 or 10:00
+    New York time), typed us_standard.
     """
     c = pd.read_csv(ROOT / "calendar_events.csv", encoding="latin-1", low_memory=False)
     c = c[c["ccy"].isin(currencies)].drop_duplicates()
@@ -182,7 +185,12 @@ def load_events(currencies) -> pd.DataFrame:
                                case=False, regex=True)
     major = c["impact"] == "Major"
     mod = c["impact"] == "Moderate"
-    typ = np.select([fomc, nfp, cpi, cb, us & major, ~us & major, us & mod, ~us & mod], EVENT_TYPES, default="")
+    ny = c["t"].dt.tz_convert("America/New_York")
+    std_slot = us & (c["impact"] == "Standard") & (((ny.dt.hour == 8) & (ny.dt.minute == 30)) |
+                                                   ((ny.dt.hour == 10) & (ny.dt.minute == 0)))
+    if not include_standard:
+        std_slot = std_slot & False
+    typ = np.select([fomc, nfp, cpi, cb, us & major, ~us & major, us & mod, ~us & mod, std_slot], EVENT_TYPES, default="")
     c["cls"] = typ
     c = c[c["cls"] != ""]
     c["rk"] = c["cls"].map({t: i for i, t in enumerate(EVENT_TYPES)})

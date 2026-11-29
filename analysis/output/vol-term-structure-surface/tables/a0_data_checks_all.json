@@ -1,0 +1,3980 @@
+{
+ "brief": "book section 11, run 3 data checks",
+ "instruments": {
+  "EURUSD": {
+   "D1": {
+    "research_minutes": 3575466,
+    "second_minutes": 3556258,
+    "in_both": 3556077,
+    "share_of_research_in_second": 0.9945772103552376,
+    "share_of_second_in_research": 0.9999491038051795,
+    "close_match_share": 1.0,
+    "mismatch_share_by_year": {
+     "2016": 0.0,
+     "2017": 0.0,
+     "2018": 0.0,
+     "2019": 0.0,
+     "2020": 0.0,
+     "2021": 0.0,
+     "2022": 0.0,
+     "2023": 0.0,
+     "2024": 0.0,
+     "2025": 0.0,
+     "2026": 0.0
+    },
+    "max_rel_diff": 0.0,
+    "median_rel_mid_vs_bidask_mid": 2.220446049250313e-16,
+    "examples": [],
+    "pass": true
+   },
+   "D2": {
+    "nonpositive": 0,
+    "high_below_open_or_close": 0,
+    "low_above_open_or_close": 0,
+    "high_below_low": 0,
+    "bars": 3575466,
+    "pass": true
+   },
+   "D3": {
+    "sessions_flagged": 2,
+    "non_holiday": 2,
+    "share": 0.00078064012490242,
+    "pass": true,
+    "list": [
+     {
+      "date": "2022-05-12",
+      "longest_min": 129,
+      "from_london": "07:00"
+     },
+     {
+      "date": "2024-05-20",
+      "longest_min": 97,
+      "from_london": "15:23"
+     }
+    ]
+   },
+   "D4": {
+    "crossed_close": 0,
+    "crossed_open": 0,
+    "zero_spread_close": 0,
+    "median_spread_bp": 1.293696923773797,
+    "p99_9_spread_bp": 8.81396959900395,
+    "pass": true
+   },
+   "D5": {
+    "cells": [
+     {
+      "type": "cb_local",
+      "year": 2016,
+      "n": 31,
+      "peak_offset": 0,
+      "peak_vs_median": 3.57,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2017,
+      "n": 23,
+      "peak_offset": 0,
+      "peak_vs_median": 3.61,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2018,
+      "n": 23,
+      "peak_offset": 0,
+      "peak_vs_median": 3.78,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2019,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 4.1,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2020,
+      "n": 22,
+      "peak_offset": 0,
+      "peak_vs_median": 3.54,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2021,
+      "n": 32,
+      "peak_offset": 0,
+      "peak_vs_median": 2.27,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2022,
+      "n": 32,
+      "peak_offset": 0,
+      "peak_vs_median": 3.15,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2023,
+      "n": 32,
+      "peak_offset": 1,
+      "peak_vs_median": 2.39,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2024,
+      "n": 32,
+      "peak_offset": 0,
+      "peak_vs_median": 2.69,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2025,
+      "n": 12,
+      "peak_offset": 15,
+      "peak_vs_median": 4.54,
+      "ok": false
+     },
+     {
+      "type": "cb_local",
+      "year": 2026,
+      "n": 16,
+      "peak_offset": 2,
+      "peak_vs_median": 1.77,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2016,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 9.22,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2017,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 6.93,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2018,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 5.27,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2019,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 7.41,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2020,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 4.05,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2021,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 7.67,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2022,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 5.32,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2023,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 7.71,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2024,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 6.49,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2025,
+      "n": 13,
+      "peak_offset": 0,
+      "peak_vs_median": 4.89,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2026,
+      "n": 8,
+      "peak_offset": 0,
+      "peak_vs_median": 7.71,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2016,
+      "n": 12,
+      "peak_offset": -50,
+      "peak_vs_median": 2.74,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2017,
+      "n": 12,
+      "peak_offset": -60,
+      "peak_vs_median": 2.25,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2018,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 1.89,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2019,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 1.85,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2020,
+      "n": 6,
+      "peak_offset": 14,
+      "peak_vs_median": 2.29,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2021,
+      "n": 7,
+      "peak_offset": -29,
+      "peak_vs_median": 2.41,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2022,
+      "n": 14,
+      "peak_offset": -30,
+      "peak_vs_median": 2.04,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2023,
+      "n": 19,
+      "peak_offset": 0,
+      "peak_vs_median": 2.84,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2024,
+      "n": 20,
+      "peak_offset": -60,
+      "peak_vs_median": 2.06,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2025,
+      "n": 16,
+      "peak_offset": 69,
+      "peak_vs_median": 1.9,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2026,
+      "n": 8,
+      "peak_offset": -57,
+      "peak_vs_median": 2.43,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2016,
+      "n": 263,
+      "peak_offset": -60,
+      "peak_vs_median": 1.45,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2017,
+      "n": 288,
+      "peak_offset": 0,
+      "peak_vs_median": 1.56,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2018,
+      "n": 240,
+      "peak_offset": 0,
+      "peak_vs_median": 1.65,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2019,
+      "n": 279,
+      "peak_offset": 0,
+      "peak_vs_median": 1.96,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2020,
+      "n": 224,
+      "peak_offset": -60,
+      "peak_vs_median": 1.32,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2021,
+      "n": 207,
+      "peak_offset": -60,
+      "peak_vs_median": 1.61,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2022,
+      "n": 199,
+      "peak_offset": -60,
+      "peak_vs_median": 1.63,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2023,
+      "n": 207,
+      "peak_offset": -30,
+      "peak_vs_median": 1.81,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2024,
+      "n": 165,
+      "peak_offset": -30,
+      "peak_vs_median": 2.03,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2025,
+      "n": 140,
+      "peak_offset": -90,
+      "peak_vs_median": 1.4,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2026,
+      "n": 90,
+      "peak_offset": 8,
+      "peak_vs_median": 1.42,
+      "ok": false
+     },
+     {
+      "type": "nfp",
+      "year": 2016,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 10.93,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2017,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 10.3,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2018,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 7.5,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2019,
+      "n": 19,
+      "peak_offset": 0,
+      "peak_vs_median": 9.55,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2020,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 3.74,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2021,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 10.4,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2022,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 8.42,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2023,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 11.58,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2024,
+      "n": 21,
+      "peak_offset": 0,
+      "peak_vs_median": 17.27,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2025,
+      "n": 19,
+      "peak_offset": 0,
+      "peak_vs_median": 11.17,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2026,
+      "n": 13,
+      "peak_offset": 0,
+      "peak_vs_median": 10.68,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2016,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 6.78,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2017,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 14.7,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2018,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 8.46,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2019,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 5.27,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2020,
+      "n": 12,
+      "peak_offset": 69,
+      "peak_vs_median": 2.18,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2021,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 11.19,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2022,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 23.24,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2023,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 15.73,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2024,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 21.32,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2025,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 17.49,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2026,
+      "n": 6,
+      "peak_offset": 0,
+      "peak_vs_median": 9.52,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2016,
+      "n": 39,
+      "peak_offset": 0,
+      "peak_vs_median": 5.2,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2017,
+      "n": 32,
+      "peak_offset": 0,
+      "peak_vs_median": 4.39,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2018,
+      "n": 32,
+      "peak_offset": 0,
+      "peak_vs_median": 2.77,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2019,
+      "n": 40,
+      "peak_offset": 0,
+      "peak_vs_median": 4.25,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2020,
+      "n": 41,
+      "peak_offset": 1,
+      "peak_vs_median": 1.64,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2021,
+      "n": 65,
+      "peak_offset": 0,
+      "peak_vs_median": 2.19,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2022,
+      "n": 125,
+      "peak_offset": 0,
+      "peak_vs_median": 3.45,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2023,
+      "n": 126,
+      "peak_offset": 0,
+      "peak_vs_median": 6.06,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2024,
+      "n": 131,
+      "peak_offset": 0,
+      "peak_vs_median": 6.3,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2025,
+      "n": 128,
+      "peak_offset": 0,
+      "peak_vs_median": 4.19,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2026,
+      "n": 62,
+      "peak_offset": 0,
+      "peak_vs_median": 2.56,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2016,
+      "n": 587,
+      "peak_offset": 0,
+      "peak_vs_median": 2.07,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2017,
+      "n": 576,
+      "peak_offset": 0,
+      "peak_vs_median": 1.83,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2018,
+      "n": 557,
+      "peak_offset": 0,
+      "peak_vs_median": 1.5,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2019,
+      "n": 595,
+      "peak_offset": 0,
+      "peak_vs_median": 2.06,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2020,
+      "n": 586,
+      "peak_offset": 0,
+      "peak_vs_median": 1.36,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2021,
+      "n": 568,
+      "peak_offset": -90,
+      "peak_vs_median": 1.57,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2022,
+      "n": 478,
+      "peak_offset": -90,
+      "peak_vs_median": 1.75,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2023,
+      "n": 515,
+      "peak_offset": 0,
+      "peak_vs_median": 1.89,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2024,
+      "n": 519,
+      "peak_offset": 0,
+      "peak_vs_median": 1.89,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2025,
+      "n": 554,
+      "peak_offset": 0,
+      "peak_vs_median": 1.48,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2026,
+      "n": 278,
+      "peak_offset": 0,
+      "peak_vs_median": 1.34,
+      "ok": true
+     },
+     {
+      "type": "us_standard",
+      "year": 2016,
+      "n": 14,
+      "peak_offset": -90,
+      "peak_vs_median": 2.17,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2017,
+      "n": 16,
+      "peak_offset": -90,
+      "peak_vs_median": 2.58,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2018,
+      "n": 20,
+      "peak_offset": 57,
+      "peak_vs_median": 1.89,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2019,
+      "n": 11,
+      "peak_offset": -54,
+      "peak_vs_median": 2.42,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2020,
+      "n": 11,
+      "peak_offset": -67,
+      "peak_vs_median": 1.96,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2021,
+      "n": 11,
+      "peak_offset": 50,
+      "peak_vs_median": 1.99,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2022,
+      "n": 9,
+      "peak_offset": -84,
+      "peak_vs_median": 2.08,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2023,
+      "n": 18,
+      "peak_offset": -15,
+      "peak_vs_median": 2.85,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2024,
+      "n": 21,
+      "peak_offset": -90,
+      "peak_vs_median": 6.68,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2025,
+      "n": 30,
+      "peak_offset": -90,
+      "peak_vs_median": 2.43,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2026,
+      "n": 14,
+      "peak_offset": 57,
+      "peak_vs_median": 1.9,
+      "ok": false
+     }
+    ],
+    "n_cells": 99,
+    "n_ok": 67,
+    "fails": [
+     {
+      "type": "cb_local",
+      "year": 2025,
+      "n": 12,
+      "peak_offset": 15,
+      "peak_vs_median": 4.54,
+      "ok": false
+     },
+     {
+      "type": "cb_local",
+      "year": 2026,
+      "n": 16,
+      "peak_offset": 2,
+      "peak_vs_median": 1.77,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2016,
+      "n": 12,
+      "peak_offset": -50,
+      "peak_vs_median": 2.74,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2017,
+      "n": 12,
+      "peak_offset": -60,
+      "peak_vs_median": 2.25,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2020,
+      "n": 6,
+      "peak_offset": 14,
+      "peak_vs_median": 2.29,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2021,
+      "n": 7,
+      "peak_offset": -29,
+      "peak_vs_median": 2.41,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2022,
+      "n": 14,
+      "peak_offset": -30,
+      "peak_vs_median": 2.04,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2024,
+      "n": 20,
+      "peak_offset": -60,
+      "peak_vs_median": 2.06,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2025,
+      "n": 16,
+      "peak_offset": 69,
+      "peak_vs_median": 1.9,
+      "ok": false
+     },
+     {
+      "type": "local_major",
+      "year": 2026,
+      "n": 8,
+      "peak_offset": -57,
+      "peak_vs_median": 2.43,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2016,
+      "n": 263,
+      "peak_offset": -60,
+      "peak_vs_median": 1.45,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2020,
+      "n": 224,
+      "peak_offset": -60,
+      "peak_vs_median": 1.32,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2021,
+      "n": 207,
+      "peak_offset": -60,
+      "peak_vs_median": 1.61,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2022,
+      "n": 199,
+      "peak_offset": -60,
+      "peak_vs_median": 1.63,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2023,
+      "n": 207,
+      "peak_offset": -30,
+      "peak_vs_median": 1.81,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2024,
+      "n": 165,
+      "peak_offset": -30,
+      "peak_vs_median": 2.03,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2025,
+      "n": 140,
+      "peak_offset": -90,
+      "peak_vs_median": 1.4,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2026,
+      "n": 90,
+      "peak_offset": 8,
+      "peak_vs_median": 1.42,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2020,
+      "n": 12,
+      "peak_offset": 69,
+      "peak_vs_median": 2.18,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2021,
+      "n": 568,
+      "peak_offset": -90,
+      "peak_vs_median": 1.57,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2022,
+      "n": 478,
+      "peak_offset": -90,
+      "peak_vs_median": 1.75,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2016,
+      "n": 14,
+      "peak_offset": -90,
+      "peak_vs_median": 2.17,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2017,
+      "n": 16,
+      "peak_offset": -90,
+      "peak_vs_median": 2.58,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2018,
+      "n": 20,
+      "peak_offset": 57,
+      "peak_vs_median": 1.89,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2019,
+      "n": 11,
+      "peak_offset": -54,
+      "peak_vs_median": 2.42,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2020,
+      "n": 11,
+      "peak_offset": -67,
+      "peak_vs_median": 1.96,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2021,
+      "n": 11,
+      "peak_offset": 50,
+      "peak_vs_median": 1.99,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2022,
+      "n": 9,
+      "peak_offset": -84,
+      "peak_vs_median": 2.08,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2023,
+      "n": 18,
+      "peak_offset": -15,
+      "peak_vs_median": 2.85,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2024,
+      "n": 21,
+      "peak_offset": -90,
+      "peak_vs_median": 6.68,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2025,
+      "n": 30,
+      "peak_offset": -90,
+      "peak_vs_median": 2.43,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2026,
+      "n": 14,
+      "peak_offset": 57,
+      "peak_vs_median": 1.9,
+      "ok": false
+     }
+    ],
+    "clear_reaction_cells": 47,
+    "clear_reaction_ok": 45,
+    "pass": false
+   }
+  },
+  "GBPUSD": {
+   "D1": {
+    "research_minutes": 3554922,
+    "second_minutes": 3535492,
+    "in_both": 3535311,
+    "share_of_research_in_second": 0.9944834232649831,
+    "share_of_second_in_research": 0.999948804862237,
+    "close_match_share": 0.9999997171394539,
+    "mismatch_share_by_year": {
+     "2016": 0.0,
+     "2017": 0.0,
+     "2018": 0.0,
+     "2019": 0.0,
+     "2020": 0.0,
+     "2021": 0.0,
+     "2022": 0.0,
+     "2023": 0.0,
+     "2024": 3e-06,
+     "2025": 0.0,
+     "2026": 0.0
+    },
+    "max_rel_diff": 1.5746295684015976e-05,
+    "median_rel_mid_vs_bidask_mid": 2.220446049250313e-16,
+    "examples": [
+     {
+      "utc": "2024-05-20 14:22:00+00:00",
+      "research": 1.27012,
+      "second": 1.27014
+     }
+    ],
+    "pass": true
+   },
+   "D2": {
+    "nonpositive": 0,
+    "high_below_open_or_close": 0,
+    "low_above_open_or_close": 0,
+    "high_below_low": 0,
+    "bars": 3554922,
+    "pass": true
+   },
+   "D3": {
+    "sessions_flagged": 2,
+    "non_holiday": 2,
+    "share": 0.00078064012490242,
+    "pass": true,
+    "list": [
+     {
+      "date": "2022-05-12",
+      "longest_min": 129,
+      "from_london": "07:00"
+     },
+     {
+      "date": "2024-05-20",
+      "longest_min": 97,
+      "from_london": "15:23"
+     }
+    ]
+   },
+   "D4": {
+    "crossed_close": 0,
+    "crossed_open": 0,
+    "zero_spread_close": 0,
+    "median_spread_bp": 1.4362548520856653,
+    "p99_9_spread_bp": 13.656103132633191,
+    "pass": true
+   },
+   "D5": {
+    "cells": [
+     {
+      "type": "cb_local",
+      "year": 2016,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 10.01,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2017,
+      "n": 8,
+      "peak_offset": 0,
+      "peak_vs_median": 21.41,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2018,
+      "n": 8,
+      "peak_offset": 0,
+      "peak_vs_median": 16.1,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2019,
+      "n": 8,
+      "peak_offset": 0,
+      "peak_vs_median": 9.52,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2020,
+      "n": 10,
+      "peak_offset": 0,
+      "peak_vs_median": 5.38,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2021,
+      "n": 9,
+      "peak_offset": 0,
+      "peak_vs_median": 11.65,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2022,
+      "n": 10,
+      "peak_offset": 0,
+      "peak_vs_median": 11.14,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2023,
+      "n": 10,
+      "peak_offset": 0,
+      "peak_vs_median": 13.94,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2024,
+      "n": 8,
+      "peak_offset": 0,
+      "peak_vs_median": 16.89,
+      "ok": true
+     },
+     {
+      "type": "cb_local",
+      "year": 2025,
+      "n": 8,
+      "peak_offset": 0,
+      "peak_vs_median": 18.68,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2016,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 8.89,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2017,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 7.15,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2018,
+      "n": 12,
+      "peak_offset": 3,
+      "peak_vs_median": 4.1,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2019,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 6.01,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2020,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 3.24,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2021,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 6.5,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2022,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 5.44,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2023,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 6.82,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2024,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 7.06,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2025,
+      "n": 13,
+      "peak_offset": 0,
+      "peak_vs_median": 4.5,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2026,
+      "n": 8,
+      "peak_offset": 0,
+      "peak_vs_median": 6.52,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2016,
+      "n": 36,
+      "peak_offset": 0,
+      "peak_vs_median": 4.46,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2017,
+      "n": 37,
+      "peak_offset": 0,
+      "peak_vs_median": 8.8,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2018,
+      "n": 37,
+      "peak_offset": 0,
+      "peak_vs_median": 5.81,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2019,
+      "n": 36,
+      "peak_offset": 0,
+      "peak_vs_median": 4.0,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2020,
+      "n": 39,
+      "peak_offset": 0,
+      "peak_vs_median": 3.27,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2021,
+      "n": 43,
+      "peak_offset": 0,
+      "peak_vs_median": 3.82,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2022,
+      "n": 64,
+      "peak_offset": 0,
+      "peak_vs_median": 3.99,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2023,
+      "n": 48,
+      "peak_offset": 0,
+      "peak_vs_median": 10.71,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2024,
+      "n": 48,
+      "peak_offset": 0,
+      "peak_vs_median": 11.04,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2025,
+      "n": 61,
+      "peak_offset": 0,
+      "peak_vs_median": 7.79,
+      "ok": true
+     },
+     {
+      "type": "local_major",
+      "year": 2026,
+      "n": 30,
+      "peak_offset": 0,
+      "peak_vs_median": 5.28,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2016,
+      "n": 201,
+      "peak_offset": 0,
+      "peak_vs_median": 2.92,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2017,
+      "n": 168,
+      "peak_offset": 0,
+      "peak_vs_median": 4.44,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2018,
+      "n": 193,
+      "peak_offset": 0,
+      "peak_vs_median": 2.67,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2019,
+      "n": 175,
+      "peak_offset": 0,
+      "peak_vs_median": 1.98,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2020,
+      "n": 176,
+      "peak_offset": 0,
+      "peak_vs_median": 1.48,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2021,
+      "n": 172,
+      "peak_offset": 0,
+      "peak_vs_median": 1.77,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2022,
+      "n": 135,
+      "peak_offset": 20,
+      "peak_vs_median": 1.58,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2023,
+      "n": 147,
+      "peak_offset": 0,
+      "peak_vs_median": 2.61,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2024,
+      "n": 143,
+      "peak_offset": 0,
+      "peak_vs_median": 1.88,
+      "ok": true
+     },
+     {
+      "type": "local_moderate",
+      "year": 2025,
+      "n": 117,
+      "peak_offset": -90,
+      "peak_vs_median": 1.54,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2026,
+      "n": 49,
+      "peak_offset": 1,
+      "peak_vs_median": 1.47,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2016,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 7.74,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2017,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 5.98,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2018,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 6.15,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2019,
+      "n": 19,
+      "peak_offset": 0,
+      "peak_vs_median": 4.59,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2020,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 2.72,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2021,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 6.83,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2022,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 8.12,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2023,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 9.13,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2024,
+      "n": 21,
+      "peak_offset": 0,
+      "peak_vs_median": 15.09,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2025,
+      "n": 19,
+      "peak_offset": 0,
+      "peak_vs_median": 10.32,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2026,
+      "n": 13,
+      "peak_offset": 0,
+      "peak_vs_median": 8.78,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2016,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 5.45,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2017,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 8.99,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2018,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 5.76,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2019,
+      "n": 12,
+      "peak_offset": -86,
+      "peak_vs_median": 3.69,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2020,
+      "n": 12,
+      "peak_offset": 31,
+      "peak_vs_median": 1.8,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2021,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 8.91,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2022,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 21.0,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2023,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 14.12,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2024,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 21.25,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2025,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 16.95,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2026,
+      "n": 6,
+      "peak_offset": 0,
+      "peak_vs_median": 8.83,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2016,
+      "n": 39,
+      "peak_offset": 0,
+      "peak_vs_median": 3.35,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2017,
+      "n": 34,
+      "peak_offset": 0,
+      "peak_vs_median": 2.92,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2018,
+      "n": 36,
+      "peak_offset": 35,
+      "peak_vs_median": 2.68,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2019,
+      "n": 42,
+      "peak_offset": 0,
+      "peak_vs_median": 2.35,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2020,
+      "n": 43,
+      "peak_offset": 90,
+      "peak_vs_median": 1.53,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2021,
+      "n": 66,
+      "peak_offset": -90,
+      "peak_vs_median": 2.18,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2022,
+      "n": 126,
+      "peak_offset": 0,
+      "peak_vs_median": 3.38,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2023,
+      "n": 126,
+      "peak_offset": 0,
+      "peak_vs_median": 5.71,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2024,
+      "n": 131,
+      "peak_offset": 0,
+      "peak_vs_median": 5.58,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2025,
+      "n": 128,
+      "peak_offset": 0,
+      "peak_vs_median": 3.7,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2026,
+      "n": 62,
+      "peak_offset": 0,
+      "peak_vs_median": 2.62,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2016,
+      "n": 596,
+      "peak_offset": 0,
+      "peak_vs_median": 1.61,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2017,
+      "n": 581,
+      "peak_offset": -90,
+      "peak_vs_median": 1.75,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2018,
+      "n": 560,
+      "peak_offset": -90,
+      "peak_vs_median": 1.53,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2019,
+      "n": 597,
+      "peak_offset": 0,
+      "peak_vs_median": 1.54,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2020,
+      "n": 588,
+      "peak_offset": 0,
+      "peak_vs_median": 1.38,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2021,
+      "n": 574,
+      "peak_offset": -90,
+      "peak_vs_median": 1.45,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2022,
+      "n": 479,
+      "peak_offset": -90,
+      "peak_vs_median": 1.68,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2023,
+      "n": 516,
+      "peak_offset": 0,
+      "peak_vs_median": 1.86,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2024,
+      "n": 523,
+      "peak_offset": 0,
+      "peak_vs_median": 1.8,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2025,
+      "n": 554,
+      "peak_offset": 90,
+      "peak_vs_median": 1.46,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2026,
+      "n": 278,
+      "peak_offset": -90,
+      "peak_vs_median": 1.36,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2016,
+      "n": 14,
+      "peak_offset": 57,
+      "peak_vs_median": 2.42,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2017,
+      "n": 21,
+      "peak_offset": 57,
+      "peak_vs_median": 2.08,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2018,
+      "n": 23,
+      "peak_offset": 57,
+      "peak_vs_median": 2.32,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2019,
+      "n": 14,
+      "peak_offset": -68,
+      "peak_vs_median": 2.18,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2020,
+      "n": 14,
+      "peak_offset": -68,
+      "peak_vs_median": 2.88,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2021,
+      "n": 11,
+      "peak_offset": 2,
+      "peak_vs_median": 1.95,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2022,
+      "n": 13,
+      "peak_offset": 90,
+      "peak_vs_median": 1.97,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2023,
+      "n": 19,
+      "peak_offset": 90,
+      "peak_vs_median": 2.85,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2024,
+      "n": 22,
+      "peak_offset": -90,
+      "peak_vs_median": 5.49,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2025,
+      "n": 33,
+      "peak_offset": -90,
+      "peak_vs_median": 2.17,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2026,
+      "n": 14,
+      "peak_offset": 36,
+      "peak_vs_median": 1.83,
+      "ok": false
+     }
+    ],
+    "n_cells": 98,
+    "n_ok": 73,
+    "fails": [
+     {
+      "type": "fomc",
+      "year": 2018,
+      "n": 12,
+      "peak_offset": 3,
+      "peak_vs_median": 4.1,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2022,
+      "n": 135,
+      "peak_offset": 20,
+      "peak_vs_median": 1.58,
+      "ok": false
+     },
+     {
+      "type": "local_moderate",
+      "year": 2025,
+      "n": 117,
+      "peak_offset": -90,
+      "peak_vs_median": 1.54,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2019,
+      "n": 12,
+      "peak_offset": -86,
+      "peak_vs_median": 3.69,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2020,
+      "n": 12,
+      "peak_offset": 31,
+      "peak_vs_median": 1.8,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2018,
+      "n": 36,
+      "peak_offset": 35,
+      "peak_vs_median": 2.68,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2020,
+      "n": 43,
+      "peak_offset": 90,
+      "peak_vs_median": 1.53,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2021,
+      "n": 66,
+      "peak_offset": -90,
+      "peak_vs_median": 2.18,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2017,
+      "n": 581,
+      "peak_offset": -90,
+      "peak_vs_median": 1.75,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2018,
+      "n": 560,
+      "peak_offset": -90,
+      "peak_vs_median": 1.53,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2021,
+      "n": 574,
+      "peak_offset": -90,
+      "peak_vs_median": 1.45,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2022,
+      "n": 479,
+      "peak_offset": -90,
+      "peak_vs_median": 1.68,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2025,
+      "n": 554,
+      "peak_offset": 90,
+      "peak_vs_median": 1.46,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2026,
+      "n": 278,
+      "peak_offset": -90,
+      "peak_vs_median": 1.36,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2016,
+      "n": 14,
+      "peak_offset": 57,
+      "peak_vs_median": 2.42,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2017,
+      "n": 21,
+      "peak_offset": 57,
+      "peak_vs_median": 2.08,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2018,
+      "n": 23,
+      "peak_offset": 57,
+      "peak_vs_median": 2.32,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2019,
+      "n": 14,
+      "peak_offset": -68,
+      "peak_vs_median": 2.18,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2020,
+      "n": 14,
+      "peak_offset": -68,
+      "peak_vs_median": 2.88,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2021,
+      "n": 11,
+      "peak_offset": 2,
+      "peak_vs_median": 1.95,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2022,
+      "n": 13,
+      "peak_offset": 90,
+      "peak_vs_median": 1.97,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2023,
+      "n": 19,
+      "peak_offset": 90,
+      "peak_vs_median": 2.85,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2024,
+      "n": 22,
+      "peak_offset": -90,
+      "peak_vs_median": 5.49,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2025,
+      "n": 33,
+      "peak_offset": -90,
+      "peak_vs_median": 2.17,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2026,
+      "n": 14,
+      "peak_offset": 36,
+      "peak_vs_median": 1.83,
+      "ok": false
+     }
+    ],
+    "clear_reaction_cells": 59,
+    "clear_reaction_ok": 56,
+    "pass": false
+   }
+  },
+  "GOLD": {
+   "D1": {
+    "research_minutes": 3460258,
+    "second_minutes": 3440349,
+    "in_both": 3440172,
+    "share_of_research_in_second": 0.994195230529053,
+    "share_of_second_in_research": 0.9999485517312342,
+    "close_match_share": 0.9999997093168598,
+    "mismatch_share_by_year": {
+     "2016": 0.0,
+     "2017": 0.0,
+     "2018": 0.0,
+     "2019": 0.0,
+     "2020": 0.0,
+     "2021": 0.0,
+     "2022": 0.0,
+     "2023": 0.0,
+     "2024": 3e-06,
+     "2025": 0.0,
+     "2026": 0.0
+    },
+    "max_rel_diff": 0.00016955776440163994,
+    "median_rel_mid_vs_bidask_mid": 0.0,
+    "examples": [
+     {
+      "utc": "2024-05-20 14:22:00+00:00",
+      "research": 2418.465,
+      "second": 2418.055
+     }
+    ],
+    "pass": true
+   },
+   "D2": {
+    "nonpositive": 0,
+    "high_below_open_or_close": 0,
+    "low_above_open_or_close": 0,
+    "high_below_low": 0,
+    "bars": 3460258,
+    "pass": true
+   },
+   "D3": {
+    "sessions_flagged": 2,
+    "non_holiday": 2,
+    "share": 0.000784313725490196,
+    "pass": true,
+    "list": [
+     {
+      "date": "2022-05-12",
+      "longest_min": 129,
+      "from_london": "07:00"
+     },
+     {
+      "date": "2024-05-20",
+      "longest_min": 97,
+      "from_london": "15:23"
+     }
+    ]
+   },
+   "D4": {
+    "crossed_close": 0,
+    "crossed_open": 0,
+    "zero_spread_close": 0,
+    "median_spread_bp": 1.8749480660700713,
+    "p99_9_spread_bp": 32.604694510201234,
+    "pass": true
+   },
+   "D5": {
+    "cells": [
+     {
+      "type": "fomc",
+      "year": 2016,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 9.23,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2017,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 6.55,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2018,
+      "n": 12,
+      "peak_offset": 3,
+      "peak_vs_median": 4.71,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2019,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 7.37,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2020,
+      "n": 16,
+      "peak_offset": 13,
+      "peak_vs_median": 2.95,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2021,
+      "n": 16,
+      "peak_offset": -30,
+      "peak_vs_median": 5.7,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2022,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 3.87,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2023,
+      "n": 16,
+      "peak_offset": -30,
+      "peak_vs_median": 5.28,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2024,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 4.06,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2025,
+      "n": 13,
+      "peak_offset": 6,
+      "peak_vs_median": 3.8,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2026,
+      "n": 8,
+      "peak_offset": -30,
+      "peak_vs_median": 3.59,
+      "ok": false
+     },
+     {
+      "type": "nfp",
+      "year": 2016,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 9.88,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2017,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 8.88,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2018,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 8.03,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2019,
+      "n": 19,
+      "peak_offset": 0,
+      "peak_vs_median": 9.85,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2020,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 3.8,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2021,
+      "n": 19,
+      "peak_offset": 0,
+      "peak_vs_median": 7.22,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2022,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 6.63,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2023,
+      "n": 19,
+      "peak_offset": 0,
+      "peak_vs_median": 7.71,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2024,
+      "n": 21,
+      "peak_offset": 0,
+      "peak_vs_median": 12.01,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2025,
+      "n": 19,
+      "peak_offset": 0,
+      "peak_vs_median": 5.39,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2026,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 7.89,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2016,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 5.02,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2017,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 16.21,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2018,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 7.9,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2019,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 4.52,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2020,
+      "n": 11,
+      "peak_offset": 90,
+      "peak_vs_median": 3.21,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2021,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 7.0,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2022,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 16.33,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2023,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 13.32,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2024,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 11.68,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2025,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 9.06,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2026,
+      "n": 6,
+      "peak_offset": 0,
+      "peak_vs_median": 8.98,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2016,
+      "n": 39,
+      "peak_offset": 0,
+      "peak_vs_median": 4.91,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2017,
+      "n": 34,
+      "peak_offset": 0,
+      "peak_vs_median": 4.25,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2018,
+      "n": 36,
+      "peak_offset": 0,
+      "peak_vs_median": 3.13,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2019,
+      "n": 42,
+      "peak_offset": 0,
+      "peak_vs_median": 4.19,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2020,
+      "n": 43,
+      "peak_offset": 0,
+      "peak_vs_median": 2.15,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2021,
+      "n": 66,
+      "peak_offset": 0,
+      "peak_vs_median": 2.41,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2022,
+      "n": 126,
+      "peak_offset": 0,
+      "peak_vs_median": 3.25,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2023,
+      "n": 126,
+      "peak_offset": 0,
+      "peak_vs_median": 4.96,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2024,
+      "n": 129,
+      "peak_offset": 0,
+      "peak_vs_median": 4.14,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2025,
+      "n": 128,
+      "peak_offset": 0,
+      "peak_vs_median": 2.7,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2026,
+      "n": 62,
+      "peak_offset": 0,
+      "peak_vs_median": 2.03,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2016,
+      "n": 595,
+      "peak_offset": 0,
+      "peak_vs_median": 2.02,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2017,
+      "n": 580,
+      "peak_offset": 0,
+      "peak_vs_median": 2.05,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2018,
+      "n": 560,
+      "peak_offset": 0,
+      "peak_vs_median": 1.76,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2019,
+      "n": 596,
+      "peak_offset": 0,
+      "peak_vs_median": 2.47,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2020,
+      "n": 585,
+      "peak_offset": 0,
+      "peak_vs_median": 1.67,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2021,
+      "n": 573,
+      "peak_offset": 0,
+      "peak_vs_median": 1.76,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2022,
+      "n": 478,
+      "peak_offset": 0,
+      "peak_vs_median": 1.79,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2023,
+      "n": 516,
+      "peak_offset": 0,
+      "peak_vs_median": 1.94,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2024,
+      "n": 522,
+      "peak_offset": 0,
+      "peak_vs_median": 1.71,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2025,
+      "n": 553,
+      "peak_offset": 0,
+      "peak_vs_median": 1.45,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2026,
+      "n": 278,
+      "peak_offset": 90,
+      "peak_vs_median": 1.39,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2016,
+      "n": 15,
+      "peak_offset": -20,
+      "peak_vs_median": 2.19,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2017,
+      "n": 21,
+      "peak_offset": -90,
+      "peak_vs_median": 2.38,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2018,
+      "n": 23,
+      "peak_offset": -90,
+      "peak_vs_median": 2.06,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2019,
+      "n": 14,
+      "peak_offset": 0,
+      "peak_vs_median": 2.82,
+      "ok": true
+     },
+     {
+      "type": "us_standard",
+      "year": 2020,
+      "n": 14,
+      "peak_offset": 0,
+      "peak_vs_median": 2.38,
+      "ok": true
+     },
+     {
+      "type": "us_standard",
+      "year": 2021,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 2.47,
+      "ok": true
+     },
+     {
+      "type": "us_standard",
+      "year": 2022,
+      "n": 13,
+      "peak_offset": 90,
+      "peak_vs_median": 2.69,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2023,
+      "n": 19,
+      "peak_offset": -15,
+      "peak_vs_median": 2.23,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2024,
+      "n": 22,
+      "peak_offset": -90,
+      "peak_vs_median": 3.92,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2025,
+      "n": 33,
+      "peak_offset": 0,
+      "peak_vs_median": 2.15,
+      "ok": true
+     },
+     {
+      "type": "us_standard",
+      "year": 2026,
+      "n": 14,
+      "peak_offset": -28,
+      "peak_vs_median": 2.02,
+      "ok": false
+     }
+    ],
+    "n_cells": 66,
+    "n_ok": 51,
+    "fails": [
+     {
+      "type": "fomc",
+      "year": 2018,
+      "n": 12,
+      "peak_offset": 3,
+      "peak_vs_median": 4.71,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2020,
+      "n": 16,
+      "peak_offset": 13,
+      "peak_vs_median": 2.95,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2021,
+      "n": 16,
+      "peak_offset": -30,
+      "peak_vs_median": 5.7,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2023,
+      "n": 16,
+      "peak_offset": -30,
+      "peak_vs_median": 5.28,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2025,
+      "n": 13,
+      "peak_offset": 6,
+      "peak_vs_median": 3.8,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2026,
+      "n": 8,
+      "peak_offset": -30,
+      "peak_vs_median": 3.59,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2020,
+      "n": 11,
+      "peak_offset": 90,
+      "peak_vs_median": 3.21,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2026,
+      "n": 278,
+      "peak_offset": 90,
+      "peak_vs_median": 1.39,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2016,
+      "n": 15,
+      "peak_offset": -20,
+      "peak_vs_median": 2.19,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2017,
+      "n": 21,
+      "peak_offset": -90,
+      "peak_vs_median": 2.38,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2018,
+      "n": 23,
+      "peak_offset": -90,
+      "peak_vs_median": 2.06,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2022,
+      "n": 13,
+      "peak_offset": 90,
+      "peak_vs_median": 2.69,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2023,
+      "n": 19,
+      "peak_offset": -15,
+      "peak_vs_median": 2.23,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2024,
+      "n": 22,
+      "peak_offset": -90,
+      "peak_vs_median": 3.92,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2026,
+      "n": 14,
+      "peak_offset": -28,
+      "peak_vs_median": 2.02,
+      "ok": false
+     }
+    ],
+    "clear_reaction_cells": 40,
+    "clear_reaction_ok": 33,
+    "pass": false
+   }
+  },
+  "NQ": {
+   "D1": {
+    "research_minutes": 3435415,
+    "second_minutes": 3415871,
+    "in_both": 3415694,
+    "share_of_research_in_second": 0.994259499943966,
+    "share_of_second_in_research": 0.9999481830549222,
+    "close_match_share": 0.9999988289349104,
+    "mismatch_share_by_year": {
+     "2016": 0.0,
+     "2017": 0.0,
+     "2018": 0.0,
+     "2019": 0.0,
+     "2020": 0.0,
+     "2021": 0.0,
+     "2022": 0.0,
+     "2023": 0.0,
+     "2024": 1.1e-05,
+     "2025": 0.0,
+     "2026": 0.0
+    },
+    "max_rel_diff": 3.748868645003789e-05,
+    "median_rel_mid_vs_bidask_mid": 2.390120199036172e-06,
+    "examples": [
+     {
+      "utc": "2024-05-20 14:05:00+00:00",
+      "research": 18660.3,
+      "second": 18660.0
+     },
+     {
+      "utc": "2024-05-20 14:08:00+00:00",
+      "research": 18663.5,
+      "second": 18663.4
+     },
+     {
+      "utc": "2024-05-20 14:22:00+00:00",
+      "research": 18671.6,
+      "second": 18672.3
+     },
+     {
+      "utc": "2024-05-20 17:38:00+00:00",
+      "research": 18664.5,
+      "second": 18664.6
+     }
+    ],
+    "pass": true
+   },
+   "D2": {
+    "nonpositive": 0,
+    "high_below_open_or_close": 0,
+    "low_above_open_or_close": 0,
+    "high_below_low": 0,
+    "bars": 3435415,
+    "pass": true
+   },
+   "D3": {
+    "sessions_flagged": 15,
+    "non_holiday": 15,
+    "share": 0.0058823529411764705,
+    "pass": false,
+    "list": [
+     {
+      "date": "2018-06-13",
+      "longest_min": 30,
+      "from_london": "14:31"
+     },
+     {
+      "date": "2018-12-05",
+      "longest_min": 150,
+      "from_london": "14:30"
+     },
+     {
+      "date": "2020-01-09",
+      "longest_min": 89,
+      "from_london": "08:38"
+     },
+     {
+      "date": "2020-03-12",
+      "longest_min": 98,
+      "from_london": "11:53"
+     },
+     {
+      "date": "2020-03-13",
+      "longest_min": 139,
+      "from_london": "11:11"
+     },
+     {
+      "date": "2020-03-17",
+      "longest_min": 83,
+      "from_london": "07:00"
+     },
+     {
+      "date": "2020-03-18",
+      "longest_min": 392,
+      "from_london": "07:00"
+     },
+     {
+      "date": "2020-03-20",
+      "longest_min": 103,
+      "from_london": "08:59"
+     },
+     {
+      "date": "2020-03-24",
+      "longest_min": 81,
+      "from_london": "09:44"
+     },
+     {
+      "date": "2021-04-02",
+      "longest_min": 165,
+      "from_london": "14:15"
+     },
+     {
+      "date": "2022-05-12",
+      "longest_min": 129,
+      "from_london": "07:00"
+     },
+     {
+      "date": "2023-04-07",
+      "longest_min": 165,
+      "from_london": "14:15"
+     },
+     {
+      "date": "2024-05-20",
+      "longest_min": 97,
+      "from_london": "15:23"
+     },
+     {
+      "date": "2025-01-09",
+      "longest_min": 150,
+      "from_london": "14:30"
+     },
+     {
+      "date": "2026-04-03",
+      "longest_min": 165,
+      "from_london": "14:15"
+     }
+    ]
+   },
+   "D4": {
+    "crossed_close": 0,
+    "crossed_open": 0,
+    "zero_spread_close": 0,
+    "median_spread_bp": 1.1675450497257436,
+    "p99_9_spread_bp": 5.469954868978973,
+    "pass": true
+   },
+   "D5": {
+    "cells": [
+     {
+      "type": "fomc",
+      "year": 2016,
+      "n": 11,
+      "peak_offset": 2,
+      "peak_vs_median": 4.42,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2017,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 3.48,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2018,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 4.26,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2019,
+      "n": 11,
+      "peak_offset": 1,
+      "peak_vs_median": 4.69,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2020,
+      "n": 16,
+      "peak_offset": 2,
+      "peak_vs_median": 4.44,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2021,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 4.23,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2022,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 3.64,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2023,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 3.13,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2024,
+      "n": 16,
+      "peak_offset": 0,
+      "peak_vs_median": 3.42,
+      "ok": true
+     },
+     {
+      "type": "fomc",
+      "year": 2025,
+      "n": 13,
+      "peak_offset": 35,
+      "peak_vs_median": 3.09,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2026,
+      "n": 8,
+      "peak_offset": 0,
+      "peak_vs_median": 3.88,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2016,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 6.95,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2017,
+      "n": 20,
+      "peak_offset": 66,
+      "peak_vs_median": 5.15,
+      "ok": false
+     },
+     {
+      "type": "nfp",
+      "year": 2018,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 4.94,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2019,
+      "n": 19,
+      "peak_offset": 0,
+      "peak_vs_median": 7.11,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2020,
+      "n": 20,
+      "peak_offset": 62,
+      "peak_vs_median": 4.4,
+      "ok": false
+     },
+     {
+      "type": "nfp",
+      "year": 2021,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 5.08,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2022,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 12.19,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2023,
+      "n": 20,
+      "peak_offset": 0,
+      "peak_vs_median": 11.64,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2024,
+      "n": 21,
+      "peak_offset": 0,
+      "peak_vs_median": 11.03,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2025,
+      "n": 19,
+      "peak_offset": 0,
+      "peak_vs_median": 7.22,
+      "ok": true
+     },
+     {
+      "type": "nfp",
+      "year": 2026,
+      "n": 13,
+      "peak_offset": 0,
+      "peak_vs_median": 5.0,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2016,
+      "n": 12,
+      "peak_offset": 65,
+      "peak_vs_median": 5.73,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2017,
+      "n": 11,
+      "peak_offset": 75,
+      "peak_vs_median": 4.34,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2018,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 9.73,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2019,
+      "n": 12,
+      "peak_offset": 78,
+      "peak_vs_median": 5.77,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2020,
+      "n": 11,
+      "peak_offset": 62,
+      "peak_vs_median": 3.98,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2021,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 16.2,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2022,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 41.83,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2023,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 17.78,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2024,
+      "n": 12,
+      "peak_offset": 0,
+      "peak_vs_median": 25.96,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2025,
+      "n": 11,
+      "peak_offset": 0,
+      "peak_vs_median": 21.85,
+      "ok": true
+     },
+     {
+      "type": "us_cpi",
+      "year": 2026,
+      "n": 6,
+      "peak_offset": 0,
+      "peak_vs_median": 7.24,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2016,
+      "n": 39,
+      "peak_offset": 61,
+      "peak_vs_median": 4.62,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2017,
+      "n": 34,
+      "peak_offset": 61,
+      "peak_vs_median": 5.87,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2018,
+      "n": 36,
+      "peak_offset": 61,
+      "peak_vs_median": 4.66,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2019,
+      "n": 42,
+      "peak_offset": 61,
+      "peak_vs_median": 4.35,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2020,
+      "n": 43,
+      "peak_offset": 60,
+      "peak_vs_median": 4.32,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2021,
+      "n": 66,
+      "peak_offset": 60,
+      "peak_vs_median": 2.74,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2022,
+      "n": 126,
+      "peak_offset": 0,
+      "peak_vs_median": 3.68,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2023,
+      "n": 126,
+      "peak_offset": 0,
+      "peak_vs_median": 3.46,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2024,
+      "n": 129,
+      "peak_offset": 0,
+      "peak_vs_median": 3.81,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2025,
+      "n": 128,
+      "peak_offset": 0,
+      "peak_vs_median": 2.95,
+      "ok": true
+     },
+     {
+      "type": "us_major",
+      "year": 2026,
+      "n": 62,
+      "peak_offset": 0,
+      "peak_vs_median": 2.29,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2016,
+      "n": 595,
+      "peak_offset": 0,
+      "peak_vs_median": 1.48,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2017,
+      "n": 580,
+      "peak_offset": 60,
+      "peak_vs_median": 1.4,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2018,
+      "n": 560,
+      "peak_offset": 60,
+      "peak_vs_median": 1.37,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2019,
+      "n": 596,
+      "peak_offset": 0,
+      "peak_vs_median": 1.64,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2020,
+      "n": 583,
+      "peak_offset": 61,
+      "peak_vs_median": 1.46,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2021,
+      "n": 574,
+      "peak_offset": -30,
+      "peak_vs_median": 1.55,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2022,
+      "n": 478,
+      "peak_offset": 0,
+      "peak_vs_median": 1.53,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2023,
+      "n": 516,
+      "peak_offset": 0,
+      "peak_vs_median": 1.6,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2024,
+      "n": 522,
+      "peak_offset": 0,
+      "peak_vs_median": 1.52,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2025,
+      "n": 553,
+      "peak_offset": 0,
+      "peak_vs_median": 1.46,
+      "ok": true
+     },
+     {
+      "type": "us_moderate",
+      "year": 2026,
+      "n": 278,
+      "peak_offset": 75,
+      "peak_vs_median": 1.48,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2016,
+      "n": 15,
+      "peak_offset": -15,
+      "peak_vs_median": 2.75,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2017,
+      "n": 21,
+      "peak_offset": 0,
+      "peak_vs_median": 2.9,
+      "ok": true
+     },
+     {
+      "type": "us_standard",
+      "year": 2018,
+      "n": 23,
+      "peak_offset": -30,
+      "peak_vs_median": 2.47,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2019,
+      "n": 14,
+      "peak_offset": -25,
+      "peak_vs_median": 2.82,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2020,
+      "n": 14,
+      "peak_offset": -27,
+      "peak_vs_median": 2.57,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2021,
+      "n": 11,
+      "peak_offset": -20,
+      "peak_vs_median": 2.75,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2022,
+      "n": 13,
+      "peak_offset": 0,
+      "peak_vs_median": 2.34,
+      "ok": true
+     },
+     {
+      "type": "us_standard",
+      "year": 2023,
+      "n": 19,
+      "peak_offset": -26,
+      "peak_vs_median": 2.45,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2024,
+      "n": 22,
+      "peak_offset": -90,
+      "peak_vs_median": 4.89,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2025,
+      "n": 33,
+      "peak_offset": -30,
+      "peak_vs_median": 2.48,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2026,
+      "n": 14,
+      "peak_offset": -18,
+      "peak_vs_median": 2.19,
+      "ok": false
+     }
+    ],
+    "n_cells": 66,
+    "n_ok": 37,
+    "fails": [
+     {
+      "type": "fomc",
+      "year": 2016,
+      "n": 11,
+      "peak_offset": 2,
+      "peak_vs_median": 4.42,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2020,
+      "n": 16,
+      "peak_offset": 2,
+      "peak_vs_median": 4.44,
+      "ok": false
+     },
+     {
+      "type": "fomc",
+      "year": 2025,
+      "n": 13,
+      "peak_offset": 35,
+      "peak_vs_median": 3.09,
+      "ok": false
+     },
+     {
+      "type": "nfp",
+      "year": 2017,
+      "n": 20,
+      "peak_offset": 66,
+      "peak_vs_median": 5.15,
+      "ok": false
+     },
+     {
+      "type": "nfp",
+      "year": 2020,
+      "n": 20,
+      "peak_offset": 62,
+      "peak_vs_median": 4.4,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2016,
+      "n": 12,
+      "peak_offset": 65,
+      "peak_vs_median": 5.73,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2017,
+      "n": 11,
+      "peak_offset": 75,
+      "peak_vs_median": 4.34,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2019,
+      "n": 12,
+      "peak_offset": 78,
+      "peak_vs_median": 5.77,
+      "ok": false
+     },
+     {
+      "type": "us_cpi",
+      "year": 2020,
+      "n": 11,
+      "peak_offset": 62,
+      "peak_vs_median": 3.98,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2016,
+      "n": 39,
+      "peak_offset": 61,
+      "peak_vs_median": 4.62,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2017,
+      "n": 34,
+      "peak_offset": 61,
+      "peak_vs_median": 5.87,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2018,
+      "n": 36,
+      "peak_offset": 61,
+      "peak_vs_median": 4.66,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2019,
+      "n": 42,
+      "peak_offset": 61,
+      "peak_vs_median": 4.35,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2020,
+      "n": 43,
+      "peak_offset": 60,
+      "peak_vs_median": 4.32,
+      "ok": false
+     },
+     {
+      "type": "us_major",
+      "year": 2021,
+      "n": 66,
+      "peak_offset": 60,
+      "peak_vs_median": 2.74,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2017,
+      "n": 580,
+      "peak_offset": 60,
+      "peak_vs_median": 1.4,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2018,
+      "n": 560,
+      "peak_offset": 60,
+      "peak_vs_median": 1.37,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2020,
+      "n": 583,
+      "peak_offset": 61,
+      "peak_vs_median": 1.46,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2021,
+      "n": 574,
+      "peak_offset": -30,
+      "peak_vs_median": 1.55,
+      "ok": false
+     },
+     {
+      "type": "us_moderate",
+      "year": 2026,
+      "n": 278,
+      "peak_offset": 75,
+      "peak_vs_median": 1.48,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2016,
+      "n": 15,
+      "peak_offset": -15,
+      "peak_vs_median": 2.75,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2018,
+      "n": 23,
+      "peak_offset": -30,
+      "peak_vs_median": 2.47,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2019,
+      "n": 14,
+      "peak_offset": -25,
+      "peak_vs_median": 2.82,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2020,
+      "n": 14,
+      "peak_offset": -27,
+      "peak_vs_median": 2.57,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2021,
+      "n": 11,
+      "peak_offset": -20,
+      "peak_vs_median": 2.75,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2023,
+      "n": 19,
+      "peak_offset": -26,
+      "peak_vs_median": 2.45,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2024,
+      "n": 22,
+      "peak_offset": -90,
+      "peak_vs_median": 4.89,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2025,
+      "n": 33,
+      "peak_offset": -30,
+      "peak_vs_median": 2.48,
+      "ok": false
+     },
+     {
+      "type": "us_standard",
+      "year": 2026,
+      "n": 14,
+      "peak_offset": -18,
+      "peak_vs_median": 2.19,
+      "ok": false
+     }
+    ],
+    "clear_reaction_cells": 42,
+    "clear_reaction_ok": 27,
+    "pass": false
+   }
+  }
+ },
+ "D6": {
+  "table": {
+   "EUR|Major": {
+    "2014": 20,
+    "2015": 29,
+    "2016": 12,
+    "2017": 12,
+    "2018": 12,
+    "2019": 12,
+    "2020": 6,
+    "2021": 7,
+    "2022": 17,
+    "2023": 50,
+    "2024": 49,
+    "2025": 38,
+    "2026": 46
+   },
+   "EUR|Moderate": {
+    "2014": 298,
+    "2015": 338,
+    "2016": 542,
+    "2017": 563,
+    "2018": 480,
+    "2019": 542,
+    "2020": 428,
+    "2021": 415,
+    "2022": 352,
+    "2023": 319,
+    "2024": 271,
+    "2025": 239,
+    "2026": 289
+   },
+   "EUR|Standard": {
+    "2014": 79,
+    "2015": 114,
+    "2016": 181,
+    "2017": 182,
+    "2018": 182,
+    "2019": 169,
+    "2020": 267,
+    "2021": 280,
+    "2022": 426,
+    "2023": 473,
+    "2024": 557,
+    "2025": 575,
+    "2026": 700
+   },
+   "GBP|Major": {
+    "2014": 50,
+    "2015": 48,
+    "2016": 48,
+    "2017": 48,
+    "2018": 48,
+    "2019": 48,
+    "2020": 55,
+    "2021": 58,
+    "2022": 84,
+    "2023": 76,
+    "2024": 64,
+    "2025": 92,
+    "2026": 88
+   },
+   "GBP|Moderate": {
+    "2014": 226,
+    "2015": 339,
+    "2016": 439,
+    "2017": 431,
+    "2018": 488,
+    "2019": 476,
+    "2020": 491,
+    "2021": 474,
+    "2022": 445,
+    "2023": 422,
+    "2024": 432,
+    "2025": 372,
+    "2026": 359
+   },
+   "GBP|Standard": {
+    "2014": 221,
+    "2015": 213,
+    "2016": 212,
+    "2017": 198,
+    "2018": 216,
+    "2019": 293,
+    "2020": 339,
+    "2021": 345,
+    "2022": 382,
+    "2023": 464,
+    "2024": 483,
+    "2025": 485,
+    "2026": 552
+   },
+   "USD|Major": {
+    "2014": 97,
+    "2015": 96,
+    "2016": 96,
+    "2017": 96,
+    "2018": 96,
+    "2019": 96,
+    "2020": 102,
+    "2021": 132,
+    "2022": 192,
+    "2023": 249,
+    "2024": 260,
+    "2025": 256,
+    "2026": 313
+   },
+   "USD|Moderate": {
+    "2014": 666,
+    "2015": 1151,
+    "2016": 1270,
+    "2017": 1352,
+    "2018": 1403,
+    "2019": 1445,
+    "2020": 1579,
+    "2021": 1432,
+    "2022": 1203,
+    "2023": 1200,
+    "2024": 1191,
+    "2025": 1169,
+    "2026": 1273
+   },
+   "USD|Standard": {
+    "2014": 1006,
+    "2015": 885,
+    "2016": 906,
+    "2017": 1041,
+    "2018": 1025,
+    "2019": 1074,
+    "2020": 1524,
+    "2021": 1820,
+    "2022": 2096,
+    "2023": 2231,
+    "2024": 2455,
+    "2025": 2471,
+    "2026": 2683
+   }
+  },
+  "fails": [
+   {
+    "ccy": "USD",
+    "impact": "Standard",
+    "year": 2016,
+    "count": 906,
+    "median": 1820.0
+   }
+  ],
+  "pass": false
+ }
+}
