@@ -351,6 +351,13 @@
    "lesson": "lessons/loss-aversion-prospect-theory.html"
   },
   {
+   "slug": "market-impact-almgren-chriss",
+   "title": "Market impact and Almgren-Chriss, from scratch",
+   "minutes": 15,
+   "blurb": "Why big orders move the price, the square-root law, and the one dial that sets how fast to sell. No maths background needed.",
+   "lesson": "lessons/market-impact-almgren-chriss.html"
+  },
+  {
    "slug": "market-microstructure",
    "title": "Market microstructure, from scratch",
    "minutes": 19,
