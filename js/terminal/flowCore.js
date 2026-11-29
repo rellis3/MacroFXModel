@@ -139,7 +139,7 @@ export function glanceHtml(m) {
   if (s?.price || s?.desk) {
     const price = s.price ? `<span class="fl-sub">price (${esc(s.price.window)}): <b class="up">${esc(s.price.top.ccy)}</b> ${s.price.top.score >= 0 ? '+' : ''}${s.price.top.score.toFixed(1)}σ · <b class="dn">${esc(s.price.bottom.ccy)}</b> ${s.price.bottom.score >= 0 ? '+' : ''}${s.price.bottom.score.toFixed(1)}σ</span>` : '';
     const desk = s.desk ? `<span class="fl-sub">desk read: ${s.desk.bottomTied?.length === 0 ? esc(endsText(s.desk)) : `<b class="up">${esc(s.desk.top)}</b> ${s.desk.topTied?.length > 1 ? 'tie as strongest' : 'strongest'} · <b class="dn">${esc(s.desk.bottom)}</b> ${s.desk.bottomTied?.length > 1 ? 'tie as weakest' : 'weakest'}`}</span>` : '';
-    t.push(tile('Currency strength', `${price}${desk}`, { go: 'insight.fxmatrix', title: 'Two different measures: what price did (σ) and what the desk rules. Open the currency matrix for all eight' }));
+    t.push(tile('Currency strength', `${price}${desk}`, { go: 'ccy.strength', title: 'Two different measures: what price did (σ) and what the desk rules. Open the currency strength board for all eight' }));
   } else t.push(tile('Currency strength', na));
   t.push(tile('Most unusual', m.unusual ? `<b class="fl-med">${esc(m.unusual.label)}</b><span class="fl-sub">${esc(m.unusual.text)}</span>${m.unusual.count != null && m.unusual.expected != null ? `<span class="fl-sub">${esc(m.unusual.count)} readings hot, about ${esc(Math.round(m.unusual.expected))} by chance</span>` : ''}` : na, { go: 'insight.unusual', title: 'Ranked against its own history, not by size' }));
   t.push(tile('Next release', m.next ? `<b class="fl-med">${esc(m.next.country)} ${esc(m.next.event)}</b><span class="fl-sub">in ${esc(m.next.in)}</span>` : '<span class="fl-sub">no high-impact release in sight</span>', { go: 'tab.cal', title: 'The calendar, with what each release did before' }));
@@ -180,7 +180,7 @@ export const PROMOS = [
   { id: 'gold', host: 'assets', label: 'Gold board', text: 'Gold against the real yield, the dollar, its own vol, positioning and the ETF holdings', target: 'panel.insight.gold' },
   { id: 'reach', host: 'pair', label: 'Level engine', text: 'The chance price touches a level today or this week, which of two levels comes first, and how far it may go the other way, each with its evidence', target: 'panel.insight.reach' },
   { id: 'flags', host: 'stress', label: 'Risk flags with their evidence', text: 'Each stress light beside what the tests found for it', target: 'panel.insight.flags' },
-  { id: 'fxmatrix', host: 'strength', label: 'Currency matrix', text: 'All eight currencies across 1H, 4H, 1D and 1W: the home of currency strength', target: 'panel.insight.fxmatrix' },
+  // (2026-11-29) no promo on the Overview strength line any more: the line itself is the link to the one board (Currencies tab), so a second button would repeat it
   { id: 'unusual', host: 'overview', label: 'What is unusual right now', text: 'Every series ranked by how extreme it is against its own history', target: 'panel.insight.unusual' },
   { id: 'economies', host: 'macro', label: 'World economies', text: 'Growth, prices, jobs and spending for the eight economies', target: 'panel.insight.economies' },
 ];

@@ -37,6 +37,7 @@ import * as CBV from './cbBoardView.js';
 import * as ACV from './autocorrView.js';
 import * as LLV from './leadLagView.js';
 import * as OPV from './optionsView.js';
+import * as OG from './optionsGroups.js';
 import { terrainHtml, mountTerrain, terrainKeys, terrainStore, bookLegs } from './terrainPanel.js';
 import { smilePanelHtml, mountSmile, SMILE_SYMS } from '../smileChart.js';
 import { mountPathChart } from './pathChart.js';
@@ -61,6 +62,9 @@ import * as RYV from './realYieldsView.js';   // the real-yield layer beside the
 import * as FYV from './fedPathYieldsView.js';
 import * as BOEV from './boePathView.js';
 import * as MacroSubs from './macroSubtabs.js';
+import * as CbSummary from './cbSummaryCore.js';
+import { flagRetired } from '../riskFlagStripCore.js';
+import { mountFx as mountFxMatrix } from './fxMatrixView.js';
 import { boardById as paperBoardById } from './paperBoardsView.js';
 import { macroMoreHtml, macroMoreBoard, overviewMoreHtml, mountOverview, mountLive, liveEmCell, liveWiderChip } from './moreBoards.js';
 import * as VCV from './volClockView.js';
@@ -519,6 +523,14 @@ const deepCardsHtml = keys => keys.map(k => DEEP_WRAP[k](`<div class="card" id="
 // Unknown access state (the page is still loading it) shows the full Pair page: never hide something a viewer had.
 const deepOn = () => !!globalThis.deskAccessState && !!globalThis.deskSurfaceOn?.('tab.deep');
 const deepLinksHtml = n => `<div class="card" style="margin-top:14px"><div class="ch"><span class="lbl">More on ${h(nice(n))}</span><span class="r muted">opens the Deep dive</span></div><div class="tt-pills" style="display:flex;flex-wrap:wrap;gap:8px">${DEEP_SECTIONS.map(x => `<button type="button" class="btn" data-deep="${x.key}">${h(x.label)}</button>`).join('')}</div><p class="tt-note">${DEEP_SECTIONS.map(x => h(x.cards.map(k => CARD_LABELS[k].toLowerCase()).join(', '))).join('; ')}.</p></div>`;
+// bias first (owner 2026-11-29): the plan is the trade layer, folded under the view in the one "Levels & trade plan" disclosure (js/terminal/biasLead.js)
+const tradeOpen = () => !!globalThis.biasLead?.isOpen() && (globalThis.deskSurfaceOn?.('panel.asset.plan') ?? true);
+const noPlan = c => (c ? { ...c, plan: null, invalidation: null } : c);
+function pairPlanFold(n, c) {
+  const body = `<div class="sfc" data-surface="panel.asset.plan"><div style="margin:2px 0 6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span data-twchip="${h(n)}">${globalThis.twChip?.(n) ?? ''}</span><button type="button" class="chip" id="tt-p-tv" style="cursor:pointer" title="Copy a TradingView (Pine) script that draws this card's lines, entry zone, invalidation and first target for today">TradingView</button></div><div class="pb">${globalThis.deskPlanNote?.(c) ?? ''}${c.plan?.zone ? `<div class="en"><b>Entry</b><span>${h(c.plan.zone)}</span></div>` : ''}${c.levels?.up ? `<div class="tg"><b>Lines</b><span class="mono">up ${c.levels.up.p50} / ${c.levels.up.p75} / ${c.levels.up.p90} · down ${c.levels.down.p50} / ${c.levels.down.p75} / ${c.levels.down.p90}</span></div>` : ''}<div class="iv"><b>Invalid</b><span>${h(c.plan?.invalidation ?? c.invalidation ?? '–')}</span></div>${c.plan?.timing ? `<div><b>Timing</b><span>${h(c.plan.timing)}</span></div>` : ''}</div></div>`
+    + `<div class="sfc" data-surface="panel.asset.size"><div class="muted" style="margin-top:8px;font-size:12px">size ${c.size ?? '–'}${c.sizeBeforeCap && c.sizeBeforeCap !== c.size ? ` (from ${c.sizeBeforeCap}, capped by ${h((c.cappedBy ?? []).join(', '))})` : ''}</div></div>`;
+  return globalThis.biasLead?.foldHtml(body, { hint: 'the plan as written: entry, invalidation, timing, size and its live state' }) ?? body;
+}
 async function renderPair() {
   const root = el('pair'); if (!root) return;
   await ready();
@@ -530,15 +542,15 @@ async function renderPair() {
   T.pairChart?.destroy?.(); T.pairChart = null;
   root.innerHTML = `${pickHtml(list, n, top)}${favEnabled() ? FAVV.toolsHtml(FAV) : ''}
 <div data-lv-pstrip="${h(n)}"></div>
-<div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c ? gradeChip(c) : ''}${c ? `<span class="sfc" data-surface="panel.asset.plan"><button type="button" class="chip" id="tt-p-tv" style="cursor:pointer;margin-left:6px" title="Copy a TradingView (Pine) script that draws this card's lines, entry zone, invalidation and first target for today">TradingView</button></span>` : ''}</span></div>
+<div class="card glow"><div class="ch"><span class="chip">${h(GROUPS[groupOf(n)] ?? '')}</span><span class="chip">${h(n)}</span>${legs?.[0] ? `<span class="chip pur" data-ccy="${legs[0]}" style="cursor:pointer">${FLAG[legs[0]] ?? ''} ${legs[0]}</span><span class="chip pur" data-ccy="${legs[1]}" style="cursor:pointer">${FLAG[legs[1]] ?? ''} ${legs[1]}</span>` : ''}<span class="r">${c ? gradeChip(c) : ''}</span></div>
 <h2 style="margin:0 0 8px;font:700 24px var(--sans)">${h(nice(n))}</h2><div id="tt-p-tvmsg" class="muted" style="font-size:12px"></div>
 ${c ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${rateChip(c.rating)}${globalThis.deskUpdChip?.(n) ?? ''}${scoreBar(assetScore(c), '240px', assetWordV(c))}<span class="sfc" data-surface="panel.asset.enginefallback">${globalThis.deskBeFallback?.(n) ?? ''}</span></div>
-<div data-lv-thennow="${h(n)}">${CT.thenNowHtml({ card: c, m: null, rows: [] })}</div><div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}<span title="the card's own conviction, not the global ruling's or a currency's">card conviction ${h(c.conviction ?? '–')}</span><span class="sfc" data-surface="panel.asset.size"><span>size ${c.size ?? '–'}${c.sizeBeforeCap && c.sizeBeforeCap !== c.size ? ` (from ${c.sizeBeforeCap}, capped by ${h((c.cappedBy ?? []).join(', '))})` : ''}</span></span></div>` : '<div class="muted">The desk has no card for this market today.</div>'}
+<div data-lv-thennow="${h(n)}">${CT.thenNowHtml({ card: tradeOpen() ? c : noPlan(c), m: null, rows: [], change: globalThis.deskViewChangeHtml?.(c) ?? '' })}</div><div class="drv">${sources(c.why).map(t => `<span>${t}</span>`).join('')}<span title="the card's own conviction, not the global ruling's or a currency's">card conviction ${h(c.conviction ?? '–')}</span></div>` : '<div class="muted">The desk has no card for this market today.</div>'}
 <div class="tfp-host" id="tt-tf"></div><div class="tt-chart" id="tt-lc"></div>
 <div class="lv" data-lv-asset="${h(n)}" data-lv-full></div>
-${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderHtml(CT.mergedLevels(c, null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}
-${c ? `<div class="sfc" data-surface="panel.asset.plan">${CT.details('The plan as written', `<div class="pb">${globalThis.deskPlanNote?.(c) ?? ''}${c.plan?.zone ? `<div class="en"><b>Entry</b><span>${h(c.plan.zone)}</span></div>` : ''}${c.levels?.up ? `<div class="tg"><b>Lines</b><span class="mono">up ${c.levels.up.p50} / ${c.levels.up.p75} / ${c.levels.up.p90} · down ${c.levels.down.p50} / ${c.levels.down.p75} / ${c.levels.down.p90}</span></div>` : ''}<div class="iv"><b>Invalid</b><span>${h(c.plan?.invalidation ?? c.invalidation ?? '–')}</span></div>${c.plan?.timing ? `<div><b>Timing</b><span>${h(c.plan.timing)}</span></div>` : ''}</div>`)}</div>${CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(CT.tidyText(c.why))}</p>`)}${whatDrivesHtml(n)}` : ''}
-<p class="tt-note">Chart: candles in the size you pick (5m to 4h; the choice is remembered), today's forecast lines (open, up and down p50 / p75 / p90), the entry zone and the invalidation where the plan names them.</p></div>
+${CT.details('<b>Levels</b> <span class="muted">· every level once, highest first, with the price now</span>', `<div data-lv-ladder="${h(n)}">${c ? CT.ladderHtml(CT.mergedLevels(tradeOpen() ? c : noPlan(c), null), null) : '<p class="muted" style="margin:0">Loading the live levels…</p>'}</div>`, true)}
+${c ? `${CT.details('The desk\'s full reasoning', `<p style="margin:0">${h(CT.tidyText(c.why))}</p>`)}${whatDrivesHtml(n)}${pairPlanFold(n, c)}` : ''}
+<p class="tt-note">Chart: candles in the size you pick (5m to 4h; the choice is remembered) and today's forecast lines (open, up and down p50 / p75 / p90); with "Levels &amp; trade plan" open, also the entry zone and the invalidation where the plan names them.</p></div>
 ${AAV.boxHtml(n)}${CT.details(`The ${h(GROUPS[groupOf(n)] ?? '')} desk's view <span class="muted">· the group analysts before the Head of Desk</span>`, globalThis.deskViewHtml?.(n) ?? '')}
 <div class="sfc" data-surface="panel.pair.surprises"><div class="card" id="tt-p-sp" style="margin-top:14px" hidden></div></div>
 <div class="sfc" data-surface="panel.pair.engine"><div class="card" id="tt-p-be" style="margin-top:14px" hidden></div></div>
@@ -602,12 +614,17 @@ async function pairChart(n, c) {
     const L = c?.levels, lv = [];
     if (L) { lv.push({ price: L.open, kind: 'daily_open', label: 'open' }); for (const q of ['p50', 'p75', 'p90']) { lv.push({ price: L.up?.[q], kind: 'pdl', label: `up ${q}` }); lv.push({ price: L.down?.[q], kind: 'pdh', label: `dn ${q}` }); } }
     const inRange = x => !L?.down?.p90 || (x > L.down.p90 * 0.97 && x < L.up.p90 * 1.03);
-    const z = String(c?.plan?.zone ?? '').match(/\d+(?:\.\d+)?/g)?.map(Number).filter(inRange) ?? [];
-    if (z.length) { lv.push({ price: Math.min(...z), kind: 'zone', label: 'entry' }); if (z.length > 1) lv.push({ price: Math.max(...z), kind: 'zone', label: 'entry' }); }
-    const inv = Number(String(c?.plan?.invalidation ?? c?.invalidation ?? '').match(/\d+(?:\.\d+)?/)?.[0]); if (Number.isFinite(inv) && inRange(inv)) lv.push({ price: inv, kind: 'resistance', label: 'invalid' });
-    v.setLevels(lv.filter(x => Number.isFinite(x.price))).fit();
+    // the plan's entry and invalidation are the trade layer: on the chart only while "Levels & trade plan" is open (js/terminal/biasLead.js)
+    const tl = [], z = String(c?.plan?.zone ?? '').match(/\d+(?:\.\d+)?/g)?.map(Number).filter(inRange) ?? [];
+    if (z.length) { tl.push({ price: Math.min(...z), kind: 'zone', label: 'entry' }); if (z.length > 1) tl.push({ price: Math.max(...z), kind: 'zone', label: 'entry' }); }
+    const inv = Number(String(c?.plan?.invalidation ?? c?.invalidation ?? '').match(/\d+(?:\.\d+)?/)?.[0]); if (Number.isFinite(inv) && inRange(inv)) tl.push({ price: inv, kind: 'resistance', label: 'invalid' });
+    let extra = [];
+    const draw = () => v.setLevels([...lv, ...(globalThis.biasLead?.isOpen() ? tl : []), ...extra].filter(x => Number.isFinite(x.price)));
+    draw().fit();
+    const onFold = () => { if (T.pairChart !== v) { removeEventListener('tradefold', onFold); return; } draw(); };
+    addEventListener('tradefold', onFold);
     // the short-term fair value as a line (description only: its label carries the verdict word)
-    if (PV.isFx(n)) J('/api/fx-fair-value').then(d => { const f = FVV.fairLevel(d, n), lastC = b.at(-1)?.close; if (f && T.pairChart === v && lastC && Math.abs(f.price / lastC - 1) < 0.03) v.setLevels([...lv, f].filter(x => Number.isFinite(x.price))); });
+    if (PV.isFx(n)) J('/api/fx-fair-value').then(d => { const f = FVV.fairLevel(d, n), lastC = b.at(-1)?.close; if (f && T.pairChart === v && lastC && Math.abs(f.price / lastC - 1) < 0.03) { extra = [f]; draw(); } });
   };
   T.pairTf = mountTfBar(el('tt-tf'), { family: 'pair', inst: n, days: { '1h': 8 }, fetchJson: getJson,
     apply: (b, { fit }) => { if (T.pair !== n || !el('tt-lc')) { T.pairTf?.stop(); return; } if (!v) { build(b); return; } v.setCandles(b); if (fit) v.fit(); },
@@ -756,7 +773,7 @@ ${r.items.length ? (() => { const one = x => `<div class="tt-chg${x.kind === 'ca
 <p class="tt-note">Ranked by how much it matters to the book: a flipped or new card weighs by its size, a currency bias by how far it moved (more if it changed sides), then world-stress tiles that changed colour${prevStress ? '' : ' (the first comparison appears once a snapshot from an earlier day exists: the server keeps the first look of each day)'}, then chain links that broke or came back in the desk watch since the previous book (more when they end on something the book holds). A reading order, not a model.</p></div>
 <div class="tt-grid2" style="margin-top:14px"><div class="card"><div class="ch"><span class="lbl">Currency bias · previous → now</span></div><div class="tt-bias">${biasRows}</div><div class="muted" style="margin-top:6px">left: ${h(r.prevDate ?? '–')} · right: ${h(r.curDate ?? '–')} · −2 … +2</div></div>
 <div class="card"><div class="ch"><span class="lbl">World stress now</span>${curStress ? `<span class="r chip ${curStress.overall === 'stress' ? 'dn' : curStress.overall === 'watch' ? 'gold' : 'up'}">${h(curStress.overall)}</span>` : ''}</div>${(curStress?.tiles ?? []).map(t => { const p = prevStress?.tiles?.find(x => x.id === t.id); return `<div class="tt-row"><span class="chip ${t.level === 'stress' ? 'dn' : t.level === 'watch' ? 'gold' : 'up'}">${h(t.level)}</span><b>${h(t.label)}</b>${p && p.level !== t.level ? `<span class="chip pur">was ${h(p.level)}</span>` : ''}<span class="w">${h(t.detail)}</span></div>`; }).join('') || '<div class="muted">No world-stress board.</div>'}</div></div>`;
-  root.insertAdjacentHTML('beforeend', `<div class="sfc" data-surface="panel.changed.thesis">${sec('Morning thesis vs evening reality', 'the book\'s claims laid against the day after the evening score · description, not a scored cell')}<div class="card" id="tt-tr">${loading('the thesis against reality')}</div></div><div class="sfc" data-surface="panel.changed.paper"><div class="card" id="tt-pp" style="margin-top:10px">${loading('the paper trades')}</div></div>`);
+  root.insertAdjacentHTML('beforeend', `<div class="sfc" data-surface="panel.changed.thesis">${sec('Morning thesis vs evening reality', 'the book\'s claims laid against the day after the evening score · description, not a scored cell')}<div class="card" id="tt-tr">${loading('the thesis against reality')}</div></div><div class="sfc" data-surface="panel.changed.paper">${(c => globalThis.biasLead?.foldHtml(c, { hint: 'the paper trades on the watcher\'s alerts' }) ?? c)(`<div class="card" id="tt-pp" style="margin-top:10px">${loading('the paper trades')}</div>`)}</div>`);
   wire(root);
   root.querySelectorAll('[data-pair]').forEach(x => { x.onclick = () => openPair(x.dataset.pair); x.onkeydown = e => { if (e.key === 'Enter') openPair(x.dataset.pair); }; });
   if (globalThis.deskSurfaceOn('panel.changed.thesis')) drawThesisReality(el('tt-tr'));
@@ -788,7 +805,7 @@ function whatDrivesHtml(n) {
   return `<div class="sec"><h2>What drives this</h2><span class="lbl">how this morning's analysts read ${h(mkt)} · it explains their thinking, it is not a tested signal</span></div>
 <div class="card hd" style="padding:10px 14px">${body}
 <div class="drv hd-when"><span>Data gathered ${h(lt2(x.data.packBuiltAt))}</span><span>book written ${h(lt2(x.data.bookAt))} London</span><span>forecast lines for ${h(x.data.linesFor ?? '–')}</span></div>
-<div class="sfc" data-surface="panel.asset.plan"><div class="pb" style="margin-top:8px"><div class="iv"><b>Invalid</b><span>${h(x.invalidation ?? '–')}</span></div></div></div></div>`;
+<div class="sfc" data-surface="panel.asset.plan"><div class="pb" style="margin-top:8px"><div class="iv"><b title="the card's invalidation: what would prove the view wrong today">Would change it</b><span>${h(x.invalidation ?? '–')}</span></div></div></div></div>`;
 }
 globalThis.whatDrivesHtml = whatDrivesHtml;
 
@@ -845,14 +862,15 @@ async function renderOptions() {
     root.dataset.built = '1';
     root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">Options</span><h2 style="flex-basis:100%">What the options market is positioned for</h2></div>
 <p style="margin:4px 0 0">Price shows two dimensions: up and down. Options add a third, the <b>path</b>: every contract has a strike and an expiry, so the book shows at what price, by what date, the market is protected or speculating. Read it as positioning, one lens among several: every reading below carries what the Evidence Book found when it was tested.</p></div>
+${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note" style="font-size:12px;margin:4px 0 0"></p>
 <div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span class="muted" style="font-size:12px">Every chart on this tab shows this market. A chart that does not cover it says so. Data-source choices (CME, Cboe) stay on their own chart.</span><span id="opt-mkt-cov" style="flex-basis:100%;font-size:12px"></span></div>
+<div class="sfc" data-surface="panel.opt.skew"><div id="opt-skew"></div></div>
+<div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div>
 <div class="sfc" data-surface="panel.opt.terrain">${sec('The terrain', 'open interest, the IV smile or gamma by expiry, and the labelled levels on one price axis')}${terrainHtml()}</div>
 <div class="sfc" data-surface="panel.opt.smile">${sec('The IV smile', 'implied vol against strike, one curve per expiry, with the IV and realised-vol reference lines')}<div id="opt-smile-none" class="card muted" hidden></div><div id="opt-smile">${smilePanelHtml()}</div></div>
-<div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div>
 <div class="sfc" data-surface="panel.opt.path">${sec('The path', 'open interest by expiry and strike, ahead of the price')}<div class="card" id="opt-path">${loading('the path')}</div></div>
 <div class="sfc" data-surface="panel.opt.putcall">${sec('Calls against puts', 'the put/call open-interest ratio for every market, read against its own history')}<div id="opt-pos">${loading('open interest')}</div></div>
 <div class="sfc" data-surface="panel.opt.dealers">${sec('Dealer hedging', 'which way the dealers who sold the options must trade as price moves, every market')}<div id="opt-dl">${loading('dealer hedging')}</div></div>
-<div class="sfc" data-surface="panel.opt.skew"><div id="opt-skew"></div></div>
 <div class="sfc" data-surface="panel.opt.vix">${sec('Fear gauge', 'the VIX and its term structure')}<div id="opt-vix">${loading('the VIX')}</div></div>`;
   }
   const goPair = box => box?.querySelectorAll('[data-pair]').forEach(b => (b.onclick = () => openPair(b.dataset.pair)));
@@ -868,15 +886,20 @@ async function renderOptions() {
   const cov = OPV.marketCoverage({ terrain: tIds, smile: SMILE_SYMS.map(OPV.idOf), lines: lineIds, path: OPV.PATH_MARKETS.filter(id => tIds.includes(id)),
     pc: rows.filter(r => Number.isFinite(r.pcRatio)).map(r => OPV.idOf(r.pair)), dealers: (hs?.markets ?? []).filter(m => m.state).map(m => OPV.idOf(m.pair)),
     skew: (sk?.rows ?? []).map(r => OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair)) });
-  const markets = OPV.optionMarkets([...cov.keys()]);
+  const allMarkets = OPV.optionMarkets([...cov.keys()]);
   const nameOf = id => OPV.NAME[id] ?? id;
+  // two sub-sections (js/terminal/optionsGroups.js, 2026-11-29 declutter): the tab opens on FX & commodity options; the equity-index boards are one click away
+  if (!T.optGroup) { try { T.optGroup = OG.pickGroup(localStorage.getItem(OG.LS_KEY)); } catch { T.optGroup = OG.DEFAULT_GROUP; } }
   if (!T.optMkt) { try { T.optMkt = localStorage.getItem('deskOptMarket'); } catch { /* private window */ } }
-  if (!markets.includes(T.optMkt)) T.optMkt = markets.includes('GOLD') ? 'GOLD' : markets[0];
+  let markets = OG.marketsFor(T.optGroup, allMarkets);
+  T.optMkt = OG.pickMarket(T.optGroup, allMarkets, T.optMkt);
   const msel = el('opt-mkt');
-  if (msel) {
+  const fillSel = () => {
+    if (!msel) return;
     msel.innerHTML = markets.map(id => `<option value="${h(id)}"${id === T.optMkt ? ' selected' : ''}>${h(nameOf(id))}</option>`).join('');
     msel.onchange = () => { T.optMkt = msel.value; try { localStorage.setItem('deskOptMarket', T.optMkt); } catch { /* ignore */ } drawMarket(); };
-  }
+  };
+  fillSel();
   const drawMarket = () => {
     const id = T.optMkt, name = nameOf(id);
     const cv = el('opt-mkt-cov'); if (cv) cv.textContent = OPV.coverageLine(id, cov);
@@ -902,8 +925,28 @@ async function renderOptions() {
     // the all-market panels: mark the chosen market
     root.querySelectorAll('#opt-pos [data-pair], #opt-dl [data-pair]').forEach(b => { b.style.outline = b.dataset.pair === id ? '2px solid var(--pur2)' : ''; });
   };
-  const pos = el('opt-pos'); if (pos) { pos.innerHTML = OPV.positioningHtml(oi, hist, { fronts }); goPair(pos); }
-  const dl = el('opt-dl'); if (dl) { dl.innerHTML = OPV.dealersHtml(hs) || '<div class="card muted">No dealer hedging read.</div>'; goPair(dl); }
+  // the all-market tables keep the rows of the open sub-section (the index rows sit under Equity index options)
+  const drawTables = () => {
+    const g = T.optGroup;
+    const pos = el('opt-pos'); if (pos) { pos.innerHTML = OPV.positioningHtml(oi ? { ...oi, pairs: OG.rowsFor(g, oi.pairs ?? [], r => OPV.idOf(r.pair)) } : oi, hist, { fronts }); goPair(pos); }
+    const dl = el('opt-dl'); if (dl) { dl.innerHTML = OPV.dealersHtml(hs ? { ...hs, markets: OG.rowsFor(g, hs.markets ?? [], m => OPV.idOf(m.pair)) } : hs) || '<div class="card muted">No dealer hedging read for these markets.</div>'; goPair(dl); }
+  };
+  // show the open sub-section's panels (the rest stay in the page, one click away), the pills and the note
+  const showGroup = () => {
+    const g = T.optGroup;
+    root.querySelectorAll('[data-optgrp]').forEach(b => { const on = b.dataset.optgrp === g; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; });
+    for (const id of OG.ALL_PANELS) { const p = root.querySelector(`.sfc[data-surface="${id}"]`); if (p) p.style.display = OG.shows(g, id) ? '' : 'none'; }
+    const note = el('opt-grp-note'); if (note) note.textContent = g === 'fx' ? 'FX and commodity options: risk reversals, the option lines, the terrain and path of the market you pick, calls against puts and dealer hedging. The S&P, Nasdaq, Dow and Russell boards (gamma terrain, the IV smile, the VIX) are under Equity index options.' : 'Equity index options: gamma and open interest for the S&P 500, Nasdaq 100, Dow and Russell 2000, the IV smile from the Cboe index chains, dealer hedging and the VIX fear gauge.';
+    markets = OG.marketsFor(g, allMarkets); T.optMkt = OG.pickMarket(g, allMarkets, T.optMkt); fillSel();
+    drawTables();
+  };
+  if (!root.dataset.grpBound) {
+    root.dataset.grpBound = '1';
+    root.addEventListener('click', e => { const b = e.target.closest?.('[data-optgrp]'); if (!b || b.dataset.optgrp === T.optGroup) return; T.optGroup = OG.pickGroup(b.dataset.optgrp); try { localStorage.setItem(OG.LS_KEY, T.optGroup); } catch { /* private window */ } T.optRedraw?.(); });
+    root.addEventListener('keydown', e => { const b = e.target.closest?.('[data-optgrp]'); if (!b || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); const next = OG.GROUP_IDS.find(x => x !== b.dataset.optgrp); root.querySelector(`[data-optgrp="${next}"]`)?.click(); root.querySelector(`[data-optgrp="${next}"]`)?.focus(); });
+  }
+  T.optRedraw = () => { showGroup(); drawMarket(); };
+  showGroup();
   const skb = el('opt-skew'); if (skb && typeof E !== 'undefined' && E) { E['options-skew'] ??= sk; skb.innerHTML = globalThis.skewHtml?.() ?? ''; }
   const vx = el('opt-vix'); if (vx) vx.innerHTML = OPV.vixHtml(hist) || '<div class="card muted">No VIX series.</div>';
   const drawPath = async (inst, anchor = T.optAnchor ?? 'gammaCentre') => {
@@ -1062,6 +1105,8 @@ globalThis.realYieldsHtml = ry => { try { return RYV.boardHtml(ry); } catch (e) 
 globalThis.macroMoreHtml = (E, extra) => macroMoreHtml(E, extra);
 globalThis.macroMoreBoard = (key, E, extra) => macroMoreBoard(key, E, extra);
 globalThis.macroSubs = MacroSubs;
+globalThis.cbSummary = CbSummary;
+globalThis.riskFlagRetired = flagRetired;                       // a risk light retired from the boards (js/riskFlagStripCore.js): the Overview risk card leaves it out                                // Macro > Rates & central banks: the summary row per bank
 globalThis.bev2Mount = el => import('./biasEngineV2View.js').then(V => V.mount(el, { getJson })).catch(e => { el.innerHTML = `<p class="muted">The V2 shadow panel did not load: ${h(e.message)}</p>`; });   // owner-only Bias Engine V2 shadow (panel.macro.bev2)
 globalThis.biasEngineView = BEV;                                   // the bias engine on the Assets, Currencies, Overview and Macro cards (desk-terminal.html beOf / beOverview)
 globalThis.paperBoardById = (surface, E) => paperBoardById(surface, E);                // the paper-ideas boards (js/terminal/paperBoardsView.js): FOMC day, path gap, JGB, inflation, auctions, coverage, connectedness ...
@@ -1070,7 +1115,10 @@ globalThis.volClockMount = VCV.mount;
 globalThis.overviewMoreHtml = overviewMoreHtml;                   // the Overview's live currency strength slot
 globalThis.liveLayerMount = getAnalyst => { try { mountLive(getJson, getAnalyst); } catch (e) { console.warn('live layer', e); } };   // intraday overlay + the price read (js/terminal/liveLayerView.js)
 globalThis.liveEmCell = liveEmCell; globalThis.liveWiderChip = liveWiderChip;
-globalThis.ccyStrengthMount = () => { try { mountOverview(getJson); } catch (e) { console.warn('ccy strength', e); } };   // the newer Macro boards (js/terminal/moreBoards.js)
+globalThis.ccyStrengthMount = () => { try { mountOverview(getJson); } catch (e) { console.warn('ccy strength', e); } };
+// the Currencies tab's strength board: "who has out-run whom" under the live board (js/terminal/fxMatrixView.js); one mount at a time, the old one is stopped
+let FXM = null;
+globalThis.ccyMatrixMount = host => { try { FXM?.destroy?.(); FXM = null; if (host) FXM = mountFxMatrix(host, { fetchJson: getJson, win: window, doc: document, go: () => false }, { matrixOnly: true }); } catch (e) { console.warn('ccy matrix', e); } };   // the newer Macro boards (js/terminal/moreBoards.js)
 globalThis.boePathHtml = doc => { try { return BOEV.boePathHtml(doc, { esc }); } catch (e) { console.warn('boe path', e); return ''; } };
 globalThis.fedYieldsHtml = (fp, rb, tp) => { try { return FYV.boardHtml(fp, rb, tp, { esc }); } catch (e) { console.warn('fed path yields', e); return ''; } };
 // a "source stale since" chip on the boards whose feed the Info map flags (js/terminal/staleChips.js), once the page has settled

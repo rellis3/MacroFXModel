@@ -1,0 +1,40 @@
+// js/terminal/worldMonitorView.js: draws the one-screen world monitor (WEI / WB style) from /api/world-monitor (js/terminal/worldMonitorCore.js on the
+// server). Pure HTML builders, tested in worldMonitorView.test.mjs. Yields change in basis points, the rest in %; green / red only on those change cells.
+// The z of the 1d move is drawn in a neutral colour: it says how unusual the move is for that market, not which way to lean.
+import { esc, pct, cls, dayLabel } from './fxPerfView.js';
+
+const fin = v => v != null && Number.isFinite(+v);
+export const bp = v => (fin(v) ? `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(+v).toFixed(1)}bp` : '–');
+const chg = (r, k) => `<td class="n ${cls(r[k])}">${r.unit === 'bp' ? bp(r[k]) : pct(r[k])}</td>`;
+const zCell = z => (fin(z) ? `<td class="n wm-z${Math.abs(z) >= 2 ? ' wm-zbig' : ''}" title="the 1d move over the spread of the past year's 1d moves">${z > 0 ? '+' : z < 0 ? '−' : ''}${Math.abs(z).toFixed(1)}</td>` : '<td class="n muted" title="fewer than 120 daily moves in the past year">–</td>');
+const level = r => (fin(r.level) ? (r.unit === 'bp' ? `${(+r.level).toFixed(2)}%` : (+r.level).toLocaleString('en-GB', { minimumFractionDigits: r.dp ?? 2, maximumFractionDigits: r.dp ?? 2 })) : '–');
+
+/** "as of Fri 27 Nov" and, when the source is behind its normal lag, "· 3 weekdays old" as a chip. */
+export function asOfHtml(r) {
+  if (!r?.asOf) return '';
+  const d = new Date(`${r.asOf}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return r.stale ? `<span class="chip gold wm-stale" title="this source is behind its normal publishing lag">${esc(d)} · ${r.behind} weekday${r.behind === 1 ? '' : 's'} old</span>` : `<span class="muted mono">${esc(d)}</span>`;
+}
+
+export function sectionHtml(s) {
+  if (!s?.rows?.length) return '';
+  const unitNote = s.unit === 'bp' ? 'changes in bp' : 'changes in %';
+  const rows = s.rows.map(r => r.ok
+    ? `<tr data-id="${esc(r.id)}"><td><b>${esc(r.label)}</b>${r.region ? ` <span class="muted mono">${esc(r.region)}</span>` : ''}${r.note ? ` <span class="muted" title="${esc(r.note)}">ⓘ</span>` : ''}</td><td class="n">${level(r)}</td>${chg(r, 'd1')}${chg(r, 'w1')}${chg(r, 'ytd')}${zCell(r.z)}<td class="n">${asOfHtml(r)}</td></tr>`
+    : `<tr><td><b>${esc(r.label)}</b></td><td colspan="6" class="muted">${esc(r.why ?? 'no data')}</td></tr>`).join('');
+  return `<tbody class="wm-sec" data-sec="${esc(s.id)}"><tr class="wm-h"><th colspan="7" scope="rowgroup">${esc(s.label)} <span class="muted">· ${unitNote}</span></th></tr>${rows}</tbody>`;
+}
+
+export function sourcesHtml(data) {
+  const src = (data?.sources ?? []).map(s => `<span class="chip${s.stale ? ' gold' : ''}" title="${esc(s.label)}${s.fetchedAt ? `; read ${esc(s.fetchedAt.slice(11, 16))} UTC` : ''}">${esc(s.id === 'oanda' ? 'OANDA' : s.id === 'yields' ? 'Yields' : 'Fed broad $')} ${esc(s.asOf ? dayLabel(s.asOf).replace(/ \d{4}$/, '') : '–')}${s.stale ? ' · stale' : ''}</span>`).join(' ');
+  const miss = data?.missing?.length ? `<span class="muted" title="${esc(data.missing.map(m => `${m.key}: ${m.why}`).join('; '))}">${data.missing.length} not loaded</span>` : '';
+  return `${src} ${miss}`;
+}
+
+export function worldMonitorHtml(data) {
+  if (!data?.ok) return `<div class="card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span></div><p class="muted">${esc(data?.error ?? 'The world monitor is not available yet.')}</p></div>`;
+  return `<div class="card wm-card" data-surface="panel.world.monitor"><div class="ch"><span class="lbl">World monitor</span><span class="r">${sourcesHtml(data)}</span></div>
+<div class="scroll fxp-box"><table class="wm-t"><thead><tr><th>Market</th><th class="n">Level</th><th class="n">1D</th><th class="n">1W</th><th class="n">YTD</th><th class="n" title="z of the 1d move against the past year of 1d moves">z 1D</th><th class="n">As of</th></tr></thead>
+${(data.sections ?? []).map(sectionHtml).join('')}</table></div>
+<p class="muted fxp-foot">${esc(data.note ?? '')}</p></div>`;
+}

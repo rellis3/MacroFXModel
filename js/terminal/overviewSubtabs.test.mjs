@@ -41,7 +41,7 @@ test('trade, P&L and internal blocks are only ever shown by a section when the r
   });
 });
 test('visibleSubs: a section with every block off is not offered', () => {
-  const off = new Set(['panel.ov.wire', 'panel.ov.releases']);
+  const off = new Set(['panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn']);
   assert.ok(!visibleSubs(id => !off.has(id)).includes('news'));
   assert.deepEqual(visibleSubs(() => true), SUB_IDS);
   assert.deepEqual(visibleSubs(() => false), []);
@@ -49,7 +49,7 @@ test('visibleSubs: a section with every block off is not offered', () => {
   const desk = visibleSubs(id => !['panel.ov.record', 'panel.ov.bestpairs', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.alerts'].includes(id));
   assert.ok(desk.includes('desk'));
   // narrowing to blocks that are on the page
-  assert.ok(!visibleSubs(() => true, id => id !== 'panel.ov.wire' && id !== 'panel.ov.releases').includes('news'));
+  assert.ok(!visibleSubs(() => true, id => !['panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn'].includes(id)).includes('news'));
 });
 test('parseHash and hashFor', () => {
   assert.deepEqual(parseHash('#overview/currencies'), { sub: 'currencies', block: null });
@@ -85,8 +85,9 @@ test('stepSub and edgeSub wrap and jump', () => {
   assert.equal(edgeSub(true), 'desk');
 });
 test('subOfBlock accepts the full id or the short one', () => {
-  assert.equal(subOfBlock('panel.ov.wire'), 'news');
-  assert.equal(subOfBlock('wire'), 'news');
+  assert.equal(subOfBlock('panel.ov.week'), 'news');
+  assert.equal(subOfBlock('week'), 'news');
+  assert.equal(subOfBlock('wire'), 'today', 'the wire is on Today since the 2026-11-29 declutter');
   assert.equal(subOfBlock('nope'), null);
   assert.equal(BLOCK_SUB['panel.ov.hero'], undefined, 'the map is pinned, not in a section'); assert.equal(BLOCK_SUB['panel.ov.book'], 'today');
 });
@@ -95,7 +96,7 @@ test('the map is pinned: in no section, named once; the section lists do not car
   assert.deepEqual(OV_PINNED, ['panel.ov.hero']);
   assert.ok(!ALL_BLOCKS.includes('panel.ov.hero'));
   assert.equal(surfaceById('panel.ov.hero')?.hidden ?? null, null, 'it keeps its own surface id and Access switch, shown by default');
-  assert.deepEqual(OV_SUBS.find(s => s.id === 'today').blocks, ['panel.ov.booktape', 'panel.ov.book', 'panel.ov.regime', 'panel.ov.week', 'panel.ov.riskwarn']);
+  assert.deepEqual(OV_SUBS.find(s => s.id === 'today').blocks, ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire']);
 });
 test('the glance block and the flag-history card are Today-only: named, and hidden on the other four sections by css', async () => {
   assert.deepEqual(TODAY_ONLY_EXTRAS, ['.fl-host', '.rfs-compact']);

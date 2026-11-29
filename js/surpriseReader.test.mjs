@@ -100,4 +100,10 @@ t('plausibility and the held-back surprise', () => {
     { country: 'US', event: 'Unemployment Rate', ms: 101, actual: '4.1%', estimate: '4.2%', prev: '4.2%', surprise: { ok: true } }], store);
   assert.equal(log[0].rejected, true); assert.equal(log[0].surprise.ok, false); assert.equal(log[1].rejected, undefined);
 });
+t('plausibleActual: a level series is held to a quarter of its reference or 1pp (US U6 7.9% vs 4.2% headline)', () => {
+  assert.equal(plausibleActual({ estimate: '4.2%', prev: '4.2%' }, '7.9%'), false);
+  assert.equal(plausibleActual({ estimate: '4.2%', prev: '4.1%' }, '4.5%'), true);
+  assert.equal(plausibleActual({ estimate: '3.0%', prev: '2.9%' }, '3.9%'), true, 'a genuine large y/y CPI miss still passes');
+  assert.equal(plausibleActual({ estimate: '0.3%', prev: '0.2%' }, '0.9%'), true, 'm/m keeps the wide band');
+});
 console.log(`surpriseReader: ${n} tests passed`);

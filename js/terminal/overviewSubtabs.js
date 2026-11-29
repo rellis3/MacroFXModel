@@ -7,19 +7,21 @@
 
 /** The sections, in pill order, with their blocks in on-screen order. `alias` is the URL hash part: #overview/currencies. */
 export const OV_SUBS = [
-  // the picture of the day: the headline, the regime, the week, the risks to the read. (The globe and map are PINNED above the pills on every section, see OV_PINNED;
+  // the picture of the day: the headline, the desk's strongest views (bias first, owner 2026-11-29), the regime, the week, the risks to the read. (The globe and map are PINNED above the pills on every section, see OV_PINNED;
   // the At a glance block and the risk-flag history card belong to Today only: overview-sections.css hides them on the other four.)
+  // 2026-11-29 declutter: Today is the top of the one long page (the headline, the desk's views, the regime, the next releases, the wire); the rest of what Today held
+  // (book against the tape, this week, the risk warnings) is the "More on the day" section, which keeps the old 'news' id and alias so #overview/news links still land.
   { id: 'today', alias: 'today', label: 'Today',
-    blocks: ['panel.ov.booktape', 'panel.ov.book', 'panel.ov.regime', 'panel.ov.week', 'panel.ov.riskwarn'] },
+    blocks: ['panel.ov.book', 'panel.ov.playbooks', 'panel.ov.regime', 'panel.ov.releases', 'panel.ov.wire'] },
   // every currency read side by side: the desk ranking, the price read in sigma, analyst against price, exposure, the bias engine
   { id: 'currencies', alias: 'currencies', label: 'Currencies',
     blocks: ['panel.ov.strength', 'panel.ov.ccystrength', 'panel.ov.priceread', 'panel.ov.exposure', 'panel.ov.engine'] },
   { id: 'risk', alias: 'risk', label: 'Risk & markets',
     blocks: ['panel.ov.riskstate', 'panel.ov.em', 'panel.ov.dayshape'] },
-  { id: 'news', alias: 'news', label: 'News & events',
-    blocks: ['panel.ov.wire', 'panel.ov.releases'] },
+  { id: 'news', alias: 'news', label: 'More on the day',
+    blocks: ['panel.ov.booktape', 'panel.ov.week', 'panel.ov.riskwarn'] },
   { id: 'desk', alias: 'desk', label: 'The desk',
-    blocks: ['panel.ov.bookintel', 'panel.ov.record', 'panel.ov.bestpairs', 'panel.ov.tradewatch', 'panel.ov.playbooks', 'panel.ov.alerts'] },
+    blocks: ['panel.ov.bookintel', 'panel.ov.record', 'panel.ov.bestpairs', 'panel.ov.tradewatch', 'panel.ov.alerts'] },
 ];
 
 /** The block that stays on screen above the pills for EVERY section: the globe and map ("The desk's world"). It keeps its surface id and its Access switch; a small

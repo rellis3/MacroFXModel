@@ -82,7 +82,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
       // blocks
       for (const b of bs) setCls(b, OFF, split && BLOCK_SUB[surfaceOf(b)] !== active);
       // the one heading Overview draws between blocks ("News, releases and risks"): the pills name the sections now
-      for (const k of kidsOf(sec)) if (hasCls(k, 'sec')) setCls(k, OFF, split);
+      for (const k of [...kidsOf(sec), ...kidsOf(sec.querySelector('.ov-more-body') ?? { kids: [] })]) if (hasCls(k, 'sec')) setCls(k, OFF, split);
       // grids that wrap only hidden blocks go too; a grid left with one visible child takes the whole row
       const grids = [...sec.querySelectorAll('.grid')].reverse();
       for (const g of grids) {
@@ -101,7 +101,7 @@ export function mountOverviewSections({ doc = document, win = window } = {}) {
     const folded = heroFolded(active, heroStored(), phone());
     const title = String(hero.querySelector('h2')?.textContent ?? '').trim(), lbl = String(hero.querySelector('.lbl')?.textContent ?? '').trim();
     const next = `${folded}|${folded ? `${lbl}|${title}` : ''}`;
-    if (!bar) { bar = doc.createElement('div'); bar.className = 'ovs-herobar'; bar.setAttribute('data-surface', 'widget.ov.sections'); sec.insertBefore(bar, hero); barSig = ''; }
+    if (!bar) { bar = doc.createElement('div'); bar.className = 'ovs-herobar'; bar.setAttribute('data-surface', 'widget.ov.sections'); (hero.parentNode ?? sec).insertBefore(bar, hero); barSig = ''; }   // the map may sit inside the More on the day fold
     if (next !== barSig) {
       barSig = next;
       bar.innerHTML = `${folded ? `<span class="ovs-herotxt"><span class="lbl">${esc(lbl || "The desk's world")}</span>${title ? ` <b>${esc(title)}</b>` : ''}</span>` : '<span class="ovs-herotxt"></span>'}<button type="button" class="btn ovs-herobtn" data-ovs-hero aria-expanded="${!folded}" title="${folded ? 'Show the map and globe' : 'Fold the map and globe to a slim strip'}">${folded ? 'Show map ▼' : 'Fold map ▲'}</button>`;

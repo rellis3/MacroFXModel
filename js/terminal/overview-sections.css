@@ -24,6 +24,14 @@
 #overview.ovs-on:not([data-ovs-sub="today"]) > .fl-host,
 #overview.ovs-on:not([data-ovs-sub="today"]) > .rfs-compact { display: none !important; }
 
+/* "More on the day" (desk-terminal.html, 2026-11-29): with sections on the pills already choose what is on screen, so the fold is transparent: its wrapper and
+   body are display: contents (their blocks become items of the flex column, in the same order rules as the blocks outside it) and its button is not shown */
+#overview.ovs-on .ov-more, #overview.ovs-on .ov-more > .ov-more-body { display: contents !important; }
+#overview.ovs-on .ov-more > .ov-more-btn { display: none !important; }
+#overview.ovs-on .ov-more-body > *, #overview.ovs-on .ov-more-body > .sfc > * { order: 5; min-width: 0; }
+#overview.ovs-on .ov-more-body > .ovs-herobar { order: 0; }
+#overview.ovs-on .ov-more-body > .sfc[data-surface="panel.ov.hero"] > * { order: 1; }
+
 /* the pinned map: a fold control above it; folded, only the slim strip stays */
 .ovs-herobar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 0 0 6px; min-width: 0; }
 .ovs-herotxt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--tx2); }

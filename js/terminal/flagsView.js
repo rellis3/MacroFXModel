@@ -3,7 +3,7 @@
 // shown as a light and labelled so; a nearest-test link is marked as nearest, not identical. Pure helpers + a small mount. Theme tokens only (insight.css).
 import { DESK_EVIDENCE } from '../deskEvidence.js';
 import { esc } from './boardViz.js';
-import { flagEnded } from '../riskFlagStripCore.js';
+import { flagEnded, flagRetired } from '../riskFlagStripCore.js';
 
 /** Which Evidence Book entries speak to which flag. `nearest` = the test is about a related but different measure, said on the card. */
 export const FLAG_EVIDENCE = {
@@ -42,10 +42,12 @@ function cardHtml(r) {
 
 export function flagsHtml(m) {
   if (!m.ok) return `<div class="in-empty">${esc(m.error)}.</div>`;
-  const rng = m.rows.filter(r => r.validatedRange), other = m.rows.filter(r => !r.validatedRange);
+  // a light whose source ended is left out (2026-11-29), with its one line in the foot
+  const live = m.rows.filter(r => !flagRetired(r.key)), gone = m.rows.map(r => flagRetired(r.key)).filter(Boolean);
+  const rng = live.filter(r => r.validatedRange), other = live.filter(r => !r.validatedRange);
   const head = `<p class="in-chance ${m.active ? 'busy' : 'quiet'}"><b>${m.active}</b> of ${m.available} measurable flags are on${m.level ? ` (state: ${esc(m.level)})` : ''}. A flag that is off says nothing about the days ahead; one that is on says only what its test found, and only when that test is validated.</p>`;
   return `${head}<h3 class="in-h">Flags with a validated range finding</h3><div class="in-ggrid">${rng.map(cardHtml).join('') || '<p class="in-cap">None of the lights has a validated range finding.</p>'}</div>
-<h3 class="in-h">Other lights (no validated finding)</h3><div class="in-ggrid">${other.map(cardHtml).join('')}</div>
+<h3 class="in-h">Other lights (no validated finding)</h3><div class="in-ggrid">${other.map(cardHtml).join('')}</div>${gone.map(t => `<p class="in-cap muted" data-retired>${esc(t)}</p>`).join('')}
 <p class="in-foot muted">Range means how big the moves run, never which way. The validated finding is the Evidence Book's own wording, with its sample and interval in the source study. Lights are re-read on every visit${m.at ? ` (last computed ${esc(m.at)})` : ''}.</p>`;
 }
 

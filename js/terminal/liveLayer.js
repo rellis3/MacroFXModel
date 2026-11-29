@@ -111,8 +111,10 @@ export function againstHtml(rows, total) {
  * well here is about RANGE (the p50/p75 day lines, release-day widening), not direction, so each row leads with how much of the day's
  * expected range is used and which lines have traded, then the morning call, the move against it, the plan state and the next release.
  * rows: [{ n, rating, size, conviction, m (a /api/market-live market), against: [], plan (html chip or ''), next ({ country, event, ms }|null) }]
+ * Bias first (owner 2026-11-29): the Call column is the view and its conviction ("short, medium conviction"); the size and the Plan column
+ * (the trade watcher's chip) show only with trade: true ("Levels & trade plan" open, js/terminal/biasLead.js).
  */
-export function bookTapeHtml(rows, { at = null, open = true, now = Date.now() } = {}) {
+export function bookTapeHtml(rows, { at = null, open = true, now = Date.now(), trade = true } = {}) {
   if (!rows.length) return '';
   const word = r => String(r ?? '').replace('STRONG_', 'strong ').toLowerCase();
   const used = m => (fin(m?.spanUsed) ? Math.round(m.spanUsed * 100) : null);
@@ -122,12 +124,12 @@ export function bookTapeHtml(rows, { at = null, open = true, now = Date.now() } 
     const move = fin(r.m?.nowU) ? `<b class="${cls(r.m.nowU * d)}" title="since the open, in u (the day's p50 distance); coloured by whether it is with the call">${sg(r.m.nowU)}u</b>` : '<span class="muted">–</span>';
     const hit = (r.m?.touched ?? []).slice(-2).join(', ');
     const nx = r.next ? `${E(r.next.country)} ${E(r.next.event)} <span class="muted">in ${E(r.next.ms - now >= 864e5 ? `${Math.floor((r.next.ms - now) / 864e5)}d ${Math.round(((r.next.ms - now) % 864e5) / 3600e3)}h` : mins(r.next.ms - now))}</span>` : '<span class="muted">none in 48h</span>';
-    return `<tr class="click" tabindex="0" data-lv-open="${E(r.n)}"><td class="mono"><b>${E(r.n)}</b></td><td class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(word(r.rating))}${fin(r.size) ? ` <span class="muted">${E(r.size)}</span>` : ''}${r.upd ? ` <span class="chip gold" title="${E(`changed at the ${r.upd.label ?? 'session update'}${r.upd.was ? ` (the morning card was ${word(r.upd.was)})` : ''}. ${r.upd.why ?? ''}`)}">updated</span>` : ''}</td>
+    return `<tr class="click" tabindex="0" data-lv-open="${E(r.n)}"><td class="mono"><b>${E(r.n)}</b></td><td class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${E(word(r.rating))}${r.conviction && d ? `<span class="muted">, ${E(r.conviction)} conviction</span>` : ''}${trade && fin(r.size) ? ` <span class="muted" title="size">· ${E(r.size)}</span>` : ''}${r.upd ? ` <span class="chip gold" title="${E(`changed at the ${r.upd.label ?? 'session update'}${r.upd.was ? ` (the morning card was ${word(r.upd.was)})` : ''}. ${r.upd.why ?? ''}`)}">updated</span>` : ''}</td>
 <td class="n mono">${move}${r.against.length ? ' <span class="chip dn" title="' + E(r.against.join('; ')) + '">against</span>' : ''}</td>
 <td class="n mono"${u != null && u >= 100 ? ' style="color:var(--gold)" title="the day has already covered its expected p50 range"' : ''}>${u != null ? `${u}%` : '–'}</td>
-<td class="muted" style="font-size:12px">${E(hit) || '–'}</td><td>${r.plan || '<span class="muted">–</span>'}</td><td style="font-size:12px">${nx}</td></tr>`;
+<td class="muted" style="font-size:12px">${E(hit) || '–'}</td>${trade ? `<td>${r.plan || '<span class="muted">–</span>'}</td>` : ''}<td style="font-size:12px">${nx}</td></tr>`;
   };
-  return `<div class="card lv-booktape">${head}<div class="scroll"><table><thead><tr><th>Market</th><th title="the book's call as it stands: the morning card with the session updates applied">Call</th><th class="n">Since open</th><th class="n" title="today's high-to-low as a share of the expected p50 range">Range used</th><th>Lines traded</th><th>Plan</th><th>Next high-impact release</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div></div>`;
+  return `<div class="card lv-booktape">${head}<div class="scroll"><table><thead><tr><th>Market</th><th title="the book's call as it stands: the morning card with the session updates applied, and its conviction">Desk view</th><th class="n">Since open</th><th class="n" title="today's high-to-low as a share of the expected p50 range">Range used</th><th>Lines traded</th>${trade ? '<th title="the trade watcher\'s plan state (Levels &amp; trade plan is open)">Plan</th>' : ''}<th>Next high-impact release</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div></div>`;
 }
 /** The live favourites board: one row per starred market. */
 export function favsHtml(rows) {
@@ -305,6 +307,8 @@ export function patch(doc = document) {
   const mk = LIVE?.markets ?? {}, at = LIVE?.at, ccy = Object.fromEntries((LIVE?.ccy ?? []).map(r => [r.ccy, r]));
   const set = (el, h) => { el.dataset.lvDone = '1'; if (el.innerHTML !== h) el.innerHTML = h; };
   const plansOn = () => globalThis.deskSurfaceOn?.('panel.asset.plan') ?? true;   // the plan's prices are a trade surface: off for the desk login unless switched on
+  // bias first (owner 2026-11-29): the plan's levels and the watcher's chip show only while "Levels & trade plan" is open (js/terminal/biasLead.js)
+  const tradeOn = () => plansOn() && !!globalThis.biasLead?.isOpen();
   doc.querySelectorAll('[data-lv-asset]').forEach(el => {
     const n = el.dataset.lvAsset, full = el.hasAttribute('data-lv-full') || !!el.closest('#modal'), card = globalThis.deskCardOf?.(n), t = tiltHtml(BEI, n), ag = againstCall(card?.rating, mk[n], tiltDirOf(n));
     const agRow = ag.length ? `<div class="lv-row lv-sub"><span class="chip gold" title="${E(ag.join('; '))}">⚠ day against the call</span>${full ? `<span class="muted">${E(ag.join('; '))}</span>` : ''}</div>` : '';
@@ -322,15 +326,15 @@ export function patch(doc = document) {
   doc.querySelectorAll('[data-lv-pstrip]').forEach(el => {
     const n = el.dataset.lvPstrip, card = globalThis.deskCardOf?.(n), m = mk[n];
     const nx = eventHtml(n, globalThis.deskEvents?.(), []).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    set(el, CT.statusStripHtml({ card, m, against: againstCall(card?.rating, m, tiltDirOf(n)), planChip: plansOn() ? (globalThis.twChip?.(n) ?? '') : '', nextEvent: nx, tape: LIVE?.tape }));
+    set(el, CT.statusStripHtml({ card, m, against: againstCall(card?.rating, m, tiltDirOf(n)), planChip: tradeOn() ? (globalThis.twChip?.(n) ?? '') : '', nextEvent: nx, tape: LIVE?.tape }));
   });
   doc.querySelectorAll('[data-lv-thennow]').forEach(el => {
-    const n = el.dataset.lvThennow, card = globalThis.deskCardOf?.(n), m = mk[n], c = plansOn() ? card : stripPlan(card);
+    const n = el.dataset.lvThennow, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
     const sh = (BEI?.markets ?? []).find(x => x.market === (ALIAS[n] ?? n))?.shifts?.v1r?.at(-1);
-    set(el, CT.thenNowHtml({ card: c, m, against: againstCall(card?.rating, m, tiltDirOf(n)), tilt: sh ? { turned: `${String(sh.to).toLowerCase()} at ${sh.at}` } : null, tape: LIVE?.tape, rows: CT.mergedLevels(c, m) }));
+    set(el, CT.thenNowHtml({ card: c, m, against: againstCall(card?.rating, m, tiltDirOf(n)), tilt: sh ? { turned: `${String(sh.to).toLowerCase()} at ${sh.at}` } : null, tape: LIVE?.tape, rows: CT.mergedLevels(c, m), change: globalThis.deskViewChangeHtml?.(card) ?? '' }));
   });
   doc.querySelectorAll('[data-lv-ladder]').forEach(el => {
-    const n = el.dataset.lvLadder, card = globalThis.deskCardOf?.(n), m = mk[n], c = plansOn() ? card : stripPlan(card);
+    const n = el.dataset.lvLadder, card = globalThis.deskCardOf?.(n), m = mk[n], c = tradeOn() ? card : stripPlan(card);
     if (!card && !m) return;
     set(el, CT.ladderHtml(CT.mergedLevels(c, m), m));
   });
@@ -351,9 +355,10 @@ export function patch(doc = document) {
   doc.querySelectorAll('[data-lv-against]').forEach(el => set(el, LIVE ? againstHtml(agRows, called.length) : ''));
   if (doc.querySelector('[data-lv-booktape]')) {
     const evs = (globalThis.deskEvents?.() ?? []).map(e => ({ ...e, ms: Number(e.ms ?? Date.parse(e.time ?? e.date)) })).filter(e => /high/i.test(e.impact ?? '') && e.ms > Date.now() && e.ms < Date.now() + 48 * 3600e3).sort((a, b) => a.ms - b.ms);
-    const bt = called.filter(([, c]) => +c.size > 0).sort((a, b) => +b[1].size - +a[1].size).map(([n, c]) => ({ n, rating: c.rating, size: c.size, upd: c.update ?? null, m: mk[n], against: againstCall(c.rating, mk[n], tiltDirOf(n)),
-      plan: plansOn() ? (globalThis.twChip?.(n) ?? '') : '', next: evs.find(e => ccysOf(n).includes(e.country) || (e.country === 'EU' && ccysOf(n).includes('EUR'))) ?? null }));
-    doc.querySelectorAll('[data-lv-booktape]').forEach(el => set(el, bookTapeHtml(bt, { at, open: !!LIVE?.open })));
+    const CV = { high: 3, medium: 2, low: 1 }, str = c => Math.abs(DIRN[c.rating] ?? 0) * (/^STRONG/.test(c.rating) ? 2 : 1) * 10 + (CV[c.conviction] ?? 0);
+    const bt = called.slice().sort((a, b) => str(b[1]) - str(a[1]) || (+b[1].size || 0) - (+a[1].size || 0)).map(([n, c]) => ({ n, rating: c.rating, size: tradeOn() ? c.size : null, conviction: c.conviction ?? null, upd: c.update ?? null, m: mk[n], against: againstCall(c.rating, mk[n], tiltDirOf(n)),
+      plan: tradeOn() ? (globalThis.twChip?.(n) ?? '') : null, next: evs.find(e => ccysOf(n).includes(e.country) || (e.country === 'EU' && ccysOf(n).includes('EUR'))) ?? null }));
+    doc.querySelectorAll('[data-lv-booktape]').forEach(el => set(el, bookTapeHtml(bt, { at, open: !!LIVE?.open, trade: tradeOn() })));
   }
   const favs = (globalThis.assetFav?.fav?.list?.() ?? []).filter(n => cards[n] || mk[n]).map(n => { const c = cards[n], ev = eventHtml(n, globalThis.deskEvents?.(), []); return { n, call: c?.rating, dir: DIRN[c?.rating] ?? 0, m: mk[n], against: againstCall(c?.rating, mk[n], tiltDirOf(n)), next: ev ? ev.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '' }; });
   doc.querySelectorAll('[data-lv-favs]').forEach(el => set(el, favsHtml(favs)));
@@ -411,5 +416,6 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', e => { const el = e.target.closest?.('[data-lv-open]'); if (el) globalThis.openAsset?.(el.dataset.lvOpen); if (e.target.closest?.('[data-lv-replay]')) openReplay(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const el = e.target.closest?.('[data-lv-open]'); if (el) globalThis.openAsset?.(el.dataset.lvOpen); });
   addEventListener('resize', () => topOffset(document));
+  addEventListener('tradefold', () => patch());   // "Levels & trade plan" opened or closed: the plan levels and chips follow (js/terminal/biasLead.js)
   if (globalThis.deskAccessState) start(); else addEventListener('deskaccess', start, { once: true });
 }
