@@ -1,0 +1,2776 @@
+{
+ "slug": "nlp-trading-signals-sentiment",
+ "title": "Turning words into trading numbers, from scratch",
+ "lesson": "lessons/nlp-trading-signals-sentiment.html",
+ "minutes": 17,
+ "blurb": "How a model learns what words mean, reads whole sentences and scores a Fed statement, and why a score that fits the past still has to prove itself out of sample.",
+ "sources": [
+  "lessons/nlp-trading-signals-sentiment.html",
+  "js/deskEvidence.js: cb-tone-direction"
+ ],
+ "scenes": [
+  {
+   "title": "From a feeling to a number",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture an analyst reading a Fed statement, the short note a central bank publishes after each policy meeting. They don't diagram every sentence. They get a fast feel: this reads more hawkish than last time.",
+     "do": [
+      {
+       "icon": "doc",
+       "name": "scroll",
+       "x": 60,
+       "y": 70,
+       "s": 1.1,
+       "label": "Fed statement",
+       "tone": "blue"
+      },
+      {
+       "icon": "an",
+       "name": "person",
+       "x": 330,
+       "y": 70,
+       "s": 1.1,
+       "label": "analyst",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "doc",
+        "an"
+       ],
+       "label": "reads",
+       "tone": "blue"
+      },
+      {
+       "note": "feel",
+       "x": 640,
+       "y": 120,
+       "text": "\"more hawkish\n than last time\"",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Hawkish means leaning towards raising interest rates. Dovish is the opposite, leaning towards cutting them or keeping them low. A trained reader picks this up by eye, from the words alone.",
+     "do": [
+      {
+       "note": "hd",
+       "x": 640,
+       "y": 205,
+       "text": "hawkish: raise · dovish: cut",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "This lesson is about doing the same thing with a model: turning that feeling into a number a trading system can use. It takes three steps, each reading more like the analyst does.",
+     "do": [
+      {
+       "box": "p0",
+       "x": 30,
+       "y": 270,
+       "w": 165,
+       "h": 80,
+       "text": "statement",
+       "size": 20,
+       "sub": "raw text",
+       "tone": "blue"
+      },
+      {
+       "box": "p1",
+       "x": 220,
+       "y": 270,
+       "w": 165,
+       "h": 80,
+       "text": "Word2Vec",
+       "size": 20,
+       "sub": "words",
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 270,
+       "w": 165,
+       "h": 80,
+       "text": "BERT",
+       "size": 20,
+       "sub": "sentences",
+       "tone": "blue"
+      },
+      {
+       "box": "p3",
+       "x": 600,
+       "y": 270,
+       "w": 165,
+       "h": 80,
+       "text": "FinBERT",
+       "size": 20,
+       "sub": "finance",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "p0",
+        "p1"
+       ]
+      },
+      {
+       "arrow": [
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "arrow": [
+        "p2",
+        "p3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Out comes a score. And here's the thread of this whole class. Turning text into a number always works. Whether that number predicts anything needs its own test.",
+     "do": [
+      {
+       "note": "thr",
+       "x": 400,
+       "y": 400,
+       "text": "text → number always works · predicting needs its own test",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why text matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why bother with words at all? Because a central bank's real signal often lives in its language, not just in the headline rate decision.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the signal lives in the language",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Is the guidance firm, or data-dependent? Does a hold read as a hawkish surprise? Did the tone shift from last time, even though the rate itself didn't move?",
+     "do": [
+      {
+       "box": "q1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "firm or",
+       "size": 21,
+       "sub": "data-dependent?",
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "a hold that",
+       "size": 21,
+       "sub": "reads hawkish?",
+       "tone": "blue"
+      },
+      {
+       "box": "q3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "tone shifted,",
+       "size": 21,
+       "sub": "rate unchanged?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Central banks are only one example. News headlines, earnings-call transcripts, analyst notes and social media all carry information in raw text.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 120,
+       "y": 220,
+       "text": "headlines",
+       "tone": "purple"
+      },
+      {
+       "chip": "c2",
+       "x": 300,
+       "y": 220,
+       "text": "earnings calls",
+       "tone": "purple"
+      },
+      {
+       "chip": "c3",
+       "x": 500,
+       "y": 220,
+       "text": "analyst notes",
+       "tone": "purple"
+      },
+      {
+       "chip": "c4",
+       "x": 680,
+       "y": 220,
+       "text": "social media",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A purely numeric feed, like the policy rate or a company's reported earnings per share, doesn't capture that on its own.",
+     "do": [
+      {
+       "box": "num",
+       "x": 200,
+       "y": 270,
+       "w": 400,
+       "h": 70,
+       "text": "numbers alone miss the tone",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The Central Bank Policy class built the hawkish and dovish vocabulary by hand. This class is the machinery that turns it into numbers.",
+     "do": [
+      {
+       "note": "cb",
+       "x": 400,
+       "y": 395,
+       "text": "Central Bank Policy: the words · this class: the words as numbers",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Words as slots",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with the crudest way a computer can hold a word. Give every word in the vocabulary its own slot. Hawkish becomes a long list of zeros, with a single one in its own slot.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the crude start: one slot per word",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "oh",
+       "x": 400,
+       "y": 120,
+       "size": 36,
+       "parts": [
+        [
+         "hawkish → ",
+         "w"
+        ],
+        [
+         "[ 0, …, 1, …, 0 ]",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This is called a one-hot vector. A vector is just a list of numbers, and one-hot means exactly one of them is switched on.",
+     "do": [
+      {
+       "hl": "oh",
+       "part": "v",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here are three words that way. Inflation, risk and coffee, each with a one in a different place.",
+     "do": [
+      {
+       "hl": "oh"
+      },
+      {
+       "box": "w1",
+       "x": 100,
+       "y": 180,
+       "w": 180,
+       "h": 90,
+       "text": "inflation",
+       "size": 22,
+       "sub": "[0,1,0,0,0]",
+       "tone": "blue"
+      },
+      {
+       "box": "w2",
+       "x": 310,
+       "y": 180,
+       "w": 180,
+       "h": 90,
+       "text": "risk",
+       "size": 22,
+       "sub": "[0,0,1,0,0]",
+       "tone": "blue"
+      },
+      {
+       "box": "w3",
+       "x": 520,
+       "y": 180,
+       "w": 180,
+       "h": 90,
+       "text": "coffee",
+       "size": 22,
+       "sub": "[0,0,0,0,1]",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So, to this scheme, is inflation closer to risk than to coffee? No. Every word is exactly as far from every other. There's no meaning in it at all.",
+     "do": [
+      {
+       "note": "nm",
+       "x": 400,
+       "y": 405,
+       "text": "every word equally far from every other: no meaning",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Known by its company",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a better idea. Imagine you'd never heard the word hawkish. But you read a thousand sentences that use it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a word is known by the company it keeps",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Every single time, it shows up near words like raise, tighten and inflation.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 50,
+       "text": "... a hawkish committee may raise rates ...",
+       "size": 21
+      },
+      {
+       "box": "s2",
+       "x": 60,
+       "y": 140,
+       "w": 680,
+       "h": 50,
+       "text": "... hawkish members want to tighten ...",
+       "size": 21
+      },
+      {
+       "box": "s3",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 50,
+       "text": "... hawkish on inflation ...",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Nobody defines it for you, yet you'd guess it means something to do with tightening policy, just from noticing its company.",
+     "do": [
+      {
+       "note": "gs",
+       "x": 400,
+       "y": 285,
+       "text": "guess: something to do with tightening",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Word2Vec does that trick automatically, at huge scale. It came from Mikolov, Chen, Corrado and Dean, in 2013.",
+     "speak": "Word to Vec does that trick automatically, at huge scale. It came from Mikolov, Chen, Corrado and Dean, in 2013.",
+     "do": [
+      {
+       "hide": "s1"
+      },
+      {
+       "hide": "s2"
+      },
+      {
+       "hide": "s3"
+      },
+      {
+       "hide": "gs"
+      },
+      {
+       "eq": "dv",
+       "x": 400,
+       "y": 130,
+       "size": 44,
+       "parts": [
+        [
+         "hawkish → ",
+         "w"
+        ],
+        [
+         "v",
+         "v",
+         "amber"
+        ],
+        [
+         " ∈ ℝ",
+         "in",
+         null,
+         true
+        ],
+        [
+         "d",
+         "d",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Instead of a fuzzy guess, each word gets an actual list of numbers. It's dense: a few hundred real numbers, and every one carries some meaning.",
+     "do": [
+      {
+       "reveal": "dv",
+       "part": [
+        "in",
+        "d"
+       ]
+      },
+      {
+       "hl": "dv",
+       "part": "v",
+       "tone": "amber"
+      },
+      {
+       "note": "vn",
+       "x": 400,
+       "y": 210,
+       "text": "v: a dense vector, a few hundred numbers",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That count, written d, is far smaller than the number of words in the vocabulary. And nobody labels anything. Hike and raise end up close together because they appear among similar neighbouring words.",
+     "do": [
+      {
+       "hl": "dv",
+       "part": "d",
+       "tone": "amber"
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 260,
+       "text": "d: a few hundred, far fewer than the vocabulary",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "hr",
+       "x": 200,
+       "y": 310,
+       "w": 400,
+       "h": 80,
+       "text": "hike ≈ raise",
+       "size": 22,
+       "sub": "learned from usage, never labelled",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Guessing game one: skip-gram",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How are those numbers learned? Word2Vec plays one of two guessing games, using nothing but raw, unlabelled text.",
+     "speak": "How are those numbers learned? Word to Vec plays one of two guessing games, using nothing but raw, unlabelled text.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "skip-gram: from the word, guess its neighbours",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The first game is called skip-gram. Give the model one target word, say hawkish, and ask it to predict the words around it, in a small window.",
+     "do": [
+      {
+       "box": "tg",
+       "x": 60,
+       "y": 190,
+       "w": 200,
+       "h": 76,
+       "text": "hawkish",
+       "size": 24,
+       "sub": "target word",
+       "tone": "amber"
+      },
+      {
+       "box": "k1",
+       "x": 500,
+       "y": 80,
+       "w": 220,
+       "h": 60,
+       "text": "tighten",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "k2",
+       "x": 500,
+       "y": 160,
+       "w": 220,
+       "h": 60,
+       "text": "rates",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "k3",
+       "x": 500,
+       "y": 240,
+       "w": 220,
+       "h": 60,
+       "text": "inflation",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "tg",
+        "k1"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "tg",
+        "k2"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "tg",
+        "k3"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It's trained to give higher probability to tighten, rates and inflation than to unrelated words, like coffee.",
+     "do": [
+      {
+       "box": "k4",
+       "x": 500,
+       "y": 330,
+       "w": 220,
+       "h": 60,
+       "text": "coffee",
+       "size": 22,
+       "sub": "low probability",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "tg",
+        "k4"
+       ],
+       "tone": "red",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Repeat that over millions of sentences, and the model is forced to place hawkish near the other words that share its company.",
+     "do": [
+      {
+       "note": "rp",
+       "x": 400,
+       "y": 420,
+       "text": "millions of sentences → hawkish sits near its company",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Guessing game two: CBOW",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second game is the mirror image. It's called CBOW, short for continuous bag of words.",
+     "speak": "The second game is the mirror image. It's called see bow, short for continuous bag of words.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "CBOW: from the neighbours, guess the word",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now the model sees the surrounding words and must guess the one in the middle. The committee remains, blank, about inflation risks.",
+     "do": [
+      {
+       "box": "bl",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 70,
+       "text": "the committee remains ____ about inflation risks",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It learns to put attentive or concerned in that slot, rather than words that would never plausibly fit. Again, purely from how often each word turns up in that company.",
+     "do": [
+      {
+       "chip": "a1",
+       "x": 220,
+       "y": 200,
+       "text": "attentive",
+       "tone": "green"
+      },
+      {
+       "chip": "a2",
+       "x": 400,
+       "y": 200,
+       "text": "concerned",
+       "tone": "green"
+      },
+      {
+       "box": "a3",
+       "x": 520,
+       "y": 182,
+       "w": 130,
+       "h": 46,
+       "text": "coffee",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "cross": "a3"
+      }
+     ]
+    },
+    {
+     "say": "So, skip-gram: from the word, predict its neighbours. CBOW: from the neighbours, predict the word. Two sides of the same signal, which words appear together.",
+     "speak": "So, skip-gram: from the word, predict its neighbours. see bow: from the neighbours, predict the word. Two sides of the same signal, which words appear together.",
+     "do": [
+      {
+       "box": "sg",
+       "x": 60,
+       "y": 270,
+       "w": 320,
+       "h": 90,
+       "text": "skip-gram",
+       "size": 22,
+       "sub": "word → neighbours",
+       "tone": "amber"
+      },
+      {
+       "box": "cb",
+       "x": 420,
+       "y": 270,
+       "w": 320,
+       "h": 90,
+       "text": "CBOW",
+       "size": 22,
+       "sub": "neighbours → word",
+       "tone": "amber"
+      },
+      {
+       "note": "same",
+       "x": 400,
+       "y": 405,
+       "text": "neither ever sees a definition: only co-occurrence in raw text",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A map of meaning",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture each word's vector as a point on a map. Real vectors have hundreds of directions, but two are enough to see the idea.",
+     "do": [
+      {
+       "chart": "m",
+       "x": 30,
+       "y": 70,
+       "w": 740,
+       "h": 270,
+       "title": "an illustrative word map (not fitted to real text)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        10
+       ],
+       "yt": [],
+       "xt": [],
+       "pl": 20,
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "Words that keep dovish company gather in one neighbourhood: ease, cut, stimulus, accommodative.",
+     "do": [
+      {
+       "dot": "d0",
+       "chart": "m",
+       "at": [
+        1.6,
+        3.4
+       ],
+       "text": "dovish",
+       "tone": "blue"
+      },
+      {
+       "dot": "d1",
+       "chart": "m",
+       "at": [
+        2.8,
+        2.2
+       ],
+       "text": "ease",
+       "tone": "blue"
+      },
+      {
+       "dot": "d2",
+       "chart": "m",
+       "at": [
+        1.2,
+        1.6
+       ],
+       "text": "cut",
+       "tone": "blue"
+      },
+      {
+       "dot": "d3",
+       "chart": "m",
+       "at": [
+        3.3,
+        4.2
+       ],
+       "text": "stimulus",
+       "tone": "blue"
+      },
+      {
+       "dot": "d4",
+       "chart": "m",
+       "at": [
+        2.2,
+        5.6
+       ],
+       "text": "accommodative",
+       "tone": "blue"
+      },
+      {
+       "note": "dl",
+       "chart": "m",
+       "at": [
+        2.5,
+        0.9
+       ],
+       "text": "dovish neighbourhood",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Hawkish words gather in another: tighten, raise, inflation risk, restrictive. Nobody drew these clusters. They fall out of the guessing games.",
+     "do": [
+      {
+       "dot": "h0",
+       "chart": "m",
+       "at": [
+        7.4,
+        6.6
+       ],
+       "text": "hawkish",
+       "tone": "red"
+      },
+      {
+       "dot": "h1",
+       "chart": "m",
+       "at": [
+        8.6,
+        5.4
+       ],
+       "text": "tighten",
+       "tone": "red"
+      },
+      {
+       "dot": "h2",
+       "chart": "m",
+       "at": [
+        6.6,
+        4.8
+       ],
+       "text": "raise",
+       "tone": "red"
+      },
+      {
+       "dot": "h3",
+       "chart": "m",
+       "at": [
+        8.2,
+        7.9
+       ],
+       "text": "inflation risk",
+       "tone": "red"
+      },
+      {
+       "dot": "h4",
+       "chart": "m",
+       "at": [
+        6.6,
+        8.0
+       ],
+       "text": "restrictive",
+       "tone": "red"
+      },
+      {
+       "note": "hl2",
+       "chart": "m",
+       "at": [
+        7.6,
+        3.4
+       ],
+       "text": "hawkish neighbourhood",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Distance on the map now means something: how similar two words are, worked out purely from how they're used.",
+     "do": [
+      {
+       "note": "dist",
+       "x": 400,
+       "y": 365,
+       "text": "distance = similarity, learned from usage",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The geometry even captures relationships. The classic example: king, minus man, plus woman, lands close to queen. Royalty and gender become roughly consistent directions.",
+     "do": [
+      {
+       "eq": "kq",
+       "x": 400,
+       "y": 410,
+       "size": 30,
+       "parts": [
+        [
+         "king − man + woman",
+         "l"
+        ],
+        [
+         " ≈ ",
+         "a"
+        ],
+        [
+         "queen",
+         "q",
+         "green"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One word, one card",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "But Word2Vec has a real limitation. It gives each word exactly one fixed vector, whatever sentence it appears in.",
+     "speak": "But Word to Vec has a real limitation. It gives each word exactly one fixed vector, whatever sentence it appears in.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Word2Vec: one fixed vector per word",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of a dictionary that gives every word one definition card. Now take two sentences. The Fed will hold rates. Hold my coffee.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 90,
+       "w": 320,
+       "h": 70,
+       "text": "\"the Fed will hold rates\"",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 40,
+       "y": 280,
+       "w": 320,
+       "h": 70,
+       "text": "\"hold my coffee\"",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "card",
+       "x": 460,
+       "y": 180,
+       "w": 310,
+       "h": 80,
+       "text": "hold",
+       "size": 24,
+       "sub": "one card",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "h1",
+        "card"
+       ]
+      },
+      {
+       "arrow": [
+        "h2",
+        "card"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So what goes wrong for a word like hold? And what would a better reader do differently? Pause and decide.",
+     "ask": {
+      "q": "Word2Vec gives 'hold' one fixed vector. What goes wrong, and what would a better reader do?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Hold gets exactly the same numbers whether the committee holds rates steady, or someone hands you a coffee. A better reader reads the whole sentence first, and gives each hold its own meaning. That's what BERT does.",
+     "speak": "Hold gets exactly the same numbers whether the committee holds rates steady, or someone hands you a coffee. A better reader reads the whole sentence first, and gives each hold its own meaning. That's what Bert does.",
+     "do": [
+      {
+       "sub": "card",
+       "text": "same numbers both times"
+      },
+      {
+       "pulse": "card"
+      },
+      {
+       "note": "fix",
+       "x": 400,
+       "y": 405,
+       "text": "the fix: read the whole sentence first",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "BERT reads the whole sentence",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "BERT came from Devlin, Chang, Lee and Toutanova, in 2019. It's built on the transformer, a model design whose key part is called attention.",
+     "speak": "Bert came from Devlin, Chang, Lee and Toutanova, in 2019. It's built on the transformer, a model design whose key part is called attention.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "BERT: every word reads every other word",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chip": "w0",
+       "x": 110,
+       "y": 120,
+       "text": "the"
+      },
+      {
+       "chip": "w1",
+       "x": 240,
+       "y": 120,
+       "text": "Fed"
+      },
+      {
+       "chip": "w2",
+       "x": 370,
+       "y": 120,
+       "text": "will"
+      },
+      {
+       "chip": "w3",
+       "x": 500,
+       "y": 120,
+       "text": "hold",
+       "tone": "amber"
+      },
+      {
+       "chip": "w4",
+       "x": 640,
+       "y": 120,
+       "text": "rates"
+      }
+     ]
+    },
+    {
+     "say": "Attention lets every word's representation be informed by every other word in the sentence. The model weighs how much each other word should matter.",
+     "do": [
+      {
+       "arrow": [
+        "w1",
+        "w3"
+       ],
+       "tone": "blue",
+       "bend": 50
+      },
+      {
+       "arrow": [
+        "w2",
+        "w3"
+       ],
+       "tone": "blue",
+       "bend": 35
+      },
+      {
+       "arrow": [
+        "w4",
+        "w3"
+       ],
+       "tone": "blue",
+       "bend": -35
+      },
+      {
+       "arrow": [
+        "w0",
+        "w3"
+       ],
+       "tone": "blue",
+       "bend": 65
+      }
+     ]
+    },
+    {
+     "say": "It's bidirectional: it uses the words before a word and the words after it, at the same time, rather than strictly left to right.",
+     "do": [
+      {
+       "note": "bi",
+       "x": 400,
+       "y": 215,
+       "text": "bidirectional: before and after, at once",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the vector for hold now depends on the whole sentence. Hold rates and hold my coffee get different vectors.",
+     "do": [
+      {
+       "eq": "ctx",
+       "x": 400,
+       "y": 285,
+       "size": 34,
+       "parts": [
+        [
+         "hold → v  ",
+         "a"
+        ],
+        [
+         "| the whole sentence",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Before any of that, BERT is pre-trained on a huge general corpus, like Wikipedia and books, partly by hiding words and predicting them. Out of the box it knows nothing specific about finance.",
+     "speak": "Before any of that, Bert is pre-trained on a huge general corpus, like Wikipedia and books, partly by hiding words and predicting them. Out of the box it knows nothing specific about finance.",
+     "do": [
+      {
+       "hl": "ctx",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "box": "pt",
+       "x": 160,
+       "y": 340,
+       "w": 480,
+       "h": 76,
+       "text": "pre-training: general text",
+       "size": 21,
+       "sub": "Wikipedia, books · hide a word, predict it",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "FinBERT: the finance specialist",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Which brings us to FinBERT, from Araci, in 2019. FinBERT is BERT, further trained on financial text.",
+     "speak": "Which brings us to Fin Bert, from Araci, in 2019. Fin Bert is Bert, further trained on financial text.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "FinBERT = BERT + finance training",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "b0",
+       "x": 30,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "BERT",
+       "size": 22,
+       "sub": "general text",
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "+ finance text",
+       "size": 22,
+       "sub": "+ labelled examples",
+       "tone": "purple"
+      },
+      {
+       "box": "b2",
+       "x": 550,
+       "y": 80,
+       "w": 220,
+       "h": 80,
+       "text": "FinBERT",
+       "size": 22,
+       "sub": "finance reader",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "b0",
+        "b1"
+       ]
+      },
+      {
+       "arrow": [
+        "b1",
+        "b2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This is called fine-tuning. First pre-train on broad text. Then keep training on a narrower set: finance documents, and financial sentences labelled with their sentiment.",
+     "do": [
+      {
+       "pulse": "b1"
+      }
+     ]
+    },
+    {
+     "say": "Why bother? Because finance words carry precise meanings. Bearish, guidance cut, beat estimates. A general model was never trained to weight them correctly.",
+     "do": [
+      {
+       "chip": "f1",
+       "x": 170,
+       "y": 200,
+       "text": "bearish",
+       "tone": "red"
+      },
+      {
+       "chip": "f2",
+       "x": 400,
+       "y": 200,
+       "text": "guidance cut",
+       "tone": "red"
+      },
+      {
+       "chip": "f3",
+       "x": 630,
+       "y": 200,
+       "text": "beat estimates",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And in a Fed statement, the committee remains attentive to inflation risks is a loaded phrase, not a bland aside.",
+     "do": [
+      {
+       "note": "ld",
+       "x": 400,
+       "y": 250,
+       "text": "\"remains attentive to inflation risks\": loaded, not filler",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The output is a sentiment score, straight from raw text, with no human scoring that sentence. For a central bank, a hawkish or dovish score, from minus one, fully dovish, to plus one, fully hawkish.",
+     "do": [
+      {
+       "eq": "sc",
+       "x": 400,
+       "y": 320,
+       "size": 34,
+       "parts": [
+        [
+         "statement → FinBERT → ",
+         "a"
+        ],
+        [
+         "s",
+         "s",
+         "green"
+        ],
+        [
+         " ∈ [−1, +1]",
+         "r",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For headlines or company news, it can instead give probabilities for positive, negative and neutral.",
+     "do": [
+      {
+       "reveal": "sc",
+       "part": "r"
+      },
+      {
+       "note": "pn",
+       "x": 400,
+       "y": 385,
+       "text": "or: positive / negative / neutral",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three statements, three scores",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's try it. Here are three consecutive, illustrative statement excerpts. This sketches the mechanism; it isn't a test on real Fed language.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: three meetings (illustrative)",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "m2",
+       "x": 30,
+       "y": 75,
+       "w": 600,
+       "h": 76,
+       "text": "two meetings ago",
+       "size": 20,
+       "sub": "\"inflation has moderated, labor market remains solid\"",
+       "tone": "blue"
+      },
+      {
+       "box": "m1",
+       "x": 30,
+       "y": 165,
+       "w": 600,
+       "h": 76,
+       "text": "last meeting",
+       "size": 20,
+       "sub": "\"the committee remains highly attentive to inflation risks\"",
+       "tone": "blue"
+      },
+      {
+       "box": "m0",
+       "x": 30,
+       "y": 255,
+       "w": 600,
+       "h": 76,
+       "text": "this meeting",
+       "size": 20,
+       "sub": "\"further tightening will depend on incoming data\"",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Which do you think a finance-trained model scores as the most hawkish? Notice that only the third one actually says tightening. Pause and decide.",
+     "ask": {
+      "q": "Which excerpt does a finance-trained model score as most hawkish?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The middle one, at plus 0.55. Highly attentive to inflation risks is a well-known hawkish hedge phrase.",
+     "speak": "The middle one, at plus nought point five five. Highly attentive to inflation risks is a well-known hawkish hedge phrase.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 650,
+       "y": 178,
+       "w": 120,
+       "h": 50,
+       "text": "+0.55",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "pulse": "m1"
+      }
+     ]
+    },
+    {
+     "say": "The third says tightening out loud, but it's conditional on data, so it scores lower, plus 0.35. The first sits at plus 0.10.",
+     "speak": "The third says tightening out loud, but it's conditional on data, so it scores lower, plus nought point three five. The first sits at plus nought point one nought.",
+     "do": [
+      {
+       "box": "s0",
+       "x": 650,
+       "y": 268,
+       "w": 120,
+       "h": 50,
+       "text": "+0.35",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "s2",
+       "x": 650,
+       "y": 88,
+       "w": 120,
+       "h": 50,
+       "text": "+0.10",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Reading the phrase in context, rather than spotting the word tightening, is the whole point of BERT-style models.",
+     "speak": "Reading the phrase in context, rather than spotting the word tightening, is the whole point of Bert-style models.",
+     "do": [
+      {
+       "note": "pt",
+       "x": 400,
+       "y": 390,
+       "text": "read the phrase in context, don't just spot the word",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Read the trend",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now read the scores as a series, the way an analyst reads the Fed's dot plot, meeting by meeting.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the trajectory, not one reading",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "tr",
+       "x": 30,
+       "y": 70,
+       "w": 440,
+       "h": 300,
+       "title": "hawkish score, meeting by meeting",
+       "xd": [
+        -2.4,
+        0.4
+       ],
+       "yd": [
+        0,
+        0.7
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.2,
+         "+0.2"
+        ],
+        [
+         0.4,
+         "+0.4"
+        ],
+        [
+         0.6,
+         "+0.6"
+        ]
+       ],
+       "xt": [
+        [
+         -2,
+         "two ago"
+        ],
+        [
+         -1,
+         "last"
+        ],
+        [
+         0,
+         "this"
+        ]
+       ],
+       "pl": 48
+      }
+     ]
+    },
+    {
+     "say": "From plus 0.10 to plus 0.55 is a meaningful hawkish shift in tone.",
+     "speak": "From plus nought point one nought to plus nought point five five is a meaningful hawkish shift in tone.",
+     "do": [
+      {
+       "series": "s1",
+       "chart": "tr",
+       "pts": [
+        [
+         -2,
+         0.1
+        ],
+        [
+         -1,
+         0.55
+        ]
+       ],
+       "tone": "red",
+       "ms": 900
+      },
+      {
+       "dot": "p2",
+       "chart": "tr",
+       "at": [
+        -2,
+        0.1
+       ],
+       "text": "+0.10",
+       "tone": "green",
+       "dx": -30,
+       "dy": 0
+      },
+      {
+       "dot": "p1",
+       "chart": "tr",
+       "at": [
+        -1,
+        0.55
+       ],
+       "text": "+0.55",
+       "tone": "red"
+      },
+      {
+       "box": "j",
+       "x": 500,
+       "y": 80,
+       "w": 270,
+       "h": 80,
+       "text": "hawkish jump",
+       "size": 22,
+       "sub": "+0.10 → +0.55",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then back to plus 0.35, a partial dovish retreat. But the wording is data-dependent, a hedge the Central Bank Policy lesson treats as a tell for disagreement inside the committee.",
+     "speak": "Then back to plus nought point three five, a partial dovish retreat. But the wording is data-dependent, a hedge the Central Bank Policy lesson treats as a tell for disagreement inside the committee.",
+     "do": [
+      {
+       "series": "s2",
+       "chart": "tr",
+       "pts": [
+        [
+         -1,
+         0.55
+        ],
+        [
+         0,
+         0.35
+        ]
+       ],
+       "tone": "amber",
+       "ms": 700
+      },
+      {
+       "dot": "p0",
+       "chart": "tr",
+       "at": [
+        0,
+        0.35
+       ],
+       "text": "+0.35",
+       "tone": "amber"
+      },
+      {
+       "box": "r",
+       "x": 500,
+       "y": 180,
+       "w": 270,
+       "h": 80,
+       "text": "partial retreat",
+       "size": 22,
+       "sub": "but data-dependent",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. Why track a score's trend across many meetings or documents, rather than trusting one reading? Pause and decide.",
+     "ask": {
+      "q": "Why track a sentiment score's trend across many documents, rather than trust one reading?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "One document's score is noisy. One misread hedge, or one bit of sarcasm, can swing it a lot. Across many documents, much of that noise partly cancels, so the trend tells you more than any single reading.",
+     "do": [
+      {
+       "box": "nz",
+       "x": 500,
+       "y": 280,
+       "w": 270,
+       "h": 90,
+       "text": "one reading: noisy",
+       "size": 21,
+       "sub": "many: noise cancels",
+       "tone": "green"
+      },
+      {
+       "note": "tn",
+       "x": 400,
+       "y": 410,
+       "text": "the trajectory carries the information",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A third input, as a sketch",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's where a score could slot in. Picture a monitoring workflow that already tracks two inputs from elsewhere in this course.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a sketch: where a text score would sit",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The first is the median of the Fed's dot plot, from Central Bank Policy. The second is the gap between the actual policy rate and what the Taylor Rule formula implies.",
+     "do": [
+      {
+       "box": "i1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "dot-plot median",
+       "size": 21,
+       "sub": "Central Bank Policy",
+       "tone": "blue"
+      },
+      {
+       "box": "i2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "Taylor Rule gap",
+       "size": 21,
+       "sub": "actual vs formula",
+       "tone": "blue"
+      },
+      {
+       "eq": "tay",
+       "x": 400,
+       "y": 215,
+       "size": 30,
+       "parts": [
+        [
+         "i = r* + π + a(π − π*) + b(y − y*)",
+         "f",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The Taylor Rule class builds that formula. Here we only need one thing about it, and about the dots: both are built from numbers.",
+     "do": [
+      {
+       "pulse": "tay"
+      }
+     ]
+    },
+    {
+     "say": "A text score, tracked meeting by meeting, could be a third input. A real shift in tone can show up in the words before it reaches the dots or the Taylor Rule gap.",
+     "do": [
+      {
+       "box": "i3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "sentiment score",
+       "size": 21,
+       "sub": "tone, each meeting",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "What this sketch does not claim: that such a pipeline has been built, backtested, or shown to add value over the other two inputs here. It only shows where a text score would sit.",
+     "do": [
+      {
+       "box": "nc",
+       "x": 130,
+       "y": 280,
+       "w": 540,
+       "h": 100,
+       "text": "not built, not backtested here",
+       "size": 22,
+       "sub": "a sketch of the mechanism, not a validated input",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A score is not a probability",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A word of warning. Sentiment scores are noisy. Models can miss sarcasm, negation and hedged language.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "noisy, and not a probability",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Compare: reasonable to expect inflation to moderate, and not unreasonable to expect inflation to moderate. A model can read those very differently from a careful human.",
+     "do": [
+      {
+       "box": "n1",
+       "x": 30,
+       "y": 80,
+       "w": 740,
+       "h": 60,
+       "text": "\"reasonable to expect inflation to moderate\"",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "n2",
+       "x": 30,
+       "y": 150,
+       "w": 740,
+       "h": 60,
+       "text": "\"not unreasonable to expect inflation to moderate\"",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Now, suppose a model outputs 0.72 hawkish. Is that a 72% chance the Fed tightens? Pause and decide.",
+     "speak": "Now, suppose a model outputs nought point seven two hawkish. Is that a 72 percent chance the Fed tightens? Pause and decide.",
+     "ask": {
+      "q": "A model says '0.72 hawkish'. Is that a 72% chance the Fed tightens?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 230,
+       "y": 235,
+       "w": 340,
+       "h": 70,
+       "text": "0.72 hawkish",
+       "size": 24,
+       "sub": "= a 72% chance?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "No. It's the model's internal confidence, given its training and design. It's useful for comparing documents against each other.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "no: the model's confidence"
+      },
+      {
+       "pulse": "q"
+      }
+     ]
+    },
+    {
+     "say": "But it isn't a calibrated probability, meaning one where 72% really comes true 72% of the time. A sentiment score was never built to mean that.",
+     "speak": "But it isn't a calibrated probability, meaning one where 72 percent really comes true 72 percent of the time. A sentiment score was never built to mean that.",
+     "do": [
+      {
+       "note": "cal",
+       "x": 400,
+       "y": 345,
+       "text": "useful for ranking documents · not a real-world probability",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "cal2",
+       "x": 400,
+       "y": 390,
+       "text": "models misread sarcasm, negation and hedges",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: Twitter mood",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Has text ever actually worked as a signal? The famous case is a paper by Bollen, Mao and Zeng, posted in 2010 and published in 2011. Its title: Twitter mood predicts the stock market.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: \"Twitter mood predicts the stock market\"",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "They took about 9.8 million tweets from 2008, and turned each day's text into numbers. Exactly this lesson's text in, number out.",
+     "speak": "They took about 9 point eight million tweets from 2008, and turned each day's text into numbers. Exactly this lesson's text in, number out.",
+     "do": [
+      {
+       "box": "tw",
+       "x": 30,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "9.8 million tweets",
+       "size": 22,
+       "sub": "2008, one score per day",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They used two lexicon tools, which are word lists with scores attached. One gave a plain positive or negative score. The other scored six moods: calm, alert, sure, vital, kind and happy.",
+     "do": [
+      {
+       "box": "pn",
+       "x": 400,
+       "y": 95,
+       "w": 260,
+       "h": 56,
+       "text": "positive / negative",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "chip": "m1",
+       "x": 100,
+       "y": 215,
+       "text": "Calm",
+       "tone": "amber"
+      },
+      {
+       "chip": "m2",
+       "x": 225,
+       "y": 215,
+       "text": "Alert"
+      },
+      {
+       "chip": "m3",
+       "x": 350,
+       "y": 215,
+       "text": "Sure"
+      },
+      {
+       "chip": "m4",
+       "x": 475,
+       "y": 215,
+       "text": "Vital"
+      },
+      {
+       "chip": "m5",
+       "x": 600,
+       "y": 215,
+       "text": "Kind"
+      },
+      {
+       "chip": "m6",
+       "x": 715,
+       "y": 215,
+       "text": "Happy"
+      }
+     ]
+    },
+    {
+     "say": "The plain positive and negative score did not help predict the Dow Jones Industrial Average. But one mood, calm, seemed to lead the Dow by a few days.",
+     "do": [
+      {
+       "cross": "pn"
+      },
+      {
+       "pulse": "m1"
+      }
+     ]
+    },
+    {
+     "say": "Fed into a neural network, it called the direction of the Dow's daily close with 87.6% accuracy.",
+     "speak": "Fed into a neural network, it called the direction of the Dow's daily close with 87 point six percent accuracy.",
+     "do": [
+      {
+       "eq": "acc",
+       "x": 400,
+       "y": 300,
+       "size": 44,
+       "parts": [
+        [
+         "87.6%",
+         "a",
+         "amber"
+        ],
+        [
+         " daily direction",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The test window behind that number? A few weeks of trading days, in December 2008.",
+     "do": [
+      {
+       "note": "win",
+       "x": 400,
+       "y": 380,
+       "text": "test window: a few weeks, December 2008",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it didn't come back",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The press loved it, and it became one of the most cited papers in the field. In 2011 a London hedge fund launched to trade Twitter sentiment. It closed within about a year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a fund, and a replication that didn't come back",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "e1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "a clean headline",
+       "size": 21,
+       "sub": "press, citations",
+       "tone": "blue"
+      },
+      {
+       "box": "e2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "2011: a fund",
+       "size": 21,
+       "sub": "trades the mood",
+       "tone": "amber"
+      },
+      {
+       "box": "e3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "closed",
+       "size": 21,
+       "sub": "within about a year",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "e1",
+        "e2"
+       ]
+      },
+      {
+       "arrow": [
+        "e2",
+        "e3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In 2017, Lachanski and Pav tried to reproduce the result. They could not recover the predictive power.",
+     "do": [
+      {
+       "box": "e4",
+       "x": 540,
+       "y": 180,
+       "w": 230,
+       "h": 80,
+       "text": "2017 replication",
+       "size": 21,
+       "sub": "effect not found",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Think of seven lucky charms, checked against three weeks of football results. One of them is right almost every time. But with seven charms and three weeks, one was bound to look lucky.",
+     "do": [
+      {
+       "icon": "dc",
+       "name": "dice",
+       "x": 330,
+       "y": 175,
+       "s": 1.0,
+       "label": "7 charms, 3 weeks",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Here it was seven series, at several lags, on a test set of weeks, with the choices made while looking at the results. Many chances to find something by luck. The Multiple Testing lesson covers exactly this.",
+     "do": [
+      {
+       "eq": "srch",
+       "x": 400,
+       "y": 335,
+       "size": 28,
+       "parts": [
+        [
+         "7 series",
+         "a",
+         "purple"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "several lags",
+         "b",
+         "purple"
+        ],
+        [
+         " × ",
+         "y"
+        ],
+        [
+         "weeks of test data",
+         "c",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The text-to-number step worked. It always does. What failed was whether the number added anything out of sample, on data the researchers never saw.",
+     "do": [
+      {
+       "note": "oos",
+       "x": 400,
+       "y": 405,
+       "text": "the score worked · the prediction didn't survive",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: a fund wants your money",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill. It's 2011. The new London fund will trade the calm signal, and asks you to allocate. Here are four choices.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "scenario drill · 2011",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "o1",
+       "x": 30,
+       "y": 75,
+       "w": 360,
+       "h": 95,
+       "text": "1 · allocate",
+       "size": 21,
+       "sub": "87.6% is far above chance",
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 75,
+       "w": 360,
+       "h": 95,
+       "text": "2 · ask for the unseen record",
+       "size": 21,
+       "sub": "with the search counted",
+       "tone": "blue"
+      },
+      {
+       "box": "o3",
+       "x": 30,
+       "y": 185,
+       "w": 360,
+       "h": 95,
+       "text": "3 · small pilot",
+       "size": 21,
+       "sub": "watch the live results",
+       "tone": "blue"
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 185,
+       "w": 360,
+       "h": 95,
+       "text": "4 · build my own",
+       "size": 21,
+       "sub": "FinBERT, more moods, keep the best",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Which would you pick? Pause and decide.",
+     "ask": {
+      "q": "2011: a fund trading Twitter 'Calm' asks you to allocate. Which of the four would you pick?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Press coverage measures attention, not evidence, so allocating on it is out. And building more series and keeping the winner widens the very search that produced the luck. A better text model doesn't fix that.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o4"
+      }
+     ]
+    },
+    {
+     "say": "A small pilot does produce real out-of-sample evidence, but a fresh historical check could have come first, and a few months of daily calls is itself a noisy sample.",
+     "do": [
+      {
+       "sub": "o3",
+       "text": "real evidence, but noisy and late"
+      }
+     ]
+    },
+    {
+     "say": "The best answer is two: ask for the signal's record on data the researchers never saw, with the number of series and lags counted against it.",
+     "do": [
+      {
+       "pulse": "o2"
+      },
+      {
+       "sub": "o2",
+       "text": "best: show it out of sample"
+      },
+      {
+       "note": "wh",
+       "x": 400,
+       "y": 330,
+       "text": "what happened: the fund closed within about a year",
+       "size": 21
+      },
+      {
+       "note": "wh2",
+       "x": 400,
+       "y": 365,
+       "text": "the 2017 replication could not recover the result",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, what our tests found. The lesson's header says none of this machinery is built here. But the desk did test its most tempting use, with a simple lexicon score, not FinBERT.",
+     "speak": "Now, what our tests found. The lesson's header says none of this machinery is built here. But the desk did test its most tempting use, with a simple lexicon score, not Fin Bert.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found: Fed statement tone",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The question: does a hawkish or dovish shift in the Fed statement give a lean on the next day's dollar? It was tested on 82 meetings.",
+     "do": [
+      {
+       "chart": "tc",
+       "x": 30,
+       "y": 70,
+       "w": 470,
+       "h": 320,
+       "title": "t value (bigger = less likely luck)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        -1.2,
+        2.6
+       ],
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "react→day"
+        ],
+        [
+         2,
+         "tone→day"
+        ],
+        [
+         3,
+         "size→size"
+        ],
+        [
+         4,
+         "tone→30m"
+        ]
+       ],
+       "pl": 44,
+       "zero": true,
+       "size": 17
+      },
+      {
+       "box": "qq",
+       "x": 520,
+       "y": 80,
+       "w": 250,
+       "h": 90,
+       "text": "tone shift →",
+       "size": 22,
+       "sub": "next-day dollar?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each bar is a t value, how big a result is compared with its noise. Near zero means no link. Around two is the usual bar for a result that's probably not luck.",
+     "do": [
+      {
+       "series": "bar2",
+       "chart": "tc",
+       "pts": [
+        [
+         0.4,
+         2
+        ],
+        [
+         4.6,
+         2
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "note": "b2n",
+       "chart": "tc",
+       "at": [
+        1.4,
+        2.25
+       ],
+       "text": "≈ 2: the usual bar",
+       "size": 16,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The first half hour's reaction agreed in sign with the next day only 46% of the time, t of 0.32. The tone shift against the next day: minus 0.75. The size of the shift against the size of the next day's move: 0.54. Nothing found.",
+     "speak": "The first half hour's reaction agreed in sign with the next day only 46 percent of the time, t of nought point three two. The tone shift against the next day: minus nought point seven five. The size of the shift against the size of the next day's move: nought point five four. Nothing found.",
+     "do": [
+      {
+       "bars": "nd",
+       "chart": "tc",
+       "data": [
+        [
+         1,
+         0.32,
+         "0.32",
+         "red"
+        ],
+        [
+         2,
+         -0.75,
+         "−0.75",
+         "red"
+        ],
+        [
+         3,
+         0.54,
+         "0.54",
+         "red"
+        ]
+       ],
+       "bw": 40
+      },
+      {
+       "note": "xl1",
+       "x": 280,
+       "y": 405,
+       "text": "→day: the next day · →30m: the first 30 minutes",
+       "size": 16
+      },
+      {
+       "box": "nf",
+       "x": 520,
+       "y": 185,
+       "w": 250,
+       "h": 90,
+       "text": "next day: nothing found",
+       "size": 20,
+       "sub": "46% sign agreement",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But the tone IS priced, inside thirty minutes, at a t of 2.04. Text that matters is read by many machines at once, so it gets priced in minutes.",
+     "speak": "But the tone IS priced, inside thirty minutes, at a t of 2 point nought four. Text that matters is read by many machines at once, so it gets priced in minutes.",
+     "do": [
+      {
+       "bars": "in",
+       "chart": "tc",
+       "data": [
+        [
+         4,
+         2.04,
+         "2.04",
+         "green"
+        ]
+       ],
+       "bw": 40
+      },
+      {
+       "box": "pr",
+       "x": 520,
+       "y": 290,
+       "w": 250,
+       "h": 90,
+       "text": "priced in 30 minutes",
+       "size": 21,
+       "sub": "then it's gone",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So don't carry the statement's tone forward as a next-day lean. This is the current evidence ledger's verdict, and the lesson's box agrees with it. On the desk, FOMC Sentiment charts the score meeting by meeting: read it as a trajectory, not a lean.",
+     "speak": "So don't carry the statement's tone forward as a next-day lean. This is the current evidence ledger's verdict, and the lesson's box agrees with it. On the desk, F O M C Sentiment charts the score meeting by meeting: read it as a trajectory, not a lean.",
+     "do": [
+      {
+       "hide": "qq"
+      },
+      {
+       "note": "use",
+       "x": 650,
+       "y": 120,
+       "text": "don't carry tone\nto the next day",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do practitioners use this? Text sentiment rarely stands alone. It's usually one feature among many, feeding a broader model.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 30,
+       "y": 75,
+       "w": 360,
+       "h": 90,
+       "text": "one feature among many",
+       "size": 21,
+       "sub": "rarely a signal alone",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They average it across many documents: many headlines on one event, many analyst notes on one earnings call, successive statements from one committee. The noise partly cancels.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 75,
+       "w": 360,
+       "h": 90,
+       "text": "average many documents",
+       "size": 21,
+       "sub": "track the trend over time",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And they validate it like any other candidate feature. Does it add anything beyond the numeric data already in the model, over a genuinely out-of-sample period? Not trusting it because the model sounds sophisticated.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 30,
+       "y": 180,
+       "w": 360,
+       "h": 90,
+       "text": "test it out of sample",
+       "size": 21,
+       "sub": "beyond the numbers you have",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The machinery is also a building block. Word vectors can feed a classifier or a clustering step. FinBERT's inner representations, not just its final score, can be used as engineered features.",
+     "speak": "The machinery is also a building block. Word vectors can feed a classifier or a clustering step. Fin Bert's inner representations, not just its final score, can be used as engineered features.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 180,
+       "w": 360,
+       "h": 90,
+       "text": "inner layers as features",
+       "size": 21,
+       "sub": "not just the final score",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If you saw the feature engineering class, the same leakage rules apply. And the lasso and ridge class shows how to keep many such features from overfitting.",
+     "do": [
+      {
+       "note": "fe",
+       "x": 400,
+       "y": 320,
+       "text": "feature engineering: no leakage, reproducible",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "note": "lr",
+       "x": 400,
+       "y": 360,
+       "text": "lasso and ridge: many features, kept honest",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Some common pitfalls. One: trusting a single document's score. One headline is a noisy read; the trend is far more informative.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "x1",
+       "x": 30,
+       "y": 75,
+       "w": 360,
+       "h": 85,
+       "text": "one document's score",
+       "size": 21,
+       "sub": "noisy: use the trend",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: missing sarcasm, negation and hedges. Not unreasonable and reasonable are easy for a model to get wrong.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 410,
+       "y": 75,
+       "w": 360,
+       "h": 85,
+       "text": "sarcasm, negation, hedges",
+       "size": 21,
+       "sub": "\"not unreasonable\"",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: reading a score as a calibrated probability. 0.72 hawkish is not a 72% chance of anything.",
+     "speak": "Three: reading a score as a calibrated probability. nought point seven two hawkish is not a 72 percent chance of anything.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 30,
+       "y": 175,
+       "w": 360,
+       "h": 85,
+       "text": "score ≠ probability",
+       "size": 21,
+       "sub": "0.72 is not 72%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: using a general-purpose model on finance text. Aggressive growth, bearish and beat expectations mean things a general model was never trained to weight.",
+     "do": [
+      {
+       "box": "x4",
+       "x": 410,
+       "y": 175,
+       "w": 360,
+       "h": 85,
+       "text": "general model, finance text",
+       "size": 21,
+       "sub": "needs FinBERT-style tuning",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five: treating popularity as proof. The technique is genuinely widely used in industry. That says nothing about whether any specific pipeline has been shown to add value here.",
+     "do": [
+      {
+       "box": "x5",
+       "x": 220,
+       "y": 275,
+       "w": 360,
+       "h": 85,
+       "text": "widely used ≠ validated here",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Text becomes numbers in three steps. Word2Vec learns words from their company, BERT reads them in their sentence, and FinBERT reads finance as finance means it.",
+     "speak": "Let's recap. Text becomes numbers in three steps. Word to Vec learns words from their company, Bert reads them in their sentence, and Fin Bert reads finance as finance means it.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "Word2Vec → BERT → FinBERT",
+       "size": 22,
+       "sub": "company → context → finance",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A score is noisy and not a probability. Its trend across many documents or meetings is what carries information.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "trust the trend, not one reading",
+       "size": 22,
+       "sub": "a score is not a probability",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And turning text into a number always works. Whether it predicts needs an out-of-sample test. Twitter mood didn't survive one, and on this desk, Fed tone is priced within half an hour.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "text → number always works",
+       "size": 22,
+       "sub": "predicting must be shown out of sample",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the word map, the worked table and the full self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the word map, the worked table, the self-test",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -423,7 +423,7 @@
   {
    "slug": "markowitz-black-litterman",
    "title": "Markowitz and Black-Litterman, from scratch",
-   "minutes": 21,
+   "minutes": 20,
    "blurb": "Why mixing assets can cut risk, why the optimiser that builds on that idea swings wildly on tiny guesses, and how Black-Litterman anchors it to the market. No maths background needed.",
    "lesson": "lessons/markowitz-black-litterman.html"
   },
@@ -454,6 +454,13 @@
    "minutes": 19,
    "blurb": "How four numbers draw a whole smooth yield curve, what each one means, why Svensson adds a second hump, and what 2022 did to the slope dial. No background needed.",
    "lesson": "lessons/nelson-siegel-svensson.html"
+  },
+  {
+   "slug": "nlp-trading-signals-sentiment",
+   "title": "Turning words into trading numbers, from scratch",
+   "minutes": 17,
+   "blurb": "How a model learns what words mean, reads whole sentences and scores a Fed statement, and why a score that fits the past still has to prove itself out of sample.",
+   "lesson": "lessons/nlp-trading-signals-sentiment.html"
   },
   {
    "slug": "open-interest-walls-max-pain",
