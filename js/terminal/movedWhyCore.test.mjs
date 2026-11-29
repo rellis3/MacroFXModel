@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nyFivePm, sessionBounds, sessionDateAt, pickSession, sessionMove, pathOf, peakWindow, reactionAfter, candidateCauses, rankCauses, universe,
-  yieldMoves, ratesLine, deskLine, buildMovedWhy, CB_RX } from './movedWhyCore.js';
+  yieldMoves, ratesLine, deskLine, buildMovedWhy, CB_RX, causeFits, leadCcy } from './movedWhyCore.js';
 import { shiftDate } from './fxPerfCore.js';
 import { movedWhyHtml } from './movedWhyView.js';
 import './callOfRecord.js';
@@ -183,4 +183,16 @@ test('movedWhyHtml: top 5 with "show all", the desk line, escapes text, and an h
   assert.match(movedWhyHtml(two, { maxCauses: 2 }), /\+1 more matched/); assert.ok(!movedWhyHtml(two, { maxCauses: 2 }).includes('story 3'));
   assert.match(movedWhyHtml({ ok: false, error: 'boom' }), /boom/);
   assert.match(movedWhyHtml({ ok: true, movers: [], session: { date: END } }), /No market moved/);
+});
+
+test('a headline led by another currency is not a cause for gold or a dollar pair (live 27 Nov: an AUD story naming the Fed was gold\'s cause)', () => {
+  const t = 'Australian Dollar edges higher to near 0.6650 amid upside CPI surprise, hawkish Fed backdrop';
+  assert.equal(leadCcy(t), 'AUD');
+  const gold = { id: 'GOLD', group: 'metal', ccys: ['USD'], news: [/\b(gold|XAU|bullion|precious)\b/i, /\bFed\b/i] };
+  const eurusd = { id: 'EURUSD', group: 'fx', ccys: ['EUR', 'USD'], news: [/\beuro\b/i, /\bFed\b/i] };
+  const audusd = { id: 'AUDUSD', group: 'fx', ccys: ['AUD', 'USD'], news: [/\bAustralian?\b/i, /\bFed\b/i] };
+  assert.equal(causeFits({ kind: 'news', title: t }, gold), false);
+  assert.equal(causeFits({ kind: 'news', title: t }, eurusd), false);
+  assert.equal(causeFits({ kind: 'news', title: t }, audusd), true);
+  assert.equal(causeFits({ kind: 'news', title: 'Gold jumps as the Fed signals a pause' }, gold), true);
 });
