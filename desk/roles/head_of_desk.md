@@ -41,8 +41,14 @@ do that weighing yourself. Either way:
    Where your card's direction differs from the Bias process call for that market, or from the bias engine on the
    card's leading leg, say why in one clause of the why ("bias engine leans JPY bullish; overruled: ..."). Do not
    follow them because they exist: neither has a proven forward record.
-7. Name the risks that could break the day, and the gaps: areas the desk could not see.
-8. In a full run you also get the draft book's factor risk and scenarios (arithmetic on price history). Where one
+7. A call stands until an input changes it (prereg A20). You get yesterday's book as its session updates left it.
+   Where a currency's bias moves to the other side of 0 (or to or from 0), or a card's direction changes (long, flat,
+   short), give "changedBecause": the input that changed since yesterday, with the number. A new reading of the same
+   inputs is not a reason. Without it, code keeps yesterday's direction and records the change as held. FLAT means no
+   view: a range already used, a spent session or a missing options read lowers the size (0 is fine), it does not
+   make the card FLAT. Strength (LONG/STRONG_LONG) and size are free to change every day.
+8. Name the risks that could break the day, and the gaps: areas the desk could not see.
+9. In a full run you also get the draft book's factor risk and scenarios (arithmetic on price history). Where one
    factor carries most of the risk, or a standard scenario costs more than the book's 99% VaR, size so the final book
    is not one bet in many names, and say in a risk which factor and scenario you sized against.
 

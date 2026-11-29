@@ -8,7 +8,7 @@
 //   member dots   = under every panel, one dot per member on a fixed -3x..+3x line (0 marked; a dot at the end is capped at 3x), coloured by its own direction; a gold tick marks the
 //                   group's average. So a group with one market up 3x and one down 3x shows both dots, not just a quiet sky.
 // Click a panel for a card listing its members and their moves. Drag/zoom orbit the camera. SHOW: the camera starts close on the stormiest panel, sweeps along to the warmest, then pulls back
-// to the whole board. Reduced motion freezes the weather (no flashes). Data: the CANDLES board feed (api.candles(): /api/vol-forecast/live + /api/bias-engine).
+// to the whole board. Reduced motion freezes the weather (no flashes). Data: the CANDLES board feed (api.candles(): /api/vol-forecast/live; the weather reads only the candles, never a direction).
 // DESCRIPTION OF TODAY SO FAR, never an outlook: the key says so.
 import { registerJarvisModule } from './jarvisModules.js';
 import { registerShowScene, QUICK_IDS } from './showCore.js';

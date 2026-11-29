@@ -82,7 +82,7 @@ test('3. the evening lead describes the day, never "a quiet start", and its coun
 test('4. zero as a count is "zero of" / "none", and the scored-calls scene is out of every broadcast and the guide', () => {
   const t = biasDayText([{ key: 'GOLD', dir: 'up', bars: [], open: 1, last: 0.5, movePct: -1, moveU: -2, verdict: 'against', changes: [], desk: { dir: 'dn', verdict: 'with' }, v1: { dir: 'up', verdict: 'against' } },
     { key: 'NQ', dir: 'up', bars: [], open: 1, last: 1.5, movePct: 1, moveU: 1, verdict: 'with', changes: [], desk: { dir: 'up', verdict: 'with' }, v1: null }]);
-  assert.match(t, /The desk run: two of two went the called way, none against\./); assert.match(t, /Bias Engine V1: zero of one the called way, one against\./);
+  assert.match(t, /The desk run: one of two went the called way, one against\./); assert.doesNotMatch(t, /Bias Engine V1/, 'one voice: the engine is never scored as a call');
   assert.doesNotMatch(t, /\bno (of|against)\b/);
   assert.equal(countWord(0), 'none'); assert.equal(countWord(3), 'three');
   assert.ok(!SEGMENTS.some(s => s.tiers.flat().includes('biasday'))); assert.ok(!('biasday' in GUIDE_TEXT)); assert.doesNotMatch(GUIDE_TEXT.biasboard, /\bcalls?\b|long or short/); assert.doesNotMatch(Object.values(GUIDE_TEXT).join(' '), /scores every|called way/);
