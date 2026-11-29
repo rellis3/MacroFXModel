@@ -51,3 +51,12 @@ test('bookShowCam: starts high, dives low near the focus mid-flight, ends risen;
   assert.ok(m.elev < s.elev && m.elev < e.elev); assert.ok(m.dist < s.dist); assert.ok(Math.abs(m.target[0] - 0.4) < 1e-9); assert.equal(e.target[0], 0);
   assert.deepEqual(bookShowCam(0.5, f), m); assert.ok(Number.isFinite(bookShowCam(0.5, null).yaw));
 });
+
+test('bookRows: the session updates are applied (the CURRENT card, the same call the terminal and the board show); another day\'s update is ignored', () => {
+  const upd = { date: '2026-11-19', slots: { london: { at: '2026-11-19T08:07:00Z' } }, live: { USDJPY: { rating: 'SHORT', size: 0.25, from: 'london', was: 'LONG', why: 'BoJ hint.' }, NQ: { rating: 'SHORT', size: 0.5, from: 'book' } } };
+  const { rows } = bookRows(run, {}, upd), by = Object.fromEntries(rows.map(r => [r.key, r]));
+  assert.deepEqual([by.USDJPY.state, by.USDJPY.size, by.USDJPY.updated, by.USDJPY.was, by.USDJPY.why], ['short', 0.25, true, 'LONG', 'BoJ hint.']);
+  assert.equal(by.NQ.updated, false); assert.equal(by.WTI.state, 'unreviewed');
+  assert.equal(bookSummary(rows).updated, 1); assert.match(bookScript({ rows }), /One call was changed at the session update, and the book shows it as it stands now\./);
+  assert.equal(bookRows(run, {}, { ...upd, date: '2026-11-18' }).rows.find(r => r.key === 'USDJPY').state, 'long');
+});

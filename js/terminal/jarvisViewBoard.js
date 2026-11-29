@@ -1,6 +1,6 @@
 // js/terminal/jarvisViewBoard.js: Jarvis's MARKET BOARD as a hologram (WebGL, js/terminal/jarvisGL.js). It takes over the HUD's core 'candles' view (button BOARD): jarvisView.js hands that view
 // to this one because it carries gl: true. Every desk market's session candle so far today stands on a glowing trading floor, one street per group (FX majors at the front, then the crosses,
-// indices, metals, and energy / farm / crypto at the back), with the bias engine's lean floating over each candle as a blue chevron. Only the loudest candles are named; they flare and throw sparks.
+// indices, metals, and energy / farm / crypto at the back), with the DESK'S CALL (the desk book's current card) floating over each candle as a blue chevron. Only the loudest candles are named; they flare and throw sparks.
 //
 // ENCODING
 //   candle body     today's open-to-now move divided by the market's own usual open-to-close move (forecast.oc_median), so a big day in a quiet market stands as tall as a big day in a wild one.
@@ -8,34 +8,39 @@
 //                   Direction twice over: green rising ABOVE the floor = up, red hanging BELOW it = down; grey = under half a usual move ("barely moving") on whichever side it fell.
 //   brightness      grows smoothly with the size of the move; the bright face is the close-so-far end.
 //   wick            the session's high and low so far, in the same units, also clipped at 3.
-//   chevron (blue)  the bias engine's lean (▲ bullish, ▼ bearish, a dot = neutral; size grows smoothly with its strength, capped at 3). Blue so it is never mistaken for what has happened.
-//                   The engine's back-test (2010-2026) found NO proven direction skill; the key says so.
+//   chevron (blue)  the desk's call: the book's current card, the morning desk run with the session updates applied (js/terminal/callOfRecord.js), the one call the Desk Terminal shows
+//                   (▲ long, ▼ short, a dot = flat; size grows with the card's size). Blue so it is never mistaken for what has happened. ONE VOICE (owner, 2026-11-29): the bias engine
+//                   is never drawn as a direction; it appears only as evidence under the desk's call ("bias engine agrees on N of M", and per market on the card).
 //   flare + sparks  the loudest movers (the biggest moves against their own normal, over one usual move) and only those carry a name, so the field stays readable.
 //   click           a candle (or a row of the LOUDEST list) flies the camera to it and opens its card; ALL MARKETS flies back.
-// SHOW            the core scenes 'candles' and 'lean' (showCore.js) drive the camera through st.cdTarget (api.flyTo, eased into st.cdCam by the HUD): this view follows that point LOW across the
-//                 floor (front to back for the candles, back to front for the lean, when the chevrons are lifted forward and the candles dim).
-// DATA  api.candles() = the HUD's cached board feed (/api/vol-forecast/live + /api/bias-engine through candleRows / candleLayout / boardSummary in jarvisCandles.js, a 60 s cache).
-// DESCRIPTION ONLY: the candle is what has happened so far today; the lean is a rule-based reading with no proven skill. Nothing here is a forecast or a trade.
+// SHOW            the core scenes 'candles' and 'lean' (the desk's calls; showCore.js) drive the camera through st.cdTarget (api.flyTo, eased into st.cdCam by the HUD): this view follows that point LOW across the
+//                 floor (front to back for the candles, back to front for the desk's calls, when the chevrons are lifted forward and the candles dim).
+// DATA  api.candles() = the HUD's cached board feed (/api/vol-forecast/live, the desk call from /api/desk-run + /api/desk-update, /api/bias-engine as evidence; through deskCalls / candleRows /
+//       candleLayout / boardSummary in jarvisCandles.js, a 60 s cache).
+// DESCRIPTION ONLY: the candle is what has happened so far today; the chevron is the desk's own written call. Nothing here is a forecast or a trade of ours.
 import { registerJarvisModule } from './jarvisModules.js';
 import { glView } from './jarvisGL.js';
 import { fontPx, lineHeight, slotCache } from './helixLayout.js';
 // rows and columns follow the REAL font size (the broadcast's font floor lifts 11px labels to 15px): each gap is max(the old fixed gap, the measured one), so the board looks the same
 // at normal sizes and never draws text over text under the floor. LC caches the measured column widths per font and contents, so a steady frame measures nothing.
 const LC = slotCache(), rowH = (ctx, base) => Math.max(base, lineHeight(fontPx(ctx.font)) + 1);
-import { candleBox, topMovers, ROWS, CAP } from './jarvisCandles.js';
+import { candleBox, topMovers, callWord, deskTally, evTally, ROWS, CAP } from './jarvisCandles.js';
 import { marketName } from './jarvisNames.js';
 import { placeLabels } from './ratePathsCore.js';
 
 const ID = 'candles', SC = 5, VS = 3.5, KH = 0.3, HW = 0.065, YU = KH * VS;     // floor scale; height scale (linear, a little flatter than the floor); candleBox height per usual move; half-width; world units per usual move (1.05)
 const NSP = 28, REFRESH = 30_000;
-const S = { cd: null, busy: false, asked: 0, spin: null, selKey: null, lean: false, tz: null };
+const S = { cd: null, busy: false, asked: 0, spin: null, selKey: null, callPass: false, tz: null };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const BOX = Array.from({ length: 96 }, () => ({ x: 0, y: 0, w: 0, h: 0, pri: 0, ok: false, text: '', sub: '', col: '', ax: 0, ay: 0, kind: '', tries: null, below: false })), ORD = [], KEPT = [];
 const TRY_UP = [0, -1, -2, -3, 1], TRY_DN = [0, 1, 2, 3, -1];
 const arrow = r => (r.tone === 'up' ? '▲' : r.tone === 'dn' ? '▼' : '•');
 const pctTxt = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(Math.abs(v) < 1 ? 2 : 1)}%`;
 const xTxt = v => `${v >= 0 ? '+' : '−'}${Math.min(Math.abs(v), CAP).toFixed(1)}×${Math.abs(v) > CAP ? ' cap' : ''}`;
-const leanWord = r => (!r.haveLean ? 'no reading' : r.lean > 0 ? 'bullish' : r.lean < 0 ? 'bearish' : 'neutral');
+const EV_WORD = { agrees: 'agrees', disagrees: 'disagrees', 'stands aside': 'stands aside', leans: 'has a side where the desk is flat', 'no read': 'no read' };
+/** The engine as evidence under the desk's call, one line: "bias engine: disagrees · evidence, not a call". */
+const evLine = r => `bias engine: ${r.ev == null ? 'no read' : r.haveCall ? EV_WORD[r.evRel] ?? r.evRel : 'no read (no desk card)'} · evidence, not a call`;
+const sinceWord = r => (r.callSrc === 'session update' ? ` · updated${r.was ? `, was ${String(r.was).replace('_', ' ').toLowerCase()}` : ''}` : '');
 
 /** Ask the HUD for its cached board (it refreshes once a minute). Never throws. */
 function pull(api) {
@@ -109,11 +114,11 @@ function setup(L, H, api) {
       const wy0 = b.wick[0][1] * VS, wy1 = b.wick[1][1] * VS, wick = kit.line([[X, wy0, Z], [X, wy1, Z]], col, live ? 2.2 : 1.2, live ? 0.9 * a : 0.4); keep(wick.material, live ? 0.9 * a : 0.4); add(wick);
       const disc = new THREE.Mesh(new THREE.CircleGeometry(0.85, 40), keep(kit.glowDisc(col, 0.22 * a), 0.22 * a, 'k')); disc.rotation.x = -Math.PI / 2; disc.position.set(X, 0.003, Z); add(disc);
       const tipY = Math.max(hi0, wy1, 0), rec = { r, X, Z, mats, f: 1, yClose, tipY, loY: Math.min(lo0, wy0, 0), loud: loud.has(r.key), flare: null, sparks: null, chev: null, chevS: 1, seed: (X * 7.13 + Z * 3.7) % 6.283 };
-      // the bias engine's lean: a blue chevron (or a dot) floating over the candle, turned to face the camera
-      if (r.haveLean) {
-        const cg = new THREE.Group(); cg.position.set(X, tipY + 0.55, Z); const s = 0.15 + 0.065 * clamp(r.strength, 0, 3);
-        if (r.lean === 0) { const d = kit.flare(C.blue, 0.2, 0.6); keep(d.material, 0.6); cg.add(d); }
-        else { const d = r.lean > 0 ? 1 : -1, l = kit.line([[-s, -d * s * 0.55, 0], [0, d * s * 0.55, 0], [s, -d * s * 0.55, 0]], C.blue, 2.4, 0.95); keep(l.material, 0.95); cg.add(l); }
+      // the DESK's call (the book's current card): a blue chevron (or a dot when flat) floating over the candle, turned to face the camera; no card = nothing drawn
+      if (r.haveCall) {
+        const cg = new THREE.Group(); cg.position.set(X, tipY + 0.55, Z); const s = 0.15 + 0.2 * clamp(r.size ?? 0.5, 0, 1);
+        if (r.call === 0) { const d = kit.flare(C.blue, 0.2, 0.6); keep(d.material, 0.6); cg.add(d); }
+        else { const d = r.call > 0 ? 1 : -1, l = kit.line([[-s, -d * s * 0.55, 0], [0, d * s * 0.55, 0], [s, -d * s * 0.55, 0]], C.blue, 2.4, 0.95); keep(l.material, 0.95); cg.add(l); }
         add(cg); rec.chev = cg;
       }
       if (rec.loud) {
@@ -139,14 +144,14 @@ function setup(L, H, api) {
         else if (!sk && S.selKey && !showing) st.cdTarget = { x: 0, z: 0 };
         S.selKey = sk;
       }
-      // the SHOW: which way the fly point is travelling tells the candles pass (front to back) from the lean pass (back to front)
-      const tz = st.cdTarget?.z ?? 0; if (showing) { if (S.tz != null) { const v = (tz - S.tz) / Math.max(1e-3, dt); if (v < -0.02) S.lean = true; else if (v > 0.02) S.lean = false; } } else S.lean = false; S.tz = tz;
-      // fades: the selected candle stays lit and the rest dim; in the lean pass the candles dim and the chevrons come forward
+      // the SHOW: which way the fly point is travelling tells the candles pass (front to back) from the desk's-calls pass (back to front)
+      const tz = st.cdTarget?.z ?? 0; if (showing) { if (S.tz != null) { const v = (tz - S.tz) / Math.max(1e-3, dt); if (v < -0.02) S.callPass = true; else if (v > 0.02) S.callPass = false; } } else S.callPass = false; S.tz = tz;
+      // fades: the selected candle stays lit and the rest dim; in the calls pass the candles dim and the chevrons come forward
       for (const rc of recs) {
-        const want = (sk && sk !== rc.r.key ? 0.3 : 1) * (S.lean ? 0.45 : 1); rc.f += (want - rc.f) * Math.min(1, dt * 4);
+        const want = (sk && sk !== rc.r.key ? 0.3 : 1) * (S.callPass ? 0.45 : 1); rc.f += (want - rc.f) * Math.min(1, dt * 4);
         for (const q of rc.mats) { const isChev = rc.chev && q.m === rc.chev.children[0]?.material; const f = isChev ? (sk && sk !== rc.r.key ? 0.35 : 1) : rc.f;
           if (q.kind === 'k') q.m.uniforms.k.value = q.base * f; else if (q.kind === 'holo') q.m.uniforms.op.value = q.base * f; else q.m.opacity = q.base * f; }
-        if (rc.chev) { rc.chevS += ((S.lean ? 1.5 : 1) - rc.chevS) * Math.min(1, dt * 3); rc.chev.quaternion.copy(camera.quaternion); rc.chev.scale.setScalar(rc.chevS); rc.chev.position.y = rc.tipY + 0.55 + (H.calm ? 0 : 0.06 * Math.sin(t * 1.6 + rc.seed)); }
+        if (rc.chev) { rc.chevS += ((S.callPass ? 1.5 : 1) - rc.chevS) * Math.min(1, dt * 3); rc.chev.quaternion.copy(camera.quaternion); rc.chev.scale.setScalar(rc.chevS); rc.chev.position.y = rc.tipY + 0.55 + (H.calm ? 0 : 0.06 * Math.sin(t * 1.6 + rc.seed)); }
         if (rc.flare) { const k = H.calm ? 1 : 1 + 0.22 * Math.sin(t * 3 + rc.seed); rc.flare.scale.setScalar((0.6 + 0.4 * Math.min(1, Math.abs(rc.r.ratio) / CAP)) * k); }
         if (rc.sparks) {
           const A = rc.sparks.geometry.attributes.position.array, d = rc.r.body >= 0 ? 1 : -1, tt = H.calm ? 0 : t;
@@ -159,8 +164,8 @@ function setup(L, H, api) {
       // the camera: an orbit over the floor (drag / scroll), centred on the fly point; in the SHOW it skims low across the streets
       const fx = (st.cdCam?.x ?? 0) * SC, fz = -(st.cdCam?.z ?? 0) * SC, z = clamp(st.zoom || 1, 0.5, 2.6);
       if (showing) {
-        const yaw = -0.38 + (st.cdCam?.x ?? 0) * 0.7, el = S.lean ? 0.48 : 0.3, d = (ph ? 16 : 11.5) / z;
-        cam.wt.set(fx, S.lean ? 1.2 : 0.7, fz); cam.wp.set(fx + d * Math.cos(el) * Math.sin(yaw), cam.wt.y + d * Math.sin(el), fz + d * Math.cos(el) * Math.cos(yaw));
+        const yaw = -0.38 + (st.cdCam?.x ?? 0) * 0.7, el = S.callPass ? 0.48 : 0.3, d = (ph ? 16 : 11.5) / z;
+        cam.wt.set(fx, S.callPass ? 1.2 : 0.7, fz); cam.wp.set(fx + d * Math.cos(el) * Math.sin(yaw), cam.wt.y + d * Math.sin(el), fz + d * Math.cos(el) * Math.cos(yaw));
       } else {
         const fw = field.xr - field.xl, fit = ph ? Math.max(30, fw * 2.1) : Math.max(24, fw * 1.2 / Math.min(1.7, aspect) + 13), selD = sk ? 0.5 : 1;
         const yaw = (st.yaw ?? 0.3) - 0.3 + (H.calm ? 0 : Math.sin(t * 0.09) * 0.07) , el = clamp(0.7 - ((st.pitch ?? -0.5) + 0.5) * 0.8 + (ph ? 0.25 : 0), 0.08, 1.35), d = fit * selD / z;
@@ -191,12 +196,15 @@ function overlay(ctx, g, api, H, camera, recs, rowsW, post) {
   if (cd.label) ctx.fillText(`${cd.label} · each candle sized against its market's usual open-to-close move`, 16, y1); else ctx.fillText(cp ? `today so far vs each market's usual move${cd.at ? ` · ${londonTime(cd.at)}` : ''}` : `today's session so far, each candle sized against its market's usual open-to-close move${cd.at ? ` · read ${londonTime(cd.at)} London` : ''}`, 16, y1);
   let x = 16; const y2 = y1 + Math.max(17, lh1); ctx.font = '600 11px ui-monospace,monospace';
   for (const [t2, c] of [[`▲ ${bd.up ?? 0} up`, C.up], [`▼ ${bd.dn ?? 0} down`, C.dn], [`• ${bd.quiet ?? 0} barely moving`, C.tx2]]) { ctx.fillStyle = c; ctx.fillText(t2, x, y2); x += ctx.measureText(t2).width + 14; }
-  if (bd.haveLean) { ctx.font = '11px ui-monospace,monospace'; ctx.fillStyle = C.blue; ctx.fillText(cp ? `lean: ▲${bd.bull} ▼${bd.bear} •${bd.flat} (no proven skill)` : `engine leans ▲ bullish ${bd.bull} · ▼ bearish ${bd.bear} · • neutral ${bd.flat}  (back-test: no proven skill)`, 16, y2 + lh1); }
-  const hdrBot = (bd.haveLean ? y2 + lh1 : y2) + 10;
+  // ONE VOICE: the only direction in the header is the desk's (its book's current calls); the engine is one evidence clause after it
+  ctx.font = '11px ui-monospace,monospace'; ctx.fillStyle = C.blue;
+  const dt = deskTally(bd), et = evTally(bd), upd = bd.updated ? ` · ${bd.updated} updated in session` : '';
+  ctx.fillText(dt ? (cp ? `${dt}${et ? ` · engine agrees ${bd.ev.agrees}/${bd.ev.total}` : ''}` : `${dt}${upd}${et ? `  ·  ${et} (evidence, not a call)` : ''}`) : 'no desk book yet: no calls shown', 16, y2 + lh1);
+  const hdrBot = y2 + lh1 + 10;
 
   // labels: reserved areas first (never drawn), then the loudest candles' names, the street names and the scale marks
   let nb = 0; const res = (x0, y0, w, h) => { const b = BOX[nb++]; Object.assign(b, { x: x0, y: y0, w, h, pri: 100, text: '', sub: '', col: '', ax: 0, ay: 0, kind: 'x', tries: null, below: false }); };
-  res(0, 0, W, Math.max(ty + (bd.haveLean ? 26 : 10), hdrBot));
+  res(0, 0, W, Math.max(ty + 26, hdrBot));
   const listW = 250, movers = topMovers(cd.rows, 6);
   ctx.font = '11px ui-monospace,monospace'; const lr = rowH(ctx, 17);
   if (!cp && !sel) res(W - listW - 24, ty - 18, listW + 24, 26 + movers.length * lr);
@@ -256,13 +264,13 @@ function loudest(ctx, g, movers, ty, w) {
   });
 }
 
-/** The selected candle's card: the move, its size against the usual move, the session's range so far and the engine's reading with its caveat. */
+/** The selected candle's card: the move, its size against the usual move, the session's range so far, the desk's call, and the engine as evidence under it. */
 function card(ctx, g, r, ty) {
   const { W, C, fade } = g, cp = g.compact, w = cp ? W - 32 : 314, x = cp ? 16 : W - w - 16, y0 = cp ? ty + 46 : ty, c = toneCol(C, r);
   const lines = cp
-    ? [[`${arrow(r)} ${pctTxt(r.oc)} = ${xTxt(r.ratio)} usual · lean ${leanWord(r)}`, c]]
+    ? [[`${arrow(r)} ${pctTxt(r.oc)} = ${xTxt(r.ratio)} usual · desk ${callWord(r)}`, c]]
     : [[`${arrow(r)} ${pctTxt(r.oc)} open to now`, c], [`= ${xTxt(r.ratio)} its usual open-to-close move (${Math.abs(r.noise).toFixed(2)}%)`, C.tx2],
-      [`session high ${xTxt(r.hi)} · low ${xTxt(r.lo)} (usual moves)`, C.tx2], [`bias engine: ${leanWord(r)}${r.haveLean && r.lean ? `, strength ${r.strength}` : ''} · no proven skill`, C.blue]];
+      [`session high ${xTxt(r.hi)} · low ${xTxt(r.lo)} (usual moves)`, C.tx2], [`desk: ${callWord(r)}${r.conviction ? ` (${r.conviction})` : ''}${sinceWord(r)}`, C.blue], [evLine(r), C.tx2]];
   ctx.font = '11px ui-monospace,monospace'; const lc = rowH(ctx, 16), top0 = Math.max(18, lc + 2);
   ctx.globalAlpha = fade * 0.78; ctx.fillStyle = 'rgba(0,0,0,0.82)'; ctx.fillRect(x - 8, y0 - 14, w + 16, 12 + top0 + lines.length * lc);
   ctx.globalAlpha = fade * 0.6; ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.strokeRect(x - 7.5, y0 - 13.5, w + 15, 11 + top0 + lines.length * lc);
@@ -281,26 +289,26 @@ function key(ctx, g) {
   if (cp) {
     ctx.fillStyle = C.up; ctx.fillText('▲ green above the floor = up', 16, y); ctx.fillStyle = C.dn; ctx.fillText('▼ red below = down', 16, y + lk);
     ctx.fillStyle = C.tx2; ctx.fillText('height = move ÷ usual move · grey < ½ · cap 3×', 16, y + 2 * lk);
-    ctx.fillStyle = C.blue; ctx.fillText('chevron = engine lean, no proven skill', 16, y + 3 * lk);
+    ctx.fillStyle = C.blue; ctx.fillText('chevron = the desk\'s call (▲ long ▼ short • flat)', 16, y + 3 * lk);
     ctx.fillStyle = C.gold; ctx.fillText('What has happened today; not a forecast.', 16, y + 4 * lk);
     return;
   }
   ctx.fillStyle = C.tx2; ctx.fillText('CANDLES · today\'s session so far against each market\'s usual open-to-close move · height = the move ÷ that usual move · faint lines = ±1 usual move · capped at 3×', 16, y);
   const k1 = '▲ green above the floor = up', k2 = '▼ red below = down';
   let x = 16; ctx.fillStyle = C.up; ctx.fillText(k1, x, y + lk); x += Math.max(214, ctx.measureText(k1).width + 18); ctx.fillStyle = C.dn; ctx.fillText(k2, x, y + lk); x += Math.max(146, ctx.measureText(k2).width + 18); ctx.fillStyle = C.tx2; ctx.fillText('• grey = under half a usual move · click a candle to fly there · drag to turn, scroll to zoom', x, y + lk);
-  ctx.fillStyle = C.blue; ctx.fillText('CHEVRONS · the bias engine\'s lean (▲ bullish, ▼ bearish, dot neutral; size = strength) · back-test: no proven direction skill', 16, y + 2 * lk);
+  ctx.fillStyle = C.blue; ctx.fillText('CHEVRONS · the desk\'s call, its book\'s current card with the session updates (▲ long, ▼ short, dot flat; size = the card\'s size) · the bias engine is evidence only', 16, y + 2 * lk);
   ctx.fillStyle = C.gold; ctx.fillText('What has happened so far today, description only, not a forecast or a trade.', 16, y + 3 * lk);
 }
 
 registerJarvisModule({
   id: 'board3d', label: 'MARKET BOARD',
   render(pane, api) {
-    pane.innerHTML = `<h3>MARKET BOARD</h3><p>Every desk market's session candle so far today, standing on a glowing trading floor: green candles rise above the floor, red ones hang below it, each sized against its own market's usual open-to-close move so a big day in a quiet market stands as tall as a big day in a wild one (capped at three usual moves). The blue chevron over each is the bias engine's lean, whose back-test found no proven skill at direction. Only the loudest movers are named; click any candle to fly to it.</p><p class="jv-sub">What has happened so far today, description only, not a forecast.</p><div class="jv-row"><button type="button" data-bd="go">▶ SHOW THE BOARD</button></div>`;
+    pane.innerHTML = `<h3>MARKET BOARD</h3><p>Every desk market's session candle so far today, standing on a glowing trading floor: green candles rise above the floor, red ones hang below it, each sized against its own market's usual open-to-close move so a big day in a quiet market stands as tall as a big day in a wild one (capped at three usual moves). The blue chevron over each is the desk's call: its book's current card (the morning desk run with the session updates applied), the same call the Desk Terminal shows. The bias engine is not drawn as a direction; it appears only as evidence under the desk's call. Only the loudest movers are named; click any candle to fly to it.</p><p class="jv-sub">What has happened so far today, description only, not a forecast.</p><div class="jv-row"><button type="button" data-bd="go">▶ SHOW THE BOARD</button></div>`;
     pane.querySelector('[data-bd="go"]').onclick = () => { api.setView(ID); S.asked = 0; };
   },
   views: [glView({
     id: ID, label: 'BOARD', env: { accent: 'blue2', chrome: 'clean', scan: false }, setup,
-    onEnter: api => { S.asked = 0; S.selKey = null; S.lean = false; S.tz = null; if (S.spin == null) S.spin = api.st.spin; api.st.spin = false; pull(api); },
+    onEnter: api => { S.asked = 0; S.selKey = null; S.callPass = false; S.tz = null; if (S.spin == null) S.spin = api.st.spin; api.st.spin = false; pull(api); },
     onLeave: api => { if (S.spin != null) api.st.spin = S.spin; S.spin = null; },
   })],
 });

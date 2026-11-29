@@ -226,7 +226,7 @@ def wait_desk_run(page, limit_s: int = 720):
         if time.time() - t0 < 1:
             log(f"a desk run is still running ({job.get('stage', '')}): waiting for it, up to {limit_s // 60} min")
         time.sleep(15)
-    log('desk run still running after 12 min: recording without it (the brief falls back to Bias Engine V2)')
+    log('desk run still running after 12 min: recording without it (the brief goes out without the desk reading; no engine stands in for it)')
 
 
 def voice_plain(page):

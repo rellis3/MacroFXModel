@@ -8,7 +8,7 @@
 import { buildGraph, project, arcPoint, bootLines, VERDICT_WORD, radarRank, systemSummary, skyline, towerBox, pickVoice, wakeParse, watchSnapshot, watchDiff, memoryState, GEO, REGIONS, llToVec, globeProject, greatArc, bubbleLayout, THEME, THEME_ORDER } from './jarvisCore.js';
 import { CHAIN_NODES } from '../macroChain.js';
 import { marketName, getNameStyle, setNameStyle } from './jarvisNames.js';
-import { candleRows, candleLayout, candleBox, boardSummary, ROWS as CD_ROWS } from './jarvisCandles.js';
+import { candleRows, candleLayout, candleBox, boardSummary, deskCalls, deskTally, evTally, ROWS as CD_ROWS } from './jarvisCandles.js';
 import { marketsClosed, lastFridayIso, weekToLabel } from './weekProgrammeCore.js';
 import { EXTRA, loadModules, viewsOf } from './jarvisModules.js';
 import { createHelixFetch } from './helixFetch.js';
@@ -203,10 +203,14 @@ export async function openJarvis(win = window, opts = {}) {
     if (!force && st.cd && Date.now() - st.cd.at < 60_000) return st.cd;
     if (st.cdBusy) return st.cdBusy;
     st.cdBusy = (async () => {
-      try { const [v, b] = await Promise.all([jf('/api/vol-forecast/live'), jf('/api/bias-engine').catch(() => null)]); let rows = candleRows(v?.instruments ?? {}, b?.markets ?? {}), label = v?.fallback ? v.session_label : null;
+      // ONE VOICE (owner, 2026-11-29): the direction over each candle is the desk book's current card (/api/desk-run + the session updates in /api/desk-update, js/terminal/callOfRecord.js),
+      // the same call the Desk Terminal shows; /api/bias-engine is read only as evidence against it (jarvisCandles.js deskCalls / candleRows)
+      const deskRun = async () => { for (const u of ['/api/desk-run', '/api/desk-run?summary=1']) { try { const j = await jf(u); if (j?.ok && j.head && j.head.ok !== false) return j; } catch (e) { /* try the next */ } } return null; };
+      try { const [v, b, run, upd] = await Promise.all([jf('/api/vol-forecast/live'), jf('/api/bias-engine').catch(() => null), deskRun(), jf('/api/desk-update').catch(() => null)]); const desk = deskCalls(run, upd);
+        let rows = candleRows(v?.instruments ?? {}, b?.markets ?? {}, desk.calls), label = v?.fallback ? v.session_label : null;
         // WEEKEND MODE (28 Nov 2026): with the markets shut the live feed has no bars; the board shows the last priced session (the stored Friday snapshot), labelled as such
-        if (!rows.length && marketsClosed(Date.now())) { const fri = lastFridayIso(Date.now()), sv = await jf(`/api/vol-forecast/session?date=${fri}`).catch(() => null); rows = candleRows(sv?.instruments ?? {}, b?.markets ?? {}); if (rows.length) label = `LAST PRICED · ${weekToLabel(fri).replace(/^WEEK TO /, '')} CLOSE`; }
-        st.cd = { at: Date.now(), rows, layout: candleLayout(rows.map(r => r.key)), board: boardSummary(rows), ok: rows.length > 0, label }; }
+        if (!rows.length && marketsClosed(Date.now())) { const fri = lastFridayIso(Date.now()), sv = await jf(`/api/vol-forecast/session?date=${fri}`).catch(() => null); rows = candleRows(sv?.instruments ?? {}, b?.markets ?? {}, desk.calls); if (rows.length) label = `LAST PRICED · ${weekToLabel(fri).replace(/^WEEK TO /, '')} CLOSE`; }
+        st.cd = { at: Date.now(), rows, layout: candleLayout(rows.map(r => r.key)), board: boardSummary(rows), ok: rows.length > 0, label, deskDate: desk.date }; }
       catch (e) { st.cd = { at: Date.now(), rows: [], layout: {}, board: null, ok: false }; }
       finally { st.cdBusy = null; }
       return st.cd;
@@ -915,17 +919,17 @@ ${sm.procs.length ? `<h3 style="margin-top:12px">WHAT IS RUNNING · ${n(sm.conta
       for (const sd of o.b.faces.sides) poly(sd, o.pts, c, (live ? 0.38 : 0.16) * fa, c);
       poly(o.b.faces.top, o.pts, c, (live ? 0.75 : 0.28) * fa, c);
       if (live) { const gr = ctx.createRadialGradient(o.tip.x, o.tip.y, 1, o.tip.x, o.tip.y, 22 * o.tip.s); gr.addColorStop(0, c); gr.addColorStop(1, 'transparent'); ctx.globalAlpha = 0.35 * fa; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(o.tip.x, o.tip.y, 22 * o.tip.s, 0, 6.2832); ctx.fill(); }
-      // the bias engine's lean: a chevron over the candle (up = bullish, down = bearish, a dot = neutral); blue so it is never mistaken for what has happened
-      if (o.r.haveLean) {
-        const sz = (4 + Math.min(3, o.r.strength) * 2.2) * o.tip.s, x0 = o.tip.x, y0 = o.tip.y - 8 * o.tip.s; ctx.globalAlpha = 0.9 * fa; ctx.strokeStyle = C.blue; ctx.fillStyle = C.blue; ctx.lineWidth = 1.6;
-        if (o.r.lean === 0) { ctx.beginPath(); ctx.arc(x0, y0, 2 * o.tip.s, 0, 6.2832); ctx.fill(); } else { const d = o.r.lean > 0 ? -1 : 1; ctx.beginPath(); ctx.moveTo(x0 - sz, y0 - d * sz * 0.5); ctx.lineTo(x0, y0 + d * sz * 0.5); ctx.lineTo(x0 + sz, y0 - d * sz * 0.5); ctx.stroke(); }
+      // the DESK's call (the book's current card): a chevron over the candle (up = long, down = short, a dot = flat; size grows with the card's size); blue so it is never mistaken for what has happened
+      if (o.r.haveCall) {
+        const sz = (5 + Math.min(1, Math.max(0, o.r.size ?? 0.5)) * 6) * o.tip.s, x0 = o.tip.x, y0 = o.tip.y - 8 * o.tip.s; ctx.globalAlpha = 0.9 * fa; ctx.strokeStyle = C.blue; ctx.fillStyle = C.blue; ctx.lineWidth = 1.6;
+        if (o.r.call === 0) { ctx.beginPath(); ctx.arc(x0, y0, 2 * o.tip.s, 0, 6.2832); ctx.fill(); } else { const d = o.r.call > 0 ? -1 : 1; ctx.beginPath(); ctx.moveTo(x0 - sz, y0 - d * sz * 0.5); ctx.lineTo(x0, y0 + d * sz * 0.5); ctx.lineTo(x0 + sz, y0 - d * sz * 0.5); ctx.stroke(); }
       }
       if (selK === o.r.key || (live && loud.has(o.r.key) && Math.abs(o.r.ratio) > 1)) { ctx.globalAlpha = fa * (live ? 1 : 0.6); ctx.fillStyle = C.tx; ctx.font = `${Math.round(9 + 3 * Math.min(1.6, o.tip.s))}px ui-monospace,monospace`; ctx.textAlign = 'center'; ctx.fillText(marketName(o.r.key, { short: true }), o.tip.x, o.tip.y - 16 * o.tip.s - 4); }
       st.proj.push({ key: o.r.key, sx: o.tip.x, sy: o.tip.y });
     }
     if (st.compact) return;
     ctx.globalAlpha = 0.7 * fade; ctx.fillStyle = C.tx2; ctx.font = '11px ui-monospace,monospace'; ctx.textAlign = 'left';
-    ctx.fillText('CANDLES  ·  today\'s session against each market\'s usual move  ·  green above the floor, red below', 24, st.h - 215); ctx.fillText('CHEVRONS  ·  the bias engine\'s lean (back-test: no proven skill)', 24, st.h - 199);
+    ctx.fillText('CANDLES  ·  today\'s session against each market\'s usual move  ·  green above the floor, red below', 24, st.h - 215); ctx.fillText(`CHEVRONS  ·  the desk's call (▲ long, ▼ short, dot flat)${cd.board?.haveCall ? `  ·  ${deskTally(cd.board)}${evTally(cd.board) ? `  ·  ${evTally(cd.board)} (evidence, not a call)` : ''}` : '  ·  no desk book yet'}`, 24, st.h - 199);
   }
   function drawBubbles(t, fade) {
     const g = st.graph; if (!g) return; const keys = g.nodes.map(n => n.key);

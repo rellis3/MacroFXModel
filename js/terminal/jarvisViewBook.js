@@ -13,9 +13,10 @@
 //      So conviction moved to width / brightness / rings / words, and height is kept for the measured move; the key says "no shared scale" in words.
 // Click a tower (or its label) to open the card: the desk's call, conviction, size, today's move and its written thesis. Drag to orbit, wheel to zoom.
 // SHOW: the camera starts high over the street, dives low to fly past the highest-conviction calls while the script names them, then rises to a three-quarter view.
-// DATA  /api/desk-run (the full run; else /api/desk-run?summary=1, ratings only) and /api/vol-forecast/live (today's open-to-close against its usual move). Cached 5 minutes.
+// DATA  /api/desk-run (the full run; else /api/desk-run?summary=1, ratings only) with the session updates from /api/desk-update applied (the book's CURRENT card, js/terminal/callOfRecord.js,
+//       the one call the Desk Terminal shows), and /api/vol-forecast/live (today's open-to-close against its usual move). Cached 5 minutes.
 //       Maths: jarvisBookCore.js (rows, shapes, the move scale, the SHOW camera, the spoken script; pure, tested). Grid: jarvisCandles.js.
-// DESCRIPTION ONLY: these are the desk's own written calls, not ours and not a forecast. The bias engine's lean (no proven direction skill) is deliberately NOT drawn here.
+// DESCRIPTION ONLY: these are the desk's own written calls, not ours and not a forecast. The bias engine is deliberately NOT drawn here: Jarvis shows only the desk's direction.
 import { marketName } from './jarvisNames.js';
 import { registerJarvisModule } from './jarvisModules.js';
 import { registerShowScene } from './showCore.js';
@@ -36,8 +37,9 @@ export function loadBook(api, force = false) {
   if (S.busy) return S.busy;
   S.busy = (async () => {
     let run = null; for (const u of ['/api/desk-run', '/api/desk-run?summary=1']) { try { const j = await api.jf(u); if (j?.ok && j.head && j.head.ok !== false) { run = j; break; } } catch (e) { /* try the next */ } }
+    let upd = null; if (run) { try { upd = await api.jf('/api/desk-update'); } catch (e) { /* no session updates: the morning book stands */ } }
     let moves = {}; try { const v = await api.jf('/api/vol-forecast/live'); moves = Object.fromEntries(candleRows(v?.instruments ?? {}, {}).map(r => [r.key, r.ratio])); } catch (e) { /* the day's move is optional */ }
-    const b = run ? bookRows(run, moves) : { rows: [], partial: false, date: null };
+    const b = run ? bookRows(run, moves, upd) : { rows: [], partial: false, date: null };
     S.book = b.rows.length ? { ...b, sum: bookSummary(b.rows) } : null; S.layout = S.book ? candleLayout(b.rows.map(r => r.key)) : null; S.at = Date.now(); S.err = !S.book;
     return S.book;
   })().finally(() => { S.busy = null; });
@@ -202,7 +204,7 @@ function card(ctx, g, sel) {
   ctx.fillText(`${marketName(sel.key, cp ? { short: true } : undefined)} · the desk's call: `, x, y); const lw = ctx.measureText(`${marketName(sel.key, cp ? { short: true } : undefined)} · the desk's call: `).width;
   ctx.fillStyle = tone(C, sel); ctx.fillText(`${word(sel)}${sel.strong ? ' (strong)' : ''}`, x + lw, y);
   ctx.fillStyle = C.tx2; ctx.font = '11px ui-monospace,monospace';
-  ctx.fillText(`conviction ${convWord({ conviction: sel.conv }) ?? 'n/a'}${sel.size != null ? ` · size ${sel.size}` : ''} · today ${sel.move == null ? 'no read' : `${sel.move >= 0 ? '+' : ''}${sel.move.toFixed(1)}x usual move`}`, x, y + 16);
+  ctx.fillText(`conviction ${convWord({ conviction: sel.conv }) ?? 'n/a'}${sel.size != null ? ` · size ${sel.size}` : ''}${sel.updated ? ` · updated in session, was ${String(sel.was ?? '').replace('_', ' ').toLowerCase()}` : ''} · today ${sel.move == null ? 'no read' : `${sel.move >= 0 ? '+' : ''}${sel.move.toFixed(1)}x usual move`}`, x, y + 16);
   lines.forEach((s, i) => ctx.fillText(s, x, y + 36 + i * 14));
   ctx.textAlign = 'right'; ctx.fillStyle = C.tx2; ctx.fillText('close ×', x + w - 6, y); g.hit('bk:clear', x + w - 26, y - 4);
 }
@@ -221,7 +223,7 @@ function key(ctx, g, B) {
   ctx.fillText('· low plinth = flat: solid "Neutral - reviewed", dashed "Not reviewed" · click a tower for the card · drag to orbit', 334, y);
   ctx.fillText(B.partial ? 'every call is one height (direction only) · conviction is not in the summary feed, so towers are hollow and say n/a' : 'every call is one height (direction only) · conviction = tower width, brightness and rings at its foot (1 low, 2 medium, 3 high)', 16, y + 16);
   ctx.fillStyle = C.cy; ctx.fillText("cyan bar = what the market did today, open to close against its usual move (notch = 1x usual, gold cap = clipped at 3x). No shared scale: only the cyan bar is measured.", 16, y + 32);
-  ctx.fillStyle = C.gold; ctx.fillText("The desk's own written calls, not a forecast. The bias engine's lean is not drawn here (no proven direction skill).", 16, y + 48);
+  ctx.fillStyle = C.gold; ctx.fillText("The desk's own written calls, not a forecast. The bias engine is not drawn here: only the desk's direction.", 16, y + 48);
 }
 
 const hologram = glView({
