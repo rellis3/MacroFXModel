@@ -1,0 +1,4037 @@
+{
+ "slug": "girsanov-risk-neutral",
+ "title": "Girsanov and the risk-neutral measure, from scratch",
+ "lesson": "lessons/girsanov-risk-neutral.html",
+ "minutes": 17,
+ "blurb": "Why an option price never asks where the market is going: same paths, reweighted odds, and the one shift that turns a price into a fair game.",
+ "sources": [
+  "lessons/girsanov-risk-neutral.html",
+  "js/deskEvidence.js: no entry for this lesson (no desk test cited; checked 2026-11-29)"
+ ],
+ "scenes": [
+  {
+   "title": "The question nobody asks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's something odd. The formula that prices an option never asks where you think the stock is going.",
+     "do": [
+      {
+       "icon": "q1",
+       "name": "person",
+       "x": 70,
+       "y": 90,
+       "s": 1.0,
+       "label": "you: up 8% a year!",
+       "tone": "blue"
+      },
+      {
+       "icon": "q2",
+       "name": "scroll",
+       "x": 560,
+       "y": 90,
+       "s": 1.0,
+       "label": "option price",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "q1",
+        "q2"
+       ],
+       "label": "ignored",
+       "tone": "red",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Isn't the expected return the most important number there is? For a forecast, yes. For a price, no.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 90,
+       "y": 290,
+       "w": 280,
+       "h": 90,
+       "text": "a forecast",
+       "sub": "needs your view",
+       "tone": "blue"
+      },
+      {
+       "box": "f2",
+       "x": 430,
+       "y": 290,
+       "w": 280,
+       "h": 90,
+       "text": "a price",
+       "sub": "needs only volatility",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The Black-Scholes class called N of d two the risk-neutral chance the option finishes in the money, and moved on. This class is about that phrase.",
+     "speak": "The Black Scholes class called N of d two the risk neutral chance the option finishes in the money, and moved on. This class is about that phrase.",
+     "do": [
+      {
+       "note": "t1",
+       "x": 400,
+       "y": 40,
+       "text": "what is a \"risk-neutral\" probability?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "What is a probability measure? And what gives you the right to swap one for another, and still call the answer a real price? A theorem from 1960, by Igor Girsanov, answers both.",
+     "do": [
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 418,
+       "text": "Girsanov, 1960: why the swap is allowed",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same race, new odds sheet",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a picture. A horse race. The same horses, the same track, the same possible finishes.",
+     "do": [
+      {
+       "icon": "h1",
+       "name": "pawn",
+       "x": 60,
+       "y": 70,
+       "s": 0.8,
+       "label": "horse A",
+       "tone": "blue"
+      },
+      {
+       "icon": "h2",
+       "name": "pawn",
+       "x": 200,
+       "y": 70,
+       "s": 0.8,
+       "label": "horse B",
+       "tone": "purple"
+      },
+      {
+       "icon": "h3",
+       "name": "pawn",
+       "x": 340,
+       "y": 70,
+       "s": 0.8,
+       "label": "horse C",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A bookmaker writes odds on a sheet. Then he rewrites the sheet. Nothing about the horses changed. Only the odds written next to them.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 500,
+       "y": 60,
+       "w": 260,
+       "h": 150,
+       "text": "odds sheet 1\nA 50%  B 30%  C 20%",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "o2",
+       "x": 500,
+       "y": 240,
+       "w": 260,
+       "h": 150,
+       "text": "odds sheet 2\nA 40%  B 35%  C 25%",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "o1",
+        "o2"
+       ],
+       "label": "redrawn",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's all a probability measure is. A weighting of how likely each possible outcome is. Mathematicians call it a measure.",
+     "do": [
+      {
+       "box": "m",
+       "x": 40,
+       "y": 250,
+       "w": 420,
+       "h": 110,
+       "text": "a measure =\nhow likely each outcome is",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "For a stock, the outcomes are all its possible price paths over the next year. Change the measure, and you change the odds on those paths. Not the paths themselves.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 250,
+       "y": 400,
+       "text": "same paths, different odds",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The real world: ℙ",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The first odds sheet is the real world. Mathematicians write it as a fancy P. It's what investors truly expect.",
+     "speak": "The first odds sheet is the real world. Mathematicians write it as a fancy P. It's what investors truly expect.",
+     "do": [
+      {
+       "note": "pt",
+       "x": 400,
+       "y": 40,
+       "text": "ℙ = the real-world odds",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 120,
+       "size": 38,
+       "parts": [
+        [
+         "dS",
+         "ds"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "μ S dt",
+         "drift",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "σ S dWℙ",
+         "kick",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "You met this price model in the Itô class. d S is the price's change over a tiny moment, d t.",
+     "speak": "You met this price model in the Ito class. d S is the price's change over a tiny moment, d t.",
+     "do": [
+      {
+       "hl": "p",
+       "part": "ds",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The drift: mu, the expected return, times the price, times the time step. It's the number every forecaster argues about.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": "drift"
+      },
+      {
+       "hl": "p",
+       "part": "drift",
+       "tone": "blue"
+      },
+      {
+       "note": "dn",
+       "x": 270,
+       "y": 180,
+       "text": "drift μ: expected return",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The kick: sigma, the volatility, times the price, times d W, a Brownian wiggle. The little P says the wiggle lives under the real-world odds.",
+     "speak": "The kick: sigma, the volatility, times the price, times d W, a Brownian wiggle. The little P says the wiggle lives under the real world odds.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": [
+        "pl",
+        "kick"
+       ]
+      },
+      {
+       "hl": "p",
+       "part": "kick",
+       "tone": "amber"
+      },
+      {
+       "note": "kn",
+       "x": 580,
+       "y": 180,
+       "text": "kick σ: the noise",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For a risky stock, mu sits above the risk-free rate, r. That's what cash pays. The extra is the risk premium: pay for carrying risk you can't diversify away.",
+     "speak": "For a risky stock, mu sits above the risk free rate, r. That's what cash pays. The extra is the risk premium: pay for carrying risk you can't diversify away.",
+     "do": [
+      {
+       "hl": "p"
+      },
+      {
+       "box": "rp1",
+       "x": 80,
+       "y": 240,
+       "w": 300,
+       "h": 90,
+       "text": "stock: μ = 8%",
+       "sub": "real-world growth",
+       "tone": "blue"
+      },
+      {
+       "box": "rp2",
+       "x": 420,
+       "y": 240,
+       "w": 300,
+       "h": 90,
+       "text": "cash: r = 4%",
+       "sub": "risk-free",
+       "tone": "green"
+      },
+      {
+       "note": "rp",
+       "x": 400,
+       "y": 380,
+       "text": "risk premium: μ − r = 4 points",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The risk-neutral world: ℚ",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the second odds sheet, written as a fancy Q. It's the risk-neutral measure.",
+     "do": [
+      {
+       "note": "qt",
+       "x": 400,
+       "y": 40,
+       "text": "ℚ = the risk-neutral odds",
+       "size": 26,
+       "tone": "green"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 120,
+       "size": 38,
+       "parts": [
+        [
+         "dS = ",
+         "a"
+        ],
+        [
+         "r S dt",
+         "drift",
+         "green"
+        ],
+        [
+         " + ",
+         "pl"
+        ],
+        [
+         "σ S dWℚ",
+         "kick"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Same stock. Same sigma. Same source of randomness. But under Q, the drift is the risk-free rate, r, instead of mu.",
+     "do": [
+      {
+       "hl": "q",
+       "part": "drift",
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 186,
+       "text": "only the drift changed: μ → r",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So paths that would end far above where mu would put them become less likely. Paths that end lower become more likely.",
+     "do": [
+      {
+       "box": "u",
+       "x": 70,
+       "y": 240,
+       "w": 300,
+       "h": 90,
+       "text": "high paths",
+       "sub": "a little less likely",
+       "tone": "red"
+      },
+      {
+       "box": "d",
+       "x": 430,
+       "y": 240,
+       "w": 300,
+       "h": 90,
+       "text": "low paths",
+       "sub": "a little more likely",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The volatility term is untouched. How much the price moves around isn't up for renegotiation. Only its centre is.",
+     "do": [
+      {
+       "hl": "q",
+       "part": "kick",
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 390,
+       "text": "σ is the same in both worlds",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Equivalent: same possibilities",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One rule makes this honest. The new odds sheet may not invent a path that couldn't happen. And it may not rule out a path that could.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 60,
+       "y": 70,
+       "w": 320,
+       "h": 100,
+       "text": "impossible under ℙ",
+       "sub": "stays impossible under ℚ",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "e2",
+       "x": 420,
+       "y": 70,
+       "w": 320,
+       "h": 100,
+       "text": "possible under ℙ",
+       "sub": "stays possible under ℚ",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Probability zero stays probability zero, both ways. Two measures that agree like this are called equivalent.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 160,
+       "y": 200,
+       "w": 480,
+       "h": 90,
+       "text": "ℙ and ℚ are equivalent",
+       "sub": "they agree on what can happen at all",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "They only disagree on how likely the possible things are. Same coin, same set of flips, different odds on the betting sheet.",
+     "do": [
+      {
+       "icon": "c",
+       "name": "coin",
+       "x": 350,
+       "y": 305,
+       "s": 0.8,
+       "tone": "amber",
+       "sym": "?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The size of the shift: θ",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How far do you shift? The two wiggles are linked by one simple line.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 70,
+       "size": 36,
+       "parts": [
+        [
+         "Wℚ",
+         "wq",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "Wℙ",
+         "wp",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "θ t",
+         "th",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The Q wiggle is the P wiggle plus a steady shift, theta times time. Theta is the Greek letter theta. Here, it isn't time decay. It's the market price of risk.",
+     "do": [
+      {
+       "hl": "w",
+       "part": "th",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now build theta. On top: mu minus r, the risk premium. The extra return over cash.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 180,
+       "size": 40,
+       "parts": [
+        [
+         "θ = ",
+         "l"
+        ],
+        [
+         "(μ − r)",
+         "top",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "div",
+         null,
+         true
+        ],
+        [
+         "σ",
+         "bot",
+         "purple",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "t",
+       "part": "top",
+       "tone": "blue"
+      },
+      {
+       "note": "tn",
+       "x": 230,
+       "y": 236,
+       "text": "the risk premium",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Underneath: sigma, the yardstick. Dividing by volatility cancels the units, like a z-score from the statistics class.",
+     "do": [
+      {
+       "reveal": "t",
+       "part": [
+        "div",
+        "bot"
+       ]
+      },
+      {
+       "hl": "t",
+       "part": "bot",
+       "tone": "purple"
+      },
+      {
+       "note": "bn",
+       "x": 580,
+       "y": 236,
+       "text": "the yardstick",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So theta is extra return per unit of risk. That's the stock's Sharpe ratio. With our numbers: 8 minus 4 is 4 points. Divide by 20%, and theta is 0.2.",
+     "speak": "So theta is extra return per unit of risk. That's the stock's Sharpe ratio. With our numbers: 8 minus 4 is 4 points. Divide by 20 percent, and theta is nought point two.",
+     "do": [
+      {
+       "hl": "t"
+      },
+      {
+       "box": "tw",
+       "x": 150,
+       "y": 290,
+       "w": 500,
+       "h": 100,
+       "text": "θ = (8% − 4%) ÷ 20% = 0.2",
+       "sub": "= the Sharpe ratio",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: find θ",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, with a new stock. Real-world drift 10%. Cash pays 3%. Volatility 25%. What is theta? Pause and work it out.",
+     "speak": "Your turn, with a new stock. Real world drift 10 percent. Cash pays 3 percent. Volatility 25 percent. What is theta? Pause and work it out.",
+     "ask": {
+      "q": "μ = 10%, r = 3%, σ = 25%. What is θ = (μ − r) ÷ σ?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "i1",
+       "x": 60,
+       "y": 70,
+       "w": 200,
+       "h": 80,
+       "text": "μ = 10%",
+       "tone": "blue"
+      },
+      {
+       "box": "i2",
+       "x": 300,
+       "y": 70,
+       "w": 200,
+       "h": 80,
+       "text": "r = 3%",
+       "tone": "green"
+      },
+      {
+       "box": "i3",
+       "x": 540,
+       "y": 70,
+       "w": 200,
+       "h": 80,
+       "text": "σ = 25%",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "10 minus 3 is 7 points. 0.07 divided by 0.25 is 0.28. So theta is 0.28.",
+     "speak": "10 minus 3 is 7 points. Nought point nought seven divided by nought point two five is nought point two eight. So theta is nought point two eight.",
+     "do": [
+      {
+       "box": "a",
+       "x": 150,
+       "y": 190,
+       "w": 500,
+       "h": 90,
+       "text": "θ = 0.07 ÷ 0.25 = 0.28",
+       "tone": "amber",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Notice what each centre uses. The real-world average price in a year is 100 times e to the 0.10: about 110.52. The risk-neutral one uses only r: 100 times e to the 0.03, about 103.05.",
+     "speak": "Notice what each centre uses. The real world average price in a year is 100 times e to the nought point one: about 110 point 5 2. The risk neutral one uses only r: 100 times e to the nought point nought three, about 103 point nought 5.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 310,
+       "w": 320,
+       "h": 90,
+       "text": "ℙ centre: 110.52",
+       "sub": "uses μ",
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 310,
+       "w": 320,
+       "h": 90,
+       "text": "ℚ centre: 103.05",
+       "sub": "uses only r",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rewrite the same noise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now watch the drift change, one step at a time. Start in the real world.",
+     "do": [
+      {
+       "eq": "s1",
+       "x": 400,
+       "y": 70,
+       "size": 32,
+       "parts": [
+        [
+         "dS = μ S dt + σ S ",
+         "a"
+        ],
+        [
+         "dWℙ",
+         "dw",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "From the shift line, a P wiggle equals a Q wiggle minus theta d t. Swap it in.",
+     "do": [
+      {
+       "hl": "s1",
+       "part": "dw",
+       "tone": "blue"
+      },
+      {
+       "eq": "s2",
+       "x": 400,
+       "y": 150,
+       "size": 32,
+       "parts": [
+        [
+         "dS = μ S dt + σ S ",
+         "a"
+        ],
+        [
+         "(dWℚ − θ dt)",
+         "sw",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Gather the d t pieces. The drift is now mu minus sigma times theta.",
+     "do": [
+      {
+       "hl": "s1"
+      },
+      {
+       "hl": "s2"
+      },
+      {
+       "eq": "s3",
+       "x": 400,
+       "y": 230,
+       "size": 32,
+       "parts": [
+        [
+         "dS = ",
+         "a"
+        ],
+        [
+         "(μ − σθ)",
+         "g",
+         "amber"
+        ],
+        [
+         " S dt + σ S dWℚ",
+         "b"
+        ]
+       ]
+      },
+      {
+       "hl": "s3",
+       "part": "g",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But sigma times theta is just mu minus r, the risk premium. So mu minus the premium leaves r. In numbers: 8% minus 0.2 times 20% is 4%.",
+     "speak": "But sigma times theta is just mu minus r, the risk premium. So mu minus the premium leaves r. In numbers: 8 percent minus nought point two times 20 percent is 4 percent.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 290,
+       "text": "μ − σθ = μ − (μ − r) = r,  so  (8% − 0.2 × 20% = 4%)",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And there it is. The drift is the risk-free rate, and the volatility term never moved.",
+     "speak": "And there it is. The drift is the risk free rate, and the volatility term never moved.",
+     "do": [
+      {
+       "hl": "s3"
+      },
+      {
+       "eq": "s4",
+       "x": 400,
+       "y": 370,
+       "size": 36,
+       "parts": [
+        [
+         "dS = ",
+         "a"
+        ],
+        [
+         "r S dt",
+         "r",
+         "green"
+        ],
+        [
+         " + σ S dWℚ",
+         "b"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Girsanov's theorem",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "But is that allowed? The shifted wiggle has to be a real Brownian motion, or the whole thing is a trick. That's exactly what Girsanov proved in 1960.",
+     "do": [
+      {
+       "note": "g0",
+       "x": 400,
+       "y": 40,
+       "text": "Girsanov's theorem (1960)",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "Wℚ",
+         "wq",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "Wℙ",
+         "wp",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "∫ θ ds",
+         "int",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In words: take a Brownian motion under P, and a well-behaved shift theta. Theta can even change over time. That's why it's written as a sum over time, this curly S.",
+     "do": [
+      {
+       "hl": "g",
+       "part": "int",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then there's an equivalent measure Q under which the shifted process is itself a standard Brownian motion.",
+     "do": [
+      {
+       "hl": "g",
+       "part": "wq",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's the surprising part. It isn't just something that looks random. It keeps every defining property: increments that average zero, variance that grows with time, and no memory from one step to the next.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 220,
+       "w": 230,
+       "h": 100,
+       "text": "average\nzero",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "b2",
+       "x": 285,
+       "y": 220,
+       "w": 230,
+       "h": 100,
+       "text": "variance\n= t",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "b3",
+       "x": 530,
+       "y": 220,
+       "w": 230,
+       "h": 100,
+       "text": "independent\nsteps",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "As long as you reweight the odds to match.",
+     "do": [
+      {
+       "note": "g9",
+       "x": 400,
+       "y": 380,
+       "text": "…once the odds are reweighted to match",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The exchange rate between odds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what does the reweighting? A factor with a long name: the Radon-Nikodym derivative. Think of it as an exchange rate between the two odds sheets.",
+     "speak": "So what does the reweighting? A factor with a long name: the Radon Nikodym derivative. Think of it as an exchange rate between the two odds sheets.",
+     "do": [
+      {
+       "eq": "rn",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "dℚ/dℙ",
+         "l",
+         "amber"
+        ],
+        [
+         " = exp(",
+         "o",
+         null,
+         true
+        ],
+        [
+         "−θ Wℙ(T)",
+         "a",
+         null,
+         true
+        ],
+        [
+         "  −  ½θ² T",
+         "b",
+         null,
+         true
+        ],
+        [
+         ")",
+         "c",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Multiply a path's real-world odds by it, and you get that path's risk-neutral odds.",
+     "speak": "Multiply a path's real world odds by it, and you get that path's risk neutral odds.",
+     "do": [
+      {
+       "reveal": "rn",
+       "part": [
+        "o",
+        "a",
+        "b",
+        "c"
+       ]
+      },
+      {
+       "note": "x",
+       "x": 400,
+       "y": 126,
+       "text": "ℙ-odds of a path × this factor = ℚ-odds",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Look at the first piece: minus theta times where the noise ended up. Here's an example, with theta at 0.2 over one year. A path whose noise ended up one unit high gets its odds multiplied by about 0.8.",
+     "speak": "Look at the first piece: minus theta times where the noise ended up. Here's an example, with theta at nought point two over one year. A path whose noise ended up one unit high gets its odds multiplied by about nought point eight.",
+     "do": [
+      {
+       "hl": "rn",
+       "part": "a",
+       "tone": "amber"
+      },
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 180,
+       "w": 320,
+       "h": 100,
+       "text": "noise ended +1",
+       "sub": "odds × about 0.8",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A path whose noise ended up one unit low gets multiplied by about 1.2. High paths get a little less likely. Low paths, a little more.",
+     "speak": "A path whose noise ended up one unit low gets multiplied by about 1 point 2. High paths get a little less likely. Low paths, a little more.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 420,
+       "y": 180,
+       "w": 320,
+       "h": 100,
+       "text": "noise ended −1",
+       "sub": "odds × about 1.2",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Proving this factor works takes real stochastic calculus, and a technical rule called Novikov's condition, so that no probability leaks away. That's beyond this class. What matters: it exists, and it's unique for a given theta.",
+     "speak": "Proving this factor works takes real stochastic calculus, and a technical rule called Novikov's condition, so that no probability leaks away. That's beyond this class. What matters: it exists, and it's unique for a given theta.",
+     "do": [
+      {
+       "hl": "rn"
+      },
+      {
+       "box": "nv",
+       "x": 140,
+       "y": 310,
+       "w": 520,
+       "h": 90,
+       "text": "it exists, and is unique for each θ",
+       "sub": "(Novikov's condition: no probability leaks)",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The picture: same shape, new centre",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole idea in one picture. A stock at 100 today. This is where it might be in a year. The blue curve is the real world: drift 8%, volatility 20%.",
+     "speak": "Here's the whole idea in one picture. A stock at 100 today. This is where it might be in a year. The blue curve is the real world: drift 8 percent, volatility 20 percent.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "price in one year, for a stock at 100 today",
+       "xd": [
+        60,
+        170
+       ],
+       "yd": [
+        0,
+        2.6
+       ],
+       "yt": [],
+       "xt": [
+        [
+         80,
+         "80"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         120,
+         "120"
+        ],
+        [
+         140,
+         "140"
+        ],
+        [
+         160,
+         "160"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "sp",
+       "chart": "d",
+       "pts": [
+        [
+         62.0,
+         0.0863
+        ],
+        [
+         63.34,
+         0.112
+        ],
+        [
+         64.68,
+         0.143
+        ],
+        [
+         66.03,
+         0.1797
+        ],
+        [
+         67.37,
+         0.2226
+        ],
+        [
+         68.71,
+         0.2718
+        ],
+        [
+         70.05,
+         0.3275
+        ],
+        [
+         71.39,
+         0.3897
+        ],
+        [
+         72.73,
+         0.4581
+        ],
+        [
+         74.08,
+         0.5325
+        ],
+        [
+         75.42,
+         0.6123
+        ],
+        [
+         76.76,
+         0.6968
+        ],
+        [
+         78.1,
+         0.7853
+        ],
+        [
+         79.44,
+         0.8767
+        ],
+        [
+         80.78,
+         0.9701
+        ],
+        [
+         82.13,
+         1.0644
+        ],
+        [
+         83.47,
+         1.1583
+        ],
+        [
+         84.81,
+         1.2508
+        ],
+        [
+         86.15,
+         1.3408
+        ],
+        [
+         87.49,
+         1.427
+        ],
+        [
+         88.84,
+         1.5085
+        ],
+        [
+         90.18,
+         1.5844
+        ],
+        [
+         91.52,
+         1.6537
+        ],
+        [
+         92.86,
+         1.7158
+        ],
+        [
+         94.2,
+         1.7701
+        ],
+        [
+         95.54,
+         1.8162
+        ],
+        [
+         96.89,
+         1.8537
+        ],
+        [
+         98.23,
+         1.8824
+        ],
+        [
+         99.57,
+         1.9024
+        ],
+        [
+         100.91,
+         1.9136
+        ],
+        [
+         102.25,
+         1.9164
+        ],
+        [
+         103.59,
+         1.9109
+        ],
+        [
+         104.94,
+         1.8976
+        ],
+        [
+         106.28,
+         1.8769
+        ],
+        [
+         107.62,
+         1.8493
+        ],
+        [
+         108.96,
+         1.8154
+        ],
+        [
+         110.3,
+         1.7759
+        ],
+        [
+         111.65,
+         1.7313
+        ],
+        [
+         112.99,
+         1.6823
+        ],
+        [
+         114.33,
+         1.6295
+        ],
+        [
+         115.67,
+         1.5736
+        ],
+        [
+         117.01,
+         1.5151
+        ],
+        [
+         118.35,
+         1.4547
+        ],
+        [
+         119.7,
+         1.3928
+        ],
+        [
+         121.04,
+         1.3301
+        ],
+        [
+         122.38,
+         1.267
+        ],
+        [
+         123.72,
+         1.2039
+        ],
+        [
+         125.06,
+         1.1412
+        ],
+        [
+         126.41,
+         1.0793
+        ],
+        [
+         127.75,
+         1.0185
+        ],
+        [
+         129.09,
+         0.9591
+        ],
+        [
+         130.43,
+         0.9013
+        ],
+        [
+         131.77,
+         0.8453
+        ],
+        [
+         133.11,
+         0.7912
+        ],
+        [
+         134.46,
+         0.7392
+        ],
+        [
+         135.8,
+         0.6894
+        ],
+        [
+         137.14,
+         0.6418
+        ],
+        [
+         138.48,
+         0.5965
+        ],
+        [
+         139.82,
+         0.5535
+        ],
+        [
+         141.16,
+         0.5128
+        ],
+        [
+         142.51,
+         0.4744
+        ],
+        [
+         143.85,
+         0.4382
+        ],
+        [
+         145.19,
+         0.4041
+        ],
+        [
+         146.53,
+         0.3722
+        ],
+        [
+         147.87,
+         0.3424
+        ],
+        [
+         149.22,
+         0.3146
+        ],
+        [
+         150.56,
+         0.2886
+        ],
+        [
+         151.9,
+         0.2645
+        ],
+        [
+         153.24,
+         0.2421
+        ],
+        [
+         154.58,
+         0.2213
+        ],
+        [
+         155.92,
+         0.2021
+        ],
+        [
+         157.27,
+         0.1844
+        ],
+        [
+         158.61,
+         0.1681
+        ],
+        [
+         159.95,
+         0.153
+        ],
+        [
+         161.29,
+         0.1392
+        ],
+        [
+         162.63,
+         0.1265
+        ],
+        [
+         163.97,
+         0.1148
+        ],
+        [
+         165.32,
+         0.1042
+        ],
+        [
+         166.66,
+         0.0944
+        ],
+        [
+         168.0,
+         0.0855
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1600,
+       "label": "real world ℙ",
+       "lat": [
+        130.32870676749587,
+        1.1881680000000001
+       ],
+       "ldy": -14
+      },
+      {
+       "dot": "dp",
+       "chart": "d",
+       "at": [
+        108.3,
+        0.08
+       ],
+       "text": "ℙ average 108.3",
+       "dy": -34,
+       "dx": 6,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The green curve is risk-neutral: drift 4%, the cash rate, and the same 20% volatility.",
+     "speak": "The green curve is risk neutral: drift 4 percent, the cash rate, and the same 20 percent volatility.",
+     "do": [
+      {
+       "series": "sq",
+       "chart": "d",
+       "pts": [
+        [
+         62.0,
+         0.1449
+        ],
+        [
+         63.34,
+         0.1841
+        ],
+        [
+         64.68,
+         0.2301
+        ],
+        [
+         66.03,
+         0.2833
+        ],
+        [
+         67.37,
+         0.3439
+        ],
+        [
+         68.71,
+         0.4117
+        ],
+        [
+         70.05,
+         0.4866
+        ],
+        [
+         71.39,
+         0.5681
+        ],
+        [
+         72.73,
+         0.6556
+        ],
+        [
+         74.08,
+         0.7482
+        ],
+        [
+         75.42,
+         0.845
+        ],
+        [
+         76.76,
+         0.9449
+        ],
+        [
+         78.1,
+         1.0465
+        ],
+        [
+         79.44,
+         1.1486
+        ],
+        [
+         80.78,
+         1.2499
+        ],
+        [
+         82.13,
+         1.3489
+        ],
+        [
+         83.47,
+         1.4444
+        ],
+        [
+         84.81,
+         1.5351
+        ],
+        [
+         86.15,
+         1.6198
+        ],
+        [
+         87.49,
+         1.6975
+        ],
+        [
+         88.84,
+         1.7674
+        ],
+        [
+         90.18,
+         1.8286
+        ],
+        [
+         91.52,
+         1.8807
+        ],
+        [
+         92.86,
+         1.9231
+        ],
+        [
+         94.2,
+         1.9558
+        ],
+        [
+         95.54,
+         1.9785
+        ],
+        [
+         96.89,
+         1.9913
+        ],
+        [
+         98.23,
+         1.9946
+        ],
+        [
+         99.57,
+         1.9886
+        ],
+        [
+         100.91,
+         1.9737
+        ],
+        [
+         102.25,
+         1.9506
+        ],
+        [
+         103.59,
+         1.9199
+        ],
+        [
+         104.94,
+         1.8821
+        ],
+        [
+         106.28,
+         1.838
+        ],
+        [
+         107.62,
+         1.7885
+        ],
+        [
+         108.96,
+         1.7341
+        ],
+        [
+         110.3,
+         1.6757
+        ],
+        [
+         111.65,
+         1.614
+        ],
+        [
+         112.99,
+         1.5497
+        ],
+        [
+         114.33,
+         1.4835
+        ],
+        [
+         115.67,
+         1.4159
+        ],
+        [
+         117.01,
+         1.3477
+        ],
+        [
+         118.35,
+         1.2793
+        ],
+        [
+         119.7,
+         1.2111
+        ],
+        [
+         121.04,
+         1.1438
+        ],
+        [
+         122.38,
+         1.0775
+        ],
+        [
+         123.72,
+         1.0128
+        ],
+        [
+         125.06,
+         0.9497
+        ],
+        [
+         126.41,
+         0.8887
+        ],
+        [
+         127.75,
+         0.8298
+        ],
+        [
+         129.09,
+         0.7733
+        ],
+        [
+         130.43,
+         0.7192
+        ],
+        [
+         131.77,
+         0.6676
+        ],
+        [
+         133.11,
+         0.6186
+        ],
+        [
+         134.46,
+         0.5722
+        ],
+        [
+         135.8,
+         0.5284
+        ],
+        [
+         137.14,
+         0.4871
+        ],
+        [
+         138.48,
+         0.4484
+        ],
+        [
+         139.82,
+         0.412
+        ],
+        [
+         141.16,
+         0.3781
+        ],
+        [
+         142.51,
+         0.3465
+        ],
+        [
+         143.85,
+         0.317
+        ],
+        [
+         145.19,
+         0.2897
+        ],
+        [
+         146.53,
+         0.2644
+        ],
+        [
+         147.87,
+         0.241
+        ],
+        [
+         149.22,
+         0.2194
+        ],
+        [
+         150.56,
+         0.1995
+        ],
+        [
+         151.9,
+         0.1812
+        ],
+        [
+         153.24,
+         0.1644
+        ],
+        [
+         154.58,
+         0.149
+        ],
+        [
+         155.92,
+         0.1349
+        ],
+        [
+         157.27,
+         0.122
+        ],
+        [
+         158.61,
+         0.1103
+        ],
+        [
+         159.95,
+         0.0996
+        ],
+        [
+         161.29,
+         0.0898
+        ],
+        [
+         162.63,
+         0.0809
+        ],
+        [
+         163.97,
+         0.0729
+        ],
+        [
+         165.32,
+         0.0656
+        ],
+        [
+         166.66,
+         0.059
+        ],
+        [
+         168.0,
+         0.053
+        ]
+       ],
+       "tone": "green",
+       "ms": 1600,
+       "label": "risk-neutral ℚ",
+       "lat": [
+        78.08107741923882,
+        1.2366519999999999
+       ],
+       "ldy": -14
+      },
+      {
+       "dot": "dq",
+       "chart": "d",
+       "at": [
+        104.1,
+        0.08
+       ],
+       "text": "ℚ average 104.1",
+       "dy": -34,
+       "dx": -6,
+       "anchor": "end",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Same shape. Same width. Only the centre moved. The green centre is 100 times e to the r T, with no mu in it at all.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "same width: σ untouched · green centre = S₀ e^(rT), no μ",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Prices come from the green curve. Forecasts come from the blue one.",
+     "do": [
+      {
+       "pulse": "sq"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Predict: a more bullish world",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Predict first. Keep cash at 4% and volatility at 20%. Investors get more bullish, and the real-world drift rises from 8% to 12%. What happens to the green, risk-neutral curve? Pause and decide.",
+     "speak": "Predict first. Keep cash at 4 percent and volatility at 20 percent. Investors get more bullish, and the real world drift rises from 8 percent to 12 percent. What happens to the green, risk neutral curve? Pause and decide.",
+     "ask": {
+      "q": "μ rises from 8% to 12%; r and σ stay. What happens to the green ℚ curve?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "chart": "d",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "price in one year: drift 8% → 12%",
+       "xd": [
+        60,
+        170
+       ],
+       "yd": [
+        0,
+        2.6
+       ],
+       "yt": [],
+       "xt": [
+        [
+         80,
+         "80"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         120,
+         "120"
+        ],
+        [
+         140,
+         "140"
+        ],
+        [
+         160,
+         "160"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "sq",
+       "chart": "d",
+       "pts": [
+        [
+         62.0,
+         0.1449
+        ],
+        [
+         63.34,
+         0.1841
+        ],
+        [
+         64.68,
+         0.2301
+        ],
+        [
+         66.03,
+         0.2833
+        ],
+        [
+         67.37,
+         0.3439
+        ],
+        [
+         68.71,
+         0.4117
+        ],
+        [
+         70.05,
+         0.4866
+        ],
+        [
+         71.39,
+         0.5681
+        ],
+        [
+         72.73,
+         0.6556
+        ],
+        [
+         74.08,
+         0.7482
+        ],
+        [
+         75.42,
+         0.845
+        ],
+        [
+         76.76,
+         0.9449
+        ],
+        [
+         78.1,
+         1.0465
+        ],
+        [
+         79.44,
+         1.1486
+        ],
+        [
+         80.78,
+         1.2499
+        ],
+        [
+         82.13,
+         1.3489
+        ],
+        [
+         83.47,
+         1.4444
+        ],
+        [
+         84.81,
+         1.5351
+        ],
+        [
+         86.15,
+         1.6198
+        ],
+        [
+         87.49,
+         1.6975
+        ],
+        [
+         88.84,
+         1.7674
+        ],
+        [
+         90.18,
+         1.8286
+        ],
+        [
+         91.52,
+         1.8807
+        ],
+        [
+         92.86,
+         1.9231
+        ],
+        [
+         94.2,
+         1.9558
+        ],
+        [
+         95.54,
+         1.9785
+        ],
+        [
+         96.89,
+         1.9913
+        ],
+        [
+         98.23,
+         1.9946
+        ],
+        [
+         99.57,
+         1.9886
+        ],
+        [
+         100.91,
+         1.9737
+        ],
+        [
+         102.25,
+         1.9506
+        ],
+        [
+         103.59,
+         1.9199
+        ],
+        [
+         104.94,
+         1.8821
+        ],
+        [
+         106.28,
+         1.838
+        ],
+        [
+         107.62,
+         1.7885
+        ],
+        [
+         108.96,
+         1.7341
+        ],
+        [
+         110.3,
+         1.6757
+        ],
+        [
+         111.65,
+         1.614
+        ],
+        [
+         112.99,
+         1.5497
+        ],
+        [
+         114.33,
+         1.4835
+        ],
+        [
+         115.67,
+         1.4159
+        ],
+        [
+         117.01,
+         1.3477
+        ],
+        [
+         118.35,
+         1.2793
+        ],
+        [
+         119.7,
+         1.2111
+        ],
+        [
+         121.04,
+         1.1438
+        ],
+        [
+         122.38,
+         1.0775
+        ],
+        [
+         123.72,
+         1.0128
+        ],
+        [
+         125.06,
+         0.9497
+        ],
+        [
+         126.41,
+         0.8887
+        ],
+        [
+         127.75,
+         0.8298
+        ],
+        [
+         129.09,
+         0.7733
+        ],
+        [
+         130.43,
+         0.7192
+        ],
+        [
+         131.77,
+         0.6676
+        ],
+        [
+         133.11,
+         0.6186
+        ],
+        [
+         134.46,
+         0.5722
+        ],
+        [
+         135.8,
+         0.5284
+        ],
+        [
+         137.14,
+         0.4871
+        ],
+        [
+         138.48,
+         0.4484
+        ],
+        [
+         139.82,
+         0.412
+        ],
+        [
+         141.16,
+         0.3781
+        ],
+        [
+         142.51,
+         0.3465
+        ],
+        [
+         143.85,
+         0.317
+        ],
+        [
+         145.19,
+         0.2897
+        ],
+        [
+         146.53,
+         0.2644
+        ],
+        [
+         147.87,
+         0.241
+        ],
+        [
+         149.22,
+         0.2194
+        ],
+        [
+         150.56,
+         0.1995
+        ],
+        [
+         151.9,
+         0.1812
+        ],
+        [
+         153.24,
+         0.1644
+        ],
+        [
+         154.58,
+         0.149
+        ],
+        [
+         155.92,
+         0.1349
+        ],
+        [
+         157.27,
+         0.122
+        ],
+        [
+         158.61,
+         0.1103
+        ],
+        [
+         159.95,
+         0.0996
+        ],
+        [
+         161.29,
+         0.0898
+        ],
+        [
+         162.63,
+         0.0809
+        ],
+        [
+         163.97,
+         0.0729
+        ],
+        [
+         165.32,
+         0.0656
+        ],
+        [
+         166.66,
+         0.059
+        ],
+        [
+         168.0,
+         0.053
+        ]
+       ],
+       "tone": "green",
+       "ms": 900
+      },
+      {
+       "series": "sp",
+       "chart": "d",
+       "pts": [
+        [
+         62.0,
+         0.0863
+        ],
+        [
+         63.34,
+         0.112
+        ],
+        [
+         64.68,
+         0.143
+        ],
+        [
+         66.03,
+         0.1797
+        ],
+        [
+         67.37,
+         0.2226
+        ],
+        [
+         68.71,
+         0.2718
+        ],
+        [
+         70.05,
+         0.3275
+        ],
+        [
+         71.39,
+         0.3897
+        ],
+        [
+         72.73,
+         0.4581
+        ],
+        [
+         74.08,
+         0.5325
+        ],
+        [
+         75.42,
+         0.6123
+        ],
+        [
+         76.76,
+         0.6968
+        ],
+        [
+         78.1,
+         0.7853
+        ],
+        [
+         79.44,
+         0.8767
+        ],
+        [
+         80.78,
+         0.9701
+        ],
+        [
+         82.13,
+         1.0644
+        ],
+        [
+         83.47,
+         1.1583
+        ],
+        [
+         84.81,
+         1.2508
+        ],
+        [
+         86.15,
+         1.3408
+        ],
+        [
+         87.49,
+         1.427
+        ],
+        [
+         88.84,
+         1.5085
+        ],
+        [
+         90.18,
+         1.5844
+        ],
+        [
+         91.52,
+         1.6537
+        ],
+        [
+         92.86,
+         1.7158
+        ],
+        [
+         94.2,
+         1.7701
+        ],
+        [
+         95.54,
+         1.8162
+        ],
+        [
+         96.89,
+         1.8537
+        ],
+        [
+         98.23,
+         1.8824
+        ],
+        [
+         99.57,
+         1.9024
+        ],
+        [
+         100.91,
+         1.9136
+        ],
+        [
+         102.25,
+         1.9164
+        ],
+        [
+         103.59,
+         1.9109
+        ],
+        [
+         104.94,
+         1.8976
+        ],
+        [
+         106.28,
+         1.8769
+        ],
+        [
+         107.62,
+         1.8493
+        ],
+        [
+         108.96,
+         1.8154
+        ],
+        [
+         110.3,
+         1.7759
+        ],
+        [
+         111.65,
+         1.7313
+        ],
+        [
+         112.99,
+         1.6823
+        ],
+        [
+         114.33,
+         1.6295
+        ],
+        [
+         115.67,
+         1.5736
+        ],
+        [
+         117.01,
+         1.5151
+        ],
+        [
+         118.35,
+         1.4547
+        ],
+        [
+         119.7,
+         1.3928
+        ],
+        [
+         121.04,
+         1.3301
+        ],
+        [
+         122.38,
+         1.267
+        ],
+        [
+         123.72,
+         1.2039
+        ],
+        [
+         125.06,
+         1.1412
+        ],
+        [
+         126.41,
+         1.0793
+        ],
+        [
+         127.75,
+         1.0185
+        ],
+        [
+         129.09,
+         0.9591
+        ],
+        [
+         130.43,
+         0.9013
+        ],
+        [
+         131.77,
+         0.8453
+        ],
+        [
+         133.11,
+         0.7912
+        ],
+        [
+         134.46,
+         0.7392
+        ],
+        [
+         135.8,
+         0.6894
+        ],
+        [
+         137.14,
+         0.6418
+        ],
+        [
+         138.48,
+         0.5965
+        ],
+        [
+         139.82,
+         0.5535
+        ],
+        [
+         141.16,
+         0.5128
+        ],
+        [
+         142.51,
+         0.4744
+        ],
+        [
+         143.85,
+         0.4382
+        ],
+        [
+         145.19,
+         0.4041
+        ],
+        [
+         146.53,
+         0.3722
+        ],
+        [
+         147.87,
+         0.3424
+        ],
+        [
+         149.22,
+         0.3146
+        ],
+        [
+         150.56,
+         0.2886
+        ],
+        [
+         151.9,
+         0.2645
+        ],
+        [
+         153.24,
+         0.2421
+        ],
+        [
+         154.58,
+         0.2213
+        ],
+        [
+         155.92,
+         0.2021
+        ],
+        [
+         157.27,
+         0.1844
+        ],
+        [
+         158.61,
+         0.1681
+        ],
+        [
+         159.95,
+         0.153
+        ],
+        [
+         161.29,
+         0.1392
+        ],
+        [
+         162.63,
+         0.1265
+        ],
+        [
+         163.97,
+         0.1148
+        ],
+        [
+         165.32,
+         0.1042
+        ],
+        [
+         166.66,
+         0.0944
+        ],
+        [
+         168.0,
+         0.0855
+        ]
+       ],
+       "tone": "blue",
+       "ms": 900,
+       "dash": true
+      },
+      {
+       "note": "lg1",
+       "chart": "d",
+       "at": [
+        136,
+        2.25
+       ],
+       "text": "green: ℚ (risk-neutral)",
+       "tone": "green",
+       "size": 18,
+       "anchor": "start"
+      },
+      {
+       "note": "lg2",
+       "chart": "d",
+       "at": [
+        136,
+        1.95
+       ],
+       "text": "dashed: ℙ at 8%",
+       "tone": "blue",
+       "size": 18,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "It stays exactly where it is. Its centre depends on the cash rate, and its width on sigma. Neither changed. Only the blue curve moves right.",
+     "do": [
+      {
+       "series": "sp2",
+       "chart": "d",
+       "pts": [
+        [
+         62.0,
+         0.0494
+        ],
+        [
+         63.34,
+         0.0655
+        ],
+        [
+         64.68,
+         0.0854
+        ],
+        [
+         66.03,
+         0.1095
+        ],
+        [
+         67.37,
+         0.1384
+        ],
+        [
+         68.71,
+         0.1724
+        ],
+        [
+         70.05,
+         0.2118
+        ],
+        [
+         71.39,
+         0.2568
+        ],
+        [
+         72.73,
+         0.3076
+        ],
+        [
+         74.08,
+         0.3641
+        ],
+        [
+         75.42,
+         0.4263
+        ],
+        [
+         76.76,
+         0.4938
+        ],
+        [
+         78.1,
+         0.5662
+        ],
+        [
+         79.44,
+         0.6429
+        ],
+        [
+         80.78,
+         0.7235
+        ],
+        [
+         82.13,
+         0.8069
+        ],
+        [
+         83.47,
+         0.8925
+        ],
+        [
+         84.81,
+         0.9793
+        ],
+        [
+         86.15,
+         1.0663
+        ],
+        [
+         87.49,
+         1.1525
+        ],
+        [
+         88.84,
+         1.2371
+        ],
+        [
+         90.18,
+         1.3189
+        ],
+        [
+         91.52,
+         1.3971
+        ],
+        [
+         92.86,
+         1.4708
+        ],
+        [
+         94.2,
+         1.5393
+        ],
+        [
+         95.54,
+         1.6019
+        ],
+        [
+         96.89,
+         1.6579
+        ],
+        [
+         98.23,
+         1.7069
+        ],
+        [
+         99.57,
+         1.7486
+        ],
+        [
+         100.91,
+         1.7826
+        ],
+        [
+         102.25,
+         1.8089
+        ],
+        [
+         103.59,
+         1.8274
+        ],
+        [
+         104.94,
+         1.8381
+        ],
+        [
+         106.28,
+         1.8413
+        ],
+        [
+         107.62,
+         1.8372
+        ],
+        [
+         108.96,
+         1.8261
+        ],
+        [
+         110.3,
+         1.8083
+        ],
+        [
+         111.65,
+         1.7843
+        ],
+        [
+         112.99,
+         1.7547
+        ],
+        [
+         114.33,
+         1.7198
+        ],
+        [
+         115.67,
+         1.6803
+        ],
+        [
+         117.01,
+         1.6366
+        ],
+        [
+         118.35,
+         1.5893
+        ],
+        [
+         119.7,
+         1.539
+        ],
+        [
+         121.04,
+         1.4862
+        ],
+        [
+         122.38,
+         1.4313
+        ],
+        [
+         123.72,
+         1.3749
+        ],
+        [
+         125.06,
+         1.3175
+        ],
+        [
+         126.41,
+         1.2594
+        ],
+        [
+         127.75,
+         1.2011
+        ],
+        [
+         129.09,
+         1.1429
+        ],
+        [
+         130.43,
+         1.0852
+        ],
+        [
+         131.77,
+         1.0282
+        ],
+        [
+         133.11,
+         0.9722
+        ],
+        [
+         134.46,
+         0.9175
+        ],
+        [
+         135.8,
+         0.8642
+        ],
+        [
+         137.14,
+         0.8125
+        ],
+        [
+         138.48,
+         0.7626
+        ],
+        [
+         139.82,
+         0.7145
+        ],
+        [
+         141.16,
+         0.6683
+        ],
+        [
+         142.51,
+         0.624
+        ],
+        [
+         143.85,
+         0.5818
+        ],
+        [
+         145.19,
+         0.5417
+        ],
+        [
+         146.53,
+         0.5035
+        ],
+        [
+         147.87,
+         0.4674
+        ],
+        [
+         149.22,
+         0.4333
+        ],
+        [
+         150.56,
+         0.4011
+        ],
+        [
+         151.9,
+         0.3709
+        ],
+        [
+         153.24,
+         0.3424
+        ],
+        [
+         154.58,
+         0.3158
+        ],
+        [
+         155.92,
+         0.2909
+        ],
+        [
+         157.27,
+         0.2677
+        ],
+        [
+         158.61,
+         0.2461
+        ],
+        [
+         159.95,
+         0.2259
+        ],
+        [
+         161.29,
+         0.2072
+        ],
+        [
+         162.63,
+         0.1899
+        ],
+        [
+         163.97,
+         0.1738
+        ],
+        [
+         165.32,
+         0.1589
+        ],
+        [
+         166.66,
+         0.1452
+        ],
+        [
+         168.0,
+         0.1326
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400
+      },
+      {
+       "note": "lg3",
+       "chart": "d",
+       "at": [
+        136,
+        1.65
+       ],
+       "text": "solid: ℙ at 12%",
+       "tone": "blue",
+       "size": 18,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The shift between them grows. Theta goes from 0.2 to 0.4. And that's why a bullish view leaves the option's price unchanged.",
+     "speak": "The shift between them grows. Theta goes from nought point two to nought point four. And that's why a bullish view leaves the option's price unchanged.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "θ: (8 − 4) ÷ 20 = 0.2  →  (12 − 4) ÷ 20 = 0.4",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why r? Discount the price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Girsanov allows any shift. So why pick the one that lands the drift exactly on r? Because it's the only one that makes the price, in today's money, a fair game.",
+     "do": [
+      {
+       "note": "h",
+       "x": 400,
+       "y": 40,
+       "text": "why this shift, and no other?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First, discount the price. Multiply by e to the minus r t, just as in the time value of money class. Call it S tilde: the price in today's dollars.",
+     "do": [
+      {
+       "eq": "dc",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "S̃ = ",
+         "l",
+         "amber"
+        ],
+        [
+         "e^(−rt)",
+         "df"
+        ],
+        [
+         " S",
+         "s"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now take its change. The product rule gives two pieces. One from the discount factor shrinking. One from the price moving. No Itô term is needed here, because e to the minus r t isn't random.",
+     "speak": "Now take its change. The product rule gives two pieces. One from the discount factor shrinking. One from the price moving. No Ito term is needed here, because e to the minus r t isn't random.",
+     "do": [
+      {
+       "eq": "p1",
+       "x": 400,
+       "y": 170,
+       "size": 30,
+       "parts": [
+        [
+         "dS̃ = ",
+         "l"
+        ],
+        [
+         "−r S̃ dt",
+         "a",
+         "red"
+        ],
+        [
+         "  +  ",
+         "p"
+        ],
+        [
+         "e^(−rt) dS",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Put in the price's change under Q: r S d t, plus the kick. And e to the minus r t, times S, is just S tilde again.",
+     "do": [
+      {
+       "hl": "p1"
+      },
+      {
+       "eq": "p2",
+       "x": 400,
+       "y": 240,
+       "size": 30,
+       "parts": [
+        [
+         "dS̃ = ",
+         "l"
+        ],
+        [
+         "−r S̃ dt",
+         "a"
+        ],
+        [
+         "  +  ",
+         "p"
+        ],
+        [
+         "r S̃ dt",
+         "b"
+        ],
+        [
+         "  +  σ S̃ dWℚ",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Look. Minus r S tilde d t, and plus r S tilde d t. The two drifts cancel exactly.",
+     "do": [
+      {
+       "hl": "p2",
+       "part": [
+        "a",
+        "b"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "x",
+       "x": 400,
+       "y": 290,
+       "text": "the two drifts cancel",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Only noise is left. The discounted price has no drift at all.",
+     "do": [
+      {
+       "hl": "p2"
+      },
+      {
+       "eq": "p3",
+       "x": 400,
+       "y": 370,
+       "size": 38,
+       "parts": [
+        [
+         "dS̃ = ",
+         "l"
+        ],
+        [
+         "σ S̃ dWℚ",
+         "a",
+         "green"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A fair game: the martingale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A process with no drift is called a martingale. That's a fair game: knowing everything so far gives you no edge on the next move.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 80,
+       "size": 36,
+       "parts": [
+        [
+         "𝔼ℚ[ ",
+         "e",
+         "green"
+        ],
+        [
+         "S̃(T)",
+         "f"
+        ],
+        [
+         " | ",
+         "bar"
+        ],
+        [
+         "ℱ(t)",
+         "info",
+         "purple"
+        ],
+        [
+         " ]",
+         "c",
+         "green"
+        ],
+        [
+         "  =  ",
+         "eq",
+         null,
+         true
+        ],
+        [
+         "S̃(t)",
+         "now",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read it left to right. The expected value under Q, of the discounted price at a later time, given everything known up to now.",
+     "do": [
+      {
+       "hl": "m",
+       "part": [
+        "e",
+        "f",
+        "c"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 136,
+       "text": "expected future discounted price, given all we know",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. What is that best guess equal to? Pause and decide.",
+     "ask": {
+      "q": "Under ℚ, what is the best guess for the future discounted price?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "It's simply today's discounted price. No predictable drift is left after discounting.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "eq",
+        "now"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": "now",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You've seen this before, in the market efficiency class. There, a fair game was a claim about real markets, under P, that you test with data. Here it's true by construction. That's why Q was built this way.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "box": "e1",
+       "x": 60,
+       "y": 200,
+       "w": 320,
+       "h": 110,
+       "text": "EMH class: under ℙ",
+       "sub": "a claim to test",
+       "tone": "blue"
+      },
+      {
+       "box": "e2",
+       "x": 420,
+       "y": 200,
+       "w": 320,
+       "h": 110,
+       "text": "here: under ℚ",
+       "sub": "true by construction",
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 370,
+       "text": "same fair game, different reason",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The price: an average under ℚ",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the payoff. No arbitrage, meaning no free money, forces every derivative's discounted price to be a fair game under Q too. Harrison and Kreps showed that in 1979.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 90,
+       "size": 42,
+       "parts": [
+        [
+         "V₀",
+         "v0",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "e^(−rT)",
+         "df",
+         null,
+         true
+        ],
+        [
+         " 𝔼ℚ[ ",
+         "o",
+         null,
+         true
+        ],
+        [
+         "V(T)",
+         "vt",
+         null,
+         true
+        ],
+        [
+         " ]",
+         "c",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the price today, V nought, is this. Start with V of T, the payoff at expiry.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "vt"
+      },
+      {
+       "hl": "v",
+       "part": [
+        "v0",
+        "vt"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Average it under Q, the risk-neutral odds. Never under P.",
+     "speak": "Average it under Q, the risk neutral odds. Never under P.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": [
+        "o",
+        "c"
+       ]
+      },
+      {
+       "hl": "v",
+       "part": [
+        "o",
+        "vt",
+        "c"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then bring it back to today's money at the risk-free rate.",
+     "speak": "Then bring it back to today's money at the risk free rate.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "df"
+      },
+      {
+       "hl": "v",
+       "part": "df",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Look for mu. It isn't there. Not as an approximation, but because r is exactly the drift that makes the discounted price a fair game. Pricing needs a volatility, never a forecast.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "box": "nm",
+       "x": 150,
+       "y": 200,
+       "w": 500,
+       "h": 100,
+       "text": "μ appears nowhere",
+       "sub": "a volatility, never a forecast",
+       "tone": "green",
+       "size": 26
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "price = ℚ-average payoff, discounted at r",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "N(d₂) is a real number",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to N of d two. Under Q, the log price in T years is bell-shaped, centred on log S nought plus r minus sigma squared over two, times T.",
+     "speak": "Back to N of d two. Under Q, the log price in T years is bell shaped, centred on log S nought plus r minus sigma squared over two, times T.",
+     "do": [
+      {
+       "eq": "n",
+       "x": 400,
+       "y": 70,
+       "size": 34,
+       "parts": [
+        [
+         "N(d₂)",
+         "a",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "ℚ",
+         "q",
+         "green"
+        ],
+        [
+         "(S(T) > K)",
+         "b"
+        ]
+       ]
+      },
+      {
+       "note": "c1",
+       "x": 400,
+       "y": 130,
+       "text": "ℚ: centred on ln S₀ + (r − σ²/2)T",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So N of d two is exactly the chance, under Q, that the price ends above the strike, K. A real, well-defined probability.",
+     "do": [
+      {
+       "hl": "n",
+       "part": [
+        "q",
+        "b"
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. Why isn't N of d two the real-world chance the option finishes in the money? Pause and think.",
+     "speak": "A self test question. Why isn't N of d two the real world chance the option finishes in the money? Pause and think.",
+     "ask": {
+      "q": "Why is N(d₂) not the real-world chance of finishing in the money?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hl": "n"
+      }
+     ]
+    },
+    {
+     "say": "Because it uses r, not mu. The real-world chance uses mu, and for a risky stock mu is usually higher. So the real-world chance is usually higher too. They match only when mu equals r, and theta is zero.",
+     "do": [
+      {
+       "note": "c2",
+       "x": 400,
+       "y": 180,
+       "text": "ℙ: centred on ln S₀ + (μ − σ²/2)T",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "k",
+       "x": 150,
+       "y": 220,
+       "w": 500,
+       "h": 90,
+       "text": "real-world chance: usually higher",
+       "sub": "equal only if μ = r (θ = 0)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Think of a casino game rigged so every bet is fair. The odds you read off are real maths. Just remember they describe the rigged game, not the street outside. The number is real. The odds sheet is the device.",
+     "do": [
+      {
+       "note": "c3",
+       "x": 400,
+       "y": 370,
+       "text": "the number is real; the odds sheet is the device",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach trading desks? Black-Scholes priced one product, with one hedge and one equation. Every new payoff needed a new argument.",
+     "speak": "How did this reach trading desks? Black Scholes priced one product, with one hedge and one equation. Every new payoff needed a new argument.",
+     "do": [
+      {
+       "note": "h0",
+       "x": 400,
+       "y": 40,
+       "text": "one pricing rule for every derivative",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In 1976, Cox and Ross noticed you could price options as if investors were risk-neutral. But not why it always works.",
+     "speak": "In 1976, Cox and Ross noticed you could price options as if investors were risk neutral. But not why it always works.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 96,
+       "text": "1976: Cox and Ross",
+       "sub": "price \"as if\" risk-neutral",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Harrison and Kreps in 1979, and Harrison and Pliska in 1981, gave the reason. No arbitrage means there's a measure where discounted prices are fair games, and any derivative's price is its discounted average under it. Girsanov's theorem is the tool that builds that measure.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 96,
+       "text": "1979–81: Harrison,",
+       "sub": "Kreps, Pliska: the reason",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That turned pricing into simulation. Simulate many paths under Q, average the discounted payoff, and you can price any payoff at all.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 210,
+       "w": 340,
+       "h": 96,
+       "text": "any payoff:",
+       "sub": "simulate under ℚ, average",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Then in 1995, Geman, El Karoui and Rochet carried it into rates and currencies. There, forward-measure and quanto adjustments are Girsanov drift changes too.",
+     "speak": "Then in 1995, Geman, El Karoui and Rochet carried it into rates and currencies. There, forward measure and quanto adjustments are Girsanov drift changes too.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 420,
+       "y": 210,
+       "w": 340,
+       "h": 96,
+       "text": "1995: rates and FX",
+       "sub": "forward measure, quanto",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "a risk-neutral distribution prices; it does not forecast",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A bullish view and a client's call",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a scenario from the lesson. It's illustrative, not a dated episode. You're bullish on euro dollar. You think it'll rise over six months by more than the interest-rate gap implies.",
+     "speak": "Now a scenario from the lesson. It's illustrative, not a dated episode. You're bullish on euro dollar. You think it'll rise over six months by more than the interest rate gap implies.",
+     "do": [
+      {
+       "note": "il",
+       "x": 400,
+       "y": 40,
+       "text": "illustrative morning, not a dated episode",
+       "size": 20
+      },
+      {
+       "icon": "me",
+       "name": "up",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "your view: EUR/USD up",
+       "tone": "blue"
+      },
+      {
+       "icon": "cl",
+       "name": "person",
+       "x": 600,
+       "y": 80,
+       "s": 0.9,
+       "label": "client: quote a call",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A client asks you to quote a six-month call, and you'll hedge whatever you sell. How do you price it? With your own bullish drift, or the rate differential everyone else uses? Pause and decide.",
+     "ask": {
+      "q": "Bullish EUR/USD, client wants a 6-month call you'll hedge. Price it with your view, or the rate differential?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Price and hedge it at the rate differential, like everyone else. In currencies, that gap is the risk-free drift under Q.",
+     "do": [
+      {
+       "box": "g",
+       "x": 60,
+       "y": 230,
+       "w": 330,
+       "h": 110,
+       "text": "the call: price at\nthe rate differential",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Then put the view on as a separate trade. Buy the spot, or hold a call and don't hedge it.",
+     "do": [
+      {
+       "box": "v",
+       "x": 410,
+       "y": 230,
+       "w": 330,
+       "h": 110,
+       "text": "your view: its own\ntrade (spot, forward)",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Put your view inside the price, and you quote too high. Your hedge ratio is wrong too. Counterparties who hedge properly pick you off. Shading it in a little is still a mispriced number, just smaller.",
+     "do": [
+      {
+       "note": "b",
+       "x": 400,
+       "y": 390,
+       "text": "view inside the price: too high, wrong hedge, picked off",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "No desk derives the Radon-Nikodym factor before pricing a swap. Girsanov is infrastructure. But the habits it justifies are everywhere.",
+     "speak": "No desk derives the Radon Nikodym factor before pricing a swap. Girsanov is infrastructure. But the habits it justifies are everywhere.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 110,
+       "text": "pricing models",
+       "sub": "always a ℚ-average",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One. Every pricing model, from plain Black-Scholes to stochastic volatility, is a discounted average under some Q. Two. Monte Carlo engines simulate every path with drift r, or the currency rate gap. Never mu.",
+     "speak": "One. Every pricing model, from plain Black Scholes to stochastic volatility, is a discounted average under some Q. Two. Monte Carlo engines simulate every path with drift r, or the currency rate gap. Never mu.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 110,
+       "text": "Monte Carlo",
+       "sub": "paths drift at r",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three. Backing out implied volatility from a traded price gives a number about Q, not P. That's why implied and realised volatility are related, but not the same thing.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 210,
+       "w": 350,
+       "h": 110,
+       "text": "implied vol",
+       "sub": "a ℚ number, not ℙ",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four. Risk management switches back to P. How bad could this actually get is a real-world question.",
+     "speak": "Four. Risk management switches back to P. How bad could this actually get is a real world question.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 210,
+       "w": 350,
+       "h": 110,
+       "text": "risk, stress tests",
+       "sub": "back to ℙ",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So one book uses both measures in the same day. Q to price and hedge. P to ask what could really happen.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "ℚ to price and hedge · ℙ for real-world risk",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common pitfalls. One: reading Q chances as forecasts. A rising risk-neutral chance isn't the same as the market thinking something is more likely. The gap between them is the risk premium.",
+     "speak": "Four common pitfalls. One: reading Q chances as forecasts. A rising risk neutral chance isn't the same as the market thinking something is more likely. The gap between them is the risk premium.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 110,
+       "text": "1. ℚ odds as forecasts",
+       "sub": "gap = θσ = μ − r",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: thinking risk-neutral means investors don't care about risk. It's a property of the measure, not of people. Real investors are risk-averse. That's exactly why mu beats r, and a shift is needed at all.",
+     "speak": "Two: thinking risk neutral means investors don't care about risk. It's a property of the measure, not of people. Real investors are risk averse. That's exactly why mu beats r, and a shift is needed at all.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 110,
+       "text": "2. \"investors are\nrisk-neutral\"",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: assuming any drift can be shifted away for free. The Novikov condition is easy with a constant theta, but it can fail in some stochastic-volatility and interest-rate models.",
+     "speak": "Three: assuming any drift can be shifted away for free. The Novikov condition is easy with a constant theta, but it can fail in some stochastic volatility and interest rate models.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "3. any shift is free",
+       "sub": "Novikov can fail",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: putting your directional view inside the pricing model, instead of on top of it. A view belongs in its own, visible position.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 110,
+       "text": "4. view in the model",
+       "sub": "keep it a separate trade",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "\"risk-neutral\" describes the odds sheet, not the people",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why should a trader care? Every option price you see is a risk-neutral number. Reading it as a forecast is a classic, and costly, mistake.",
+     "speak": "Why should a trader care? Every option price you see is a risk neutral number. Reading it as a forecast is a classic, and costly, mistake.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 90,
+       "y": 70,
+       "w": 620,
+       "h": 96,
+       "text": "every option price is a ℚ number",
+       "sub": "not a forecast of where the market goes",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And what did our own tests find? This lesson is maths, the ground option prices stand on. It isn't a trading signal, and it hasn't been tested here.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 90,
+       "y": 200,
+       "w": 620,
+       "h": 96,
+       "text": "our desk tests: none for this lesson",
+       "sub": "maths, not a signal: hasn't been tested here",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If you hold a view on direction, that's a real bet about the real world. Size it on its own merits, as its own trade.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "description, not advice",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Girsanov's theorem lets you shift a Brownian motion's drift by theta, and still have a real Brownian motion. Same paths, same volatility. Only the odds change.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 84,
+       "text": "Shift the drift by θ = (μ − r) ÷ σ",
+       "sub": "same paths, same σ, reweighted odds",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That particular shift, the market price of risk, is the one that makes the discounted price a fair game, a martingale, under Q.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 84,
+       "text": "Discounted price = a fair game under ℚ",
+       "sub": "so price = discounted ℚ-average payoff",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So an option's price is a discounted average under Q, with no mu in it. N of d two is a real chance, but under Q. Your view is a separate bet.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 84,
+       "text": "ℚ prices, ℙ forecasts",
+       "sub": "a view is a separate trade",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the two-curve chart, and three rounds of practice. Thanks for watching.",
+     "speak": "The full lesson has the two curve chart, and three rounds of practice. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: the two-curve chart and three practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

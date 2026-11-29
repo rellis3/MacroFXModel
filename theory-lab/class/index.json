@@ -260,6 +260,13 @@
    "lesson": "lessons/garch-volatility.html"
   },
   {
+   "slug": "girsanov-risk-neutral",
+   "title": "Girsanov and the risk-neutral measure, from scratch",
+   "minutes": 17,
+   "blurb": "Why an option price never asks where the market is going: same paths, reweighted odds, and the one shift that turns a price into a fair game.",
+   "lesson": "lessons/girsanov-risk-neutral.html"
+  },
+  {
    "slug": "hedging-with-options",
    "title": "Hedging with options, from scratch",
    "minutes": 19,
