@@ -318,7 +318,7 @@
   {
    "slug": "gradient-boosting",
    "title": "Gradient boosting, from scratch",
-   "minutes": 19,
+   "minutes": 18,
    "blurb": "Build trees one at a time, each one fixing what the trees before it still get wrong: one full round by hand, where the word gradient comes from, and why the strongest method is not proof of an edge. No maths background needed.",
    "lesson": "lessons/gradient-boosting.html"
   },
@@ -384,6 +384,13 @@
    "minutes": 19,
    "blurb": "Why one market beta isn't enough, how the size, value and momentum factors are built, and why the currency carry trade is the same idea.",
    "lesson": "lessons/institutional-fama-french-carhart.html"
+  },
+  {
+   "slug": "institutional-garman-klass-yang-zhang",
+   "title": "Garman-Klass and Yang-Zhang, from scratch",
+   "minutes": 20,
+   "blurb": "Why a daily bar's high, low and open measure volatility far better than closes alone, built up from Parkinson to Yang-Zhang.",
+   "lesson": "lessons/institutional-garman-klass-yang-zhang.html"
   },
   {
    "slug": "institutional-glosten-milgrom",
