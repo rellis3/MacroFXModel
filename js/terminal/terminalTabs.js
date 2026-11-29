@@ -37,6 +37,7 @@ import * as CBV from './cbBoardView.js';
 import * as ACV from './autocorrView.js';
 import * as LLV from './leadLagView.js';
 import * as OPV from './optionsView.js';
+import * as OG from './optionsGroups.js';
 import { terrainHtml, mountTerrain, terrainKeys, terrainStore, bookLegs } from './terrainPanel.js';
 import { smilePanelHtml, mountSmile, SMILE_SYMS } from '../smileChart.js';
 import { mountPathChart } from './pathChart.js';
@@ -61,6 +62,9 @@ import * as RYV from './realYieldsView.js';   // the real-yield layer beside the
 import * as FYV from './fedPathYieldsView.js';
 import * as BOEV from './boePathView.js';
 import * as MacroSubs from './macroSubtabs.js';
+import * as CbSummary from './cbSummaryCore.js';
+import { flagRetired } from '../riskFlagStripCore.js';
+import { mountFx as mountFxMatrix } from './fxMatrixView.js';
 import { boardById as paperBoardById } from './paperBoardsView.js';
 import { macroMoreHtml, macroMoreBoard, overviewMoreHtml, mountOverview, mountLive, liveEmCell, liveWiderChip } from './moreBoards.js';
 import * as VCV from './volClockView.js';
@@ -858,14 +862,15 @@ async function renderOptions() {
     root.dataset.built = '1';
     root.innerHTML = `<div class="card glow"><div class="tt-head"><span class="lbl">Options</span><h2 style="flex-basis:100%">What the options market is positioned for</h2></div>
 <p style="margin:4px 0 0">Price shows two dimensions: up and down. Options add a third, the <b>path</b>: every contract has a strike and an expiry, so the book shows at what price, by what date, the market is protected or speculating. Read it as positioning, one lens among several: every reading below carries what the Evidence Book found when it was tested.</p></div>
+${OG.pillsHtml(OG.DEFAULT_GROUP)}<p class="muted opt-grp-note" id="opt-grp-note" style="font-size:12px;margin:4px 0 0"></p>
 <div class="card" id="opt-mkt-bar" style="position:sticky;top:0;z-index:5;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px"><label class="lbl" for="opt-mkt" style="margin:0">Market</label><select id="opt-mkt" style="background:var(--bg3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 6px;font-size:14px;font-weight:600"></select><span class="muted" style="font-size:12px">Every chart on this tab shows this market. A chart that does not cover it says so. Data-source choices (CME, Cboe) stay on their own chart.</span><span id="opt-mkt-cov" style="flex-basis:100%;font-size:12px"></span></div>
+<div class="sfc" data-surface="panel.opt.skew"><div id="opt-skew"></div></div>
+<div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div>
 <div class="sfc" data-surface="panel.opt.terrain">${sec('The terrain', 'open interest, the IV smile or gamma by expiry, and the labelled levels on one price axis')}${terrainHtml()}</div>
 <div class="sfc" data-surface="panel.opt.smile">${sec('The IV smile', 'implied vol against strike, one curve per expiry, with the IV and realised-vol reference lines')}<div id="opt-smile-none" class="card muted" hidden></div><div id="opt-smile">${smilePanelHtml()}</div></div>
-<div class="sfc" data-surface="panel.opt.lines">${sec('Option lines', 'walls, max pain and gamma lines around the price')}<div id="opt-lad">${loading('option lines')}</div></div>
 <div class="sfc" data-surface="panel.opt.path">${sec('The path', 'open interest by expiry and strike, ahead of the price')}<div class="card" id="opt-path">${loading('the path')}</div></div>
 <div class="sfc" data-surface="panel.opt.putcall">${sec('Calls against puts', 'the put/call open-interest ratio for every market, read against its own history')}<div id="opt-pos">${loading('open interest')}</div></div>
 <div class="sfc" data-surface="panel.opt.dealers">${sec('Dealer hedging', 'which way the dealers who sold the options must trade as price moves, every market')}<div id="opt-dl">${loading('dealer hedging')}</div></div>
-<div class="sfc" data-surface="panel.opt.skew"><div id="opt-skew"></div></div>
 <div class="sfc" data-surface="panel.opt.vix">${sec('Fear gauge', 'the VIX and its term structure')}<div id="opt-vix">${loading('the VIX')}</div></div>`;
   }
   const goPair = box => box?.querySelectorAll('[data-pair]').forEach(b => (b.onclick = () => openPair(b.dataset.pair)));
@@ -881,15 +886,20 @@ async function renderOptions() {
   const cov = OPV.marketCoverage({ terrain: tIds, smile: SMILE_SYMS.map(OPV.idOf), lines: lineIds, path: OPV.PATH_MARKETS.filter(id => tIds.includes(id)),
     pc: rows.filter(r => Number.isFinite(r.pcRatio)).map(r => OPV.idOf(r.pair)), dealers: (hs?.markets ?? []).filter(m => m.state).map(m => OPV.idOf(m.pair)),
     skew: (sk?.rows ?? []).map(r => OPV.SKEW_TO_ID[r.id] ?? OPV.idOf(r.pair)) });
-  const markets = OPV.optionMarkets([...cov.keys()]);
+  const allMarkets = OPV.optionMarkets([...cov.keys()]);
   const nameOf = id => OPV.NAME[id] ?? id;
+  // two sub-sections (js/terminal/optionsGroups.js, 2026-11-29 declutter): the tab opens on FX & commodity options; the equity-index boards are one click away
+  if (!T.optGroup) { try { T.optGroup = OG.pickGroup(localStorage.getItem(OG.LS_KEY)); } catch { T.optGroup = OG.DEFAULT_GROUP; } }
   if (!T.optMkt) { try { T.optMkt = localStorage.getItem('deskOptMarket'); } catch { /* private window */ } }
-  if (!markets.includes(T.optMkt)) T.optMkt = markets.includes('GOLD') ? 'GOLD' : markets[0];
+  let markets = OG.marketsFor(T.optGroup, allMarkets);
+  T.optMkt = OG.pickMarket(T.optGroup, allMarkets, T.optMkt);
   const msel = el('opt-mkt');
-  if (msel) {
+  const fillSel = () => {
+    if (!msel) return;
     msel.innerHTML = markets.map(id => `<option value="${h(id)}"${id === T.optMkt ? ' selected' : ''}>${h(nameOf(id))}</option>`).join('');
     msel.onchange = () => { T.optMkt = msel.value; try { localStorage.setItem('deskOptMarket', T.optMkt); } catch { /* ignore */ } drawMarket(); };
-  }
+  };
+  fillSel();
   const drawMarket = () => {
     const id = T.optMkt, name = nameOf(id);
     const cv = el('opt-mkt-cov'); if (cv) cv.textContent = OPV.coverageLine(id, cov);
@@ -915,8 +925,28 @@ async function renderOptions() {
     // the all-market panels: mark the chosen market
     root.querySelectorAll('#opt-pos [data-pair], #opt-dl [data-pair]').forEach(b => { b.style.outline = b.dataset.pair === id ? '2px solid var(--pur2)' : ''; });
   };
-  const pos = el('opt-pos'); if (pos) { pos.innerHTML = OPV.positioningHtml(oi, hist, { fronts }); goPair(pos); }
-  const dl = el('opt-dl'); if (dl) { dl.innerHTML = OPV.dealersHtml(hs) || '<div class="card muted">No dealer hedging read.</div>'; goPair(dl); }
+  // the all-market tables keep the rows of the open sub-section (the index rows sit under Equity index options)
+  const drawTables = () => {
+    const g = T.optGroup;
+    const pos = el('opt-pos'); if (pos) { pos.innerHTML = OPV.positioningHtml(oi ? { ...oi, pairs: OG.rowsFor(g, oi.pairs ?? [], r => OPV.idOf(r.pair)) } : oi, hist, { fronts }); goPair(pos); }
+    const dl = el('opt-dl'); if (dl) { dl.innerHTML = OPV.dealersHtml(hs ? { ...hs, markets: OG.rowsFor(g, hs.markets ?? [], m => OPV.idOf(m.pair)) } : hs) || '<div class="card muted">No dealer hedging read for these markets.</div>'; goPair(dl); }
+  };
+  // show the open sub-section's panels (the rest stay in the page, one click away), the pills and the note
+  const showGroup = () => {
+    const g = T.optGroup;
+    root.querySelectorAll('[data-optgrp]').forEach(b => { const on = b.dataset.optgrp === g; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; });
+    for (const id of OG.ALL_PANELS) { const p = root.querySelector(`.sfc[data-surface="${id}"]`); if (p) p.style.display = OG.shows(g, id) ? '' : 'none'; }
+    const note = el('opt-grp-note'); if (note) note.textContent = g === 'fx' ? 'FX and commodity options: risk reversals, the option lines, the terrain and path of the market you pick, calls against puts and dealer hedging. The S&P, Nasdaq, Dow and Russell boards (gamma terrain, the IV smile, the VIX) are under Equity index options.' : 'Equity index options: gamma and open interest for the S&P 500, Nasdaq 100, Dow and Russell 2000, the IV smile from the Cboe index chains, dealer hedging and the VIX fear gauge.';
+    markets = OG.marketsFor(g, allMarkets); T.optMkt = OG.pickMarket(g, allMarkets, T.optMkt); fillSel();
+    drawTables();
+  };
+  if (!root.dataset.grpBound) {
+    root.dataset.grpBound = '1';
+    root.addEventListener('click', e => { const b = e.target.closest?.('[data-optgrp]'); if (!b || b.dataset.optgrp === T.optGroup) return; T.optGroup = OG.pickGroup(b.dataset.optgrp); try { localStorage.setItem(OG.LS_KEY, T.optGroup); } catch { /* private window */ } T.optRedraw?.(); });
+    root.addEventListener('keydown', e => { const b = e.target.closest?.('[data-optgrp]'); if (!b || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); const next = OG.GROUP_IDS.find(x => x !== b.dataset.optgrp); root.querySelector(`[data-optgrp="${next}"]`)?.click(); root.querySelector(`[data-optgrp="${next}"]`)?.focus(); });
+  }
+  T.optRedraw = () => { showGroup(); drawMarket(); };
+  showGroup();
   const skb = el('opt-skew'); if (skb && typeof E !== 'undefined' && E) { E['options-skew'] ??= sk; skb.innerHTML = globalThis.skewHtml?.() ?? ''; }
   const vx = el('opt-vix'); if (vx) vx.innerHTML = OPV.vixHtml(hist) || '<div class="card muted">No VIX series.</div>';
   const drawPath = async (inst, anchor = T.optAnchor ?? 'gammaCentre') => {
@@ -1075,6 +1105,8 @@ globalThis.realYieldsHtml = ry => { try { return RYV.boardHtml(ry); } catch (e) 
 globalThis.macroMoreHtml = (E, extra) => macroMoreHtml(E, extra);
 globalThis.macroMoreBoard = (key, E, extra) => macroMoreBoard(key, E, extra);
 globalThis.macroSubs = MacroSubs;
+globalThis.cbSummary = CbSummary;
+globalThis.riskFlagRetired = flagRetired;                       // a risk light retired from the boards (js/riskFlagStripCore.js): the Overview risk card leaves it out                                // Macro > Rates & central banks: the summary row per bank
 globalThis.bev2Mount = el => import('./biasEngineV2View.js').then(V => V.mount(el, { getJson })).catch(e => { el.innerHTML = `<p class="muted">The V2 shadow panel did not load: ${h(e.message)}</p>`; });   // owner-only Bias Engine V2 shadow (panel.macro.bev2)
 globalThis.biasEngineView = BEV;                                   // the bias engine on the Assets, Currencies, Overview and Macro cards (desk-terminal.html beOf / beOverview)
 globalThis.paperBoardById = (surface, E) => paperBoardById(surface, E);                // the paper-ideas boards (js/terminal/paperBoardsView.js): FOMC day, path gap, JGB, inflation, auctions, coverage, connectedness ...
@@ -1083,7 +1115,10 @@ globalThis.volClockMount = VCV.mount;
 globalThis.overviewMoreHtml = overviewMoreHtml;                   // the Overview's live currency strength slot
 globalThis.liveLayerMount = getAnalyst => { try { mountLive(getJson, getAnalyst); } catch (e) { console.warn('live layer', e); } };   // intraday overlay + the price read (js/terminal/liveLayerView.js)
 globalThis.liveEmCell = liveEmCell; globalThis.liveWiderChip = liveWiderChip;
-globalThis.ccyStrengthMount = () => { try { mountOverview(getJson); } catch (e) { console.warn('ccy strength', e); } };   // the newer Macro boards (js/terminal/moreBoards.js)
+globalThis.ccyStrengthMount = () => { try { mountOverview(getJson); } catch (e) { console.warn('ccy strength', e); } };
+// the Currencies tab's strength board: "who has out-run whom" under the live board (js/terminal/fxMatrixView.js); one mount at a time, the old one is stopped
+let FXM = null;
+globalThis.ccyMatrixMount = host => { try { FXM?.destroy?.(); FXM = null; if (host) FXM = mountFxMatrix(host, { fetchJson: getJson, win: window, doc: document, go: () => false }, { matrixOnly: true }); } catch (e) { console.warn('ccy matrix', e); } };   // the newer Macro boards (js/terminal/moreBoards.js)
 globalThis.boePathHtml = doc => { try { return BOEV.boePathHtml(doc, { esc }); } catch (e) { console.warn('boe path', e); return ''; } };
 globalThis.fedYieldsHtml = (fp, rb, tp) => { try { return FYV.boardHtml(fp, rb, tp, { esc }); } catch (e) { console.warn('fed path yields', e); return ''; } };
 // a "source stale since" chip on the boards whose feed the Info map flags (js/terminal/staleChips.js), once the page has settled

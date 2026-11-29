@@ -21,10 +21,17 @@ const BOARDS = [
   ['live-layer', LV.boardHtml],
 ];
 
-/** The Overview's extra block: the live currency strength board's slot (js/terminal/ccyStrengthView.js). The slot is filled by mountOverview() once it is in the page. */
-export const overviewMoreHtml = () => `<div class="sfc" data-surface="panel.ov.ccystrength"><div id="csx" class="cs-root"></div></div>${LV.priceReadSlot()}`;
-/** Attach the live board to its slot (idempotent: the Overview re-renders its slot, the state survives). getJson = the page's fetcher. */
-export function mountOverview(getJson) { const root = typeof document !== 'undefined' ? document.getElementById('csx') : null; if (root) CS.mount(root, { getJson }); }
+/** The Overview's extra block. Since 2026-11-29 (declutter: currency strength was drawn in five places) the live board itself is on the Currencies tab
+ *  (panel.ccy.strength, #csx); the Overview keeps a one-line summary of it (#csxsum) with the link to the board. */
+export const overviewMoreHtml = () => `<div class="sfc" data-surface="panel.ov.ccystrength"><div id="csxsum"></div></div>${LV.priceReadSlot()}`;
+/** Attach the live board to its slot wherever it is on the page (idempotent: the tab re-renders its slot, the state survives), and fill the Overview's one-line
+ *  summary. getJson = the page's fetcher. */
+export function mountOverview(getJson) {
+  const doc = typeof document !== 'undefined' ? document : null; if (!doc) return;
+  const root = doc.getElementById('csx'); if (root) CS.mount(root, { getJson });
+  const sum = doc.getElementById('csxsum');
+  if (sum && getJson && !sum.dataset.busy) { sum.dataset.busy = '1'; Promise.resolve(getJson('/api/ccy-strength')).then(p => { sum.innerHTML = CS.summaryLineHtml(p); }).catch(() => { sum.innerHTML = CS.summaryLineHtml(null); }).finally(() => { delete sum.dataset.busy; }); }
+}
 
 /** E = the terminal's enrichment store ({ 'feed-name': payload }). Returns the HTML for every board whose feed has landed. */
 export function macroMoreHtml(E, extra = {}) {

@@ -1,0 +1,48 @@
+// js/terminal/optionsGroups.js: the Options tab in two sub-sections (2026-11-29 declutter). The tab opens on FX and commodity options (FX skew / risk reversals, the option
+// lines, the terrain and path for the chosen market, calls against puts and dealer hedging for the non-index markets); the equity-index content (GEX terrain and dealer
+// gamma for the indices, the IV smile from the Cboe index chains, the VIX fear gauge, index dealer hedging) is the "Equity index options" sub-section. Nothing is
+// removed: every panel keeps its surface id (panel.opt.*) and is one click away. Pure: no DOM, no storage.
+
+export const GROUPS = [
+  { id: 'fx', label: 'FX & commodity options' },
+  { id: 'index', label: 'Equity index options' },
+];
+export const GROUP_IDS = GROUPS.map(g => g.id);
+export const DEFAULT_GROUP = 'fx';
+export const LS_KEY = 'deskOptGroup:v1';
+/** The equity-index markets of the tab (js/terminal/optionsView.js ids). */
+export const INDEX_IDS = ['NQ', 'SPX500', 'US30', 'US2000'];
+export const isIndex = id => INDEX_IDS.includes(String(id ?? '').toUpperCase());
+export const groupOf = id => (isIndex(id) ? 'index' : 'fx');
+
+/** Which panels a sub-section shows, in on-screen order (the page's order: the FX skew board first, as the tab opens on FX). The skew board is the FX risk reversals; the smile and the VIX are index-only by their data. */
+export const PANELS = {
+  fx: ['panel.opt.skew', 'panel.opt.lines', 'panel.opt.terrain', 'panel.opt.path', 'panel.opt.putcall', 'panel.opt.dealers'],
+  index: ['panel.opt.lines', 'panel.opt.terrain', 'panel.opt.smile', 'panel.opt.path', 'panel.opt.putcall', 'panel.opt.dealers', 'panel.opt.vix'],
+};
+export const ALL_PANELS = [...new Set(Object.values(PANELS).flat())];
+export const shows = (group, surface) => (PANELS[group] ?? PANELS[DEFAULT_GROUP]).includes(surface);
+
+/** A valid group from anything (the remembered one, a hash), else the default. */
+export const pickGroup = saved => (GROUP_IDS.includes(saved) ? saved : DEFAULT_GROUP);
+/** The markets the selector lists in a sub-section; when a group has none, every market (so the selector is never empty). */
+export function marketsFor(group, markets = []) {
+  const m = markets.filter(id => groupOf(id) === group);
+  return m.length ? m : markets.slice();
+}
+/** The market a sub-section opens on: the remembered one when it belongs there, else gold for FX (the tab's old default), else the first. */
+export function pickMarket(group, markets = [], saved = null) {
+  const list = marketsFor(group, markets);
+  if (saved && list.includes(saved)) return saved;
+  if (group === 'fx' && list.includes('GOLD')) return 'GOLD';
+  if (group === 'index' && list.includes('SPX500')) return 'SPX500';
+  return list[0] ?? null;
+}
+/** Rows of an all-market table (calls against puts, dealer hedging) kept for a sub-section; idOf maps a row key to a market id. */
+export const rowsFor = (group, rows = [], idOf = x => x) => rows.filter(r => groupOf(idOf(r)) === group);
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/** The pill row (the same look as the Macro section pills). */
+export function pillsHtml(active) {
+  return `<div class="filters msub-pills opt-groups" role="tablist" aria-label="Options sections">${GROUPS.map(g => `<button type="button" role="tab" data-optgrp="${g.id}" aria-selected="${g.id === active}" aria-pressed="${g.id === active}" tabindex="${g.id === active ? 0 : -1}">${esc(g.label)}</button>`).join('')}</div>`;
+}

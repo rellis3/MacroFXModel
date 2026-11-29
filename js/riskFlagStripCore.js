@@ -10,11 +10,15 @@ export const FLAGS = [
   { key: 'vix_level', label: 'VIX level' }, { key: 'vix_term', label: 'VIX term structure' }, { key: 'hy_speed', label: 'High-yield spread speed' },
   { key: 'jpy_bid', label: 'Yen bid' },
   // the light's source ended: said as such, not as an "n/a" that reads like a passing gap (review 2026-11-27: unreadable at all 315 captures)
-  { key: 'evz_stress', label: 'Euro vol stress', ended: "Its source, Cboe's euro volatility index (EVZ), stopped publishing in March 2025, and the CME settlement vol now read in its place has no history to rank against yet" },
+  // retired from the boards (2026-11-29 declutter): /api/cvol has EVZCLS's last print on 2025-03-11 and the flag has read "not available" at every capture since; its ribbon
+  // here stays (history), the Overview risk card and the Insight Risk flags board leave the light out and say this one line where it was
+  { key: 'evz_stress', label: 'Euro vol stress', ended: "Its source, Cboe's euro volatility index (EVZ), stopped publishing in March 2025, and the CME settlement vol now read in its place has no history to rank against yet", retired: 'retired: source ended 11 Mar 2025 (EVZ, the euro vol light)' },
   { key: 'stock_bond_corr', label: 'Stock-bond correlation' },
 ];
 /** Why a light can never come on (its source ended), or null. */
 export const flagEnded = k => FLAGS.find(f => f.key === k)?.ended ?? null;
+/** The one-line note for a light that is retired from the boards (its source ended), or null. The light's code and its history ribbon are kept. */
+export const flagRetired = k => FLAGS.find(f => f.key === k)?.retired ?? null;
 export const flagLabel = k => FLAGS.find(f => f.key === k)?.label ?? k;
 const fin = v => typeof v === 'number' && Number.isFinite(v);
 
