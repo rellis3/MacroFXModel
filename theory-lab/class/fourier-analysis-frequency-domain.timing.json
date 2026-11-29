@@ -1,0 +1,2060 @@
+{
+ "slug": "fourier-analysis-frequency-domain",
+ "hash": "55def472",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1154.429,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.264,
+     "Let's start with music."
+    ],
+    [
+     4.544,
+     7.424,
+     "Play a chord on a piano, several notes at once."
+    ],
+    [
+     7.704,
+     12.995,
+     "A microphone records just one messy-looking wave, with no obvious pattern to the eye."
+    ]
+   ],
+   "end": 12.995
+  },
+  {
+   "start": 13.745,
+   "sents": [
+    [
+     13.745,
+     17.222,
+     "But your ear can still tell which separate notes are being played."
+    ],
+    [
+     17.502,
+     20.382,
+     "Each note is a pure tone at its own speed."
+    ],
+    [
+     20.662,
+     24.331,
+     "And the chord is nothing more than those pure tones added together."
+    ]
+   ],
+   "end": 24.331
+  },
+  {
+   "start": 25.081,
+   "sents": [
+    [
+     25.081,
+     28.217,
+     "Fourier analysis is that ear, for a time series."
+    ],
+    [
+     28.497,
+     34.577,
+     "A time series is just a list of numbers in time order, like daily prices or hourly trading volume."
+    ]
+   ],
+   "end": 34.577
+  },
+  {
+   "start": 35.327,
+   "sents": [
+    [
+     35.327,
+     39.85,
+     "Fourier's insight is that almost any well-behaved series splits up the same way."
+    ],
+    [
+     40.13,
+     46.509,
+     "Into pure waves, each with its own speed, its own strength, called the amplitude, and its own timing, called the phase."
+    ]
+   ],
+   "end": 46.509
+  },
+  {
+   "start": 47.809,
+   "sents": [
+    [
+     47.809,
+     51.755,
+     "Almost everything else in this course looks at a series in time order."
+    ],
+    [
+     52.035,
+     60.654,
+     "Today's return, yesterday's return, and how they relate, which is the autocorrelation from the Stationarity, ACF and PACF lesson."
+    ]
+   ],
+   "end": 60.654
+  },
+  {
+   "start": 61.404,
+   "sents": [
+    [
+     61.404,
+     64.647,
+     "Fourier analysis asks a completely different question."
+    ],
+    [
+     64.927,
+     66.783,
+     "Forget the calendar order."
+    ],
+    [
+     67.063,
+     72.844,
+     "Which repeating cycles, at which speeds, would you need to add together to rebuild this exact series?"
+    ],
+    [
+     73.124,
+     75.279,
+     "That's called the frequency domain."
+    ]
+   ],
+   "end": 75.279
+  },
+  {
+   "start": 76.029,
+   "sents": [
+    [
+     76.029,
+     78.631,
+     "Some patterns are far easier to see there."
+    ],
+    [
+     78.911,
+     81.194,
+     "A day-of-week pattern in volume."
+    ],
+    [
+     81.474,
+     83.394,
+     "A seasonal macro pattern."
+    ],
+    [
+     83.674,
+     86.81,
+     "An intraday cycle in how easy it is to trade."
+    ]
+   ],
+   "end": 86.81
+  },
+  {
+   "start": 87.56,
+   "sents": [
+    [
+     87.56,
+     89.651,
+     "But there's one thing it can't tell you."
+    ],
+    [
+     89.931,
+     93.131,
+     "It says which cycles are present, never when they happened."
+    ],
+    [
+     93.411,
+     96.824,
+     "Fixing that is the job of the next lesson, on wavelets."
+    ]
+   ],
+   "end": 96.824
+  },
+  {
+   "start": 98.124,
+   "sents": [
+    [
+     98.124,
+     101.004,
+     "Markets were always full of talk about cycles."
+    ],
+    [
+     101.284,
+     106.852,
+     "But there was no standard way to test whether a cycle was real, or just seen by staring at a chart."
+    ]
+   ],
+   "end": 106.852
+  },
+  {
+   "start": 107.602,
+   "sents": [
+    [
+     107.602,
+     112.317,
+     "In the 1960s, Clive Granger brought this tool to economics."
+    ],
+    [
+     112.597,
+     118.058,
+     "In 1963, with Oskar Morgenstern, he studied New York stock prices."
+    ],
+    [
+     118.338,
+     120.962,
+     "The spectra came out close to white noise."
+    ],
+    [
+     121.242,
+     124.122,
+     "White noise means no cycle stands out at all."
+    ]
+   ],
+   "end": 124.122
+  },
+  {
+   "start": 124.872,
+   "sents": [
+    [
+     124.872,
+     131.144,
+     "In 1966 Granger showed that most economic series share a typical spectral shape."
+    ],
+    [
+     131.424,
+     136.096,
+     "The power piles up at the slow, low frequencies, rather than in sharp cycles."
+    ]
+   ],
+   "end": 136.096
+  },
+  {
+   "start": 136.846,
+   "sents": [
+    [
+     136.846,
+     140.046,
+     "Later, the fast Fourier transform found a bigger job."
+    ],
+    [
+     140.326,
+     146.961,
+     "In 1999, Carr and Madan used it to price options, a whole grid of strike prices at once."
+    ],
+    [
+     147.241,
+     150.697,
+     "It became a standard way to calibrate Heston-type models."
+    ]
+   ],
+   "end": 150.697
+  },
+  {
+   "start": 151.447,
+   "sents": [
+    [
+     151.447,
+     153.857,
+     "So on a desk today it has three jobs."
+    ],
+    [
+     154.137,
+     157.657,
+     "Checking a series for a genuine cycle before trading one."
+    ],
+    [
+     157.937,
+     160.54,
+     "Seeing which horizons carry the variance."
+    ],
+    [
+     160.82,
+     162.399,
+     "And pricing options."
+    ]
+   ],
+   "end": 162.399
+  },
+  {
+   "start": 163.699,
+   "sents": [
+    [
+     163.699,
+     165.725,
+     "First, two words for a wave."
+    ],
+    [
+     166.005,
+     168.608,
+     "You met waves in the trigonometry class."
+    ],
+    [
+     168.888,
+     172.067,
+     "Here's a smooth wave, sampled at ten time steps."
+    ]
+   ],
+   "end": 172.067
+  },
+  {
+   "start": 172.817,
+   "sents": [
+    [
+     172.817,
+     174.865,
+     "The frequency is the speed."
+    ],
+    [
+     175.145,
+     177.577,
+     "We count it in cycles per sample."
+    ],
+    [
+     177.857,
+     183.467,
+     "This wave does two full cycles in ten steps, so its frequency is two over ten, nought point two."
+    ]
+   ],
+   "end": 183.467
+  },
+  {
+   "start": 184.217,
+   "sents": [
+    [
+     184.217,
+     186.841,
+     "The period is the length of one cycle."
+    ],
+    [
+     187.121,
+     189.212,
+     "It's one over the frequency."
+    ],
+    [
+     189.492,
+     192.18,
+     "One over nought point two is five steps."
+    ]
+   ],
+   "end": 192.18
+  },
+  {
+   "start": 192.93,
+   "sents": [
+    [
+     192.93,
+     196.258,
+     "Fast waves have a high frequency and a short period."
+    ],
+    [
+     196.538,
+     199.93,
+     "Slow waves have a low frequency and a long period."
+    ]
+   ],
+   "end": 199.93
+  },
+  {
+   "start": 201.23,
+   "sents": [
+    [
+     201.23,
+     206.179,
+     "To find out if a series contains a given speed, we need a test wave at that speed."
+    ],
+    [
+     206.459,
+     211.622,
+     "Fourier's test wave is one compact expression: e to the minus i, two pi f t."
+    ]
+   ],
+   "end": 211.622
+  },
+  {
+   "start": 212.372,
+   "sents": [
+    [
+     212.372,
+     215.7,
+     "Remember Euler's formula from the complex numbers class."
+    ],
+    [
+     215.98,
+     219.799,
+     "e to the i theta equals cos theta plus i sin theta."
+    ],
+    [
+     220.079,
+     222.02,
+     "A point on the unit circle."
+    ]
+   ],
+   "end": 222.02
+  },
+  {
+   "start": 222.77,
+   "sents": [
+    [
+     222.77,
+     228.359,
+     "So the test wave is a cosine and a sine of the same speed, packaged into one complex number."
+    ]
+   ],
+   "end": 228.359
+  },
+  {
+   "start": 229.109,
+   "sents": [
+    [
+     229.109,
+     232.416,
+     "As time ticks on, that point goes round the unit circle."
+    ],
+    [
+     232.696,
+     235.256,
+     "Frequency f says how fast it turns."
+    ]
+   ],
+   "end": 235.256
+  },
+  {
+   "start": 236.556,
+   "sents": [
+    [
+     236.556,
+     240.503,
+     "Now let's build the discrete Fourier transform, one piece at a time."
+    ],
+    [
+     240.783,
+     245.071,
+     "Start with the series: N values, say daily returns or hourly volume."
+    ]
+   ],
+   "end": 245.071
+  },
+  {
+   "start": 245.821,
+   "sents": [
+    [
+     245.821,
+     249.703,
+     "Next, multiply each value by the test wave at frequency f."
+    ]
+   ],
+   "end": 249.703
+  },
+  {
+   "start": 250.453,
+   "sents": [
+    [
+     250.453,
+     252.395,
+     "Then add up all the products."
+    ],
+    [
+     252.675,
+     255.491,
+     "That big sigma just means add them all up."
+    ]
+   ],
+   "end": 255.491
+  },
+  {
+   "start": 256.241,
+   "sents": [
+    [
+     256.241,
+     259.27,
+     "The result, X of f, is one complex number."
+    ],
+    [
+     259.55,
+     262.75,
+     "Its size says how strongly frequency f is present."
+    ],
+    [
+     263.03,
+     265.483,
+     "Its angle says the timing, the phase."
+    ]
+   ],
+   "end": 265.483
+  },
+  {
+   "start": 266.233,
+   "sents": [
+    [
+     266.233,
+     267.876,
+     "Here's the whole trick."
+    ],
+    [
+     268.156,
+     273.404,
+     "If the series really wiggles at that speed, the products line up and the sum comes out large."
+    ],
+    [
+     273.684,
+     278.015,
+     "If it doesn't, they point every which way and mostly cancel to almost nothing."
+    ]
+   ],
+   "end": 278.015
+  },
+  {
+   "start": 279.315,
+   "sents": [
+    [
+     279.315,
+     281.619,
+     "Let's watch it happen with real numbers."
+    ],
+    [
+     281.899,
+     284.693,
+     "Take a ten-step wave that does two cycles."
+    ],
+    [
+     284.973,
+     290.029,
+     "Multiply it, step by step, by the cosine half of a test wave with the same speed."
+    ]
+   ],
+   "end": 290.029
+  },
+  {
+   "start": 290.779,
+   "sents": [
+    [
+     290.779,
+     293.339,
+     "Every product is positive or zero."
+    ],
+    [
+     293.619,
+     297.587,
+     "A positive times a positive, or a negative times a negative."
+    ],
+    [
+     297.867,
+     299.574,
+     "So nothing cancels."
+    ],
+    [
+     299.854,
+     301.881,
+     "Add them up, and you get five."
+    ]
+   ],
+   "end": 301.881
+  },
+  {
+   "start": 302.631,
+   "sents": [
+    [
+     302.631,
+     305.916,
+     "Now test a different speed, one cycle in ten steps."
+    ],
+    [
+     306.196,
+     309.78,
+     "The products come out positive and negative in equal measure."
+    ],
+    [
+     310.06,
+     312.449,
+     "Add them up, and you get exactly nought."
+    ]
+   ],
+   "end": 312.449
+  },
+  {
+   "start": 313.199,
+   "sents": [
+    [
+     313.199,
+     317.317,
+     "The sine half of the test wave adds up to nought in both cases here."
+    ],
+    [
+     317.597,
+     321.735,
+     "So the matching speed scores five, and the other one scores nothing at all."
+    ]
+   ],
+   "end": 321.735
+  },
+  {
+   "start": 323.035,
+   "sents": [
+    [
+     323.035,
+     325.126,
+     "Which frequencies do we test?"
+    ],
+    [
+     325.406,
+     327.497,
+     "In practice, only N of them."
+    ],
+    [
+     327.777,
+     331.766,
+     "f k equals k over N, for k from nought up to N minus one."
+    ],
+    [
+     332.046,
+     337.465,
+     "Computing exactly these is what the fast Fourier transform, the FFT, does so quickly."
+    ]
+   ],
+   "end": 337.465
+  },
+  {
+   "start": 338.215,
+   "sents": [
+    [
+     338.215,
+     339.751,
+     "Here's a shortcut."
+    ],
+    [
+     340.031,
+     345.876,
+     "When the series is made of ordinary real numbers, the top half of the bins just mirror the bottom half."
+    ],
+    [
+     346.156,
+     349.633,
+     "Bin N minus k is the mirror image of bin k."
+    ],
+    [
+     349.913,
+     352.879,
+     "Mathematicians call it the complex conjugate."
+    ]
+   ],
+   "end": 352.879
+  },
+  {
+   "start": 353.629,
+   "sents": [
+    [
+     353.629,
+     357.725,
+     "So only the bins from nought up to N over two carry new information."
+    ],
+    [
+     358.005,
+     362.058,
+     "That top bin is the Nyquist frequency, half a cycle per sample."
+    ],
+    [
+     362.338,
+     366.05,
+     "It's the fastest wave you can see in data sampled at these steps."
+    ]
+   ],
+   "end": 366.05
+  },
+  {
+   "start": 366.8,
+   "sents": [
+    [
+     366.8,
+     369.573,
+     "Any true wave faster than that doesn't vanish."
+    ],
+    [
+     369.853,
+     373.928,
+     "It folds back, and shows up disguised as a slower, false frequency."
+    ],
+    [
+     374.208,
+     375.915,
+     "That's called aliasing."
+    ]
+   ],
+   "end": 375.915
+  },
+  {
+   "start": 377.215,
+   "sents": [
+    [
+     377.215,
+     380.073,
+     "X of f carries both a size and a timing."
+    ],
+    [
+     380.353,
+     384.065,
+     "To ask which frequencies dominate, only the size matters."
+    ],
+    [
+     384.345,
+     386.564,
+     "So we take its size and square it."
+    ]
+   ],
+   "end": 386.564
+  },
+  {
+   "start": 387.314,
+   "sents": [
+    [
+     387.314,
+     390.429,
+     "That's the power spectral density, or PSD."
+    ],
+    [
+     390.709,
+     394.826,
+     "It says how much of the series' total variance sits at frequency f."
+    ],
+    [
+     395.106,
+     398.199,
+     "Variance is just how much the series swings about."
+    ]
+   ],
+   "end": 398.199
+  },
+  {
+   "start": 398.949,
+   "sents": [
+    [
+     398.949,
+     402.96,
+     "The true PSD belongs to the idealised, endless process."
+    ],
+    [
+     403.24,
+     409.341,
+     "From one finite sample, we estimate it with the periodogram: square the size of X, and divide by N."
+    ]
+   ],
+   "end": 409.341
+  },
+  {
+   "start": 410.091,
+   "sents": [
+    [
+     410.091,
+     412.993,
+     "Dividing by N makes different lengths comparable."
+    ],
+    [
+     413.273,
+     418.009,
+     "Think of the periodogram as a bar chart of how much of each note is in the sound."
+    ],
+    [
+     418.289,
+     421.339,
+     "A tall bar means that cycle does a lot of the work."
+    ]
+   ],
+   "end": 421.339
+  },
+  {
+   "start": 422.089,
+   "sents": [
+    [
+     422.089,
+     425.908,
+     "And a flat, low chart everywhere means no one rhythm stands out."
+    ],
+    [
+     426.188,
+     428.193,
+     "The series looks like static."
+    ]
+   ],
+   "end": 428.193
+  },
+  {
+   "start": 429.493,
+   "sents": [
+    [
+     429.493,
+     431.307,
+     "Now the worked example."
+    ],
+    [
+     431.587,
+     435.384,
+     "Picture two trading weeks, ten days, with a pure five-day pattern."
+    ],
+    [
+     435.664,
+     438.843,
+     "An artificial day-of-week effect, and nothing else."
+    ]
+   ],
+   "end": 438.843
+  },
+  {
+   "start": 439.593,
+   "sents": [
+    [
+     439.593,
+     441.555,
+     "Here are the ten values."
+    ],
+    [
+     441.835,
+     444.054,
+     "One, then nought point three oh nine."
+    ],
+    [
+     444.334,
+     448.707,
+     "Then minus nought point eight oh nine, twice, then nought point three oh nine."
+    ],
+    [
+     448.987,
+     450.907,
+     "Then the same five again."
+    ]
+   ],
+   "end": 450.907
+  },
+  {
+   "start": 451.657,
+   "sents": [
+    [
+     451.657,
+     454.729,
+     "Notice it repeats exactly every five steps."
+    ],
+    [
+     455.009,
+     457.676,
+     "That's the period, hidden in a list of numbers."
+    ],
+    [
+     457.956,
+     460.708,
+     "Can the transform find it without being told?"
+    ]
+   ],
+   "end": 460.708
+  },
+  {
+   "start": 462.008,
+   "sents": [
+    [
+     462.008,
+     464.995,
+     "We could grind through ten complex sums by hand."
+    ],
+    [
+     465.275,
+     468.667,
+     "Instead, use Euler's formula to see the answer directly."
+    ]
+   ],
+   "end": 468.667
+  },
+  {
+   "start": 469.417,
+   "sents": [
+    [
+     469.417,
+     474.878,
+     "A cosine is the average of two spinning arrows, one turning forwards and one turning backwards."
+    ],
+    [
+     475.158,
+     480.065,
+     "Cos theta equals a half of e to the i theta plus e to the minus i theta."
+    ]
+   ],
+   "end": 480.065
+  },
+  {
+   "start": 480.815,
+   "sents": [
+    [
+     480.815,
+     487.151,
+     "So our series is a half of two arrows, at frequency two and frequency minus two, out of N equals ten."
+    ]
+   ],
+   "end": 487.151
+  },
+  {
+   "start": 487.901,
+   "sents": [
+    [
+     487.901,
+     491.143,
+     "Put that into the transform and it splits into two sums."
+    ],
+    [
+     491.423,
+     494.09,
+     "Each is a sum of points on the unit circle."
+    ]
+   ],
+   "end": 494.09
+  },
+  {
+   "start": 494.84,
+   "sents": [
+    [
+     494.84,
+     497.571,
+     "The first sum depends on two minus k."
+    ],
+    [
+     497.851,
+     500.24,
+     "The second depends on two plus k."
+    ],
+    [
+     500.52,
+     504.061,
+     "Everything now hangs on one fact about points on a circle."
+    ]
+   ],
+   "end": 504.061
+  },
+  {
+   "start": 505.361,
+   "sents": [
+    [
+     505.361,
+     506.748,
+     "Here's the fact."
+    ],
+    [
+     507.028,
+     509.439,
+     "Add up N points on the unit circle."
+    ],
+    [
+     509.719,
+     514.284,
+     "If every point sits in the same place, they all add together, and the total is N."
+    ]
+   ],
+   "end": 514.284
+  },
+  {
+   "start": 515.034,
+   "sents": [
+    [
+     515.034,
+     519.215,
+     "That happens when the frequency in the sum is a multiple of N, like nought."
+    ]
+   ],
+   "end": 519.215
+  },
+  {
+   "start": 519.965,
+   "sents": [
+    [
+     519.965,
+     522.952,
+     "Otherwise, the points are spread evenly round the circle."
+    ],
+    [
+     523.232,
+     525.472,
+     "Every arrow has an opposite partner."
+    ],
+    [
+     525.752,
+     529.251,
+     "They cancel perfectly, and the total is exactly nought."
+    ]
+   ],
+   "end": 529.251
+  },
+  {
+   "start": 530.001,
+   "sents": [
+    [
+     530.001,
+     531.814,
+     "Now back to our two sums."
+    ],
+    [
+     532.094,
+     534.995,
+     "The first is N only when k equals two."
+    ],
+    [
+     535.275,
+     539.542,
+     "The second is N only when k equals ten minus two, which is eight."
+    ],
+    [
+     539.822,
+     542.19,
+     "Every other k gives exactly nought."
+    ]
+   ],
+   "end": 542.19
+  },
+  {
+   "start": 543.49,
+   "sents": [
+    [
+     543.49,
+     546.669,
+     "So X of two equals N over two, which is five."
+    ],
+    [
+     546.949,
+     549.125,
+     "X of eight is also five."
+    ],
+    [
+     549.405,
+     552.199,
+     "And X of k is nought for every other k."
+    ]
+   ],
+   "end": 552.199
+  },
+  {
+   "start": 552.949,
+   "sents": [
+    [
+     552.949,
+     555.68,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     555.96,
+     559.117,
+     "Why two spikes, at two and eight, rather than just one?"
+    ],
+    [
+     559.397,
+     561.019,
+     "Pause and decide."
+    ]
+   ],
+   "end": 561.019,
+   "ask": {
+    "q": "Why does the transform show two spikes, at k = 2 and k = 8, rather than one?",
+    "at": 561.019,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 569.769,
+   "sents": [
+    [
+     569.769,
+     573.886,
+     "Because a cosine is built from two arrows, at plus two and minus two."
+    ],
+    [
+     574.166,
+     577.601,
+     "Minus two lands in bin ten minus two, which is eight."
+    ],
+    [
+     577.881,
+     581.699,
+     "For any real-valued series the upper bins mirror the lower ones."
+    ]
+   ],
+   "end": 581.699
+  },
+  {
+   "start": 582.449,
+   "sents": [
+    [
+     582.449,
+     584.156,
+     "Now the periodogram."
+    ],
+    [
+     584.436,
+     587.721,
+     "Square five to get twenty-five, and divide by ten."
+    ],
+    [
+     588.001,
+     589.516,
+     "Two point five."
+    ],
+    [
+     589.796,
+     593.423,
+     "One tall bar, at k equals two, and nothing anywhere else."
+    ]
+   ],
+   "end": 593.423
+  },
+  {
+   "start": 594.173,
+   "sents": [
+    [
+     594.173,
+     596.903,
+     "Bin two means two cycles in ten steps."
+    ],
+    [
+     597.183,
+     600.213,
+     "That's a cycle every ten over two, five steps."
+    ],
+    [
+     600.493,
+     604.845,
+     "The transform found the five-day pattern, without ever being told the period."
+    ]
+   ],
+   "end": 604.845
+  },
+  {
+   "start": 606.145,
+   "sents": [
+    [
+     606.145,
+     609.579,
+     "The lesson's shortcut for one pure wave of amplitude A."
+    ],
+    [
+     609.859,
+     612.27,
+     "X equals N times A over two."
+    ],
+    [
+     612.55,
+     615.11,
+     "The periodogram is X squared over N."
+    ],
+    [
+     615.39,
+     617.651,
+     "And the period is N over k."
+    ]
+   ],
+   "end": 617.651
+  },
+  {
+   "start": 618.401,
+   "sents": [
+    [
+     618.401,
+     621.516,
+     "With amplitude one, the spike was two point five."
+    ],
+    [
+     621.796,
+     624.953,
+     "Now double the amplitude to two, at the same speed."
+    ],
+    [
+     625.233,
+     627.687,
+     "What will the periodogram spike read?"
+    ],
+    [
+     627.967,
+     629.588,
+     "Pause and decide."
+    ]
+   ],
+   "end": 629.588,
+   "ask": {
+    "q": "Double the amplitude from 1 to 2. What will the periodogram spike read?",
+    "at": 629.588,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 638.338,
+   "sents": [
+    [
+     638.338,
+     639.149,
+     "Ten."
+    ],
+    [
+     639.429,
+     642.309,
+     "Doubling the wave doubles the transform, to ten."
+    ],
+    [
+     642.589,
+     644.637,
+     "But the periodogram squares it."
+    ],
+    [
+     644.917,
+     648.159,
+     "Ten squared over ten is ten, four times as big."
+    ]
+   ],
+   "end": 648.159
+  },
+  {
+   "start": 648.909,
+   "sents": [
+    [
+     648.909,
+     651.512,
+     "Power goes with the square of the amplitude."
+    ],
+    [
+     651.792,
+     655.077,
+     "A cycle twice as big stands four times as tall."
+    ],
+    [
+     655.357,
+     659.453,
+     "And if you change the speed instead, only the recovered period moves."
+    ]
+   ],
+   "end": 659.453
+  },
+  {
+   "start": 660.203,
+   "sents": [
+    [
+     660.203,
+     662.315,
+     "One more, from the practice rounds."
+    ],
+    [
+     662.595,
+     666.158,
+     "N equals twelve, k nought equals three, amplitude one."
+    ],
+    [
+     666.438,
+     669.041,
+     "The transform is six, the spike is three."
+    ],
+    [
+     669.321,
+     671.667,
+     "How many steps does the cycle take?"
+    ],
+    [
+     671.947,
+     673.569,
+     "Pause and decide."
+    ]
+   ],
+   "end": 673.569,
+   "ask": {
+    "q": "N = 12, k0 = 3: how many steps does the cycle take?",
+    "at": 673.569,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 680.319,
+   "sents": [
+    [
+     680.319,
+     681.961,
+     "Twelve over three."
+    ],
+    [
+     682.241,
+     684.289,
+     "A cycle every four steps."
+    ]
+   ],
+   "end": 684.289
+  },
+  {
+   "start": 685.589,
+   "sents": [
+    [
+     685.589,
+     689.323,
+     "Now the most important thing to know before you trust a periodogram."
+    ],
+    [
+     689.603,
+     693.741,
+     "Take pure noise, so the true spectrum is flat, the same level everywhere."
+    ],
+    [
+     694.021,
+     697.819,
+     "Here's a raw periodogram from one hundred simulated values."
+    ]
+   ],
+   "end": 697.819
+  },
+  {
+   "start": 698.569,
+   "sents": [
+    [
+     698.569,
+     699.849,
+     "It's jagged."
+    ],
+    [
+     700.129,
+     703.201,
+     "The bars bounce well above and below the true level."
+    ],
+    [
+     703.481,
+     705.827,
+     "Here's a question from the self-test."
+    ],
+    [
+     706.107,
+     709.883,
+     "If we collect ten times more data, will each bar get less noisy?"
+    ],
+    [
+     710.163,
+     711.785,
+     "Pause and decide."
+    ]
+   ],
+   "end": 711.785,
+   "ask": {
+    "q": "Ten times more data: will each periodogram bar be less noisy?",
+    "at": 711.785,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 720.535,
+   "sents": [
+    [
+     720.535,
+     721.388,
+     "No."
+    ],
+    [
+     721.668,
+     723.695,
+     "Here's one thousand values."
+    ],
+    [
+     723.975,
+     726.961,
+     "You get ten times more bars, more finely spaced."
+    ],
+    [
+     727.241,
+     730.036,
+     "But each bar is just as jumpy as before."
+    ]
+   ],
+   "end": 730.036
+  },
+  {
+   "start": 730.786,
+   "sents": [
+    [
+     730.786,
+     735.949,
+     "Each bar, away from the two ends, is roughly a chi-squared with two degrees of freedom."
+    ],
+    [
+     736.229,
+     739.045,
+     "That's the same as an exponential distribution."
+    ],
+    [
+     739.325,
+     741.885,
+     "And its spread does not shrink as N grows."
+    ]
+   ],
+   "end": 741.885
+  },
+  {
+   "start": 742.635,
+   "sents": [
+    [
+     742.635,
+     748.949,
+     "So a periodogram from 10,000 values is exactly as noisy, bar for bar, as one from a hundred."
+    ],
+    [
+     749.229,
+     753.731,
+     "Statisticians say the raw periodogram is not a consistent estimator."
+    ],
+    [
+     754.011,
+     756.059,
+     "More data does not sharpen it."
+    ]
+   ],
+   "end": 756.059
+  },
+  {
+   "start": 757.359,
+   "sents": [
+    [
+     757.359,
+     759.257,
+     "The fix is to average."
+    ],
+    [
+     759.537,
+     761.543,
+     "Cut the data into segments."
+    ],
+    [
+     761.823,
+     764.148,
+     "Compute a periodogram for each one."
+    ],
+    [
+     764.428,
+     766.668,
+     "Then average them, bin by bin."
+    ]
+   ],
+   "end": 766.668
+  },
+  {
+   "start": 767.418,
+   "sents": [
+    [
+     767.418,
+     772.047,
+     "Here are the same 1,000 values, cut into ten segments of one hundred."
+    ],
+    [
+     772.327,
+     774.461,
+     "The average hugs the true level."
+    ],
+    [
+     774.741,
+     776.469,
+     "That's Bartlett's method."
+    ],
+    [
+     776.749,
+     781.762,
+     "Welch's method lets the segments overlap, and multitaper methods are a refinement."
+    ]
+   ],
+   "end": 781.762
+  },
+  {
+   "start": 782.512,
+   "sents": [
+    [
+     782.512,
+     784.859,
+     "The price is fewer, wider bars."
+    ],
+    [
+     785.139,
+     791.389,
+     "You trade frequency detail for precision, just as a rolling average trades timing detail for less noise."
+    ],
+    [
+     791.669,
+     794.4,
+     "Smoothing neighbouring bars works the same way."
+    ]
+   ],
+   "end": 794.4
+  },
+  {
+   "start": 795.15,
+   "sents": [
+    [
+     795.15,
+     797.667,
+     "A real cycle survives the averaging."
+    ],
+    [
+     797.947,
+     800.038,
+     "A noise spike melts away."
+    ],
+    [
+     800.318,
+     807.507,
+     "So one sharp spike from one short sample is weaker evidence than the same spike surviving across several separate segments."
+    ]
+   ],
+   "end": 807.507
+  },
+  {
+   "start": 808.807,
+   "sents": [
+    [
+     808.807,
+     810.685,
+     "Here's a realistic use."
+    ],
+    [
+     810.965,
+     814.485,
+     "An analyst suspects EURUSD volume has a daily rhythm."
+    ],
+    [
+     814.765,
+     818.626,
+     "A lull in Asia, a pickup at the London open, another at New York."
+    ]
+   ],
+   "end": 818.626
+  },
+  {
+   "start": 819.376,
+   "sents": [
+    [
+     819.376,
+     824.944,
+     "Volume is genuinely cyclical, because session opens repeat on a strict twenty-four hour clock."
+    ],
+    [
+     825.224,
+     831.901,
+     "So a spike at a twenty-four hour, or eight hour session-to-session cycle, is exactly what this tool is built to find."
+    ]
+   ],
+   "end": 831.901
+  },
+  {
+   "start": 832.651,
+   "sents": [
+    [
+     832.651,
+     839.286,
+     "The honest next step is to average periodograms across many separate days, not trust one day's noisy spike."
+    ]
+   ],
+   "end": 839.286
+  },
+  {
+   "start": 840.036,
+   "sents": [
+    [
+     840.036,
+     844.879,
+     "And even a real, well-supported volume cycle is a market-structure observation."
+    ],
+    [
+     845.159,
+     851.367,
+     "It isn't a trading signal until it's turned into a tested rule, and has cleared an honest out-of-sample test."
+    ]
+   ],
+   "end": 851.367
+  },
+  {
+   "start": 852.667,
+   "sents": [
+    [
+     852.667,
+     856.592,
+     "Spectral analysis has a long, legitimate history in finance."
+    ],
+    [
+     856.872,
+     859.304,
+     "But mostly on the right kind of series."
+    ]
+   ],
+   "end": 859.304
+  },
+  {
+   "start": 860.054,
+   "sents": [
+    [
+     860.054,
+     863.937,
+     "Macroeconomists use it to study how long business cycles last."
+    ],
+    [
+     864.217,
+     871.214,
+     "Market-structure researchers use it on volume, order flow and volatility, to find intraday or day-of-week patterns."
+    ],
+    [
+     871.494,
+     874.907,
+     "And engineers use it on sound, vibration and radio."
+    ]
+   ],
+   "end": 874.907
+  },
+  {
+   "start": 875.657,
+   "sents": [
+    [
+     875.657,
+     881.247,
+     "On raw currency or stock returns, the classic result goes back to Granger and Morgenstern."
+    ],
+    [
+     881.527,
+     883.916,
+     "The spectrum comes out close to flat."
+    ],
+    [
+     884.196,
+     887.78,
+     "That's the signature of white noise, with no dominant cycle."
+    ]
+   ],
+   "end": 887.78
+  },
+  {
+   "start": 888.53,
+   "sents": [
+    [
+     888.53,
+     895.57,
+     "The ACF and PACF lesson, and the Hurst and variance ratio lesson, reach the same place from different angles."
+    ],
+    [
+     895.85,
+     900.778,
+     "That's why the worked example used a volume-style seasonal pattern, not returns."
+    ]
+   ],
+   "end": 900.778
+  },
+  {
+   "start": 902.078,
+   "sents": [
+    [
+     902.078,
+     904.638,
+     "Five ways a periodogram misleads."
+    ],
+    [
+     904.918,
+     907.606,
+     "First, treating a single spike as proven."
+    ],
+    [
+     907.886,
+     913.326,
+     "One bar is very noisy at any sample size, so a tall, unsmoothed spike is only a hint."
+    ]
+   ],
+   "end": 913.326
+  },
+  {
+   "start": 914.076,
+   "sents": [
+    [
+     914.076,
+     916.167,
+     "Second, a self-test question."
+    ],
+    [
+     916.447,
+     921.332,
+     "Why does the lesson say run it on returns, or volume, rather than raw price levels?"
+    ],
+    [
+     921.612,
+     923.233,
+     "Pause and decide."
+    ]
+   ],
+   "end": 923.233,
+   "ask": {
+    "q": "Why run a periodogram on returns rather than raw price levels?",
+    "at": 923.233,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 931.983,
+   "sents": [
+    [
+     931.983,
+     934.053,
+     "Because a price level trends."
+    ],
+    [
+     934.333,
+     935.997,
+     "It isn't stationary."
+    ],
+    [
+     936.277,
+     941.866,
+     "The trend piles a huge amount of energy at frequency nought, which drowns out any real cycle."
+    ],
+    [
+     942.146,
+     945.965,
+     "Switch to returns, the day-to-day changes, and the trend is gone."
+    ]
+   ],
+   "end": 945.965
+  },
+  {
+   "start": 946.715,
+   "sents": [
+    [
+     946.715,
+     948.507,
+     "Third, spectral leakage."
+    ],
+    [
+     948.787,
+     953.203,
+     "A finite sample is like viewing the endless signal through a hard-edged window."
+    ],
+    [
+     953.483,
+     956.896,
+     "That smears a clean spike's energy into the neighbouring bins."
+    ],
+    [
+     957.176,
+     961.507,
+     "Real software tapers the edges first, with a Hann or Hamming window."
+    ]
+   ],
+   "end": 961.507
+  },
+  {
+   "start": 962.257,
+   "sents": [
+    [
+     962.257,
+     964.347,
+     "Fourth, ignoring aliasing."
+    ],
+    [
+     964.627,
+     971.347,
+     "Waves faster than the Nyquist frequency fold back as false, slower ones, if the sampling rate wasn't chosen with care."
+    ]
+   ],
+   "end": 971.347
+  },
+  {
+   "start": 972.097,
+   "sents": [
+    [
+     972.097,
+     975.639,
+     "Fifth, reading a flat periodogram as no structure at all."
+    ],
+    [
+     975.919,
+     978.756,
+     "Flat only rules out clean, strict cycles."
+    ],
+    [
+     979.036,
+     981.617,
+     "Short-memory dependence can still be there."
+    ],
+    [
+     981.897,
+     987.508,
+     "So can volatility clustering, which lives in the squared or absolute returns, not the raw ones."
+    ]
+   ],
+   "end": 987.508
+  },
+  {
+   "start": 988.808,
+   "sents": [
+    [
+     988.808,
+     991.923,
+     "Here's an illustrative case, not a real episode."
+    ],
+    [
+     992.203,
+     997.237,
+     "A colleague runs one raw periodogram on two years of daily EUR/USD returns."
+    ],
+    [
+     997.517,
+     1001.528,
+     "One bar, at a period of about a month, stands clearly above the rest."
+    ],
+    [
+     1001.808,
+     1003.237,
+     "They want to trade it."
+    ]
+   ],
+   "end": 1003.237
+  },
+  {
+   "start": 1003.987,
+   "sents": [
+    [
+     1003.987,
+     1005.267,
+     "Four options."
+    ],
+    [
+     1005.547,
+     1007.702,
+     "A, trade it, it's the tallest bar."
+    ],
+    [
+     1007.982,
+     1012.206,
+     "B, split the data into segments, average, and see if the spike survives."
+    ],
+    [
+     1012.486,
+     1016.113,
+     "C, get two more years and recompute the raw periodogram."
+    ],
+    [
+     1016.393,
+     1019.657,
+     "D, drop spectral analysis for currencies altogether."
+    ],
+    [
+     1019.937,
+     1021.558,
+     "Pause and decide."
+    ]
+   ],
+   "end": 1021.558,
+   "ask": {
+    "q": "Which would you suggest: A, B, C or D?",
+    "at": 1021.558,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 1031.308,
+   "sents": [
+    [
+     1031.308,
+     1032.268,
+     "B."
+    ],
+    [
+     1032.548,
+     1037.092,
+     "Averaging across segments is the standard way to trade detail for precision."
+    ],
+    [
+     1037.372,
+     1039.377,
+     "A real cycle survives it."
+    ],
+    [
+     1039.657,
+     1045.055,
+     "And the prior is against a cycle here, because raw return spectra are usually close to flat."
+    ]
+   ],
+   "end": 1045.055
+  },
+  {
+   "start": 1045.805,
+   "sents": [
+    [
+     1045.805,
+     1050.285,
+     "A fails because among dozens of noisy bars, one is always the tallest."
+    ],
+    [
+     1050.565,
+     1054.874,
+     "C fails because more data gives more bars, not a less noisy bar."
+    ],
+    [
+     1055.154,
+     1056.818,
+     "And D goes too far."
+    ],
+    [
+     1057.098,
+     1061.279,
+     "Volume and volatility in currencies have real calendar cycles."
+    ],
+    [
+     1061.559,
+     1066.509,
+     "Even if a cycle survives, it still has to become a tested rule before it's a signal."
+    ]
+   ],
+   "end": 1066.509
+  },
+  {
+   "start": 1067.809,
+   "sents": [
+    [
+     1067.809,
+     1069.729,
+     "So what did our tests find?"
+    ],
+    [
+     1070.009,
+     1072.099,
+     "Nothing to report, honestly."
+    ],
+    [
+     1072.379,
+     1074.406,
+     "This lesson is a concept."
+    ],
+    [
+     1074.686,
+     1079.294,
+     "It hasn't been built or tested here as a trading idea, and it isn't a market claim."
+    ]
+   ],
+   "end": 1079.294
+  },
+  {
+   "start": 1080.044,
+   "sents": [
+    [
+     1080.044,
+     1082.433,
+     "Its first market result was a null."
+    ],
+    [
+     1082.713,
+     1086.788,
+     "Granger and Morgenstern found stock-price spectra close to white noise."
+    ],
+    [
+     1087.068,
+     1091.292,
+     "So a flat periodogram is a legitimate, common answer, not a failure."
+    ]
+   ],
+   "end": 1091.292
+  },
+  {
+   "start": 1092.042,
+   "sents": [
+    [
+     1092.042,
+     1093.429,
+     "Why care, then?"
+    ],
+    [
+     1093.709,
+     1096.759,
+     "Every claimed market cycle can be checked here first."
+    ],
+    [
+     1097.039,
+     1101.605,
+     "And knowing how noisy a single spike is stops you trading a pattern that isn't there."
+    ]
+   ],
+   "end": 1101.605
+  },
+  {
+   "start": 1102.905,
+   "sents": [
+    [
+     1102.905,
+     1104.121,
+     "Let's recap."
+    ],
+    [
+     1104.401,
+     1109.457,
+     "The Fourier transform multiplies a series by a test wave at each speed and adds up."
+    ],
+    [
+     1109.737,
+     1112.318,
+     "Matching speeds line up, others cancel."
+    ],
+    [
+     1112.598,
+     1115.841,
+     "The periodogram shows which cycles carry the variance."
+    ]
+   ],
+   "end": 1115.841
+  },
+  {
+   "start": 1116.591,
+   "sents": [
+    [
+     1116.591,
+     1120.025,
+     "A raw periodogram is not a consistent estimator."
+    ],
+    [
+     1120.305,
+     1123.505,
+     "Each bar stays noisy however much data you add."
+    ],
+    [
+     1123.785,
+     1127.305,
+     "Average across segments, or smooth, before you trust a spike."
+    ]
+   ],
+   "end": 1127.305
+  },
+  {
+   "start": 1128.055,
+   "sents": [
+    [
+     1128.055,
+     1131.81,
+     "Use a stationary series, returns rather than price levels."
+    ],
+    [
+     1132.09,
+     1134.415,
+     "Raw returns usually look flat."
+    ],
+    [
+     1134.695,
+     1138.791,
+     "The tool earns its keep on volume, volatility and seasonal series."
+    ],
+    [
+     1139.071,
+     1141.482,
+     "And it never tells you when a cycle happened."
+    ]
+   ],
+   "end": 1141.482
+  },
+  {
+   "start": 1142.232,
+   "sents": [
+    [
+     1142.232,
+     1147.501,
+     "The full lesson has a live periodogram calculator, practice rounds, and the self-test."
+    ],
+    [
+     1147.781,
+     1150.32,
+     "Next up is wavelets, which add the when."
+    ],
+    [
+     1150.6,
+     1152.029,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1152.029
+  }
+ ]
+}
