@@ -1536,10 +1536,11 @@ globalThis.openCcyStrength = () => {
 };
 document.addEventListener('click', ev => { const b = ev.target.closest?.('[data-open-strength]'); if (b && !b.closest('#insight')) { ev.preventDefault(); globalThis.openCcyStrength(); } });
 function currencies() {
-  $('ccy').innerHTML = `${ccyStrengthBoard()}<div data-brec-all></div><div class="card hero" style="margin-bottom:14px"><div class="hhead"><span class="lbl">Currency bias by country</span></div><div class="map" id="ccymap"></div></div><div class="grid g4">${D.ranking.map(c => { const v = D.ccy[c] ?? {}, cb = D.sc?.cbSentiment?.[c];
+  $('ccy').innerHTML = `${ccyStrengthBoard()}<div data-brec-all></div><div data-fxf></div><div class="card hero" style="margin-bottom:14px"><div class="hhead"><span class="lbl">Currency bias by country</span></div><div class="map" id="ccymap"></div></div><div class="grid g4">${D.ranking.map(c => { const v = D.ccy[c] ?? {}, cb = D.sc?.cbSentiment?.[c];
     return `<div class="card click" tabindex="0" data-ccy="${c}"><div class="ch"><span style="font-size:22px">${FLAG[c] ?? ''}</span><h3>${c}</h3>${biasChip(v.bias)}<span class="r">${ring(numOrNull(v.bias), 52, `book ${ccyWord(v.bias)}`, 2)}</span></div><div data-brec-ccy="${c}"></div><div class="muted" style="margin-top:4px">${esc(firstSentence(plainR(v.why)))}</div>${ccyChange(c, true)}${sf('panel.ccy.engine', beTry(() => beCcyEvidence(c)))}${sh(() => ccyFlags(c)) ? `<div class="drv" style="margin-top:4px">${sh(() => ccyFlags(c))}</div>` : ''}<div class="lv" data-lv-ccy="${c}"></div>${globalThis.ccyMacro?.miniHtml(c, D.sc) ?? ''}<div class="drv">${cb ? `<span>${BANKSHORT[c]} ${esc(cb.regime.toLowerCase())}</span>` : ''}${pol(c) ? `<span>policy ${pct(pol(c).rate)}</span>` : ''}</div></div>`; }).join('')}</div>`;
   wire($('ccy'));
   globalThis.biasRecordFill?.($('ccy'));   // the bias's own record (js/terminal/biasRecordView.js): nothing when the route is missing
+  globalThis.fxFactorsFill?.($('ccy'), D.ccy);   // the G10 factor scorecard (js/terminal/factorScorecardView.js, /api/fx-factors): nothing when the route is missing
   drawMap($('ccymap'), 'bias');
   globalThis.liveLayer?.patch();
   globalThis.ccyStrengthMount?.(); globalThis.ccyMatrixMount?.($('csxm'));
@@ -2092,6 +2093,7 @@ setInterval(() => { if (!document.hidden) { ANA = null; ASC = null; load(); if (
 <script type="module" src="js/terminal/worldBoards.js"></script>
 <script type="module" src="js/terminal/liveLayer.js"></script>
 <script type="module" src="js/terminal/biasRecordView.js"></script>
+<script type="module" src="js/terminal/factorScorecardView.js"></script>
 <script type="module" src="js/terminal/access.js"></script>
 <script type="module" src="js/terminal/terminalTabs.js"></script>
 <script type="module" src="js/terminal/bookPanels.js"></script>

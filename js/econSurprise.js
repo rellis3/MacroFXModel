@@ -173,7 +173,9 @@ export function scoreReleases(events = [], opts = {}) {
     if (actual == null || est == null) continue;
     const k = seriesKey(ev);
     if (!bySeries.has(k)) bySeries.set(k, []);
-    bySeries.get(k).push({ ev, ageDays, raw: actual - est });
+    // rounded to 1e-9: "2.4%" - "2.3%" is 0.10000000000000009 in floating point and "0.3%" - "0.2%" is 0.09999999999999998, so a series that
+    // always misses by one tick had a MAD of ~1e-16 and z of ~3e14 (CAD, EUR and CHF read +-1e12 sigma on 2026-11-29, js/terminal/factorScorecardCore.js)
+    bySeries.get(k).push({ ev, ageDays, raw: Math.round((actual - est) * 1e9) / 1e9 });
   }
 
   const scored = [], skipped = [];
