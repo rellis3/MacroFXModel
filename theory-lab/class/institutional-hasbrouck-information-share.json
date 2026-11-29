@@ -1,0 +1,2911 @@
+{
+ "slug": "institutional-hasbrouck-information-share",
+ "title": "Hasbrouck's information share, from scratch",
+ "lesson": "lessons/institutional-hasbrouck-information-share.html",
+ "minutes": 18,
+ "blurb": "Which of two venues for the same asset hears the news first: the hidden common price, weights from the error-correction speeds, and why the answer swings with an arbitrary ordering.",
+ "sources": [
+  "lessons/institutional-hasbrouck-information-share.html",
+  "js/deskEvidence.js: spread-leads-fx-hours, rates-spread-asset-lead, rate-diff-nq-leadlag"
+ ],
+ "scenes": [
+  {
+   "title": "Two clocks, one true time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine two clocks in the same room. Both are supposed to show the same true time. But at any moment, each one runs a little fast or a little slow.",
+     "do": [
+      {
+       "icon": "ca",
+       "name": "clock",
+       "x": 150,
+       "y": 80,
+       "s": 1.1,
+       "label": "clock A",
+       "tone": "blue"
+      },
+      {
+       "icon": "cb",
+       "name": "clock",
+       "x": 540,
+       "y": 80,
+       "s": 1.1,
+       "label": "clock B",
+       "tone": "blue"
+      },
+      {
+       "note": "tt",
+       "x": 400,
+       "y": 140,
+       "text": "one true time",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Every so often, each clock gets nudged back toward the true time. So one question is: when they disagree, how hard does each clock get yanked back?",
+     "do": [
+      {
+       "note": "q1",
+       "x": 400,
+       "y": 290,
+       "text": "question 1: who gets pulled back harder?",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's a sharper question. If the true time just changed, which clock's reading moved first, and by how much of the total move?",
+     "do": [
+      {
+       "note": "q2",
+       "x": 400,
+       "y": 345,
+       "text": "question 2: when the time changes, who moves first?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If clock A almost always changes first, and clock B follows a beat later, then A is the reference clock everyone is chasing. Measuring that is the job of this class: Hasbrouck's information share.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Hasbrouck's information share",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "q3",
+       "x": 400,
+       "y": 400,
+       "text": "A moves first → A has the high information share",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One asset, two places",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In markets, the same thing often trades in two places. Euro spot and euro futures. A stock on two competing exchanges. Or a currency pair and a tightly tied proxy.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one asset, two venues",
+       "size": 26
+      },
+      {
+       "box": "y",
+       "x": 50,
+       "y": 200,
+       "w": 250,
+       "h": 75,
+       "text": "venue Y",
+       "sub": "e.g. spot",
+       "tone": "blue"
+      },
+      {
+       "box": "x",
+       "x": 500,
+       "y": 200,
+       "w": 250,
+       "h": 75,
+       "text": "venue X",
+       "sub": "e.g. futures",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Both prices bounce around one hidden price, called the common efficient price. It's the true value the asset would trade at if markets took in news instantly and perfectly.",
+     "do": [
+      {
+       "box": "f",
+       "x": 230,
+       "y": 75,
+       "w": 340,
+       "h": 80,
+       "text": "common efficient price",
+       "sub": "hidden: nobody sees it",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "f",
+        "y"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "f",
+        "x"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Each venue's price is that hidden price plus its own short-lived noise.",
+     "do": [
+      {
+       "note": "ny",
+       "x": 175,
+       "y": 300,
+       "text": "Y = hidden price + noise",
+       "size": 21
+      },
+      {
+       "note": "nx",
+       "x": 625,
+       "y": 300,
+       "text": "X = hidden price + noise",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "What makes this valid is cointegration, from the cointegration class. The two prices share one common trend, instead of wandering apart forever.",
+     "do": [
+      {
+       "box": "ci",
+       "x": 150,
+       "y": 335,
+       "w": 500,
+       "h": 75,
+       "text": "cointegrated: one shared trend",
+       "sub": "the precondition for everything here",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Correcting versus hearing first",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A quick reminder of the error correction model, the VECM. Each price's change is pulled by the gap between the two prices, times an adjustment speed called alpha. Plus its own fresh shock, epsilon.",
+     "speak": "A quick reminder of the error correction model, the V E C M. Each price's change is pulled by the gap between the two prices, times an adjustment speed called alpha. Plus its own fresh shock, epsilon.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the starting point: an error correction model",
+       "size": 26
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 105,
+       "size": 32,
+       "parts": [
+        [
+         "ΔY = ",
+         "l"
+        ],
+        [
+         "αY",
+         "a",
+         "amber"
+        ],
+        [
+         " · gap + … + ",
+         "m"
+        ],
+        [
+         "εY",
+         "e",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 160,
+       "size": 32,
+       "parts": [
+        [
+         "ΔX = ",
+         "l"
+        ],
+        [
+         "αX",
+         "a",
+         "amber"
+        ],
+        [
+         " · gap + … + ",
+         "m"
+        ],
+        [
+         "εX",
+         "e",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A big alpha Y, with alpha X near zero, says Y does almost all the correcting. X behaves like the anchor, and Y like the follower.",
+     "do": [
+      {
+       "hl": "e1",
+       "part": "a"
+      },
+      {
+       "hl": "e2",
+       "part": "a"
+      },
+      {
+       "note": "an",
+       "x": 400,
+       "y": 205,
+       "text": "big |αY|, αX near 0: Y follows, X anchors",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That comparison is real and useful. But it's about adjustment speed: who gets pulled back once a gap has opened. It isn't about where new information shows up first.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "hl": "e2"
+      },
+      {
+       "box": "ac",
+       "x": 40,
+       "y": 240,
+       "w": 340,
+       "h": 80,
+       "text": "compare the α's",
+       "sub": "who corrects harder",
+       "tone": "blue"
+      },
+      {
+       "box": "is",
+       "x": 420,
+       "y": 240,
+       "w": 340,
+       "h": 80,
+       "text": "information share",
+       "sub": "where news shows up first",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A price can be a slow, lazy corrector and still be the one that reacts to news first. Quick to hear the news, and quick to correct afterwards, are not the same trait.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "slow to correct can still mean first to hear",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Once the same asset traded in several places, people wanted to know where prices are actually formed. Simple correlations couldn't say, because the prices are tied and react within seconds.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "which market moves first?",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Joel Hasbrouck's 1995 paper, One Security, Many Markets, split the variance of the hidden common price by venue. He found the New York Stock Exchange dominated price discovery for the Dow stocks he studied.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 80,
+       "text": "1995: Hasbrouck splits the variance by venue",
+       "sub": "NYSE dominated price discovery for the Dow stocks",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "His 2003 study of US index markets found the E-mini futures led the S&P 500. And Blanco, Brennan and Marsh, in 2005, used it to show credit default swaps tend to lead corporate bonds.",
+     "speak": "His 2003 study of US index markets found the E mini futures led the S and P 500. And Blanco, Brennan and Marsh, in 2005, used it to show credit default swaps tend to lead corporate bonds.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 80,
+       "text": "2003: E-mini futures led the S&P 500",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "h3",
+       "x": 60,
+       "y": 265,
+       "w": 680,
+       "h": 80,
+       "text": "2005: credit default swaps tend to lead bonds",
+       "sub": "Blanco, Brennan and Marsh",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Today it's the standard tool for price discovery in split-up markets, from stock venues to FX and crypto exchanges. It guides which market a desk watches, and where it chooses to trade.",
+     "speak": "Today it's the standard tool for price discovery in split-up markets, from stock venues to F X and crypto exchanges. It guides which market a desk watches, and where it chooses to trade.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "the standard price-discovery tool for fragmented markets",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 1: what the fit hands us",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the maths, in four steps. Step one is the same error correction model, unchanged, fitted by ordinary least squares.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 1 of 4: fit the same model",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The fit hands us three things we'll use. First, the two adjustment speeds, alpha Y and alpha X.",
+     "do": [
+      {
+       "box": "al",
+       "x": 250,
+       "y": 75,
+       "w": 300,
+       "h": 80,
+       "text": "αY and αX",
+       "sub": "adjustment speeds",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, the covariance matrix of the leftover shocks, called omega. Two of its entries are the size of each venue's own shock: sigma Y squared and sigma X squared.",
+     "do": [
+      {
+       "note": "om",
+       "x": 400,
+       "y": 195,
+       "text": "Ω: the covariance matrix of the shocks",
+       "size": 22
+      },
+      {
+       "box": "sy",
+       "x": 40,
+       "y": 230,
+       "w": 230,
+       "h": 85,
+       "text": "σY²",
+       "sub": "size of Y's shock",
+       "tone": "blue"
+      },
+      {
+       "box": "sx",
+       "x": 530,
+       "y": 230,
+       "w": 230,
+       "h": 85,
+       "text": "σX²",
+       "sub": "size of X's shock",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The other entry is the covariance, sigma Y X: how much the two venues' shocks move together. Keep an eye on that one. It turns out to be the single most important number in this whole class.",
+     "do": [
+      {
+       "box": "sxy",
+       "x": 285,
+       "y": 230,
+       "w": 230,
+       "h": 85,
+       "text": "σYX",
+       "sub": "move together",
+       "tone": "amber"
+      },
+      {
+       "pulse": "sxy"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "watch σYX: the whole story turns on it",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 2: adding up the ripples",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step two. Any system like this can be rewritten purely in terms of shocks: today's shock, the last period's, the one before, and so on, each with its own weight.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 2 of 4: rewrite it as shocks",
+       "size": 26
+      },
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "ΔP(t) = ",
+         "l"
+        ],
+        [
+         "Ψ0 ε(t)",
+         "p0",
+         "blue"
+        ],
+        [
+         " + ",
+         "a"
+        ],
+        [
+         "Ψ1 ε(t−1)",
+         "p1",
+         "blue"
+        ],
+        [
+         " + ",
+         "b"
+        ],
+        [
+         "Ψ2 ε(t−2)",
+         "p2",
+         "blue"
+        ],
+        [
+         " + …",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Think of a pebble dropped in a pond. Each shock sends out ripples that keep moving the prices for a while. Each Psi is a small two-by-two table: how a shock from that many periods ago still moves Y and X today.",
+     "do": [
+      {
+       "hl": "w",
+       "part": [
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "note": "r",
+       "x": 400,
+       "y": 170,
+       "text": "Ψi: how a shock from i periods ago still moves Y and X",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The first table is the identity: today's shock hits today's prices in full.",
+     "do": [
+      {
+       "hl": "w",
+       "part": "p0"
+      },
+      {
+       "note": "r0",
+       "x": 400,
+       "y": 210,
+       "text": "Ψ0 = I: today's shock lands in full",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Add all the ripples up and you get Psi of one, the long-run impact matrix. It says how much a single shock permanently moves each price, once all its effects have played out.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "eq": "lr",
+       "x": 400,
+       "y": 280,
+       "size": 32,
+       "tone": "amber",
+       "parts": [
+        [
+         "Ψ(1) = Ψ0 + Ψ1 + Ψ2 + …",
+         "s"
+        ]
+       ]
+      },
+      {
+       "note": "lrn",
+       "x": 400,
+       "y": 325,
+       "text": "the long-run impact of one shock",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This rewriting is a standard, mechanical step, not a new assumption. And Psi of one is the only piece of it we need.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "mechanical, not a new assumption",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 3: one row for both",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step three. Remember, Y and X are two readings of one asset's price. Suppose news moves the true price for good. In the long run, can Y and X end up moving by different amounts? Pause and decide.",
+     "ask": {
+      "q": "A permanent piece of news hits. Can Y and X move by different amounts for good?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 3 of 4: the shared weights",
+       "size": 26
+      },
+      {
+       "box": "nw",
+       "x": 210,
+       "y": 70,
+       "w": 380,
+       "h": 60,
+       "text": "news: true price moves for good",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "by",
+       "x": 80,
+       "y": 165,
+       "w": 200,
+       "h": 75,
+       "text": "Y",
+       "sub": "moves by ?",
+       "tone": "blue"
+      },
+      {
+       "box": "bx",
+       "x": 520,
+       "y": 165,
+       "w": 200,
+       "h": 75,
+       "text": "X",
+       "sub": "moves by ?",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "nw",
+        "by"
+       ]
+      },
+      {
+       "arrow": [
+        "nw",
+        "bx"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "No. They must move by the same amount. If one moved more than the other for good, the tie between them would break, and they wouldn't be cointegrated any more.",
+     "do": [
+      {
+       "sub": "by",
+       "text": "same amount"
+      },
+      {
+       "sub": "bx",
+       "text": "same amount"
+      },
+      {
+       "note": "s",
+       "x": 400,
+       "y": 205,
+       "text": "=",
+       "size": 40,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That forces the long-run matrix into a special shape. Its two rows come out identical. Both equal one shared row, psi, with one weight for each venue.",
+     "do": [
+      {
+       "eq": "rw",
+       "x": 400,
+       "y": 280,
+       "size": 28,
+       "parts": [
+        [
+         "Ψ(1):  row Y = ",
+         "a"
+        ],
+        [
+         "(ψY, ψX)",
+         "r1",
+         "amber"
+        ],
+        [
+         " ;  row X = ",
+         "b"
+        ],
+        [
+         "(ψY, ψX)",
+         "r2",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the hidden common price moves each period by one number: psi Y times Y's shock, plus psi X times X's shock. The psi weights say how much of each venue's shock is permanent.",
+     "do": [
+      {
+       "eq": "df",
+       "x": 400,
+       "y": 360,
+       "size": 34,
+       "parts": [
+        [
+         "Δf = ",
+         "l"
+        ],
+        [
+         "ψY",
+         "py",
+         "amber"
+        ],
+        [
+         " εY + ",
+         "m"
+        ],
+        [
+         "ψX",
+         "px",
+         "amber"
+        ],
+        [
+         " εX",
+         "e"
+        ]
+       ]
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 410,
+       "text": "the hidden price's move each period",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The weights come from alpha",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For two venues tied one-for-one, the weights come straight from the adjustment speeds.",
+     "speak": "For two venues tied one for one, the weights come straight from the adjustment speeds.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where ψ comes from",
+       "size": 26
+      },
+      {
+       "eq": "py",
+       "x": 400,
+       "y": 105,
+       "size": 34,
+       "parts": [
+        [
+         "ψY = ",
+         "l"
+        ],
+        [
+         "αX",
+         "n",
+         "amber"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "(αX − αY)",
+         "d",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "px",
+       "x": 400,
+       "y": 160,
+       "size": 34,
+       "parts": [
+        [
+         "ψX = ",
+         "l"
+        ],
+        [
+         "−αY",
+         "n",
+         "amber"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "(αX − αY)",
+         "d",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read it slowly. Psi Y has alpha X on top: the other venue's speed. And the two weights always add up to one.",
+     "do": [
+      {
+       "hl": "py",
+       "part": "n"
+      },
+      {
+       "note": "one",
+       "x": 400,
+       "y": 205,
+       "text": "ψY + ψX = 1",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A sanity check. Set alpha X to zero: X never responds to the gap at all. Then psi Y is zero, and psi X is one.",
+     "do": [
+      {
+       "hl": "py"
+      },
+      {
+       "box": "sc",
+       "x": 150,
+       "y": 240,
+       "w": 500,
+       "h": 70,
+       "text": "αX = 0  →  ψY = 0,  ψX = 1",
+       "tone": "green",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "That's right economically. A venue that ignores the gap is the anchor, the reference price the other one chases. So it carries all of the permanent weight.",
+     "do": [
+      {
+       "note": "an",
+       "x": 400,
+       "y": 340,
+       "text": "the venue that ignores the gap is the anchor",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "In general: the less a venue reacts to being out of line, the more it looks like the fixed reference, and the more weight psi gives it.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "less correcting → more weight",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 4: the variance of the news",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step four is Hasbrouck's real trick. First, how big are the hidden price's moves? Their variance, sigma w squared, has a part from Y's own shock and a part from X's own shock.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 4 of 4: split the variance",
+       "size": 26
+      },
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "σw² = ",
+         "l"
+        ],
+        [
+         "ψY²σY²",
+         "a",
+         "blue"
+        ],
+        [
+         " + 2ψYψXσYX",
+         "m",
+         "amber",
+         true
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "ψX²σX²",
+         "b",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And a middle term: two times psi Y times psi X times the covariance. That piece exists because the two shocks move together.",
+     "do": [
+      {
+       "reveal": "v",
+       "part": "m"
+      },
+      {
+       "hl": "v",
+       "part": "m"
+      }
+     ]
+    },
+    {
+     "say": "This total doesn't depend on any ordering. The problem is splitting it into Y's share and X's share.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "box": "oy",
+       "x": 40,
+       "y": 165,
+       "w": 220,
+       "h": 75,
+       "text": "Y's own part",
+       "tone": "blue"
+      },
+      {
+       "box": "sh",
+       "x": 290,
+       "y": 165,
+       "w": 220,
+       "h": 75,
+       "text": "shared part",
+       "sub": "owned by both",
+       "tone": "amber"
+      },
+      {
+       "box": "ox",
+       "x": 540,
+       "y": 165,
+       "w": 220,
+       "h": 75,
+       "text": "X's own part",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Think of two friends sharing a taxi. Each one's own detour is easy to bill. The shared stretch of road belongs to both, and there's no natural rule for who pays for it.",
+     "do": [
+      {
+       "note": "tx",
+       "x": 400,
+       "y": 290,
+       "text": "a shared taxi: who pays for the shared stretch?",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "If the covariance is zero, there's no shared stretch, and the split is clean. But venues nearly always share news in the same moment, so the covariance is almost never zero.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 345,
+       "text": "σYX = 0: clean split",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 390,
+       "text": "in practice σYX ≠ 0: the shared part is real",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cholesky: someone goes first",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Hasbrouck's fix uses a tool called the Cholesky decomposition. It writes omega as F times F transposed, with F a triangle of numbers, and uses it to build new shocks that don't move together at all.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the fix: make the shocks independent",
+       "size": 26
+      },
+      {
+       "eq": "ch",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "Ω = F F′",
+         "a",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "chn",
+       "x": 400,
+       "y": 145,
+       "text": "F: lower-triangular",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "But it needs a choice: which venue goes first. The first venue's new shock is just its own raw shock, unchanged.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 30,
+       "y": 180,
+       "w": 300,
+       "h": 85,
+       "text": "venue listed 1st",
+       "sub": "its own raw shock",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The second venue's new shock is its own shock, with everything explained by the first venue's shock taken out. Only the leftover.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 470,
+       "y": 180,
+       "w": 300,
+       "h": 85,
+       "text": "venue listed 2nd",
+       "sub": "only what's left over",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "v1",
+        "v2"
+       ],
+       "label": "net out",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "So whoever is listed first claims the whole shared part for itself. In the taxi picture, whoever is billed first pays for the shared stretch, and gets the credit for it.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 310,
+       "text": "listed first → claims the whole shared part",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And nothing in the economics says which venue should go first. It's a pure bookkeeping choice.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 375,
+       "text": "the order is arbitrary",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The two formulas",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Worked out for two venues, with venue one listed first, the shares come out like this.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "information share, venue 1 listed first",
+       "size": 26
+      },
+      {
+       "eq": "i1",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "IS1 = ",
+         "l"
+        ],
+        [
+         "(ψ1·σ1² + ψ2·σ12)²",
+         "n",
+         "amber"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "(σ1² σw²)",
+         "d",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The first venue's top line includes the covariance, sigma one two. That's the shared part it claims.",
+     "do": [
+      {
+       "hl": "i1",
+       "part": "n"
+      },
+      {
+       "note": "c1",
+       "x": 400,
+       "y": 155,
+       "text": "includes σ12: the shared part",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The second venue gets psi two squared, times a bracket, over the same bottom line. The bracket is sigma one squared times sigma two squared, minus the covariance squared.",
+     "do": [
+      {
+       "hl": "i1"
+      },
+      {
+       "eq": "i2",
+       "x": 400,
+       "y": 215,
+       "size": 32,
+       "parts": [
+        [
+         "IS2 = ψ2² · ",
+         "l"
+        ],
+        [
+         "(σ1²·σ2² − σ12²)",
+         "n",
+         "blue"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "(σ1² σw²)",
+         "d",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That bracket is venue two's leftover variance, once venue one's shock is netted out. The covariance is taken away, not added.",
+     "do": [
+      {
+       "hl": "i2",
+       "part": "n"
+      },
+      {
+       "note": "c2",
+       "x": 400,
+       "y": 260,
+       "text": "the leftover: σ12 subtracted",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The two shares always add to one, for either ordering. And to get the other ordering, just swap the labels one and two.",
+     "do": [
+      {
+       "hl": "i2"
+      },
+      {
+       "box": "s",
+       "x": 150,
+       "y": 310,
+       "w": 500,
+       "h": 85,
+       "text": "IS1 + IS2 = 1",
+       "sub": "other order: swap the labels 1 and 2",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the inputs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now real numbers. They're illustrative, not a real estimate. The fit gives alpha Y minus 0.40 and alpha X 0.10, so Y does more of the correcting.",
+     "speak": "Now real numbers. They're illustrative, not a real estimate. The fit gives alpha Y minus nought point four nought and alpha X nought point one nought, so Y does more of the correcting.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "worked example (illustrative numbers)",
+       "size": 26
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 80,
+       "text": "αY = −0.40,  αX = 0.10",
+       "sub": "Y corrects more",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The shocks: sigma Y squared is 4, sigma X squared is 1, and the covariance is 1. That's a correlation of 1 over the square root of 4, which is 0.5.",
+     "speak": "The shocks: sigma Y squared is 4, sigma X squared is 1, and the covariance is 1. That's a correlation of 1 over the square root of 4, which is nought point five.",
+     "do": [
+      {
+       "box": "o",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 80,
+       "text": "σY² = 4,  σX² = 1,  σYX = 1",
+       "sub": "correlation 0.5",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "First the weights. Psi Y is 0.10 over 0.10 plus 0.40, so 0.10 over 0.50, which is 0.20. Psi X is 0.40 over 0.50, which is 0.80.",
+     "speak": "First the weights. Psi Y is nought point one nought over nought point one nought plus nought point four nought, so nought point one nought over nought point five nought, which is nought point two nought. Psi X is nought point four nought over nought point five nought, which is nought point eight nought.",
+     "do": [
+      {
+       "eq": "py",
+       "x": 220,
+       "y": 200,
+       "size": 28,
+       "parts": [
+        [
+         "ψY = 0.10 / 0.50 = ",
+         "l"
+        ],
+        [
+         "0.20",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "eq": "px",
+       "x": 580,
+       "y": 200,
+       "size": 28,
+       "parts": [
+        [
+         "ψX = 0.40 / 0.50 = ",
+         "l"
+        ],
+        [
+         "0.80",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So X, the venue that corrects less, carries more of the common price, just as the sanity check said.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 245,
+       "text": "X corrects less → X gets more weight",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then the total. 0.2 squared times 4 is 0.16. The middle term, 2 times 0.2 times 0.8 times 1, is 0.32. And 0.8 squared times 1 is 0.64. Altogether, 1.12.",
+     "speak": "Then the total. nought point two squared times 4 is nought point one six. The middle term, 2 times nought point two times nought point eight times 1, is nought point three two. And nought point eight squared times 1 is nought point six four. Altogether, 1 point one two.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 320,
+       "size": 32,
+       "parts": [
+        [
+         "σw² = 0.16 + ",
+         "l"
+        ],
+        [
+         "0.32",
+         "m",
+         "amber"
+        ],
+        [
+         " + 0.64 = ",
+         "r"
+        ],
+        [
+         "1.12",
+         "t",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "mn",
+       "x": 400,
+       "y": 370,
+       "text": "0.32 is the shared part",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Both orderings, worked",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "List Y first. Y's top line is psi Y times sigma Y squared, plus psi X times the covariance: 0.2 times 4, plus 0.8 times 1, which is 1.6. Square it, 2.56, and divide by 4 times 1.12, which is 4.48. That's four sevenths, about 0.571.",
+     "speak": "List Y first. Y's top line is psi Y times sigma Y squared, plus psi X times the covariance: nought point two times 4, plus nought point eight times 1, which is 1 point six. Square it, 2 point five six, and divide by 4 times 1 point one two, which is 4 point four eight. That's four sevenths, about nought point five seven one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the same numbers, both orderings",
+       "size": 26
+      },
+      {
+       "eq": "y1",
+       "x": 400,
+       "y": 95,
+       "size": 28,
+       "parts": [
+        [
+         "Y first:  ISY = ",
+         "l"
+        ],
+        [
+         "(0.2·4 + 0.8·1)²",
+         "n",
+         "amber"
+        ],
+        [
+         " / (4 · 1.12)",
+         "d"
+        ]
+       ]
+      },
+      {
+       "eq": "y2",
+       "x": 400,
+       "y": 145,
+       "size": 28,
+       "parts": [
+        [
+         "= 2.56 / 4.48 = 4/7 ≈ ",
+         "l"
+        ],
+        [
+         "0.571",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "X, listed second, gets 0.64 times 4 minus 1, which is 0.64 times 3, or 1.92, over the same 4.48. Three sevenths, about 0.429. So with Y first, Y gets 57.1% and X gets 42.9%.",
+     "speak": "X, listed second, gets nought point six four times 4 minus 1, which is nought point six four times 3, or 1 point nine two, over the same 4 point four eight. Three sevenths, about nought point four two nine. So with Y first, Y gets 57 point one percent and X gets 42 point nine percent.",
+     "do": [
+      {
+       "eq": "x1",
+       "x": 400,
+       "y": 195,
+       "size": 28,
+       "parts": [
+        [
+         "ISX = 0.64·(4·1 − 1²) / 4.48 = 3/7 ≈ ",
+         "l"
+        ],
+        [
+         "0.429",
+         "r",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "box": "r1",
+       "x": 150,
+       "y": 240,
+       "w": 500,
+       "h": 65,
+       "text": "Y first:  Y 57.1%,  X 42.9%",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Now list X first. Same model, same numbers. X's top line is 0.8 times 1, plus 0.2 times 1, which is exactly 1. One squared over 1.12 is twenty-five twenty-eighths, about 0.893.",
+     "speak": "Now list X first. Same model, same numbers. X's top line is nought point eight times 1, plus nought point two times 1, which is exactly 1. One squared over 1 point one two is twenty-five twenty-eighths, about nought point eight nine three.",
+     "do": [
+      {
+       "hide": "y1"
+      },
+      {
+       "hide": "y2"
+      },
+      {
+       "hide": "x1"
+      },
+      {
+       "eq": "x3",
+       "x": 400,
+       "y": 95,
+       "size": 28,
+       "parts": [
+        [
+         "X first:  ISX = ",
+         "l"
+        ],
+        [
+         "(0.8·1 + 0.2·1)²",
+         "n",
+         "blue"
+        ],
+        [
+         " / (1 · 1.12)",
+         "d"
+        ]
+       ]
+      },
+      {
+       "eq": "x4",
+       "x": 400,
+       "y": 145,
+       "size": 28,
+       "parts": [
+        [
+         "= 1 / 1.12 = 25/28 ≈ ",
+         "l"
+        ],
+        [
+         "0.893",
+         "r",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Y, now second, gets 0.04 times 3, which is 0.12, over 1.12. Three twenty-eighths, about 0.107. So with X first, X gets 89.3%, and Y gets only 10.7%.",
+     "speak": "Y, now second, gets nought point nought four times 3, which is nought point one two, over 1 point one two. Three twenty-eighths, about nought point one nought seven. So with X first, X gets 89 point three percent, and Y gets only 10 point seven percent.",
+     "do": [
+      {
+       "eq": "y3",
+       "x": 400,
+       "y": 195,
+       "size": 28,
+       "parts": [
+        [
+         "ISY = 0.04·(1·4 − 1²) / 1.12 = 3/28 ≈ ",
+         "l"
+        ],
+        [
+         "0.107",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "box": "r2",
+       "x": 150,
+       "y": 320,
+       "w": 500,
+       "h": 65,
+       "text": "X first:  X 89.3%,  Y 10.7%",
+       "tone": "blue",
+       "size": 24
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 415,
+       "text": "same model, same numbers: only the order changed",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same model, two answers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are both side by side. Same alphas, same omega. Only the ordering changed.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 50,
+       "w": 480,
+       "h": 380,
+       "title": "information share, %",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         25,
+         "25"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         75,
+         "75"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "Y first"
+        ],
+        [
+         2,
+         "X first"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         0.82,
+         57.1,
+         "Y 57.1",
+         "amber"
+        ],
+        [
+         1.18,
+         42.9,
+         "X 42.9",
+         "blue"
+        ],
+        [
+         1.82,
+         10.7,
+         "Y 10.7",
+         "amber"
+        ],
+        [
+         2.18,
+         89.3,
+         "X 89.3",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Y's share swings from 57.1% down to 10.7%. That's the ordering problem, in one picture.",
+     "speak": "Y's share swings from 57 point one percent down to 10 point seven percent. That's the ordering problem, in one picture.",
+     "do": [
+      {
+       "note": "sw",
+       "x": 655,
+       "y": 110,
+       "text": "Y: 57.1% → 10.7%",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Hasbrouck's own suggestion is to take the midpoint. For Y, 0.571 plus 0.107, over two, gives about 33.9%. For X, about 66.1%.",
+     "speak": "Hasbrouck's own suggestion is to take the midpoint. For Y, nought point five seven one plus nought point one nought seven, over two, gives about 33 point nine percent. For X, about 66 point one percent.",
+     "do": [
+      {
+       "box": "m",
+       "x": 540,
+       "y": 160,
+       "w": 230,
+       "h": 110,
+       "text": "midpoint\nY 33.9%",
+       "sub": "X 66.1%",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "A single number, but it papers over a wide range rather than settling it. The range itself is the honest result.",
+     "do": [
+      {
+       "note": "n",
+       "x": 655,
+       "y": 320,
+       "text": "report the range,",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 655,
+       "y": 355,
+       "text": "not just the midpoint",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the problem lives",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's one for you. Keep everything the same, but make the two shocks uncorrelated: covariance zero. What's Y's share now, under each ordering? Pause and decide.",
+     "ask": {
+      "q": "Covariance set to zero, everything else unchanged. What is Y's share under each ordering?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "chart": "s",
+       "x": 30,
+       "y": 50,
+       "w": 520,
+       "h": 380,
+       "title": "Y's share as the covariance σYX grows",
+       "xd": [
+        0,
+        2
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         75,
+         "75%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         1.5,
+         "1.5"
+        ],
+        [
+         1.9,
+         "1.9"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "0.20, both ways. With no covariance, the total is 0.16 plus 0.64, which is 0.80, and Y's share is 0.16 over 0.80. Nothing shared, so nothing to fight over.",
+     "speak": "nought point two nought, both ways. With no covariance, the total is nought point one six plus nought point six four, which is nought point eight nought, and Y's share is nought point one six over nought point eight nought. Nothing shared, so nothing to fight over.",
+     "do": [
+      {
+       "dot": "d0",
+       "chart": "s",
+       "at": [
+        0,
+        20
+       ],
+       "text": "20%, both orders",
+       "dx": 14,
+       "dy": 30,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Now raise the covariance, and the two orderings pull apart. At 1, the worked example, it's 57% against 11%. Near 1.9, close to the largest these variances allow, it's about 96% against 1%.",
+     "speak": "Now raise the covariance, and the two orderings pull apart. At 1, the worked example, it's 57 percent against 11 percent. Near 1 point nine, close to the largest these variances allow, it's about 96 percent against 1 percent.",
+     "do": [
+      {
+       "series": "sy",
+       "chart": "s",
+       "pts": [
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.05,
+         21.62
+        ],
+        [
+         0.1,
+         23.27
+        ],
+        [
+         0.15,
+         24.95
+        ],
+        [
+         0.2,
+         26.67
+        ],
+        [
+         0.25,
+         28.41
+        ],
+        [
+         0.3,
+         30.18
+        ],
+        [
+         0.35,
+         31.97
+        ],
+        [
+         0.4,
+         33.79
+        ],
+        [
+         0.45,
+         35.64
+        ],
+        [
+         0.5,
+         37.5
+        ],
+        [
+         0.55,
+         39.39
+        ],
+        [
+         0.6,
+         41.29
+        ],
+        [
+         0.65,
+         43.21
+        ],
+        [
+         0.7,
+         45.16
+        ],
+        [
+         0.75,
+         47.12
+        ],
+        [
+         0.8,
+         49.09
+        ],
+        [
+         0.85,
+         51.08
+        ],
+        [
+         0.9,
+         53.09
+        ],
+        [
+         0.95,
+         55.11
+        ],
+        [
+         1.0,
+         57.14
+        ],
+        [
+         1.05,
+         59.19
+        ],
+        [
+         1.1,
+         61.25
+        ],
+        [
+         1.15,
+         63.32
+        ],
+        [
+         1.2,
+         65.41
+        ],
+        [
+         1.25,
+         67.5
+        ],
+        [
+         1.3,
+         69.61
+        ],
+        [
+         1.35,
+         71.72
+        ],
+        [
+         1.4,
+         73.85
+        ],
+        [
+         1.45,
+         75.98
+        ],
+        [
+         1.5,
+         78.12
+        ],
+        [
+         1.55,
+         80.28
+        ],
+        [
+         1.6,
+         82.44
+        ],
+        [
+         1.65,
+         84.61
+        ],
+        [
+         1.7,
+         86.79
+        ],
+        [
+         1.75,
+         88.97
+        ],
+        [
+         1.8,
+         91.16
+        ],
+        [
+         1.85,
+         93.36
+        ],
+        [
+         1.9,
+         95.57
+        ]
+       ],
+       "tone": "amber",
+       "label": "Y first",
+       "lat": [
+        1.55,
+        88
+       ]
+      },
+      {
+       "series": "sx",
+       "chart": "s",
+       "pts": [
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.05,
+         19.6
+        ],
+        [
+         0.1,
+         19.18
+        ],
+        [
+         0.15,
+         18.76
+        ],
+        [
+         0.2,
+         18.33
+        ],
+        [
+         0.25,
+         17.9
+        ],
+        [
+         0.3,
+         17.46
+        ],
+        [
+         0.35,
+         17.01
+        ],
+        [
+         0.4,
+         16.55
+        ],
+        [
+         0.45,
+         16.09
+        ],
+        [
+         0.5,
+         15.62
+        ],
+        [
+         0.55,
+         15.15
+        ],
+        [
+         0.6,
+         14.68
+        ],
+        [
+         0.65,
+         14.2
+        ],
+        [
+         0.7,
+         13.71
+        ],
+        [
+         0.75,
+         13.22
+        ],
+        [
+         0.8,
+         12.73
+        ],
+        [
+         0.85,
+         12.23
+        ],
+        [
+         0.9,
+         11.73
+        ],
+        [
+         0.95,
+         11.22
+        ],
+        [
+         1.0,
+         10.71
+        ],
+        [
+         1.05,
+         10.2
+        ],
+        [
+         1.1,
+         9.69
+        ],
+        [
+         1.15,
+         9.17
+        ],
+        [
+         1.2,
+         8.65
+        ],
+        [
+         1.25,
+         8.12
+        ],
+        [
+         1.3,
+         7.6
+        ],
+        [
+         1.35,
+         7.07
+        ],
+        [
+         1.4,
+         6.54
+        ],
+        [
+         1.45,
+         6.0
+        ],
+        [
+         1.5,
+         5.47
+        ],
+        [
+         1.55,
+         4.93
+        ],
+        [
+         1.6,
+         4.39
+        ],
+        [
+         1.65,
+         3.85
+        ],
+        [
+         1.7,
+         3.3
+        ],
+        [
+         1.75,
+         2.76
+        ],
+        [
+         1.8,
+         2.21
+        ],
+        [
+         1.85,
+         1.66
+        ],
+        [
+         1.9,
+         1.11
+        ]
+       ],
+       "tone": "blue",
+       "label": "X first",
+       "lat": [
+        1.5,
+        12
+       ]
+      },
+      {
+       "dot": "d1",
+       "chart": "s",
+       "at": [
+        1,
+        57.1
+       ],
+       "text": "57%",
+       "dx": -10,
+       "dy": -14,
+       "anchor": "end"
+      },
+      {
+       "dot": "d2",
+       "chart": "s",
+       "at": [
+        1,
+        10.7
+       ],
+       "text": "11%",
+       "dx": 8,
+       "dy": -14,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So the whole ordering problem lives in that one number, the covariance.",
+     "do": [
+      {
+       "box": "n",
+       "x": 575,
+       "y": 170,
+       "w": 200,
+       "h": 110,
+       "text": "it all\nlives in",
+       "sub": "σYX",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two identical venues",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another one for you. Now the weights are equal, 0.5 each. Both variances are 2, and the covariance is zero. What is sigma w squared, and why doesn't the ordering matter? Pause and decide.",
+     "speak": "Another one for you. Now the weights are equal, nought point five each. Both variances are 2, and the covariance is zero. What is sigma w squared, and why doesn't the ordering matter? Pause and decide.",
+     "ask": {
+      "q": "Equal weights, both variances 2, no covariance. What is sigma w squared, and does the ordering matter?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two identical venues",
+       "size": 26
+      },
+      {
+       "box": "in",
+       "x": 100,
+       "y": 75,
+       "w": 600,
+       "h": 70,
+       "text": "ψY = ψX = 0.5,  σY² = σX² = 2,  σYX = 0",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "0.25 times 2, plus zero, plus 0.25 times 2: sigma w squared is 1.0. With no covariance there's no shared part to divide, so both orderings give the same clean split: 0.5 each.",
+     "speak": "nought point two five times 2, plus zero, plus nought point two five times 2: sigma w squared is 1 point nought. With no covariance there's no shared part to divide, so both orderings give the same clean split: nought point five each.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 185,
+       "size": 30,
+       "parts": [
+        [
+         "σw² = 0.5 + 0 + 0.5 = ",
+         "l"
+        ],
+        [
+         "1.0",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "a",
+       "x": 400,
+       "y": 230,
+       "text": "no shared part → 50% / 50% either way",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now give two equal venues, with variances of 1, a covariance of 0.6. The total becomes 0.8. With Y first, Y's share is 0.8. With X first, it's 0.2.",
+     "speak": "Now give two equal venues, with variances of 1, a covariance of nought point six. The total becomes nought point eight. With Y first, Y's share is nought point eight. With X first, it's nought point two.",
+     "do": [
+      {
+       "box": "b",
+       "x": 100,
+       "y": 275,
+       "w": 600,
+       "h": 70,
+       "text": "σY² = σX² = 1,  σYX = 0.6:  Y gets 80% or 20%",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Identical venues, and the ordering alone swings Y's share from 80% to 20%.",
+     "speak": "Identical venues, and the ordering alone swings Y's share from 80 percent to 20 percent.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "same venues, opposite stories",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two standard responses",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There are two standard answers to the ordering problem. The first is Hasbrouck's own: compute both orderings, and report the full range, or the midpoint.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what to do about the ordering",
+       "size": 26
+      },
+      {
+       "box": "r1",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 90,
+       "text": "1. report both orderings",
+       "sub": "the full range, or the midpoint",
+       "tone": "green",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "It doesn't remove the ambiguity. It makes it visible and bounded, instead of hiding it behind one arbitrary choice.",
+     "do": [
+      {
+       "note": "r1n",
+       "x": 400,
+       "y": 185,
+       "text": "visible and bounded, not hidden",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The second answer is a different measure. Gonzalo and Granger's component share, from 1995, uses the same psi weights, but each venue's raw shock size, with no ordering step at all. The cost is that it doesn't fully account for the shared part.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 50,
+       "y": 215,
+       "w": 700,
+       "h": 90,
+       "text": "2. component share (Gonzalo & Granger, 1995)",
+       "sub": "same ψ, raw variances, no ordering",
+       "tone": "blue",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "And Putniņš, in 2013, studied where the two measures disagree, and proposed the information leadership share, which combines them. The lesson describes both only as concepts, so the papers are the place for their exact formulas.",
+     "speak": "And Putnins, in 2013, studied where the two measures disagree, and proposed the information leadership share, which combines them. The lesson describes both only as concepts, so the papers are the place for their exact formulas.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 50,
+       "y": 325,
+       "w": 700,
+       "h": 90,
+       "text": "+ information leadership share (Putniņš, 2013)",
+       "sub": "combines the two",
+       "tone": "purple",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How desks use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a desk that trades both euro spot and euro futures. Its fit shows futures with the smaller alpha: a hint that futures leads.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustrative desk, not a real finding",
+       "size": 26
+      },
+      {
+       "box": "sp",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 80,
+       "text": "euro spot",
+       "sub": "does more correcting",
+       "tone": "blue"
+      },
+      {
+       "box": "fu",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 80,
+       "text": "euro futures",
+       "sub": "smaller α",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Information share turns that hint into a number: say, futures carries roughly two-thirds of the price discovery, by the midpoint. If so, pricing off a lagging spot feed during fast news means trading on stale information. This is illustrative, not a finding for any real contract.",
+     "do": [
+      {
+       "note": "st",
+       "x": 400,
+       "y": 180,
+       "text": "futures ~ two-thirds → a lagging spot feed is stale in fast news",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In practice, it's used as a comparison: which venue carries more. Not a percentage to trust to the decimal.",
+     "do": [
+      {
+       "note": "cp",
+       "x": 400,
+       "y": 220,
+       "text": "a comparison, not a precise percentage",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The workflow: confirm cointegration first, fit the model, compute both orderings, and report the range or the midpoint. A narrow range means the conclusion is robust. A wide one means the ordering is doing more work than the data.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 30,
+       "y": 255,
+       "w": 170,
+       "h": 70,
+       "text": "cointegrated?",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "w2",
+       "x": 225,
+       "y": 255,
+       "w": 165,
+       "h": 70,
+       "text": "fit the model",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "w3",
+       "x": 415,
+       "y": 255,
+       "w": 165,
+       "h": 70,
+       "text": "both orders",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "w4",
+       "x": 605,
+       "y": 255,
+       "w": 165,
+       "h": 70,
+       "text": "range + mid",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "w1",
+        "w2"
+       ]
+      },
+      {
+       "arrow": [
+        "w2",
+        "w3"
+       ]
+      },
+      {
+       "arrow": [
+        "w3",
+        "w4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Desks use it to pick the reference feed a signal reacts to first. And they re-estimate it over time, to spot a venue gaining or losing share, such as a lit venue losing out to a newer, faster one.",
+     "do": [
+      {
+       "note": "u1",
+       "x": 400,
+       "y": 360,
+       "text": "pick the reference feed",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "u2",
+       "x": 400,
+       "y": 400,
+       "text": "watch shares shift between venues over time",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four traps. First, never report one ordering's split on its own. Run both, or justify the order, which is rare. A wide gap is itself a result, so report it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where information share goes wrong",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 75,
+       "text": "one ordering only",
+       "sub": "run both; the gap is part of the answer",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, running it on prices that were never shown to be cointegrated. Two merely correlated assets have no shared true price to split. The arithmetic can look clean and mean nothing.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 50,
+       "y": 160,
+       "w": 700,
+       "h": 75,
+       "text": "not cointegrated",
+       "sub": "no shared price, so no meaningful share",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Third, sampling frequency. Which venue leads can flip between tick data, one-minute bars and daily closes. At very high frequency, bid-ask bounce inflates each venue's shock size and distorts the covariance. At low frequency, real intraday leadership can average out, or even reverse.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 50,
+       "y": 250,
+       "w": 700,
+       "h": 75,
+       "text": "the wrong sampling frequency",
+       "sub": "ticks, minutes and days can disagree",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Here's one for you. A venue has a consistently high information share. Does that mean it's more liquid, or cheaper to trade in? Pause and decide.",
+     "ask": {
+      "q": "A venue has a high information share. Is it therefore more liquid, or cheaper to trade?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. A high share means news tends to show up in its price first. It says nothing about spreads, depth or trading cost. Those belong to the Glosten-Milgrom, PIN and Roll spread lessons. A venue can lead price discovery and still be the more expensive place to trade.",
+     "speak": "No. A high share means news tends to show up in its price first. It says nothing about spreads, depth or trading cost. Those belong to the Glosten Milgrom, pin and Roll spread lessons. A venue can lead price discovery and still be the more expensive place to trade.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 50,
+       "y": 340,
+       "w": 700,
+       "h": 75,
+       "text": "leads the news ≠ more liquid",
+       "sub": "cost and depth are separate questions",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: 57% from one ordering",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An illustrative situation, not a real study. A colleague's draft note says spot euro leads the futures, with an information share of 57%.",
+     "speak": "An illustrative situation, not a real study. A colleague's draft note says spot euro leads the futures, with an information share of 57 percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "drill: a draft research note",
+       "size": 26
+      },
+      {
+       "box": "nt",
+       "x": 100,
+       "y": 70,
+       "w": 600,
+       "h": 70,
+       "text": "\"spot leads futures: 57% information share\"",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "You check the code. Spot was listed first, and only that one ordering was run. The two venues' shocks are clearly correlated. And the note goes to the head of trading this afternoon.",
+     "do": [
+      {
+       "note": "f",
+       "x": 400,
+       "y": 170,
+       "text": "spot listed first · one ordering · correlated shocks",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "What do you ask for? Nothing, since 57 is above half? A re-run with futures first? Both orderings plus another measure? Or drop it for the adjustment speeds? Pause and decide.",
+     "ask": {
+      "q": "Accept it, re-run futures first, report both plus another measure, or switch to the adjustment speeds?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 210,
+       "text": "nothing?  futures first?  both + another measure?  α's instead?",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Ask for both orderings as a range, with the midpoint, plus a measure that doesn't depend on ordering, such as the component share. If the range is wide, the honest conclusion is that this sample can't say which venue leads.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 245,
+       "w": 680,
+       "h": 75,
+       "text": "both orderings + midpoint + component share",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Not nothing: 57% from spot-first alone could fall to about 11% the other way, as in the worked example. Not futures first: that's the same mistake facing the other way. And the adjustment speeds answer a different question, so they're a cross-check, not a replacement.",
+     "speak": "Not nothing: 57 percent from spot-first alone could fall to about 11 percent the other way, as in the worked example. Not futures first: that's the same mistake facing the other way. And the adjustment speeds answer a different question, so they're a cross-check, not a replacement.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "one ordering is half an answer;",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "the range is the result",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. Information share has never been computed here. The lesson marks it as a concept with no code, and that box is still accurate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26
+      },
+      {
+       "box": "c",
+       "x": 50,
+       "y": 65,
+       "w": 700,
+       "h": 70,
+       "text": "information share: not built, not tested here",
+       "sub": "the lesson's 'concept' box is still accurate",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The closest tests asked a related question: does one market move before another? First, the German minus US ten-year spread against euro dollar, hour by hour, 2012 to 2026. They moved together in the same hour, every year. An hour or more ahead: nothing beyond chance.",
+     "do": [
+      {
+       "box": "t1",
+       "x": 50,
+       "y": 150,
+       "w": 700,
+       "h": 70,
+       "text": "German − US 10-year spread → euro dollar",
+       "sub": "same hour: yes · hours ahead: nothing found",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second, a wider search: yield spreads and rate futures against thirty-four markets, in five framings, each with a placebo. Zero results survived correction.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 50,
+       "y": 235,
+       "w": 700,
+       "h": 70,
+       "text": "rate spreads → 34 markets, five framings",
+       "sub": "nothing survived correction",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third, the US minus Europe short-rate gap against the Nasdaq, down to one-minute bars. The Nasdaq moved before rates at one to five minutes, but only by a fraction of a tick, gone within fifteen minutes. Leads of seconds, from tick data, haven't been tested.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 50,
+       "y": 320,
+       "w": 700,
+       "h": 70,
+       "text": "short-rate gap ↔ Nasdaq, 1-minute bars",
+       "sub": "Nasdaq first by a fraction of a tick · seconds untested",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One honest caveat. Those were different markets, not two venues for one asset, so they don't answer this lesson's question. Who hears the news first, between spot and futures, is still open here. That's description, not advice.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "different markets, not two venues: the venue question is open here",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. When one asset trades in two places, both prices track one hidden common price. Information share asks which venue's price carries the news first, which is a different question from who corrects harder.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "who hears the news first ≠ who corrects harder",
+       "sub": "one hidden price, two venues",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The weights come from the alphas: the less a venue corrects, the more weight it gets. Then the hidden price's variance is split between the venues.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "ψY = αX / (αX − αY)",
+       "sub": "split the variance σw² by venue",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But the shared part goes to whichever venue is listed first. In the worked example, Y's share is 57.1% or 10.7%, from the same model. So report both orderings. On this desk, it hasn't been tested yet.",
+     "speak": "But the shared part goes to whichever venue is listed first. In the worked example, Y's share is 57 point one percent or 10 point seven percent, from the same model. So report both orderings. On this desk, it hasn't been tested yet.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "listed first claims the shared part",
+       "sub": "57.1% or 10.7%: report the range",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator for both orderings, three practice rounds and the drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: a live calculator, practice rounds, the drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
