@@ -778,6 +778,13 @@
    "lesson": "lessons/qe-qt-balance-sheet.html"
   },
   {
+   "slug": "random-matrix-theory",
+   "title": "Random Matrix Theory, from scratch",
+   "minutes": 18,
+   "blurb": "Why pure noise makes fake factors in a correlation matrix, and the Marchenko-Pastur band that tells you which factors are real.",
+   "lesson": "lessons/random-matrix-theory.html"
+  },
+  {
    "slug": "regime-switching-state-space",
    "title": "Regime-switching state space models, from scratch",
    "minutes": 21,

@@ -1,0 +1,4546 @@
+{
+ "slug": "random-matrix-theory",
+ "title": "Random Matrix Theory, from scratch",
+ "lesson": "lessons/random-matrix-theory.html",
+ "minutes": 18,
+ "blurb": "Why pure noise makes fake factors in a correlation matrix, and the Marchenko-Pastur band that tells you which factors are real.",
+ "sources": [
+  "lessons/random-matrix-theory.html",
+  "js/deskEvidence.js: rule-a-portfolio-budget (structure: 2.27 and 1.49 above noise ceiling 1.17, 5.5 effective bets of 11; sizing verdict underpowered), spread-sleeve-factor-audit (K=2 by noise band)",
+  "js/bookStress.js: effective bets, no noise-band check"
+ ],
+ "scenes": [
+  {
+   "title": "Is that second factor real?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a puzzle from a trading desk. A researcher runs a principal component analysis on thirty currency pairs. That's the PCA from an earlier class: it splits a correlation matrix into ranked factors.",
+     "speak": "Here's a puzzle from a trading desk. A researcher runs a principal component analysis on thirty currency pairs. That's the P C A from an earlier class: it splits a correlation matrix into ranked factors.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "is the second factor real?",
+       "size": 28
+      },
+      {
+       "icon": "p1",
+       "name": "person",
+       "x": 60,
+       "y": 90,
+       "s": 0.9,
+       "label": "researcher",
+       "tone": "blue"
+      },
+      {
+       "box": "f1",
+       "x": 220,
+       "y": 90,
+       "w": 520,
+       "h": 70,
+       "text": "factor 1: the dollar",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The first factor is the dollar. Most pairs move with it. The second factor looks like a euro factor. Should the desk hedge it separately?",
+     "do": [
+      {
+       "box": "f2",
+       "x": 220,
+       "y": 180,
+       "w": 520,
+       "h": 70,
+       "text": "factor 2: a euro factor?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Before answering, ask a harder question. Would a pile of pure noise have shown you that second factor anyway?",
+     "do": [
+      {
+       "box": "f3",
+       "x": 220,
+       "y": 270,
+       "w": 520,
+       "h": 70,
+       "text": "or would pure noise show it too?",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's what this class is about. Random Matrix Theory tells you exactly what noise looks like inside a correlation matrix, so you can check a factor before you believe it.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "Random Matrix Theory: what noise looks like",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Twenty coin flips",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with something everyday. Flip a fair coin twenty times. A fair coin should give ten heads. But you almost never get exactly ten.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "ten people, twenty fair flips each",
+       "size": 26
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 300,
+       "title": "heads out of 20",
+       "xd": [
+        0.3,
+        10.7
+       ],
+       "yd": [
+        0,
+        20
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         7,
+         "7"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         9,
+         "9"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "Here are ten people, each flipping twenty times. Thirteen, nine, eleven, twelve. One person got six. Only one person landed exactly on ten.",
+     "do": [
+      {
+       "series": "half",
+       "chart": "c",
+       "pts": [
+        [
+         0.3,
+         10
+        ],
+        [
+         10.7,
+         10
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "fair: 10",
+       "lat": [
+        10.2,
+        10
+       ],
+       "ldy": -14
+      },
+      {
+       "bars": "hb",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         13,
+         "13",
+         "blue"
+        ],
+        [
+         2,
+         9,
+         "9",
+         "blue"
+        ],
+        [
+         3,
+         11,
+         "11",
+         "blue"
+        ],
+        [
+         4,
+         12,
+         "12",
+         "blue"
+        ],
+        [
+         5,
+         11,
+         "11",
+         "blue"
+        ],
+        [
+         6,
+         13,
+         "13",
+         "blue"
+        ],
+        [
+         7,
+         12,
+         "12",
+         "blue"
+        ],
+        [
+         8,
+         13,
+         "13",
+         "blue"
+        ],
+        [
+         9,
+         6,
+         "6",
+         "blue"
+        ],
+        [
+         10,
+         10,
+         "10",
+         "amber"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "None of these coins is rigged. This wobble is simply what no pattern looks like, in a small sample. Statistics can even tell you how much wobble is normal before you'd suspect a rigged coin.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "12–8 is normal wobble; 19–1 is suspicious",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Random Matrix Theory does the same job for the factors of a correlation matrix. It gives the normal wobble band. Inside it, shrug. Far outside it, that's like nineteen heads out of twenty.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "A quick reminder: eigenvalues",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A quick reminder from the linear algebra and PCA classes. Take N instruments. Here, N is thirty currency pairs. Measure T days of returns. Here, T is two hundred and fifty, about one year.",
+     "speak": "A quick reminder from the linear algebra and P C A classes. Take N instruments. Here, N is thirty currency pairs. Measure T days of returns. Here, T is two hundred and fifty, about one year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the setup",
+       "size": 28
+      },
+      {
+       "box": "n",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "N = 30",
+       "size": 26,
+       "sub": "instruments (FX pairs)",
+       "tone": "blue"
+      },
+      {
+       "box": "tt",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "T = 250",
+       "size": 26,
+       "sub": "days of returns",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "From those, build the correlation matrix: a thirty by thirty grid, one correlation for every pair. Every diagonal entry is one, because each pair correlates perfectly with itself.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 195,
+       "w": 320,
+       "h": 90,
+       "text": "30 × 30 grid",
+       "size": 24,
+       "sub": "1s down the diagonal",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "PCA turns that grid into thirty eigenvalues, ranked from biggest to smallest. Each one says how much shared movement one factor explains.",
+     "speak": "P C A turns that grid into thirty eigenvalues, ranked from biggest to smallest. Each one says how much shared movement one factor explains.",
+     "do": [
+      {
+       "box": "e",
+       "x": 420,
+       "y": 195,
+       "w": 320,
+       "h": 90,
+       "text": "30 eigenvalues",
+       "size": 24,
+       "sub": "λ₁ ≥ λ₂ ≥ … ≥ λ₃₀",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And one fact we'll use: the eigenvalues of a correlation matrix always add up to N. Thirty of them, summing to thirty, so they average exactly one.",
+     "do": [
+      {
+       "box": "s",
+       "x": 140,
+       "y": 310,
+       "w": 520,
+       "h": 90,
+       "text": "they always add up to N = 30",
+       "size": 24,
+       "sub": "so the average eigenvalue is 1",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Flat at 1: only with infinite data",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now imagine the thirty pairs had nothing to do with each other. Truly independent. And imagine infinite history to measure them with.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "independent series, infinite data",
+       "size": 26
+      },
+      {
+       "chart": "f",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 260,
+       "title": "eigenvalues, biggest to smallest",
+       "xd": [
+        0,
+        31
+       ],
+       "yd": [
+        0,
+        2
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "λ₁"
+        ],
+        [
+         10,
+         "λ₁₀"
+        ],
+        [
+         20,
+         "λ₂₀"
+        ],
+        [
+         30,
+         "λ₃₀"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "Then every correlation would be exactly zero. The matrix would be the identity: ones on the diagonal, zeros everywhere else. And every eigenvalue would be exactly one. A perfectly flat line.",
+     "do": [
+      {
+       "bars": "fb",
+       "chart": "f",
+       "data": [
+        [
+         1,
+         1,
+         "",
+         "green"
+        ],
+        [
+         2,
+         1,
+         "",
+         "green"
+        ],
+        [
+         3,
+         1,
+         "",
+         "green"
+        ],
+        [
+         4,
+         1,
+         "",
+         "green"
+        ],
+        [
+         5,
+         1,
+         "",
+         "green"
+        ],
+        [
+         6,
+         1,
+         "",
+         "green"
+        ],
+        [
+         7,
+         1,
+         "",
+         "green"
+        ],
+        [
+         8,
+         1,
+         "",
+         "green"
+        ],
+        [
+         9,
+         1,
+         "",
+         "green"
+        ],
+        [
+         10,
+         1,
+         "",
+         "green"
+        ],
+        [
+         11,
+         1,
+         "",
+         "green"
+        ],
+        [
+         12,
+         1,
+         "",
+         "green"
+        ],
+        [
+         13,
+         1,
+         "",
+         "green"
+        ],
+        [
+         14,
+         1,
+         "",
+         "green"
+        ],
+        [
+         15,
+         1,
+         "",
+         "green"
+        ],
+        [
+         16,
+         1,
+         "",
+         "green"
+        ],
+        [
+         17,
+         1,
+         "",
+         "green"
+        ],
+        [
+         18,
+         1,
+         "",
+         "green"
+        ],
+        [
+         19,
+         1,
+         "",
+         "green"
+        ],
+        [
+         20,
+         1,
+         "",
+         "green"
+        ],
+        [
+         21,
+         1,
+         "",
+         "green"
+        ],
+        [
+         22,
+         1,
+         "",
+         "green"
+        ],
+        [
+         23,
+         1,
+         "",
+         "green"
+        ],
+        [
+         24,
+         1,
+         "",
+         "green"
+        ],
+        [
+         25,
+         1,
+         "",
+         "green"
+        ],
+        [
+         26,
+         1,
+         "",
+         "green"
+        ],
+        [
+         27,
+         1,
+         "",
+         "green"
+        ],
+        [
+         28,
+         1,
+         "",
+         "green"
+        ],
+        [
+         29,
+         1,
+         "",
+         "green"
+        ],
+        [
+         30,
+         1,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 12
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 360,
+       "text": "no shared structure + infinite data → all eigenvalues = 1",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But nobody has infinite data. A year is two hundred and fifty days. A decade is a few thousand, if the instrument even existed that long.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "real life: T is always finite",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the flat line is only a limit. It's never what you actually observe. And the gap between that ideal and your finite sample is exactly where the trouble starts.",
+     "do": [
+      {
+       "pulse": "n2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Correlate pure noise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's do the experiment for real. We made thirty completely random series on a computer, with no shared driver of any kind. Two hundred and fifty days each, like one year of a thirty-pair basket.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "30 random series, 250 days: sample correlations",
+       "size": 26
+      },
+      {
+       "chart": "h",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 300,
+       "title": "how many of the 435 pairs",
+       "xd": [
+        -0.32,
+        0.32
+       ],
+       "yd": [
+        0,
+        130
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         -0.2,
+         "−0.2"
+        ],
+        [
+         -0.1,
+         "−0.1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.1,
+         "+0.1"
+        ],
+        [
+         0.2,
+         "+0.2"
+        ]
+       ],
+       "pl": 48
+      }
+     ]
+    },
+    {
+     "say": "The true correlation between any two of them is exactly zero. That's how we built them. But the measured correlations, over those two hundred and fifty days, are not zero.",
+     "do": [
+      {
+       "series": "z",
+       "chart": "h",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         125
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "truth: 0",
+       "lat": [
+        0,
+        125
+       ],
+       "ldy": -2,
+       "lanchor": "start",
+       "ldx": 8
+      },
+      {
+       "bars": "hb",
+       "chart": "h",
+       "data": [
+        [
+         -0.28,
+         1,
+         "",
+         "blue"
+        ],
+        [
+         -0.24,
+         0,
+         "",
+         "blue"
+        ],
+        [
+         -0.2,
+         0,
+         "",
+         "blue"
+        ],
+        [
+         -0.16,
+         8,
+         "",
+         "blue"
+        ],
+        [
+         -0.12,
+         13,
+         "",
+         "blue"
+        ],
+        [
+         -0.08,
+         50,
+         "",
+         "blue"
+        ],
+        [
+         -0.04,
+         86,
+         "",
+         "blue"
+        ],
+        [
+         -0.0,
+         110,
+         "",
+         "blue"
+        ],
+        [
+         0.04,
+         96,
+         "",
+         "blue"
+        ],
+        [
+         0.08,
+         55,
+         "",
+         "blue"
+        ],
+        [
+         0.12,
+         12,
+         "",
+         "blue"
+        ],
+        [
+         0.16,
+         2,
+         "",
+         "blue"
+        ],
+        [
+         0.2,
+         2,
+         "",
+         "blue"
+        ],
+        [
+         0.24,
+         0,
+         "",
+         "blue"
+        ],
+        [
+         0.28,
+         0,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 34
+      }
+     ]
+    },
+    {
+     "say": "Some pairs come out at plus 0.06. Others at minus 0.11, or plus 0.03. Pure chance. Two unrelated series happen to drift together on some days, and apart on others.",
+     "speak": "Some pairs come out at plus nought point nought six. Others at minus nought point one one, or plus nought point nought three. Pure chance. Two unrelated series happen to drift together on some days, and apart on others.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "e.g. +0.06, −0.11, +0.03: all pure chance",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a picture from the lesson. Ask thirty people who've never met whether they wore the same colour shirt this month. With only a month of data, some pairs look matched, purely by luck.",
+     "do": [
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "thirty strangers, one month of shirts: fake matches",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The eigenvalues spread out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now feed those coincidental correlations into the thirty by thirty matrix, and work out its eigenvalues. Pause and predict. Will they all come out at one?",
+     "ask": {
+      "q": "Thirty truly random series, 250 days. Will the eigenvalues of their correlation matrix all equal 1?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pure noise: are the eigenvalues all 1?",
+       "size": 26
+      },
+      {
+       "chart": "s",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 280,
+       "title": "eigenvalues of the pure-noise matrix",
+       "xd": [
+        0,
+        31
+       ],
+       "yd": [
+        0,
+        2
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "λ₁"
+        ],
+        [
+         10,
+         "λ₁₀"
+        ],
+        [
+         20,
+         "λ₂₀"
+        ],
+        [
+         30,
+         "λ₃₀"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "one",
+       "chart": "s",
+       "pts": [
+        [
+         0,
+         1
+        ],
+        [
+         31,
+         1
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "1",
+       "lat": [
+        30.6,
+        1
+       ],
+       "ldy": -12
+      }
+     ]
+    },
+    {
+     "say": "No. They spread out. The biggest comes out near 1.7, the smallest near 0.5. Some well above one, some well below, even though there is no real structure anywhere in this data.",
+     "speak": "No. They spread out. The biggest comes out near 1 point seven, the smallest near nought point five. Some well above one, some well below, even though there is no real structure anywhere in this data.",
+     "do": [
+      {
+       "bars": "sb",
+       "chart": "s",
+       "data": [
+        [
+         1,
+         1.674,
+         "",
+         "blue"
+        ],
+        [
+         2,
+         1.602,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         1.508,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         1.413,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         1.394,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         1.332,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         1.313,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         1.276,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         1.261,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         1.185,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         1.146,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         1.123,
+         "",
+         "blue"
+        ],
+        [
+         13,
+         1.078,
+         "",
+         "blue"
+        ],
+        [
+         14,
+         1.001,
+         "",
+         "blue"
+        ],
+        [
+         15,
+         0.955,
+         "",
+         "blue"
+        ],
+        [
+         16,
+         0.948,
+         "",
+         "blue"
+        ],
+        [
+         17,
+         0.912,
+         "",
+         "blue"
+        ],
+        [
+         18,
+         0.882,
+         "",
+         "blue"
+        ],
+        [
+         19,
+         0.829,
+         "",
+         "blue"
+        ],
+        [
+         20,
+         0.818,
+         "",
+         "blue"
+        ],
+        [
+         21,
+         0.779,
+         "",
+         "blue"
+        ],
+        [
+         22,
+         0.751,
+         "",
+         "blue"
+        ],
+        [
+         23,
+         0.728,
+         "",
+         "blue"
+        ],
+        [
+         24,
+         0.692,
+         "",
+         "blue"
+        ],
+        [
+         25,
+         0.662,
+         "",
+         "blue"
+        ],
+        [
+         26,
+         0.63,
+         "",
+         "blue"
+        ],
+        [
+         27,
+         0.561,
+         "",
+         "blue"
+        ],
+        [
+         28,
+         0.546,
+         "",
+         "blue"
+        ],
+        [
+         29,
+         0.522,
+         "",
+         "blue"
+        ],
+        [
+         30,
+         0.48,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 13
+      },
+      {
+       "note": "lab1",
+       "chart": "s",
+       "at": [
+        1,
+        1.6743788002588216
+       ],
+       "text": "1.67",
+       "size": 18,
+       "tone": "blue",
+       "dy": -16
+      },
+      {
+       "note": "lab30",
+       "chart": "s",
+       "at": [
+        30,
+        0.47978692256312955
+       ],
+       "text": "0.48",
+       "size": 18,
+       "tone": "blue",
+       "dy": -16
+      }
+     ]
+    },
+    {
+     "say": "Why? Because the flat line at one only happens with infinite data. With a finite sample, every correlation drifts away from zero by chance, like coin flips. Eigenvalues built from those drifting numbers have to spread too.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 385,
+       "text": "finite sample → noisy correlations → spread eigenvalues",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This spread looks like structure. A big first eigenvalue looks like a factor. But it isn't one. It's the footprint noise always leaves. And the good news: that footprint can be worked out in advance.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 420,
+       "text": "it looks like structure, and it is not",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Marchenko-Pastur law",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 1967, two mathematicians, Vladimir Marchenko and Leonid Pastur, proved something remarkable about this exact experiment. The spread isn't just some spread. It follows a precise, known shape.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Marchenko & Pastur, 1967",
+       "size": 28
+      },
+      {
+       "icon": "sc",
+       "name": "scroll",
+       "x": 340,
+       "y": 70,
+       "s": 0.9,
+       "tone": "amber",
+       "label": "1967 proof"
+      }
+     ]
+    },
+    {
+     "say": "It depends on one number only. Call it q. It's N, the number of instruments, divided by T, the number of days. Instruments relative to history.",
+     "do": [
+      {
+       "hide": "sc"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 110,
+       "size": 44,
+       "parts": [
+        [
+         "q",
+         "q",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "N",
+         "n",
+         null,
+         true
+        ],
+        [
+         " / ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "T",
+         "t",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "q",
+       "part": [
+        "n",
+        "d",
+        "t"
+       ]
+      },
+      {
+       "note": "nn",
+       "x": 300,
+       "y": 175,
+       "text": "N: instruments",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "nt",
+       "x": 500,
+       "y": 175,
+       "text": "T: days of data",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For pure noise, the eigenvalues land inside a band. The ceiling is one plus the square root of q, all squared.",
+     "do": [
+      {
+       "eq": "mx",
+       "x": 400,
+       "y": 250,
+       "size": 36,
+       "parts": [
+        [
+         "λmax = ",
+         "a"
+        ],
+        [
+         "(1 + √q)²",
+         "b",
+         "red"
+        ]
+       ]
+      },
+      {
+       "hl": "mx",
+       "part": "b",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The floor is the same, with a minus sign: one minus the square root of q, all squared.",
+     "do": [
+      {
+       "eq": "mn",
+       "x": 400,
+       "y": 320,
+       "size": 36,
+       "parts": [
+        [
+         "λmin = ",
+         "a"
+        ],
+        [
+         "(1 − √q)²",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "hl": "mn",
+       "part": "b",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Between the floor and the ceiling is the noise band. Strictly, the theorem is about very large N and T. In that limit, no pure-noise eigenvalue falls outside the band at all.",
+     "do": [
+      {
+       "hl": "mx"
+      },
+      {
+       "hl": "mn"
+      },
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 395,
+       "text": "between floor and ceiling: the noise band",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The hump inside the band",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Inside the band, the eigenvalues aren't spread evenly. We ran our noise experiment two hundred times, and stacked up all six thousand eigenvalues.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "200 runs of pure noise, N = 30, T = 250",
+       "size": 26
+      },
+      {
+       "chart": "m",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 320,
+       "title": "share of eigenvalues",
+       "xd": [
+        0,
+        2.3
+       ],
+       "yd": [
+        0,
+        1.3
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.43,
+         "0.43"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         1.81,
+         "1.81"
+        ],
+        [
+         2.2,
+         "2.2"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "gap": "mb",
+       "chart": "m",
+       "top": [
+        [
+         0.4271796769724491,
+         1.12
+        ],
+        [
+         1.8128203230275506,
+         1.12
+        ]
+       ],
+       "bot": [
+        [
+         0.4271796769724491,
+         0
+        ],
+        [
+         1.8128203230275506,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.15
+      },
+      {
+       "bars": "mh",
+       "chart": "m",
+       "data": [
+        [
+         0.35,
+         0.003,
+         "",
+         "blue"
+        ],
+        [
+         0.45,
+         0.398,
+         "",
+         "blue"
+        ],
+        [
+         0.55,
+         0.882,
+         "",
+         "blue"
+        ],
+        [
+         0.65,
+         1.057,
+         "",
+         "blue"
+        ],
+        [
+         0.75,
+         1.04,
+         "",
+         "blue"
+        ],
+        [
+         0.85,
+         1.003,
+         "",
+         "blue"
+        ],
+        [
+         0.95,
+         0.982,
+         "",
+         "blue"
+        ],
+        [
+         1.05,
+         0.868,
+         "",
+         "blue"
+        ],
+        [
+         1.15,
+         0.827,
+         "",
+         "blue"
+        ],
+        [
+         1.25,
+         0.733,
+         "",
+         "blue"
+        ],
+        [
+         1.35,
+         0.667,
+         "",
+         "blue"
+        ],
+        [
+         1.45,
+         0.558,
+         "",
+         "blue"
+        ],
+        [
+         1.55,
+         0.452,
+         "",
+         "blue"
+        ],
+        [
+         1.65,
+         0.345,
+         "",
+         "blue"
+        ],
+        [
+         1.75,
+         0.157,
+         "",
+         "blue"
+        ],
+        [
+         1.85,
+         0.025,
+         "",
+         "blue"
+        ],
+        [
+         1.95,
+         0.003,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 26
+      }
+     ]
+    },
+    {
+     "say": "They form a hump. Most pile up in the middle, and they taper away towards both edges.",
+     "do": [
+      {
+       "note": "hn",
+       "chart": "m",
+       "at": [
+        0.05,
+        1.21
+       ],
+       "text": "a hump, not a flat block",
+       "size": 19,
+       "tone": "blue",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "This curve is what Marchenko and Pastur's formula predicts. It fits the hump, and it drops to zero at 0.43 and 1.81. Those edges are the band for thirty pairs over two hundred and fifty days.",
+     "speak": "This curve is what Marchenko and Pastur's formula predicts. It fits the hump, and it drops to zero at nought point four three and one point eight one. Those edges are the band for thirty pairs over two hundred and fifty days.",
+     "do": [
+      {
+       "series": "mpc",
+       "chart": "m",
+       "pts": [
+        [
+         0.427,
+         0.0
+        ],
+        [
+         0.451,
+         0.526
+        ],
+        [
+         0.474,
+         0.701
+        ],
+        [
+         0.498,
+         0.811
+        ],
+        [
+         0.521,
+         0.887
+        ],
+        [
+         0.545,
+         0.94
+        ],
+        [
+         0.568,
+         0.978
+        ],
+        [
+         0.592,
+         1.005
+        ],
+        [
+         0.615,
+         1.023
+        ],
+        [
+         0.639,
+         1.035
+        ],
+        [
+         0.662,
+         1.041
+        ],
+        [
+         0.686,
+         1.044
+        ],
+        [
+         0.709,
+         1.043
+        ],
+        [
+         0.732,
+         1.04
+        ],
+        [
+         0.756,
+         1.034
+        ],
+        [
+         0.779,
+         1.027
+        ],
+        [
+         0.803,
+         1.018
+        ],
+        [
+         0.826,
+         1.007
+        ],
+        [
+         0.85,
+         0.996
+        ],
+        [
+         0.873,
+         0.983
+        ],
+        [
+         0.897,
+         0.97
+        ],
+        [
+         0.92,
+         0.956
+        ],
+        [
+         0.944,
+         0.942
+        ],
+        [
+         0.967,
+         0.927
+        ],
+        [
+         0.991,
+         0.911
+        ],
+        [
+         1.014,
+         0.895
+        ],
+        [
+         1.038,
+         0.879
+        ],
+        [
+         1.061,
+         0.863
+        ],
+        [
+         1.085,
+         0.846
+        ],
+        [
+         1.108,
+         0.829
+        ],
+        [
+         1.132,
+         0.812
+        ],
+        [
+         1.155,
+         0.794
+        ],
+        [
+         1.179,
+         0.777
+        ],
+        [
+         1.202,
+         0.759
+        ],
+        [
+         1.226,
+         0.741
+        ],
+        [
+         1.249,
+         0.723
+        ],
+        [
+         1.273,
+         0.704
+        ],
+        [
+         1.296,
+         0.686
+        ],
+        [
+         1.32,
+         0.667
+        ],
+        [
+         1.343,
+         0.648
+        ],
+        [
+         1.367,
+         0.628
+        ],
+        [
+         1.39,
+         0.609
+        ],
+        [
+         1.414,
+         0.589
+        ],
+        [
+         1.437,
+         0.569
+        ],
+        [
+         1.461,
+         0.548
+        ],
+        [
+         1.484,
+         0.527
+        ],
+        [
+         1.508,
+         0.505
+        ],
+        [
+         1.531,
+         0.483
+        ],
+        [
+         1.554,
+         0.46
+        ],
+        [
+         1.578,
+         0.437
+        ],
+        [
+         1.601,
+         0.413
+        ],
+        [
+         1.625,
+         0.387
+        ],
+        [
+         1.648,
+         0.361
+        ],
+        [
+         1.672,
+         0.332
+        ],
+        [
+         1.695,
+         0.302
+        ],
+        [
+         1.719,
+         0.269
+        ],
+        [
+         1.742,
+         0.232
+        ],
+        [
+         1.766,
+         0.188
+        ],
+        [
+         1.789,
+         0.133
+        ],
+        [
+         1.813,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3.4,
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "A handful of the stacked eigenvalues do poke just past the edges, roughly one in 200. That's because thirty is not infinity. Hold that thought: it comes back as a pitfall.",
+     "do": [
+      {
+       "note": "ed",
+       "x": 400,
+       "y": 420,
+       "text": "real samples: a little wobble right at the edges",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Only the ratio matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a self-test question from the lesson. Make q smaller, by using more days of history for the same instruments. What happens to the width of the noise band? Pause and decide.",
+     "ask": {
+      "q": "If q = N/T gets smaller (more history per instrument), does the noise band get wider or narrower?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what does a smaller q do?",
+       "size": 28
+      },
+      {
+       "chart": "b",
+       "x": 60,
+       "y": 70,
+       "w": 520,
+       "h": 330,
+       "title": "the noise band against q = N/T",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        4
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         0.75,
+         "0.75"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "It gets narrower. As q shrinks, the square root of q heads to zero, so both edges squeeze in towards one. More data per pair means each correlation is measured more tightly, so noise wobbles less.",
+     "do": [
+      {
+       "gap": "bg",
+       "chart": "b",
+       "top": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.025,
+         1.341
+        ],
+        [
+         0.05,
+         1.497
+        ],
+        [
+         0.075,
+         1.623
+        ],
+        [
+         0.1,
+         1.732
+        ],
+        [
+         0.125,
+         1.832
+        ],
+        [
+         0.15,
+         1.925
+        ],
+        [
+         0.175,
+         2.012
+        ],
+        [
+         0.2,
+         2.094
+        ],
+        [
+         0.225,
+         2.174
+        ],
+        [
+         0.25,
+         2.25
+        ],
+        [
+         0.275,
+         2.324
+        ],
+        [
+         0.3,
+         2.395
+        ],
+        [
+         0.325,
+         2.465
+        ],
+        [
+         0.35,
+         2.533
+        ],
+        [
+         0.375,
+         2.6
+        ],
+        [
+         0.4,
+         2.665
+        ],
+        [
+         0.425,
+         2.729
+        ],
+        [
+         0.45,
+         2.792
+        ],
+        [
+         0.475,
+         2.853
+        ],
+        [
+         0.5,
+         2.914
+        ],
+        [
+         0.525,
+         2.974
+        ],
+        [
+         0.55,
+         3.033
+        ],
+        [
+         0.575,
+         3.092
+        ],
+        [
+         0.6,
+         3.149
+        ],
+        [
+         0.625,
+         3.206
+        ],
+        [
+         0.65,
+         3.262
+        ],
+        [
+         0.675,
+         3.318
+        ],
+        [
+         0.7,
+         3.373
+        ],
+        [
+         0.725,
+         3.428
+        ],
+        [
+         0.75,
+         3.482
+        ],
+        [
+         0.775,
+         3.536
+        ],
+        [
+         0.8,
+         3.589
+        ],
+        [
+         0.825,
+         3.642
+        ],
+        [
+         0.85,
+         3.694
+        ],
+        [
+         0.875,
+         3.746
+        ],
+        [
+         0.9,
+         3.797
+        ],
+        [
+         0.925,
+         3.849
+        ],
+        [
+         0.95,
+         3.899
+        ],
+        [
+         0.975,
+         3.95
+        ],
+        [
+         1.0,
+         4.0
+        ]
+       ],
+       "bot": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.025,
+         0.709
+        ],
+        [
+         0.05,
+         0.603
+        ],
+        [
+         0.075,
+         0.527
+        ],
+        [
+         0.1,
+         0.468
+        ],
+        [
+         0.125,
+         0.418
+        ],
+        [
+         0.15,
+         0.375
+        ],
+        [
+         0.175,
+         0.338
+        ],
+        [
+         0.2,
+         0.306
+        ],
+        [
+         0.225,
+         0.276
+        ],
+        [
+         0.25,
+         0.25
+        ],
+        [
+         0.275,
+         0.226
+        ],
+        [
+         0.3,
+         0.205
+        ],
+        [
+         0.325,
+         0.185
+        ],
+        [
+         0.35,
+         0.167
+        ],
+        [
+         0.375,
+         0.15
+        ],
+        [
+         0.4,
+         0.135
+        ],
+        [
+         0.425,
+         0.121
+        ],
+        [
+         0.45,
+         0.108
+        ],
+        [
+         0.475,
+         0.097
+        ],
+        [
+         0.5,
+         0.086
+        ],
+        [
+         0.525,
+         0.076
+        ],
+        [
+         0.55,
+         0.067
+        ],
+        [
+         0.575,
+         0.058
+        ],
+        [
+         0.6,
+         0.051
+        ],
+        [
+         0.625,
+         0.044
+        ],
+        [
+         0.65,
+         0.038
+        ],
+        [
+         0.675,
+         0.032
+        ],
+        [
+         0.7,
+         0.027
+        ],
+        [
+         0.725,
+         0.022
+        ],
+        [
+         0.75,
+         0.018
+        ],
+        [
+         0.775,
+         0.014
+        ],
+        [
+         0.8,
+         0.011
+        ],
+        [
+         0.825,
+         0.008
+        ],
+        [
+         0.85,
+         0.006
+        ],
+        [
+         0.875,
+         0.004
+        ],
+        [
+         0.9,
+         0.003
+        ],
+        [
+         0.925,
+         0.001
+        ],
+        [
+         0.95,
+         0.001
+        ],
+        [
+         0.975,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "bt",
+       "chart": "b",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.025,
+         1.341
+        ],
+        [
+         0.05,
+         1.497
+        ],
+        [
+         0.075,
+         1.623
+        ],
+        [
+         0.1,
+         1.732
+        ],
+        [
+         0.125,
+         1.832
+        ],
+        [
+         0.15,
+         1.925
+        ],
+        [
+         0.175,
+         2.012
+        ],
+        [
+         0.2,
+         2.094
+        ],
+        [
+         0.225,
+         2.174
+        ],
+        [
+         0.25,
+         2.25
+        ],
+        [
+         0.275,
+         2.324
+        ],
+        [
+         0.3,
+         2.395
+        ],
+        [
+         0.325,
+         2.465
+        ],
+        [
+         0.35,
+         2.533
+        ],
+        [
+         0.375,
+         2.6
+        ],
+        [
+         0.4,
+         2.665
+        ],
+        [
+         0.425,
+         2.729
+        ],
+        [
+         0.45,
+         2.792
+        ],
+        [
+         0.475,
+         2.853
+        ],
+        [
+         0.5,
+         2.914
+        ],
+        [
+         0.525,
+         2.974
+        ],
+        [
+         0.55,
+         3.033
+        ],
+        [
+         0.575,
+         3.092
+        ],
+        [
+         0.6,
+         3.149
+        ],
+        [
+         0.625,
+         3.206
+        ],
+        [
+         0.65,
+         3.262
+        ],
+        [
+         0.675,
+         3.318
+        ],
+        [
+         0.7,
+         3.373
+        ],
+        [
+         0.725,
+         3.428
+        ],
+        [
+         0.75,
+         3.482
+        ],
+        [
+         0.775,
+         3.536
+        ],
+        [
+         0.8,
+         3.589
+        ],
+        [
+         0.825,
+         3.642
+        ],
+        [
+         0.85,
+         3.694
+        ],
+        [
+         0.875,
+         3.746
+        ],
+        [
+         0.9,
+         3.797
+        ],
+        [
+         0.925,
+         3.849
+        ],
+        [
+         0.95,
+         3.899
+        ],
+        [
+         0.975,
+         3.95
+        ],
+        [
+         1.0,
+         4.0
+        ]
+       ],
+       "tone": "red",
+       "label": "ceiling",
+       "lat": [
+        0.8,
+        3.6
+       ],
+       "ldy": -4
+      },
+      {
+       "series": "bb",
+       "chart": "b",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.025,
+         0.709
+        ],
+        [
+         0.05,
+         0.603
+        ],
+        [
+         0.075,
+         0.527
+        ],
+        [
+         0.1,
+         0.468
+        ],
+        [
+         0.125,
+         0.418
+        ],
+        [
+         0.15,
+         0.375
+        ],
+        [
+         0.175,
+         0.338
+        ],
+        [
+         0.2,
+         0.306
+        ],
+        [
+         0.225,
+         0.276
+        ],
+        [
+         0.25,
+         0.25
+        ],
+        [
+         0.275,
+         0.226
+        ],
+        [
+         0.3,
+         0.205
+        ],
+        [
+         0.325,
+         0.185
+        ],
+        [
+         0.35,
+         0.167
+        ],
+        [
+         0.375,
+         0.15
+        ],
+        [
+         0.4,
+         0.135
+        ],
+        [
+         0.425,
+         0.121
+        ],
+        [
+         0.45,
+         0.108
+        ],
+        [
+         0.475,
+         0.097
+        ],
+        [
+         0.5,
+         0.086
+        ],
+        [
+         0.525,
+         0.076
+        ],
+        [
+         0.55,
+         0.067
+        ],
+        [
+         0.575,
+         0.058
+        ],
+        [
+         0.6,
+         0.051
+        ],
+        [
+         0.625,
+         0.044
+        ],
+        [
+         0.65,
+         0.038
+        ],
+        [
+         0.675,
+         0.032
+        ],
+        [
+         0.7,
+         0.027
+        ],
+        [
+         0.725,
+         0.022
+        ],
+        [
+         0.75,
+         0.018
+        ],
+        [
+         0.775,
+         0.014
+        ],
+        [
+         0.8,
+         0.011
+        ],
+        [
+         0.825,
+         0.008
+        ],
+        [
+         0.85,
+         0.006
+        ],
+        [
+         0.875,
+         0.004
+        ],
+        [
+         0.9,
+         0.003
+        ],
+        [
+         0.925,
+         0.001
+        ],
+        [
+         0.95,
+         0.001
+        ],
+        [
+         0.975,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "label": "floor",
+       "lat": [
+        0.3,
+        0.05
+       ],
+       "ldy": -14
+      },
+      {
+       "dot": "d1",
+       "chart": "b",
+       "at": [
+        0.12,
+        1.8128203230275506
+       ],
+       "text": "q 0.12",
+       "dx": -30,
+       "dy": -14
+      }
+     ]
+    },
+    {
+     "say": "A bigger q does the opposite. More instruments relative to history widens the band. Then noise alone can make a much bigger eigenvalue.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 600,
+       "y": 90,
+       "w": 180,
+       "h": 90,
+       "text": "smaller q",
+       "size": 22,
+       "sub": "narrow band",
+       "tone": "green"
+      },
+      {
+       "box": "w2",
+       "x": 600,
+       "y": 200,
+       "w": 180,
+       "h": 90,
+       "text": "bigger q",
+       "size": 22,
+       "sub": "wide band",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And notice: only the ratio counts. A hundred instruments over a hundred thousand days, and three instruments over three thousand days, both have the same q. So they get the same band.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 600,
+       "y": 310,
+       "w": 180,
+       "h": 90,
+       "text": "100 / 100,000\n= 3 / 3,000",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When q reaches 1",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Push q all the way to one, nearly as many instruments as days. The floor falls to zero.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the extreme end",
+       "size": 28
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 90,
+       "w": 680,
+       "h": 80,
+       "text": "q → 1:  the floor λmin → 0",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Go past one, with more instruments than days of data, and something worse happens. The matrix breaks. It becomes what mathematicians call singular.",
+     "do": [
+      {
+       "box": "b",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 80,
+       "text": "q > 1:  more instruments than days",
+       "size": 24,
+       "sub": "the matrix becomes singular",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A share of its eigenvalues, one minus one over q, sits at exactly zero. Those are directions the data simply cannot see. That's a separate failure, beyond a wide band.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 80,
+       "text": "a share 1 − 1/q of eigenvalues = exactly 0",
+       "size": 22,
+       "sub": "directions the data cannot see",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So a wide basket over a short window doesn't just have a wide noise band. Some of its directions can't be recovered at all.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "wide basket + short window = blind spots",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: 30 pairs, one year",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example. Thirty FX pairs, two hundred and fifty days. Before the arithmetic, guess. Where's the ceiling of the noise band? Pause and make a guess.",
+     "speak": "Now the lesson's worked example. Thirty F X pairs, two hundred and fifty days. Before the arithmetic, guess. Where's the ceiling of the noise band? Pause and make a guess.",
+     "ask": {
+      "q": "30 pairs, 250 days. Guess the ceiling of the noise band, λmax. Closer to 1, or closer to 2?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "N = 30, T = 250: guess the ceiling",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Step one: q is thirty over two hundred and fifty, which is 0.12.",
+     "speak": "Step one: q is thirty over two hundred and fifty, which is nought point one two.",
+     "do": [
+      {
+       "eq": "w1",
+       "x": 400,
+       "y": 100,
+       "size": 36,
+       "parts": [
+        [
+         "q = 30 / 250 = ",
+         "a"
+        ],
+        [
+         "0.12",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "w1",
+       "part": "b",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Step two: the square root of 0.12 is about 0.3464.",
+     "speak": "Step two: the square root of nought point one two is about nought point three four six four.",
+     "do": [
+      {
+       "eq": "w2",
+       "x": 400,
+       "y": 165,
+       "size": 36,
+       "parts": [
+        [
+         "√0.12 ≈ ",
+         "a"
+        ],
+        [
+         "0.3464",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "w2",
+       "part": "b",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Step three, the floor: one minus 0.3464 is 0.6536. Squared, that's about 0.4272.",
+     "speak": "Step three, the floor: one minus nought point three four six four is nought point six five three six. Squared, that's about nought point four two seven two.",
+     "do": [
+      {
+       "eq": "w3",
+       "x": 400,
+       "y": 235,
+       "size": 34,
+       "parts": [
+        [
+         "λmin = (0.6536)² ≈ ",
+         "a"
+        ],
+        [
+         "0.43",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "hl": "w3",
+       "part": "b",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step four, the ceiling: one plus 0.3464 is 1.3464. Squared, that's about 1.8128. Most people guess much closer to one. But noise alone reaches nearly twice the no-structure level.",
+     "speak": "Step four, the ceiling: one plus nought point three four six four is one point three four six four. Squared, that's about one point eight one two eight. Most people guess much closer to one. But noise alone reaches nearly twice the no-structure level.",
+     "do": [
+      {
+       "eq": "w4",
+       "x": 400,
+       "y": 305,
+       "size": 34,
+       "parts": [
+        [
+         "λmax = (1.3464)² ≈ ",
+         "a"
+        ],
+        [
+         "1.81",
+         "b",
+         "red"
+        ]
+       ]
+      },
+      {
+       "hl": "w4",
+       "part": "b",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And if you had four years of data, T of a thousand? Then q is 0.03, and the ceiling drops to about 1.38. More history, a tighter band.",
+     "speak": "And if you had four years of data, T of a thousand? Then q is nought point nought three, and the ceiling drops to about one point three eight. More history, a tighter band.",
+     "do": [
+      {
+       "box": "w5",
+       "x": 140,
+       "y": 350,
+       "w": 520,
+       "h": 70,
+       "text": "T = 1000:  q = 0.03,  ceiling ≈ 1.38",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The decision rule",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now put the basket's real eigenvalues next to that band. Here's the number line, with the noise band shaded from 0.43 to 1.81.",
+     "speak": "Now put the basket's real eigenvalues next to that band. Here's the number line, with the noise band shaded from nought point four three to one point eight one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the real basket against the band",
+       "size": 26
+      },
+      {
+       "chart": "r",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 220,
+       "title": "",
+       "xd": [
+        0,
+        9
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.43,
+         "0.43"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         1.81,
+         "1.81"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         8,
+         "8"
+        ],
+        [
+         9,
+         "9"
+        ]
+       ],
+       "pl": 20
+      },
+      {
+       "gap": "rb",
+       "chart": "r",
+       "top": [
+        [
+         0.4271796769724491,
+         0.85
+        ],
+        [
+         1.8128203230275506,
+         0.85
+        ]
+       ],
+       "bot": [
+        [
+         0.4271796769724491,
+         0
+        ],
+        [
+         1.8128203230275506,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "note": "rbl",
+       "chart": "r",
+       "at": [
+        1.12,
+        0.92
+       ],
+       "text": "noise band",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The biggest eigenvalue is 8.2. That's miles above 1.81. An easy call: a real common factor, almost certainly the dollar factor from the PCA class.",
+     "speak": "The biggest eigenvalue is eight point two. That's miles above one point eight one. An easy call: a real common factor, almost certainly the dollar factor from the P C A class.",
+     "do": [
+      {
+       "dot": "l1",
+       "chart": "r",
+       "at": [
+        8.2,
+        0.45
+       ],
+       "text": "λ₁ = 8.2",
+       "tone": "green",
+       "r": 8,
+       "size": 20
+      },
+      {
+       "box": "g",
+       "x": 470,
+       "y": 320,
+       "w": 300,
+       "h": 80,
+       "text": "λ₁ = 8.2: a real factor",
+       "size": 21,
+       "sub": "far above the ceiling",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The next few, lambda two to lambda four, all come back somewhere between 0.5 and 1.7. Squarely inside the band.",
+     "speak": "The next few, lambda two to lambda four, all come back somewhere between nought point five and one point seven. Squarely inside the band.",
+     "do": [
+      {
+       "dot": "l2",
+       "chart": "r",
+       "at": [
+        1.6,
+        0.6
+       ],
+       "tone": "red",
+       "r": 6
+      },
+      {
+       "dot": "l3",
+       "chart": "r",
+       "at": [
+        1.3,
+        0.45
+       ],
+       "tone": "red",
+       "r": 6
+      },
+      {
+       "dot": "l4",
+       "chart": "r",
+       "at": [
+        1.05,
+        0.3
+       ],
+       "tone": "red",
+       "r": 6
+      },
+      {
+       "note": "l24",
+       "chart": "r",
+       "at": [
+        3.2,
+        0.45
+       ],
+       "text": "λ₂–λ₄: inside",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "box": "rr",
+       "x": 30,
+       "y": 320,
+       "w": 410,
+       "h": 80,
+       "text": "λ₂–λ₄: between 0.5 and 1.7",
+       "size": 21,
+       "sub": "can't be told from noise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the rule is simple. Above the ceiling: a candidate real factor. Inside the band: this sample can't tell it apart from noise. Treating the second or third factor as real here would be fitting noise.",
+     "do": [
+      {
+       "note": "rl",
+       "x": 400,
+       "y": 430,
+       "text": "above λmax → candidate factor;  inside → unproven",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Inside the band is not proof of nothing",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another question from the lesson's self-test. The second eigenvalue landed inside the band. Does that prove there's no real second factor? Pause and decide.",
+     "ask": {
+      "q": "λ₂ sits inside the noise band. Does that prove there is no real second factor?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "inside the band: proof of nothing?",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "No. It isn't proven fake. It's unproven. A real but modest factor can hide inside the band, when there's too little data to see it.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 90,
+       "w": 320,
+       "h": 110,
+       "text": "not proven fake",
+       "size": 24,
+       "sub": "just unproven",
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 90,
+       "w": 320,
+       "h": 110,
+       "text": "a modest real factor",
+       "size": 22,
+       "sub": "can hide in the band",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Think of it as a question of power: how much this sample is able to see. The claim it does support is narrower: calling that factor confirmed right now isn't justified.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 225,
+       "w": 680,
+       "h": 80,
+       "text": "a limit of this sample's power",
+       "size": 22,
+       "sub": "not a statement about the economy",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And the honest fix is more history. A bigger T shrinks q, narrows the band, and might reveal it. Not a cleverer reading of the same sample.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 330,
+       "w": 680,
+       "h": 80,
+       "text": "the fix: more independent history",
+       "size": 22,
+       "sub": "bigger T → smaller q → narrower band",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Twenty pairs and four hundred days. q is twenty over four hundred, 0.05. Its square root is 0.2236. The floor is 0.6028. Pause and work out the ceiling.",
+     "speak": "Your turn. Twenty pairs and four hundred days. q is twenty over four hundred, nought point nought five. Its square root is nought point two two three six. The floor is nought point six nought two eight. Pause and work out the ceiling.",
+     "ask": {
+      "q": "N = 20, T = 400, √q = 0.2236. What is λmax = (1 + √q)²?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "round 1: N = 20, T = 400",
+       "size": 28
+      },
+      {
+       "eq": "y1",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "q = 0.05",
+         "a"
+        ],
+        [
+         "  ·  √q = 0.2236",
+         "b"
+        ]
+       ]
+      },
+      {
+       "eq": "y2",
+       "x": 400,
+       "y": 175,
+       "size": 32,
+       "parts": [
+        [
+         "λmin = 0.6028",
+         "a",
+         "blue"
+        ],
+        [
+         "  ·  λmax = ?",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One plus 0.2236 is 1.2236. Squared, about 1.4972. So the band is roughly 0.60 to 1.50.",
+     "speak": "One plus nought point two two three six is one point two two three six. Squared, about one point four nine seven two. So the band is roughly nought point six nought to one point five nought.",
+     "do": [
+      {
+       "eq": "y3",
+       "x": 400,
+       "y": 240,
+       "size": 32,
+       "parts": [
+        [
+         "λmax = (1.2236)² ≈ ",
+         "a"
+        ],
+        [
+         "1.4972",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "y3",
+       "part": "b",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Round two from the lesson: twelve pairs, but only five years of monthly returns, so T is sixty. q is 0.2. The square root is 0.4472. The band runs from about 0.31 all the way up to 2.09.",
+     "speak": "Round two from the lesson: twelve pairs, but only five years of monthly returns, so T is sixty. q is nought point two. The square root is nought point four four seven two. The band runs from about nought point three one all the way up to two point nought nine.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 80,
+       "text": "N = 12, T = 60:  band ≈ 0.31 to 2.09",
+       "size": 22,
+       "sub": "short monthly samples make a wide band",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fewer instruments, but far fewer data points, so a much wider band. Round three, forty-five pairs over five hundred days, is in the full lesson for you to try.",
+     "do": [
+      {
+       "note": "r3",
+       "x": 400,
+       "y": 410,
+       "text": "round 3 in the lesson: N = 45, T = 500",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 1999",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This idea reached trading in 1999. A portfolio optimiser takes a correlation matrix estimated from history, and inverts it. With hundreds of assets and a few years of data, the matrix has more numbers than the data can pin down.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 28
+      },
+      {
+       "box": "p",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 80,
+       "text": "hundreds of assets, a few years of data",
+       "size": 22,
+       "sub": "more numbers than the data can pin down",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two physics groups looked at this, separately. Laloux, Cizeau, Bouchaud and Potters in Paris. And Plerou, Gopikrishnan, Rosenow, Amaral and Stanley in Boston.",
+     "do": [
+      {
+       "box": "pa",
+       "x": 60,
+       "y": 180,
+       "w": 320,
+       "h": 90,
+       "text": "Paris",
+       "size": 22,
+       "sub": "Laloux, Bouchaud, Potters…",
+       "tone": "blue"
+      },
+      {
+       "box": "bo",
+       "x": 420,
+       "y": 180,
+       "w": 320,
+       "h": 90,
+       "text": "Boston",
+       "size": 22,
+       "sub": "Plerou, Stanley…",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They compared large US stock correlation matrices with the Marchenko-Pastur band. Almost every eigenvalue sat inside it. Only a handful stood clear: one market mode, and a few sector modes.",
+     "speak": "They compared large U S stock correlation matrices with the Marchenko Pastur band. Almost every eigenvalue sat inside it. Only a handful stood clear: one market mode, and a few sector modes.",
+     "do": [
+      {
+       "box": "f",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 80,
+       "text": "most eigenvalues: inside the noise band",
+       "size": 22,
+       "sub": "clear of it: the market mode + a few sectors",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Bouchaud and Potters worked at the hedge fund Capital Fund Management. Their group went on to show that optimising with a cleaned matrix brings realised risk much closer to predicted risk.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "cleaned matrix → realised risk closer to predicted",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why an optimiser cares",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does an optimiser care so much? Think back to the Markowitz class. The optimiser hunts for the combination of assets with the lowest risk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "noise fools the optimiser",
+       "size": 28
+      },
+      {
+       "icon": "o",
+       "name": "scales",
+       "x": 60,
+       "y": 90,
+       "s": 0.95,
+       "label": "optimiser",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If noise makes some combination look unusually safe, an eigenvalue that's too small by chance, the optimiser piles weight into it.",
+     "do": [
+      {
+       "box": "a",
+       "x": 220,
+       "y": 90,
+       "w": 520,
+       "h": 90,
+       "text": "noise: a combination looks extra safe",
+       "size": 22,
+       "sub": "a tiny eigenvalue, by luck",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's being fooled. That safety isn't real, so the risk you actually get comes out bigger than the risk it promised. Markowitz optimisation is famously sensitive to exactly this estimation error.",
+     "do": [
+      {
+       "box": "b",
+       "x": 220,
+       "y": 200,
+       "w": 520,
+       "h": 90,
+       "text": "weight piles into fake safety",
+       "size": 22,
+       "sub": "realised risk > predicted risk",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the noise band gives a first, principled cut between estimation error and real signal, before you optimise on top of it.",
+     "do": [
+      {
+       "box": "c",
+       "x": 220,
+       "y": 310,
+       "w": 520,
+       "h": 90,
+       "text": "the band: check first, optimise second",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cleaning the matrix",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Practitioners use the band in two ways. The first is a simple screen: count how many eigenvalues clear the ceiling. That tells you how many factors are worth treating as real.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two uses: a screen, and cleaning",
+       "size": 28
+      },
+      {
+       "chart": "k",
+       "x": 50,
+       "y": 70,
+       "w": 700,
+       "h": 300,
+       "title": "a simulated 30-pair basket with one real factor",
+       "xd": [
+        0,
+        31
+       ],
+       "yd": [
+        0,
+        9
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1.81,
+         "1.81"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "λ₁"
+        ],
+        [
+         10,
+         "λ₁₀"
+        ],
+        [
+         20,
+         "λ₂₀"
+        ],
+        [
+         30,
+         "λ₃₀"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "k1",
+       "chart": "k",
+       "data": [
+        [
+         1,
+         8.218,
+         "8.2",
+         "green"
+        ]
+       ],
+       "bw": 14
+      },
+      {
+       "bars": "kr",
+       "chart": "k",
+       "data": [
+        [
+         2,
+         1.223,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         1.192,
+         "",
+         "blue"
+        ],
+        [
+         4,
+         1.156,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         1.121,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         1.082,
+         "",
+         "blue"
+        ],
+        [
+         7,
+         1.023,
+         "",
+         "blue"
+        ],
+        [
+         8,
+         0.976,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         0.949,
+         "",
+         "blue"
+        ],
+        [
+         10,
+         0.912,
+         "",
+         "blue"
+        ],
+        [
+         11,
+         0.874,
+         "",
+         "blue"
+        ],
+        [
+         12,
+         0.838,
+         "",
+         "blue"
+        ],
+        [
+         13,
+         0.82,
+         "",
+         "blue"
+        ],
+        [
+         14,
+         0.767,
+         "",
+         "blue"
+        ],
+        [
+         15,
+         0.749,
+         "",
+         "blue"
+        ],
+        [
+         16,
+         0.679,
+         "",
+         "blue"
+        ],
+        [
+         17,
+         0.67,
+         "",
+         "blue"
+        ],
+        [
+         18,
+         0.651,
+         "",
+         "blue"
+        ],
+        [
+         19,
+         0.638,
+         "",
+         "blue"
+        ],
+        [
+         20,
+         0.627,
+         "",
+         "blue"
+        ],
+        [
+         21,
+         0.599,
+         "",
+         "blue"
+        ],
+        [
+         22,
+         0.568,
+         "",
+         "blue"
+        ],
+        [
+         23,
+         0.556,
+         "",
+         "blue"
+        ],
+        [
+         24,
+         0.519,
+         "",
+         "blue"
+        ],
+        [
+         25,
+         0.5,
+         "",
+         "blue"
+        ],
+        [
+         26,
+         0.469,
+         "",
+         "blue"
+        ],
+        [
+         27,
+         0.446,
+         "",
+         "blue"
+        ],
+        [
+         28,
+         0.423,
+         "",
+         "blue"
+        ],
+        [
+         29,
+         0.398,
+         "",
+         "blue"
+        ],
+        [
+         30,
+         0.355,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 14
+      },
+      {
+       "series": "kc",
+       "chart": "k",
+       "pts": [
+        [
+         0,
+         1.8128203230275506
+        ],
+        [
+         31,
+         1.8128203230275506
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "ceiling",
+       "lat": [
+        27,
+        1.8128203230275506
+       ],
+       "ldy": -12
+      }
+     ]
+    },
+    {
+     "say": "The second is called cleaning. Keep the eigenvalues above the band exactly as they are. Flatten all the rest to one shared value, their average.",
+     "do": [
+      {
+       "hide": "kr"
+      },
+      {
+       "bars": "kf",
+       "chart": "k",
+       "data": [
+        [
+         2,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         3,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         4,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         5,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         6,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         7,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         8,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         9,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         10,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         11,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         12,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         13,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         14,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         15,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         16,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         17,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         18,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         19,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         20,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         21,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         22,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         23,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         24,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         25,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         26,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         27,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         28,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         29,
+         0.751,
+         "",
+         "green"
+        ],
+        [
+         30,
+         0.751,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 14
+      },
+      {
+       "note": "kn",
+       "chart": "k",
+       "at": [
+        16,
+        3.2
+       ],
+       "text": "the rest: all flattened to 0.75",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then rebuild the matrix from that tidier list. It's still a valid correlation matrix with thirty eigenvalues. It just stops pretending the noise carries information.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "still a valid correlation matrix, minus the fake detail",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's picture: it's like smoothing the hiss out of an old radio recording, while leaving every real note untouched. Ledoit-Wolf shrinkage, from another class, is the other standard way to clean a matrix.",
+     "speak": "The lesson's picture: it's like smoothing the hiss out of an old radio recording, while leaving every real note untouched. Ledoit Wolf shrinkage, from another class, is the other standard way to clean a matrix.",
+     "do": [
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "smooth the hiss, keep the music · compare Ledoit-Wolf",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One honest note. The lesson teaches the screen in full. Cleaning is a real, well-established extension, but it's mentioned there, not built.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 432,
+       "text": "the lesson builds the screen; cleaning is mentioned, not built",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfall: right at the edge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the pitfalls. Here's the lesson's question. Why is an eigenvalue just barely above the ceiling a weaker signal than one far above it, even though both are technically outside? Pause and think.",
+     "ask": {
+      "q": "Against a ceiling of 1.81, why is an eigenvalue of 2.0 weaker evidence than one of 8.2?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pitfall: right at the edge",
+       "size": 28
+      },
+      {
+       "chart": "e",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 200,
+       "title": "",
+       "xd": [
+        0,
+        9
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "xt": [
+        [
+         0.43,
+         "0.43"
+        ],
+        [
+         1.81,
+         "1.81"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "pl": 20
+      },
+      {
+       "gap": "eb",
+       "chart": "e",
+       "top": [
+        [
+         0.4271796769724491,
+         0.85
+        ],
+        [
+         1.8128203230275506,
+         0.85
+        ]
+       ],
+       "bot": [
+        [
+         0.4271796769724491,
+         0
+        ],
+        [
+         1.8128203230275506,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "dot": "e2",
+       "chart": "e",
+       "at": [
+        2.0,
+        0.45
+       ],
+       "text": "2.0",
+       "tone": "red",
+       "r": 7,
+       "size": 20
+      },
+      {
+       "dot": "e8",
+       "chart": "e",
+       "at": [
+        8.2,
+        0.45
+       ],
+       "text": "8.2",
+       "tone": "green",
+       "r": 7,
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Because the band is a result about infinite N and T. Thirty and two hundred and fifty are nowhere near infinity. With real, finite samples, the largest noise eigenvalue doesn't stop exactly at the ceiling. It wobbles around it.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 70,
+       "text": "the theorem: N, T → ∞;  real samples: the edge wobbles",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That edge wobble has its own name, Tracy-Widom fluctuations. So 2.0 against 1.81 could just be an unusually big noise draw. But 8.2 is far beyond any plausible wobble.",
+     "speak": "That edge wobble has its own name, Tracy Widom fluctuations. So two point nought against one point eight one could just be an unusually big noise draw. But eight point two is far beyond any plausible wobble.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 380,
+       "w": 720,
+       "h": 60,
+       "text": "treat values right at λmax as ambiguous, not pass/fail",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfalls: real returns and the true T",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Pitfall two. The theorem assumes each series is independent and identically distributed, with a fixed variance. Real returns aren't. Their volatility changes over time, they have fat tails, and some autocorrelation.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three more pitfalls",
+       "size": 28
+      },
+      {
+       "box": "a",
+       "x": 30,
+       "y": 80,
+       "w": 740,
+       "h": 90,
+       "text": "real returns aren't i.i.d.",
+       "size": 22,
+       "sub": "vol changes, fat tails · read the band as a strong first cut",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Studies still find the band a good practical benchmark. Just read it as the right order of magnitude, not an exact verdict.",
+     "do": []
+    },
+    {
+     "say": "Pitfall three: use the true number of independent days. Rolling weekly returns, stepped forward one day at a time, give you more rows. But they overlap, so they don't add independent information.",
+     "do": [
+      {
+       "box": "b",
+       "x": 30,
+       "y": 190,
+       "w": 740,
+       "h": 90,
+       "text": "overlapping windows add rows, not information",
+       "size": 22,
+       "sub": "T too big → band looks too narrow → noise looks real",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Plug the inflated row count into q and the band looks narrower than the data supports. Then a noise factor can look significant.",
+     "do": []
+    },
+    {
+     "say": "Pitfall four. Saying two of thirty eigenvalues are real is a useful statement. It's not the same as building a cleaned matrix ready for an optimiser. That's a separate, more involved job.",
+     "do": [
+      {
+       "box": "c",
+       "x": 30,
+       "y": 300,
+       "w": 740,
+       "h": 90,
+       "text": "a screen ≠ a cleaned matrix",
+       "size": 22,
+       "sub": "\"2 of 30 are real\" is not \"denoised\"",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: hedge the euro factor?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put it together in the lesson's drill, an illustrative Monday. Thirty FX pairs, the last two hundred and fifty days. The first eigenvalue is 8.2, the dollar. The second is 1.6, and it looks like a euro block.",
+     "speak": "Let's put it together in the lesson's drill, an illustrative Monday. Thirty F X pairs, the last two hundred and fifty days. The first eigenvalue is eight point two, the dollar. The second is one point six, and it looks like a euro block.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "illustrative drill: a colleague wants a euro hedge",
+       "size": 24
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "λ₁ = 8.2",
+       "size": 24,
+       "sub": "the dollar factor",
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "λ₂ = 1.6",
+       "size": 24,
+       "sub": "looks like a euro block",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A colleague wants to add a separate hedge for this euro factor. What do you say? Pause and decide.",
+     "ask": {
+      "q": "λ₂ = 1.6 with a band of 0.43 to 1.81. Should the book hedge the 'euro factor' separately?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Check it against the band first. 1.6 sits inside 0.43 to 1.81. So it's exactly what thirty unrelated series over a year could throw up by chance. Treat it as unproven, and don't hedge it for now.",
+     "speak": "Check it against the band first. One point six sits inside nought point four three to one point eight one. So it's exactly what thirty unrelated series over a year could throw up by chance. Treat it as unproven, and don't hedge it for now.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 80,
+       "text": "1.6 is inside 0.43 – 1.81",
+       "size": 22,
+       "sub": "unproven: revisit with more independent history",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two tempting wrong turns. Rebuilding with overlapping weekly returns adds rows, not information. And deleting the factor from every report for good goes too far. Inside the band is about this sample's power, not proof there's nothing there.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 280,
+       "w": 320,
+       "h": 100,
+       "text": "overlapping weeks",
+       "size": 21,
+       "sub": "more rows, not more data",
+       "tone": "red"
+      },
+      {
+       "box": "e",
+       "x": 420,
+       "y": 280,
+       "w": 320,
+       "h": 100,
+       "text": "drop it forever",
+       "size": 21,
+       "sub": "too far: unproven ≠ fake",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. The lesson's page is a concept page with no desk-test box. It says the Book stress tool turns the eigenvalues into an effective number of bets, but never checks them against the noise band.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on our desk",
+       "size": 28
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 72,
+       "w": 720,
+       "h": 72,
+       "text": "Book stress: eigenvalues → effective number of bets",
+       "size": 22,
+       "sub": "still no noise-band check (as the lesson says)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's still true of the tool today. And it matters. A basket could report a reassuring number of bets that's partly just noise eigenvalues adding up neatly.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 156,
+       "w": 720,
+       "h": 56,
+       "text": "risk: a comforting bets score that is partly noise",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One update to the lesson's box. Our current evidence ledger shows two research studies did use the band. One chose two currency factors by the noise band. The other measured a portfolio of eleven traded instruments.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 224,
+       "w": 720,
+       "h": 72,
+       "text": "ledger: research studies have used the band",
+       "size": 22,
+       "sub": "the live tool still has not",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In that eleven-instrument study, two eigenvalues cleared a noise ceiling of 1.17. One for the stock indices, 2.27, and one for euro dollar with dollar Swiss, 1.49. About 5.5 effective bets out of 11.",
+     "speak": "In that eleven instrument study, two eigenvalues cleared a noise ceiling of one point one seven. One for the stock indices, two point two seven, and one for euro dollar with dollar Swiss, one point four nine. About five point five effective bets out of eleven.",
+     "do": [
+      {
+       "box": "d",
+       "x": 40,
+       "y": 308,
+       "w": 720,
+       "h": 72,
+       "text": "11 instruments: 2.27 and 1.49 above a ceiling of 1.17",
+       "size": 22,
+       "sub": "about 5.5 effective bets of 11 · description only",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That's a description of structure, not a trading result. The sizing test in that study is still too small to tell. Description, not advice.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 408,
+       "text": "structure described · the sizing test itself: too small to tell",
+       "size": 18,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Finite data always spreads eigenvalues away from one, even for truly independent series. Like twenty coin flips rarely landing ten-ten.",
+     "speak": "Let's recap. Finite data always spreads eigenvalues away from one, even for truly independent series. Like twenty coin flips rarely landing ten ten.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 30,
+       "y": 80,
+       "w": 235,
+       "h": 210,
+       "text": "noise spreads\neigenvalues",
+       "size": 22,
+       "sub": "with no structure",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The Marchenko-Pastur law gives the band: one minus root q squared, to one plus root q squared. Only the ratio q, instruments over days, matters.",
+     "speak": "The Marchenko Pastur law gives the band: one minus root q squared, to one plus root q squared. Only the ratio q, instruments over days, matters.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 283,
+       "y": 80,
+       "w": 235,
+       "h": 210,
+       "text": "band: (1 ∓ √q)²",
+       "size": 22,
+       "sub": "q = N/T only",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Above the ceiling: a candidate real factor. Inside: unproven, not fake. With thirty pairs and a year of data, only 8.2 clears the bar.",
+     "speak": "Above the ceiling: a candidate real factor. Inside: unproven, not fake. With thirty pairs and a year of data, only eight point two clears the bar.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 535,
+       "y": 80,
+       "w": 235,
+       "h": 210,
+       "text": "above: candidate\ninside: unproven",
+       "size": 22,
+       "sub": "only 8.2 clears",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the noise band chart, all three practice rounds, and the full self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 340,
+       "text": "full lesson: Random Matrix Theory, in the Theory Lab",
+       "size": 21
+      },
+      {
+       "note": "e2",
+       "x": 400,
+       "y": 390,
+       "text": "Thanks for watching.",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
