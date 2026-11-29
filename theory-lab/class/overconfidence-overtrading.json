@@ -1,0 +1,3289 @@
+{
+ "slug": "overconfidence-overtrading",
+ "title": "Overconfidence and overtrading, from scratch",
+ "lesson": "lessons/overconfidence-overtrading.html",
+ "minutes": 20,
+ "blurb": "A toy swap, six honest guesses and 66,465 brokerage accounts: how feeling sure turns into turnover, and how a small fee on every trade compounds into a large hole. No background needed.",
+ "sources": [
+  "lessons/overconfidence-overtrading.html",
+  "js/deskEvidence.js: execution-gate, conviction-vote"
+ ],
+ "scenes": [
+  {
+   "title": "Better than average",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a question. Are you a better driver than average? Most people say yes. They can't all be right.",
+     "do": [
+      {
+       "icon": "car",
+       "name": "person",
+       "x": 90,
+       "y": 70,
+       "s": 1.0,
+       "label": "“I'm above average”",
+       "tone": "blue"
+      },
+      {
+       "icon": "crowd",
+       "name": "crowd",
+       "x": 590,
+       "y": 70,
+       "s": 1.0,
+       "label": "so is everyone else",
+       "tone": "purple"
+      },
+      {
+       "note": "q",
+       "x": 400,
+       "y": 120,
+       "text": "most people say yes",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Traders do the same thing with trades. Most believe their next trade is better than average too.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 200,
+       "y": 225,
+       "w": 400,
+       "h": 70,
+       "text": "“my next trade is above average”",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "This lesson is about what that belief costs. And the surprise is how the bill arrives. Not as one big mistake, but as turnover: lots of small fees, on lots of trades.",
+     "do": [
+      {
+       "box": "bill",
+       "x": 150,
+       "y": 320,
+       "w": 500,
+       "h": 90,
+       "text": "the bill arrives as turnover",
+       "sub": "a small fee, every time you act",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two traders, same skill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture two traders with exactly the same skill. She knows how much she doesn't know. She trades when she has a real reason, and otherwise leaves the position alone.",
+     "do": [
+      {
+       "icon": "she",
+       "name": "person",
+       "x": 90,
+       "y": 60,
+       "s": 0.9,
+       "label": "knows what she doesn't know",
+       "tone": "green"
+      },
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 200,
+       "w": 320,
+       "h": 80,
+       "text": "trades when there's",
+       "sub": "a real reason",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "He feels a bit more certain about every idea. So he trades more often, sizes bigger, and switches ideas faster.",
+     "do": [
+      {
+       "icon": "he",
+       "name": "person",
+       "x": 540,
+       "y": 60,
+       "s": 0.9,
+       "label": "a little too sure",
+       "tone": "red"
+      },
+      {
+       "box": "h1",
+       "x": 440,
+       "y": 200,
+       "w": 320,
+       "h": 80,
+       "text": "trades more, bigger,",
+       "sub": "switches faster",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Neither has more edge than the other. But he pays the spread and commission three or four times as often.",
+     "do": [
+      {
+       "note": "e",
+       "x": 400,
+       "y": 320,
+       "text": "same skill · he pays the fees 3–4 times as often",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "No single trade shows it. It's a steady leak in the account.",
+     "do": [
+      {
+       "note": "leak",
+       "x": 400,
+       "y": 385,
+       "text": "not one spectacular mistake: a steady leak",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The toy swap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "At a toy swap, the stall keeps one sweet every time you swap a toy.",
+     "do": [
+      {
+       "icon": "toy",
+       "name": "scales",
+       "x": 80,
+       "y": 70,
+       "s": 1.0,
+       "label": "the swap stall",
+       "tone": "blue"
+      },
+      {
+       "box": "fee",
+       "x": 300,
+       "y": 90,
+       "w": 420,
+       "h": 80,
+       "text": "every swap: one sweet",
+       "sub": "the fee",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If you're sure every new toy will be better, you swap all day, and pay lots of sweets.",
+     "do": [
+      {
+       "box": "all",
+       "x": 300,
+       "y": 195,
+       "w": 420,
+       "h": 80,
+       "text": "sure every toy is better",
+       "sub": "swap all day",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Your toys aren't any better at the end. You just have fewer sweets. That's the whole lesson. The rest is measuring it.",
+     "do": [
+      {
+       "box": "end",
+       "x": 150,
+       "y": 310,
+       "w": 500,
+       "h": 90,
+       "text": "same toys, fewer sweets",
+       "sub": "the rest is measuring it",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The bias with a price tag",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The previous lesson was about holding on too long. This one is about the opposite muscle: the urge to do something.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why this one matters",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "hold",
+       "x": 60,
+       "y": 75,
+       "w": 320,
+       "h": 80,
+       "text": "last lesson",
+       "sub": "holding on too long",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "act",
+       "x": 420,
+       "y": 75,
+       "w": 320,
+       "h": 80,
+       "text": "this lesson",
+       "sub": "the urge to act",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's the one bias whose cost you can work out to the decimal point. You don't need to agree with any psychology to see the bill.",
+     "do": [
+      {
+       "box": "dp",
+       "x": 150,
+       "y": 180,
+       "w": 500,
+       "h": 80,
+       "text": "a cost you can compute",
+       "sub": "no psychology needed",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Every round trip, buying and then selling, pays a spread and a commission. The spread is the gap between the buying and selling price. Extra trading only pays if the extra trades are good enough to cover that.",
+     "do": [
+      {
+       "note": "rt",
+       "x": 400,
+       "y": 300,
+       "text": "round trip = buy + sell · pays spread + commission",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It ties into the rest of the course, too. The Kelly lesson shows that betting as if your edge were bigger than it is can turn a winning edge into a losing one.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 360,
+       "text": "Kelly · Deflated Sharpe · execution costs",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "note": "k2",
+       "x": 400,
+       "y": 400,
+       "text": "all versions of “my edge is bigger than it is”",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Calibration: is your 90% really 90%?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, how do you measure overconfidence at all? With calibration. A forecaster is calibrated if the things they call 90% likely happen about 90% of the time.",
+     "speak": "First, how do you measure overconfidence at all? With calibration. A forecaster is calibrated if the things they call ninety percent likely happen about ninety percent of the time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "1. measuring it: calibration",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The cleanest test asks for ranges. Take a number you don't know. You give a low and a high value that you are 90% sure contains the answer.",
+     "speak": "The cleanest test asks for ranges. Take a number you don't know. You give a low and a high value that you are ninety percent sure contains the answer.",
+     "do": [
+      {
+       "box": "lo",
+       "x": 60,
+       "y": 85,
+       "w": 180,
+       "h": 70,
+       "text": "low",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "line": "rg",
+       "points": [
+        [
+         250,
+         120
+        ],
+        [
+         550,
+         120
+        ]
+       ],
+       "tone": "blue",
+       "width": 4
+      },
+      {
+       "box": "hi",
+       "x": 560,
+       "y": 85,
+       "w": 180,
+       "h": 70,
+       "text": "high",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "n90",
+       "x": 400,
+       "y": 105,
+       "text": "90% sure it's in here",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now do that for lots of questions. If you're calibrated, each range is like a coin that lands hit nine times in ten.",
+     "do": [
+      {
+       "icon": "coin",
+       "name": "coin",
+       "x": 80,
+       "y": 190,
+       "s": 0.9,
+       "label": "each range",
+       "tone": "amber"
+      },
+      {
+       "box": "coin9",
+       "x": 260,
+       "y": 205,
+       "w": 460,
+       "h": 80,
+       "text": "lands “hit” with chance 0.9",
+       "sub": "if you're honest about 90%",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If far fewer than nine in ten catch the truth, your fences were too tight. That's overconfidence, and now it's a number.",
+     "do": [
+      {
+       "box": "tight",
+       "x": 150,
+       "y": 330,
+       "w": 500,
+       "h": 80,
+       "text": "too few hits = fences too tight",
+       "sub": "overconfidence, as a number",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Counting hits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's write it down. N is how many questions you answered. H is how many of your ranges contained the true answer.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 70,
+       "size": 32,
+       "parts": [
+        [
+         "H",
+         "H",
+         "amber"
+        ],
+        [
+         " ~ ",
+         "t",
+         null,
+         true
+        ],
+        [
+         "Binomial(",
+         "bn",
+         null,
+         true
+        ],
+        [
+         "N",
+         "N",
+         "blue"
+        ],
+        [
+         ", ",
+         "cm",
+         null,
+         true
+        ],
+        [
+         "c",
+         "c",
+         null,
+         true
+        ],
+        [
+         ")",
+         "cl",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "b",
+       "part": [
+        "H",
+        "N"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "bH",
+       "x": 40,
+       "y": 120,
+       "w": 340,
+       "h": 70,
+       "text": "H = hits",
+       "sub": "ranges that caught the truth",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "bN",
+       "x": 420,
+       "y": 120,
+       "w": 340,
+       "h": 70,
+       "text": "N = questions",
+       "sub": "how many you answered",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And c is the confidence you claimed: 0.9 for a 90% range.",
+     "speak": "And c is the confidence you claimed: nought point nine for a ninety percent range.",
+     "do": [
+      {
+       "reveal": "b",
+       "part": [
+        "cm",
+        "c",
+        "cl",
+        "t",
+        "bn"
+       ]
+      },
+      {
+       "hl": "b",
+       "part": "c",
+       "tone": "purple"
+      },
+      {
+       "box": "bc",
+       "x": 230,
+       "y": 205,
+       "w": 340,
+       "h": 70,
+       "text": "c = claimed confidence",
+       "sub": "0.9 for a 90% range",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Binomial just means: count the hits from N coin flips that each land hit with chance c. The same formula tells you how likely an honest person is to do this badly or worse.",
+     "do": [
+      {
+       "hl": "b"
+      },
+      {
+       "note": "bin",
+       "x": 400,
+       "y": 305,
+       "text": "binomial = count the hits from N flips, each with chance c",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then the calibration gap is the claimed confidence, minus the hit rate you actually got. Above zero means overconfident. Near zero means honest.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 360,
+       "size": 30,
+       "parts": [
+        [
+         "gap = ",
+         "l"
+        ],
+        [
+         "c",
+         "c",
+         "purple"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "H ÷ N",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "gn",
+       "x": 400,
+       "y": 410,
+       "text": "gap > 0: overconfident   ·   gap ≈ 0: calibrated",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One miss means little",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How much does one miss tell you? Say you answer six questions, and you really are calibrated. How often do you get all six?",
+     "do": [
+      {
+       "chart": "p",
+       "x": 50,
+       "y": 60,
+       "w": 430,
+       "h": 360,
+       "title": "6 honest 90% ranges: how many hit?",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        60
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         40,
+         "40%"
+        ],
+        [
+         60,
+         "60%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "6 hits"
+        ],
+        [
+         2,
+         "5"
+        ],
+        [
+         3,
+         "4"
+        ],
+        [
+         4,
+         "3 or fewer"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "p6",
+       "chart": "p",
+       "data": [
+        [
+         1,
+         53,
+         "53%",
+         "green"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Only about 53% of the time. So a calibrated person misses at least one about 47% of the time. One miss proves nothing.",
+     "speak": "Only about 53 percent of the time. So a calibrated person misses at least one about 47 percent of the time. One miss proves nothing.",
+     "do": [
+      {
+       "bars": "p5",
+       "chart": "p",
+       "data": [
+        [
+         2,
+         35,
+         "35%",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "m1",
+       "x": 510,
+       "y": 80,
+       "w": 260,
+       "h": 90,
+       "text": "≥ 1 miss: 47%",
+       "sub": "one miss proves nothing",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Missing three or more is different. An honest person does that only about 1.6% of the time. That's a real signal.",
+     "speak": "Missing three or more is different. An honest person does that only about 1 point six percent of the time. That's a real signal.",
+     "do": [
+      {
+       "bars": "p34",
+       "chart": "p",
+       "data": [
+        [
+         3,
+         10,
+         "10%",
+         "blue"
+        ],
+        [
+         4,
+         1.6,
+         "1.6%",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "m3",
+       "x": 510,
+       "y": 200,
+       "w": 260,
+       "h": 90,
+       "text": "≥ 3 misses: 1.6%",
+       "sub": "now it means something",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has this as a quiz you can take.",
+     "do": [
+      {
+       "note": "qz",
+       "x": 640,
+       "y": 360,
+       "text": "try the quiz in the lesson",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Nine out of ten",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Someone answers ten 90%-range questions, and gets nine right. Are they calibrated? Pause and decide.",
+     "speak": "Your turn. Someone answers ten ninety percent-range questions, and gets nine right. Are they calibrated? Pause and decide.",
+     "ask": {
+      "q": "Someone answers ten 90%-range questions and gets 9 right. Are they calibrated?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "ten 90% ranges · nine caught the truth",
+       "size": 25,
+       "tone": "amber"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "gap = 0.9 − 9 ÷ 10 = ",
+         "a"
+        ],
+        [
+         "?",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On this evidence, yes. Nine in ten is exactly the expected hit rate. The gap is zero.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "gap = 0.9 − 0.9 = ",
+         "a"
+        ],
+        [
+         "0",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "box": "y",
+       "x": 150,
+       "y": 160,
+       "w": 500,
+       "h": 80,
+       "text": "yes, on this evidence",
+       "sub": "9 in 10 is exactly the target",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But ten questions is still a small sample. A calibrated person could easily have scored eight, and an overconfident one could have got lucky. Calibration is judged over many forecasts.",
+     "do": [
+      {
+       "box": "sm",
+       "x": 150,
+       "y": 270,
+       "w": 500,
+       "h": 90,
+       "text": "but ten is a small sample",
+       "sub": "judge calibration over many forecasts",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the big studies find",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In large studies, people's 90% ranges catch the truth well under 90% of the time. Often closer to half.",
+     "speak": "In large studies, people's ninety percent ranges catch the truth well under ninety percent of the time. Often closer to half.",
+     "do": [
+      {
+       "chart": "h",
+       "x": 50,
+       "y": 60,
+       "w": 420,
+       "h": 360,
+       "title": "ranges that caught the truth",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "claimed"
+        ],
+        [
+         2,
+         "typical"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "h1",
+       "chart": "h",
+       "data": [
+        [
+         1,
+         90,
+         "90%",
+         "blue"
+        ],
+        [
+         2,
+         50,
+         "about half",
+         "red"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "The guesses aren't silly. The fences are just too tight.",
+     "do": [
+      {
+       "box": "f",
+       "x": 500,
+       "y": 80,
+       "w": 270,
+       "h": 80,
+       "text": "not silly guesses",
+       "sub": "fences too tight",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The most striking finance example comes from Ben-David, Graham and Harvey, in 2013. Over many years they asked US chief financial officers, the people who run company finances, for 80% ranges on the next year's stock-market return.",
+     "speak": "The most striking finance example comes from Ben-David, Graham and Harvey, in twenty thirteen. Over many years they asked US chief financial officers, the people who run company finances, for eighty percent ranges on the next year's stock-market return.",
+     "do": [
+      {
+       "icon": "cfo",
+       "name": "person",
+       "x": 580,
+       "y": 175,
+       "s": 0.75,
+       "label": "finance chiefs",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "They should have caught it 80% of the time. The actual return fell inside their ranges only 36% of the time.",
+     "speak": "They should have caught it eighty percent of the time. The actual return fell inside their ranges only 36 percent of the time.",
+     "do": [
+      {
+       "box": "cfo36",
+       "x": 500,
+       "y": 300,
+       "w": 270,
+       "h": 100,
+       "text": "said 80%",
+       "sub": "got 36%",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What each trade costs: the drag",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Second piece: what does acting on all that confidence cost? Start with turnover, T. It's the share of your portfolio sold and replaced in a year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "2. pricing it: cost drag",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 100,
+       "size": 38,
+       "parts": [
+        [
+         "D",
+         "D",
+         null,
+         true
+        ],
+        [
+         " ≈ ",
+         "eq",
+         null,
+         true
+        ],
+        [
+         "T",
+         "T",
+         "blue"
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "k",
+         "k",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "T",
+       "tone": "blue"
+      },
+      {
+       "box": "bT",
+       "x": 40,
+       "y": 160,
+       "w": 230,
+       "h": 100,
+       "text": "T = turnover",
+       "sub": "the habit you control",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "100% means the whole book was swapped once. 250% means two and a half times.",
+     "speak": "100 percent means the whole book was swapped once. 250 percent means two and a half times.",
+     "do": [
+      {
+       "note": "tn",
+       "x": 400,
+       "y": 290,
+       "text": "100% = whole book swapped once a year · 250% = two and a half times",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each swap is a round trip. You sell one thing and buy another, and pay the spread, the commission and the price impact on both legs. Call that cost k, as a fraction of the amount traded.",
+     "do": [
+      {
+       "reveal": "d",
+       "part": [
+        "x",
+        "k"
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "k",
+       "tone": "purple"
+      },
+      {
+       "box": "bk",
+       "x": 285,
+       "y": 160,
+       "w": 230,
+       "h": 100,
+       "text": "k = round trip",
+       "sub": "set by market, broker",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Multiply them, and you get D, the drag. It's the return you lose each year, before any skill is counted at all.",
+     "do": [
+      {
+       "reveal": "d",
+       "part": [
+        "D",
+        "eq"
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "D",
+       "tone": "amber"
+      },
+      {
+       "box": "bD",
+       "x": 530,
+       "y": 160,
+       "w": 230,
+       "h": 100,
+       "text": "D = drag",
+       "sub": "lost every year",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Worked example. Replace your book two and a half times a year, at 1% a round trip. 2.5 times 1% is 2.5% a year, gone before skill even enters.",
+     "speak": "Worked example. Replace your book two and a half times a year, at 1 percent a round trip. 2 point five times 1 percent is 2 point five percent a year, gone before skill even enters.",
+     "do": [
+      {
+       "hl": "d"
+      },
+      {
+       "eq": "d2",
+       "x": 400,
+       "y": 370,
+       "size": 32,
+       "parts": [
+        [
+         "D ≈ 2.5 × 1% = ",
+         "a"
+        ],
+        [
+         "2.5% a year",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The break-even test",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So the only way extra trading pays is if the trades you add earn more than k each, on average, after the fact. That's the break-even test.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the break-even test",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "be",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 90,
+       "text": "each extra trade must earn > k",
+       "sub": "on average, after the fact",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's a high bar. The person who sells to you is also trading, and often knows more than you.",
+     "do": [
+      {
+       "icon": "you",
+       "name": "person",
+       "x": 110,
+       "y": 180,
+       "s": 0.8,
+       "label": "you",
+       "tone": "blue"
+      },
+      {
+       "icon": "them",
+       "name": "person",
+       "x": 590,
+       "y": 180,
+       "s": 0.8,
+       "label": "often knows more",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "you",
+        "them"
+       ],
+       "label": "every trade has another side",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Odean, in 1999, took this test to real brokerage data. The stocks investors bought went on to do worse than the stocks they sold, even before costs.",
+     "speak": "Oh deen, in nineteen ninety nine, took this test to real brokerage data. The stocks investors bought went on to do worse than the stocks they sold, even before costs.",
+     "do": [
+      {
+       "box": "o",
+       "x": 120,
+       "y": 330,
+       "w": 560,
+       "h": 90,
+       "text": "bought did worse than sold",
+       "sub": "even before any costs (Odean, 1999)",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So on average, the trades lost money before the fee was even charged.",
+     "do": [
+      {
+       "pulse": "o"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four hundred percent",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Try one. Turnover is 400% a year, and a round trip costs 0.5%. What's the annual drag, and what must the extra trades earn to justify it? Pause and work it out.",
+     "speak": "Try one. Turnover is 400 percent a year, and a round trip costs nought point five percent. What's the annual drag, and what must the extra trades earn to justify it? Pause and work it out.",
+     "ask": {
+      "q": "Turnover is 400% a year and a round trip costs 0.5%. What is the drag, and what must the extra trades earn?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "T = 400% a year · k = 0.5% a round trip",
+       "size": 25,
+       "tone": "amber"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "D ≈ T × k",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Four times 0.5% is 2% a year.",
+     "speak": "Four times nought point five percent is 2 percent a year.",
+     "do": [
+      {
+       "hide": "f"
+      },
+      {
+       "eq": "f2",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "D ≈ 4 × 0.5% = ",
+         "a"
+        ],
+        [
+         "2% a year",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "To break even, the trading has to add at least two points a year above what the portfolio would earn if you just held it.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 100,
+       "y": 160,
+       "w": 600,
+       "h": 80,
+       "text": "trading must add ≥ 2 points a year",
+       "sub": "above simply holding",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That means each of the four round trips has to earn more than 0.5% above the alternative, on average, after the fact.",
+     "speak": "That means each of the four round trips has to earn more than nought point five percent above the alternative, on average, after the fact.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 100,
+       "y": 270,
+       "w": 600,
+       "h": 80,
+       "text": "each round trip must beat 0.5%",
+       "sub": "on average, after the fact",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A small leak, a large hole",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Third piece: the drag compounds. It comes off every single year, so it grows with the return instead of sitting beside it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "3. compounding: the leak becomes a hole",
+       "size": 25,
+       "tone": "amber"
+      },
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 82,
+       "size": 28,
+       "parts": [
+        [
+         "W",
+         "W"
+        ],
+        [
+         " = (1 + ",
+         "a"
+        ],
+        [
+         "r",
+         "r",
+         "green"
+        ],
+        [
+         " − D",
+         "D",
+         "red",
+         true
+        ],
+        [
+         ")",
+         "b"
+        ],
+        [
+         "ⁿ",
+         "n"
+        ]
+       ]
+      },
+      {
+       "hl": "w",
+       "part": "r",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Start with 100, earning 10% a year before costs, for 20 years. It grows to about 673.",
+     "speak": "Start with 100, earning 10 percent a year before costs, for 20 years. It grows to about 673.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "chart": "g",
+       "x": 50,
+       "y": 115,
+       "w": 470,
+       "h": 315,
+       "title": "growth of 100 over 20 years",
+       "xd": [
+        0,
+        20
+       ],
+       "yd": [
+        0,
+        700
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         200,
+         "200"
+        ],
+        [
+         400,
+         "400"
+        ],
+        [
+         600,
+         "600"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "sg",
+       "chart": "g",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         110.0
+        ],
+        [
+         2,
+         121.0
+        ],
+        [
+         3,
+         133.1
+        ],
+        [
+         4,
+         146.4
+        ],
+        [
+         5,
+         161.1
+        ],
+        [
+         6,
+         177.2
+        ],
+        [
+         7,
+         194.9
+        ],
+        [
+         8,
+         214.4
+        ],
+        [
+         9,
+         235.8
+        ],
+        [
+         10,
+         259.4
+        ],
+        [
+         11,
+         285.3
+        ],
+        [
+         12,
+         313.8
+        ],
+        [
+         13,
+         345.2
+        ],
+        [
+         14,
+         379.7
+        ],
+        [
+         15,
+         417.7
+        ],
+        [
+         16,
+         459.5
+        ],
+        [
+         17,
+         505.4
+        ],
+        [
+         18,
+         556.0
+        ],
+        [
+         19,
+         611.6
+        ],
+        [
+         20,
+         672.7
+        ]
+       ],
+       "tone": "green",
+       "label": "before costs",
+       "lat": [
+        11,
+        330
+       ]
+      },
+      {
+       "dot": "dg",
+       "chart": "g",
+       "at": [
+        20,
+        673
+       ],
+       "text": "673",
+       "dx": -40,
+       "dy": -4
+      }
+     ]
+    },
+    {
+     "say": "Now take the 2.5% drag off each year. It compounds at 7.5% instead, and grows to about 425.",
+     "speak": "Now take the 2 point five percent drag off each year. It compounds at 7 point five percent instead, and grows to about 425.",
+     "do": [
+      {
+       "reveal": "w",
+       "part": "D"
+      },
+      {
+       "hl": "w",
+       "part": "D",
+       "tone": "red"
+      },
+      {
+       "series": "sn",
+       "chart": "g",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         107.5
+        ],
+        [
+         2,
+         115.6
+        ],
+        [
+         3,
+         124.2
+        ],
+        [
+         4,
+         133.5
+        ],
+        [
+         5,
+         143.6
+        ],
+        [
+         6,
+         154.3
+        ],
+        [
+         7,
+         165.9
+        ],
+        [
+         8,
+         178.3
+        ],
+        [
+         9,
+         191.7
+        ],
+        [
+         10,
+         206.1
+        ],
+        [
+         11,
+         221.6
+        ],
+        [
+         12,
+         238.2
+        ],
+        [
+         13,
+         256.0
+        ],
+        [
+         14,
+         275.2
+        ],
+        [
+         15,
+         295.9
+        ],
+        [
+         16,
+         318.1
+        ],
+        [
+         17,
+         341.9
+        ],
+        [
+         18,
+         367.6
+        ],
+        [
+         19,
+         395.1
+        ],
+        [
+         20,
+         424.8
+        ]
+       ],
+       "tone": "red",
+       "label": "after costs",
+       "lat": [
+        15,
+        180
+       ]
+      },
+      {
+       "dot": "dn",
+       "chart": "g",
+       "at": [
+        20,
+        425
+       ],
+       "text": "425",
+       "dx": 8,
+       "dy": 16
+      },
+      {
+       "gap": "gp",
+       "chart": "g",
+       "top": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         110.0
+        ],
+        [
+         2,
+         121.0
+        ],
+        [
+         3,
+         133.1
+        ],
+        [
+         4,
+         146.4
+        ],
+        [
+         5,
+         161.1
+        ],
+        [
+         6,
+         177.2
+        ],
+        [
+         7,
+         194.9
+        ],
+        [
+         8,
+         214.4
+        ],
+        [
+         9,
+         235.8
+        ],
+        [
+         10,
+         259.4
+        ],
+        [
+         11,
+         285.3
+        ],
+        [
+         12,
+         313.8
+        ],
+        [
+         13,
+         345.2
+        ],
+        [
+         14,
+         379.7
+        ],
+        [
+         15,
+         417.7
+        ],
+        [
+         16,
+         459.5
+        ],
+        [
+         17,
+         505.4
+        ],
+        [
+         18,
+         556.0
+        ],
+        [
+         19,
+         611.6
+        ],
+        [
+         20,
+         672.7
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         107.5
+        ],
+        [
+         2,
+         115.6
+        ],
+        [
+         3,
+         124.2
+        ],
+        [
+         4,
+         133.5
+        ],
+        [
+         5,
+         143.6
+        ],
+        [
+         6,
+         154.3
+        ],
+        [
+         7,
+         165.9
+        ],
+        [
+         8,
+         178.3
+        ],
+        [
+         9,
+         191.7
+        ],
+        [
+         10,
+         206.1
+        ],
+        [
+         11,
+         221.6
+        ],
+        [
+         12,
+         238.2
+        ],
+        [
+         13,
+         256.0
+        ],
+        [
+         14,
+         275.2
+        ],
+        [
+         15,
+         295.9
+        ],
+        [
+         16,
+         318.1
+        ],
+        [
+         17,
+         341.9
+        ],
+        [
+         18,
+         367.6
+        ],
+        [
+         19,
+         395.1
+        ],
+        [
+         20,
+         424.8
+        ]
+       ],
+       "tone": "red",
+       "op": 0.18
+      }
+     ]
+    },
+    {
+     "say": "The shaded gap is what the trading cost. And it keeps widening, because money paid in costs never gets to grow.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "box": "gk",
+       "x": 545,
+       "y": 160,
+       "w": 225,
+       "h": 110,
+       "text": "gap widens",
+       "sub": "costs never compound",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Forty-three percent of the gain",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How much of the profit was lost? The gain is the ending wealth minus the 1 you started with. So compare the two gains.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 75,
+       "size": 32,
+       "parts": [
+        [
+         "share lost = 1 − ",
+         "a"
+        ],
+        [
+         "(W net − 1)",
+         "n",
+         "red"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "(W gross − 1)",
+         "g",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Per 1 invested, gross wealth is 1.10 to the twentieth, which is 6.727. So the gross gain is 5.727.",
+     "speak": "Per 1 invested, gross wealth is 1 point one nought to the twentieth, which is 6 point seven two seven. So the gross gain is 5 point seven two seven.",
+     "do": [
+      {
+       "hl": "s",
+       "part": "g",
+       "tone": "green"
+      },
+      {
+       "box": "gg",
+       "x": 40,
+       "y": 130,
+       "w": 340,
+       "h": 80,
+       "text": "1.10²⁰ = 6.727",
+       "sub": "gain 5.727",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Net wealth is 1.075 to the twentieth, which is 4.248. So the net gain is 3.248.",
+     "speak": "Net wealth is 1 point nought seven five to the twentieth, which is 4 point two four eight. So the net gain is 3 point two four eight.",
+     "do": [
+      {
+       "hl": "s",
+       "part": "n",
+       "tone": "red"
+      },
+      {
+       "box": "nn",
+       "x": 420,
+       "y": 130,
+       "w": 340,
+       "h": 80,
+       "text": "1.075²⁰ = 4.248",
+       "sub": "gain 3.248",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One minus 3.248 over 5.727 is about 43%. A drag a quarter the size of the return took 43% of the twenty-year profit.",
+     "speak": "One minus 3 point two four eight over 5 point seven two seven is about 43 percent. A drag a quarter the size of the return took 43 percent of the twenty-year profit.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "box": "r43",
+       "x": 100,
+       "y": 235,
+       "w": 600,
+       "h": 90,
+       "text": "1 − 3.248 ÷ 5.727 ≈ 43%",
+       "sub": "a quarter of the return took 43% of the profit",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it gets worse fast. Double the turnover to 500%, and the drag is 5% a year. 100 grows to about 265 instead of 673, and about 71% of the gain is gone. Doubling the turnover didn't double the loss. It took most of what was left.",
+     "speak": "And it gets worse fast. Double the turnover to 500 percent, and the drag is 5 percent a year. 100 grows to about 265 instead of 673, and about 71 percent of the gain is gone. Doubling the turnover didn't double the loss. It took most of what was left.",
+     "do": [
+      {
+       "box": "r71",
+       "x": 100,
+       "y": 345,
+       "w": 600,
+       "h": 80,
+       "text": "500% turnover: 71% of the gain gone",
+       "sub": "100 grows to 265, not 673",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cost against the move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For a short-term trader, the useful yardstick isn't cost per year. It's cost compared with the size of the move you're trying to catch.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the intraday version: cost ÷ move",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Say a currency pair moves about 80 pips on a typical day. A pip is the smallest standard price step, and that typical daily move is called the ATR, the average true range. Trading it costs 1.2 pips, round trip.",
+     "speak": "Say a currency pair moves about 80 pips on a typical day. A pip is the smallest standard price step, and that typical daily move is called the A T R, the average true range. Trading it costs 1 point two pips, round trip.",
+     "do": [
+      {
+       "box": "dly",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 70,
+       "text": "daily chart: move 80 pips · cost 1.2 pips",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "1.2 out of 80 is 1.5% of the move. Small.",
+     "speak": "1 point two out of 80 is 1 point five percent of the move. Small.",
+     "do": [
+      {
+       "line": "bar80",
+       "points": [
+        [
+         60,
+         190
+        ],
+        [
+         740,
+         190
+        ]
+       ],
+       "tone": "blue",
+       "width": 14
+      },
+      {
+       "line": "c80",
+       "points": [
+        [
+         60,
+         190
+        ],
+        [
+         70,
+         190
+        ]
+       ],
+       "tone": "red",
+       "width": 14
+      },
+      {
+       "note": "p15",
+       "x": 400,
+       "y": 225,
+       "text": "cost = 1.5% of the move",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now trade it on a 5-minute chart, aiming for 8-pip moves. The same 1.2 pips is now 15% of the move.",
+     "speak": "Now trade it on a five minute chart, aiming for 8-pip moves. The same 1 point two pips is now 15 percent of the move.",
+     "do": [
+      {
+       "box": "fast",
+       "x": 40,
+       "y": 260,
+       "w": 720,
+       "h": 60,
+       "text": "5-minute chart: move 8 pips · cost 1.2 pips",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "line": "bar8",
+       "points": [
+        [
+         60,
+         350
+        ],
+        [
+         128,
+         350
+        ]
+       ],
+       "tone": "blue",
+       "width": 14
+      },
+      {
+       "line": "c8",
+       "points": [
+        [
+         60,
+         350
+        ],
+        [
+         70,
+         350
+        ]
+       ],
+       "tone": "red",
+       "width": 14
+      },
+      {
+       "note": "p150",
+       "x": 450,
+       "y": 356,
+       "text": "cost = 15% of the move: ten times the share",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "This is how overconfidence and cost feed each other. The confident trader drops to faster charts for more opportunities, and the cost of each one jumps.",
+     "do": [
+      {
+       "note": "loop",
+       "x": 400,
+       "y": 410,
+       "text": "“more opportunities” = each one costs more",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Illusion of control",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two quieter biases feed all this. The first is the illusion of control. In 1975 Ellen Langer ran a lottery.",
+     "speak": "Two quieter biases feed all this. The first is the illusion of control. In nineteen seventy five Ellen Lang er ran a lottery.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "quiet bias 1: the illusion of control",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Some people chose their own ticket. Others were simply handed one.",
+     "do": [
+      {
+       "icon": "ch",
+       "name": "scroll",
+       "x": 120,
+       "y": 75,
+       "s": 0.85,
+       "label": "chose their ticket",
+       "tone": "purple"
+      },
+      {
+       "icon": "hd",
+       "name": "scroll",
+       "x": 560,
+       "y": 75,
+       "s": 0.85,
+       "label": "handed a ticket",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Later, asked to sell their tickets, the choosers asked for substantially more money. Yet every ticket had identical odds.",
+     "do": [
+      {
+       "box": "more",
+       "x": 60,
+       "y": 215,
+       "w": 320,
+       "h": 80,
+       "text": "asked for more",
+       "sub": "to sell",
+       "size": 23,
+       "tone": "purple"
+      },
+      {
+       "box": "same",
+       "x": 420,
+       "y": 215,
+       "w": 320,
+       "h": 80,
+       "text": "identical odds",
+       "sub": "every ticket",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Choosing made the outcome feel controllable. In trading, clicking, adjusting the stop or watching the screen does the same. Activity is easily mistaken for skill.",
+     "do": [
+      {
+       "box": "act",
+       "x": 150,
+       "y": 325,
+       "w": 500,
+       "h": 90,
+       "text": "activity feels like skill",
+       "sub": "click · adjust the stop · watch the screen",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hindsight and the winning streak",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second quiet bias is hindsight. Baruch Fischhoff showed, in 1975, that once people learn how something turned out, they rate that outcome as more predictable than they did beforehand.",
+     "speak": "The second quiet bias is hindsight. Baruch Fish hoff showed, in nineteen seventy five, that once people learn how something turned out, they rate that outcome as more predictable than they did beforehand.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "quiet bias 2: hindsight",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "cd",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 70,
+       "text": "“creeping determinism”",
+       "sub": "the past looks like it was predictable",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Every chart looks obvious from its right-hand edge. So the future feels predictable too, your ranges narrow, and you trade more.",
+     "do": [
+      {
+       "line": "ch",
+       "points": [
+        [
+         90,
+         270
+        ],
+        [
+         150,
+         240
+        ],
+        [
+         200,
+         255
+        ],
+        [
+         260,
+         205
+        ],
+        [
+         320,
+         222
+        ],
+        [
+         390,
+         170
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "note": "obv",
+       "x": 240,
+       "y": 300,
+       "text": "“so obvious”",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A third mechanism keeps the loop going: self-attribution. Wins are credited to skill. Losses are blamed on bad luck.",
+     "do": [
+      {
+       "box": "w",
+       "x": 450,
+       "y": 165,
+       "w": 310,
+       "h": 60,
+       "text": "win → “my skill”",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "l",
+       "x": 450,
+       "y": 235,
+       "w": 310,
+       "h": 60,
+       "text": "loss → “bad luck”",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So a run of good results raises confidence more than a run of bad results lowers it. That predicts something specific: people should trade more after doing well. Hold that thought.",
+     "do": [
+      {
+       "box": "pred",
+       "x": 150,
+       "y": 330,
+       "w": 500,
+       "h": 90,
+       "text": "prediction:",
+       "sub": "people trade more after doing well",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 66,465 households",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the evidence. Brad Barber and Terrance Odean got the account records of 66,465 households at a large US discount broker, for 1991–96. Every trade, every holding, every commission.",
+     "speak": "Now the evidence. Brad Barber and Terrance Oh deen got the account records of sixty six thousand, four hundred and sixty five households at a large US discount broker, for nineteen ninety one to ninety six. Every trade, every holding, every commission.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "Barber & Odean (2000) · 66,465 households · 1991–96",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "chart": "bo",
+       "x": 50,
+       "y": 65,
+       "w": 440,
+       "h": 355,
+       "title": "net return a year",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        20
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         20,
+         "20%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "market"
+        ],
+        [
+         2,
+         "average"
+        ],
+        [
+         3,
+         "most active"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "They sorted the households by how much they traded. The market returned 17.9% a year.",
+     "speak": "They sorted the households by how much they traded. The market returned 17 point nine percent a year.",
+     "do": [
+      {
+       "bars": "bm",
+       "chart": "bo",
+       "data": [
+        [
+         1,
+         17.9,
+         "17.9%",
+         "blue"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "The average household turned over about 75% of its portfolio a year, and earned 16.4% after costs, a little below the market.",
+     "speak": "The average household turned over about 75 percent of its portfolio a year, and earned 16 point four percent after costs, a little below the market.",
+     "do": [
+      {
+       "bars": "ba",
+       "chart": "bo",
+       "data": [
+        [
+         2,
+         16.4,
+         "16.4%",
+         "purple"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "The fifth that traded most earned just 11.4% a year. They trailed the market by 6.5 points, every year.",
+     "speak": "The fifth that traded most earned just 11 point four percent a year. They trailed the market by 6 point five points, every year.",
+     "do": [
+      {
+       "bars": "bt",
+       "chart": "bo",
+       "data": [
+        [
+         3,
+         11.4,
+         "11.4%",
+         "red"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "box": "gap",
+       "x": 520,
+       "y": 90,
+       "w": 250,
+       "h": 90,
+       "text": "6.5 points",
+       "sub": "a year behind",
+       "size": 25,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Their paper's title said it bluntly. Trading Is Hazardous to Your Wealth.",
+     "do": [
+      {
+       "box": "ttl",
+       "x": 520,
+       "y": 210,
+       "w": 250,
+       "h": 110,
+       "text": "“Trading Is\nHazardous to\nYour Wealth”",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bad picks, or costs?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Was the most active traders' underperformance mainly about bad stock picks, or about costs? Pause and decide.",
+     "ask": {
+      "q": "Was the most active traders' underperformance mainly bad stock picks, or costs?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "11.4% vs 17.9%: bad picks, or costs?",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "op1",
+       "x": 80,
+       "y": 80,
+       "w": 290,
+       "h": 80,
+       "text": "bad picks",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "op2",
+       "x": 430,
+       "y": 80,
+       "w": 290,
+       "h": 80,
+       "text": "costs",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Mainly costs. Before costs, the active households' returns were roughly as good as everyone else's.",
+     "do": [
+      {
+       "pulse": "op2"
+      },
+      {
+       "dim": "op1"
+      },
+      {
+       "box": "bc",
+       "x": 100,
+       "y": 190,
+       "w": 600,
+       "h": 80,
+       "text": "before costs: roughly as good as everyone",
+       "sub": "the gap opened after spread and commission",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The gap opened after spread and commission, paid over and over. And remember Odean's 1999 twist: what they bought did worse than what they sold.",
+     "speak": "The gap opened after spread and commission, paid over and over. And remember Oh deen's nineteen ninety nine twist: what they bought did worse than what they sold.",
+     "do": [
+      {
+       "box": "tw",
+       "x": 100,
+       "y": 300,
+       "w": 600,
+       "h": 80,
+       "text": "and the trades added nothing before costs",
+       "sub": "bought did worse than sold",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Boys will be boys",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The follow-up, in 2001, used the same broker's data, split by gender. It's called Boys Will Be Boys.",
+     "speak": "The follow-up, in two thousand and one, used the same broker's data, split by gender. It's called Boys Will Be Boys.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Barber & Odean (2001): Boys Will Be Boys",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Psychology research had found men tend to be more overconfident than women in areas like finance. So overconfidence predicts that men trade more, and lose more to it.",
+     "do": [
+      {
+       "box": "pr",
+       "x": 150,
+       "y": 75,
+       "w": 500,
+       "h": 80,
+       "text": "prediction: men trade more",
+       "sub": "and lose more to it",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "They did. Men traded 45% more than women.",
+     "speak": "They did. Men traded 45 percent more than women.",
+     "do": [
+      {
+       "box": "t45",
+       "x": 60,
+       "y": 185,
+       "w": 320,
+       "h": 90,
+       "text": "men traded",
+       "sub": "45% more",
+       "size": 25,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And trading cut men's net returns by 2.65 points a year, against 1.72 for women. The gap between single men and single women was wider still.",
+     "speak": "And trading cut men's net returns by 2 point six five points a year, against 1 point seven two for women. The gap between single men and single women was wider still.",
+     "do": [
+      {
+       "box": "cut",
+       "x": 420,
+       "y": 185,
+       "w": 320,
+       "h": 90,
+       "text": "lost to trading",
+       "sub": "men 2.65 · women 1.72",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Why does this point at overconfidence, and not just at some people liking trading? Because the prediction came first. Overconfidence said who would trade more and lose more, and both happened. That makes the split a test, not just a description.",
+     "do": [
+      {
+       "box": "test",
+       "x": 150,
+       "y": 310,
+       "w": 500,
+       "h": 90,
+       "text": "a test of a prediction",
+       "sub": "not just a description of who trades",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Doing well, then trading more",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Remember the prediction: people trade more after doing well. In the mid-1990s, online brokers made trading faster and cheaper per click. Barber and Odean, in 2002, followed investors who switched from phone trading to online.",
+     "speak": "Remember the prediction: people trade more after doing well. In the mid-nineteen nineties, online brokers made trading faster and cheaper per click. Barber and Oh deen, in two thousand and two, followed investors who switched from phone trading to online.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "Online Investors: Do the Slow Die First? (2002)",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's the chain. Before switching, they had been beating the market. A run of wins, which self-attribution turns into confidence.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 30,
+       "y": 70,
+       "w": 170,
+       "h": 90,
+       "text": "a run\nof wins",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "box": "c2",
+       "x": 225,
+       "y": 70,
+       "w": 170,
+       "h": 90,
+       "text": "“it's\nmy skill”",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Their ranges narrow and every idea feels above average. So they act more: turnover rises. And on every round trip the market maker, the dealer on the other side, charges the spread, win or lose.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 420,
+       "y": 70,
+       "w": 170,
+       "h": 90,
+       "text": "trade\nmore",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c4",
+       "x": 610,
+       "y": 70,
+       "w": 160,
+       "h": 90,
+       "text": "spread on\nevery trip",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "After switching, they traded more actively and more speculatively, and fell behind the market.",
+     "do": [
+      {
+       "box": "c5",
+       "x": 200,
+       "y": 195,
+       "w": 400,
+       "h": 80,
+       "text": "outcome: behind the market",
+       "sub": "the most active lag most",
+       "size": 23,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c4",
+        "c5"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Day trading is the extreme version. In Taiwan, where every trade is recorded, Barber, Lee, Liu and Odean, in 2014, found fewer than 1% of day traders could be shown to profit reliably, year after year, net of fees.",
+     "speak": "Day trading is the extreme version. In Taiwan, where every trade is recorded, Barber, Lee, Liu and Oh deen, in twenty fourteen, found fewer than 1 percent of day traders could be shown to profit reliably, year after year, net of fees.",
+     "do": [
+      {
+       "box": "tw",
+       "x": 110,
+       "y": 305,
+       "w": 580,
+       "h": 90,
+       "text": "Taiwan day traders",
+       "sub": "fewer than 1% reliably profitable, net of fees",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Overconfidence doesn't need a bubble to cost you. A boom just lets more people act on it at once.",
+     "do": [
+      {
+       "note": "bb",
+       "x": 400,
+       "y": 425,
+       "text": "a boom just lets more people act on it at once",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk measured? It hasn't studied retail accounts. It has tested two pieces of the claim on its own systems.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "what our tests found",
+       "size": 28,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "First, a question. A trader moves from the daily chart to the 5-minute chart, to get more opportunities. What happens to their costs? Pause and decide.",
+     "speak": "First, a question. A trader moves from the daily chart to the five minute chart, to get more opportunities. What happens to their costs? Pause and decide.",
+     "ask": {
+      "q": "A trader moves from the daily chart to the 5-minute chart 'to get more opportunities'. What happens to their costs?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 100,
+       "y": 65,
+       "w": 600,
+       "h": 70,
+       "text": "daily → 5-minute: what happens to costs?",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The cost in pips stays the same, but the move shrinks, so cost as a share of the move rises sharply. The desk tested exactly this, and it held up.",
+     "do": [
+      {
+       "box": "eg",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 90,
+       "text": "held up: spread ÷ ATR above 0.15 → 0 of 30 cells made money",
+       "sub": "cost outruns edge as the timeframe speeds up",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "When the spread was more than 0.15 of the day's range, zero of 30 strategy and timeframe combinations were profitable. The crossover sits in the same place across strategies.",
+     "speak": "When the spread was more than nought point one five of the day's range, zero of 30 strategy and timeframe combinations were profitable. The crossover sits in the same place across strategies.",
+     "do": [
+      {
+       "pulse": "eg"
+      }
+     ]
+    },
+    {
+     "say": "Second: does a confidence score pick the winners? One of the desk's own automated systems gave every entry a conviction vote. When it was scored, nothing was found. Worse, the vote was anti-predictive: higher conviction, worse trades.",
+     "do": [
+      {
+       "box": "cv",
+       "x": 40,
+       "y": 260,
+       "w": 720,
+       "h": 90,
+       "text": "nothing found: conviction vote was anti-predictive",
+       "sub": "net loser, −£38k, on a 30% win rate",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The system was a net loser, down £38k, on a 30% win rate. Not tested here: retail turnover on this desk's own markets.",
+     "speak": "The system was a net loser, down thirty eight thousand pounds, on a 30 percent win rate. Not tested here: retail turnover on this desk's own markets.",
+     "do": [
+      {
+       "note": "nt",
+       "x": 400,
+       "y": 390,
+       "text": "not tested here: retail turnover on FX and index CFDs",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "note": "nt2",
+       "x": 400,
+       "y": 425,
+       "text": "a confidence never scored is a feeling, not a measurement",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rules before the order ticket",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Nobody fixes overconfidence by deciding to be humble. What works is a rule the feeling must pass before it reaches the order ticket.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "a rule between the feeling and the order ticket",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One: write the range, not the point. Before each trade, write the 80% range for where price will be at your exit time. Score those ranges every month. If fewer than 80% hit, widen your stops or cut your size.",
+     "speak": "One: write the range, not the point. Before each trade, write the eighty percent range for where price will be at your exit time. Score those ranges every month. If fewer than eighty percent hit, widen your stops or cut your size.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 65,
+       "w": 350,
+       "h": 90,
+       "text": "1) write the range",
+       "sub": "score it monthly",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: compute cost divided by move before the idea, not after. If it's a big share, the idea is dead before it starts, however good the chart looks.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 410,
+       "y": 65,
+       "w": 350,
+       "h": 90,
+       "text": "2) cost ÷ move first",
+       "sub": "big share = dead idea",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three: budget your turnover. Set a maximum number of round trips a week or a month, in advance. Then each trade has to beat the others for a slot. Is this better than my average idea? That's the question overconfidence skips.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 90,
+       "text": "3) a round-trip budget",
+       "sub": "trades compete for slots",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Four: score your confidence. If you tag trades A, B and C, check after fifty trades whether the A trades actually did better. If they didn't, the tag is noise, and sizing up on it adds risk without adding edge.",
+     "do": [
+      {
+       "box": "r4",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 90,
+       "text": "4) score your A/B/C tags",
+       "sub": "after a decent sample",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That last one is the decision journal from Judge the decision, not the result, which has its own class. This desk does the same: rule two is a hard gate at 0.15, and its conviction vote was scored, and failed.",
+     "speak": "That last one is the decision journal from Judge the decision, not the result, which has its own class. This desk does the same: rule two is a hard gate at nought point one five, and its conviction vote was scored, and failed.",
+     "do": [
+      {
+       "box": "dj",
+       "x": 150,
+       "y": 295,
+       "w": 500,
+       "h": 90,
+       "text": "see: Judge the decision, not the result",
+       "sub": "the journal that scores your confidence",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "note": "desk",
+       "x": 400,
+       "y": 420,
+       "text": "this desk: the 0.15 cost gate, and a scored (failed) vote",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three wins in a row",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a scenario. It's illustrative, not a real trader. You trade a currency pair off the daily chart: 80-pip moves, 1.2 pips to trade. Your last three trades won. A friend says, move to the 5-minute chart for more opportunities. What do you do?",
+     "speak": "Now a scenario. It's illustrative, not a real trader. You trade a currency pair off the daily chart: 80-pip moves, 1 point two pips to trade. Your last three trades won. A friend says, move to the five minute chart for more opportunities. What do you do?",
+     "do": [
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 65,
+       "w": 350,
+       "h": 80,
+       "text": "go 5-minute, trade more",
+       "sub": "you're hot",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 65,
+       "w": 350,
+       "h": 80,
+       "text": "stay on plan, log ranges",
+       "sub": "keep the budget",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "stay daily, double size",
+       "sub": "ride the streak",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 80,
+       "text": "take every signal",
+       "sub": "on both charts",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The 5-minute chart makes cost 15% of each move, and three wins is a tiny sample.",
+     "speak": "The five minute chart makes cost 15 percent of each move, and three wins is a tiny sample.",
+     "do": [
+      {
+       "cross": "o1"
+      }
+     ]
+    },
+    {
+     "say": "Every signal on both charts is the worst of both.",
+     "do": [
+      {
+       "cross": "o4"
+      }
+     ]
+    },
+    {
+     "say": "Doubling size avoids the cost trap, but sizing up on unscored confidence adds risk, not edge.",
+     "do": [
+      {
+       "dim": "o3"
+      }
+     ]
+    },
+    {
+     "say": "The sound answer: stay on the timeframe your plan was written for, keep your round-trip budget, and log a range for each trade. After enough trades, you'll know whether your confidence is calibrated, or just recent.",
+     "do": [
+      {
+       "pulse": "o2"
+      },
+      {
+       "box": "ok",
+       "x": 150,
+       "y": 285,
+       "w": 500,
+       "h": 100,
+       "text": "a rule between feeling and ticket",
+       "sub": "cost stays 1.5% · the streak gets scored",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways people get this wrong. One: commissions are zero now, so turnover is free. The spread is still there, and so is price impact.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 60,
+       "w": 350,
+       "h": 80,
+       "text": "1) “zero commission”",
+       "sub": "the spread is still there",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: judging calibration from one miss. With six questions, an honest person misses at least one about 47% of the time.",
+     "speak": "Two: judging calibration from one miss. With six questions, an honest person misses at least one about 47 percent of the time.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 60,
+       "w": 350,
+       "h": 80,
+       "text": "2) judging from one miss",
+       "sub": "47% of honest people miss one",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: mistaking a bull market for skill. In 1991–96 almost everyone made money. Did you beat doing nothing, after costs?",
+     "speak": "Three: mistaking a bull market for skill. In nineteen ninety one to ninety six almost everyone made money. Did you beat doing nothing, after costs?",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 160,
+       "w": 350,
+       "h": 80,
+       "text": "3) bull market = skill",
+       "sub": "beat doing nothing, after costs?",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: over-correcting into paralysis. The lesson isn't never trade. It's trade when your expected edge clearly beats k. Doing nothing is also a position.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 160,
+       "w": 350,
+       "h": 80,
+       "text": "4) paralysis",
+       "sub": "trade when edge clearly beats k",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And five: counting the wins and forgetting the costs. Add the spread and fees back in before you judge any streak.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 225,
+       "y": 260,
+       "w": 350,
+       "h": 80,
+       "text": "5) forgetting the costs",
+       "sub": "add them back before judging",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Overconfidence is measurable. People's 90% ranges catch the truth far less than 90% of the time. Finance chiefs' 80% ranges caught the market just 36% of the time.",
+     "speak": "Let's recap. Overconfidence is measurable. People's ninety percent ranges catch the truth far less than ninety percent of the time. Finance chiefs' eighty percent ranges caught the market just 36 percent of the time.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 80,
+       "text": "overconfidence is a measurable miscalibration",
+       "sub": "CFOs: said 80%, got 36%",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It costs money through turnover. Drag is turnover times the round-trip cost, and it compounds. 250% at 1% took about 43% of a twenty-year gain, and the most active households earned 11.4% against the market's 17.9%.",
+     "speak": "It costs money through turnover. Drag is turnover times the round-trip cost, and it compounds. 250 percent at 1 percent took about 43 percent of a twenty-year gain, and the most active households earned 11 point four percent against the market's 17 point nine percent.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 165,
+       "w": 660,
+       "h": 80,
+       "text": "drag ≈ turnover × cost, and it compounds",
+       "sub": "2.5 points a year ≈ 43% of a 20-year gain",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And confidence is not edge. Cost against the move is a hard wall on this desk, and a conviction score that was never checked turned out anti-predictive. Score your confidence before you size on it.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 260,
+       "w": 660,
+       "h": 80,
+       "text": "confidence is not edge: score it first",
+       "sub": "cost ÷ move is a wall · the vote failed",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the calibration quiz, a live cost-drag calculator, and practice rounds. Feeling sure is free, but every trade has a fee. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: calibration quiz, cost-drag calculator, practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

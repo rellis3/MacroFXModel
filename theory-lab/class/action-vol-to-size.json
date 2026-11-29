@@ -1,0 +1,3326 @@
+{
+ "slug": "action-vol-to-size",
+ "title": "From a volatility forecast to a position size",
+ "lesson": "lessons/action-vol-to-size.html",
+ "minutes": 20,
+ "blurb": "Turn a volatility forecast into pips, a stop and a lot size: per-trade risk, volatility targeting, why you pick one, and why a calm forecast needs a cap. No maths background needed.",
+ "sources": [
+  "lessons/action-vol-to-size.html",
+  "js/deskEvidence.js: tape-speed-persistence, iv-over-rv-wider, vol-target, vol-layer-sizing-confirm-a"
+ ],
+ "scenes": [
+  {
+   "title": "Carry fewer glasses",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture yourself carrying a full tray of glasses across a room. On a smooth floor, you can carry a lot of them.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "carry less water on a bumpy road",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "calm",
+       "x": 40,
+       "y": 75,
+       "w": 290,
+       "h": 90,
+       "text": "smooth floor",
+       "sub": "carry many glasses",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now the floor starts shaking. The sensible thing is to carry fewer glasses, so the number you're likely to drop stays about the same.",
+     "do": [
+      {
+       "box": "shake",
+       "x": 470,
+       "y": 75,
+       "w": 290,
+       "h": 90,
+       "text": "shaking floor",
+       "sub": "carry fewer glasses",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "calm",
+        "shake"
+       ],
+       "label": "shakes"
+      }
+     ]
+    },
+    {
+     "say": "That's this whole class. Volatility is how much the floor shakes. A volatility forecast tells you how bumpy the next stretch will be. Your position size is how many glasses you pick up.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 200,
+       "w": 230,
+       "h": 100,
+       "text": "volatility",
+       "sub": "how much it shakes",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "m2",
+       "x": 285,
+       "y": 200,
+       "w": 230,
+       "h": 100,
+       "text": "the forecast",
+       "sub": "the next stretch",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "m3",
+       "x": 530,
+       "y": 200,
+       "w": 230,
+       "h": 100,
+       "text": "position size",
+       "sub": "glasses you carry",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "There are two ways to choose. Decide how many glasses you could stand to drop on the worst bump you'll accept. Or aim for a steady amount of wobble overall, and adjust the load as the shaking changes.",
+     "do": [
+      {
+       "box": "ra",
+       "x": 40,
+       "y": 330,
+       "w": 340,
+       "h": 90,
+       "text": "Route A",
+       "sub": "per-trade risk",
+       "tone": "amber"
+      },
+      {
+       "box": "rb",
+       "x": 420,
+       "y": 330,
+       "w": 340,
+       "h": 90,
+       "text": "Route B",
+       "sub": "volatility targeting",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A forecast must change something",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Earlier classes spent a lot of effort forecasting volatility. The GARCH class is one. Each one ends with a number, like: tomorrow's volatility is 0.62 percent.",
+     "speak": "Earlier classes spent a lot of effort forecasting volatility. The garch class is one. Each one ends with a number, like: tomorrow's volatility is nought point six two percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a forecast that changes nothing is wasted work",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "f",
+       "x": 200,
+       "y": 75,
+       "w": 400,
+       "h": 76,
+       "text": "σ̂ = 0.62% tomorrow",
+       "sub": "so what?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A forecast that never changes what you do is wasted work. The place it pays is position size: how many lots you trade.",
+     "do": [
+      {
+       "pulse": "f"
+      }
+     ]
+    },
+    {
+     "say": "Think of a research pipeline. Data feeds a model, the model gives a signal, and then comes size and risk, and finally execution. This class is the size step.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 190,
+       "w": 135,
+       "h": 70,
+       "text": "data",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 185,
+       "y": 190,
+       "w": 135,
+       "h": 70,
+       "text": "model",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "p3",
+       "x": 340,
+       "y": 190,
+       "w": 135,
+       "h": 70,
+       "text": "signal",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "p4",
+       "x": 495,
+       "y": 190,
+       "w": 135,
+       "h": 70,
+       "text": "size",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "p5",
+       "x": 650,
+       "y": 190,
+       "w": 120,
+       "h": 70,
+       "text": "execute",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "p1",
+        "p2"
+       ]
+      },
+      {
+       "arrow": [
+        "p2",
+        "p3"
+       ]
+      },
+      {
+       "arrow": [
+        "p3",
+        "p4"
+       ]
+      },
+      {
+       "arrow": [
+        "p4",
+        "p5"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Its job is to turn: how much will this move? into: how many lots? So that a bad day costs about what you planned.",
+     "do": [
+      {
+       "box": "job",
+       "x": 80,
+       "y": 300,
+       "w": 640,
+       "h": 90,
+       "text": "\"how much will it move?\" → \"how many lots?\"",
+       "sub": "so a bad day costs what you planned",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "It takes in a volatility forecast and the stop logic from your trade plan. It hands on to execution, and to the risk budget set by the Kelly and the risk-of-ruin classes.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "in: forecast + stop logic · out: lots, inside the Kelly budget",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From the Turtles to vol funds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Traders scaled size by volatility long before the models existed. The Turtle rules of 1983 defined a number called N: a moving average of the daily true range.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an old idea, with new forecasts",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 120,
+       "text": "1983: Turtle rules",
+       "sub": "N = average daily range",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Each position was sized so that a one-N move cost 1 percent of the account, and the stop sat at 2N. A quiet market meant more contracts, a wild one fewer, with the same dollars at risk either way.",
+     "speak": "Each position was sized so that a one-N move cost 1 percent of the account, and the stop sat at two N. A quiet market meant more contracts, a wild one fewer, with the same dollars at risk either way.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 120,
+       "text": "1 N move = 1% of account",
+       "sub": "stop at 2N",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Banks needed the same number for risk limits. In 1994, JP Morgan's RiskMetrics published a daily volatility for hundreds of instruments. Later, GARCH and HAR models made the forecast sharper.",
+     "speak": "Banks needed the same number for risk limits. In 1994, J P Morgan's Risk Metrics published a daily volatility for hundreds of instruments. Later, garch and H A R models made the forecast sharper.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 225,
+       "w": 340,
+       "h": 100,
+       "text": "1994: RiskMetrics",
+       "sub": "then GARCH, HAR",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Managed-futures funds and risk-parity portfolios built whole products on volatility targeting. In 2017, Moreira and Muir argued that scaling down in high volatility improved returns for some equity factors. That has since been debated.",
+     "speak": "Managed-futures funds and risk-parity portfolios built whole products on volatility targeting. In 2017, Moh-ray-ra and Muir argued that scaling down in high volatility improved returns for some equity factors. That has since been debated.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 420,
+       "y": 225,
+       "w": 340,
+       "h": 100,
+       "text": "vol-targeted funds",
+       "sub": "the return case: debated",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "h3",
+        "h4"
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "same idea throughout: divide by the volatility",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Units first",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step one is always units. Volatility models usually forecast in percent. A HAR model forecasts tomorrow's variance on EUR/USD at 0.16, in percent squared.",
+     "speak": "Step one is always units. Volatility models usually forecast in percent. A H A R model forecasts tomorrow's variance on euro dollar at nought point one six, in percent squared.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "get the forecast into pips",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "v",
+       "x": 120,
+       "y": 75,
+       "w": 220,
+       "h": 90,
+       "text": "variance",
+       "sub": "0.16 (%²)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Variance is volatility squared, so take the square root. The square root of 0.16 is 0.40 percent. That's sigma, one standard deviation of tomorrow's move.",
+     "speak": "Variance is volatility squared, so take the square root. The square root of nought point one six is nought point four nought percent. That's sigma, one standard deviation of tomorrow's move.",
+     "do": [
+      {
+       "box": "s",
+       "x": 460,
+       "y": 75,
+       "w": 220,
+       "h": 90,
+       "text": "σ̂ = √0.16",
+       "sub": "= 0.40%",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "v",
+        "s"
+       ],
+       "label": "√"
+      }
+     ]
+    },
+    {
+     "say": "Now into price. Take 0.40 percent of today's price. Here's the formula, built one piece at a time.",
+     "speak": "Now into price. Take nought point four nought percent of today's price. Here's the formula, built one piece at a time.",
+     "do": [
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 230,
+       "size": 34,
+       "parts": [
+        [
+         "σ̂ pips = ",
+         "l",
+         "blue"
+        ],
+        [
+         "(σ̂% ÷ 100) × P",
+         "price",
+         "amber",
+         true
+        ],
+        [
+         " ÷ pip size",
+         "pip",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "u",
+       "part": "price"
+      },
+      {
+       "hl": "u",
+       "part": "price",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "P is the price. EUR/USD is at 1.0850, so 0.0040 times 1.0850 is 0.004340, in price.",
+     "speak": "P is the price. euro dollar is at 1 point nought eight five nought, so nought point nought nought four nought times 1 point nought eight five nought is nought point nought nought four three four nought, in price.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 285,
+       "text": "0.0040 × 1.0850 = 0.004340",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then divide by the pip size, the smallest standard price step, which is 0.0001 for this pair. That gives 43.4 pips: one forecast standard deviation, ready to use for a stop.",
+     "speak": "Then divide by the pip size, the smallest standard price step, which is nought point nought nought nought one for this pair. That gives 43 point four pips: one forecast standard deviation, ready to use for a stop.",
+     "do": [
+      {
+       "reveal": "u",
+       "part": "pip"
+      },
+      {
+       "hl": "u"
+      },
+      {
+       "box": "res",
+       "x": 200,
+       "y": 320,
+       "w": 400,
+       "h": 90,
+       "text": "σ̂ = 43.4 pips",
+       "sub": "one standard deviation, tomorrow",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The ATR sanity check",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do you know you got the units right? Check it against something traders already know: ATR, the average true range, the typical high-to-low of a day.",
+     "speak": "How do you know you got the units right? Check it against something traders already know: A T R, the average true range, the typical high-to-low of a day.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a quick check that catches unit mistakes",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For a random walk with no drift, the expected high-to-low over a day is about 1.6 times sigma. More exactly, the square root of 8 over pi, 1.596.",
+     "speak": "For a random walk with no drift, the expected high to low over a day is about 1 point six times sigma. More exactly, the square root of 8 over pi, 1 point five nine six.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "E[high − low] ≈ ",
+         "l",
+         "blue"
+        ],
+        [
+         "1.6 σ",
+         "k",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "a",
+       "part": "k",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So a 43.4-pip sigma implies a typical day of about 69 pips. If the pair's ATR is 65, the forecast is saying: slightly busier than recently. The units are right.",
+     "speak": "So a 43 point four pip sigma implies a typical day of about 69 pips. If the pair's A T R is 65, the forecast is saying: slightly busier than recently. The units are right.",
+     "do": [
+      {
+       "hl": "a"
+      },
+      {
+       "chart": "c",
+       "x": 150,
+       "y": 160,
+       "w": 500,
+       "h": 210,
+       "title": "a typical day, in pips",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        85
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         80,
+         "80"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1.6 × σ̂"
+        ],
+        [
+         2,
+         "ATR"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         69,
+         "69",
+         "amber"
+        ],
+        [
+         2,
+         65,
+         "65",
+         "blue"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "Real ATR includes gaps and fat tails, so treat 1.6 as a rough bridge, not an exact law. It's still good enough to catch a units mistake, which would be off by ten times, not by a few pips.",
+     "speak": "Real A T R includes gaps and fat tails, so treat 1 point six as a rough bridge, not an exact law. It's still good enough to catch a units mistake, which would be off by ten times, not by a few pips.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "a rough bridge, not an identity: 2σ ≈ 1.25 ATR",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Matching the holding period",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A one-day forecast fits a one-day trade. But what if you hold for ten days? Here's the picture first. After a big storm the sea stays rough for a few days, then calms down.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "rough at first, calmer later",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "GARCH says the same about volatility. Tomorrow's forecast fades toward the long-run level, at a speed set by the persistence, phi. A typical daily FX value is 0.97.",
+     "speak": "Garch says the same about volatility. Tomorrow's forecast fades toward the long-run level, at a speed set by the persistence, phi. A typical daily F X value is nought point nine seven.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 90,
+       "size": 28,
+       "parts": [
+        [
+         "σ̂²(day i) = ",
+         "l",
+         "blue"
+        ],
+        [
+         "σ̄²",
+         "lr",
+         "green"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "φ^(i−1)",
+         "phi",
+         "amber"
+        ],
+        [
+         " × (σ̂²(tomorrow) − σ̄²)",
+         "gap"
+        ]
+       ]
+      },
+      {
+       "hl": "g",
+       "part": [
+        "lr",
+        "phi"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Take tomorrow at 0.80 percent, a long-run level of 0.50 percent, and phi at 0.97. Here's each day's forecast, fading from 0.80 toward 0.50.",
+     "speak": "Take tomorrow at nought point eight nought percent, a long-run level of nought point five nought percent, and phi at nought point nine seven. Here's each day's forecast, fading from nought point eight nought toward nought point five nought.",
+     "do": [
+      {
+       "hl": "g"
+      },
+      {
+       "chart": "d",
+       "x": 60,
+       "y": 130,
+       "w": 440,
+       "h": 290,
+       "title": "daily volatility forecast, %",
+       "xd": [
+        0.3,
+        10.7
+       ],
+       "yd": [
+        0.4,
+        0.9
+       ],
+       "yt": [
+        [
+         0.5,
+         "0.50"
+        ],
+        [
+         0.6,
+         "0.60"
+        ],
+        [
+         0.7,
+         "0.70"
+        ],
+        [
+         0.8,
+         "0.80"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "day 1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "flat8",
+       "chart": "d",
+       "pts": [
+        [
+         1,
+         0.8
+        ],
+        [
+         10,
+         0.8
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "tomorrow, flat",
+       "lat": [
+        5.5,
+        0.8
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "flat5",
+       "chart": "d",
+       "pts": [
+        [
+         1,
+         0.5
+        ],
+        [
+         10,
+         0.5
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "long run, flat",
+       "lat": [
+        5.5,
+        0.5
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "fade",
+       "chart": "d",
+       "pts": [
+        [
+         1,
+         0.8
+        ],
+        [
+         2,
+         0.793
+        ],
+        [
+         3,
+         0.785
+        ],
+        [
+         4,
+         0.778
+        ],
+        [
+         5,
+         0.772
+        ],
+        [
+         6,
+         0.765
+        ],
+        [
+         7,
+         0.758
+        ],
+        [
+         8,
+         0.752
+        ],
+        [
+         9,
+         0.745
+        ],
+        [
+         10,
+         0.739
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "say": "Add up the daily variances, not the volatilities, then take the square root. The ten-day volatility is 2.43 percent.",
+     "speak": "Add up the daily variances, not the volatilities, then take the square root. The ten-day volatility is 2 point four three percent.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 530,
+       "y": 140,
+       "w": 240,
+       "h": 80,
+       "text": "fading: 2.43%",
+       "sub": "add the variances",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The lazy shortcut, root ten times 0.80, gives 2.53 percent. That overstates it, because high volatility is expected to fade. Using the long-run level gives 1.58 percent, which badly understates it.",
+     "speak": "The lazy shortcut, root ten times nought point eight nought, gives 2 point five three percent. That overstates it, because high volatility is expected to fade. Using the long-run level gives 1 point five eight percent, which badly understates it.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 530,
+       "y": 235,
+       "w": 240,
+       "h": 80,
+       "text": "√10 × 0.80",
+       "sub": "2.53%: too high",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "r3",
+       "x": 530,
+       "y": 330,
+       "w": 240,
+       "h": 80,
+       "text": "√10 × 0.50",
+       "sub": "1.58%: too low",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Route A: the stop sets the size",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now Route A, per-trade risk. When a trade has a stop, the forecast sets how far away it sits. Put the stop k standard deviations away.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Route A: per-trade risk",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 95,
+       "size": 34,
+       "parts": [
+        [
+         "D pips = ",
+         "l",
+         "blue"
+        ],
+        [
+         "k",
+         "k",
+         "amber"
+        ],
+        [
+         " × σ̂ pips",
+         "s"
+        ]
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "k",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At k equals 2, that's 2 times 43.4, which is 86.8, rounded to 87 pips. About 1.25 ATR away.",
+     "speak": "At k equals 2, that's 2 times 43 point four, which is 86 point eight, rounded to 87 pips. About 1 point two five A T R away.",
+     "do": [
+      {
+       "hl": "d"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 140,
+       "text": "2 × 43.4 = 86.8 → 87 pips",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Next, decide the money you'll risk. Half a percent of a 100,000-dollar account is $500. Then divide by what one lot loses over the stop.",
+     "speak": "Next, decide the money you'll risk. Half a percent of a 100,000 dollar account is 500 dollars. Then divide by what one lot loses over the stop.",
+     "do": [
+      {
+       "eq": "l",
+       "x": 400,
+       "y": 210,
+       "size": 34,
+       "parts": [
+        [
+         "lots = ",
+         "l",
+         "blue"
+        ],
+        [
+         "r·E",
+         "re",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "div",
+         null,
+         true
+        ],
+        [
+         "(D pips × pip value)",
+         "den",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "l",
+       "part": "re",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For EUR/USD, one standard lot moves $10 per pip. So $500 over 87 pips times $10 is 0.575, rounded down to 0.57 lots.",
+     "speak": "For euro dollar, one standard lot moves 10 dollars per pip. So 500 dollars over 87 pips times 10 dollars is nought point five seven five, rounded down to nought point five seven lots.",
+     "do": [
+      {
+       "reveal": "l",
+       "part": [
+        "div",
+        "den"
+       ]
+      },
+      {
+       "hl": "l",
+       "part": "den",
+       "tone": "blue"
+      },
+      {
+       "box": "res",
+       "x": 200,
+       "y": 260,
+       "w": 400,
+       "h": 80,
+       "text": "500 ÷ (87 × 10) → 0.57 lots",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "We always round down, so the real risk stays under the plan. 0.57 lots times 87 pips times $10 is $495.90.",
+     "speak": "We always round down, so the real risk stays under the plan. nought point five seven lots times 87 pips times 10 dollars is 495 point nine nought dollars.",
+     "do": [
+      {
+       "hl": "l"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 380,
+       "text": "actual risk: $495.90 ≤ $500 planned",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When volatility doubles",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the key step. Substitute the stop into the lots formula, and the forecast sigma lands in the bottom of the fraction.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "size falls with 1/σ",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 95,
+       "size": 32,
+       "parts": [
+        [
+         "lots = r·E ÷ (k × ",
+         "a"
+        ],
+        [
+         "σ̂",
+         "s",
+         "amber"
+        ],
+        [
+         " × pip value)",
+         "b"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "s",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So suppose a shock doubles the forecast, to 0.80 percent. Sigma becomes 86.8 pips, and the stop is 174 pips.",
+     "speak": "So suppose a shock doubles the forecast, to nought point eight nought percent. Sigma becomes 86 point eight pips, and the stop is 174 pips.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "o",
+       "x": 40,
+       "y": 150,
+       "w": 300,
+       "h": 100,
+       "text": "0.40%: 87-pip stop",
+       "sub": "0.57 lots",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "n",
+       "x": 460,
+       "y": 150,
+       "w": 300,
+       "h": 100,
+       "text": "0.80%: 174-pip stop",
+       "sub": "? lots",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "o",
+        "n"
+       ],
+       "label": "vol × 2"
+      }
+     ]
+    },
+    {
+     "say": "$500 over 1,740 dollars a lot is 0.287, rounded down to 0.28 lots. Half the size, and the risk is $487.20. Same budget.",
+     "speak": "500 dollars over 1,740 dollars a lot is nought point two eight seven, rounded down to nought point two eight lots. Half the size, and the risk is 487 point two nought dollars. Same budget.",
+     "do": [
+      {
+       "sub": "n",
+       "text": "0.28 lots, $487.20 risk"
+      },
+      {
+       "pulse": "n"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. Say the forecast rises to 0.60 percent instead, still with a 2 sigma stop and $500 at risk. How many lots? Pause and work it out.",
+     "speak": "Your turn. Say the forecast rises to nought point six nought percent instead, still with a 2 sigma stop and 500 dollars at risk. How many lots? Pause and work it out.",
+     "ask": {
+      "q": "Forecast 0.60%, stop at 2σ, $500 at risk on EUR/USD. How many lots?",
+      "wait": 10
+     },
+     "do": []
+    },
+    {
+     "say": "0.60 percent of 1.0850 is 65.1 pips, so the stop is about 130 pips. $500 over 1,300 dollars is 0.385, so 0.38 lots. Volatility up by half, size down by a third.",
+     "speak": "nought point six nought percent of 1 point nought eight five nought is 65 point one pips, so the stop is about 130 pips. 500 dollars over 1,300 dollars is nought point three eight five, so nought point three eight lots. Volatility up by half, size down by a third.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 70,
+       "y": 265,
+       "w": 660,
+       "h": 170,
+       "title": "lots for $500 at risk, 2σ stop, EUR/USD",
+       "xd": [
+        0.2,
+        1.2
+       ],
+       "yd": [
+        0,
+        1.3
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1.0,
+         "1.0"
+        ]
+       ],
+       "xt": [
+        [
+         0.2,
+         "0.2%"
+        ],
+        [
+         0.4,
+         "0.4%"
+        ],
+        [
+         0.6,
+         "0.6%"
+        ],
+        [
+         0.8,
+         "0.8%"
+        ],
+        [
+         1.0,
+         "1.0%"
+        ],
+        [
+         1.2,
+         "1.2%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "A",
+       "chart": "c",
+       "pts": [
+        [
+         0.2,
+         1.152
+        ],
+        [
+         0.225,
+         1.024
+        ],
+        [
+         0.25,
+         0.922
+        ],
+        [
+         0.275,
+         0.838
+        ],
+        [
+         0.3,
+         0.768
+        ],
+        [
+         0.325,
+         0.709
+        ],
+        [
+         0.35,
+         0.658
+        ],
+        [
+         0.375,
+         0.614
+        ],
+        [
+         0.4,
+         0.576
+        ],
+        [
+         0.425,
+         0.542
+        ],
+        [
+         0.45,
+         0.512
+        ],
+        [
+         0.475,
+         0.485
+        ],
+        [
+         0.5,
+         0.461
+        ],
+        [
+         0.525,
+         0.439
+        ],
+        [
+         0.55,
+         0.419
+        ],
+        [
+         0.575,
+         0.401
+        ],
+        [
+         0.6,
+         0.384
+        ],
+        [
+         0.625,
+         0.369
+        ],
+        [
+         0.65,
+         0.354
+        ],
+        [
+         0.675,
+         0.341
+        ],
+        [
+         0.7,
+         0.329
+        ],
+        [
+         0.725,
+         0.318
+        ],
+        [
+         0.75,
+         0.307
+        ],
+        [
+         0.775,
+         0.297
+        ],
+        [
+         0.8,
+         0.288
+        ],
+        [
+         0.825,
+         0.279
+        ],
+        [
+         0.85,
+         0.271
+        ],
+        [
+         0.875,
+         0.263
+        ],
+        [
+         0.9,
+         0.256
+        ],
+        [
+         0.925,
+         0.249
+        ],
+        [
+         0.95,
+         0.243
+        ],
+        [
+         0.975,
+         0.236
+        ],
+        [
+         1.0,
+         0.23
+        ],
+        [
+         1.025,
+         0.225
+        ],
+        [
+         1.05,
+         0.219
+        ],
+        [
+         1.075,
+         0.214
+        ],
+        [
+         1.1,
+         0.209
+        ],
+        [
+         1.125,
+         0.205
+        ],
+        [
+         1.15,
+         0.2
+        ],
+        [
+         1.175,
+         0.196
+        ],
+        [
+         1.2,
+         0.192
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "dot": "d4",
+       "chart": "c",
+       "at": [
+        0.4,
+        0.57
+       ],
+       "text": "0.57",
+       "dx": 10,
+       "dy": -8,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "dot": "d6",
+       "chart": "c",
+       "at": [
+        0.6,
+        0.38
+       ],
+       "text": "0.38",
+       "dx": 10,
+       "dy": -8,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "dot": "d8",
+       "chart": "c",
+       "at": [
+        0.8,
+        0.28
+       ],
+       "text": "0.28",
+       "dx": 10,
+       "dy": -8,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pip value changes by pair",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One trap in that formula is the pip value. For EUR/USD in a dollar account it's $10 a lot. For USD/JPY it's 1,000 divided by the price, so it moves with the price.",
+     "speak": "One trap in that formula is the pip value. For euro dollar in a dollar account it's 10 dollars a lot. For dollar yen it's 1,000 divided by the price, so it moves with the price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "recompute the pip value, don't remember it",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "eu",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "EUR/USD",
+       "sub": "$10 per pip per lot",
+       "tone": "blue"
+      },
+      {
+       "box": "jp",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "USD/JPY",
+       "sub": "1,000 ÷ price per pip",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A self-test from the lesson. GARCH forecasts USD/JPY at 0.60 percent a day, with the price at 150. Account $100,000, risk half a percent, stop at 2 sigma. How many lots? Pause and decide.",
+     "speak": "A self-test from the lesson. Garch forecasts dollar yen at nought point six nought percent a day, with the price at 150. Account 100,000 dollars, risk half a percent, stop at 2 sigma. How many lots? Pause and decide.",
+     "ask": {
+      "q": "USD/JPY at 150.00, σ̂ = 0.60%, $500 at risk, stop at 2σ (pip = 0.01). How many lots?",
+      "wait": 12
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 80,
+       "y": 195,
+       "w": 640,
+       "h": 80,
+       "text": "USD/JPY 150.00 · σ̂ 0.60% · $500 · stop 2σ",
+       "sub": "how many lots?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Sigma is 0.006 times 150, which is 0.90 yen, or 90 pips, since a yen pip is 0.01. The stop is 180 pips. The pip value is 1,000 over 150, about $6.67.",
+     "speak": "Sigma is nought point nought nought six times 150, which is nought point nine nought yen, or 90 pips, since a yen pip is nought point nought one. The stop is 180 pips. The pip value is 1,000 over 150, about 6 dollars 67.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 300,
+       "w": 340,
+       "h": 100,
+       "text": "σ̂ = 90 pips",
+       "sub": "stop 180 pips",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "a2",
+       "x": 420,
+       "y": 300,
+       "w": 340,
+       "h": 100,
+       "text": "pip value $6.67",
+       "sub": "1,000 ÷ 150",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So $500 over 180 times 6.67, which is 1,200 dollars, gives 0.417, rounded down to 0.41 lots.",
+     "speak": "So 500 dollars over 180 times 6 point six seven, which is 1,200 dollars, gives nought point four one seven, rounded down to nought point four one lots.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "500 ÷ 1,200 → 0.41 lots"
+      },
+      {
+       "pulse": "q"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Route B: volatility targeting",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Some positions have no natural stop. A carry trade held for weeks, or a whole book. For those, there's Route B: volatility targeting.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Route B: aim for a steady wobble",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "First, turn the daily volatility into a yearly one. Volatility grows with the square root of time, so multiply by the square root of 252, the trading days in a year.",
+     "do": [
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 95,
+       "size": 34,
+       "parts": [
+        [
+         "σ̂ annual = σ̂ daily × ",
+         "l"
+        ],
+        [
+         "√252",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "a",
+       "part": "r",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test. What is 0.80 percent a day, as a yearly volatility? Pause and work it out.",
+     "speak": "Here's a self-test. What is nought point eight nought percent a day, as a yearly volatility? Pause and work it out.",
+     "ask": {
+      "q": "Annualise a 0.80% daily volatility.",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The square root of 252 is about 15.87. So 0.80 times 15.87 is 12.70 percent a year. Not 202 percent, which is what you'd get by multiplying by 252.",
+     "speak": "The square root of 252 is about 15 point eight seven. So nought point eight nought times 15 point eight seven is 12 point seven nought percent a year. Not 202 percent, which is what you'd get by multiplying by 252.",
+     "do": [
+      {
+       "hl": "a"
+      },
+      {
+       "box": "ok",
+       "x": 60,
+       "y": 145,
+       "w": 320,
+       "h": 80,
+       "text": "0.80 × 15.87 = 12.70%",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "bad",
+       "x": 420,
+       "y": 145,
+       "w": 320,
+       "h": 80,
+       "text": "0.80 × 252 = 202%",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "cross": "bad"
+      }
+     ]
+    },
+    {
+     "say": "Then pick a target: how much you want this position to swing in a year, sigma star. The notional, the size in dollars, is the target times your equity, divided by the forecast.",
+     "do": [
+      {
+       "eq": "n",
+       "x": 400,
+       "y": 285,
+       "size": 34,
+       "parts": [
+        [
+         "N = ",
+         "l",
+         "blue"
+        ],
+        [
+         "σ*",
+         "t",
+         "purple"
+        ],
+        [
+         " × E ÷ ",
+         "e"
+        ],
+        [
+         "σ̂ annual",
+         "s",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "n",
+       "part": [
+        "t",
+        "s"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "With a 5 percent target, a 0.40 percent daily forecast, which is 6.35 percent a year, and a $100,000 account, the notional is $78,743.",
+     "speak": "With a 5 percent target, a nought point four nought percent daily forecast, which is 6 point three five percent a year, and a 100,000 dollars account, the notional is 78,743 dollars.",
+     "do": [
+      {
+       "hl": "n"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 345,
+       "text": "0.05 × 100,000 ÷ 0.0635 = $78,743",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "One lot is 100,000 euros, which is $108,500. So that's 0.72 lots, and leverage of 0.79 times. At 0.80 percent volatility it halves: $39,371, 0.36 lots.",
+     "speak": "One lot is 100,000 euros, which is 108,500 dollars. So that's nought point seven two lots, and leverage of nought point seven nine times. At nought point eight nought percent volatility it halves: 39,371 dollars, nought point three six lots.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "→ 0.72 lots (0.79× leverage) · at 0.80%: 0.36 lots",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two routes, two questions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Route A and Route B give different sizes because they answer different questions.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "they answer different questions",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Route A asks: how much do I lose if the stop is hit? Here, $500, at most.",
+     "speak": "Route A asks: how much do I lose if the stop is hit? Here, 500, dollars at most.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 140,
+       "text": "Route A\n\"loss if stopped?\"",
+       "sub": "capped at $500",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Route B asks: how much does this position typically swing in a year? Here, about $5,000, which is 5 percent of the account.",
+     "speak": "Route B asks: how much does this position typically swing in a year? Here, about 5,000, dollars which is 5 percent of the account.",
+     "do": [
+      {
+       "box": "b",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 140,
+       "text": "Route B\n\"typical yearly swing?\"",
+       "sub": "about $5,000 (5%)",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Both give a size proportional to one over sigma. Pick the one that fits the trade. A trade with a stop and a target uses A. A held exposure with no natural stop uses B.",
+     "do": [
+      {
+       "box": "both",
+       "x": 110,
+       "y": 250,
+       "w": 580,
+       "h": 70,
+       "text": "both: size ∝ 1/σ",
+       "tone": "green",
+       "size": 24
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "stop-and-target trade → A  ·  held exposure, no stop → B",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pick one route, not both",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a trap that catches careful people. A trader sets the stop at 2 sigma, and also halves their risk per trade whenever volatility doubles, to be extra safe.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "double scaling",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 78,
+       "text": "stop = 2σ̂",
+       "sub": "widens with volatility",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "x2",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 78,
+       "text": "risk budget ÷ 2",
+       "sub": "when volatility doubles",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Volatility doubles. By how much does the position shrink? Pause and decide.",
+     "ask": {
+      "q": "Stop at 2σ AND risk halved when volatility doubles. Volatility doubles: how much smaller is the position?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The stop doubles, which halves the size. The budget halves, which halves it again. A quarter of the original. Size now falls with sigma squared, not sigma.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 70,
+       "y": 190,
+       "w": 660,
+       "h": 240,
+       "title": "lots, EUR/USD, 2σ stop",
+       "xd": [
+        0.2,
+        1.2
+       ],
+       "yd": [
+        0,
+        1.35
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1.0,
+         "1.0"
+        ]
+       ],
+       "xt": [
+        [
+         0.2,
+         "0.2%"
+        ],
+        [
+         0.4,
+         "0.4%"
+        ],
+        [
+         0.6,
+         "0.6%"
+        ],
+        [
+         0.8,
+         "0.8%"
+        ],
+        [
+         1.0,
+         "1.0%"
+        ],
+        [
+         1.2,
+         "1.2%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "A",
+       "chart": "c",
+       "pts": [
+        [
+         0.2,
+         1.152
+        ],
+        [
+         0.225,
+         1.024
+        ],
+        [
+         0.25,
+         0.922
+        ],
+        [
+         0.275,
+         0.838
+        ],
+        [
+         0.3,
+         0.768
+        ],
+        [
+         0.325,
+         0.709
+        ],
+        [
+         0.35,
+         0.658
+        ],
+        [
+         0.375,
+         0.614
+        ],
+        [
+         0.4,
+         0.576
+        ],
+        [
+         0.425,
+         0.542
+        ],
+        [
+         0.45,
+         0.512
+        ],
+        [
+         0.475,
+         0.485
+        ],
+        [
+         0.5,
+         0.461
+        ],
+        [
+         0.525,
+         0.439
+        ],
+        [
+         0.55,
+         0.419
+        ],
+        [
+         0.575,
+         0.401
+        ],
+        [
+         0.6,
+         0.384
+        ],
+        [
+         0.625,
+         0.369
+        ],
+        [
+         0.65,
+         0.354
+        ],
+        [
+         0.675,
+         0.341
+        ],
+        [
+         0.7,
+         0.329
+        ],
+        [
+         0.725,
+         0.318
+        ],
+        [
+         0.75,
+         0.307
+        ],
+        [
+         0.775,
+         0.297
+        ],
+        [
+         0.8,
+         0.288
+        ],
+        [
+         0.825,
+         0.279
+        ],
+        [
+         0.85,
+         0.271
+        ],
+        [
+         0.875,
+         0.263
+        ],
+        [
+         0.9,
+         0.256
+        ],
+        [
+         0.925,
+         0.249
+        ],
+        [
+         0.95,
+         0.243
+        ],
+        [
+         0.975,
+         0.236
+        ],
+        [
+         1.0,
+         0.23
+        ],
+        [
+         1.025,
+         0.225
+        ],
+        [
+         1.05,
+         0.219
+        ],
+        [
+         1.075,
+         0.214
+        ],
+        [
+         1.1,
+         0.209
+        ],
+        [
+         1.125,
+         0.205
+        ],
+        [
+         1.15,
+         0.2
+        ],
+        [
+         1.175,
+         0.196
+        ],
+        [
+         1.2,
+         0.192
+        ]
+       ],
+       "tone": "amber",
+       "width": 3,
+       "label": "one route: 1/σ",
+       "lat": [
+        1.0,
+        0.27
+       ],
+       "ldy": -16
+      },
+      {
+       "series": "D",
+       "chart": "c",
+       "pts": [
+        [
+         0.275,
+         1.219
+        ],
+        [
+         0.3,
+         1.024
+        ],
+        [
+         0.325,
+         0.873
+        ],
+        [
+         0.35,
+         0.752
+        ],
+        [
+         0.375,
+         0.655
+        ],
+        [
+         0.4,
+         0.576
+        ],
+        [
+         0.425,
+         0.51
+        ],
+        [
+         0.45,
+         0.455
+        ],
+        [
+         0.475,
+         0.408
+        ],
+        [
+         0.5,
+         0.369
+        ],
+        [
+         0.525,
+         0.334
+        ],
+        [
+         0.55,
+         0.305
+        ],
+        [
+         0.575,
+         0.279
+        ],
+        [
+         0.6,
+         0.256
+        ],
+        [
+         0.625,
+         0.236
+        ],
+        [
+         0.65,
+         0.218
+        ],
+        [
+         0.675,
+         0.202
+        ],
+        [
+         0.7,
+         0.188
+        ],
+        [
+         0.725,
+         0.175
+        ],
+        [
+         0.75,
+         0.164
+        ],
+        [
+         0.775,
+         0.153
+        ],
+        [
+         0.8,
+         0.144
+        ],
+        [
+         0.825,
+         0.135
+        ],
+        [
+         0.85,
+         0.128
+        ],
+        [
+         0.875,
+         0.12
+        ],
+        [
+         0.9,
+         0.114
+        ],
+        [
+         0.925,
+         0.108
+        ],
+        [
+         0.95,
+         0.102
+        ],
+        [
+         0.975,
+         0.097
+        ],
+        [
+         1.0,
+         0.092
+        ],
+        [
+         1.025,
+         0.088
+        ],
+        [
+         1.05,
+         0.084
+        ],
+        [
+         1.075,
+         0.08
+        ],
+        [
+         1.1,
+         0.076
+        ],
+        [
+         1.125,
+         0.073
+        ],
+        [
+         1.15,
+         0.07
+        ],
+        [
+         1.175,
+         0.067
+        ],
+        [
+         1.2,
+         0.064
+        ]
+       ],
+       "tone": "red",
+       "width": 3,
+       "dash": true
+      },
+      {
+       "dot": "a8",
+       "chart": "c",
+       "at": [
+        0.8,
+        0.28
+       ],
+       "text": "0.28",
+       "dx": 10,
+       "dy": -10,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "dot": "d8",
+       "chart": "c",
+       "at": [
+        0.8,
+        0.144
+       ],
+       "text": "0.14",
+       "dx": 12,
+       "dy": 18,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "note": "dn",
+       "chart": "c",
+       "at": [
+        0.98,
+        0.85
+       ],
+       "text": "dashed: both routes, 1/σ²",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's usually an accident, not a decision. Choose one adjustment, on purpose.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 172,
+       "text": "an accident, not a decision: choose one",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where Kelly fits",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If you watched the Kelly class, you met the Kelly leverage for a market: the expected excess return, mu, divided by the variance, sigma squared.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "full Kelly = a volatility target equal to your Sharpe",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "eq": "k",
+       "x": 400,
+       "y": 100,
+       "size": 36,
+       "parts": [
+        [
+         "f* = ",
+         "l",
+         "blue"
+        ],
+        [
+         "μ",
+         "mu",
+         "amber"
+        ],
+        [
+         " ÷ σ²",
+         "v"
+        ]
+       ]
+      },
+      {
+       "hl": "k",
+       "part": "mu",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Write mu as S times sigma, where S is the Sharpe ratio, return per unit of risk. Then the position's volatility at full Kelly works out to exactly S.",
+     "do": [
+      {
+       "hl": "k"
+      },
+      {
+       "eq": "k2",
+       "x": 400,
+       "y": 170,
+       "size": 32,
+       "parts": [
+        [
+         "μ = S·σ  ⟹  ",
+         "a"
+        ],
+        [
+         "f*·σ = S",
+         "b",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "k2",
+       "part": "b",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So full Kelly is a volatility target equal to your Sharpe ratio. A strategy with an honest Sharpe of 0.5 would run at 50 percent volatility at full Kelly, or 25 percent at half Kelly.",
+     "speak": "So full Kelly is a volatility target equal to your Sharpe ratio. A strategy with an honest Sharpe of nought point five would run at 50 percent volatility at full Kelly, or 25 percent at half Kelly.",
+     "do": [
+      {
+       "hl": "k2"
+      },
+      {
+       "box": "s",
+       "x": 110,
+       "y": 220,
+       "w": 580,
+       "h": 80,
+       "text": "Sharpe 0.5 → full Kelly 50% vol",
+       "sub": "half Kelly: 25%",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One more self-test. Your honest annual Sharpe is 0.4. A 10 percent target is what fraction of Kelly? Full Kelly is 40 percent volatility, so 10 percent is a quarter Kelly.",
+     "speak": "One more self-test. Your honest annual Sharpe is nought point four. A 10 percent target is what fraction of Kelly? Full Kelly is 40 percent volatility, so 10 percent is a quarter Kelly.",
+     "do": [
+      {
+       "box": "q",
+       "x": 110,
+       "y": 320,
+       "w": 580,
+       "h": 80,
+       "text": "Sharpe 0.4 → Kelly 40% vol",
+       "sub": "a 10% target = ¼ Kelly",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "That margin is deliberate. A Sharpe estimated from a backtest is usually too high, and going past Kelly means more risk of ruin and less growth.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "5-10% targets are a small, deliberate fraction of Kelly",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The calm-market trap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the biggest danger. In both routes, the lower the forecast, the bigger the position. And there's no limit unless you add one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "calm forecast = the biggest position",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's scenario. A sleeve, a slice of a fund, runs a 10 percent target on a million dollars in a stock index. In a calm year the trailing forecast falls to 8 percent, so it holds 1.25 times leverage.",
+     "speak": "The lesson's scenario. A sleeve, a slice of a fund, runs a 10 percent target on a million dollars in a stock index. In a calm year the trailing forecast falls to 8 percent, so it holds 1 point two five times leverage.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 80,
+       "w": 470,
+       "h": 340,
+       "title": "leverage at a 10% target",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        2.3
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1×"
+        ],
+        [
+         2,
+         "2×"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "forecast 8%"
+        ],
+        [
+         2,
+         "5%"
+        ],
+        [
+         3,
+         "after: 30%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         1.25,
+         "1.25×",
+         "blue"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "The forecast keeps falling, to 5 percent. Now the sleeve holds 2 times: $2 million.",
+     "speak": "The forecast keeps falling, to 5 percent. Now the sleeve holds 2 times: 2 million dollars.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         2,
+         2.0,
+         "2×",
+         "red"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Then volatility jumps to 30 percent in a week. The forecast catches up only after the move. So the sleeve takes the first leg of the shock at 2 times, and only then cuts to 0.33 times, selling into the fall.",
+     "speak": "Then volatility jumps to 30 percent in a week. The forecast catches up only after the move. So the sleeve takes the first leg of the shock at 2 times, and only then cuts to nought point three three times, selling into the fall.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "c",
+       "data": [
+        [
+         3,
+         0.33,
+         "0.33×",
+         "amber"
+        ]
+       ],
+       "bw": 80
+      },
+      {
+       "box": "w",
+       "x": 560,
+       "y": 110,
+       "w": 210,
+       "h": 140,
+       "text": "the shock hits\nat 2×",
+       "sub": "then it sells",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A self-test. A 10 percent target on $200,000, with an 8 percent forecast, holds $250,000. What if the forecast falls to 2 percent? Pause and work it out.",
+     "speak": "A self-test. A 10 percent target on 200,000 dollars, with an 8 percent forecast, holds 250,000 dollars. What if the forecast falls to 2 percent? Pause and work it out.",
+     "ask": {
+      "q": "10% target, $200,000 equity. Forecast 8% → $250,000. What notional at a 2% forecast?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "A million dollars: 5 times leverage. A 2 percent forecast for an asset that usually runs at 8 is more likely an unusually calm stretch than a permanent change.",
+     "do": [
+      {
+       "box": "q",
+       "x": 560,
+       "y": 280,
+       "w": 210,
+       "h": 130,
+       "text": "2% forecast",
+       "sub": "$1,000,000: 5×",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: February 2018",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This really happened. 2017 was one of the calmest years for US stocks on record. The VIX, the index of expected stock volatility, averaged about 11 at the close.",
+     "speak": "This really happened. 2017 was one of the calmest years for US stocks on record. The vix, the index of expected stock volatility, averaged about 11 at the close.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "5 February 2018: \"Volmageddon\"",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 80,
+       "w": 450,
+       "h": 340,
+       "title": "VIX at the close",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        42
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         40,
+         "40"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "2017 avg"
+        ],
+        [
+         2,
+         "2 Feb"
+        ],
+        [
+         3,
+         "5 Feb"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "b1",
+       "chart": "c",
+       "data": [
+        [
+         1,
+         11.1,
+         "11.1",
+         "blue"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "Selling volatility looked like steady income. Products that paid the inverse of short-term VIX futures had grown large, and many positions were sized from a long run of quiet, trailing volatility.",
+     "speak": "Selling volatility looked like steady income. Products that paid the inverse of short-term vix futures had grown large, and many positions were sized from a long run of quiet, trailing volatility.",
+     "do": [
+      {
+       "box": "s",
+       "x": 540,
+       "y": 85,
+       "w": 230,
+       "h": 100,
+       "text": "short-vol notes",
+       "sub": "sized from calm",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In early February stocks fell. On Friday the 2nd, the VIX closed at 17.31. On Monday the 5th, it closed at 37.32. A rise of 116 percent, its largest one-day percentage rise on record.",
+     "speak": "In early February stocks fell. On Friday the 2nd, the vix closed at 17 point three one. On Monday the 5th, it closed at 37 point three two. A rise of 116 percent, its largest one-day percentage rise on record.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "c",
+       "data": [
+        [
+         2,
+         17.31,
+         "17.3",
+         "amber"
+        ],
+        [
+         3,
+         37.32,
+         "37.3",
+         "red"
+        ]
+       ],
+       "bw": 80
+      }
+     ]
+    },
+    {
+     "say": "The biggest inverse-VIX note, Credit Suisse's XIV, lost almost all its value, and Credit Suisse moved to terminate it. Many post-mortems also blamed selling by strategies that size by recent volatility. How much each group contributed is still debated.",
+     "speak": "The biggest inverse vix note, Credit Suisse's X I V, lost almost all its value, and Credit Suisse moved to terminate it. Many post-mortems also blamed selling by strategies that size by recent volatility. How much each group contributed is still debated.",
+     "do": [
+      {
+       "box": "x",
+       "x": 540,
+       "y": 205,
+       "w": 230,
+       "h": 100,
+       "text": "XIV",
+       "sub": "almost all lost",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The mechanism is what matters. A position sized by trailing volatility is largest when the recent past is calmest. And the forecast learns about the shock only after it arrives.",
+     "do": [
+      {
+       "box": "m",
+       "x": 540,
+       "y": 325,
+       "w": 230,
+       "h": 95,
+       "text": "largest when calmest",
+       "sub": "learns too late",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three fixes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The answer isn't to stop sizing by volatility. That part is right. It needs three guard rails, all used in practice.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "keep vol sizing, add three guard rails",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One: a leverage cap, say 1.5 times. The cap is the only thing between a calm forecast and a very large position.",
+     "speak": "One: a leverage cap, say 1 point five times. The cap is the only thing between a calm forecast and a very large position.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 30,
+       "y": 80,
+       "w": 235,
+       "h": 140,
+       "text": "1. leverage\ncap",
+       "sub": "e.g. 1.5×",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: a floor on the forecast. Never assume volatility below, say, half its long-run level.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 283,
+       "y": 80,
+       "w": 235,
+       "h": 140,
+       "text": "2. forecast\nfloor",
+       "sub": "≥ half long-run",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: check against implied volatility, the volatility priced into options. It looks forward, where trailing realised volatility looks back.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 536,
+       "y": 80,
+       "w": 235,
+       "h": 140,
+       "text": "3. check\nimplied",
+       "sub": "looks forward",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The lesson's drill puts you in late January 2018, with your sleeve asking for 2 times, the most it has ever held. Following the rule to 2 times trusts a forecast that only knows the past. Dropping vol sizing throws away the good part. Cutting the risk budget too is double scaling. The answer is the three guard rails.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 30,
+       "y": 250,
+       "w": 235,
+       "h": 80,
+       "text": "follow to 2×",
+       "sub": "trusts the past",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "w2",
+       "x": 283,
+       "y": 250,
+       "w": 235,
+       "h": 80,
+       "text": "drop vol sizing",
+       "sub": "loses the good part",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "w3",
+       "x": 536,
+       "y": 250,
+       "w": 235,
+       "h": 80,
+       "text": "cut budget too",
+       "sub": "double scaling",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "cross": "w1"
+      },
+      {
+       "cross": "w2"
+      },
+      {
+       "cross": "w3"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "the right call: cap, floor, and check implied",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners actually use this? First: equal risk per position. A book of FX, gold and index trades is sized so each one's expected daily swing is the same in dollars. Otherwise the gold trade quietly dominates.",
+     "speak": "How do practitioners actually use this? First: equal risk per position. A book of F X, gold and index trades is sized so each one's expected daily swing is the same in dollars. Otherwise the gold trade quietly dominates.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four habits on real desks",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 150,
+       "text": "equal risk\nper position",
+       "sub": "or gold dominates",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Second: a target at book level. Managed-futures and risk-parity funds commonly run the whole portfolio at a stated target, often around 10 percent, with leverage limits.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 150,
+       "text": "a target for\nthe whole book",
+       "sub": "often ~10%, with limits",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Third: re-size on a schedule, with a band. Re-sizing on every twitch of the forecast costs spread. Many re-size weekly, or only when the target size moves by 10 to 20 percent.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 250,
+       "w": 340,
+       "h": 150,
+       "text": "re-size on a\nschedule",
+       "sub": "only on a 10-20% move",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Fourth: a separate line for jumps. Sigma-based stops describe ordinary movement. Around events, desks add a gap scenario: the loss if price jumps straight past the stop.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 420,
+       "y": 250,
+       "w": 340,
+       "h": 150,
+       "text": "a separate\nline for jumps",
+       "sub": "the gap scenario",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Six common pitfalls. One: using variance as volatility. A HAR forecast of 0.25 is a sigma of 0.50 percent, not 0.25. Read it wrong, and the stop is half as wide and the size twice as big.",
+     "speak": "Six common pitfalls. One: using variance as volatility. A H A R forecast of nought point two five is a sigma of nought point five nought percent, not nought point two five. Read it wrong, and the stop is half as wide and the size twice as big.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "six ways vol sizing goes wrong",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 75,
+       "w": 235,
+       "h": 150,
+       "text": "1. variance\nread as σ",
+       "sub": "2× the risk",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: annualising with 252 instead of root 252. Three: double scaling, which gives one over sigma squared.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 283,
+       "y": 75,
+       "w": 235,
+       "h": 150,
+       "text": "2. × 252,\nnot × √252",
+       "sub": "202%, not 12.7%",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "p3",
+       "x": 536,
+       "y": 75,
+       "w": 235,
+       "h": 150,
+       "text": "3. double\nscaling",
+       "sub": "size ∝ 1/σ²",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: no cap and no floor, the February 2018 trap. Five: a horizon mismatch. A one-day sigma for a three-week trade puts the stop inside the noise of the holding period.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 30,
+       "y": 250,
+       "w": 235,
+       "h": 150,
+       "text": "4. no cap,\nno floor",
+       "sub": "February 2018",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "p5",
+       "x": 283,
+       "y": 250,
+       "w": 235,
+       "h": 150,
+       "text": "5. horizon\nmismatch",
+       "sub": "stop inside the noise",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Six: the wrong pip value. USD/JPY's pip value moves with the price, and differs by account currency. Recompute it every time.",
+     "speak": "Six: the wrong pip value. dollar yen's pip value moves with the price, and differs by account currency. Recompute it every time.",
+     "do": [
+      {
+       "box": "p6",
+       "x": 536,
+       "y": 250,
+       "w": 235,
+       "h": 150,
+       "text": "6. wrong\npip value",
+       "sub": "recompute it",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Eight checks before you size",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson ends its practice section with eight checks to run before you size. Here they are, in order.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "before you size: eight checks",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One, which forecast and which horizon. Two, units: variance to its square root, percent to price to pips, daily to annual with root 252. Three, the ATR cross-check. Four, one route only.",
+     "speak": "One, which forecast and which horizon. Two, units: variance to its square root, percent to price to pips, daily to annual with root 252. Three, the A T R cross-check. Four, one route only.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 70,
+       "text": "1. which forecast, horizon?",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 40,
+       "y": 160,
+       "w": 340,
+       "h": 70,
+       "text": "2. units: √, pips, √252",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 245,
+       "w": 340,
+       "h": 70,
+       "text": "3. 1.6σ near the ATR?",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "c4",
+       "x": 40,
+       "y": 330,
+       "w": 340,
+       "h": 70,
+       "text": "4. one route only",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Five, compute, and round down to the broker's increment. Six, floors and caps, plus the implied check. Seven, a gap line: the loss if price jumps past the stop before an event or a weekend. Eight, a Kelly ceiling: your position volatility should be a small fraction of your honest Sharpe.",
+     "do": [
+      {
+       "box": "c5",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 70,
+       "text": "5. round down",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "c6",
+       "x": 420,
+       "y": 160,
+       "w": 340,
+       "h": 70,
+       "text": "6. floor, cap, implied",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "box": "c7",
+       "x": 420,
+       "y": 245,
+       "w": 340,
+       "h": 70,
+       "text": "7. gap line",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "box": "c8",
+       "x": 420,
+       "y": 330,
+       "w": 340,
+       "h": 70,
+       "text": "8. well under Kelly",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk tested? First: does pace persist? Volatility sizing only helps if tomorrow's volatility looks like today's more than chance would allow.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "what our tests found",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "e1",
+       "x": 30,
+       "y": 62,
+       "w": 360,
+       "h": 96,
+       "text": "pace persists: held up",
+       "sub": "68 of 68 cells, 17 pairs",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "It held up. A slow fifteen minutes was followed by a slow hour, and a fast one by a fast hour, in 68 of 68 cells across 17 pairs. The same at random prices, so it's the tape, not any level. And it says nothing about direction.",
+     "do": [
+      {
+       "pulse": "e1"
+      }
+     ]
+    },
+    {
+     "say": "Second: when implied volatility sits far above realised, does the market calm down? It held up, but the other way round. Realised caught up. With the ratio in its top tenth, Nasdaq's next-week range was wider by 0.38 ATR, and the S&P's next-month range by 0.67.",
+     "speak": "Second: when implied volatility sits far above realised, does the market calm down? It held up, but the other way round. Realised caught up. With the ratio in its top tenth, Nasdaq's next-week range was wider by nought point three eight A T R, and the S&P's next-month range by nought point six seven.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 410,
+       "y": 62,
+       "w": 360,
+       "h": 96,
+       "text": "implied ≫ realised: held up",
+       "sub": "ranges got wider, not calmer",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "That's a range result, not a direction. For sizing, it means a calm trailing forecast can understate what's coming when the options market disagrees.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 182,
+       "text": "range, not direction: a calm trailing σ can understate",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "Third, an update. The lesson's box says vol targeting has not been tested here. That box is out of date. The desk's ledger now has two passed tests of it.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 30,
+       "y": 204,
+       "w": 740,
+       "h": 56,
+       "text": "the lesson box says \"not tested\": out of date",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Across indices and gold, sizing by a forecast gave steadier risk and a worst month 20 to 25 percent smaller, at the same Sharpe on a long book. Which forecast you used barely mattered. And on 34 instruments of unseen data, sigma sizing again steadied monthly risk.",
+     "do": [
+      {
+       "box": "e4",
+       "x": 30,
+       "y": 280,
+       "w": 360,
+       "h": 96,
+       "text": "steadier risk: held up",
+       "sub": "worst month 20-25% smaller",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "e5",
+       "x": 410,
+       "y": 280,
+       "w": 360,
+       "h": 96,
+       "text": "more return: not shown",
+       "sub": "a risk claim, not a return one",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A trend book's Sharpe did improve too, but the desk reads it narrowly: vol sizing buys a smaller worst month, not more return. Description, not advice.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 408,
+       "text": "a smaller worst month, not a promise of more return",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Units first. Variance to its square root, percent to price to pips: 0.40 percent on EUR/USD is 43.4 pips. And 1.6 sigma should sit near the ATR.",
+     "speak": "Let's recap. Units first. Variance to its square root, percent to price to pips: nought point four nought percent on euro dollar is 43 point four pips. And 1 point six sigma should sit near the A T R.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 84,
+       "text": "units first: 0.40% → 43.4 pips",
+       "sub": "1.6σ ≈ ATR catches mistakes",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Divide by the forecast so a bad day costs what you planned. Route A: stop at k sigma, lots from the money at risk. Route B: target volatility over forecast volatility. Pick one route, not both.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 84,
+       "text": "size ∝ 1/σ: double vol, half the lots",
+       "sub": "Route A or Route B, never both",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And a calm forecast makes the biggest position just before the shock. Cap the leverage, floor the forecast, and check it against implied volatility.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 84,
+       "text": "calm = biggest size: cap it",
+       "sub": "cap, floor, check implied",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live sizer to play with, a worked example, and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: a live vol-to-lots sizer and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

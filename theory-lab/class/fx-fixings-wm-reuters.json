@@ -1,0 +1,3254 @@
+{
+ "slug": "fx-fixings-wm-reuters",
+ "title": "The 4pm FX fix, from scratch",
+ "lesson": "lessons/fx-fixings-wm-reuters.html",
+ "minutes": 20,
+ "blurb": "The one exchange rate the world's funds are valued at: how the five-minute median is made, why it is hard to push, how banks fill fixing orders, month-end hedge flow, and the 2014 rigging scandal. No background needed.",
+ "sources": [
+  "lessons/fx-fixings-wm-reuters.html",
+  "js/deskEvidence.js: month-end-rebalance"
+ ],
+ "scenes": [
+  {
+   "title": "A photo at four o'clock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine a class photo. The children never stand still, but at four o'clock the photographer takes one picture, and that one picture goes in every yearbook.",
+     "do": [
+      {
+       "icon": "ph",
+       "name": "clock",
+       "x": 340,
+       "y": 55,
+       "s": 1.1,
+       "label": "4pm London",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Foreign exchange has a photo just like it. At 4pm London time, one exchange rate is stamped for each currency. It's called the fix, and the most important one is the WM/Reuters 4pm closing rate.",
+     "speak": "Foreign exchange has a photo just like it. At four p m London time, one exchange rate is stamped for each currency. It's called the fix, and the most important one is the W M Reuters four p m closing rate.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 150,
+       "y": 200,
+       "w": 500,
+       "h": 80,
+       "text": "the fix",
+       "sub": "one rate, stamped at 4pm London",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The yearbooks are index values, fund valuations and custody statements. Everyone who will be judged by the photo wants to be standing in it. Trading crowds into the minutes around 4pm.",
+     "speak": "The yearbooks are index values, fund valuations and custody statements. Everyone who will be judged by the photo wants to be standing in it. Trading crowds into the minutes around four p m.",
+     "do": [
+      {
+       "note": "cr",
+       "x": 400,
+       "y": 320,
+       "text": "everyone judged by the photo wants to be in it",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Two problems follow. A crowd that all wants to buy at once moves the price. And the people organising the crowd, the banks taking the orders, know where everyone will stand before the shutter clicks.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 60,
+       "y": 355,
+       "w": 330,
+       "h": 70,
+       "text": "the crowd moves the price",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 355,
+       "w": 330,
+       "h": 70,
+       "text": "the organisers know first",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why FX needs one number",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does currency need a photo at all? Shares have a closing auction on one exchange. Foreign exchange has neither: it trades around the clock, on dozens of platforms.",
+     "do": [
+      {
+       "box": "no",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 75,
+       "text": "FX: no closing auction, no single exchange",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the price of the euro depends on who you ask. But anyone who must value something needs one agreed number, at one agreed time.",
+     "do": [
+      {
+       "icon": "ix",
+       "name": "scroll",
+       "x": 50,
+       "y": 165,
+       "s": 0.7,
+       "label": "index providers",
+       "tone": "blue"
+      },
+      {
+       "icon": "fd",
+       "name": "crowd",
+       "x": 240,
+       "y": 165,
+       "s": 0.7,
+       "label": "passive funds",
+       "tone": "blue"
+      },
+      {
+       "icon": "cu",
+       "name": "bank",
+       "x": 430,
+       "y": 165,
+       "s": 0.7,
+       "label": "custodians",
+       "tone": "blue"
+      },
+      {
+       "icon": "am",
+       "name": "factory",
+       "x": 620,
+       "y": 165,
+       "s": 0.7,
+       "label": "managers, firms",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "WM/Reuters began publishing its rates in 1994 for exactly that reason, and major index providers, including MSCI, FTSE Russell and S&P, use them.",
+     "speak": "W M Reuters began publishing its rates in nineteen ninety-four for exactly that reason, and major index providers, including M S C I, Footsie Russell and S and P, use them.",
+     "do": [
+      {
+       "note": "y94",
+       "x": 400,
+       "y": 310,
+       "text": "since 1994: one agreed close",
+       "size": 23
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question. Why would an index fund want to trade its currency at the 4pm fix, even if it isn't the cheapest moment of the day? Pause and decide.",
+     "speak": "Here's a self-test question. Why would an index fund want to trade its currency at the four p m fix, even if it isn't the cheapest moment of the day? Pause and decide.",
+     "ask": {
+      "q": "Why does an index fund trade FX at the 4pm fix, even if it isn't the cheapest moment?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 355,
+       "text": "why trade at the fix, if it isn't the cheapest moment?",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because its index converts foreign holdings at that same rate. Trade at the rate you're measured against, and whatever that rate is, you and your benchmark match. No tracking error.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "te",
+       "x": 60,
+       "y": 340,
+       "w": 680,
+       "h": 80,
+       "text": "trade at the rate you're valued at",
+       "sub": "no currency tracking error",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How the 4pm rate is made",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how is one number made from a whole market? For the liquid currencies, about two dozen including all of the G10, the administrator takes a snapshot every second.",
+     "speak": "So how is one number made from a whole market? For the liquid currencies, about two dozen including all of the G ten, the administrator takes a snapshot every second.",
+     "do": [
+      {
+       "box": "sn",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 75,
+       "text": "a snapshot every second",
+       "sub": "main platforms, such as LSEG's Matching and EBS",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each snapshot prefers real executed trades. When trades are too thin, it falls back to the best bid and offer: the best prices to sell and to buy at that moment.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 60,
+       "y": 165,
+       "w": 330,
+       "h": 80,
+       "text": "trades first",
+       "tone": "green"
+      },
+      {
+       "box": "qu",
+       "x": 410,
+       "y": 165,
+       "w": 330,
+       "h": 80,
+       "text": "best bid and offer",
+       "sub": "when trades are thin",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then it takes the median of all those snapshots: sort them, and pick the one in the middle. F is the fix, the median of the samples x one to x N.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 290,
+       "size": 38,
+       "parts": [
+        [
+         "F",
+         "f",
+         "amber"
+        ],
+        [
+         " = median{ ",
+         "m"
+        ],
+        [
+         "x₁, x₂, … , x_N",
+         "x",
+         "blue"
+        ],
+        [
+         " }",
+         "c"
+        ]
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "x",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For the much larger set of less-traded currencies, it samples quotes every fifteen seconds over its own window. The fix there is the average of the median bid and the median offer.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "eq": "f2",
+       "x": 400,
+       "y": 370,
+       "size": 28,
+       "parts": [
+        [
+         "F = ( median bid + median offer ) / 2",
+         "a",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The window, before and after",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The samples come from a window centred on 4pm. Since the 15th of February 2015 it runs from 15:57:30 to 16:02:30: two and a half minutes either side.",
+     "speak": "The samples come from a window centred on four p m. Since the fifteenth of February twenty fifteen it runs from three fifty-seven and thirty seconds to four oh two and thirty seconds: two and a half minutes either side.",
+     "do": [
+      {
+       "line": "ax",
+       "points": [
+        [
+         60,
+         230
+        ],
+        [
+         740,
+         230
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "line": "w5",
+       "points": [
+        [
+         175,
+         200
+        ],
+        [
+         625,
+         200
+        ],
+        [
+         625,
+         260
+        ],
+        [
+         175,
+         260
+        ],
+        [
+         175,
+         200
+        ]
+       ],
+       "tone": "green",
+       "width": 4
+      },
+      {
+       "note": "l1",
+       "x": 175,
+       "y": 285,
+       "text": "15:57:30",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "l2",
+       "x": 625,
+       "y": 285,
+       "text": "16:02:30",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "l0",
+       "x": 400,
+       "y": 182,
+       "text": "since Feb 2015: 5 minutes, 301 samples",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One sample a second for five minutes, counting both ends, is 301 samples.",
+     "do": [
+      {
+       "pulse": "w5"
+      }
+     ]
+    },
+    {
+     "say": "Before that the window was just one minute, 15:59:30 to 16:00:30. That's only 61 samples.",
+     "speak": "Before that the window was just one minute, three fifty-nine and thirty seconds to four o'clock and thirty seconds. That's only 61 samples.",
+     "do": [
+      {
+       "line": "w1",
+       "points": [
+        [
+         355,
+         215
+        ],
+        [
+         445,
+         215
+        ],
+        [
+         445,
+         245
+        ],
+        [
+         355,
+         245
+        ],
+        [
+         355,
+         215
+        ]
+       ],
+       "tone": "red",
+       "width": 4
+      },
+      {
+       "note": "l3",
+       "x": 400,
+       "y": 292,
+       "text": "before 2015: 1 minute, 61 samples",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "line": "lk",
+       "points": [
+        [
+         400,
+         248
+        ],
+        [
+         400,
+         274
+        ]
+       ],
+       "tone": "red",
+       "width": 2
+      }
+     ]
+    },
+    {
+     "say": "Note it's London clock time. 4pm London is 11am New York for most of the year, but not in the few weeks around March and October when the two countries change clocks on different dates.",
+     "speak": "Note it's London clock time. four p m London is eleven a m New York for most of the year, but not in the few weeks around March and October when the two countries change clocks on different dates.",
+     "do": [
+      {
+       "box": "ck",
+       "x": 60,
+       "y": 330,
+       "w": 680,
+       "h": 80,
+       "text": "4pm London = 11am New York, most of the year",
+       "sub": "not in the weeks the clocks change on different dates",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why a median, not an average",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why a median? Here are nine ordinary samples, scattered a pip or two around the clean level.",
+     "do": [
+      {
+       "chart": "mm",
+       "x": 40,
+       "y": 70,
+       "w": 450,
+       "h": 340,
+       "title": "nine samples, in pips from the clean level",
+       "xd": [
+        0.5,
+        9.5
+       ],
+       "yd": [
+        -4,
+        32
+       ],
+       "pl": 46,
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "+10"
+        ],
+        [
+         20,
+         "+20"
+        ],
+        [
+         30,
+         "+30"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         9,
+         "9"
+        ]
+       ]
+      },
+      {
+       "dot": "d0",
+       "chart": "mm",
+       "at": [
+        1,
+        -2
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d1",
+       "chart": "mm",
+       "at": [
+        2,
+        1
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d2",
+       "chart": "mm",
+       "at": [
+        3,
+        0
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d3",
+       "chart": "mm",
+       "at": [
+        4,
+        -1
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d4",
+       "chart": "mm",
+       "at": [
+        5,
+        2
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d5",
+       "chart": "mm",
+       "at": [
+        6,
+        1
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d6",
+       "chart": "mm",
+       "at": [
+        7,
+        -1
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d7",
+       "chart": "mm",
+       "at": [
+        8,
+        0
+       ],
+       "tone": "blue"
+      },
+      {
+       "dot": "d8",
+       "chart": "mm",
+       "at": [
+        9,
+        1
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now one trader slams in one trade 30 pips away. An average moves by the size of that outlier, divided by the number of samples.",
+     "do": [
+      {
+       "hide": "d8"
+      },
+      {
+       "dot": "dx",
+       "chart": "mm",
+       "at": [
+        9,
+        30
+       ],
+       "text": "one wild print",
+       "dx": -12,
+       "dy": 0,
+       "anchor": "end",
+       "tone": "red"
+      },
+      {
+       "eq": "av",
+       "x": 650,
+       "y": 95,
+       "size": 26,
+       "parts": [
+        [
+         "Δx̄ = ",
+         "a"
+        ],
+        [
+         "(x_out − x̄)",
+         "o",
+         "red"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "N",
+         "n",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here the average jumps from about zero to more than three pips. Push the outlier further, and the average moves as far as you like.",
+     "do": [
+      {
+       "series": "mn",
+       "chart": "mm",
+       "pts": [
+        [
+         0.5,
+         3.3333333333333335
+        ],
+        [
+         9.5,
+         3.3333333333333335
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "average",
+       "lat": [
+        5,
+        3.3333333333333335
+       ],
+       "ldy": -14
+      },
+      {
+       "box": "ma",
+       "x": 520,
+       "y": 150,
+       "w": 250,
+       "h": 80,
+       "text": "average",
+       "sub": "+0.1 → +3.3 pips",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The median doesn't care how far away the outlier is. It only counts how many samples sit above and below the middle. One wild print shifts it by at most one place in the sorted list. Here it doesn't move at all.",
+     "do": [
+      {
+       "series": "md",
+       "chart": "mm",
+       "pts": [
+        [
+         0.5,
+         0
+        ],
+        [
+         9.5,
+         0
+        ]
+       ],
+       "tone": "green",
+       "label": "median",
+       "lat": [
+        3,
+        0
+       ],
+       "ldy": 14
+      },
+      {
+       "box": "me",
+       "x": 520,
+       "y": 245,
+       "w": 250,
+       "h": 80,
+       "text": "median",
+       "sub": "0 → 0: unmoved",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Picture 301 kids lined up by height. One giant joins the line, and the kid in the middle barely changes. To change who is in the middle, you need to swap in about 150 tall kids.",
+     "do": [
+      {
+       "note": "kd",
+       "x": 645,
+       "y": 365,
+       "text": "to move the middle,",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "kd2",
+       "x": 645,
+       "y": 395,
+       "text": "swap in ~150 tall kids",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Owning half the window",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's make that exact. Call m the level the fix would print at with nobody pushing. Someone wants it higher: m plus delta.",
+     "do": [
+      {
+       "box": "m",
+       "x": 60,
+       "y": 70,
+       "w": 330,
+       "h": 80,
+       "text": "m",
+       "sub": "the clean fix, no push",
+       "tone": "blue"
+      },
+      {
+       "box": "md",
+       "x": 410,
+       "y": 70,
+       "w": 330,
+       "h": 80,
+       "text": "m + Δ",
+       "sub": "the target",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The median sits at or above the target only when at least half of the N samples do. So the condition is: half of N.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 215,
+       "size": 40,
+       "parts": [
+        [
+         "k",
+         "k",
+         "amber",
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "(N − k) q",
+         "q",
+         "blue",
+         true
+        ],
+        [
+         " ≥ ",
+         "g"
+        ],
+        [
+         "N/2",
+         "h",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "h",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The pusher holds the price at the target for k seconds. Those k samples are theirs.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": "k"
+      },
+      {
+       "hl": "c",
+       "part": "k",
+       "tone": "amber"
+      },
+      {
+       "note": "nk",
+       "x": 400,
+       "y": 282,
+       "text": "k: seconds you hold the price there",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The other N minus k seconds are ordinary prices. But a share q of them land at or above the target anyway, by chance. So add N minus k, times q.",
+     "do": [
+      {
+       "reveal": "c",
+       "part": [
+        "p",
+        "q"
+       ]
+      },
+      {
+       "hl": "c",
+       "part": "q",
+       "tone": "blue"
+      },
+      {
+       "note": "nq",
+       "x": 400,
+       "y": 316,
+       "text": "q: ordinary ones that land there anyway",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Rearrange, and the share of the window you must own is one half minus q, over one minus q.",
+     "do": [
+      {
+       "hl": "c"
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 385,
+       "size": 38,
+       "parts": [
+        [
+         "k / N  ≥  ",
+         "a"
+        ],
+        [
+         "(½ − q) / (1 − q)",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How many land there anyway",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What is q? Suppose ordinary prices in the window scatter around the clean level in a bell curve, with a spread called sigma w, in pips.",
+     "do": [
+      {
+       "box": "sw",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 75,
+       "text": "σw: how widely ordinary prices scatter",
+       "sub": "a rough number, not a published one",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then q is the chance that one ordinary sample lands at least delta above the clean level. That's one minus phi of delta over sigma w, where phi is the area under the normal curve up to that point.",
+     "do": [
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 200,
+       "size": 40,
+       "parts": [
+        [
+         "q = 1 − ",
+         "a"
+        ],
+        [
+         "Φ",
+         "p",
+         "purple"
+        ],
+        [
+         "( ",
+         "o"
+        ],
+        [
+         "Δ / σw",
+         "z",
+         "red"
+        ],
+        [
+         " )",
+         "c"
+        ]
+       ]
+      },
+      {
+       "hl": "q",
+       "part": "z",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Put the two together, solve for k, and you get T hold: the seconds of the window you must control.",
+     "do": [
+      {
+       "hl": "q"
+      },
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 300,
+       "size": 44,
+       "parts": [
+        [
+         "T_hold",
+         "t",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "N",
+         "n",
+         "blue"
+        ],
+        [
+         " · (½ − q) / (1 − q)",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Read the pieces. N is the window, set by the rules. The fraction is the share you must own. Together they are the cost of pushing: more seconds, more money, a longer and more visible footprint.",
+     "do": [
+      {
+       "hl": "t"
+      },
+      {
+       "note": "rd",
+       "x": 400,
+       "y": 390,
+       "text": "window × share you must own = seconds of control",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked: a one-spread push",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Self-test question. Someone wants euro dollar one scatter above the clean level: delta equals sigma w. Roughly how many seconds must they hold it, in the old window and the new? Pause and decide.",
+     "ask": {
+      "q": "A push of one scatter (Δ = σw): about how many seconds of holding, in a 61-second and a 301-second window?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "chart": "ht",
+       "x": 30,
+       "y": 70,
+       "w": 480,
+       "h": 350,
+       "title": "seconds you must hold the price",
+       "xd": [
+        0,
+        3.15
+       ],
+       "yd": [
+        0,
+        170
+       ],
+       "pl": 48,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         150,
+         "150"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "no push"
+        ],
+        [
+         1,
+         "Δ = σw"
+        ],
+        [
+         2,
+         "2σw"
+        ],
+        [
+         3,
+         "3σw"
+        ]
+       ]
+      },
+      {
+       "note": "qq",
+       "x": 655,
+       "y": 90,
+       "text": "Δ = σw: how many seconds?",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "With delta equal to sigma w, q is one minus phi of one: about 0.1587. The share you must own is about 0.406, roughly 41% of the window.",
+     "speak": "With delta equal to sigma w, q is one minus phi of one: about nought point one five eight seven. The share you must own is about nought point four nought six, roughly 41 percent of the window.",
+     "do": [
+      {
+       "hide": "qq"
+      },
+      {
+       "box": "sh",
+       "x": 535,
+       "y": 75,
+       "w": 240,
+       "h": 80,
+       "text": "q ≈ 0.1587",
+       "sub": "share ≈ 41%",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So 0.406 times 61 is about 25 seconds in the old window. And 0.406 times 301 is about 122 seconds in the new one.",
+     "speak": "So nought point four nought six times 61 is about 25 seconds in the old window. And nought point four nought six times 301 is about 122 seconds in the new one.",
+     "do": [
+      {
+       "series": "c1",
+       "chart": "ht",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.1,
+         4.5
+        ],
+        [
+         0.2,
+         8.3
+        ],
+        [
+         0.3,
+         11.6
+        ],
+        [
+         0.4,
+         14.5
+        ],
+        [
+         0.5,
+         16.9
+        ],
+        [
+         0.6,
+         19.0
+        ],
+        [
+         0.7,
+         20.8
+        ],
+        [
+         0.8,
+         22.3
+        ],
+        [
+         0.9,
+         23.6
+        ],
+        [
+         1.0,
+         24.7
+        ],
+        [
+         1.1,
+         25.7
+        ],
+        [
+         1.2,
+         26.5
+        ],
+        [
+         1.3,
+         27.2
+        ],
+        [
+         1.4,
+         27.8
+        ],
+        [
+         1.5,
+         28.3
+        ],
+        [
+         1.6,
+         28.7
+        ],
+        [
+         1.7,
+         29.1
+        ],
+        [
+         1.8,
+         29.4
+        ],
+        [
+         1.9,
+         29.6
+        ],
+        [
+         2.0,
+         29.8
+        ],
+        [
+         2.1,
+         29.9
+        ],
+        [
+         2.2,
+         30.1
+        ],
+        [
+         2.3,
+         30.2
+        ],
+        [
+         2.4,
+         30.2
+        ],
+        [
+         2.5,
+         30.3
+        ],
+        [
+         2.6,
+         30.4
+        ],
+        [
+         2.7,
+         30.4
+        ],
+        [
+         2.8,
+         30.4
+        ],
+        [
+         2.9,
+         30.4
+        ],
+        [
+         3.0,
+         30.5
+        ]
+       ],
+       "tone": "red",
+       "label": "1-min window",
+       "lat": [
+        2.3,
+        30
+       ],
+       "ldy": 16
+      },
+      {
+       "series": "c5",
+       "chart": "ht",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.1,
+         22.2
+        ],
+        [
+         0.2,
+         41.2
+        ],
+        [
+         0.3,
+         57.4
+        ],
+        [
+         0.4,
+         71.4
+        ],
+        [
+         0.5,
+         83.3
+        ],
+        [
+         0.6,
+         93.6
+        ],
+        [
+         0.7,
+         102.5
+        ],
+        [
+         0.8,
+         110.0
+        ],
+        [
+         0.9,
+         116.6
+        ],
+        [
+         1.0,
+         122.1
+        ],
+        [
+         1.1,
+         126.9
+        ],
+        [
+         1.2,
+         130.9
+        ],
+        [
+         1.3,
+         134.4
+        ],
+        [
+         1.4,
+         137.3
+        ],
+        [
+         1.5,
+         139.7
+        ],
+        [
+         1.6,
+         141.8
+        ],
+        [
+         1.7,
+         143.5
+        ],
+        [
+         1.8,
+         144.9
+        ],
+        [
+         1.9,
+         146.1
+        ],
+        [
+         2.0,
+         147.0
+        ],
+        [
+         2.1,
+         147.8
+        ],
+        [
+         2.2,
+         148.4
+        ],
+        [
+         2.3,
+         148.9
+        ],
+        [
+         2.4,
+         149.3
+        ],
+        [
+         2.5,
+         149.6
+        ],
+        [
+         2.6,
+         149.8
+        ],
+        [
+         2.7,
+         150.0
+        ],
+        [
+         2.8,
+         150.1
+        ],
+        [
+         2.9,
+         150.2
+        ],
+        [
+         3.0,
+         150.3
+        ]
+       ],
+       "tone": "green",
+       "label": "5-min window",
+       "lat": [
+        2.2,
+        150
+       ],
+       "ldy": -16
+      },
+      {
+       "dot": "p1",
+       "chart": "ht",
+       "at": [
+        1,
+        24.7
+       ],
+       "text": "25 s",
+       "dx": 8,
+       "dy": -14,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "dot": "p5",
+       "chart": "ht",
+       "at": [
+        1,
+        122.1
+       ],
+       "text": "122 s",
+       "dx": 10,
+       "dy": 14,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "box": "ans",
+       "x": 535,
+       "y": 170,
+       "w": 240,
+       "h": 80,
+       "text": "25 s of 61",
+       "sub": "122 s of 301",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Push far beyond the natural scatter, and q falls towards zero. Then you need half the window: about 30 seconds before 2015, and about 150 seconds now. Both curves flatten there.",
+     "speak": "Push far beyond the natural scatter, and q falls towards zero. Then you need half the window: about 30 seconds before twenty fifteen, and about 150 seconds now. Both curves flatten there.",
+     "do": [
+      {
+       "box": "hf",
+       "x": 535,
+       "y": 265,
+       "w": 240,
+       "h": 80,
+       "text": "big push → N/2",
+       "sub": "30 s then, 150 s now",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "At every push, the five-minute window demands about five times the seconds of control. The reform made manipulation slower, costlier and easier to see, not impossible.",
+     "do": [
+      {
+       "note": "x5",
+       "x": 655,
+       "y": 380,
+       "text": "about 5× the seconds",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "x5b",
+       "x": 655,
+       "y": 410,
+       "text": "slower, costlier, visible",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The model is deliberately simple: real samples aren't independent. But it shows why pooling several banks' orders made half a one-minute window easy to dominate. Keep that thought.",
+     "do": [
+      {
+       "hide": "x5"
+      },
+      {
+       "hide": "x5b"
+      },
+      {
+       "box": "sm",
+       "x": 535,
+       "y": 358,
+       "w": 240,
+       "h": 72,
+       "text": "a simple model",
+       "sub": "pooling made it easy",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A promise at an unknown price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, the orders. A fund needs to buy €500m against dollars at today's fix. Another client of the same bank needs to sell €200m at the fix.",
+     "speak": "Now, the orders. A fund needs to buy 500 million euros against dollars at today's fix. Another client of the same bank needs to sell 200 million euros at the fix.",
+     "do": [
+      {
+       "icon": "bu",
+       "name": "crowd",
+       "x": 50,
+       "y": 150,
+       "s": 0.75,
+       "label": "buy €500m",
+       "tone": "green"
+      },
+      {
+       "icon": "se",
+       "name": "person",
+       "x": 50,
+       "y": 290,
+       "s": 0.75,
+       "label": "sell €200m",
+       "tone": "red"
+      },
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 330,
+       "y": 210,
+       "s": 0.85,
+       "label": "the bank",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "bu",
+        "bk"
+       ]
+      },
+      {
+       "arrow": [
+        "se",
+        "bk"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The bank accepts both. It promises each client the fix rate plus an agreed, disclosed fee. That's a fixing order: a promise to deal at a rate nobody knows yet.",
+     "do": [
+      {
+       "note": "pr",
+       "x": 620,
+       "y": 170,
+       "text": "a promise at a rate",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "pr2",
+       "x": 620,
+       "y": 198,
+       "text": "nobody knows yet",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question. What does the bank actually need to trade in the market, and what is one pip worth on that amount? A pip in euro dollar is 0.0001 dollars per euro. Pause and decide.",
+     "speak": "Here's a self-test question. What does the bank actually need to trade in the market, and what is one pip worth on that amount? A pip in euro dollar is nought point nought nought nought one dollars per euro. Pause and decide.",
+     "ask": {
+      "q": "Client orders: buy €500m and sell €200m at the fix. What must the bank trade, and what is a pip worth on it?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "qq",
+       "x": 620,
+       "y": 260,
+       "text": "trade how much? a pip is worth?",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It crosses €200m internally against the seller, at the fix, leaving €300m to buy in the market. And 300 million times 0.0001 is $30,000 for every pip between the bank's buying price and the fix.",
+     "speak": "It crosses 200 million euros internally against the seller, at the fix, leaving 300 million euros to buy in the market. And 300 million times nought point nought nought nought one is 30000 dollars for every pip between the bank's buying price and the fix.",
+     "do": [
+      {
+       "hide": "qq"
+      },
+      {
+       "box": "nt",
+       "x": 500,
+       "y": 245,
+       "w": 270,
+       "h": 75,
+       "text": "€500m − €200m",
+       "sub": "= €300m to buy",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "pp",
+       "x": 500,
+       "y": 335,
+       "w": 270,
+       "h": 75,
+       "text": "$30,000",
+       "sub": "per pip of mismatch",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two ways to fill it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The honest fill. The bank buys the €300m spread evenly through the window: the closest it can get to paying the median.",
+     "speak": "The honest fill. The bank buys the 300 million euros spread evenly through the window: the closest it can get to paying the median.",
+     "do": [
+      {
+       "box": "h",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 80,
+       "text": "honest",
+       "sub": "buy through the window",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Say it averages 1.10012 and the fix prints 1.10010. It paid 0.2 of a pip more than it charged: $6,000. The agreed fee covers that: the bank is paid for carrying risk, not for moving the price.",
+     "speak": "Say it averages 1 point one nought nought one two and the fix prints 1 point one nought nought one nought. It paid nought point two of a pip more than it charged: 6000 dollars. The agreed fee covers that: the bank is paid for carrying risk, not for moving the price.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 30,
+       "y": 155,
+       "w": 360,
+       "h": 110,
+       "text": "paid 1.10012\nfix 1.10010",
+       "sub": "−$6,000, covered by the fee",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The conflicted fill. Instead, the bank buys the whole €300m between 15:50 and 15:57, before the window opens, averaging 1.09990.",
+     "speak": "The conflicted fill. Instead, the bank buys the whole 300 million euros between three fifty and three fifty-seven, before the window opens, averaging 1 point nought nine nine nine nought.",
+     "do": [
+      {
+       "box": "c",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 80,
+       "text": "conflicted",
+       "sub": "buy it all before the window",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Its own buying lifts the market, and the fix prints 1.10010. It still sells to the client at the fix. So it keeps 1.10010 minus 1.09990, times 300 million: $60,000. Two pips, paid by its own client.",
+     "speak": "Its own buying lifts the market, and the fix prints 1 point one nought nought one nought. It still sells to the client at the fix. So it keeps 1 point one nought nought one nought minus 1 point nought nine nine nine nought, times 300 million: 60000 dollars. Two pips, paid by its own client.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 155,
+       "w": 360,
+       "h": 110,
+       "text": "paid 1.09990\nfix 1.10010",
+       "sub": "+$60,000 from the client",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Those two pips exist partly because the bank bought first. The FX Global Code calls it unacceptable to buy more than the client's interest just before the window, intending to inflate the price against them.",
+     "speak": "Those two pips exist partly because the bank bought first. The F X Global Code lists, as unacceptable, buying more than the client's interest just before the window, with the intent of inflating the price against the client.",
+     "do": [
+      {
+       "box": "cd",
+       "x": 30,
+       "y": 285,
+       "w": 740,
+       "h": 70,
+       "text": "unacceptable: trading to move the price against the client",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Trading early isn't banned in itself: the line is intent. A client's fixing order is the client's information, never the bank's trading signal.",
+     "do": [
+      {
+       "note": "ln",
+       "x": 400,
+       "y": 395,
+       "text": "the client's order is not the bank's signal",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The crowd in the window",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now picture the activity around 4pm. This shape is stylised, not measured data: it follows what the regulators and the administrator describe.",
+     "speak": "Now picture the activity around four p m. This shape is stylised, not measured data: it follows what the regulators and the administrator describe.",
+     "do": [
+      {
+       "chart": "ac",
+       "x": 30,
+       "y": 60,
+       "w": 520,
+       "h": 330,
+       "title": "trading activity (stylised, not data)",
+       "xd": [
+        0,
+        20.8
+       ],
+       "yd": [
+        0,
+        5
+       ],
+       "pl": 30,
+       "yt": [],
+       "xt": [
+        [
+         0,
+         "15:50"
+        ],
+        [
+         10,
+         "16:00"
+        ],
+        [
+         20,
+         "16:10"
+        ]
+       ]
+      },
+      {
+       "gap": "win",
+       "chart": "ac",
+       "top": [
+        [
+         7.5,
+         4.8
+        ],
+        [
+         12.5,
+         4.8
+        ]
+       ],
+       "bot": [
+        [
+         7.5,
+         0
+        ],
+        [
+         12.5,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.15
+      }
+     ]
+    },
+    {
+     "say": "Activity rises gently from about 15:55, jumps as the window opens at 15:57:30, stays high, tails off in the last thirty to sixty seconds, and falls straight back after.",
+     "speak": "Activity rises gently from about three fifty-five, jumps as the window opens at three fifty-seven and thirty seconds, stays high, tails off in the last thirty to sixty seconds, and falls straight back after.",
+     "do": [
+      {
+       "series": "an",
+       "chart": "ac",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.5,
+         1.0
+        ],
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.5,
+         1.0
+        ],
+        [
+         2.0,
+         1.0
+        ],
+        [
+         2.5,
+         1.0
+        ],
+        [
+         3.0,
+         1.0
+        ],
+        [
+         3.5,
+         1.0
+        ],
+        [
+         4.0,
+         1.0
+        ],
+        [
+         4.5,
+         1.0
+        ],
+        [
+         5.0,
+         1.0
+        ],
+        [
+         5.5,
+         1.05
+        ],
+        [
+         6.0,
+         1.1
+        ],
+        [
+         6.5,
+         1.15
+        ],
+        [
+         7.0,
+         1.2
+        ],
+        [
+         7.5,
+         1.25
+        ],
+        [
+         7.8,
+         3.2
+        ],
+        [
+         8.0,
+         3.18
+        ],
+        [
+         8.5,
+         3.14
+        ],
+        [
+         9.0,
+         3.09
+        ],
+        [
+         9.5,
+         3.05
+        ],
+        [
+         10.0,
+         3.0
+        ],
+        [
+         10.5,
+         2.96
+        ],
+        [
+         11.0,
+         2.91
+        ],
+        [
+         11.5,
+         2.87
+        ],
+        [
+         11.7,
+         2.85
+        ],
+        [
+         12.0,
+         2.34
+        ],
+        [
+         12.5,
+         1.5
+        ],
+        [
+         12.8,
+         1.0
+        ],
+        [
+         13.0,
+         1.0
+        ],
+        [
+         13.5,
+         1.0
+        ],
+        [
+         14.0,
+         1.0
+        ],
+        [
+         14.5,
+         1.0
+        ],
+        [
+         15.0,
+         1.0
+        ],
+        [
+         15.5,
+         1.0
+        ],
+        [
+         16.0,
+         1.0
+        ],
+        [
+         16.5,
+         1.0
+        ],
+        [
+         17.0,
+         1.0
+        ],
+        [
+         17.5,
+         1.0
+        ],
+        [
+         18.0,
+         1.0
+        ],
+        [
+         18.5,
+         1.0
+        ],
+        [
+         19.0,
+         1.0
+        ],
+        [
+         19.5,
+         1.0
+        ],
+        [
+         20.0,
+         1.0
+        ]
+       ],
+       "tone": "blue",
+       "label": "ordinary day",
+       "lat": [
+        16,
+        1.0
+       ],
+       "ldy": -16
+      }
+     ]
+    },
+    {
+     "say": "Price volatility rises a little, and peaks in the first thirty seconds. And spreads tighten inside the window rather than widen, because so many people are trading.",
+     "do": [
+      {
+       "box": "v",
+       "x": 565,
+       "y": 70,
+       "w": 210,
+       "h": 95,
+       "text": "volatility",
+       "sub": "peaks early",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "s",
+       "x": 565,
+       "y": 180,
+       "w": 210,
+       "h": 95,
+       "text": "spreads",
+       "sub": "tighten",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Month-ends are consistently busier, so the spike is taller.",
+     "do": [
+      {
+       "series": "am",
+       "chart": "ac",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.5,
+         1.0
+        ],
+        [
+         1.0,
+         1.0
+        ],
+        [
+         1.5,
+         1.0
+        ],
+        [
+         2.0,
+         1.0
+        ],
+        [
+         2.5,
+         1.0
+        ],
+        [
+         3.0,
+         1.0
+        ],
+        [
+         3.5,
+         1.0
+        ],
+        [
+         4.0,
+         1.0
+        ],
+        [
+         4.5,
+         1.0
+        ],
+        [
+         5.0,
+         1.0
+        ],
+        [
+         5.5,
+         1.05
+        ],
+        [
+         6.0,
+         1.1
+        ],
+        [
+         6.5,
+         1.15
+        ],
+        [
+         7.0,
+         1.2
+        ],
+        [
+         7.5,
+         1.4
+        ],
+        [
+         7.8,
+         4.52
+        ],
+        [
+         8.0,
+         4.49
+        ],
+        [
+         8.5,
+         4.42
+        ],
+        [
+         9.0,
+         4.35
+        ],
+        [
+         9.5,
+         4.28
+        ],
+        [
+         10.0,
+         4.2
+        ],
+        [
+         10.5,
+         4.13
+        ],
+        [
+         11.0,
+         4.06
+        ],
+        [
+         11.5,
+         3.99
+        ],
+        [
+         11.7,
+         3.96
+        ],
+        [
+         12.0,
+         3.15
+        ],
+        [
+         12.5,
+         1.8
+        ],
+        [
+         12.8,
+         1.0
+        ],
+        [
+         13.0,
+         1.0
+        ],
+        [
+         13.5,
+         1.0
+        ],
+        [
+         14.0,
+         1.0
+        ],
+        [
+         14.5,
+         1.0
+        ],
+        [
+         15.0,
+         1.0
+        ],
+        [
+         15.5,
+         1.0
+        ],
+        [
+         16.0,
+         1.0
+        ],
+        [
+         16.5,
+         1.0
+        ],
+        [
+         17.0,
+         1.0
+        ],
+        [
+         17.5,
+         1.0
+        ],
+        [
+         18.0,
+         1.0
+        ],
+        [
+         18.5,
+         1.0
+        ],
+        [
+         19.0,
+         1.0
+        ],
+        [
+         19.5,
+         1.0
+        ],
+        [
+         20.0,
+         1.0
+        ]
+       ],
+       "tone": "red",
+       "label": "month-end",
+       "lat": [
+        16,
+        3.0
+       ],
+       "ldy": 0
+      }
+     ]
+    },
+    {
+     "say": "One real number for scale. In the administrator's analysis of euro dollar from early 2020 to early 2021, the average move from the 3pm to the 4pm rate was 0.1209%, against 0.0810% from 4pm to 5pm.",
+     "speak": "One real number for scale. In the administrator's analysis of euro dollar from early twenty twenty to early twenty twenty-one, the average move from the three p m to the four p m rate was nought point one two nought nine percent, against nought point nought eight one nought percent from four p m to five p m.",
+     "do": [
+      {
+       "box": "rn",
+       "x": 565,
+       "y": 290,
+       "w": 210,
+       "h": 120,
+       "text": "3pm → 4pm\n0.1209%",
+       "sub": "4pm → 5pm 0.0810%",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Month-end: topping up the hedge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Most days, the orders at the fix roughly cancel. Month-end and quarter-end are the exception, because of hedge rebalancing.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 45,
+       "text": "month-end: hedges get topped up",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "An everyday picture first. You promised to keep your umbrella as big as your sandcastle. The sandcastle grew, so at month-end you buy a bigger umbrella, on the same afternoon as everyone else.",
+     "do": [
+      {
+       "icon": "um",
+       "name": "umbrella",
+       "x": 80,
+       "y": 75,
+       "s": 0.8,
+       "label": "the hedge",
+       "tone": "blue"
+      },
+      {
+       "icon": "hs",
+       "name": "up",
+       "x": 250,
+       "y": 75,
+       "s": 0.8,
+       "label": "the shares grew",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now the real thing. A European fund owns US shares and hedges away the dollar, adjusting once a month, at the month-end fix. US shares rise 4%, so its hedge is 4% too small, and it sells that extra 4% of dollars.",
+     "speak": "Now the real thing. A European fund owns U S shares and hedges away the dollar, adjusting once a month, at the month-end fix. U S shares rise 4 percent, so its hedge is 4 percent too small, and it sells that extra 4 percent of dollars.",
+     "do": [
+      {
+       "box": "eu",
+       "x": 430,
+       "y": 75,
+       "w": 340,
+       "h": 90,
+       "text": "abroad, owns US shares",
+       "sub": "US up 4%: sells dollars",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A US fund holding hedged European shares that rose 1% sells 1% more euros. Selling euros means buying dollars.",
+     "speak": "A U S fund holding hedged European shares that rose 1 percent sells 1 percent more euros. Selling euros means buying dollars.",
+     "do": [
+      {
+       "box": "us",
+       "x": 430,
+       "y": 180,
+       "w": 340,
+       "h": 90,
+       "text": "US, owns foreign shares",
+       "sub": "foreign up 1%: buys dollars",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Net the two across the market. Flow in dollars equals B times r F, minus A times r US. A is the hedged US shares owned abroad, and B the hedged foreign shares owned by US investors. The r's are their returns this month.",
+     "speak": "Net the two across the market. Flow in dollars equals B times r F, minus A times r U S. A is the hedged U S shares owned abroad, and B the hedged foreign shares owned by U S investors. The r's are their returns this month.",
+     "do": [
+      {
+       "eq": "fl",
+       "x": 400,
+       "y": 320,
+       "size": 40,
+       "parts": [
+        [
+         "Flow_USD = ",
+         "a"
+        ],
+        [
+         "B r_F",
+         "b",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "A r_US",
+         "c",
+         "red"
+        ]
+       ]
+      },
+      {
+       "hl": "fl",
+       "part": "b",
+       "tone": "green"
+      },
+      {
+       "hl": "fl",
+       "part": "c",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The rule of thumb falls out: at month-end, the currency of the stock market that rose most tends to get sold. Melvin and Prins, in 2015, found exactly this before the month-end fix.",
+     "speak": "The rule of thumb falls out: at month-end, the currency of the stock market that rose most tends to get sold. Melvin and Prins, in twenty fifteen, found exactly this before the month-end fix.",
+     "do": [
+      {
+       "hl": "fl"
+      },
+      {
+       "note": "rt",
+       "x": 400,
+       "y": 400,
+       "text": "the currency of the market that rose most gets sold",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked: a month-end estimate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's numbers, made up for the example. US shares are up 4% this month, and foreign shares up 1%.",
+     "speak": "The lesson's numbers, made up for the example. U S shares are up 4 percent this month, and foreign shares up 1 percent.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 65,
+       "w": 330,
+       "h": 80,
+       "text": "A = $600bn",
+       "sub": "US shares held abroad",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 65,
+       "w": 330,
+       "h": 80,
+       "text": "B = $400bn",
+       "sub": "foreign shares US-held",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Foreign hedgers sell 600 times 4%: $24bn. US hedgers buy 400 times 1%: $4bn. Net, 4 minus 24 is minus $20bn: dollar selling.",
+     "speak": "Foreign hedgers sell 600 times 4 percent: 24 billion dollars. U S hedgers buy 400 times 1 percent: 4 billion dollars. Net, 4 minus 24 is minus 20 billion dollars: dollar selling.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 200,
+       "size": 34,
+       "parts": [
+        [
+         "400 × 1% − 600 × 4% = 4 − 24 = ",
+         "a"
+        ],
+        [
+         "−$20bn",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "If about half goes through the fix itself, that's roughly $10bn of net dollar selling at 4pm. Read it as a direction and an order of magnitude, not a precise size.",
+     "speak": "If about half goes through the fix itself, that's roughly 10 billion dollars of net dollar selling at four p m. Read it as a direction and an order of magnitude, not a precise size.",
+     "do": [
+      {
+       "box": "hf",
+       "x": 60,
+       "y": 245,
+       "w": 680,
+       "h": 70,
+       "text": "about half at the fix: roughly −$10bn",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now predict. Keep the holdings, but swap the returns: US shares up 1%, foreign shares up 4%. How many billion, and which way? Pause and decide.",
+     "speak": "Now predict. Keep the holdings, but swap the returns: U S shares up 1 percent, foreign shares up 4 percent. How many billion, and which way? Pause and decide.",
+     "ask": {
+      "q": "Same holdings, US up 1% and foreign up 4%: how big is the net dollar flow, and which way?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 355,
+       "text": "swap: US up 1%, foreign up 4%?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "About $10bn of dollar buying. Foreign hedgers sell only $6bn, while US hedgers buy $16bn. The sign flipped because the market that rose most flipped.",
+     "speak": "About 10 billion dollars of dollar buying. Foreign hedgers sell only 6 billion dollars, while U S hedgers buy 16 billion dollars. The sign flipped because the market that rose most flipped.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "sw",
+       "x": 60,
+       "y": 335,
+       "w": 680,
+       "h": 80,
+       "text": "400 × 4% − 600 × 1% = 16 − 6 = +$10bn",
+       "sub": "dollar buying: the winner flipped",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Quarter-end, long USD/JPY",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "An illustrative scenario. It's quarter-end, and US shares rallied hard while Japanese and European shares are flat. You're long USD/JPY, with a stop 25 pips below. It's 15:40 in London.",
+     "speak": "An illustrative scenario. It's quarter-end, and U S shares rallied hard while Japanese and European shares are flat. You're long dollar yen, with a stop 25 pips below. It's three forty in London.",
+     "do": [
+      {
+       "box": "set",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 80,
+       "text": "long USD/JPY, stop 25 pips away, 15:40",
+       "sub": "quarter-end, US stocks well ahead",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The sum points one way: hedgers abroad must sell dollars, and some of it will hit the fix. One: decide before 15:57:30 whether to carry the position through the window at all.",
+     "speak": "The sum points one way: hedgers abroad must sell dollars, and some of it will hit the fix. One: decide before three fifty-seven and thirty seconds whether to carry the position through the window at all.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 60,
+       "text": "1. decide before 15:57:30",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two: if you hold, widen the stop to something the fix can print through, or cut size so the wider stop costs the same.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 60,
+       "text": "2. widen the stop, or cut the size",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three: don't chase the move after 16:02:30. The forced flow is finished, and research finds the dollar's pre-fix move tends to reverse afterwards.",
+     "speak": "Three: don't chase the move after four oh two and thirty seconds. The forced flow is finished, and research finds the dollar's pre-fix move tends to reverse afterwards.",
+     "do": [
+      {
+       "box": "m3",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 60,
+       "text": "3. don't chase after 16:02:30",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "What not to do: front-run the fix with size you wouldn't otherwise trade. The edge is a few basis points, the estimate is rough, and everyone has it.",
+     "do": [
+      {
+       "note": "nd",
+       "x": 400,
+       "y": 400,
+       "text": "not a free trade: a few basis points, and everyone knows",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It happened: the chat rooms",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every piece so far shows up in one real story. In June 2013, Bloomberg News reported that traders at some of the biggest banks had pushed trades before and during the 60-second window, and colluded to improve their odds.",
+     "speak": "Every piece so far shows up in one real story. In June twenty thirteen, Bloomberg News reported that traders at some of the biggest banks had pushed trades before and during the 60-second window, and colluded to improve their odds.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the FX fixing scandal, 2013 to 2015",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "e1",
+       "x": 30,
+       "y": 70,
+       "w": 225,
+       "h": 95,
+       "text": "June 2013",
+       "sub": "Bloomberg reports it",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Regulators opened investigations. The Financial Stability Board, the FSB, reviewed the benchmarks. Its final report, in September 2014, recommended a wider window, open pricing, separate handling inside banks, and no sharing of flows.",
+     "speak": "Regulators opened investigations. The Financial Stability Board, the F S B, reviewed the benchmarks. Its final report, in September twenty fourteen, recommended a wider window, open pricing, separate handling inside banks, and no sharing of flows.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 288,
+       "y": 70,
+       "w": 225,
+       "h": 95,
+       "text": "Sept 2014",
+       "sub": "FSB: widen the window",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "e1",
+        "e2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the 12th of November 2014, regulators acted together. Britain's FCA found traders in tight groups, with names like the players, the 3 musketeers and the A-team, sharing client orders to try to manipulate the 4pm and ECB fixes, and to trigger clients' stop-losses.",
+     "speak": "On the 12th of November twenty fourteen, regulators acted together. Britain's F C A found traders in tight groups, with names like the players, the 3 musketeers and the A-team, sharing client orders to try to manipulate the four p m and E C B fixes, and to trigger clients' stop-losses.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 546,
+       "y": 70,
+       "w": 225,
+       "h": 95,
+       "text": "12 Nov 2014",
+       "sub": "fines land",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "e2",
+        "e3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The fines that day. The FCA, £1.11bn on five banks. The US CFTC, $1.475bn on the same five. The OCC, $950m on three US banks. And Switzerland's FINMA ordered UBS to pay CHF 134m.",
+     "speak": "The fines that day. The F C A, 1 point one one billion pounds on five banks. The U S C F T C, 1 point four seven five billion dollars on the same five. The O C C, 950 million dollars on three U S banks. And Switzerland's Finma ordered U B S to pay 134 million Swiss francs.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 30,
+       "y": 200,
+       "w": 175,
+       "h": 85,
+       "text": "£1.11bn",
+       "sub": "FCA",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "f2",
+       "x": 220,
+       "y": 200,
+       "w": 175,
+       "h": 85,
+       "text": "$1.475bn",
+       "sub": "CFTC",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "f3",
+       "x": 410,
+       "y": 200,
+       "w": 175,
+       "h": 85,
+       "text": "$950m",
+       "sub": "OCC",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "f4",
+       "x": 600,
+       "y": 200,
+       "w": 175,
+       "h": 85,
+       "text": "CHF 134m",
+       "sub": "FINMA",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Six banks, about $4.3bn, in one day.",
+     "speak": "Six banks, about 4 point three billion dollars, in one day.",
+     "do": [
+      {
+       "note": "tot",
+       "x": 400,
+       "y": 340,
+       "text": "six banks, about $4.3bn, in one day",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Guilty pleas and a wider window",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On the 15th of February 2015, the 4pm window was widened from one minute to five.",
+     "speak": "On the fifteenth of February twenty fifteen, the four p m window was widened from one minute to five.",
+     "do": [
+      {
+       "box": "g0",
+       "x": 60,
+       "y": 60,
+       "w": 680,
+       "h": 70,
+       "text": "15 Feb 2015: the window goes from 1 minute to 5",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then, on the 20th of May 2015, four banks agreed to plead guilty in the US to conspiring to manipulate the price of dollars and euros: Citicorp, JPMorgan, Barclays and RBS.",
+     "speak": "Then, on the twentieth of May twenty fifteen, four banks agreed to plead guilty in the U S to conspiring to manipulate the price of dollars and euros: Citicorp, J P Morgan, Barclays and R B S.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 60,
+       "y": 145,
+       "w": 680,
+       "h": 80,
+       "text": "20 May 2015: four guilty pleas",
+       "sub": "Citicorp $925m · Barclays $650m · JPMorgan $550m · RBS $395m",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The Justice Department said euro-dollar traders who called themselves The Cartel had coordinated around the ECB and 4pm fixes, and agreed to hold back bids or offers. The same day, the Federal Reserve fined six banks more than $1.8bn.",
+     "speak": "The Justice Department said euro-dollar traders who called themselves The Cartel had coordinated around the E C B and four p m fixes, and agreed to hold back bids or offers. The same day, the Federal Reserve fined six banks more than 1 point eight billion dollars.",
+     "do": [
+      {
+       "box": "g2",
+       "x": 60,
+       "y": 240,
+       "w": 680,
+       "h": 70,
+       "text": "\"The Cartel\": held back bids and offers",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three traders from that chat room were charged in 2017, and acquitted by a jury in October 2018.",
+     "speak": "Three traders from that chat room were charged in twenty seventeen, and acquitted by a jury in October twenty eighteen.",
+     "do": [
+      {
+       "box": "g3",
+       "x": 60,
+       "y": 325,
+       "w": 330,
+       "h": 85,
+       "text": "traders charged",
+       "sub": "acquitted, Oct 2018",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lasting change was to the plumbing: the five-minute median, separate fix desks, open fees, and the FX Global Code of 2017, whose Principle 10 says what a bank handling a fixing order may and may not do.",
+     "speak": "The lasting change was to the plumbing: the five-minute median, separate fix desks, open fees, and the F X Global Code of twenty seventeen, whose Principle ten says what a bank handling a fixing order may and may not do.",
+     "do": [
+      {
+       "box": "g4",
+       "x": 410,
+       "y": 325,
+       "w": 330,
+       "h": 85,
+       "text": "FX Global Code",
+       "sub": "2017, Principle 10",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the median breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Remember the hold-time maths? It assumed the ordinary samples are independent of whoever is pushing.",
+     "do": [
+      {
+       "box": "as",
+       "x": 60,
+       "y": 65,
+       "w": 680,
+       "h": 75,
+       "text": "the maths assumed: ordinary samples are independent",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Collusion breaks exactly that. If several banks trade together, or hold back the other way, q rises in the pusher's favour, and owning half the window gets much easier.",
+     "do": [
+      {
+       "box": "co",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 80,
+       "text": "collusion: q rises for the pusher",
+       "sub": "pooled orders own half a 61-second window",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So a median protects against one big trader, not against a coordinated crowd. The Cartel holding back bids and offers is the median's weak spot in plain sight.",
+     "do": [
+      {
+       "note": "wk",
+       "x": 400,
+       "y": 290,
+       "text": "a median beats one big trader, not a coordinated crowd",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's why the deeper fix was behaviour: separate desks, recorded procedures, no shared client flow, and open fees, so banks are paid for risk, not for where the fix prints.",
+     "do": [
+      {
+       "box": "bh",
+       "x": 60,
+       "y": 330,
+       "w": 680,
+       "h": 80,
+       "text": "the deeper fix: behaviour",
+       "sub": "separate desks · no shared flow · open fees",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The other fixes on the clock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The 4pm rate is the biggest, but not the only fix. WMR also publishes intraday rates, a 2pm Central European fix and a 12 noon New York fix.",
+     "speak": "The four p m rate is the biggest, but not the only fix. W M R also publishes intraday rates, a two p m Central European fix and a twelve noon New York fix.",
+     "do": [
+      {
+       "box": "w",
+       "x": 30,
+       "y": 60,
+       "w": 360,
+       "h": 95,
+       "text": "WMR 4pm London",
+       "sub": "150+ currencies, 5-min median",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The ECB reference rates come from a daily concertation between central banks, around 14:10 Central European time. The ECB says they're for information only, and strongly discourages trading on them.",
+     "speak": "The E C B reference rates come from a daily concertation between central banks, around ten past two Central European time. The E C B says they're for information only, and strongly discourages trading on them.",
+     "do": [
+      {
+       "box": "e",
+       "x": 410,
+       "y": 60,
+       "w": 360,
+       "h": 95,
+       "text": "ECB reference rates",
+       "sub": "~14:10 CET, information only",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In Tokyo, each Japanese bank sets its own customer rate from market prices at about 9:55 in the morning. Payment days ending in five or zero, called gotobi, and month-ends bring heavier dollar demand from importers.",
+     "speak": "In Tokyo, each Japanese bank sets its own customer rate from market prices at about nine fifty-five in the morning. Payment days ending in five or zero, called go-toe-bee, and month-ends bring heavier dollar demand from importers.",
+     "do": [
+      {
+       "box": "tk",
+       "x": 30,
+       "y": 175,
+       "w": 360,
+       "h": 95,
+       "text": "Tokyo 9:55",
+       "sub": "busiest on 5th, 10th days",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And across all three, Krohn, Mueller and Whelan, in 2024, found the dollar tends to rise into the Tokyo, ECB and London fixes and fall back afterwards: roughly 2.5 basis points each way, per day, from 1999 to 2019.",
+     "speak": "And across all three, Krohn, Mueller and Whelan, in twenty twenty-four, found the dollar tends to rise into the Tokyo, E C B and London fixes and fall back afterwards: roughly 2 point five basis points each way, per day, from nineteen ninety-nine to twenty nineteen.",
+     "do": [
+      {
+       "box": "rc",
+       "x": 410,
+       "y": 175,
+       "w": 360,
+       "h": 95,
+       "text": "into the fix, then back",
+       "sub": "~2.5 bp each way, per day",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "wn",
+       "x": 400,
+       "y": 330,
+       "text": "small, and it reverses: a warning, not a trade",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How the fix is used today",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The regulators chose not to ban trading at a not-yet-known price, because clients need it. Instead banks now do four things.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how banks fill fixing orders now",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "One, a disclosed fee, not an at-mid-for-free promise that pushed dealers to earn from the price. Two, a separate, documented process, often a dedicated desk or algorithm.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 30,
+       "y": 65,
+       "w": 360,
+       "h": 70,
+       "text": "1. an open, disclosed fee",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "b2",
+       "x": 410,
+       "y": 65,
+       "w": 360,
+       "h": 70,
+       "text": "2. a separate process",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three, net client orders and trade only the leftover. Four, work it through the window to track the fix, not move it.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 30,
+       "y": 150,
+       "w": 360,
+       "h": 70,
+       "text": "3. net, trade the rest",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "b4",
+       "x": 410,
+       "y": 150,
+       "w": 360,
+       "h": 70,
+       "text": "4. track the fix, not move it",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The buy side splits. Passive funds and ETFs favour the fix, because it removes currency tracking error.",
+     "speak": "The buy side splits. Passive funds and E T Fs favour the fix, because it removes currency tracking error.",
+     "do": [
+      {
+       "box": "ps",
+       "x": 30,
+       "y": 250,
+       "w": 360,
+       "h": 85,
+       "text": "passive funds, ETFs",
+       "sub": "favour the fix",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Many active managers deliberately avoid it: the most liquid moment isn't always the best price, so they trade through the day with algorithms.",
+     "do": [
+      {
+       "box": "ac",
+       "x": 410,
+       "y": 250,
+       "w": 360,
+       "h": 85,
+       "text": "many active managers",
+       "sub": "avoid it, use algorithms",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "note": "lq",
+       "x": 400,
+       "y": 385,
+       "text": "the most liquid moment is not always the best price",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways traders get the fix wrong. First, confusing the fix with the close. Many charts draw daily bars at the New York 5pm roll, so a daily candle and a fund's valuation rate are different prices.",
+     "speak": "Four ways traders get the fix wrong. First, confusing the fix with the close. Many charts draw daily bars at the New York five p m roll, so a daily candle and a fund's valuation rate are different prices.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "four common mistakes",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 62,
+       "w": 720,
+       "h": 72,
+       "text": "the 4pm fix is not the New York 5pm daily close",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, forgetting the clock changes. In the weeks the UK and US change clocks on different dates, 4pm London isn't 11am New York.",
+     "speak": "Second, forgetting the clock changes. In the weeks the U K and U S change clocks on different dates, four p m London isn't eleven a m New York.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 148,
+       "w": 720,
+       "h": 72,
+       "text": "it's London time: mind the clock changes",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, treating the month-end sum as a forecast of size. Hedge ratios, timing and other flows all move the real number, and some is priced in before 4pm.",
+     "speak": "Third, treating the month-end sum as a forecast of size. Hedge ratios, timing and other flows all move the real number, and some is priced in before four p m.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 234,
+       "w": 720,
+       "h": 72,
+       "text": "the month-end sum gives a sign, not a size",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, reading every spike as manipulation. Moves in the window are mostly real supply and demand finally meeting. A big print at a quarter-end fix is usually just a big imbalance.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 72,
+       "text": "a big print is usually just a big imbalance",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This is a concept lesson. It explains how a benchmark works. It is not a trading signal, and the lesson carries no desk verdict of its own.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our own tests found",
+       "size": 26
+      },
+      {
+       "box": "c",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 75,
+       "text": "concept lesson: how the benchmark works",
+       "sub": "no desk verdict in the lesson",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The pre-fix dollar drift and the month-end hedge flow come from published research quoted in the lesson. Our desk hasn't tested either on the fix itself.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 75,
+       "text": "fix drift and month-end FX flow",
+       "sub": "not tested here",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The nearest desk test is about stocks, not currencies. Does a strong month bring rebalancing sales in the S&P 500's last two or three sessions? Nothing found.",
+     "speak": "The nearest desk test is about stocks, not currencies. Does a strong month bring rebalancing sales in the S and P 500's last two or three sessions? Nothing found.",
+     "do": [
+      {
+       "box": "mr",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 75,
+       "text": "stocks after a strong month: last sessions",
+       "sub": "nothing found (a different market)",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The ledger's use for it: month-end stays a calendar note, not a lean. That matches the lesson: use the fix calendar to manage stops and execution, not as a signal.",
+     "do": [
+      {
+       "note": "u",
+       "x": 400,
+       "y": 385,
+       "text": "month-end: a calendar note, not a lean",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Since 2015 the 4pm fix is a five-minute median, and moving it means owning about half the window: about 150 seconds now, against 30 before.",
+     "speak": "Let's recap. Since twenty fifteen the four p m fix is a five-minute median, and moving it means owning about half the window: about 150 seconds now, against 30 before.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "a 5-minute median: own half the window to move it",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fixing orders are a promise at an unknown price. Banks net them and trade the rest, and the client's order is never the bank's signal: misusing it cost six banks about $4.3bn in one day.",
+     "speak": "Fixing orders are a promise at an unknown price. Banks net them and trade the rest, and the client's order is never the bank's signal: misusing it cost six banks about 4 point three billion dollars in one day.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "net the orders; client flow is never your signal",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "At month-end, hedge top-ups sell the currency of the stock market that rose most: a direction and a rough size, partly priced in. Know when the fix is, and manage your stops around it.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "month-end: the market that rose most, its currency sold",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the interactive hold-time chart, the month-end calculator and the chat-room drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: hold-time chart, month-end calculator, the drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

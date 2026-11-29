@@ -1,0 +1,3272 @@
+{
+ "slug": "bond-pricing-ytm",
+ "title": "Bond pricing and yield to maturity, from scratch",
+ "lesson": "lessons/bond-pricing-ytm.html",
+ "minutes": 19,
+ "blurb": "What a bond is worth, what its yield really means, and why price and yield always move in opposite directions. No background needed.",
+ "sources": [
+  "lessons/bond-pricing-ytm.html",
+  "js/deskEvidence.js: yield-move-fx-range"
+ ],
+ "scenes": [
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every rates headline you hear is a yield. The 10-year yield jumped. The 2-year yield fell. Almost nobody quotes the price of the bond itself.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "headlines quote yields, not prices",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "q1",
+       "x": 110,
+       "y": 80,
+       "w": 580,
+       "h": 70,
+       "text": "\"The 10-year yield jumped\"",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 110,
+       "y": 165,
+       "w": 580,
+       "h": 70,
+       "text": "...so what happened to the bond's price?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So this class answers two questions. What is a bond worth today? And what is a yield, and why does everyone quote it instead?",
+     "do": [
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 270,
+       "w": 320,
+       "h": 90,
+       "text": "1. what is a bond worth?",
+       "size": 21,
+       "sub": "its price today",
+       "tone": "green"
+      },
+      {
+       "box": "a2",
+       "x": 420,
+       "y": 270,
+       "w": 320,
+       "h": 90,
+       "text": "2. what is its yield?",
+       "size": 21,
+       "sub": "the rate the price implies",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Every bond comes down to the same thing: a fixed list of future payments, and a price today. Link the two, and you have the building block under the whole rates desk.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 400,
+       "text": "a fixed list of future payments + a price today",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A friend's deal",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a story. A friend makes you an offer. Give me $1,000 today. I'll pay you $40 a year for the next five years, and at the end I'll hand your $1,000 back.",
+     "speak": "Let's start with a story. A friend makes you an offer. Give me 1000 dollars today. I'll pay you 40 dollars a year for the next five years, and at the end I'll hand your 1000 dollars back.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a stack of IOUs",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "fr",
+       "name": "person",
+       "x": 70,
+       "y": 90,
+       "s": 0.9,
+       "label": "your friend",
+       "tone": "purple"
+      },
+      {
+       "icon": "me",
+       "name": "person",
+       "x": 610,
+       "y": 90,
+       "s": 0.9,
+       "label": "you",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "me",
+        "fr"
+       ],
+       "label": "$1,000 today",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "fr",
+        "me"
+       ],
+       "label": "$40 a year, then $1,000 back",
+       "tone": "green",
+       "bend": 50
+      }
+     ]
+    },
+    {
+     "say": "That promise is a bond. A 4% coupon on $1,000, for five years.",
+     "speak": "That promise is a bond. A 4 percent coupon on 1000 dollars, for five years.",
+     "do": [
+      {
+       "box": "bd",
+       "x": 250,
+       "y": 250,
+       "w": 300,
+       "h": 70,
+       "text": "= a 5-year, 4% bond",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now, is $1,000 a fair price for it? That depends on what else you could do with your money. Suppose a bank account pays 5% right now.",
+     "speak": "Now, is 1000 dollars a fair price for it? That depends on what else you could do with your money. Suppose a bank account pays 5 percent right now.",
+     "do": [
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 610,
+       "y": 250,
+       "s": 0.8,
+       "label": "the bank pays 5%",
+       "tone": "green",
+       "sym": "%"
+      }
+     ]
+    },
+    {
+     "say": "Then your friend's deal is worse than the bank. You shouldn't pay a full $1,000 for it. You'd pay less, just enough less to make it as good as the bank. Bond pricing is exactly that comparison, made precise.",
+     "speak": "Then your friend's deal is worse than the bank. You shouldn't pay a full 1000 dollars for it. You'd pay less, just enough less to make it as good as the bank. Bond pricing is exactly that comparison, made precise.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 330,
+       "y": 380,
+       "text": "worse than the bank → pay less than $1,000",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The parts of a bond",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, the words. Here are the payments the bond makes, year by year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what a bond pays",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "cf",
+       "x": 40,
+       "y": 70,
+       "w": 420,
+       "h": 350,
+       "title": "cash paid to you, $",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        1150
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         500,
+         "500"
+        ],
+        [
+         1000,
+         "1,000"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "yr 1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "cb",
+       "chart": "cf",
+       "data": [
+        [
+         1,
+         40,
+         "$40",
+         "blue"
+        ],
+        [
+         2,
+         40,
+         "$40",
+         "blue"
+        ],
+        [
+         3,
+         40,
+         "$40",
+         "blue"
+        ],
+        [
+         4,
+         40,
+         "$40",
+         "blue"
+        ],
+        [
+         5,
+         40,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Each small payment is a coupon. We call it C. Here it's $40, paid at the end of every year.",
+     "speak": "Each small payment is a coupon. We call it C. Here it's 40 dollars, paid at the end of every year.",
+     "do": [
+      {
+       "box": "bc",
+       "x": 490,
+       "y": 75,
+       "w": 280,
+       "h": 75,
+       "text": "coupon C = $40",
+       "size": 22,
+       "sub": "paid every year",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "At the end comes the big one: the face value, F, also called par or principal. It's the $1,000 you get back, paid along with the last coupon.",
+     "speak": "At the end comes the big one: the face value, F, also called par or principal. It's the 1000 dollars you get back, paid along with the last coupon.",
+     "do": [
+      {
+       "bars": "fb",
+       "chart": "cf",
+       "data": [
+        [
+         5,
+         1040,
+         "$1,040",
+         "amber"
+        ]
+       ],
+       "bw": 40
+      },
+      {
+       "box": "bf",
+       "x": 490,
+       "y": 165,
+       "w": 280,
+       "h": 75,
+       "text": "face value F = $1,000",
+       "size": 22,
+       "sub": "paid once, at the end",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The coupon rate is the coupon divided by the face value: 40 over 1,000, which is 4%. And the time left until the end, the maturity, is n periods. Here, n is five years.",
+     "speak": "The coupon rate is the coupon divided by the face value: 40 over 1000, which is 4 percent. And the time left until the end, the maturity, is n periods. Here, n is five years.",
+     "do": [
+      {
+       "box": "br",
+       "x": 490,
+       "y": 255,
+       "w": 280,
+       "h": 75,
+       "text": "coupon rate = C ÷ F",
+       "size": 22,
+       "sub": "40 ÷ 1,000 = 4%",
+       "tone": "green"
+      },
+      {
+       "box": "bn",
+       "x": 490,
+       "y": 345,
+       "w": 280,
+       "h": 75,
+       "text": "maturity n = 5",
+       "size": 22,
+       "sub": "periods left to run",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Shrinking each payment",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the key tool. A dollar promised next year is worth less than a dollar in your hand today. Today's dollar could grow in the bank. The time value of money class covers why, so here's just the rule.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a later dollar is worth less",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 105,
+       "size": 36,
+       "parts": [
+        [
+         "$1 in t years is worth  ",
+         "a"
+        ],
+        [
+         "1 / (1+y)ᵗ",
+         "b",
+         "amber"
+        ],
+        [
+         "  today",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Y is the rate per period that the market demands. We call it the yield. Divide by one plus y once for every period you have to wait.",
+     "do": [
+      {
+       "hl": "d",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "chart": "sh",
+       "x": 60,
+       "y": 150,
+       "w": 680,
+       "h": 270,
+       "title": "each $40 coupon, shrunk at 5% a year",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        48
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "$20"
+        ],
+        [
+         40,
+         "$40"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "yr 1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "raw",
+       "chart": "sh",
+       "pts": [
+        [
+         0.5,
+         40
+        ],
+        [
+         5.5,
+         40
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Here are the five coupons at a 5% yield. The first is worth $38.10 today. The second, $36.28. Each one is shrunk once more for every extra year of waiting, down to $31.34 for the fifth.",
+     "speak": "Here are the five coupons at a 5 percent yield. The first is worth 38 dollars 10 today. The second, 36 dollars 28. Each one is shrunk once more for every extra year of waiting, down to 31 dollars 34 for the fifth.",
+     "do": [
+      {
+       "bars": "dc",
+       "chart": "sh",
+       "data": [
+        [
+         1,
+         38.1,
+         "",
+         "green"
+        ],
+        [
+         2,
+         36.28,
+         "",
+         "green"
+        ],
+        [
+         3,
+         34.55,
+         "",
+         "green"
+        ],
+        [
+         4,
+         32.91,
+         "",
+         "green"
+        ],
+        [
+         5,
+         31.34,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "hl": "d"
+      },
+      {
+       "note": "v1",
+       "chart": "sh",
+       "at": [
+        1,
+        18
+       ],
+       "text": "38.10",
+       "size": 20
+      },
+      {
+       "note": "v2",
+       "chart": "sh",
+       "at": [
+        2,
+        18
+       ],
+       "text": "36.28",
+       "size": 20
+      },
+      {
+       "note": "v3",
+       "chart": "sh",
+       "at": [
+        3,
+        18
+       ],
+       "text": "34.55",
+       "size": 20
+      },
+      {
+       "note": "v4",
+       "chart": "sh",
+       "at": [
+        4,
+        18
+       ],
+       "text": "32.91",
+       "size": 20
+      },
+      {
+       "note": "v5",
+       "chart": "sh",
+       "at": [
+        5,
+        18
+       ],
+       "text": "31.34",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Dashed is what each coupon pays; green is what it's worth today. The later the payment, the bigger the gap.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Building the price formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build the price, one cash flow at a time. Start with the first coupon. It arrives in one period, so you shrink it once.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the price, piece by piece",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 120,
+       "size": 30,
+       "parts": [
+        [
+         "P = ",
+         "P"
+        ],
+        [
+         "C/(1+y)¹",
+         "c1"
+        ],
+        [
+         " + C/(1+y)² + … + C/(1+y)ⁿ",
+         "cn",
+         null,
+         true
+        ],
+        [
+         " + F/(1+y)ⁿ",
+         "f",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "p",
+       "part": "c1",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then add every later coupon. Each one is shrunk once more for each extra period, up to the last one, at period n.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": "cn"
+      },
+      {
+       "hl": "p",
+       "part": [
+        "c1",
+        "cn"
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 190,
+       "w": 230,
+       "h": 100,
+       "text": "the coupons",
+       "size": 21,
+       "sub": "each from its date",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then add the face value. It's paid only once, at maturity, so it's shrunk from period n only.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": "f"
+      },
+      {
+       "hl": "p",
+       "part": "f",
+       "tone": "amber"
+      },
+      {
+       "box": "b2",
+       "x": 285,
+       "y": 190,
+       "w": 230,
+       "h": 100,
+       "text": "the face value",
+       "size": 21,
+       "sub": "from maturity only",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Add the pieces up, and that is the bond's price: the present value of everything it pays. That's the whole formula. Nothing more.",
+     "do": [
+      {
+       "hl": "p"
+      },
+      {
+       "box": "b3",
+       "x": 530,
+       "y": 190,
+       "w": 230,
+       "h": 100,
+       "text": "the price P",
+       "size": 21,
+       "sub": "all of it, added up",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Mathematicians write the coupon part with a sum sign, sigma, which just means add up every coupon from period 1 to period n.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 370,
+       "size": 34,
+       "tone": "amber",
+       "parts": [
+        [
+         "P = ",
+         "P"
+        ],
+        [
+         "Σ C/(1+y)ᵗ",
+         "sum",
+         "blue"
+        ],
+        [
+         " + ",
+         "pl"
+        ],
+        [
+         "F/(1+y)ⁿ",
+         "f",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The worked example",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's price our friend's bond with real numbers. Face value $1,000, a $40 coupon, five years, and the market wants a 5% yield.",
+     "speak": "Let's price our friend's bond with real numbers. Face value 1000 dollars, a 40 dollars coupon, five years, and the market wants a 5 percent yield.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "5 years, 4% coupon, at a 5% yield",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 80,
+       "text": "38.10 + 36.28 + 34.55 + 32.91 + 31.34",
+       "size": 24,
+       "sub": "= 173.18",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Add up the five shrunk coupons: $173.18.",
+     "speak": "Add up the five shrunk coupons: 173 dollars 18.",
+     "do": [
+      {
+       "pulse": "w1"
+      }
+     ]
+    },
+    {
+     "say": "Now the face value. 1.05 to the power of five is about 1.27628. So $1,000 divided by that is about $783.53.",
+     "speak": "Now the face value. 1 point nought five to the power of five is about 1 point two seven six two eight. So 1000 dollars divided by that is about 783 dollars 53.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 80,
+       "text": "1,000 ÷ 1.05⁵ = 1,000 ÷ 1.27628",
+       "size": 24,
+       "sub": "≈ 783.53",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Add the two pieces: $173.18 plus $783.53 is $956.71.",
+     "speak": "Add the two pieces: 173 dollars 18 plus 783 dollars 53 is 956 dollars 71.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 160,
+       "y": 270,
+       "w": 480,
+       "h": 80,
+       "text": "P = 173.18 + 783.53",
+       "size": 26,
+       "sub": "= $956.71",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Notice it's below the $1,000 face value. That's because the bond's 4% coupon is stingier than the 5% the market demands. Just like the friend's deal against the bank.",
+     "speak": "Notice it's below the 1000 dollars face value. That's because the bond's 4 percent coupon is stingier than the 5 percent the market demands. Just like the friend's deal against the bank.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 395,
+       "text": "price below face: the coupon (4%) is below the yield (5%)",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Change the yield",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "At a 5% yield, this bond is worth $956.71. Now, what is it worth if the yield drops to 4%, the same as its coupon rate? Pause and decide.",
+     "speak": "At a 5 percent yield, this bond is worth 956 dollars 71. Now, what is it worth if the yield drops to 4 percent, the same as its coupon rate? Pause and decide.",
+     "ask": {
+      "q": "The 4% bond is worth $956.71 at a 5% yield. What is it worth at a 4% yield?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same bond, different yields",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "y5",
+       "x": 520,
+       "y": 90,
+       "w": 250,
+       "h": 90,
+       "text": "yield 5%",
+       "size": 24,
+       "sub": "$956.71",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Exactly $1,000. When the yield equals the coupon rate, each $40 coupon pays exactly the 4% the market demands. There's nothing to make up in the price.",
+     "speak": "Exactly 1000 dollars. When the yield equals the coupon rate, each 40 dollars coupon pays exactly the 4 percent the market demands. There's nothing to make up in the price.",
+     "do": [
+      {
+       "box": "y4",
+       "x": 270,
+       "y": 90,
+       "w": 230,
+       "h": 90,
+       "text": "yield 4%",
+       "size": 24,
+       "sub": "$1,000.00",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now try 3%. The coupon beats the yield, so the price rises above face, to $1,045.80.",
+     "speak": "Now try 3 percent. The coupon beats the yield, so the price rises above face, to 1045 dollars 80.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 30,
+       "y": 90,
+       "w": 220,
+       "h": 90,
+       "text": "yield 3%",
+       "size": 24,
+       "sub": "$1,045.80",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Look at the row. The cash flows never changed. The coupons are still $40 and the face is still $1,000. Only the rate we shrink them at changed.",
+     "speak": "Look at the row. The cash flows never changed. The coupons are still 40 dollars and the face is still 1000 dollars. Only the rate we shrink them at changed.",
+     "do": [
+      {
+       "note": "n0",
+       "x": 400,
+       "y": 250,
+       "text": "yield up → price down",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 310,
+       "text": "same payments, different discount rate",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Par, premium and discount",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That gives us three names. When the coupon rate equals the yield, the price equals the face value. That's called a par bond.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three kinds of bond",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 120,
+       "text": "PAR\nP = F",
+       "size": 24,
+       "sub": "coupon = yield",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "When the coupon rate is above the yield, people pay extra for the richer coupon. The price goes above face value. That's a premium bond.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 120,
+       "text": "PREMIUM\nP > F",
+       "size": 24,
+       "sub": "coupon > yield",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "When the coupon is below the yield, the price falls below face. That's a discount bond. The buyer makes up for the weak coupon by buying cheap and getting the full face value back at the end.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 120,
+       "text": "DISCOUNT\nP < F",
+       "size": 24,
+       "sub": "coupon < yield",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. A bond has a 6% coupon rate, and its yield is 4.5%. Does it trade above, below or at face value? Pause and decide.",
+     "speak": "Your turn. A bond has a 6 percent coupon rate, and its yield is 4 point five percent. Does it trade above, below or at face value? Pause and decide.",
+     "ask": {
+      "q": "Coupon rate 6%, yield 4.5%. Above, below or at face value?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "qq",
+       "x": 150,
+       "y": 240,
+       "w": 500,
+       "h": 80,
+       "text": "coupon 6%, yield 4.5%",
+       "size": 24,
+       "sub": "above, below or at face?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Above face value: a premium bond. Its 6% coupon is richer than the 4.5% the market requires. So buyers pay more than face, until the higher price brings their return back down to 4.5%.",
+     "speak": "Above face value: a premium bond. Its 6 percent coupon is richer than the 4 point five percent the market requires. So buyers pay more than face, until the higher price brings their return back down to 4 point five percent.",
+     "do": [
+      {
+       "sub": "qq",
+       "text": "→ premium: price above face"
+      },
+      {
+       "pulse": "k2"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 380,
+       "text": "same formula every time: only coupon rate vs yield changes",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Yield up, price down",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's price this same bond at every yield from nearly zero to 10%, and draw it.",
+     "speak": "Now let's price this same bond at every yield from nearly zero to 10 percent, and draw it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the price-yield curve",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "py",
+       "x": 50,
+       "y": 70,
+       "w": 470,
+       "h": 350,
+       "title": "5-year, 4% bond: price at each yield",
+       "xd": [
+        0,
+        10.5
+       ],
+       "yd": [
+        740,
+        1220
+       ],
+       "yt": [
+        [
+         800,
+         "$800"
+        ],
+        [
+         1000,
+         "$1,000"
+        ],
+        [
+         1200,
+         "$1,200"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         2,
+         "2%"
+        ],
+        [
+         4,
+         "4%"
+        ],
+        [
+         6,
+         "6%"
+        ],
+        [
+         8,
+         "8%"
+        ],
+        [
+         10,
+         "10%"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "series": "pc",
+       "chart": "py",
+       "pts": [
+        [
+         0.2,
+         1188.9
+        ],
+        [
+         0.4,
+         1177.9
+        ],
+        [
+         0.6,
+         1167.0
+        ],
+        [
+         0.8,
+         1156.2
+        ],
+        [
+         1.0,
+         1145.6
+        ],
+        [
+         1.2,
+         1135.1
+        ],
+        [
+         1.4,
+         1124.7
+        ],
+        [
+         1.6,
+         1114.4
+        ],
+        [
+         1.8,
+         1104.3
+        ],
+        [
+         2.0,
+         1094.3
+        ],
+        [
+         2.2,
+         1084.4
+        ],
+        [
+         2.4,
+         1074.5
+        ],
+        [
+         2.6,
+         1064.9
+        ],
+        [
+         2.8,
+         1055.3
+        ],
+        [
+         3.0,
+         1045.8
+        ],
+        [
+         3.2,
+         1036.4
+        ],
+        [
+         3.4,
+         1027.2
+        ],
+        [
+         3.6,
+         1018.0
+        ],
+        [
+         3.8,
+         1009.0
+        ],
+        [
+         4.0,
+         1000.0
+        ],
+        [
+         4.2,
+         991.1
+        ],
+        [
+         4.4,
+         982.4
+        ],
+        [
+         4.6,
+         973.7
+        ],
+        [
+         4.8,
+         965.2
+        ],
+        [
+         5.0,
+         956.7
+        ],
+        [
+         5.2,
+         948.3
+        ],
+        [
+         5.4,
+         940.1
+        ],
+        [
+         5.6,
+         931.9
+        ],
+        [
+         5.8,
+         923.8
+        ],
+        [
+         6.0,
+         915.8
+        ],
+        [
+         6.2,
+         907.8
+        ],
+        [
+         6.4,
+         900.0
+        ],
+        [
+         6.6,
+         892.2
+        ],
+        [
+         6.8,
+         884.6
+        ],
+        [
+         7.0,
+         877.0
+        ],
+        [
+         7.2,
+         869.5
+        ],
+        [
+         7.4,
+         862.1
+        ],
+        [
+         7.6,
+         854.7
+        ],
+        [
+         7.8,
+         847.5
+        ],
+        [
+         8.0,
+         840.3
+        ],
+        [
+         8.2,
+         833.2
+        ],
+        [
+         8.4,
+         826.2
+        ],
+        [
+         8.6,
+         819.2
+        ],
+        [
+         8.8,
+         812.3
+        ],
+        [
+         9.0,
+         805.5
+        ],
+        [
+         9.2,
+         798.8
+        ],
+        [
+         9.4,
+         792.1
+        ],
+        [
+         9.6,
+         785.5
+        ],
+        [
+         9.8,
+         779.0
+        ],
+        [
+         10.0,
+         772.6
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1800,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Here are our three points. At 3%, a premium of $1,045.80. At 4%, par. At 5%, the discount price of $956.71.",
+     "speak": "Here are our three points. At 3 percent, a premium of 1045 dollars 80. At 4 percent, par. At 5 percent, the discount price of 956 dollars 71.",
+     "do": [
+      {
+       "dot": "d3",
+       "chart": "py",
+       "at": [
+        3,
+        1045.8
+       ],
+       "text": "3%: $1,045.80",
+       "dx": 10,
+       "dy": -12,
+       "anchor": "start",
+       "tone": "green"
+      },
+      {
+       "dot": "d4",
+       "chart": "py",
+       "at": [
+        4,
+        1000
+       ],
+       "text": "4%: par",
+       "dx": 10,
+       "dy": -12,
+       "anchor": "start",
+       "tone": "blue"
+      },
+      {
+       "dot": "d5",
+       "chart": "py",
+       "at": [
+        5,
+        956.71
+       ],
+       "text": "5%: $956.71",
+       "dx": 10,
+       "dy": -12,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Price and yield move in opposite directions. The lesson says always, with no exceptions, for a plain fixed-coupon bond. Why can it be so sure? Pause and think about the formula.",
+     "ask": {
+      "q": "Why must a plain bond's price fall whenever its yield rises, with no exceptions?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "w1",
+       "x": 545,
+       "y": 80,
+       "w": 225,
+       "h": 110,
+       "text": "yield up,\nprice down",
+       "size": 22,
+       "sub": "always?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Look at the formula. Every single payment is divided by one plus y, raised to some power. Raise y, and every one of those dividers gets bigger, so every piece shrinks. There's no piece that can grow. So the total must fall.",
+     "do": [
+      {
+       "sub": "w1",
+       "text": "every piece shrinks"
+      },
+      {
+       "box": "w2",
+       "x": 545,
+       "y": 210,
+       "w": 225,
+       "h": 100,
+       "text": "not a tendency",
+       "size": 22,
+       "sub": "it's the algebra",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One more thing. The curve bends. It isn't a straight line. That bend is called convexity, and it's the subject of the next lesson, Duration and Convexity.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 545,
+       "y": 330,
+       "w": 225,
+       "h": 90,
+       "text": "the curve bends",
+       "size": 22,
+       "sub": "= convexity (next)",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Run it backwards: YTM",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far, we were told the yield and worked out the price. In real markets, it usually runs the other way. The bond is already trading, and you can see its price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "yield to maturity: solve for the rate",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "price",
+         "pm",
+         "amber"
+        ],
+        [
+         " = Σ C/(1+",
+         "a"
+        ],
+        [
+         "YTM",
+         "y1",
+         "green"
+        ],
+        [
+         ")ᵗ + F/(1+",
+         "b"
+        ],
+        [
+         "YTM",
+         "y2",
+         "green"
+        ],
+        [
+         ")ⁿ",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the question becomes: what single rate, applied to every payment, makes the formula give exactly that price? That rate is the yield to maturity, or YTM.",
+     "speak": "So the question becomes: what single rate, applied to every payment, makes the formula give exactly that price? That rate is the yield to maturity, or Y T M.",
+     "do": [
+      {
+       "hl": "m",
+       "part": "pm",
+       "tone": "amber"
+      },
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 165,
+       "w": 320,
+       "h": 80,
+       "text": "the market price",
+       "size": 22,
+       "sub": "known: you can see it",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The price is now the known input. The yield is the unknown we solve for.",
+     "do": [
+      {
+       "hl": "m",
+       "part": [
+        "y1",
+        "y2"
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "k2",
+       "x": 420,
+       "y": 165,
+       "w": 320,
+       "h": 80,
+       "text": "the YTM",
+       "size": 22,
+       "sub": "unknown: solve for it",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Like a speed sign that puts a car and a bike on one scale, YTM puts a 5-year and a 10-year bond on one scale. That's why desks watch the 10-year yield, not its price.",
+     "speak": "Like a speed sign that puts a car and a bike on one scale, Y T M puts a 5-year and a 10-year bond on one scale. That's why desks watch the 10-year yield, not its price.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "box": "k3",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 70,
+       "text": "one number to compare any two bonds",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "One catch to remember. YTM is the return you earn if you buy at that price, hold to the end, and reinvest every coupon at that same rate. Real life rarely does that last part. We'll come back to it in the pitfalls.",
+     "speak": "One catch to remember. Y T M is the return you earn if you buy at that price, hold to the end, and reinvest every coupon at that same rate. Real life rarely does that last part. We'll come back to it in the pitfalls.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 385,
+       "text": "assumes: held to maturity, coupons reinvested at the YTM",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "No neat formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do you solve for the yield? For a one-period bond, it's easy algebra. The price equals coupon plus face, divided by one plus y. Rearrange, and y is coupon plus face, over price, minus one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why there's no shortcut",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "n1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "1 period: easy",
+       "size": 22,
+       "sub": "y = (C+F)/P − 1",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For two periods, y appears squared. It's a quadratic, still solvable with a formula.",
+     "do": [
+      {
+       "box": "n2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "2 periods: a quadratic",
+       "size": 22,
+       "sub": "still has a formula",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For three or four periods, formulas do exist, named after Cardano and Ferrari, but they're far too messy to use.",
+     "do": [
+      {
+       "box": "n3",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "3-4 periods",
+       "size": 22,
+       "sub": "formulas exist, too messy",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And from five periods on, a result called the Abel-Ruffini theorem says there is no general formula at all.",
+     "speak": "And from five periods on, a result called the Abel Ruffini theorem says there is no general formula at all.",
+     "do": [
+      {
+       "box": "n4",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "5+ periods",
+       "size": 22,
+       "sub": "no general formula",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So for any real bond, you search. Guess a yield, and refine it step by step until the formula's price matches the market's.",
+     "do": [
+      {
+       "box": "n5",
+       "x": 140,
+       "y": 290,
+       "w": 520,
+       "h": 90,
+       "text": "guess → price it → adjust → repeat",
+       "size": 24,
+       "sub": "an iterative search",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Guess and refine",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the search in action. Say our 5-year, 4% bond is trading at $1,021. What yield does that price imply?",
+     "speak": "Here's the search in action. Say our 5-year, 4 percent bond is trading at 1021 dollars. What yield does that price imply?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "finding the yield behind $1,021",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "nr",
+       "x": 40,
+       "y": 70,
+       "w": 460,
+       "h": 350,
+       "title": "price of the 4% bond, near 3% to 4.5%",
+       "xd": [
+        3.0,
+        4.5
+       ],
+       "yd": [
+        970,
+        1050
+       ],
+       "yt": [
+        [
+         980,
+         "980"
+        ],
+        [
+         1000,
+         "1,000"
+        ],
+        [
+         1021,
+         "1,021"
+        ],
+        [
+         1040,
+         "1,040"
+        ]
+       ],
+       "xt": [
+        [
+         3,
+         "3%"
+        ],
+        [
+         3.5,
+         "3.5%"
+        ],
+        [
+         4,
+         "4%"
+        ],
+        [
+         4.5,
+         "4.5%"
+        ]
+       ],
+       "pl": 52
+      },
+      {
+       "series": "nc",
+       "chart": "nr",
+       "pts": [
+        [
+         3.0,
+         1045.8
+        ],
+        [
+         3.05,
+         1043.45
+        ],
+        [
+         3.1,
+         1041.1
+        ],
+        [
+         3.15,
+         1038.76
+        ],
+        [
+         3.2,
+         1036.43
+        ],
+        [
+         3.25,
+         1034.1
+        ],
+        [
+         3.3,
+         1031.79
+        ],
+        [
+         3.35,
+         1029.47
+        ],
+        [
+         3.4,
+         1027.17
+        ],
+        [
+         3.45,
+         1024.87
+        ],
+        [
+         3.5,
+         1022.58
+        ],
+        [
+         3.55,
+         1020.29
+        ],
+        [
+         3.6,
+         1018.01
+        ],
+        [
+         3.65,
+         1015.74
+        ],
+        [
+         3.7,
+         1013.47
+        ],
+        [
+         3.75,
+         1011.21
+        ],
+        [
+         3.8,
+         1008.95
+        ],
+        [
+         3.85,
+         1006.71
+        ],
+        [
+         3.9,
+         1004.46
+        ],
+        [
+         3.95,
+         1002.23
+        ],
+        [
+         4.0,
+         1000.0
+        ],
+        [
+         4.05,
+         997.78
+        ],
+        [
+         4.1,
+         995.56
+        ],
+        [
+         4.15,
+         993.35
+        ],
+        [
+         4.2,
+         991.15
+        ],
+        [
+         4.25,
+         988.95
+        ],
+        [
+         4.3,
+         986.76
+        ],
+        [
+         4.35,
+         984.57
+        ],
+        [
+         4.4,
+         982.39
+        ],
+        [
+         4.45,
+         980.22
+        ],
+        [
+         4.5,
+         978.05
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1200,
+       "width": 3
+      },
+      {
+       "series": "mk",
+       "chart": "nr",
+       "pts": [
+        [
+         3.0,
+         1021
+        ],
+        [
+         4.5,
+         1021
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "Start with a cheap guess: the coupon rate, 4%. At 4%, the formula gives exactly $1,000, because it's a par bond. The gap is $1,000 minus $1,021, which is minus $21. Our price is too low, so our yield guess is too high.",
+     "speak": "Start with a cheap guess: the coupon rate, 4 percent. At 4 percent, the formula gives exactly 1000 dollars, because it's a par bond. The gap is 1000 dollars minus 1021 dollars, which is minus 21 dollars. Our price is too low, so our yield guess is too high.",
+     "do": [
+      {
+       "dot": "g0",
+       "chart": "nr",
+       "at": [
+        4,
+        1000
+       ],
+       "text": "guess 4%: $1,000",
+       "dx": 14,
+       "dy": 26,
+       "anchor": "start",
+       "tone": "red"
+      },
+      {
+       "box": "s1",
+       "x": 520,
+       "y": 75,
+       "w": 250,
+       "h": 80,
+       "text": "gap at 4%",
+       "size": 21,
+       "sub": "1,000 − 1,021 = −21",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Next, measure the slope. Price it at 3.9% and at 4.1%: $1,004.46 and $995.56. That gives a slope of about minus 4,452 dollars per unit of yield.",
+     "speak": "Next, measure the slope. Price it at 3 point nine percent and at 4 point one percent: 1004 dollars 46 and 995 dollars 56. That gives a slope of about minus 4452 dollars per unit of yield.",
+     "do": [
+      {
+       "series": "tg",
+       "chart": "nr",
+       "pts": [
+        [
+         3.35,
+         1028.94
+        ],
+        [
+         4.5,
+         977.74
+        ]
+       ],
+       "tone": "purple",
+       "width": 2
+      },
+      {
+       "box": "s2",
+       "x": 520,
+       "y": 170,
+       "w": 250,
+       "h": 80,
+       "text": "slope at 4%",
+       "size": 21,
+       "sub": "≈ −4,452",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Follow that slope until it hits $1,021. The new guess is 4% minus 21 over 4,452, which is about 3.53%.",
+     "speak": "Follow that slope until it hits 1021 dollars. The new guess is 4 percent minus 21 over 4452, which is about 3 point five three percent.",
+     "do": [
+      {
+       "dot": "g1",
+       "chart": "nr",
+       "at": [
+        3.53,
+        1021
+       ],
+       "text": "3.53%",
+       "dx": -8,
+       "dy": -14,
+       "anchor": "end",
+       "tone": "green"
+      },
+      {
+       "box": "s3",
+       "x": 520,
+       "y": 265,
+       "w": 250,
+       "h": 80,
+       "text": "new guess",
+       "size": 19,
+       "sub": "0.04 − 21/4,452 ≈ 3.53%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "At 3.53%, the price is much closer to $1,021. Repeat once or twice more, and it lands on the true yield. This is Newton-Raphson, the method behind the YTM on every pricing screen.",
+     "speak": "At 3 point five three percent, the price is much closer to 1021 dollars. Repeat once or twice more, and it lands on the true yield. This is Newton Raphson, the method behind the Y T M on every pricing screen.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 520,
+       "y": 360,
+       "w": 250,
+       "h": 60,
+       "text": "repeat → the YTM",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Current yield is not YTM",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a quicker number that also gets called the yield: the current yield. It's just the yearly coupon divided by today's price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two different \"yields\"",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "cy",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "current yield = ",
+         "a"
+        ],
+        [
+         "annual coupon",
+         "c",
+         "blue"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "price",
+         "p",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take a 10-year bond with $1,000 face value, a $50 coupon, trading at $1,100. Its current yield is 50 over 1,100, or 4.55%. Is the yearly return from holding it to the end more or less than 4.55%? Pause and decide.",
+     "speak": "Take a 10-year bond with 1000 dollars face value, a 50 dollars coupon, trading at 1100 dollars. Its current yield is 50 over 1100, or 4 point five five percent. Is the yearly return from holding it to the end more or less than 4 point five five percent? Pause and decide.",
+     "ask": {
+      "q": "$50 coupon, bought at $1,100, $1,000 back in 10 years. Is the return to maturity more or less than 4.55%?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 150,
+       "w": 320,
+       "h": 90,
+       "text": "current yield",
+       "size": 22,
+       "sub": "50 ÷ 1,100 = 4.55%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Less. The YTM is about 3.78%. You pay $1,100, but you only get $1,000 back. That's $100 of premium you're certain to lose, about $10 a year. Current yield forgets it.",
+     "speak": "Less. The Y T M is about 3 point seven eight percent. You pay 1100 dollars, but you only get 1000 dollars back. That's 100 dollars of premium you're certain to lose, about 10 dollars a year. Current yield forgets it.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 150,
+       "w": 320,
+       "h": 90,
+       "text": "yield to maturity",
+       "size": 22,
+       "sub": "≈ 3.78%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "That steady drift toward face value is called the pull to par. A rough shortcut shows where it enters. The coupon, minus $10 a year, over the average amount invested: 40 over 1,050, about 3.81%.",
+     "speak": "That steady drift toward face value is called the pull to par. A rough shortcut shows where it enters. The coupon, minus 10 dollars a year, over the average amount invested: 40 over 1050, about 3 point eight one percent.",
+     "do": [
+      {
+       "eq": "ap",
+       "x": 400,
+       "y": 300,
+       "size": 34,
+       "parts": [
+        [
+         "YTM ≈ ",
+         "a"
+        ],
+        [
+         "(50 − 10)",
+         "top",
+         "amber"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "1,050",
+         "bot",
+         "blue"
+        ],
+        [
+         " ≈ 3.81%",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And the mirror image. The same bond at $900 has a current yield of 5.56%, but a YTM of about 6.38%. Now the pull to par adds $100 of gain. The two only agree at par.",
+     "speak": "And the mirror image. The same bond at 900 dollars has a current yield of 5 point five six percent, but a Y T M of about 6 point three eight percent. Now the pull to par adds 100 dollars of gain. The two only agree at par.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 365,
+       "text": "at $900: current yield 5.56%, YTM ≈ 6.38%. Equal only at par.",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "This matters for data feeds. The 10-year yield most desks pull, DGS10, is read off the Treasury's par curve. It's a YTM-type yield. So a real note's coupon divided by its price won't reproduce it. It can be off by most of a percentage point.",
+     "speak": "This matters for data feeds. The 10-year yield most desks pull, D G S ten, is read off the Treasury's par curve. It's a Y T M-type yield. So a real note's coupon divided by its price won't reproduce it. It can be off by most of a percentage point.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 415,
+       "text": "DGS10 is a YTM-type yield: coupon ÷ price won't rebuild it",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Clean and dirty price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One practical detail. Our formula assumes you price the bond exactly on a coupon date. But bonds trade every business day, and most days fall between coupon dates.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "between coupon dates",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "hs",
+       "name": "house",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "buying mid-month",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Picture buying a house mid-month from someone who has already earned some rent. You owe them for those days. With a bond, that owed chunk is the part of the next coupon the seller has already earned. It's called accrued interest.",
+     "do": [
+      {
+       "box": "ai",
+       "x": 220,
+       "y": 90,
+       "w": 540,
+       "h": 80,
+       "text": "accrued interest",
+       "size": 22,
+       "sub": "the part of the next coupon the seller earned",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The dirty price is what the buyer actually pays: the clean price plus accrued interest. It's also called the full or invoice price.",
+     "do": [
+      {
+       "eq": "dp",
+       "x": 400,
+       "y": 250,
+       "size": 34,
+       "parts": [
+        [
+         "dirty price",
+         "d",
+         "red"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "clean price",
+         "c",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "accrued interest",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Trading screens quote the clean price. It moves smoothly with real changes in yield, instead of jumping by the coupon on every coupon date. On a coupon date, the two are the same, which is what our example assumed.",
+     "do": [
+      {
+       "box": "cl",
+       "x": 60,
+       "y": 310,
+       "w": 320,
+       "h": 90,
+       "text": "screens quote: clean",
+       "size": 22,
+       "sub": "moves smoothly",
+       "tone": "blue"
+      },
+      {
+       "box": "dt",
+       "x": 420,
+       "y": 310,
+       "w": 320,
+       "h": 90,
+       "text": "money settles: dirty",
+       "size": 22,
+       "sub": "clean + accrued",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "2022: only the rate moved",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, this actually happened. In 2020 and 2021, with rates near zero, huge amounts of debt were issued with very low coupons. Investors, banks and pension funds bought it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: 2022",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "h1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "inflation surges",
+       "size": 20,
+       "sub": "US prices +9.1%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then inflation took off. US consumer prices rose 9.1% in the year to June 2022, the fastest in four decades. The Federal Reserve began raising rates in March 2022, with 0.75 point moves at four meetings in a row, and ended the year between 4.25% and 4.50%.",
+     "speak": "Then inflation took off. U S consumer prices rose 9 point one percent in the year to June 2022, the fastest in four decades. The Federal Reserve began raising rates in March 2022, with nought point seven five point moves at four meetings in a row, and ended the year between 4 point two five percent and 4 point five percent.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "the Fed hikes",
+       "size": 20,
+       "sub": "4 × 0.75 in a row",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The 10-year Treasury yield went from about 1.5% at the start of the year to above 4% by October.",
+     "speak": "The 10-year Treasury yield went from about 1 point five percent at the start of the year to above 4 percent by October.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "10-year yield",
+       "size": 20,
+       "sub": "about 1.5% → above 4%",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "h2",
+        "h3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's the key. Nothing about any bond's promised payments changed. Every coupon and every face value stayed exactly as written. Only y in our formula moved, and every piece of the sum shrank.",
+     "do": [
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 240,
+       "size": 34,
+       "parts": [
+        [
+         "P = Σ C/(1+",
+         "a"
+        ],
+        [
+         "y",
+         "y",
+         "red"
+        ],
+        [
+         ")ᵗ + F/(1+",
+         "b"
+        ],
+        [
+         "y",
+         "y2",
+         "red"
+        ],
+        [
+         ")ⁿ",
+         "c"
+        ]
+       ]
+      },
+      {
+       "hl": "z",
+       "part": [
+        "y",
+        "y2"
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "zn",
+       "x": 400,
+       "y": 290,
+       "text": "C and F fixed. Only y moved.",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The broad US investment-grade bond index lost about 13% in 2022, its worst year on record. Funds holding long-dated Treasuries lost around 30%. Austria's 100-year bond, with a coupon under 1%, lost more than half its value from its peak.",
+     "speak": "The broad U S investment-grade bond index lost about 13 percent in 2022, its worst year on record. Funds holding long-dated Treasuries lost around 30 percent. Austria's 100-year bond, with a coupon under 1 percent, lost more than half its value from its peak.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 30,
+       "y": 320,
+       "w": 230,
+       "h": 90,
+       "text": "bond index",
+       "size": 20,
+       "sub": "about −13%: worst year",
+       "tone": "red"
+      },
+      {
+       "box": "o2",
+       "x": 285,
+       "y": 320,
+       "w": 230,
+       "h": 90,
+       "text": "long Treasury funds",
+       "size": 20,
+       "sub": "around −30%",
+       "tone": "red"
+      },
+      {
+       "box": "o3",
+       "x": 540,
+       "y": 320,
+       "w": 230,
+       "h": 90,
+       "text": "Austria 100-year",
+       "size": 20,
+       "sub": "lost over half",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One real bond",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run one real bond through our formula. The 10-year Treasury note sold in August 2020 pays a coupon of 0.625%, five-eighths of a percent.",
+     "speak": "Let's run one real bond through our formula. The 10-year Treasury note sold in August 2020 pays a coupon of nought point six two five percent, five-eighths of a percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the 0.625% note of August 2020",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "nt",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 350,
+       "title": "price per $100, about 8 years left",
+       "xd": [
+        0,
+        5.3
+       ],
+       "yd": [
+        70,
+        106
+       ],
+       "yt": [
+        [
+         75,
+         "$75"
+        ],
+        [
+         85,
+         "$85"
+        ],
+        [
+         95,
+         "$95"
+        ],
+        [
+         100,
+         "$100"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         1.5,
+         "1.5%"
+        ],
+        [
+         3,
+         "3%"
+        ],
+        [
+         4,
+         "4%"
+        ],
+        [
+         5,
+         "5%"
+        ]
+       ],
+       "pl": 52
+      },
+      {
+       "series": "ncv",
+       "chart": "nt",
+       "pts": [
+        [
+         0.0,
+         105.0
+        ],
+        [
+         0.25,
+         102.97
+        ],
+        [
+         0.5,
+         100.98
+        ],
+        [
+         0.75,
+         99.03
+        ],
+        [
+         1.0,
+         97.12
+        ],
+        [
+         1.25,
+         95.26
+        ],
+        [
+         1.5,
+         93.43
+        ],
+        [
+         1.75,
+         91.64
+        ],
+        [
+         2.0,
+         89.88
+        ],
+        [
+         2.25,
+         88.16
+        ],
+        [
+         2.5,
+         86.48
+        ],
+        [
+         2.75,
+         84.83
+        ],
+        [
+         3.0,
+         83.22
+        ],
+        [
+         3.25,
+         81.64
+        ],
+        [
+         3.5,
+         80.09
+        ],
+        [
+         3.75,
+         78.57
+        ],
+        [
+         4.0,
+         77.09
+        ],
+        [
+         4.25,
+         75.63
+        ],
+        [
+         4.5,
+         74.21
+        ],
+        [
+         4.75,
+         72.81
+        ],
+        [
+         5.0,
+         71.44
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1600,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "With about eight years left, that's 16 half-yearly payments of $0.3125 per $100 of face value. At a 1.5% yield, the formula prices it near $93.43.",
+     "speak": "With about eight years left, that's 16 half-yearly payments of 0 dollars.3125 per 100 dollars of face value. At a 1 point five percent yield, the formula prices it near 93 dollars 43.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 530,
+       "y": 80,
+       "w": 240,
+       "h": 90,
+       "text": "16 payments",
+       "size": 21,
+       "sub": "of $0.3125 per $100",
+       "tone": "blue"
+      },
+      {
+       "dot": "p1",
+       "chart": "nt",
+       "at": [
+        1.5,
+        93.43
+       ],
+       "text": "1.5%: $93.43",
+       "dx": 10,
+       "dy": -12,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "At a 4% yield, it's near $77.09. Same promises, a much lower price, just from the discount rate.",
+     "speak": "At a 4 percent yield, it's near 77 dollars 09. Same promises, a much lower price, just from the discount rate.",
+     "do": [
+      {
+       "dot": "p2",
+       "chart": "nt",
+       "at": [
+        4,
+        77.09
+       ],
+       "text": "4%: $77.09",
+       "dx": -12,
+       "dy": 24,
+       "anchor": "end",
+       "tone": "red"
+      },
+      {
+       "box": "r2",
+       "x": 530,
+       "y": 190,
+       "w": 240,
+       "h": 90,
+       "text": "yield 1.5% → 4%",
+       "size": 21,
+       "sub": "$93.43 → $77.09",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's a deep discount bond, for exactly the reason we learned: its coupon sits far below its yield.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 530,
+       "y": 300,
+       "w": 240,
+       "h": 110,
+       "text": "coupon 0.625%",
+       "size": 21,
+       "sub": "far below the yield",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Paper loss, real loss",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Banks that had parked deposits in low-coupon bonds sat on large unrealised losses: losses on paper, not yet taken.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "when you have to sell",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 50,
+       "y": 80,
+       "s": 0.9,
+       "label": "a bank",
+       "tone": "blue"
+      },
+      {
+       "box": "v1",
+       "x": 200,
+       "y": 85,
+       "w": 560,
+       "h": 80,
+       "text": "low-coupon bonds, bought near par",
+       "size": 22,
+       "sub": "now marked far below",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In March 2023, one of them, Silicon Valley Bank, sold about $21 billion of bonds to raise cash as deposits drained. It took an after-tax loss of about $1.8 billion.",
+     "speak": "In March 2023, one of them, Silicon Valley Bank, sold about 21 billion dollars of bonds to raise cash as deposits drained. It took an after-tax loss of about 1 point eight billion dollars.",
+     "do": [
+      {
+       "box": "v2",
+       "x": 200,
+       "y": 185,
+       "w": 560,
+       "h": 80,
+       "text": "SVB, March 2023: sold about $21bn",
+       "size": 22,
+       "sub": "after-tax loss about $1.8bn",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Paper losses became real ones. Depositors ran, and the bank failed within days.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 480,
+       "y": 300,
+       "text": "depositors ran → it failed within days",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson inside it. For a holder who can wait, a high-quality bond still pulls to par at maturity. The 2022 losses hurt whoever had to sell, or mark, before then. The formula prices the cash flows. It says nothing about whether you'll still own them when they arrive.",
+     "do": [
+      {
+       "box": "v3",
+       "x": 60,
+       "y": 335,
+       "w": 680,
+       "h": 80,
+       "text": "the formula prices the cash flows,",
+       "size": 24,
+       "sub": "not your ability to hold them",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pull to par",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's see the pull to par properly. Hold the yield fixed and let time pass. Here's our 4% bond priced at a 3% yield, and at a 5% yield, as the years run out.",
+     "speak": "Let's see the pull to par properly. Hold the yield fixed and let time pass. Here's our 4 percent bond priced at a 3 percent yield, and at a 5 percent yield, as the years run out.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "every bond ends at face value",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "pp",
+       "x": 50,
+       "y": 70,
+       "w": 480,
+       "h": 350,
+       "title": "4% bond, yield held fixed",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        940,
+        1060
+       ],
+       "yt": [
+        [
+         960,
+         "$960"
+        ],
+        [
+         1000,
+         "$1,000"
+        ],
+        [
+         1040,
+         "$1,040"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "5 yrs left"
+        ],
+        [
+         2.5,
+         ""
+        ],
+        [
+         5,
+         "maturity"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "series": "pr",
+       "chart": "pp",
+       "pts": [
+        [
+         0,
+         1045.8
+        ],
+        [
+         1,
+         1037.17
+        ],
+        [
+         2,
+         1028.29
+        ],
+        [
+         3,
+         1019.13
+        ],
+        [
+         4,
+         1009.71
+        ],
+        [
+         5,
+         1000.0
+        ]
+       ],
+       "tone": "green",
+       "ms": 1400,
+       "width": 3
+      },
+      {
+       "series": "ds",
+       "chart": "pp",
+       "pts": [
+        [
+         0,
+         956.71
+        ],
+        [
+         1,
+         964.54
+        ],
+        [
+         2,
+         972.77
+        ],
+        [
+         3,
+         981.41
+        ],
+        [
+         4,
+         990.48
+        ],
+        [
+         5,
+         1000.0
+        ]
+       ],
+       "tone": "red",
+       "ms": 1400,
+       "width": 3
+      },
+      {
+       "series": "par",
+       "chart": "pp",
+       "pts": [
+        [
+         0,
+         1000
+        ],
+        [
+         5,
+         1000
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "The premium bond's price glides down toward $1,000. The discount bond's price climbs up toward $1,000. At maturity, every bond pays exactly its face value, whatever it traded for along the way.",
+     "speak": "The premium bond's price glides down toward 1000 dollars. The discount bond's price climbs up toward 1000 dollars. At maturity, every bond pays exactly its face value, whatever it traded for along the way.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 550,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "premium",
+       "size": 21,
+       "sub": "glides down to par",
+       "tone": "green"
+      },
+      {
+       "box": "p2",
+       "x": 550,
+       "y": 190,
+       "w": 220,
+       "h": 90,
+       "text": "discount",
+       "size": 21,
+       "sub": "climbs up to par",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Traders holding premium bonds near maturity count on that slow decay, so they don't mistake it for a market move.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 550,
+       "y": 300,
+       "w": 220,
+       "h": 110,
+       "text": "expected decay",
+       "size": 21,
+       "sub": "not a market move",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How desks use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do professionals use all this? First, they quote yields, not prices. A trader says 4.32%, not $978.40, because yields compare across bonds.",
+     "speak": "So how do professionals use all this? First, they quote yields, not prices. A trader says 4 point three two percent, not 978 dollars 40, because yields compare across bonds.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "quote the yield",
+       "size": 22,
+       "sub": "4.32%, not $978.40",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, relative value. A 3% coupon bond and a 6% coupon bond can't be compared by price, but their yields can. Spread trades, buying one bond and selling another on the gap between their yields, are built on that.",
+     "speak": "Second, relative value. A 3 percent coupon bond and a 6 percent coupon bond can't be compared by price, but their yields can. Spread trades, buying one bond and selling another on the gap between their yields, are built on that.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "compare yields",
+       "size": 22,
+       "sub": "spread trades",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Third, nobody solves for the yield by hand. Every pricing library runs a search like the one we did.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "solvers, not hand maths",
+       "size": 22,
+       "sub": "Newton-Raphson, bisection",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Picture a fund holding 10-year notes. A hot inflation print lifts the 10-year yield by 15 basis points, which is 0.15 of a percentage point. Nobody needs a model to know the price went down.",
+     "speak": "Picture a fund holding 10-year notes. A hot inflation print lifts the 10-year yield by 15 basis points, which is nought point one five of a percentage point. Nobody needs a model to know the price went down.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "10-year +15 basis points",
+       "size": 22,
+       "sub": "price: down, instantly",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The real work is how much it fell. A long bond near par moves far more than one with a few coupons left. Measuring that is the job of duration and convexity, the next lesson.",
+     "do": [
+      {
+       "box": "u5",
+       "x": 140,
+       "y": 300,
+       "w": 520,
+       "h": 90,
+       "text": "which way: this lesson",
+       "size": 24,
+       "sub": "how much: Duration & Convexity",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common mistakes. First, treating YTM as a guaranteed return. It assumes every coupon is reinvested at that same rate, and the bond is held to the end without default. Rates move, so coupons get reinvested at whatever rate exists then. That gap is called reinvestment risk.",
+     "speak": "Four common mistakes. First, treating Y T M as a guaranteed return. It assumes every coupon is reinvested at that same rate, and the bond is held to the end without default. Rates move, so coupons get reinvested at whatever rate exists then. That gap is called reinvestment risk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where this goes wrong",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "1. YTM is not\na guaranteed return",
+       "size": 22,
+       "sub": "reinvestment risk",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, mixing up the coupon rate and the yield. The coupon rate is fixed when the bond is issued and never changes. The yield moves every time the price moves. They only match for a par bond.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "2. coupon rate\n≠ yield",
+       "size": 22,
+       "sub": "only equal at par",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, forgetting clean and dirty price. Comparing a clean quote to a settlement amount without adding the accrued interest back gives a small but steady error.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 40,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "3. clean ≠ dirty",
+       "size": 22,
+       "sub": "add accrued interest back",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, trusting the search to always work. Newton-Raphson can fail, swing back and forth, or jump to a yield below minus 100%, where the formula breaks. Real systems fence it into a sensible range, with a slower, safer fallback like bisection.",
+     "speak": "Fourth, trusting the search to always work. Newton Raphson can fail, swing back and forth, or jump to a yield below minus 100 percent, where the formula breaks. Real systems fence it into a sensible range, with a slower, safer fallback like bisection.",
+     "do": [
+      {
+       "box": "e4",
+       "x": 410,
+       "y": 245,
+       "w": 350,
+       "h": 150,
+       "text": "4. the search\ncan misbehave",
+       "size": 22,
+       "sub": "bound it, fall back",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A tempting idea after a lesson on yields: the 10-year just jumped, so currencies will run wild. This desk tested that, using big days in DGS10 from 2011 to 2026, on EUR/USD, USD/JPY and GBP/USD.",
+     "speak": "A tempting idea after a lesson on yields: the 10-year just jumped, so currencies will run wild. This desk tested that, using big days in D G S ten from 2011 to 2026, on euro dollar, dollar yen and sterling dollar.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "x1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 80,
+       "text": "a big 10-year day → a wider FX session?",
+       "size": 24,
+       "sub": "yield-move-fx-range",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The test was re-run in November 2026, and the answer has moved. After a big 10-year day, the next FX session did run somewhat wider on all three pairs, about 10% more than a usual day's range.",
+     "speak": "The test was re-run in November 2026, and the answer has moved. After a big 10-year day, the next F X session did run somewhat wider on all three pairs, about 10 percent more than a usual day's range.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 60,
+       "y": 175,
+       "w": 320,
+       "h": 110,
+       "text": "a little wider",
+       "size": 22,
+       "sub": "about +10% of usual range",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But it didn't pass the full check, because the early half of the years did not clear. And almost all the extra width came after the yield fell, not after it rose.",
+     "do": [
+      {
+       "box": "x3",
+       "x": 420,
+       "y": 175,
+       "w": 320,
+       "h": 110,
+       "text": "full check failed",
+       "size": 22,
+       "sub": "mostly after yield falls",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the verdict is: too small to tell. Don't say a big rates day means a wild FX session. And it never says which way a currency goes. The lesson's own box still says nothing found. That box is out of date.",
+     "speak": "So the verdict is: too small to tell. Don't say a big rates day means a wild F X session. And it never says which way a currency goes. The lesson's own box still says nothing found. That box is out of date.",
+     "do": [
+      {
+       "box": "x4",
+       "x": 160,
+       "y": 310,
+       "w": 480,
+       "h": 90,
+       "text": "verdict: too small to tell",
+       "size": 24,
+       "sub": "and never which way",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A bond's price is just present value. Shrink every coupon from the date it lands, shrink the face value from maturity, and add them up.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "price = every payment, shrunk to today, added up",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The yield to maturity is that same formula run backwards. It's the one rate that makes the formula match the market price, found by guessing and refining.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "YTM = the one rate that matches the price",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And price and yield always move in opposite directions. Coupon equal to yield means par, above means premium, below means discount. In 2022, only the yield moved, and that was enough.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "yield up → price down: par, premium, discount",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live price-yield chart, a bond calculator and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: live chart, calculator and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

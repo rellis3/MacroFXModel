@@ -1,0 +1,5485 @@
+{
+ "slug": "action-expected-value",
+ "title": "Thinking in expected value, from scratch",
+ "lesson": "lessons/action-expected-value.html",
+ "minutes": 20,
+ "blurb": "Why a high win rate means nothing on its own: expected value in R, the break-even win rate, why moving the target can't create an edge, and how to build an honest probability from a small sample. No maths background needed.",
+ "sources": [
+  "lessons/action-expected-value.html",
+  "js/deskEvidence.js: yield-spread-sleeve, backtest-artifacts"
+ ],
+ "scenes": [
+  {
+   "title": "Two traders",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Meet two traders. The first is right seven times out of ten. But she takes profits quickly, and lets her losers run all the way to the stop.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "being right often vs making money",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "a",
+       "name": "person",
+       "x": 90,
+       "y": 75,
+       "s": 1.0,
+       "label": "Trader A",
+       "tone": "blue"
+      },
+      {
+       "box": "ad",
+       "x": 40,
+       "y": 220,
+       "w": 340,
+       "h": 100,
+       "text": "right 7 times in 10",
+       "sub": "small wins, full losses",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second is right only four times in ten. But he cuts every loser at the stop, and lets his winners run to twice what he risked.",
+     "do": [
+      {
+       "icon": "b",
+       "name": "person",
+       "x": 520,
+       "y": 75,
+       "s": 1.0,
+       "label": "Trader B",
+       "tone": "purple"
+      },
+      {
+       "box": "bd",
+       "x": 420,
+       "y": 220,
+       "w": 340,
+       "h": 100,
+       "text": "right 4 times in 10",
+       "sub": "wins are twice the loss",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Most people pick the first trader, because being right feels like skill. So which one actually makes money? Pause and decide.",
+     "ask": {
+      "q": "Trader A is right 70% of the time with small wins. Trader B is right 40% of the time with wins twice the loss. Who makes money?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 380,
+       "text": "which one makes money?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Count the money",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Count ten trades, with a loss costing one unit. Trader A wins seven times, each paying four tenths of a loss. That's 2.8 in, and three out. She's down 0.2.",
+     "speak": "Count ten trades, with a loss costing one unit. Trader A wins seven times, each paying four tenths of a loss. That's 2 point eight in, and three out. She's down nought point two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "ten trades each, a loss = 1 unit",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "m",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 300,
+       "title": "units won and lost over ten trades",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        -9,
+        9
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -6,
+         "−6"
+        ],
+        [
+         -3,
+         "−3"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "+3"
+        ],
+        [
+         6,
+         "+6"
+        ],
+        [
+         9,
+         "+9"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "A wins"
+        ],
+        [
+         1.9,
+         "A losses"
+        ],
+        [
+         3.1,
+         "B wins"
+        ],
+        [
+         4,
+         "B losses"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "ba",
+       "chart": "m",
+       "data": [
+        [
+         1,
+         2.8,
+         "+2.8",
+         "green"
+        ],
+        [
+         1.9,
+         -3,
+         "−3",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "note": "an",
+       "x": 220,
+       "y": 410,
+       "text": "A: −0.2",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Trader B wins four times, and each win pays two. That's eight units in, and six losses out. He's up two.",
+     "do": [
+      {
+       "bars": "bb",
+       "chart": "m",
+       "data": [
+        [
+         3.1,
+         8,
+         "+8",
+         "green"
+        ],
+        [
+         4,
+         -6,
+         "−6",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "note": "bn",
+       "x": 580,
+       "y": 410,
+       "text": "B: +2",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Weigh each outcome by its size, and the trader who is wrong most of the time is ahead. Expected value is that weighing, done before the trade.",
+     "do": [
+      {
+       "pulse": "bn"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A game of sweets",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the same idea, explained like you're five. You pay one sweet to play a game. Half the time you win three sweets. Half the time you win nothing.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pay 1 sweet to play",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "d",
+       "name": "dice",
+       "x": 60,
+       "y": 80,
+       "s": 1.1,
+       "label": "the game",
+       "tone": "amber"
+      },
+      {
+       "box": "g1",
+       "x": 250,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "half the time",
+       "sub": "win 3 sweets",
+       "tone": "green"
+      },
+      {
+       "box": "g2",
+       "x": 520,
+       "y": 80,
+       "w": 230,
+       "h": 80,
+       "text": "half the time",
+       "sub": "win nothing",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Play ten times. You pay ten sweets, and win about fifteen. You lost half your games, and still came out ahead, because the wins were big.",
+     "do": [
+      {
+       "box": "g3",
+       "x": 160,
+       "y": 230,
+       "w": 480,
+       "h": 80,
+       "text": "pay 10, win about 15",
+       "sub": "ahead by about 5",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "What matters is what you get back on average, not how often you win.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "the average matters, not how often you win",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From the card table",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The idea of weighing outcomes by their chances goes back to letters between Pascal and Fermat about gambling, in 1654.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from the card table to the trading desk",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "1654",
+       "sub": "Pascal and Fermat",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It reached trading through Edward Thorp. In Beat the Dealer, in 1962, he showed that a blackjack player who tracks the cards can tell when the next hand has a positive expected value, and bet more right then. Casinos changed their rules in response.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "1962: Thorp",
+       "sub": "Beat the Dealer",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For traders, the same arithmetic arrived in the 1990s as expectancy, written in R multiples, made popular by educators like Van Tharp.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "1990s",
+       "sub": "expectancy in R",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "h2",
+        "h3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On a desk, expected value is the gate between a view and a position. It decides whether the view, at this entry, stop, target and cost, is worth a trade at all. Then sizing takes over.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 260,
+       "w": 200,
+       "h": 80,
+       "text": "analysis",
+       "sub": "a view",
+       "tone": "blue"
+      },
+      {
+       "box": "f2",
+       "x": 300,
+       "y": 260,
+       "w": 200,
+       "h": 80,
+       "text": "expected value",
+       "sub": "worth a trade?",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "f3",
+       "x": 560,
+       "y": 260,
+       "w": 200,
+       "h": 80,
+       "text": "sizing",
+       "sub": "how big",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "f1",
+        "f2"
+       ]
+      },
+      {
+       "arrow": [
+        "f2",
+        "f3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Measure every trade in R",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, a unit. Call the amount you lose if your stop is hit one R. R is just one unit of risk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "R: one unit of risk",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 80,
+       "text": "stop hit = −1R",
+       "sub": "whatever the stop distance is",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Say you risk 40 pips, and the trade makes 100 pips. That's 100 divided by 40, a win of plus 2.5R. A stop-out is always minus 1R.",
+     "speak": "Say you risk 40 pips, and the trade makes 100 pips. That's 100 divided by 40, a win of plus 2 point five R. A stop-out is always minus 1 R.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 185,
+       "w": 680,
+       "h": 80,
+       "text": "risk 40 pips, make 100 pips",
+       "sub": "100 ÷ 40 = +2.5R",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "R lets a 10-pip scalp and a 300-pip swing be judged on one scale. And it gives us the payoff ratio, b: the average win divided by the average loss.",
+     "speak": "R lets a 10 pip scalp and a 300 pip swing be judged on one scale. And it gives us the payoff ratio, b: the average win divided by the average loss.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 290,
+       "w": 680,
+       "h": 80,
+       "text": "b = average win ÷ average loss",
+       "sub": "the payoff ratio",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The expected value formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the formula, one piece at a time. p is your win rate. First, what the winners bring: how often you win, times what a win pays. For Trader B, 0.4 times 2 is 0.8.",
+     "speak": "Now the formula, one piece at a time. p is your win rate. First, what the winners bring: how often you win, times what a win pays. For Trader B, nought point four times 2 is nought point eight.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "expected value per trade, in R",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 40,
+       "parts": [
+        [
+         "E = ",
+         "E"
+        ],
+        [
+         "p·b",
+         "pb",
+         "green"
+        ],
+        [
+         "  −  ",
+         "m1",
+         null,
+         true
+        ],
+        [
+         "(1 − p)",
+         "lp",
+         "red",
+         true
+        ],
+        [
+         "  −  ",
+         "m2",
+         null,
+         true
+        ],
+        [
+         "c",
+         "c",
+         "blue",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "pb",
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "what the winners bring",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then what the losers take: how often you lose, times one R. B loses 60 percent of the time. 0.8 minus 0.6 is plus 0.2R a trade. Trader A: 0.28 minus 0.30, which is minus 0.02R.",
+     "speak": "Then what the losers take: how often you lose, times one R. B loses 60 percent of the time. nought point eight minus nought point six is plus nought point two R a trade. Trader A: nought point two eight minus nought point three nought, which is minus nought point nought two R.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "m1",
+        "lp"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "lp",
+       "tone": "red"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 170,
+       "text": "what the losers take",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Last, the toll. c is the cost of the trade, spread, slippage and commission, in R. It's paid on every trade, win or lose.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "m2",
+        "c"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "c",
+       "tone": "blue"
+      },
+      {
+       "hide": "n2"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 170,
+       "text": "the toll, paid every time",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "With a cost of 0.05R, Trader B makes plus 0.15R a trade, and Trader A loses 0.07R. Over 100 trades, A expects to lose about 7R, and B to make about 15R.",
+     "speak": "With a cost of nought point nought five R, Trader B makes plus nought point one five R a trade, and Trader A loses nought point nought seven R. Over 100 trades, A expects to lose about 7 R, and B to make about 15 R.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "hide": "n3"
+      },
+      {
+       "box": "ta",
+       "x": 60,
+       "y": 220,
+       "w": 320,
+       "h": 110,
+       "text": "A: 70% at 0.4R",
+       "sub": "−0.02R, or −0.07R after cost",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "tb",
+       "x": 420,
+       "y": 220,
+       "w": 320,
+       "h": 110,
+       "text": "B: 40% at 2R",
+       "sub": "+0.20R, or +0.15R after cost",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "note": "n4",
+       "x": 400,
+       "y": 380,
+       "text": "per 100 trades: A about −7R, B about +15R",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The break-even win rate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every payoff has a line you must clear. Set the expected value to zero, and solve for the win rate. We call it p star, the break-even win rate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "set E = 0 and solve for p",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "p·b − (1 − p) − c = 0",
+         "a",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 180,
+       "size": 42,
+       "parts": [
+        [
+         "p* = ",
+         "ps",
+         "green"
+        ],
+        [
+         "(1 + c)",
+         "num",
+         "red",
+         true
+        ],
+        [
+         " / ",
+         "sl",
+         null,
+         true
+        ],
+        [
+         "(1 + b)",
+         "den",
+         "blue",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top, one plus c: a loss plus the toll, what each losing trade really costs. Underneath, one plus b: the swing between a win and a loss.",
+     "do": [
+      {
+       "reveal": "s",
+       "part": [
+        "num",
+        "sl",
+        "den"
+       ]
+      },
+      {
+       "hl": "s",
+       "part": [
+        "num",
+        "den"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "k1",
+       "x": 60,
+       "y": 228,
+       "w": 320,
+       "h": 74,
+       "text": "1 + c",
+       "sub": "what a loss really costs",
+       "tone": "red"
+      },
+      {
+       "box": "k2",
+       "x": 420,
+       "y": 228,
+       "w": 320,
+       "h": 74,
+       "text": "1 + b",
+       "sub": "the win-loss swing",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "With no cost, a 2R target needs 33.3 percent to break even. A half-R target needs 66.7 percent. Trader A's 0.4R needs 71.4 percent, and she's at 70.",
+     "speak": "With no cost, a 2 R target needs 33 point three percent to break even. A half-R target needs 66 point seven percent. Trader A's nought point four R needs 71 point four percent, and she's at 70.",
+     "do": [
+      {
+       "hl": "s"
+      },
+      {
+       "box": "k3",
+       "x": 60,
+       "y": 318,
+       "w": 680,
+       "h": 74,
+       "text": "2R: 33.3%  ·  0.5R: 66.7%  ·  0.4R: 71.4%",
+       "sub": "no cost",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So your edge is the gap between your win rate and p star. Not the win rate itself. A high hit rate with small wins isn't safer. It just has a higher bar to clear.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 424,
+       "text": "edge = p − p*",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Costs raise the bar",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a puzzle from the lesson. Trader A needs 71.4 percent with no cost. Add a cost of 0.05R per trade. What win rate does she need now? Pause and work it out.",
+     "speak": "Here's a puzzle from the lesson. Trader A needs 71 point four percent with no cost. Add a cost of nought point nought five R per trade. What win rate does she need now? Pause and work it out.",
+     "ask": {
+      "q": "Trader A: payoff 0.4R, cost 0.05R. What is her break-even win rate now?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "small wins leave little room for the toll",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 120,
+       "size": 38,
+       "parts": [
+        [
+         "p* = (1 + 0.05) / (1 + 0.4) = ",
+         "a"
+        ],
+        [
+         "?",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "75 percent. 1.05 divided by 1.4 is 0.75. A cost of just 0.05R lifted her bar by 3.6 points. Her 70 percent now sits 5 points short.",
+     "speak": "75 percent. 1 point nought five divided by 1 point four is nought point seven five. A cost of just nought point nought five R lifted her bar by 3 point six points. Her 70 percent now sits 5 points short.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 120,
+       "size": 38,
+       "parts": [
+        [
+         "p* = 1.05 / 1.4 = ",
+         "a"
+        ],
+        [
+         "75%",
+         "v",
+         "red"
+        ]
+       ]
+      },
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 190,
+       "w": 680,
+       "h": 80,
+       "text": "A: 71.4% → 75.0% with a 0.05R toll",
+       "sub": "+3.6 points on the bar",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Trader B, with the same cost, needs 35 percent, up from 33.3. Big wins barely notice the toll.",
+     "speak": "Trader B, with the same cost, needs 35 percent, up from 33 point three. Big wins barely notice the toll.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 80,
+       "text": "B: 33.3% → 35.0% with the same toll",
+       "sub": "+1.7 points on the bar",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole idea in one picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the whole lesson in one picture. Across: the payoff, b. Up: the win rate. The curve is the break-even line, one over one plus b.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "every payoff has its own break-even line",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "chart": "p",
+       "x": 60,
+       "y": 66,
+       "w": 680,
+       "h": 360,
+       "title": "",
+       "xd": [
+        0.2,
+        3
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         75,
+         "75%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0.4,
+         "0.4R"
+        ],
+        [
+         1,
+         "1R"
+        ],
+        [
+         2,
+         "2R"
+        ],
+        [
+         3,
+         "3R"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "gap": "good",
+       "chart": "p",
+       "top": [
+        [
+         0.2,
+         100
+        ],
+        [
+         0.25,
+         100
+        ],
+        [
+         0.3,
+         100
+        ],
+        [
+         0.35,
+         100
+        ],
+        [
+         0.4,
+         100
+        ],
+        [
+         0.45,
+         100
+        ],
+        [
+         0.5,
+         100
+        ],
+        [
+         0.55,
+         100
+        ],
+        [
+         0.6,
+         100
+        ],
+        [
+         0.65,
+         100
+        ],
+        [
+         0.7,
+         100
+        ],
+        [
+         0.75,
+         100
+        ],
+        [
+         0.8,
+         100
+        ],
+        [
+         0.85,
+         100
+        ],
+        [
+         0.9,
+         100
+        ],
+        [
+         0.95,
+         100
+        ],
+        [
+         1.0,
+         100
+        ],
+        [
+         1.05,
+         100
+        ],
+        [
+         1.1,
+         100
+        ],
+        [
+         1.15,
+         100
+        ],
+        [
+         1.2,
+         100
+        ],
+        [
+         1.25,
+         100
+        ],
+        [
+         1.3,
+         100
+        ],
+        [
+         1.35,
+         100
+        ],
+        [
+         1.4,
+         100
+        ],
+        [
+         1.45,
+         100
+        ],
+        [
+         1.5,
+         100
+        ],
+        [
+         1.55,
+         100
+        ],
+        [
+         1.6,
+         100
+        ],
+        [
+         1.65,
+         100
+        ],
+        [
+         1.7,
+         100
+        ],
+        [
+         1.75,
+         100
+        ],
+        [
+         1.8,
+         100
+        ],
+        [
+         1.85,
+         100
+        ],
+        [
+         1.9,
+         100
+        ],
+        [
+         1.95,
+         100
+        ],
+        [
+         2.0,
+         100
+        ],
+        [
+         2.05,
+         100
+        ],
+        [
+         2.1,
+         100
+        ],
+        [
+         2.15,
+         100
+        ],
+        [
+         2.2,
+         100
+        ],
+        [
+         2.25,
+         100
+        ],
+        [
+         2.3,
+         100
+        ],
+        [
+         2.35,
+         100
+        ],
+        [
+         2.4,
+         100
+        ],
+        [
+         2.45,
+         100
+        ],
+        [
+         2.5,
+         100
+        ],
+        [
+         2.55,
+         100
+        ],
+        [
+         2.6,
+         100
+        ],
+        [
+         2.65,
+         100
+        ],
+        [
+         2.7,
+         100
+        ],
+        [
+         2.75,
+         100
+        ],
+        [
+         2.8,
+         100
+        ],
+        [
+         2.85,
+         100
+        ],
+        [
+         2.9,
+         100
+        ],
+        [
+         2.95,
+         100
+        ],
+        [
+         3.0,
+         100
+        ]
+       ],
+       "bot": [
+        [
+         0.2,
+         83.33
+        ],
+        [
+         0.25,
+         80.0
+        ],
+        [
+         0.3,
+         76.92
+        ],
+        [
+         0.35,
+         74.07
+        ],
+        [
+         0.4,
+         71.43
+        ],
+        [
+         0.45,
+         68.97
+        ],
+        [
+         0.5,
+         66.67
+        ],
+        [
+         0.55,
+         64.52
+        ],
+        [
+         0.6,
+         62.5
+        ],
+        [
+         0.65,
+         60.61
+        ],
+        [
+         0.7,
+         58.82
+        ],
+        [
+         0.75,
+         57.14
+        ],
+        [
+         0.8,
+         55.56
+        ],
+        [
+         0.85,
+         54.05
+        ],
+        [
+         0.9,
+         52.63
+        ],
+        [
+         0.95,
+         51.28
+        ],
+        [
+         1.0,
+         50.0
+        ],
+        [
+         1.05,
+         48.78
+        ],
+        [
+         1.1,
+         47.62
+        ],
+        [
+         1.15,
+         46.51
+        ],
+        [
+         1.2,
+         45.45
+        ],
+        [
+         1.25,
+         44.44
+        ],
+        [
+         1.3,
+         43.48
+        ],
+        [
+         1.35,
+         42.55
+        ],
+        [
+         1.4,
+         41.67
+        ],
+        [
+         1.45,
+         40.82
+        ],
+        [
+         1.5,
+         40.0
+        ],
+        [
+         1.55,
+         39.22
+        ],
+        [
+         1.6,
+         38.46
+        ],
+        [
+         1.65,
+         37.74
+        ],
+        [
+         1.7,
+         37.04
+        ],
+        [
+         1.75,
+         36.36
+        ],
+        [
+         1.8,
+         35.71
+        ],
+        [
+         1.85,
+         35.09
+        ],
+        [
+         1.9,
+         34.48
+        ],
+        [
+         1.95,
+         33.9
+        ],
+        [
+         2.0,
+         33.33
+        ],
+        [
+         2.05,
+         32.79
+        ],
+        [
+         2.1,
+         32.26
+        ],
+        [
+         2.15,
+         31.75
+        ],
+        [
+         2.2,
+         31.25
+        ],
+        [
+         2.25,
+         30.77
+        ],
+        [
+         2.3,
+         30.3
+        ],
+        [
+         2.35,
+         29.85
+        ],
+        [
+         2.4,
+         29.41
+        ],
+        [
+         2.45,
+         28.99
+        ],
+        [
+         2.5,
+         28.57
+        ],
+        [
+         2.55,
+         28.17
+        ],
+        [
+         2.6,
+         27.78
+        ],
+        [
+         2.65,
+         27.4
+        ],
+        [
+         2.7,
+         27.03
+        ],
+        [
+         2.75,
+         26.67
+        ],
+        [
+         2.8,
+         26.32
+        ],
+        [
+         2.85,
+         25.97
+        ],
+        [
+         2.9,
+         25.64
+        ],
+        [
+         2.95,
+         25.32
+        ],
+        [
+         3.0,
+         25.0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.12
+      },
+      {
+       "gap": "bad",
+       "chart": "p",
+       "top": [
+        [
+         0.2,
+         83.33
+        ],
+        [
+         0.25,
+         80.0
+        ],
+        [
+         0.3,
+         76.92
+        ],
+        [
+         0.35,
+         74.07
+        ],
+        [
+         0.4,
+         71.43
+        ],
+        [
+         0.45,
+         68.97
+        ],
+        [
+         0.5,
+         66.67
+        ],
+        [
+         0.55,
+         64.52
+        ],
+        [
+         0.6,
+         62.5
+        ],
+        [
+         0.65,
+         60.61
+        ],
+        [
+         0.7,
+         58.82
+        ],
+        [
+         0.75,
+         57.14
+        ],
+        [
+         0.8,
+         55.56
+        ],
+        [
+         0.85,
+         54.05
+        ],
+        [
+         0.9,
+         52.63
+        ],
+        [
+         0.95,
+         51.28
+        ],
+        [
+         1.0,
+         50.0
+        ],
+        [
+         1.05,
+         48.78
+        ],
+        [
+         1.1,
+         47.62
+        ],
+        [
+         1.15,
+         46.51
+        ],
+        [
+         1.2,
+         45.45
+        ],
+        [
+         1.25,
+         44.44
+        ],
+        [
+         1.3,
+         43.48
+        ],
+        [
+         1.35,
+         42.55
+        ],
+        [
+         1.4,
+         41.67
+        ],
+        [
+         1.45,
+         40.82
+        ],
+        [
+         1.5,
+         40.0
+        ],
+        [
+         1.55,
+         39.22
+        ],
+        [
+         1.6,
+         38.46
+        ],
+        [
+         1.65,
+         37.74
+        ],
+        [
+         1.7,
+         37.04
+        ],
+        [
+         1.75,
+         36.36
+        ],
+        [
+         1.8,
+         35.71
+        ],
+        [
+         1.85,
+         35.09
+        ],
+        [
+         1.9,
+         34.48
+        ],
+        [
+         1.95,
+         33.9
+        ],
+        [
+         2.0,
+         33.33
+        ],
+        [
+         2.05,
+         32.79
+        ],
+        [
+         2.1,
+         32.26
+        ],
+        [
+         2.15,
+         31.75
+        ],
+        [
+         2.2,
+         31.25
+        ],
+        [
+         2.25,
+         30.77
+        ],
+        [
+         2.3,
+         30.3
+        ],
+        [
+         2.35,
+         29.85
+        ],
+        [
+         2.4,
+         29.41
+        ],
+        [
+         2.45,
+         28.99
+        ],
+        [
+         2.5,
+         28.57
+        ],
+        [
+         2.55,
+         28.17
+        ],
+        [
+         2.6,
+         27.78
+        ],
+        [
+         2.65,
+         27.4
+        ],
+        [
+         2.7,
+         27.03
+        ],
+        [
+         2.75,
+         26.67
+        ],
+        [
+         2.8,
+         26.32
+        ],
+        [
+         2.85,
+         25.97
+        ],
+        [
+         2.9,
+         25.64
+        ],
+        [
+         2.95,
+         25.32
+        ],
+        [
+         3.0,
+         25.0
+        ]
+       ],
+       "bot": [
+        [
+         0.2,
+         0
+        ],
+        [
+         0.25,
+         0
+        ],
+        [
+         0.3,
+         0
+        ],
+        [
+         0.35,
+         0
+        ],
+        [
+         0.4,
+         0
+        ],
+        [
+         0.45,
+         0
+        ],
+        [
+         0.5,
+         0
+        ],
+        [
+         0.55,
+         0
+        ],
+        [
+         0.6,
+         0
+        ],
+        [
+         0.65,
+         0
+        ],
+        [
+         0.7,
+         0
+        ],
+        [
+         0.75,
+         0
+        ],
+        [
+         0.8,
+         0
+        ],
+        [
+         0.85,
+         0
+        ],
+        [
+         0.9,
+         0
+        ],
+        [
+         0.95,
+         0
+        ],
+        [
+         1.0,
+         0
+        ],
+        [
+         1.05,
+         0
+        ],
+        [
+         1.1,
+         0
+        ],
+        [
+         1.15,
+         0
+        ],
+        [
+         1.2,
+         0
+        ],
+        [
+         1.25,
+         0
+        ],
+        [
+         1.3,
+         0
+        ],
+        [
+         1.35,
+         0
+        ],
+        [
+         1.4,
+         0
+        ],
+        [
+         1.45,
+         0
+        ],
+        [
+         1.5,
+         0
+        ],
+        [
+         1.55,
+         0
+        ],
+        [
+         1.6,
+         0
+        ],
+        [
+         1.65,
+         0
+        ],
+        [
+         1.7,
+         0
+        ],
+        [
+         1.75,
+         0
+        ],
+        [
+         1.8,
+         0
+        ],
+        [
+         1.85,
+         0
+        ],
+        [
+         1.9,
+         0
+        ],
+        [
+         1.95,
+         0
+        ],
+        [
+         2.0,
+         0
+        ],
+        [
+         2.05,
+         0
+        ],
+        [
+         2.1,
+         0
+        ],
+        [
+         2.15,
+         0
+        ],
+        [
+         2.2,
+         0
+        ],
+        [
+         2.25,
+         0
+        ],
+        [
+         2.3,
+         0
+        ],
+        [
+         2.35,
+         0
+        ],
+        [
+         2.4,
+         0
+        ],
+        [
+         2.45,
+         0
+        ],
+        [
+         2.5,
+         0
+        ],
+        [
+         2.55,
+         0
+        ],
+        [
+         2.6,
+         0
+        ],
+        [
+         2.65,
+         0
+        ],
+        [
+         2.7,
+         0
+        ],
+        [
+         2.75,
+         0
+        ],
+        [
+         2.8,
+         0
+        ],
+        [
+         2.85,
+         0
+        ],
+        [
+         2.9,
+         0
+        ],
+        [
+         2.95,
+         0
+        ],
+        [
+         3.0,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.12
+      },
+      {
+       "series": "l0",
+       "chart": "p",
+       "pts": [
+        [
+         0.2,
+         83.33
+        ],
+        [
+         0.25,
+         80.0
+        ],
+        [
+         0.3,
+         76.92
+        ],
+        [
+         0.35,
+         74.07
+        ],
+        [
+         0.4,
+         71.43
+        ],
+        [
+         0.45,
+         68.97
+        ],
+        [
+         0.5,
+         66.67
+        ],
+        [
+         0.55,
+         64.52
+        ],
+        [
+         0.6,
+         62.5
+        ],
+        [
+         0.65,
+         60.61
+        ],
+        [
+         0.7,
+         58.82
+        ],
+        [
+         0.75,
+         57.14
+        ],
+        [
+         0.8,
+         55.56
+        ],
+        [
+         0.85,
+         54.05
+        ],
+        [
+         0.9,
+         52.63
+        ],
+        [
+         0.95,
+         51.28
+        ],
+        [
+         1.0,
+         50.0
+        ],
+        [
+         1.05,
+         48.78
+        ],
+        [
+         1.1,
+         47.62
+        ],
+        [
+         1.15,
+         46.51
+        ],
+        [
+         1.2,
+         45.45
+        ],
+        [
+         1.25,
+         44.44
+        ],
+        [
+         1.3,
+         43.48
+        ],
+        [
+         1.35,
+         42.55
+        ],
+        [
+         1.4,
+         41.67
+        ],
+        [
+         1.45,
+         40.82
+        ],
+        [
+         1.5,
+         40.0
+        ],
+        [
+         1.55,
+         39.22
+        ],
+        [
+         1.6,
+         38.46
+        ],
+        [
+         1.65,
+         37.74
+        ],
+        [
+         1.7,
+         37.04
+        ],
+        [
+         1.75,
+         36.36
+        ],
+        [
+         1.8,
+         35.71
+        ],
+        [
+         1.85,
+         35.09
+        ],
+        [
+         1.9,
+         34.48
+        ],
+        [
+         1.95,
+         33.9
+        ],
+        [
+         2.0,
+         33.33
+        ],
+        [
+         2.05,
+         32.79
+        ],
+        [
+         2.1,
+         32.26
+        ],
+        [
+         2.15,
+         31.75
+        ],
+        [
+         2.2,
+         31.25
+        ],
+        [
+         2.25,
+         30.77
+        ],
+        [
+         2.3,
+         30.3
+        ],
+        [
+         2.35,
+         29.85
+        ],
+        [
+         2.4,
+         29.41
+        ],
+        [
+         2.45,
+         28.99
+        ],
+        [
+         2.5,
+         28.57
+        ],
+        [
+         2.55,
+         28.17
+        ],
+        [
+         2.6,
+         27.78
+        ],
+        [
+         2.65,
+         27.4
+        ],
+        [
+         2.7,
+         27.03
+        ],
+        [
+         2.75,
+         26.67
+        ],
+        [
+         2.8,
+         26.32
+        ],
+        [
+         2.85,
+         25.97
+        ],
+        [
+         2.9,
+         25.64
+        ],
+        [
+         2.95,
+         25.32
+        ],
+        [
+         3.0,
+         25.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "mk",
+       "chart": "p",
+       "at": [
+        2.4,
+        82
+       ],
+       "text": "makes money",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "note": "ls",
+       "chart": "p",
+       "at": [
+        2.4,
+        12
+       ],
+       "text": "loses money",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Trader A sits at 70 percent, with wins of 0.4R. That's just under her line. Right far more often, and still losing.",
+     "speak": "Trader A sits at 70 percent, with wins of nought point four R. That's just under her line. Right far more often, and still losing.",
+     "do": [
+      {
+       "dot": "A",
+       "chart": "p",
+       "at": [
+        0.4,
+        70
+       ],
+       "text": "A: needs 71.4%",
+       "dx": 14,
+       "dy": -22,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Trader B sits at 40 percent, with wins of 2R. His line is down at a third. Wrong most of the time, and well above it.",
+     "speak": "Trader B sits at 40 percent, with wins of 2 R. His line is down at a third. Wrong most of the time, and well above it.",
+     "do": [
+      {
+       "dot": "B",
+       "chart": "p",
+       "at": [
+        2,
+        40
+       ],
+       "text": "B: needs 33.3%",
+       "dx": 10,
+       "dy": -14,
+       "anchor": "start",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Add a cost, and the whole line lifts. It lifts most on the left, where the wins are small.",
+     "do": [
+      {
+       "series": "l5",
+       "chart": "p",
+       "pts": [
+        [
+         0.2,
+         87.5
+        ],
+        [
+         0.25,
+         84.0
+        ],
+        [
+         0.3,
+         80.77
+        ],
+        [
+         0.35,
+         77.78
+        ],
+        [
+         0.4,
+         75.0
+        ],
+        [
+         0.45,
+         72.41
+        ],
+        [
+         0.5,
+         70.0
+        ],
+        [
+         0.55,
+         67.74
+        ],
+        [
+         0.6,
+         65.62
+        ],
+        [
+         0.65,
+         63.64
+        ],
+        [
+         0.7,
+         61.76
+        ],
+        [
+         0.75,
+         60.0
+        ],
+        [
+         0.8,
+         58.33
+        ],
+        [
+         0.85,
+         56.76
+        ],
+        [
+         0.9,
+         55.26
+        ],
+        [
+         0.95,
+         53.85
+        ],
+        [
+         1.0,
+         52.5
+        ],
+        [
+         1.05,
+         51.22
+        ],
+        [
+         1.1,
+         50.0
+        ],
+        [
+         1.15,
+         48.84
+        ],
+        [
+         1.2,
+         47.73
+        ],
+        [
+         1.25,
+         46.67
+        ],
+        [
+         1.3,
+         45.65
+        ],
+        [
+         1.35,
+         44.68
+        ],
+        [
+         1.4,
+         43.75
+        ],
+        [
+         1.45,
+         42.86
+        ],
+        [
+         1.5,
+         42.0
+        ],
+        [
+         1.55,
+         41.18
+        ],
+        [
+         1.6,
+         40.38
+        ],
+        [
+         1.65,
+         39.62
+        ],
+        [
+         1.7,
+         38.89
+        ],
+        [
+         1.75,
+         38.18
+        ],
+        [
+         1.8,
+         37.5
+        ],
+        [
+         1.85,
+         36.84
+        ],
+        [
+         1.9,
+         36.21
+        ],
+        [
+         1.95,
+         35.59
+        ],
+        [
+         2.0,
+         35.0
+        ],
+        [
+         2.05,
+         34.43
+        ],
+        [
+         2.1,
+         33.87
+        ],
+        [
+         2.15,
+         33.33
+        ],
+        [
+         2.2,
+         32.81
+        ],
+        [
+         2.25,
+         32.31
+        ],
+        [
+         2.3,
+         31.82
+        ],
+        [
+         2.35,
+         31.34
+        ],
+        [
+         2.4,
+         30.88
+        ],
+        [
+         2.45,
+         30.43
+        ],
+        [
+         2.5,
+         30.0
+        ],
+        [
+         2.55,
+         29.58
+        ],
+        [
+         2.6,
+         29.17
+        ],
+        [
+         2.65,
+         28.77
+        ],
+        [
+         2.7,
+         28.38
+        ],
+        [
+         2.75,
+         28.0
+        ],
+        [
+         2.8,
+         27.63
+        ],
+        [
+         2.85,
+         27.27
+        ],
+        [
+         2.9,
+         26.92
+        ],
+        [
+         2.95,
+         26.58
+        ],
+        [
+         3.0,
+         26.25
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "width": 2.4
+      },
+      {
+       "note": "cn",
+       "chart": "p",
+       "at": [
+        1.75,
+        62
+       ],
+       "text": "dashed: with a 0.05R cost",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Moving the target",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the result that matters most for a trade plan. Picture a market with no edge: a random walk, with no drift. You put a stop S below, and a target T above.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a market with no edge",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "line": "lvT",
+       "points": [
+        [
+         60,
+         110
+        ],
+        [
+         420,
+         110
+        ]
+       ],
+       "tone": "green",
+       "width": 3
+      },
+      {
+       "line": "lvE",
+       "points": [
+        [
+         60,
+         230
+        ],
+        [
+         420,
+         230
+        ]
+       ],
+       "tone": "blue",
+       "width": 2
+      },
+      {
+       "line": "lvS",
+       "points": [
+        [
+         60,
+         300
+        ],
+        [
+         420,
+         300
+        ]
+       ],
+       "tone": "red",
+       "width": 3
+      },
+      {
+       "note": "lT",
+       "x": 430,
+       "y": 115,
+       "text": "target T",
+       "anchor": "start",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "lE",
+       "x": 430,
+       "y": 235,
+       "text": "entry",
+       "anchor": "start",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "lS",
+       "x": 430,
+       "y": 305,
+       "text": "stop S",
+       "anchor": "start",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The chance of reaching the target first is a classic result, from the gambler's ruin problem. It's S over S plus T, which is one over one plus b.",
+     "do": [
+      {
+       "eq": "g",
+       "x": 400,
+       "y": 380,
+       "size": 34,
+       "parts": [
+        [
+         "P(target first) = ",
+         "a"
+        ],
+        [
+         "S / (S + T)",
+         "st",
+         "amber"
+        ],
+        [
+         " = 1/(1 + b)",
+         "b",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Look at that. It's exactly the break-even rate. So in a market with no edge, every stop and target you could pick has an expected value of zero before costs.",
+     "do": [
+      {
+       "reveal": "g",
+       "part": "b"
+      },
+      {
+       "hl": "g",
+       "part": "b",
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 432,
+       "text": "no-edge hit rate = break-even rate",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So try this. In a no-edge market, you move your target from 1R to 3R, with the same stop. What happens to your hit rate, and to your expected value? Pause and decide.",
+     "speak": "So try this. In a no-edge market, you move your target from 1 R to 3 R, with the same stop. What happens to your hit rate, and to your expected value? Pause and decide.",
+     "ask": {
+      "q": "No-edge market: target moves from 1R to 3R, same stop. What happens to the hit rate and the EV?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "g"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A wider target only lowers the hit rate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The hit rate falls from a half to a quarter. One over two, then one over four.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "no edge: the hit rate falls to match",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "h",
+       "x": 60,
+       "y": 66,
+       "w": 680,
+       "h": 260,
+       "title": "no-edge hit rate for each target",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        60
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1R"
+        ],
+        [
+         2,
+         "1.5R"
+        ],
+        [
+         3,
+         "2R"
+        ],
+        [
+         4,
+         "3R"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "bars": "hb",
+       "chart": "h",
+       "data": [
+        [
+         1,
+         50,
+         "50%",
+         "blue"
+        ],
+        [
+         2,
+         40,
+         "40%",
+         "blue"
+        ],
+        [
+         3,
+         33.3,
+         "33%",
+         "blue"
+        ],
+        [
+         4,
+         25,
+         "25%",
+         "blue"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "And the expected value doesn't move. 0.5 times one, minus 0.5, is zero. 0.25 times three, minus 0.75, is zero. After costs, it's minus c either way.",
+     "speak": "And the expected value doesn't move. nought point five times one, minus nought point five, is zero. nought point two five times three, minus nought point seven five, is zero. After costs, it's minus c either way.",
+     "do": [
+      {
+       "box": "ev",
+       "x": 60,
+       "y": 345,
+       "w": 680,
+       "h": 80,
+       "text": "EV = 0 at every target, and −c after costs",
+       "sub": "0.5×1 − 0.5 = 0    ·    0.25×3 − 0.75 = 0",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Moving the target changes the shape of your outcomes, not the average. An edge exists only when your analysis lets you beat S over S plus T, for the stop and target you chose.",
+     "do": [
+      {
+       "pulse": "ev"
+      }
+     ]
+    },
+    {
+     "say": "So this no-edge rate is the natural starting point for any probability you estimate. It's why, in the trade management class, exits shape a trade but can't make one.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 40,
+       "text": "S/(S+T) = your base rate",
+       "size": 26,
+       "tone": "green"
+      },
+      {
+       "hide": "t"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Profit factor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Track records often quote a profit factor: gross profit divided by gross loss. In our letters, p b over one minus p.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "reading someone else's track record",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "pf",
+       "x": 400,
+       "y": 105,
+       "size": 36,
+       "parts": [
+        [
+         "PF = ",
+         "a",
+         "blue"
+        ],
+        [
+         "p·b / (1 − p)",
+         "f"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Turn that around, and you get the payoff, and the expectancy, measured in average losses per trade.",
+     "do": [
+      {
+       "eq": "pf2",
+       "x": 210,
+       "y": 175,
+       "size": 32,
+       "parts": [
+        [
+         "b = PF·(1 − p)/p",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "eq": "pf3",
+       "x": 590,
+       "y": 175,
+       "size": 32,
+       "parts": [
+        [
+         "E = (1 − p)(PF − 1)",
+         "e",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So 60 percent winners with a profit factor of 1.5 means b is one, and E is 0.2 average losses a trade.",
+     "speak": "So 60 percent winners with a profit factor of 1 point five means b is one, and E is nought point two average losses a trade.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 60,
+       "y": 225,
+       "w": 680,
+       "h": 70,
+       "text": "60% win, PF 1.5  →  b = 1.0,  E = 0.20",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. A record shows a 40 percent win rate and a profit factor of 1.5. What payoff does that imply, and what expectancy? Pause and work it out.",
+     "speak": "Your turn. A record shows a 40 percent win rate and a profit factor of 1 point five. What payoff does that imply, and what expectancy? Pause and work it out.",
+     "ask": {
+      "q": "A 40% win rate and a profit factor of 1.5. What payoff b, and what expectancy E?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "x2",
+       "x": 60,
+       "y": 312,
+       "w": 680,
+       "h": 80,
+       "text": "40% win, PF 1.5  →  b = ?,  E = ?",
+       "sub": "lock in a guess",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "b is 1.5 times 0.6 over 0.4, which is 2.25. E is 0.6 times 0.5, which is 0.30. A profit factor near one is close to no edge, whatever the win rate.",
+     "speak": "b is 1 point five times nought point six over nought point four, which is 2 point two five. E is nought point six times nought point five, which is nought point three nought. A profit factor near one is close to no edge, whatever the win rate.",
+     "do": [
+      {
+       "sub": "x2",
+       "text": "b = 2.25,  E = 0.30 average losses a trade"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 428,
+       "text": "PF near 1 = close to no edge",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "EV takes trades to show up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Expected value is an average, so it takes many trades to show up. For a two-outcome trade, the swing, sigma, is one plus b, times the square root of p times one minus p.",
+     "speak": "Expected value is an average, so it takes many trades to show up. For a two outcome trade, the swing, sigma, is one plus b, times the square root of p times one minus p.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how many trades before you can tell?",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "sd",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "σ = (1 + b)·√(p(1 − p))",
+         "s",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "sn",
+       "x": 400,
+       "y": 170,
+       "size": 34,
+       "parts": [
+        [
+         "n ≈ (2σ / E)²",
+         "n",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "To be about two standard errors sure the edge is above zero, you need roughly two sigma over E, squared, trades.",
+     "do": [
+      {
+       "reveal": "sn",
+       "part": "n"
+      },
+      {
+       "hl": "sn",
+       "part": "n",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For Trader B, sigma is three times the square root of 0.24, about 1.47R. With an edge of 0.2R, that's about 216 trades.",
+     "speak": "For Trader B, sigma is three times the square root of nought point two four, about 1 point four seven R. With an edge of nought point two R, that's about 216 trades.",
+     "do": [
+      {
+       "hl": "sn"
+      },
+      {
+       "box": "nb",
+       "x": 160,
+       "y": 230,
+       "w": 480,
+       "h": 76,
+       "text": "Trader B: σ ≈ 1.47R, E = 0.2R",
+       "sub": "n ≈ 216 trades",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A real edge, hiding in the noise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's one simulated Trader B: a true 40 percent win rate, paying 2R. The line is his average R per trade so far. The shaded band is two standard errors either side of zero, where luck alone can put you.",
+     "speak": "Here's one simulated Trader B: a true 40 percent win rate, paying 2 R. The line is his average R per trade so far. The shaded band is two standard errors either side of zero, where luck alone can put you.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one simulated Trader B: a real +0.2R edge",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "chart": "r",
+       "x": 50,
+       "y": 66,
+       "w": 700,
+       "h": 340,
+       "title": "",
+       "xd": [
+        0,
+        300
+       ],
+       "yd": [
+        -1,
+        1
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−1R"
+        ],
+        [
+         -0.5,
+         "−0.5R"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "+0.5R"
+        ],
+        [
+         1,
+         "+1R"
+        ]
+       ],
+       "xt": [
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ],
+        [
+         200,
+         "200"
+        ],
+        [
+         300,
+         "300"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "gap": "bd",
+       "chart": "r",
+       "top": [
+        [
+         10,
+         0.93
+        ],
+        [
+         15,
+         0.759
+        ],
+        [
+         20,
+         0.657
+        ],
+        [
+         25,
+         0.588
+        ],
+        [
+         30,
+         0.537
+        ],
+        [
+         35,
+         0.497
+        ],
+        [
+         40,
+         0.465
+        ],
+        [
+         45,
+         0.438
+        ],
+        [
+         50,
+         0.416
+        ],
+        [
+         55,
+         0.396
+        ],
+        [
+         60,
+         0.379
+        ],
+        [
+         65,
+         0.365
+        ],
+        [
+         70,
+         0.351
+        ],
+        [
+         75,
+         0.339
+        ],
+        [
+         80,
+         0.329
+        ],
+        [
+         85,
+         0.319
+        ],
+        [
+         90,
+         0.31
+        ],
+        [
+         95,
+         0.302
+        ],
+        [
+         100,
+         0.294
+        ],
+        [
+         105,
+         0.287
+        ],
+        [
+         110,
+         0.28
+        ],
+        [
+         115,
+         0.274
+        ],
+        [
+         120,
+         0.268
+        ],
+        [
+         125,
+         0.263
+        ],
+        [
+         130,
+         0.258
+        ],
+        [
+         135,
+         0.253
+        ],
+        [
+         140,
+         0.248
+        ],
+        [
+         145,
+         0.244
+        ],
+        [
+         150,
+         0.24
+        ],
+        [
+         155,
+         0.236
+        ],
+        [
+         160,
+         0.232
+        ],
+        [
+         165,
+         0.229
+        ],
+        [
+         170,
+         0.225
+        ],
+        [
+         175,
+         0.222
+        ],
+        [
+         180,
+         0.219
+        ],
+        [
+         185,
+         0.216
+        ],
+        [
+         190,
+         0.213
+        ],
+        [
+         195,
+         0.21
+        ],
+        [
+         200,
+         0.208
+        ],
+        [
+         205,
+         0.205
+        ],
+        [
+         210,
+         0.203
+        ],
+        [
+         215,
+         0.2
+        ],
+        [
+         220,
+         0.198
+        ],
+        [
+         225,
+         0.196
+        ],
+        [
+         230,
+         0.194
+        ],
+        [
+         235,
+         0.192
+        ],
+        [
+         240,
+         0.19
+        ],
+        [
+         245,
+         0.188
+        ],
+        [
+         250,
+         0.186
+        ],
+        [
+         255,
+         0.184
+        ],
+        [
+         260,
+         0.182
+        ],
+        [
+         265,
+         0.181
+        ],
+        [
+         270,
+         0.179
+        ],
+        [
+         275,
+         0.177
+        ],
+        [
+         280,
+         0.176
+        ],
+        [
+         285,
+         0.174
+        ],
+        [
+         290,
+         0.173
+        ],
+        [
+         295,
+         0.171
+        ],
+        [
+         300,
+         0.17
+        ]
+       ],
+       "bot": [
+        [
+         10,
+         -0.93
+        ],
+        [
+         15,
+         -0.759
+        ],
+        [
+         20,
+         -0.657
+        ],
+        [
+         25,
+         -0.588
+        ],
+        [
+         30,
+         -0.537
+        ],
+        [
+         35,
+         -0.497
+        ],
+        [
+         40,
+         -0.465
+        ],
+        [
+         45,
+         -0.438
+        ],
+        [
+         50,
+         -0.416
+        ],
+        [
+         55,
+         -0.396
+        ],
+        [
+         60,
+         -0.379
+        ],
+        [
+         65,
+         -0.365
+        ],
+        [
+         70,
+         -0.351
+        ],
+        [
+         75,
+         -0.339
+        ],
+        [
+         80,
+         -0.329
+        ],
+        [
+         85,
+         -0.319
+        ],
+        [
+         90,
+         -0.31
+        ],
+        [
+         95,
+         -0.302
+        ],
+        [
+         100,
+         -0.294
+        ],
+        [
+         105,
+         -0.287
+        ],
+        [
+         110,
+         -0.28
+        ],
+        [
+         115,
+         -0.274
+        ],
+        [
+         120,
+         -0.268
+        ],
+        [
+         125,
+         -0.263
+        ],
+        [
+         130,
+         -0.258
+        ],
+        [
+         135,
+         -0.253
+        ],
+        [
+         140,
+         -0.248
+        ],
+        [
+         145,
+         -0.244
+        ],
+        [
+         150,
+         -0.24
+        ],
+        [
+         155,
+         -0.236
+        ],
+        [
+         160,
+         -0.232
+        ],
+        [
+         165,
+         -0.229
+        ],
+        [
+         170,
+         -0.225
+        ],
+        [
+         175,
+         -0.222
+        ],
+        [
+         180,
+         -0.219
+        ],
+        [
+         185,
+         -0.216
+        ],
+        [
+         190,
+         -0.213
+        ],
+        [
+         195,
+         -0.21
+        ],
+        [
+         200,
+         -0.208
+        ],
+        [
+         205,
+         -0.205
+        ],
+        [
+         210,
+         -0.203
+        ],
+        [
+         215,
+         -0.2
+        ],
+        [
+         220,
+         -0.198
+        ],
+        [
+         225,
+         -0.196
+        ],
+        [
+         230,
+         -0.194
+        ],
+        [
+         235,
+         -0.192
+        ],
+        [
+         240,
+         -0.19
+        ],
+        [
+         245,
+         -0.188
+        ],
+        [
+         250,
+         -0.186
+        ],
+        [
+         255,
+         -0.184
+        ],
+        [
+         260,
+         -0.182
+        ],
+        [
+         265,
+         -0.181
+        ],
+        [
+         270,
+         -0.179
+        ],
+        [
+         275,
+         -0.177
+        ],
+        [
+         280,
+         -0.176
+        ],
+        [
+         285,
+         -0.174
+        ],
+        [
+         290,
+         -0.173
+        ],
+        [
+         295,
+         -0.171
+        ],
+        [
+         300,
+         -0.17
+        ]
+       ],
+       "tone": "red",
+       "op": 0.15
+      },
+      {
+       "series": "tr",
+       "chart": "r",
+       "pts": [
+        [
+         0,
+         0.2
+        ],
+        [
+         300,
+         0.2
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "true edge +0.2R",
+       "lat": [
+        70,
+        0.2
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "av",
+       "chart": "r",
+       "pts": [
+        [
+         7,
+         -0.571
+        ],
+        [
+         10,
+         -0.4
+        ],
+        [
+         13,
+         -0.538
+        ],
+        [
+         16,
+         -0.625
+        ],
+        [
+         19,
+         -0.526
+        ],
+        [
+         22,
+         -0.591
+        ],
+        [
+         25,
+         -0.4
+        ],
+        [
+         28,
+         -0.357
+        ],
+        [
+         31,
+         -0.226
+        ],
+        [
+         34,
+         -0.206
+        ],
+        [
+         37,
+         -0.189
+        ],
+        [
+         40,
+         -0.175
+        ],
+        [
+         43,
+         -0.163
+        ],
+        [
+         46,
+         -0.087
+        ],
+        [
+         49,
+         -0.02
+        ],
+        [
+         52,
+         -0.019
+        ],
+        [
+         55,
+         -0.018
+        ],
+        [
+         58,
+         -0.069
+        ],
+        [
+         61,
+         -0.066
+        ],
+        [
+         64,
+         -0.062
+        ],
+        [
+         67,
+         -0.06
+        ],
+        [
+         70,
+         -0.014
+        ],
+        [
+         73,
+         -0.055
+        ],
+        [
+         76,
+         -0.013
+        ],
+        [
+         79,
+         0.063
+        ],
+        [
+         82,
+         0.061
+        ],
+        [
+         85,
+         0.094
+        ],
+        [
+         88,
+         0.057
+        ],
+        [
+         91,
+         0.055
+        ],
+        [
+         94,
+         0.085
+        ],
+        [
+         97,
+         0.082
+        ],
+        [
+         100,
+         0.11
+        ],
+        [
+         103,
+         0.136
+        ],
+        [
+         106,
+         0.16
+        ],
+        [
+         109,
+         0.156
+        ],
+        [
+         112,
+         0.205
+        ],
+        [
+         115,
+         0.2
+        ],
+        [
+         118,
+         0.195
+        ],
+        [
+         121,
+         0.19
+        ],
+        [
+         124,
+         0.185
+        ],
+        [
+         127,
+         0.205
+        ],
+        [
+         130,
+         0.2
+        ],
+        [
+         133,
+         0.218
+        ],
+        [
+         136,
+         0.213
+        ],
+        [
+         139,
+         0.23
+        ],
+        [
+         142,
+         0.204
+        ],
+        [
+         145,
+         0.179
+        ],
+        [
+         148,
+         0.216
+        ],
+        [
+         151,
+         0.252
+        ],
+        [
+         154,
+         0.247
+        ],
+        [
+         157,
+         0.242
+        ],
+        [
+         160,
+         0.219
+        ],
+        [
+         163,
+         0.215
+        ],
+        [
+         166,
+         0.229
+        ],
+        [
+         169,
+         0.225
+        ],
+        [
+         172,
+         0.238
+        ],
+        [
+         175,
+         0.217
+        ],
+        [
+         178,
+         0.23
+        ],
+        [
+         181,
+         0.243
+        ],
+        [
+         184,
+         0.223
+        ],
+        [
+         187,
+         0.219
+        ],
+        [
+         190,
+         0.232
+        ],
+        [
+         193,
+         0.259
+        ],
+        [
+         196,
+         0.27
+        ],
+        [
+         199,
+         0.266
+        ],
+        [
+         202,
+         0.277
+        ],
+        [
+         205,
+         0.259
+        ],
+        [
+         208,
+         0.269
+        ],
+        [
+         211,
+         0.265
+        ],
+        [
+         214,
+         0.276
+        ],
+        [
+         217,
+         0.272
+        ],
+        [
+         220,
+         0.295
+        ],
+        [
+         223,
+         0.291
+        ],
+        [
+         226,
+         0.288
+        ],
+        [
+         229,
+         0.271
+        ],
+        [
+         232,
+         0.28
+        ],
+        [
+         235,
+         0.264
+        ],
+        [
+         238,
+         0.248
+        ],
+        [
+         241,
+         0.245
+        ],
+        [
+         244,
+         0.266
+        ],
+        [
+         247,
+         0.263
+        ],
+        [
+         250,
+         0.26
+        ],
+        [
+         253,
+         0.281
+        ],
+        [
+         256,
+         0.277
+        ],
+        [
+         259,
+         0.274
+        ],
+        [
+         262,
+         0.271
+        ],
+        [
+         265,
+         0.268
+        ],
+        [
+         268,
+         0.276
+        ],
+        [
+         271,
+         0.273
+        ],
+        [
+         274,
+         0.259
+        ],
+        [
+         277,
+         0.256
+        ],
+        [
+         280,
+         0.254
+        ],
+        [
+         283,
+         0.251
+        ],
+        [
+         286,
+         0.238
+        ],
+        [
+         289,
+         0.225
+        ],
+        [
+         292,
+         0.223
+        ],
+        [
+         295,
+         0.22
+        ],
+        [
+         298,
+         0.218
+        ],
+        [
+         300,
+         0.22
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.6,
+       "ms": 3000
+      }
+     ]
+    },
+    {
+     "say": "For his first fifty or so trades, his average was below zero. A real edge, looking like a losing system. Only after well over a hundred trades does it climb clear of the band.",
+     "do": [
+      {
+       "dot": "dip",
+       "chart": "r",
+       "at": [
+        42,
+        -0.214
+       ],
+       "text": "trade 42: still below zero",
+       "dx": 10,
+       "dy": 30,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A good edge can stay invisible for months. So judge the expected value you estimated beforehand, not the last ten trades. The drawdowns class shows what those losing runs feel like.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 432,
+       "text": "judge the estimate, not the last ten trades",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the probability comes from",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the hard part. A volatility forecast gives you a volatility, not a probability. No analysis says the target is hit first 38 percent of the time. You have to build that number yourself.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "building p: four honest steps, in order",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One: start from the base rate, the odds with no analysis at all. For a stop and target trade, that's S over S plus T.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 90,
+       "text": "1. base rate",
+       "sub": "the no-edge odds: S/(S+T)",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: count. Find past cases where the analysis said the same thing, apply the same stop and target, and count how often the target came first: k wins out of n. Use only what was known at the time.",
+     "do": [
+      {
+       "box": "w2",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 90,
+       "text": "2. count",
+       "sub": "k wins out of n past cases",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Three: shrink a small count back toward the base rate. Four: turn range forecasts into odds.",
+     "do": [
+      {
+       "box": "w3",
+       "x": 40,
+       "y": 200,
+       "w": 345,
+       "h": 90,
+       "text": "3. shrink",
+       "sub": "pull small counts to the base",
+       "tone": "amber"
+      },
+      {
+       "box": "w4",
+       "x": 415,
+       "y": 200,
+       "w": 345,
+       "h": 90,
+       "text": "4. ranges to odds",
+       "sub": "a volatility → a probability",
+       "tone": "purple"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 350,
+       "text": "everything you add must move you away from the base rate",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Shrinking a small count",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A friend says they guessed four coin flips out of five. Anyone gets that sometimes. So you start from half the time, like everyone, and move only a little. At 400 out of 500, you'd move a lot.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "start from the base rate, move with the evidence",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "c",
+       "name": "coin",
+       "x": 60,
+       "y": 75,
+       "s": 0.9,
+       "label": "4 of 5?",
+       "tone": "amber",
+       "sym": "?"
+      }
+     ]
+    },
+    {
+     "say": "Here's the honest way to do that. Treat the base rate as worth m imaginary past cases, and blend them with your n real ones.",
+     "do": [
+      {
+       "eq": "sh",
+       "x": 470,
+       "y": 120,
+       "size": 40,
+       "parts": [
+        [
+         "p̂ = ",
+         "ph",
+         "green"
+        ],
+        [
+         "(k + m·p₀)",
+         "num",
+         "amber"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "(n + m)",
+         "den",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "k is your wins, p nought is the base rate, and m is how many cases the base rate is worth. For a new, untested idea, about 20 to 30 is a sensible default.",
+     "do": [
+      {
+       "hl": "sh",
+       "part": [
+        "num",
+        "den"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "m",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 80,
+       "text": "m = how many cases the base rate is worth",
+       "sub": "about 20 to 30 for a new idea",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Try one. A setup worked 9 times out of 12. The base rate for its stop and target is 50 percent. Using m equal to 12, what probability should go into your expected value? Pause and work it out.",
+     "ask": {
+      "q": "A setup worked 9 of 12 times. Base rate 50%, m = 12. What p̂ goes into EV?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "hl": "sh"
+      },
+      {
+       "box": "q4",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 90,
+       "text": "9 of 12, base rate 50%, m = 12",
+       "sub": "p̂ = ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Nine plus six is fifteen, over twenty four. That's 62.5 percent, not 75. The raw count's standard error is about 12.5 points, so 75 was never well pinned down.",
+     "speak": "Nine plus six is fifteen, over twenty four. That's 62 point five percent, not 75. The raw count's standard error is about 12 point five points, so 75 was never well pinned down.",
+     "do": [
+      {
+       "sub": "q4",
+       "text": "p̂ = 15 / 24 = 62.5%, not 75%"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From a range forecast to odds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Step four. Say your volatility model forecasts next week's standard deviation, sigma, and your target is a distance d away.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "turn a volatility forecast into odds",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "b",
+       "x": 60,
+       "y": 66,
+       "w": 420,
+       "h": 260,
+       "title": "",
+       "xd": [
+        -3.5,
+        3.5
+       ],
+       "yd": [
+        0,
+        0.45
+       ],
+       "yt": [],
+       "xt": [
+        [
+         -2,
+         "−2σ"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "+2σ"
+        ]
+       ],
+       "pl": 20
+      },
+      {
+       "series": "bl",
+       "chart": "b",
+       "pts": [
+        [
+         -3.5,
+         0.0009
+        ],
+        [
+         -3.4,
+         0.0012
+        ],
+        [
+         -3.3,
+         0.0017
+        ],
+        [
+         -3.2,
+         0.0024
+        ],
+        [
+         -3.1,
+         0.0033
+        ],
+        [
+         -3.0,
+         0.0044
+        ],
+        [
+         -2.9,
+         0.006
+        ],
+        [
+         -2.8,
+         0.0079
+        ],
+        [
+         -2.7,
+         0.0104
+        ],
+        [
+         -2.6,
+         0.0136
+        ],
+        [
+         -2.5,
+         0.0175
+        ],
+        [
+         -2.4,
+         0.0224
+        ],
+        [
+         -2.3,
+         0.0283
+        ],
+        [
+         -2.2,
+         0.0355
+        ],
+        [
+         -2.1,
+         0.044
+        ],
+        [
+         -2.0,
+         0.054
+        ],
+        [
+         -1.9,
+         0.0656
+        ],
+        [
+         -1.8,
+         0.079
+        ],
+        [
+         -1.7,
+         0.094
+        ],
+        [
+         -1.6,
+         0.1109
+        ],
+        [
+         -1.5,
+         0.1295
+        ],
+        [
+         -1.4,
+         0.1497
+        ],
+        [
+         -1.3,
+         0.1714
+        ],
+        [
+         -1.2,
+         0.1942
+        ],
+        [
+         -1.1,
+         0.2179
+        ],
+        [
+         -1.0,
+         0.242
+        ],
+        [
+         -0.9,
+         0.2661
+        ],
+        [
+         -0.8,
+         0.2897
+        ],
+        [
+         -0.7,
+         0.3123
+        ],
+        [
+         -0.6,
+         0.3332
+        ],
+        [
+         -0.5,
+         0.3521
+        ],
+        [
+         -0.4,
+         0.3683
+        ],
+        [
+         -0.3,
+         0.3814
+        ],
+        [
+         -0.2,
+         0.391
+        ],
+        [
+         -0.1,
+         0.397
+        ],
+        [
+         0.0,
+         0.3989
+        ],
+        [
+         0.1,
+         0.397
+        ],
+        [
+         0.2,
+         0.391
+        ],
+        [
+         0.3,
+         0.3814
+        ],
+        [
+         0.4,
+         0.3683
+        ],
+        [
+         0.5,
+         0.3521
+        ],
+        [
+         0.6,
+         0.3332
+        ],
+        [
+         0.7,
+         0.3123
+        ],
+        [
+         0.8,
+         0.2897
+        ],
+        [
+         0.9,
+         0.2661
+        ],
+        [
+         1.0,
+         0.242
+        ],
+        [
+         1.1,
+         0.2179
+        ],
+        [
+         1.2,
+         0.1942
+        ],
+        [
+         1.3,
+         0.1714
+        ],
+        [
+         1.4,
+         0.1497
+        ],
+        [
+         1.5,
+         0.1295
+        ],
+        [
+         1.6,
+         0.1109
+        ],
+        [
+         1.7,
+         0.094
+        ],
+        [
+         1.8,
+         0.079
+        ],
+        [
+         1.9,
+         0.0656
+        ],
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.1,
+         0.0033
+        ],
+        [
+         3.2,
+         0.0024
+        ],
+        [
+         3.3,
+         0.0017
+        ],
+        [
+         3.4,
+         0.0012
+        ],
+        [
+         3.5,
+         0.0009
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Assume no drift. The chance of closing the week beyond the target is one minus Phi of d over sigma, where Phi is the normal curve's running total. Touching it during the week is about twice as likely, from a result called the reflection principle.",
+     "do": [
+      {
+       "gap": "tl",
+       "chart": "b",
+       "top": [
+        [
+         2.0,
+         0.054
+        ],
+        [
+         2.1,
+         0.044
+        ],
+        [
+         2.2,
+         0.0355
+        ],
+        [
+         2.3,
+         0.0283
+        ],
+        [
+         2.4,
+         0.0224
+        ],
+        [
+         2.5,
+         0.0175
+        ],
+        [
+         2.6,
+         0.0136
+        ],
+        [
+         2.7,
+         0.0104
+        ],
+        [
+         2.8,
+         0.0079
+        ],
+        [
+         2.9,
+         0.006
+        ],
+        [
+         3.0,
+         0.0044
+        ],
+        [
+         3.1,
+         0.0033
+        ],
+        [
+         3.2,
+         0.0024
+        ],
+        [
+         3.3,
+         0.0017
+        ],
+        [
+         3.4,
+         0.0012
+        ],
+        [
+         3.5,
+         0.0009
+        ]
+       ],
+       "bot": [
+        [
+         2.0,
+         0
+        ],
+        [
+         2.1,
+         0
+        ],
+        [
+         2.2,
+         0
+        ],
+        [
+         2.3,
+         0
+        ],
+        [
+         2.4,
+         0
+        ],
+        [
+         2.5,
+         0
+        ],
+        [
+         2.6,
+         0
+        ],
+        [
+         2.7,
+         0
+        ],
+        [
+         2.8,
+         0
+        ],
+        [
+         2.9,
+         0
+        ],
+        [
+         3.0,
+         0
+        ],
+        [
+         3.1,
+         0
+        ],
+        [
+         3.2,
+         0
+        ],
+        [
+         3.3,
+         0
+        ],
+        [
+         3.4,
+         0
+        ],
+        [
+         3.5,
+         0
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.6
+      },
+      {
+       "eq": "o",
+       "x": 230,
+       "y": 365,
+       "size": 26,
+       "parts": [
+        [
+         "close beyond: 1 − Φ(d/σ)",
+         "c",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "o2",
+       "x": 600,
+       "y": 365,
+       "size": 26,
+       "parts": [
+        [
+         "touch: ≈ 2 × that",
+         "t2",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Gold's weekly sigma is forecast at 1.5 percent. Your target is 3 percent away. Roughly how likely is gold to close the week beyond it, and to touch it? Pause and decide.",
+     "speak": "Gold's weekly sigma is forecast at 1 point five percent. Your target is 3 percent away. Roughly how likely is gold to close the week beyond it, and to touch it? Pause and decide.",
+     "ask": {
+      "q": "Gold: 1-week σ of 1.5%, target 3% away. Chance of closing beyond it? Of touching it?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "qq",
+       "x": 500,
+       "y": 80,
+       "w": 270,
+       "h": 170,
+       "text": "gold: 1-week σ 1.5%\ntarget 3% away\nclose beyond?\ntouch?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "d over sigma is two. One minus Phi of two is about 2.3 percent to close beyond, and about 4.6 percent to touch. That's the no-drift base rate: a starting point, and your analysis has to justify anything higher.",
+     "speak": "d over sigma is two. One minus Phi of two is about 2 point three percent to close beyond, and about 4 point six percent to touch. That's the no-drift base rate: a starting point, and your analysis has to justify anything higher.",
+     "do": [
+      {
+       "hide": "qq"
+      },
+      {
+       "box": "qa",
+       "x": 500,
+       "y": 80,
+       "w": 270,
+       "h": 170,
+       "text": "d/σ = 2\nclose: ≈ 2.3%\ntouch: ≈ 4.6%",
+       "sub": "the no-drift base rate",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the setup",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now one trade, end to end. Your analysis says EUR/USD is oversold against its usual link with rate differentials. The plan: buy at 1.0850, stop at 1.0810, target 1.0950. Cost is 1.5 pips, spread plus slippage.",
+     "speak": "Now one trade, end to end. Your analysis says euro dollar is oversold against its usual link with rate differentials. The plan: buy at one oh eight five oh, stop at one oh eight one oh, target one oh nine five oh. Cost is 1 point five pips, spread plus slippage.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "EUR/USD long at 1.0850: worth taking?",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "1. in R",
+       "sub": "S = 40 pips = 1R, T = 100",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Put it in R. The stop is 40 pips, so that's one R. The target is 100 pips, so b is 2.5. The cost is 1.5 over 40, which is 0.0375R.",
+     "speak": "Put it in R. The stop is 40 pips, so that's one R. The target is 100 pips, so b is 2 point five. The cost is 1 point five over 40, which is nought point nought three seven five R.",
+     "do": [
+      {
+       "sub": "s1",
+       "text": "b = 2.5,  c = 0.0375R"
+      }
+     ]
+    },
+    {
+     "say": "The base rate: 40 over 140, which is 28.6 percent.",
+     "speak": "The base rate: 40 over 140, which is 28 point six percent.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "2. base rate",
+       "sub": "p₀ = 40/140 = 28.6%",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The count: you find 30 past cases with the same reading. The target came first 12 times. That's 40 percent, and it looks like an 11-point edge.",
+     "speak": "The count: you find 30 past cases with the same reading. The target came first 12 times. That's 40 percent, and it looks like an 11 point edge.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "3. count",
+       "sub": "12 of 30 = 40%",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Shrink it, with m equal to 30. Twelve plus thirty times 0.286, over sixty, is 34.3 percent. And the raw 40 percent has a standard error of 8.9 points.",
+     "speak": "Shrink it, with m equal to 30. Twelve plus thirty times nought point two eight six, over sixty, is 34 point three percent. And the raw 40 percent has a standard error of 8 point nine points.",
+     "do": [
+      {
+       "box": "s4",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "4. shrink, m = 30",
+       "sub": "p̂ = 20.57/60 = 34.3%",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "note": "se",
+       "x": 400,
+       "y": 300,
+       "text": "standard error of the raw 40%: 8.9 points",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the verdict",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the expected value. 0.343 times 2.5, minus 0.657, minus the cost. That's plus 0.16R a trade, about 6.5 pips.",
+     "speak": "Now the expected value. nought point three four three times 2 point five, minus nought point six five seven, minus the cost. That's plus nought point one six R a trade, about 6 point five pips.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the numbers decide",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 100,
+       "size": 30,
+       "parts": [
+        [
+         "E = 0.343×2.5 − 0.657 − 0.0375 = ",
+         "a"
+        ],
+        [
+         "+0.16R",
+         "v",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Using the unshrunk 40 percent would have said plus 0.36R. More than double. That's how much a small sample flatters you.",
+     "speak": "Using the unshrunk 40 percent would have said plus nought point three six R. More than double. That's how much a small sample flatters you.",
+     "do": [
+      {
+       "box": "u",
+       "x": 60,
+       "y": 150,
+       "w": 330,
+       "h": 80,
+       "text": "unshrunk: +0.36R",
+       "sub": "more than double",
+       "tone": "red"
+      },
+      {
+       "box": "bk",
+       "x": 410,
+       "y": 150,
+       "w": 330,
+       "h": 80,
+       "text": "p* = 1.0375/3.5 = 29.6%",
+       "sub": "the bar to clear",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The break-even rate is 29.6 percent. The estimate sits 4.6 points above it. That's about half of one standard error. Positive, but thin. And it would take about 418 trades to know for sure.",
+     "speak": "The break-even rate is 29 point six percent. The estimate sits 4 point six points above it. That's about half of one standard error. Positive, but thin. And it would take about 418 trades to know for sure.",
+     "do": [
+      {
+       "box": "mg",
+       "x": 60,
+       "y": 250,
+       "w": 680,
+       "h": 76,
+       "text": "margin 4.6 points ≈ half a standard error",
+       "sub": "positive but thin · about 418 trades to know",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the decision: take it, at reduced size, because it's positive on an honest estimate but inside the noise. And log it, so the 30 cases become 31.",
+     "do": [
+      {
+       "box": "dc",
+       "x": 160,
+       "y": 345,
+       "w": 480,
+       "h": 76,
+       "text": "take it, reduced size",
+       "sub": "and log it: 30 cases become 31",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The EV card",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson turns this into a card you fill in before the order goes in. R and payoff. The base rate, written before you look at your analysis. Your evidence. The shrunk probability. The expected value and margin.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "fill it in before the order goes in",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 70,
+       "w": 230,
+       "h": 70,
+       "text": "R and b, c",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "e2",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 70,
+       "text": "base rate p₀",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "e3",
+       "x": 530,
+       "y": 70,
+       "w": 230,
+       "h": 70,
+       "text": "evidence k of n",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "e4",
+       "x": 160,
+       "y": 160,
+       "w": 230,
+       "h": 70,
+       "text": "shrunk p̂",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "e5",
+       "x": 410,
+       "y": 160,
+       "w": 230,
+       "h": 70,
+       "text": "E and margin",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And the decision rule. An expected value of zero or less: no trade. Positive, but a margin under one standard error: small size, and log it. Two or more standard errors: normal size. How big normal is, the Kelly class works out from the same p and b.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 260,
+       "w": 230,
+       "h": 100,
+       "text": "E ≤ 0",
+       "sub": "no trade",
+       "tone": "red"
+      },
+      {
+       "box": "d2",
+       "x": 285,
+       "y": 260,
+       "w": 230,
+       "h": 100,
+       "text": "margin < 1 SE",
+       "sub": "small, and log it",
+       "tone": "amber"
+      },
+      {
+       "box": "d3",
+       "x": 530,
+       "y": 260,
+       "w": 230,
+       "h": 100,
+       "text": "margin ≥ 2 SE",
+       "sub": "normal size",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: February 2018",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It actually happened. In the calm markets of 2017, a popular trade was short volatility, through notes that rose when the VIX fell. Most months, it made a little money.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "February 2018: the short-volatility trade",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "icon": "i",
+       "name": "ice",
+       "x": 60,
+       "y": 80,
+       "s": 0.95,
+       "label": "calm 2017",
+       "tone": "blue"
+      },
+      {
+       "box": "c1",
+       "x": 220,
+       "y": 85,
+       "w": 540,
+       "h": 80,
+       "text": "many small wins, a smooth curve",
+       "sub": "a high hit rate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Pretend it's the 31st of January 2018. A friend says you should double the position, since it basically never loses. What do you do? Pause and decide.",
+     "ask": {
+      "q": "31 January 2018: your short-volatility note almost never loses. Double it?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 220,
+       "y": 185,
+       "w": 540,
+       "h": 80,
+       "text": "\"double it, it never loses\"?",
+       "sub": "what do you do?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Write out the expected value with the loss side made explicit: how big the rare loss could be, and how often. Stress both, then size so that loss is survivable.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "write out the loss side, size to survive it"
+      }
+     ]
+    },
+    {
+     "say": "Here's what happened. On the 5th of February the VIX more than doubled in a single session, from 17.31 to 37.32. The best-known note, Credit Suisse's XIV, lost more than 90 percent in a day, and was to be terminated.",
+     "speak": "Here's what happened. On the 5th of February the VIX more than doubled in a single session, from 17 point three one to 37 point three two. The best-known note, Credit Suisse's X I V, lost more than 90 percent in a day, and was to be terminated.",
+     "do": [
+      {
+       "icon": "f",
+       "name": "fire",
+       "x": 60,
+       "y": 280,
+       "s": 0.95,
+       "label": "5 Feb 2018",
+       "tone": "red"
+      },
+      {
+       "box": "c2",
+       "x": 220,
+       "y": 290,
+       "w": 540,
+       "h": 80,
+       "text": "VIX 17.31 → 37.32 in a day",
+       "sub": "XIV: lost more than 90%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The win rate was real. The sign of the expected value hung on the one number nobody had measured well: the size of the rare loss.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "the win rate was real; the loss size was unmeasured",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners use this? First, they journal in R, not money, so expectancy is a running average.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners actually use this",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 345,
+       "h": 100,
+       "text": "journal in R",
+       "sub": "expectancy = a running average",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, they keep an EV row per setup type. A new trade is checked against its row, not judged fresh.",
+     "speak": "Second, they keep an E V row per setup type. A new trade is checked against its row, not judged fresh.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 415,
+       "y": 75,
+       "w": 345,
+       "h": 100,
+       "text": "an EV row per setup",
+       "sub": "b, c, p₀, count, p̂",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Third, they look at the shape, not only the mean: what if the rare loss is twice as large, or twice as frequent?",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 205,
+       "w": 345,
+       "h": 100,
+       "text": "stress the shape",
+       "sub": "rare loss twice as big?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, every closed trade updates k and n. The shrunk probability moves slowly and honestly, guarding against both chasing a streak and ignoring a decay.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 415,
+       "y": 205,
+       "w": 345,
+       "h": 100,
+       "text": "re-estimate",
+       "sub": "every trade updates k and n",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five pitfalls. One: judging by hit rate. Always ask, above or below p star?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where expected-value thinking goes wrong",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 62,
+       "text": "1. judging by hit rate: ask, above or below p*?",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: leaving out costs. On a 0.4R-target strategy, a 0.05R cost raises the break-even rate by more than three points.",
+     "speak": "Two: leaving out costs. On a nought point four R target strategy, a nought point nought five R cost raises the break-even rate by more than three points.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 142,
+       "w": 720,
+       "h": 62,
+       "text": "2. leaving out costs: they raise the bar",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: using a raw count from a small sample. 12 of 20 is not 60 percent. Shrink it, and quote the standard error.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 214,
+       "w": 720,
+       "h": 62,
+       "text": "3. raw small counts: shrink, quote the error",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: trades that time out between stop and target. Count them at their actual R, not as wins or losses.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 286,
+       "w": 720,
+       "h": 62,
+       "text": "4. timeouts: count them at their actual R",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And five: treating expected value as what will happen. It's the average over many repeats. A plus 0.16R edge will still produce losing months.",
+     "speak": "And five: treating expected value as what will happen. It's the average over many repeats. A plus nought point one six R edge will still produce losing months.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 358,
+       "w": 720,
+       "h": 62,
+       "text": "5. EV is an average, not a promise",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What did this desk find? Its yield-spread FX sleeve, built on two-year yield gaps, first reported a 63 percent win rate and a profit factor of 2.2 on 109 trades. Through this lesson's formulas, that's about plus 0.44 average losses per trade.",
+     "speak": "What did this desk find? Its yield spread F X sleeve, built on two year yield gaps, first reported a 63 percent win rate and a profit factor of 2 point two on 109 trades. Through this lesson's formulas, that's about plus nought point four four average losses per trade.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "y1",
+       "x": 40,
+       "y": 70,
+       "w": 345,
+       "h": 110,
+       "text": "first reported",
+       "sub": "63% win, PF 2.2 → E ≈ 0.44",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But it didn't hold. Re-run on point-in-time data, using only what was known on each date, it won 46 percent, with a profit factor of 1.08. The old result needed a two-year yield that's published about a month late to be treated as known two days in.",
+     "speak": "But it didn't hold. Re-run on point in time data, using only what was known on each date, it won 46 percent, with a profit factor of 1 point nought eight. The old result needed a two year yield that's published about a month late to be treated as known two days in.",
+     "do": [
+      {
+       "box": "y2",
+       "x": 415,
+       "y": 70,
+       "w": 345,
+       "h": 110,
+       "text": "point-in-time re-run",
+       "sub": "46% win, PF 1.08 → E ≈ 0.04",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "cross": "y1"
+      }
+     ]
+    },
+    {
+     "say": "Same formula, very different edge. Break-even is about 44 percent, so the honest margin is about two points: indistinguishable from zero. The ledger now files it as context, not a validated edge. The lesson's summary still calls it validated, so that part is out of date.",
+     "do": [
+      {
+       "box": "y3",
+       "x": 40,
+       "y": 200,
+       "w": 720,
+       "h": 76,
+       "text": "break-even ≈ 44%: margin ≈ 2 points, indistinguishable from zero",
+       "sub": "ledger: context, not validated · lesson summary out of date",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Second, how far a backtest win rate can fall. One Fibonacci-level system showed 85.7 percent in backtest, and 39.6 percent live. Expected value can't be better than its probability.",
+     "speak": "Second, how far a backtest win rate can fall. One Fibonacci level system showed 85 point seven percent in backtest, and 39 point six percent live. Expected value can't be better than its probability.",
+     "do": [
+      {
+       "box": "y4",
+       "x": 40,
+       "y": 295,
+       "w": 345,
+       "h": 90,
+       "text": "backtest → live",
+       "sub": "85.7% → 39.6% win",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And whether a wider target makes a real setup better hasn't been tested here. With no edge, the maths says it can't. For a real setup, it has to be measured, not assumed.",
+     "do": [
+      {
+       "box": "y5",
+       "x": 415,
+       "y": 295,
+       "w": 345,
+       "h": 90,
+       "text": "wider target = better?",
+       "sub": "not tested here",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Expected value, in R, is win rate times payoff, minus loss rate, minus cost. 40 percent at 2R makes plus 0.2R. 70 percent at 0.4R loses.",
+     "speak": "Let's recap. Expected value, in R, is win rate times payoff, minus loss rate, minus cost. 40 percent at 2 R makes plus nought point two R. 70 percent at nought point four R loses.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 84,
+       "text": "E = p·b − (1 − p) − c, in R",
+       "sub": "40% at 2R: +0.20R  ·  70% at 0.4R: −0.02R",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Your edge is the gap between your win rate and the break-even line for your payoff, after costs. Moving the target can't create it: with no edge, the hit rate falls exactly to the line.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 84,
+       "text": "edge = p − p*, not the win rate",
+       "sub": "a wider target just lowers the hit rate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Build the probability honestly: base rate, count, shrink. And give it time. A real edge takes hundreds of trades to show.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 84,
+       "text": "base rate → count → shrink",
+       "sub": "and hundreds of trades before results can tell",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the EV explorer, the range-to-odds tool and practice rounds to try. Thanks for watching.",
+     "speak": "The full lesson has the E V explorer, the range-to-odds tool and practice rounds to try. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the EV explorer, range-to-odds, practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

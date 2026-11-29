@@ -1,0 +1,1780 @@
+{
+ "slug": "heston-model",
+ "hash": "0ce0821f",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1026.959,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.144,
+     "In the Black-Scholes class, we priced an option with one volatility number, sigma."
+    ],
+    [
+     7.424,
+     10.453,
+     "Volatility is how big the price's wiggles are."
+    ]
+   ],
+   "end": 10.453
+  },
+  {
+   "start": 11.203,
+   "sents": [
+    [
+     11.203,
+     16.921,
+     "And that one number is held fixed, for every strike and every day, from now until the option expires."
+    ]
+   ],
+   "end": 16.921
+  },
+  {
+   "start": 17.671,
+   "sents": [
+    [
+     17.671,
+     21.276,
+     "But the GARCH class showed that real volatility doesn't sit still."
+    ],
+    [
+     21.556,
+     25.652,
+     "It rises and falls, calm spells and wild spells come and go."
+    ],
+    [
+     25.932,
+     29.047,
+     "Black-Scholes, taken literally, has no room for that."
+    ]
+   ],
+   "end": 29.047
+  },
+  {
+   "start": 29.797,
+   "sents": [
+    [
+     29.797,
+     32.783,
+     "In 1993, Steven Heston fixed this."
+    ],
+    [
+     33.063,
+     35.858,
+     "Stop treating volatility as a constant."
+    ],
+    [
+     36.138,
+     38.421,
+     "Let it be its own random process."
+    ],
+    [
+     38.701,
+     40.13,
+     "That's this lesson."
+    ]
+   ],
+   "end": 40.13
+  },
+  {
+   "start": 41.43,
+   "sents": [
+    [
+     41.43,
+     42.902,
+     "Start with a picture."
+    ],
+    [
+     43.182,
+     46.617,
+     "Say the average temperature this month is 20 degrees."
+    ],
+    [
+     46.897,
+     51.505,
+     "A naive forecaster says every single day will be exactly 20 degrees."
+    ]
+   ],
+   "end": 51.505
+  },
+  {
+   "start": 52.255,
+   "sents": [
+    [
+     52.255,
+     54.388,
+     "That's wrong in a structured way."
+    ],
+    [
+     54.668,
+     56.652,
+     "Hot days follow hot days."
+    ],
+    [
+     56.932,
+     58.639,
+     "Cold spells cluster."
+    ],
+    [
+     58.919,
+     62.78,
+     "That clustering is the GARCH idea, volatility has memory."
+    ]
+   ],
+   "end": 62.78
+  },
+  {
+   "start": 63.53,
+   "sents": [
+    [
+     63.53,
+     73.279,
+     "Heston builds a second little model, running alongside the price, whose whole job is to say how today's temperature drifts, wiggles and fades back toward the seasonal average."
+    ]
+   ],
+   "end": 73.279
+  },
+  {
+   "start": 74.029,
+   "sents": [
+    [
+     74.029,
+     75.757,
+     "And one more detail."
+    ],
+    [
+     76.037,
+     79.259,
+     "On unusually cold days, storms are more likely too."
+    ],
+    [
+     79.539,
+     80.925,
+     "The two are linked."
+    ],
+    [
+     81.205,
+     85.301,
+     "For prices, that means the wiggles get bigger exactly when price falls."
+    ]
+   ],
+   "end": 85.301
+  },
+  {
+   "start": 86.601,
+   "sents": [
+    [
+     86.601,
+     89.033,
+     "Now the maths, one piece at a time."
+    ],
+    [
+     89.313,
+     91.767,
+     "Here's the Black-Scholes price equation."
+    ],
+    [
+     92.047,
+     96.185,
+     "The change in price, d S, is a steady drift plus a random kick."
+    ]
+   ],
+   "end": 96.185
+  },
+  {
+   "start": 96.935,
+   "sents": [
+    [
+     96.935,
+     100.413,
+     "The size of every kick is set by sigma, one constant."
+    ]
+   ],
+   "end": 100.413
+  },
+  {
+   "start": 101.163,
+   "sents": [
+    [
+     101.163,
+     103.765,
+     "Heston's first move is tiny on paper."
+    ],
+    [
+     104.045,
+     106.605,
+     "Replace sigma with the square root of v."
+    ],
+    [
+     106.885,
+     109.595,
+     "And v, the variance, now moves through time."
+    ]
+   ],
+   "end": 109.595
+  },
+  {
+   "start": 110.345,
+   "sents": [
+    [
+     110.345,
+     112.99,
+     "Variance is just volatility squared."
+    ],
+    [
+     113.27,
+     117.558,
+     "A volatility of 20 percent is a variance of 0.04."
+    ],
+    [
+     117.838,
+     122.979,
+     "And the price's random shock gets a label, d W one, because a second shock is coming."
+    ]
+   ],
+   "end": 122.979
+  },
+  {
+   "start": 123.729,
+   "sents": [
+    [
+     123.729,
+     126.609,
+     "That one swap is the whole conceptual leap."
+    ],
+    [
+     126.889,
+     130.409,
+     "But now v needs its own equation, telling us how it moves."
+    ]
+   ],
+   "end": 130.409
+  },
+  {
+   "start": 131.709,
+   "sents": [
+    [
+     131.709,
+     134.077,
+     "Here's the first part of that equation."
+    ],
+    [
+     134.357,
+     139.605,
+     "The change in variance, d v, equals kappa times theta minus v, times d t."
+    ]
+   ],
+   "end": 139.605
+  },
+  {
+   "start": 140.355,
+   "sents": [
+    [
+     140.355,
+     144.857,
+     "Theta is the long-run level, the average variance it keeps coming back to."
+    ],
+    [
+     145.137,
+     148.934,
+     "Careful: this theta is not the option Greek theta, time decay."
+    ],
+    [
+     149.214,
+     151.113,
+     "Same letter, different job."
+    ]
+   ],
+   "end": 151.113
+  },
+  {
+   "start": 151.863,
+   "sents": [
+    [
+     151.863,
+     153.569,
+     "Kappa is the speed."
+    ],
+    [
+     153.849,
+     156.004,
+     "How hard the band pulls back."
+    ]
+   ],
+   "end": 156.004
+  },
+  {
+   "start": 156.754,
+   "sents": [
+    [
+     156.754,
+     162.151,
+     "If variance is above theta, theta minus v is negative, so variance gets pulled down."
+    ],
+    [
+     162.431,
+     164.629,
+     "If it's below, it gets pulled up."
+    ],
+    [
+     164.909,
+     167.682,
+     "And the further away it is, the harder the pull."
+    ]
+   ],
+   "end": 167.682
+  },
+  {
+   "start": 168.432,
+   "sents": [
+    [
+     168.432,
+     170.544,
+     "If that looks familiar, it should."
+    ],
+    [
+     170.824,
+     176.243,
+     "It's the Ornstein-Uhlenbeck rubber band from the mean reversion class, with X swapped for variance."
+    ],
+    [
+     176.523,
+     179.424,
+     "Heston didn't invent a new kind of randomness."
+    ],
+    [
+     179.704,
+     181.645,
+     "He reused the rubber band."
+    ]
+   ],
+   "end": 181.645
+  },
+  {
+   "start": 182.945,
+   "sents": [
+    [
+     182.945,
+     185.079,
+     "Let's put in the lesson's numbers."
+    ],
+    [
+     185.359,
+     187.94,
+     "Volatility is 30 percent today."
+    ],
+    [
+     188.22,
+     190.737,
+     "Its long-run level is 20 percent."
+    ],
+    [
+     191.017,
+     192.639,
+     "And kappa is 2."
+    ]
+   ],
+   "end": 192.639
+  },
+  {
+   "start": 193.389,
+   "sents": [
+    [
+     193.389,
+     196.269,
+     "With the noise switched off, the gap shrinks smoothly."
+    ],
+    [
+     196.549,
+     201.05,
+     "The band pulls hard at first, when the gap is wide, then gently as it closes."
+    ]
+   ],
+   "end": 201.05
+  },
+  {
+   "start": 201.8,
+   "sents": [
+    [
+     201.8,
+     202.952,
+     "How fast?"
+    ],
+    [
+     203.232,
+     206.901,
+     "Half of the gap closes in the natural log of 2 over kappa."
+    ],
+    [
+     207.181,
+     214.008,
+     "That's 0.693 over 2, about 0.35 years, or about 126 days."
+    ],
+    [
+     214.288,
+     216.016,
+     "That's called the half-life."
+    ]
+   ],
+   "end": 216.016
+  },
+  {
+   "start": 216.766,
+   "sents": [
+    [
+     216.766,
+     218.793,
+     "It's a useful sanity check."
+    ],
+    [
+     219.073,
+     223.169,
+     "If a fitted model said two days, or ten years, you'd distrust the fit."
+    ]
+   ],
+   "end": 223.169
+  },
+  {
+   "start": 224.469,
+   "sents": [
+    [
+     224.469,
+     225.578,
+     "Your turn."
+    ],
+    [
+     225.858,
+     227.97,
+     "Kappa is 1.5."
+    ],
+    [
+     228.25,
+     232.41,
+     "The long-run variance is 0.04, that's 20 percent vol."
+    ],
+    [
+     232.69,
+     237.298,
+     "A shock has lifted variance to 0.16, that's 40 percent vol."
+    ],
+    [
+     237.578,
+     241.887,
+     "What's the half-life in days, and what's the variance after one half-life?"
+    ],
+    [
+     242.167,
+     243.853,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 243.853,
+   "ask": {
+    "q": "κ = 1.5, θ = 0.04, v now = 0.16. Half-life in days? Variance after one half-life?",
+    "at": 243.853,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 254.603,
+   "sents": [
+    [
+     254.603,
+     260.277,
+     "The half-life is 0.693 over 1.5, about 0.46 years."
+    ],
+    [
+     260.557,
+     265.336,
+     "Times 365, that's about 169 days."
+    ],
+    [
+     265.616,
+     267.579,
+     "A slower band than before."
+    ]
+   ],
+   "end": 267.579
+  },
+  {
+   "start": 268.329,
+   "sents": [
+    [
+     268.329,
+     273.406,
+     "The gap was 0.16 minus 0.04, which is 0.12."
+    ],
+    [
+     273.686,
+     281.195,
+     "After one half-life, half of it is gone, so variance is 0.04 plus 0.06, which is 0.10."
+    ]
+   ],
+   "end": 281.195
+  },
+  {
+   "start": 281.945,
+   "sents": [
+    [
+     281.945,
+     284.996,
+     "And volatility is the square root of variance."
+    ],
+    [
+     285.276,
+     289.905,
+     "The square root of 0.10 is about 31.6 percent."
+    ],
+    [
+     290.185,
+     293.129,
+     "Not 30, halfway between 40 and 20."
+    ],
+    [
+     293.409,
+     295.969,
+     "The band works on variance, not on vol."
+    ]
+   ],
+   "end": 295.969
+  },
+  {
+   "start": 297.269,
+   "sents": [
+    [
+     297.269,
+     299.445,
+     "A smooth curve is too tidy."
+    ],
+    [
+     299.725,
+     301.859,
+     "Real variance gets shocked too."
+    ],
+    [
+     302.139,
+     306.064,
+     "So Heston adds a second random kick, to the variance equation."
+    ]
+   ],
+   "end": 306.064
+  },
+  {
+   "start": 306.814,
+   "sents": [
+    [
+     306.814,
+     309.971,
+     "Xi, written like a squiggly E, is the vol of vol."
+    ],
+    [
+     310.251,
+     312.683,
+     "How big variance's own wiggles are."
+    ]
+   ],
+   "end": 312.683
+  },
+  {
+   "start": 313.433,
+   "sents": [
+    [
+     313.433,
+     318.361,
+     "Now the band still pulls toward 20 percent, the dashed line, but each path wanders."
+    ],
+    [
+     318.641,
+     321.351,
+     "Some rise for a while before they fall back."
+    ]
+   ],
+   "end": 321.351
+  },
+  {
+   "start": 322.101,
+   "sents": [
+    [
+     322.101,
+     324.682,
+     "The kick is scaled by the square root of v."
+    ],
+    [
+     324.962,
+     331.383,
+     "So as variance gets close to zero, its noise shrinks toward zero too, and it can't be pushed below zero."
+    ],
+    [
+     331.663,
+     334.351,
+     "Negative jumpiness doesn't mean anything."
+    ]
+   ],
+   "end": 334.351
+  },
+  {
+   "start": 335.101,
+   "sents": [
+    [
+     335.101,
+     342.483,
+     "This square-root version comes from Cox, Ingersoll and Ross, who built it for interest rates, another thing that shouldn't go negative."
+    ],
+    [
+     342.763,
+     345.088,
+     "It's called a CIR process."
+    ],
+    [
+     345.368,
+     349.144,
+     "And d W two is variance's own source of randomness."
+    ]
+   ],
+   "end": 349.144
+  },
+  {
+   "start": 350.444,
+   "sents": [
+    [
+     350.444,
+     352.151,
+     "We have two shocks now."
+    ],
+    [
+     352.431,
+     354.799,
+     "d W one moves the price."
+    ],
+    [
+     355.079,
+     357.639,
+     "d W two moves the variance."
+    ],
+    [
+     357.919,
+     360.137,
+     "The last piece says how they're linked."
+    ]
+   ],
+   "end": 360.137
+  },
+  {
+   "start": 360.887,
+   "sents": [
+    [
+     360.887,
+     363.554,
+     "They're correlated, with a number called rho."
+    ],
+    [
+     363.834,
+     366.607,
+     "Rho runs from minus one to plus one."
+    ]
+   ],
+   "end": 366.607
+  },
+  {
+   "start": 367.357,
+   "sents": [
+    [
+     367.357,
+     368.787,
+     "Here's a question."
+    ],
+    [
+     369.067,
+     371.968,
+     "In stock markets, rho is usually negative."
+    ],
+    [
+     372.248,
+     376.387,
+     "In plain words, what does a negative rho mean happens when the price falls?"
+    ],
+    [
+     376.667,
+     378.288,
+     "Pause and decide."
+    ]
+   ],
+   "end": 378.288,
+   "ask": {
+    "q": "Rho is usually negative in equities. What happens to volatility when the price falls?",
+    "at": 378.288,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 386.038,
+   "sents": [
+    [
+     386.038,
+     388.235,
+     "Volatility tends to rise."
+    ],
+    [
+     388.515,
+     394.254,
+     "When price draws a big fall, variance tends to draw a jump up, more often than chance alone would give."
+    ],
+    [
+     394.534,
+     396.539,
+     "It's called the leverage effect."
+    ]
+   ],
+   "end": 396.539
+  },
+  {
+   "start": 397.289,
+   "sents": [
+    [
+     397.289,
+     403.476,
+     "The name comes from companies: a falling share price raises a firm's leverage, so its shares get riskier."
+    ],
+    [
+     403.756,
+     407.489,
+     "But the pattern shows up far beyond that story, even in FX."
+    ],
+    [
+     407.769,
+     411.545,
+     "There, the sign depends on the pair, and flipping the quote flips it."
+    ]
+   ],
+   "end": 411.545
+  },
+  {
+   "start": 412.845,
+   "sents": [
+    [
+     412.845,
+     415.683,
+     "Put the pieces together and that's the Heston model."
+    ],
+    [
+     415.963,
+     417.264,
+     "Three lines."
+    ]
+   ],
+   "end": 417.264
+  },
+  {
+   "start": 418.014,
+   "sents": [
+    [
+     418.014,
+     422.473,
+     "Line one: the price wiggles, with a size set by the square root of variance."
+    ]
+   ],
+   "end": 422.473
+  },
+  {
+   "start": 423.223,
+   "sents": [
+    [
+     423.223,
+     428.833,
+     "Line two: variance has a rubber band toward theta, and its own kicks, sized by xi."
+    ]
+   ],
+   "end": 428.833
+  },
+  {
+   "start": 429.583,
+   "sents": [
+    [
+     429.583,
+     432.25,
+     "Line three: the two kicks are tied by rho."
+    ],
+    [
+     432.53,
+     437.373,
+     "Rho is the one parameter with no match in Black-Scholes or the OU process."
+    ],
+    [
+     437.653,
+     439.85,
+     "It's what lets the model make a skew."
+    ]
+   ],
+   "end": 439.85
+  },
+  {
+   "start": 440.6,
+   "sents": [
+    [
+     440.6,
+     445.848,
+     "Five numbers describe it: kappa, theta, xi, rho, and v nought, today's variance."
+    ]
+   ],
+   "end": 445.848
+  },
+  {
+   "start": 447.148,
+   "sents": [
+    [
+     447.148,
+     448.343,
+     "Let's run it."
+    ],
+    [
+     448.623,
+     452.377,
+     "Here's one simulated year, using the model's own equations."
+    ],
+    [
+     452.657,
+     457.031,
+     "Volatility starts at 30 percent, rho is minus 0.7."
+    ]
+   ],
+   "end": 457.031
+  },
+  {
+   "start": 457.781,
+   "sents": [
+    [
+     457.781,
+     462.367,
+     "Watch the price on top and its volatility underneath, drawn at the same time."
+    ]
+   ],
+   "end": 462.367
+  },
+  {
+   "start": 463.117,
+   "sents": [
+    [
+     463.117,
+     465.507,
+     "Look at the biggest volatility spike."
+    ],
+    [
+     465.787,
+     470.096,
+     "It arrives together with a fall in price, here about 27 percent."
+    ],
+    [
+     470.376,
+     472.509,
+     "That's negative rho at work."
+    ]
+   ],
+   "end": 472.509
+  },
+  {
+   "start": 473.259,
+   "sents": [
+    [
+     473.259,
+     478.038,
+     "And over the year, the band keeps tugging volatility back toward its 20 percent level."
+    ],
+    [
+     478.318,
+     481.497,
+     "Calm spells and wild spells, from two equations."
+    ]
+   ],
+   "end": 481.497
+  },
+  {
+   "start": 482.797,
+   "sents": [
+    [
+     482.797,
+     487.575,
+     "Now run that model thousands of times, over six months, and count the big moves."
+    ],
+    [
+     487.855,
+     492.271,
+     "A fall of more than 20 percent, against a rise of more than 20 percent."
+    ]
+   ],
+   "end": 492.271
+  },
+  {
+   "start": 493.021,
+   "sents": [
+    [
+     493.021,
+     498.269,
+     "With rho at zero, the two are roughly even: about 7 percent down, about 8 percent up."
+    ]
+   ],
+   "end": 498.269
+  },
+  {
+   "start": 499.019,
+   "sents": [
+    [
+     499.019,
+     507.361,
+     "With rho at minus 0.7, big falls become about twice as likely as big rises: about 9 percent against about 4 percent."
+    ]
+   ],
+   "end": 507.361
+  },
+  {
+   "start": 508.111,
+   "sents": [
+    [
+     508.111,
+     508.964,
+     "Why?"
+    ],
+    [
+     509.244,
+     513.831,
+     "A fall tends to come with a vol spike, so the fall keeps going in big steps."
+    ],
+    [
+     514.111,
+     516.5,
+     "A rise tends to calm things down."
+    ],
+    [
+     516.78,
+     519.511,
+     "The left tail gets fat, the right tail thin."
+    ]
+   ],
+   "end": 519.511
+  },
+  {
+   "start": 520.261,
+   "sents": [
+    [
+     520.261,
+     523.503,
+     "Notice there's no jump anywhere in these equations."
+    ],
+    [
+     523.783,
+     527.154,
+     "In the Merton class, a jump injected rare big moves."
+    ],
+    [
+     527.434,
+     531.658,
+     "Here, ordinary wiggling just gets wider exactly when price is falling."
+    ]
+   ],
+   "end": 531.658
+  },
+  {
+   "start": 532.958,
+   "sents": [
+    [
+     532.958,
+     535.283,
+     "Now connect that to option prices."
+    ],
+    [
+     535.563,
+     541.601,
+     "An out-of-the-money put, one with a strike well below today's price, only pays off after a big fall."
+    ]
+   ],
+   "end": 541.601
+  },
+  {
+   "start": 542.351,
+   "sents": [
+    [
+     542.351,
+     544.527,
+     "Here's a question from the lesson."
+    ],
+    [
+     544.807,
+     547.281,
+     "Negative rho makes those puts dearer."
+    ],
+    [
+     547.561,
+     553.236,
+     "But why does it tilt the curve, instead of just lifting every strike's implied vol by the same amount?"
+    ],
+    [
+     553.516,
+     554.86,
+     "Pause and think."
+    ]
+   ],
+   "end": 554.86,
+   "ask": {
+    "q": "Why does negative ρ make low-strike puts dearer, rather than lifting every strike equally?",
+    "at": 554.86,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 563.61,
+   "sents": [
+    [
+     563.61,
+     568.346,
+     "Because the extra probability lands in one place: big falls with vol spikes."
+    ],
+    [
+     568.626,
+     571.293,
+     "It doesn't add big rises with vol spikes."
+    ],
+    [
+     571.573,
+     576.095,
+     "So it raises the value of low strikes far more than at-the-money or high strikes."
+    ]
+   ],
+   "end": 576.095
+  },
+  {
+   "start": 576.845,
+   "sents": [
+    [
+     576.845,
+     582.669,
+     "Now take each Heston price, and ask what single Black-Scholes volatility would give the same price."
+    ],
+    [
+     582.949,
+     585.104,
+     "That's the implied volatility."
+    ],
+    [
+     585.384,
+     588.733,
+     "Do it strike by strike, and the low strikes come out higher."
+    ],
+    [
+     589.013,
+     590.357,
+     "That's the skew."
+    ]
+   ],
+   "end": 590.357
+  },
+  {
+   "start": 591.657,
+   "sents": [
+    [
+     591.657,
+     596.308,
+     "Here are real Heston prices, turned into implied vols, strike by strike."
+    ],
+    [
+     596.588,
+     601.025,
+     "Six months out, volatility 20 percent, xi 0.4."
+    ],
+    [
+     601.305,
+     604.313,
+     "First, flat Black-Scholes: one line, no slope."
+    ]
+   ],
+   "end": 604.313
+  },
+  {
+   "start": 605.063,
+   "sents": [
+    [
+     605.063,
+     608.413,
+     "And with rho at minus 0.7, here's the skew."
+    ],
+    [
+     608.693,
+     611.146,
+     "Low strikes, about 24 percent."
+    ],
+    [
+     611.426,
+     613.431,
+     "High strikes, about 15."
+    ]
+   ],
+   "end": 613.431
+  },
+  {
+   "start": 614.181,
+   "sents": [
+    [
+     614.181,
+     615.504,
+     "Predict first."
+    ],
+    [
+     615.784,
+     618.728,
+     "Keep xi the same, but set rho to zero."
+    ],
+    [
+     619.008,
+     620.565,
+     "What shape is left?"
+    ],
+    [
+     620.845,
+     622.189,
+     "A flat line?"
+    ],
+    [
+     622.469,
+     624.005,
+     "A symmetric smile?"
+    ],
+    [
+     624.285,
+     626.312,
+     "The same skew, a bit weaker?"
+    ],
+    [
+     626.592,
+     628.213,
+     "Pause and decide."
+    ]
+   ],
+   "end": 628.213,
+   "ask": {
+    "q": "Keep ξ, set ρ = 0. What shape is left: flat, a symmetric smile, or a weaker skew?",
+    "at": 628.213,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 636.963,
+   "sents": [
+    [
+     636.963,
+     638.563,
+     "A symmetric smile."
+    ],
+    [
+     638.843,
+     640.955,
+     "Higher at both ends, no tilt."
+    ]
+   ],
+   "end": 640.955
+  },
+  {
+   "start": 641.705,
+   "sents": [
+    [
+     641.705,
+     643.881,
+     "The two numbers do different jobs."
+    ],
+    [
+     644.161,
+     649.409,
+     "Xi, variance that really moves, fattens both tails and bends the line into a smile."
+    ],
+    [
+     649.689,
+     653.188,
+     "Rho, that movement tied to the price's direction, tilts it."
+    ],
+    [
+     653.468,
+     656.497,
+     "Set both to zero and you're back to the flat line."
+    ]
+   ],
+   "end": 656.497
+  },
+  {
+   "start": 657.797,
+   "sents": [
+    [
+     657.797,
+     660.613,
+     "One more question from the lesson's self-test."
+    ],
+    [
+     660.893,
+     665.736,
+     "Why can constant-sigma Black-Scholes never make a smile, whatever sigma you choose?"
+    ],
+    [
+     666.016,
+     667.36,
+     "Pause and think."
+    ]
+   ],
+   "end": 667.36,
+   "ask": {
+    "q": "Why can constant-σ Black-Scholes never produce a smile, whatever σ you pick?",
+    "at": 667.36,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 675.11,
+   "sents": [
+    [
+     675.11,
+     679.355,
+     "Because it has exactly one number, applied the same way to every strike."
+    ],
+    [
+     679.635,
+     683.731,
+     "There's nothing in the model that could make the right sigma differ by strike."
+    ]
+   ],
+   "end": 683.731
+  },
+  {
+   "start": 684.481,
+   "sents": [
+    [
+     684.481,
+     690.519,
+     "So when implied vols differ across strikes in the market, that's evidence the real process isn't flat-sigma."
+    ],
+    [
+     690.799,
+     695.108,
+     "Heston adds the two missing parts: xi to curve, rho to tilt."
+    ]
+   ],
+   "end": 695.108
+  },
+  {
+   "start": 696.408,
+   "sents": [
+    [
+     696.408,
+     698.328,
+     "So how do you get a price out?"
+    ],
+    [
+     698.608,
+     702.149,
+     "Black-Scholes has a formula simple enough for a calculator."
+    ]
+   ],
+   "end": 702.149
+  },
+  {
+   "start": 702.899,
+   "sents": [
+    [
+     702.899,
+     713.118,
+     "Heston's big achievement in 1993 was showing that, even with two linked random processes, European option prices still have what's called a semi-closed-form answer."
+    ]
+   ],
+   "end": 713.118
+  },
+  {
+   "start": 713.868,
+   "sents": [
+    [
+     713.868,
+     720.78,
+     "It's a precise formula, built from the model's characteristic function, a Fourier transform of the log-price distribution."
+    ],
+    [
+     721.06,
+     724.687,
+     "But to get a number, a computer has to integrate it numerically."
+    ]
+   ],
+   "end": 724.687
+  },
+  {
+   "start": 725.437,
+   "sents": [
+    [
+     725.437,
+     727.975,
+     "No simulation of paths is needed."
+    ],
+    [
+     728.255,
+     731.37,
+     "The smile you just saw was priced exactly this way."
+    ],
+    [
+     731.65,
+     735.938,
+     "The lesson doesn't derive it; it's a big piece of applied maths on its own."
+    ]
+   ],
+   "end": 735.938
+  },
+  {
+   "start": 737.238,
+   "sents": [
+    [
+     737.238,
+     738.646,
+     "Now the history."
+    ],
+    [
+     738.926,
+     745.283,
+     "On 19 October 1987, the Dow Jones fell about 22.6 percent in one day."
+    ]
+   ],
+   "end": 745.283
+  },
+  {
+   "start": 746.033,
+   "sents": [
+    [
+     746.033,
+     750.705,
+     "Before the crash, implied vol on index options was fairly flat across strikes."
+    ],
+    [
+     750.985,
+     753.716,
+     "Afterwards, out-of-the-money puts stayed richer."
+    ],
+    [
+     753.996,
+     756.065,
+     "And the skew never went away."
+    ]
+   ],
+   "end": 756.065
+  },
+  {
+   "start": 756.815,
+   "sents": [
+    [
+     756.815,
+     759.183,
+     "Picture yourself as a trader then."
+    ],
+    [
+     759.463,
+     763.837,
+     "Your model uses one flat sigma, and by it those puts look overpriced."
+    ],
+    [
+     764.117,
+     765.823,
+     "Is the move to sell them?"
+    ],
+    [
+     766.103,
+     767.447,
+     "Pause and think."
+    ]
+   ],
+   "end": 767.447,
+   "ask": {
+    "q": "After 1987, your flat-σ model says the puts are overpriced. Do you sell them?",
+    "at": 767.447,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 775.197,
+   "sents": [
+    [
+     775.197,
+     776.051,
+     "No."
+    ],
+    [
+     776.331,
+     781.365,
+     "The flat model can't make a skew at all, so its verdict says more about the model than the market."
+    ],
+    [
+     781.645,
+     785.912,
+     "Selling those puts means taking the very crash risk the premium pays for."
+    ],
+    [
+     786.192,
+     791.355,
+     "The Heston reading: falls arrive with vol spikes, so downside puts really are worth more."
+    ]
+   ],
+   "end": 791.355
+  },
+  {
+   "start": 792.655,
+   "sents": [
+    [
+     792.655,
+     802.617,
+     "Earlier stochastic volatility models, from Hull and White in 1987 and Stein and Stein in 1991, lacked either the price-vol link or fast pricing."
+    ]
+   ],
+   "end": 802.617
+  },
+  {
+   "start": 803.367,
+   "sents": [
+    [
+     803.367,
+     809.277,
+     "Heston took the square-root process, correlated it with price, and priced through the characteristic function."
+    ],
+    [
+     809.557,
+     815.231,
+     "His paper's title names bond and currency options, so FX was in the story from the start."
+    ]
+   ],
+   "end": 815.231
+  },
+  {
+   "start": 815.981,
+   "sents": [
+    [
+     815.981,
+     821.251,
+     "In 1996, Bates added Merton-style jumps on top, to fit Deutsche mark options."
+    ]
+   ],
+   "end": 821.251
+  },
+  {
+   "start": 822.001,
+   "sents": [
+    [
+     822.001,
+     833.115,
+     "Today it's the reference stochastic-vol model: a base for the local-stochastic-vol models used on FX and equity exotics, and the standard test case for Fourier pricing such as Carr-Madan."
+    ]
+   ],
+   "end": 833.115
+  },
+  {
+   "start": 834.415,
+   "sents": [
+    [
+     834.415,
+     837.274,
+     "On a desk, Heston is used by calibration."
+    ],
+    [
+     837.554,
+     844.551,
+     "You take the option prices you can see, across strikes and expiries, and tune the five numbers until the model matches them."
+    ]
+   ],
+   "end": 844.551
+  },
+  {
+   "start": 845.301,
+   "sents": [
+    [
+     845.301,
+     852.256,
+     "Then you use the fitted model to price options nobody is quoting, and to compute Greeks that know volatility itself moves."
+    ]
+   ],
+   "end": 852.256
+  },
+  {
+   "start": 853.006,
+   "sents": [
+    [
+     853.006,
+     854.713,
+     "It's not the last word."
+    ],
+    [
+     854.993,
+     858.491,
+     "No single model fits every smile at every expiry."
+    ],
+    [
+     858.771,
+     861.715,
+     "Bates adds jumps, for short-dated tail risk."
+    ],
+    [
+     861.995,
+     868.395,
+     "Local-vol and local-stochastic-vol models fit today's prices exactly, at the cost of cleaner dynamics."
+    ]
+   ],
+   "end": 868.395
+  },
+  {
+   "start": 869.145,
+   "sents": [
+    [
+     869.145,
+     873.497,
+     "Which one a desk picks is a trade-off: fit, speed, and how it behaves for hedging."
+    ],
+    [
+     873.777,
+     875.932,
+     "Not a claim that one is correct."
+    ]
+   ],
+   "end": 875.932
+  },
+  {
+   "start": 877.232,
+   "sents": [
+    [
+     877.232,
+     878.597,
+     "Now the traps."
+    ],
+    [
+     878.877,
+     882.568,
+     "First: fitted parameters are a snapshot, not physical laws."
+    ],
+    [
+     882.848,
+     889.675,
+     "They're risk-neutral values, and refitting a week later, especially after a regime shift, can give quite different numbers."
+    ]
+   ],
+   "end": 889.675
+  },
+  {
+   "start": 890.425,
+   "sents": [
+    [
+     890.425,
+     892.345,
+     "Second, the Feller condition."
+    ],
+    [
+     892.625,
+     897.659,
+     "Two kappa theta must be at least xi squared, or variance can touch zero."
+    ],
+    [
+     897.939,
+     905.705,
+     "With kappa 2 and theta 0.04, two kappa theta is 0.16, so xi up to 0.4 passes."
+    ],
+    [
+     905.985,
+     908.929,
+     "Many real calibrations land outside this."
+    ]
+   ],
+   "end": 908.929
+  },
+  {
+   "start": 909.679,
+   "sents": [
+    [
+     909.679,
+     912.793,
+     "Third: one constant rho is a simplification."
+    ],
+    [
+     913.073,
+     917.34,
+     "The leverage effect may not be the same strength in calm and in crisis."
+    ]
+   ],
+   "end": 917.34
+  },
+  {
+   "start": 918.09,
+   "sents": [
+    [
+     918.09,
+     927.071,
+     "Fourth: naive code for the pricing integral can hit a jump in the complex logarithm, called a branch cut, and silently give wrong prices for some parameters."
+    ]
+   ],
+   "end": 927.071
+  },
+  {
+   "start": 927.821,
+   "sents": [
+    [
+     927.821,
+     932.045,
+     "Fifth, and most important: a good smile fit is not a trading edge."
+    ],
+    [
+     932.325,
+     934.523,
+     "Calibration fits by design."
+    ],
+    [
+     934.803,
+     939.496,
+     "Whether a strategy built on it works has to be tested on data the fit never saw."
+    ]
+   ],
+   "end": 939.496
+  },
+  {
+   "start": 940.796,
+   "sents": [
+    [
+     940.796,
+     942.823,
+     "So is the skew free money?"
+    ],
+    [
+     943.103,
+     944.873,
+     "Sell the expensive puts?"
+    ],
+    [
+     945.153,
+     946.007,
+     "No."
+    ],
+    [
+     946.287,
+     950.916,
+     "It's a structural price for a real risk: falls and vol spikes arriving together."
+    ],
+    [
+     951.196,
+     953.671,
+     "Selling it means taking on that tail risk."
+    ]
+   ],
+   "end": 953.671
+  },
+  {
+   "start": 954.421,
+   "sents": [
+    [
+     954.421,
+     958.687,
+     "In this project, there's no options-pricing module and no Heston code."
+    ],
+    [
+     958.967,
+     961.25,
+     "This lesson is theory background."
+    ],
+    [
+     961.53,
+     963.77,
+     "No desk test has been run on it."
+    ]
+   ],
+   "end": 963.77
+  },
+  {
+   "start": 964.52,
+   "sents": [
+    [
+     964.52,
+     968.104,
+     "What it does have is GARCH, one of three sigma estimators."
+    ],
+    [
+     968.384,
+     971.947,
+     "GARCH is the discrete-time cousin: variance with memory."
+    ],
+    [
+     972.227,
+     976.216,
+     "Heston adds the explicit link between variance shocks and price shocks."
+    ]
+   ],
+   "end": 976.216
+  },
+  {
+   "start": 976.966,
+   "sents": [
+    [
+     976.966,
+     986.63,
+     "And the Volatility Intelligence page shows each pair's risk reversal, put vol minus call vol: the skew that negative rho produces, read off today's option chain."
+    ]
+   ],
+   "end": 986.63
+  },
+  {
+   "start": 987.93,
+   "sents": [
+    [
+     987.93,
+     989.146,
+     "Let's recap."
+    ],
+    [
+     989.426,
+     998.621,
+     "Heston replaces the one constant sigma with a variance that has its own rubber band, toward theta at speed kappa, and its own kicks, sized by xi."
+    ]
+   ],
+   "end": 998.621
+  },
+  {
+   "start": 999.371,
+   "sents": [
+    [
+     999.371,
+     1002.187,
+     "Rho ties the variance kicks to the price kicks."
+    ],
+    [
+     1002.467,
+     1008.355,
+     "Negative rho, the leverage effect, means falls come with vol spikes, and that fattens the left tail."
+    ]
+   ],
+   "end": 1008.355
+  },
+  {
+   "start": 1009.105,
+   "sents": [
+    [
+     1009.105,
+     1012.838,
+     "Xi curves the line into a smile, rho tilts it into the skew."
+    ],
+    [
+     1013.118,
+     1017.065,
+     "It's a description of how markets price risk, not a trading signal."
+    ]
+   ],
+   "end": 1017.065
+  },
+  {
+   "start": 1017.815,
+   "sents": [
+    [
+     1017.815,
+     1022.849,
+     "The full lesson has the formula build, the practice rounds and the 1987 drill."
+    ],
+    [
+     1023.129,
+     1024.559,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1024.559
+  }
+ ]
+}

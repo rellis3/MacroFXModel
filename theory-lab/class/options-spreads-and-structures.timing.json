@@ -1,0 +1,1862 @@
+{
+ "slug": "options-spreads-and-structures",
+ "hash": "434f6330",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1170.745,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.051,
+     "Iron condor."
+    ],
+    [
+     4.331,
+     5.461,
+     "Butterfly."
+    ],
+    [
+     5.741,
+     6.701,
+     "Straddle."
+    ],
+    [
+     6.981,
+     8.368,
+     "Risk reversal."
+    ],
+    [
+     8.648,
+     12.04,
+     "These names make options sound like a zoo of different products."
+    ],
+    [
+     12.32,
+     13.536,
+     "They are not."
+    ]
+   ],
+   "end": 13.536
+  },
+  {
+   "start": 14.286,
+   "sents": [
+    [
+     14.286,
+     15.694,
+     "Think of Lego."
+    ],
+    [
+     15.974,
+     19.899,
+     "There are only four bricks: buy a call, sell a call, buy a put, sell a put."
+    ],
+    [
+     20.179,
+     23.721,
+     "A call is the right to buy at a fixed price, called the strike."
+    ],
+    [
+     24.001,
+     26.454,
+     "A put is the right to sell at the strike."
+    ]
+   ],
+   "end": 26.454
+  },
+  {
+   "start": 27.204,
+   "sents": [
+    [
+     27.204,
+     32.452,
+     "Every fancy name is just a recipe: which bricks, at which strikes, with which expiry dates."
+    ],
+    [
+     32.732,
+     38.492,
+     "Learn to read the recipe, and you can work out any structure's cost, worst case and break-even yourself."
+    ]
+   ],
+   "end": 38.492
+  },
+  {
+   "start": 39.242,
+   "sents": [
+    [
+     39.242,
+     41.119,
+     "Why combine bricks at all?"
+    ],
+    [
+     41.399,
+     45.986,
+     "A single option pays for every point of upside, even points you don't expect."
+    ],
+    [
+     46.266,
+     53.455,
+     "Structures exist for three reasons: to make a view cheaper, to cap the loss, or to be paid only for the precise move you expect."
+    ]
+   ],
+   "end": 53.455
+  },
+  {
+   "start": 54.205,
+   "sents": [
+    [
+     54.205,
+     57.448,
+     "And keep one question in your pocket the whole way through."
+    ],
+    [
+     57.728,
+     60.288,
+     "What did I sell to make this look attractive?"
+    ]
+   ],
+   "end": 60.288
+  },
+  {
+   "start": 61.588,
+   "sents": [
+    [
+     61.588,
+     65.023,
+     "Every price in this class comes from one made-up market."
+    ],
+    [
+     65.303,
+     67.265,
+     "The stock is at 100."
+    ],
+    [
+     67.545,
+     69.743,
+     "The options have three months to run."
+    ],
+    [
+     70.023,
+     76.039,
+     "Volatility, how much the price tends to swing, is 20% a year, and interest rates are 2%."
+    ]
+   ],
+   "end": 76.039
+  },
+  {
+   "start": 76.789,
+   "sents": [
+    [
+     76.789,
+     80.479,
+     "The prices come from the Black-Scholes model, from an earlier lesson."
+    ],
+    [
+     80.759,
+     84.45,
+     "Here are the premiums, the price of each option, at seven strikes."
+    ]
+   ],
+   "end": 84.45
+  },
+  {
+   "start": 85.2,
+   "sents": [
+    [
+     85.2,
+     90.448,
+     "Calls get cheaper as the strike rises, because the stock must climb further before they pay."
+    ],
+    [
+     90.728,
+     92.328,
+     "Puts do the opposite."
+    ],
+    [
+     92.608,
+     98.091,
+     "The 100 call costs 4.23 and the 100 put costs 3.73."
+    ]
+   ],
+   "end": 98.091
+  },
+  {
+   "start": 99.391,
+   "sents": [
+    [
+     99.391,
+     100.735,
+     "Now the maths."
+    ],
+    [
+     101.015,
+     102.572,
+     "Start with one brick."
+    ],
+    [
+     102.852,
+     107.588,
+     "At expiry, a call with strike K pays the max of S minus K, and zero."
+    ],
+    [
+     107.868,
+     110.215,
+     "S is the stock price on that day."
+    ],
+    [
+     110.495,
+     114.271,
+     "Below the strike it pays nothing; above, one point for every point."
+    ]
+   ],
+   "end": 114.271
+  },
+  {
+   "start": 115.021,
+   "sents": [
+    [
+     115.021,
+     118.413,
+     "A structure is a list of bricks, each with a quantity, q."
+    ],
+    [
+     118.693,
+     122.405,
+     "Plus one means bought, minus one sold, minus two sold two."
+    ],
+    [
+     122.685,
+     124.711,
+     "The payoff is just the sum."
+    ]
+   ],
+   "end": 124.711
+  },
+  {
+   "start": 125.461,
+   "sents": [
+    [
+     125.461,
+     127.424,
+     "Last, take off what you paid."
+    ],
+    [
+     127.704,
+     132.312,
+     "V nought is the net premium: each quantity times that leg's price, added up."
+    ],
+    [
+     132.592,
+     135.152,
+     "If it is positive, you paid: a debit."
+    ],
+    [
+     135.432,
+     138.077,
+     "If it is negative, you were paid: a credit."
+    ]
+   ],
+   "end": 138.077
+  },
+  {
+   "start": 138.827,
+   "sents": [
+    [
+     138.827,
+     142.475,
+     "That's the whole engine: add the payoffs, subtract the net premium."
+    ]
+   ],
+   "end": 142.475
+  },
+  {
+   "start": 143.775,
+   "sents": [
+    [
+     143.775,
+     145.183,
+     "Let's build one."
+    ],
+    [
+     145.463,
+     148.301,
+     "Buy the 100 call for 4.23."
+    ],
+    [
+     148.581,
+     152.399,
+     "Here's its profit at expiry: a ramp that rises to the right."
+    ]
+   ],
+   "end": 152.399
+  },
+  {
+   "start": 153.149,
+   "sents": [
+    [
+     153.149,
+     157.181,
+     "Now sell the 105 call and collect 2.22."
+    ],
+    [
+     157.461,
+     161.813,
+     "On its own that's a ramp falling to the right, starting at 105."
+    ]
+   ],
+   "end": 161.813
+  },
+  {
+   "start": 162.563,
+   "sents": [
+    [
+     162.563,
+     164.59,
+     "Add the two at every price."
+    ],
+    [
+     164.87,
+     171.057,
+     "Above 105, one ramp climbs as fast as the other falls, so they cancel into a flat shelf."
+    ],
+    [
+     171.337,
+     173.086,
+     "That's a bull call spread."
+    ]
+   ],
+   "end": 173.086
+  },
+  {
+   "start": 173.836,
+   "sents": [
+    [
+     173.836,
+     180.833,
+     "Net cost: 4.23 minus 2.22, which is 2.01, less than half the price of the call alone."
+    ],
+    [
+     181.113,
+     182.5,
+     "What did you give up?"
+    ],
+    [
+     182.78,
+     185.34,
+     "Every point above 105."
+    ]
+   ],
+   "end": 185.34
+  },
+  {
+   "start": 186.64,
+   "sents": [
+    [
+     186.64,
+     192.827,
+     "Written out, the spread pays the smaller of the call's payoff and the width, W, which is the gap between the strikes."
+    ],
+    [
+     193.107,
+     194.899,
+     "Here the width is 5."
+    ],
+    [
+     195.179,
+     197.888,
+     "Then subtract the 2.01 you paid."
+    ]
+   ],
+   "end": 197.888
+  },
+  {
+   "start": 198.638,
+   "sents": [
+    [
+     198.638,
+     199.747,
+     "Your turn."
+    ],
+    [
+     200.027,
+     203.27,
+     "The spread costs 2.01 and is 5 wide."
+    ],
+    [
+     203.55,
+     207.603,
+     "What's the most it can make, the most it can lose, and where does it break even?"
+    ],
+    [
+     207.883,
+     209.569,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 209.569,
+   "ask": {
+    "q": "100/105 bull call spread, cost 2.01, width 5. Max gain, max loss, break-even?",
+    "at": 209.569,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 219.319,
+   "sents": [
+    [
+     219.319,
+     225.207,
+     "The most you can lose is the 2.01 you paid, if the stock finishes at or below 100."
+    ],
+    [
+     225.487,
+     231.887,
+     "The most you can make is the width minus the cost: 5 minus 2.01, which is 2.99."
+    ],
+    [
+     232.167,
+     237.777,
+     "And you break even at 100 plus 2.01, which is 102.01."
+    ]
+   ],
+   "end": 237.777
+  },
+  {
+   "start": 238.527,
+   "sents": [
+    [
+     238.527,
+     242.751,
+     "The plain 100 call breaks even at 104.23."
+    ],
+    [
+     243.031,
+     247.49,
+     "So the spread loses less when you're wrong, and breaks even about two points sooner."
+    ]
+   ],
+   "end": 247.49
+  },
+  {
+   "start": 248.79,
+   "sents": [
+    [
+     248.79,
+     252.801,
+     "Here's the trade-off: profit at expiry for the plain call and the spread."
+    ]
+   ],
+   "end": 252.801
+  },
+  {
+   "start": 253.551,
+   "sents": [
+    [
+     253.551,
+     258.841,
+     "If the stock rallies to 120, the plain call makes 15.77."
+    ],
+    [
+     259.121,
+     261.852,
+     "The spread still makes only 2.99."
+    ],
+    [
+     262.132,
+     266.249,
+     "Which is better depends entirely on how far you think the stock can go."
+    ]
+   ],
+   "end": 266.249
+  },
+  {
+   "start": 266.999,
+   "sents": [
+    [
+     266.999,
+     272.631,
+     "Say you expect about 108 in three months, and doubt it runs past 110."
+    ],
+    [
+     272.911,
+     276.794,
+     "The 100/110 spread costs 3.19."
+    ],
+    [
+     277.074,
+     283.581,
+     "At 108 it makes 4.81, more than the plain call's 3.77, because it cost less."
+    ],
+    [
+     283.861,
+     287.53,
+     "At 120, the call makes more than twice as much."
+    ]
+   ],
+   "end": 287.53
+  },
+  {
+   "start": 288.28,
+   "sents": [
+    [
+     288.28,
+     290.264,
+     "You are not getting a better deal."
+    ],
+    [
+     290.544,
+     293.296,
+     "You are choosing which outcomes you get paid for."
+    ]
+   ],
+   "end": 293.296
+  },
+  {
+   "start": 294.596,
+   "sents": [
+    [
+     294.596,
+     296.175,
+     "Now turn it around."
+    ],
+    [
+     296.455,
+     300.871,
+     "Sell the option nearer the money, and buy a cheaper one further out as protection."
+    ],
+    [
+     301.151,
+     306.655,
+     "Sell the 95 put for 1.74, buy the 90 put for 0.64."
+    ],
+    [
+     306.935,
+     309.687,
+     "That's a bull put spread, and you're paid up front."
+    ]
+   ],
+   "end": 309.687
+  },
+  {
+   "start": 310.437,
+   "sents": [
+    [
+     310.437,
+     312.506,
+     "You collect 1.10."
+    ],
+    [
+     312.786,
+     316.669,
+     "That's the most you can make, if the stock stays above 95."
+    ],
+    [
+     316.949,
+     319.231,
+     "The bought 90 put is the floor."
+    ],
+    [
+     319.511,
+     325.463,
+     "The worst case is the width less the credit: 5 minus 1.10, which is 3.90."
+    ],
+    [
+     325.743,
+     331.183,
+     "You break even at 95 minus 1.10, which is 93.90."
+    ]
+   ],
+   "end": 331.183
+  },
+  {
+   "start": 331.933,
+   "sents": [
+    [
+     331.933,
+     335.261,
+     "Notice the shape: a small best case, a bigger worst case."
+    ],
+    [
+     335.541,
+     342.539,
+     "If every loss were the full 3.90, you'd need to win 78.1% of the time just to break even."
+    ]
+   ],
+   "end": 342.539
+  },
+  {
+   "start": 343.289,
+   "sents": [
+    [
+     343.289,
+     351.31,
+     "The mirror trade, a bear call spread on 105 and 110, collects 1.18 and can lose 3.82."
+    ]
+   ],
+   "end": 351.31
+  },
+  {
+   "start": 352.61,
+   "sents": [
+    [
+     352.61,
+     354.21,
+     "Here's a surprise."
+    ],
+    [
+     354.49,
+     362.426,
+     "A 100/105 call spread you pay for, and a 100/105 put spread you get paid for, are the same bet."
+    ]
+   ],
+   "end": 362.426
+  },
+  {
+   "start": 363.176,
+   "sents": [
+    [
+     363.176,
+     364.029,
+     "Why?"
+    ],
+    [
+     364.309,
+     370.24,
+     "Put-call parity, from the first lesson, says a call and a put at the same strike differ by a straight line."
+    ],
+    [
+     370.52,
+     374.701,
+     "Take two strikes, and the straight lines cancel to a fixed amount of cash."
+    ]
+   ],
+   "end": 374.701
+  },
+  {
+   "start": 375.451,
+   "sents": [
+    [
+     375.451,
+     379.227,
+     "So their prices must add up to the width, discounted for interest."
+    ],
+    [
+     379.507,
+     382.046,
+     "The call spread costs 2.01."
+    ],
+    [
+     382.326,
+     384.843,
+     "The put spread pays 2.97."
+    ],
+    [
+     385.123,
+     390.329,
+     "Together that's 4.98: the width of 5, discounted at 2% for three months."
+    ]
+   ],
+   "end": 390.329
+  },
+  {
+   "start": 391.079,
+   "sents": [
+    [
+     391.079,
+     396.007,
+     "Building with calls or puts is a choice about cash and margin, not about the bet."
+    ],
+    [
+     396.287,
+     399.999,
+     "By the same logic, a collar is a bull call spread plus cash."
+    ]
+   ],
+   "end": 399.999
+  },
+  {
+   "start": 401.299,
+   "sents": [
+    [
+     401.299,
+     404.008,
+     "Now add a call and a put at the same strike."
+    ],
+    [
+     404.288,
+     407.275,
+     "Buy the 100 call and the 100 put."
+    ],
+    [
+     407.555,
+     410.221,
+     "Together they cost 7.97."
+    ],
+    [
+     410.501,
+     412.101,
+     "That's a long straddle."
+    ]
+   ],
+   "end": 412.101
+  },
+  {
+   "start": 412.851,
+   "sents": [
+    [
+     412.851,
+     416.542,
+     "The picture is a V: a bet on movement, in either direction."
+    ]
+   ],
+   "end": 416.542
+  },
+  {
+   "start": 417.292,
+   "sents": [
+    [
+     417.292,
+     418.295,
+     "Question."
+    ],
+    [
+     418.575,
+     421.305,
+     "The straddle cost 7.97."
+    ],
+    [
+     421.585,
+     426.641,
+     "How far must the stock finish from 100, up or down, for you just to break even?"
+    ],
+    [
+     426.921,
+     428.543,
+     "Pause and decide."
+    ]
+   ],
+   "end": 428.543,
+   "ask": {
+    "q": "Long 100 straddle costs 7.97. How far from 100 must spot finish to break even?",
+    "at": 428.543,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 436.293,
+   "sents": [
+    [
+     436.293,
+     439.087,
+     "7.97 points, either way."
+    ],
+    [
+     439.367,
+     444.999,
+     "Above, the call pays point for point, so you're back to zero at 107.97."
+    ],
+    [
+     445.279,
+     448.629,
+     "Below, the put does the same at 92.03."
+    ],
+    [
+     448.909,
+     451.853,
+     "That's a move of about 8% in three months."
+    ]
+   ],
+   "end": 451.853
+  },
+  {
+   "start": 452.603,
+   "sents": [
+    [
+     452.603,
+     458.981,
+     "A strangle uses an out-of-the-money call and put instead: the 105 call and the 95 put."
+    ],
+    [
+     459.261,
+     467.283,
+     "It's cheaper, 3.96, but needs a bigger move, with break-evens at 91.04 and 108.96."
+    ]
+   ],
+   "end": 467.283
+  },
+  {
+   "start": 468.583,
+   "sents": [
+    [
+     468.583,
+     470.929,
+     "There's a neat shortcut for the straddle."
+    ],
+    [
+     471.209,
+     477.268,
+     "For an at-the-money option, the call is worth about S times sigma root T, divided by root two pi."
+    ]
+   ],
+   "end": 477.268
+  },
+  {
+   "start": 478.018,
+   "sents": [
+    [
+     478.018,
+     481.858,
+     "Sigma root T is the volatility scaled to the option's life."
+    ],
+    [
+     482.138,
+     486.405,
+     "Here that's 20% times the square root of a quarter, so 10%."
+    ]
+   ],
+   "end": 486.405
+  },
+  {
+   "start": 487.155,
+   "sents": [
+    [
+     487.155,
+     490.077,
+     "A straddle is a call plus a put, so double it."
+    ],
+    [
+     490.357,
+     493.536,
+     "Two over root two pi is about 0.8."
+    ]
+   ],
+   "end": 493.536
+  },
+  {
+   "start": 494.286,
+   "sents": [
+    [
+     494.286,
+     498.958,
+     "Plug in: 0.8 times 100 times 10% gives 8.0."
+    ],
+    [
+     499.238,
+     501.585,
+     "The model says 7.97."
+    ],
+    [
+     501.865,
+     503.102,
+     "Very close."
+    ]
+   ],
+   "end": 503.102
+  },
+  {
+   "start": 503.852,
+   "sents": [
+    [
+     503.852,
+     508.396,
+     "That's why traders read the straddle price as the market's own expected move."
+    ],
+    [
+     508.676,
+     514.18,
+     "And it's the buyer's break-even: to profit, the stock must move more than the market already priced."
+    ]
+   ],
+   "end": 514.18
+  },
+  {
+   "start": 515.48,
+   "sents": [
+    [
+     515.48,
+     518.253,
+     "Now a bet that the price lands near one level."
+    ],
+    [
+     518.533,
+     523.333,
+     "Buy the 95 call, sell two 100 calls, buy the 105 call."
+    ],
+    [
+     523.613,
+     527.581,
+     "That's a long call butterfly, and it costs 0.97."
+    ]
+   ],
+   "end": 527.581
+  },
+  {
+   "start": 528.331,
+   "sents": [
+    [
+     528.331,
+     530.081,
+     "The picture is a tent."
+    ],
+    [
+     530.361,
+     533.902,
+     "The best case is the stock finishing exactly at 100."
+    ],
+    [
+     534.182,
+     541.926,
+     "Then only the 95 call is worth anything, 5, so you make 5 minus 0.97, which is 4.03."
+    ],
+    [
+     542.206,
+     547.006,
+     "Outside 95 to 105, you lose the 0.97."
+    ]
+   ],
+   "end": 547.006
+  },
+  {
+   "start": 547.756,
+   "sents": [
+    [
+     547.756,
+     552.769,
+     "That's long odds: 4.03 for 0.97, about 4 to 1."
+    ],
+    [
+     553.049,
+     555.097,
+     "The catch is the narrow tent."
+    ],
+    [
+     555.377,
+     564.017,
+     "It breaks even at 95.97 and 104.03, and the model gives it about a 31% chance of any profit."
+    ]
+   ],
+   "end": 564.017
+  },
+  {
+   "start": 564.767,
+   "sents": [
+    [
+     564.767,
+     572.447,
+     "Its twin, the short iron butterfly, sells the 100 call and put and buys the 95 put and 105 call."
+    ],
+    [
+     572.727,
+     577.421,
+     "It's paid 4.00 up front and can lose at most 1.00."
+    ],
+    [
+     577.701,
+     581.69,
+     "The two prices add up to the discounted width, 4.98."
+    ]
+   ],
+   "end": 581.69
+  },
+  {
+   "start": 582.99,
+   "sents": [
+    [
+     582.99,
+     586.702,
+     "Now sell a put spread below the market and a call spread above it."
+    ],
+    [
+     586.982,
+     592.977,
+     "Sell the 90 put, buy the 80 put, sell the 110 call, buy the 120 call."
+    ],
+    [
+     593.257,
+     596.969,
+     "That's a short iron condor, and you collect 1.49."
+    ]
+   ],
+   "end": 596.969
+  },
+  {
+   "start": 597.719,
+   "sents": [
+    [
+     597.719,
+     599.596,
+     "The picture is a plateau."
+    ],
+    [
+     599.876,
+     604.633,
+     "Anywhere between 90 and 110 you keep all 1.49."
+    ],
+    [
+     604.913,
+     610.055,
+     "It breaks even at 88.51 and 111.49."
+    ]
+   ],
+   "end": 610.055
+  },
+  {
+   "start": 610.805,
+   "sents": [
+    [
+     610.805,
+     617.397,
+     "Beyond a bought wing, the loss stops at the width less the credit: 10 minus 1.49, which is 8.51."
+    ],
+    [
+     617.677,
+     621.047,
+     "The worst case is 5.72 times the best."
+    ]
+   ],
+   "end": 621.047
+  },
+  {
+   "start": 622.347,
+   "sents": [
+    [
+     622.347,
+     626.913,
+     "The model gives this condor about a 75% chance of making money."
+    ],
+    [
+     627.193,
+     628.665,
+     "That sounds great."
+    ]
+   ],
+   "end": 628.665
+  },
+  {
+   "start": 629.415,
+   "sents": [
+    [
+     629.415,
+     631.164,
+     "So, is that an edge?"
+    ],
+    [
+     631.444,
+     633.065,
+     "Pause and decide."
+    ]
+   ],
+   "end": 633.065,
+   "ask": {
+    "q": "The condor makes money about 75% of the time in the model. Is that an edge?",
+    "at": 633.065,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 640.815,
+   "sents": [
+    [
+     640.815,
+     641.669,
+     "No."
+    ],
+    [
+     641.949,
+     644.957,
+     "When it wins, it makes 1.42 on average."
+    ],
+    [
+     645.237,
+     648.586,
+     "When it loses, it loses 4.31 on average."
+    ]
+   ],
+   "end": 648.586
+  },
+  {
+   "start": 649.336,
+   "sents": [
+    [
+     649.336,
+     656.696,
+     "Three quarters times 1.42, minus one quarter times 4.31, is about minus 0.01."
+    ],
+    [
+     656.976,
+     659.323,
+     "That's just the interest on the credit."
+    ],
+    [
+     659.603,
+     660.989,
+     "Roughly zero."
+    ]
+   ],
+   "end": 660.989
+  },
+  {
+   "start": 661.739,
+   "sents": [
+    [
+     661.739,
+     665.025,
+     "Small, frequent wins are the shape of selling insurance."
+    ],
+    [
+     665.305,
+     669.934,
+     "In the model every leg is fairly priced, so no mix of fair legs is a bargain."
+    ],
+    [
+     670.214,
+     673.691,
+     "A structure changes where you win, not whether you have an edge."
+    ]
+   ],
+   "end": 673.691
+  },
+  {
+   "start": 674.991,
+   "sents": [
+    [
+     674.991,
+     676.719,
+     "The Greeks add up too."
+    ],
+    [
+     676.999,
+     680.797,
+     "Delta is how much the value moves when the stock moves one point."
+    ],
+    [
+     681.077,
+     683.594,
+     "Gamma is how fast delta changes."
+    ],
+    [
+     683.874,
+     686.797,
+     "Theta is the change per day from time passing."
+    ],
+    [
+     687.077,
+     690.255,
+     "Vega is the change per point of volatility."
+    ]
+   ],
+   "end": 690.255
+  },
+  {
+   "start": 691.005,
+   "sents": [
+    [
+     691.005,
+     695.997,
+     "They're all slopes of the structure's value, and the slope of a sum is the sum of the slopes."
+    ],
+    [
+     696.277,
+     700.885,
+     "So each Greek of a structure is just the quantity-weighted sum of its legs' Greeks."
+    ]
+   ],
+   "end": 700.885
+  },
+  {
+   "start": 701.635,
+   "sents": [
+    [
+     701.635,
+     706.819,
+     "For example, the 100 call alone has a delta of 0.540."
+    ],
+    [
+     707.099,
+     713.158,
+     "The bull call spread's delta is only 0.191, because the sold call cancels much of it."
+    ]
+   ],
+   "end": 713.158
+  },
+  {
+   "start": 713.908,
+   "sents": [
+    [
+     713.908,
+     716.297,
+     "The signs are the structure's signature."
+    ],
+    [
+     716.577,
+     723.873,
+     "A long straddle is long gamma and long vega, and pays theta: about 0.044 a day while it waits for a move."
+    ]
+   ],
+   "end": 723.873
+  },
+  {
+   "start": 724.623,
+   "sents": [
+    [
+     724.623,
+     732.026,
+     "A short iron condor is the mirror image: short gamma and vega, and it collects theta, about 0.020 a day."
+    ],
+    [
+     732.306,
+     735.442,
+     "Butterflies and credit spreads sit on this side too."
+    ],
+    [
+     735.722,
+     738.986,
+     "That's why one wants a big move and the other wants quiet."
+    ]
+   ],
+   "end": 738.986
+  },
+  {
+   "start": 740.286,
+   "sents": [
+    [
+     740.286,
+     742.931,
+     "Every picture so far shows the last day."
+    ],
+    [
+     743.211,
+     745.814,
+     "Before then, the value can be very different."
+    ]
+   ],
+   "end": 745.814
+  },
+  {
+   "start": 746.564,
+   "sents": [
+    [
+     746.564,
+     750.191,
+     "The butterfly's best case at expiry is 4.03."
+    ],
+    [
+     750.471,
+     756.295,
+     "Halfway to expiry, with the stock sitting exactly at 100, what profit do you think it shows?"
+    ],
+    [
+     756.575,
+     757.983,
+     "Pause and guess."
+    ]
+   ],
+   "end": 757.983,
+   "ask": {
+    "q": "95/100/105 butterfly, best case 4.03 at expiry. Halfway there, spot at 100: what profit?",
+    "at": 757.983,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 765.733,
+   "sents": [
+    [
+     765.733,
+     768.079,
+     "Only about 0.38."
+    ],
+    [
+     768.359,
+     771.367,
+     "Before expiry every leg still has time value."
+    ],
+    [
+     771.647,
+     777.215,
+     "The two sold at-the-money calls carry the most, and they cancel nearly all the value of the wings."
+    ],
+    [
+     777.495,
+     780.29,
+     "Time pays a butterfly, and it pays at the end."
+    ]
+   ],
+   "end": 780.29
+  },
+  {
+   "start": 781.04,
+   "sents": [
+    [
+     781.04,
+     783.579,
+     "A long straddle is the other way round."
+    ],
+    [
+     783.859,
+     789.085,
+     "Halfway there, with the stock unchanged, it's down 2.33 from time decay."
+    ],
+    [
+     789.365,
+     794.912,
+     "But a 5 point rise in volatility on day one would put it up 1.98 straight away."
+    ],
+    [
+     795.192,
+     797.368,
+     "Neither is an expiry value."
+    ]
+   ],
+   "end": 797.368
+  },
+  {
+   "start": 798.668,
+   "sents": [
+    [
+     798.668,
+     801.015,
+     "One structure lives on two dates."
+    ],
+    [
+     801.295,
+     808.249,
+     "Sell the one-month 100 call for 2.39, and buy the three-month 100 call for 4.23."
+    ],
+    [
+     808.529,
+     810.919,
+     "The debit is 1.85."
+    ],
+    [
+     811.199,
+     813.247,
+     "That's a long calendar spread."
+    ]
+   ],
+   "end": 813.247
+  },
+  {
+   "start": 813.997,
+   "sents": [
+    [
+     813.997,
+     817.581,
+     "Near-dated options decay faster than far-dated ones."
+    ],
+    [
+     817.861,
+     826.586,
+     "If the stock sits at 100 when the near call expires, the position shows a profit of about 1.57, if volatility hasn't changed."
+    ]
+   ],
+   "end": 826.586
+  },
+  {
+   "start": 827.336,
+   "sents": [
+    [
+     827.336,
+     832.157,
+     "But the far call is still alive, so its value depends on the volatility you assume."
+    ],
+    [
+     832.437,
+     837.323,
+     "Volatility down 5 points, and the best case drops to 0.76."
+    ],
+    [
+     837.603,
+     840.781,
+     "Up 5 points, and it grows to 2.38."
+    ],
+    [
+     841.061,
+     844.389,
+     "The maximum is an estimate, not a number you can bank."
+    ]
+   ],
+   "end": 844.389
+  },
+  {
+   "start": 845.139,
+   "sents": [
+    [
+     845.139,
+     849.299,
+     "Its Greeks are an unusual mix: long theta and vega, but short gamma."
+    ],
+    [
+     849.579,
+     853.867,
+     "It's a bet on how volatility differs between dates, as much as on price."
+    ]
+   ],
+   "end": 853.867
+  },
+  {
+   "start": 855.167,
+   "sents": [
+    [
+     855.167,
+     862.314,
+     "A collar: own the shares at 100, buy the 95 put as a floor, and sell the 105 call to pay for it."
+    ],
+    [
+     862.594,
+     867.181,
+     "At flat volatility, the two options net you a credit of 0.48."
+    ]
+   ],
+   "end": 867.181
+  },
+  {
+   "start": 867.931,
+   "sents": [
+    [
+     867.931,
+     874.011,
+     "Against holding the shares alone, your loss is capped at 4.52 and your gain at 5.48."
+    ],
+    [
+     874.291,
+     877.171,
+     "By parity, it's a bull call spread plus cash."
+    ]
+   ],
+   "end": 877.171
+  },
+  {
+   "start": 877.921,
+   "sents": [
+    [
+     877.921,
+     880.929,
+     "But puts usually cost more volatility than calls."
+    ],
+    [
+     881.209,
+     882.681,
+     "That's called skew."
+    ],
+    [
+     882.961,
+     893.03,
+     "Add skew and the credit shrinks: 0.31, then 0.13, and at minus 3 vol points per 10 strike points it flips to a debit of 0.04."
+    ]
+   ],
+   "end": 893.03
+  },
+  {
+   "start": 893.78,
+   "sents": [
+    [
+     893.78,
+     899.135,
+     "A risk reversal drops the shares: buy the 105 call, sell the 95 put."
+    ],
+    [
+     899.415,
+     904.321,
+     "It costs 0.48 and breaks even at 105.48."
+    ],
+    [
+     904.601,
+     913.391,
+     "It behaves roughly like owning the stock with a dead zone between the strikes, but the sold put could lose 95.48 if the price went to zero."
+    ]
+   ],
+   "end": 913.391
+  },
+  {
+   "start": 914.141,
+   "sents": [
+    [
+     914.141,
+     918.045,
+     "Zero-cost protection is paid for with the upside you gave away."
+    ],
+    [
+     918.325,
+     920.885,
+     "Free in cash is not free in outcomes."
+    ]
+   ],
+   "end": 920.885
+  },
+  {
+   "start": 922.185,
+   "sents": [
+    [
+     922.185,
+     924.062,
+     "Now match views to shapes."
+    ],
+    [
+     924.342,
+     927.819,
+     "Up to a target: a bull call spread, hurt if the price stalls."
+    ],
+    [
+     928.099,
+     931.961,
+     "Won't fall below a level: a bull put spread, hurt by a sharp fall."
+    ]
+   ],
+   "end": 931.961
+  },
+  {
+   "start": 932.711,
+   "sents": [
+    [
+     932.711,
+     937.596,
+     "A big move, direction unknown: a straddle or strangle, hurt by quiet markets."
+    ],
+    [
+     937.876,
+     942.527,
+     "Stays in a range: an iron condor, hurt by a breakout or a volatility spike."
+    ]
+   ],
+   "end": 942.527
+  },
+  {
+   "start": 943.277,
+   "sents": [
+    [
+     943.277,
+     947.629,
+     "Settles near one level: a butterfly, hurt by almost any other outcome."
+    ],
+    [
+     947.909,
+     952.367,
+     "Hold the asset but want a floor: a collar, hurt by a big rally above the cap."
+    ]
+   ],
+   "end": 952.367
+  },
+  {
+   "start": 953.667,
+   "sents": [
+    [
+     953.667,
+     957.038,
+     "A short straddle is the long straddle flipped upside down."
+    ],
+    [
+     957.318,
+     961.841,
+     "You collect the premium, and the loss grows the further the price moves, either way."
+    ]
+   ],
+   "end": 961.841
+  },
+  {
+   "start": 962.591,
+   "sents": [
+    [
+     962.591,
+     964.937,
+     "Barings was a London merchant bank."
+    ],
+    [
+     965.217,
+     974.967,
+     "From January 1994, one of its traders in Singapore, Nick Leeson, built up a large book of short straddles on Nikkei 225 index options."
+    ],
+    [
+     975.247,
+     978.767,
+     "In effect, a bet that the Japanese market wouldn't move much."
+    ]
+   ],
+   "end": 978.767
+  },
+  {
+   "start": 979.517,
+   "sents": [
+    [
+     979.517,
+     984.722,
+     "The Kobe earthquake struck early on 17 January 1995."
+    ],
+    [
+     985.002,
+     989.098,
+     "The Nikkei fell, and the short put side moved sharply against the position."
+    ],
+    [
+     989.378,
+     993.559,
+     "Rather than cut it, he added to other positions, hoping for a recovery."
+    ],
+    [
+     993.839,
+     995.119,
+     "It didn't come."
+    ]
+   ],
+   "end": 995.119
+  },
+  {
+   "start": 995.869,
+   "sents": [
+    [
+     995.869,
+     1006.813,
+     "The options book went from about 178 million dollars up at the end of 1994, to about 108 million dollars under water by the end of February."
+    ],
+    [
+     1007.093,
+     1018.208,
+     "Administrators were appointed to the Barings parent company on 26 February, and by the 27th the unauthorised trading had lost about £827 million."
+    ]
+   ],
+   "end": 1018.208
+  },
+  {
+   "start": 1018.958,
+   "sents": [
+    [
+     1018.958,
+     1023.139,
+     "Hidden positions and failed controls are the larger part of that story."
+    ],
+    [
+     1023.419,
+     1025.254,
+     "The point here is narrow."
+    ],
+    [
+     1025.534,
+     1033.705,
+     "Buy a put and a call further out, and the same short straddle becomes an iron butterfly, with a loss that can't exceed the wing width less the credit."
+    ]
+   ],
+   "end": 1033.705
+  },
+  {
+   "start": 1035.005,
+   "sents": [
+    [
+     1035.005,
+     1042.877,
+     "Small accounts mostly trade defined-risk verticals, and the odd condor or butterfly, partly because that's how brokers set margin."
+    ],
+    [
+     1043.157,
+     1046.229,
+     "The trap is treating a high win rate as an edge."
+    ]
+   ],
+   "end": 1046.229
+  },
+  {
+   "start": 1046.979,
+   "sents": [
+    [
+     1046.979,
+     1050.52,
+     "Dealers and funds trade whole packages at one net price."
+    ],
+    [
+     1050.8,
+     1057.435,
+     "Butterflies and risk reversals trade the shape of the volatility smile; calendars trade volatility across dates."
+    ]
+   ],
+   "end": 1057.435
+  },
+  {
+   "start": 1058.185,
+   "sents": [
+    [
+     1058.185,
+     1066.889,
+     "Corporates and big holders use collars and risk reversals to put a floor under a position cheaply; in currencies, zero-cost versions are a staple."
+    ]
+   ],
+   "end": 1066.889
+  },
+  {
+   "start": 1067.639,
+   "sents": [
+    [
+     1067.639,
+     1075.767,
+     "Before trading one, the pros check the net price against the legs, the maximum loss as a share of the account, the Greek signature, and each event day."
+    ],
+    [
+     1076.047,
+     1078.479,
+     "For any structure, ask four questions."
+    ],
+    [
+     1078.759,
+     1082.769,
+     "What do I pay, what can I lose, where do I break even, and what did I sell?"
+    ]
+   ],
+   "end": 1082.769
+  },
+  {
+   "start": 1084.069,
+   "sents": [
+    [
+     1084.069,
+     1087.291,
+     "Pitfall one: treating defined risk as low risk."
+    ],
+    [
+     1087.571,
+     1090.664,
+     "Defined means you know the worst case in advance."
+    ],
+    [
+     1090.944,
+     1092.651,
+     "It doesn't make it small."
+    ]
+   ],
+   "end": 1092.651
+  },
+  {
+   "start": 1093.401,
+   "sents": [
+    [
+     1093.401,
+     1095.278,
+     "Two: forgetting what you sold."
+    ],
+    [
+     1095.558,
+     1098.779,
+     "A cheap structure is cheap because you gave something up."
+    ]
+   ],
+   "end": 1098.779
+  },
+  {
+   "start": 1099.529,
+   "sents": [
+    [
+     1099.529,
+     1102.217,
+     "Three: four legs pay four bid-offer spreads."
+    ],
+    [
+     1102.497,
+     1110.305,
+     "At just 0.05 a leg, the condor's credit falls from 1.49 to 1.29, a cut of 13%."
+    ]
+   ],
+   "end": 1110.305
+  },
+  {
+   "start": 1111.055,
+   "sents": [
+    [
+     1111.055,
+     1116.922,
+     "Four: on American-style options, like most stock options, a short leg can be exercised early."
+    ],
+    [
+     1117.202,
+     1121.085,
+     "The long leg still caps the loss, but you can wake up holding shares."
+    ]
+   ],
+   "end": 1121.085
+  },
+  {
+   "start": 1121.835,
+   "sents": [
+    [
+     1121.835,
+     1125.419,
+     "Five: reading the expiry diagram as today's value."
+    ],
+    [
+     1125.699,
+     1130.541,
+     "Six: trusting flat volatility, which is why a free collar often costs something."
+    ]
+   ],
+   "end": 1130.541
+  },
+  {
+   "start": 1131.841,
+   "sents": [
+    [
+     1131.841,
+     1133.057,
+     "Let's recap."
+    ],
+    [
+     1133.337,
+     1135.94,
+     "Every structure is four bricks added up."
+    ],
+    [
+     1136.22,
+     1139.761,
+     "Payoff, net premium and Greeks are all sums over the legs."
+    ]
+   ],
+   "end": 1139.761
+  },
+  {
+   "start": 1140.511,
+   "sents": [
+    [
+     1140.511,
+     1144.778,
+     "Each structure buys cheapness, a cap or precision, and each is paid for."
+    ],
+    [
+     1145.058,
+     1151.01,
+     "In the model every leg is fair, so a high win rate is not an edge, and defined risk is not low risk."
+    ]
+   ],
+   "end": 1151.01
+  },
+  {
+   "start": 1151.76,
+   "sents": [
+    [
+     1151.76,
+     1156.005,
+     "And the expiry diagram is the end of the road, not today's value."
+    ],
+    [
+     1156.285,
+     1160.957,
+     "A short structure with no wings has no ceiling on its loss, as Barings showed."
+    ]
+   ],
+   "end": 1160.957
+  },
+  {
+   "start": 1161.707,
+   "sents": [
+    [
+     1161.707,
+     1166.635,
+     "The full lesson has a payoff builder to play with, all twelve structures and practice rounds."
+    ],
+    [
+     1166.915,
+     1168.345,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1168.345
+  }
+ ]
+}

@@ -1,0 +1,6931 @@
+{
+ "slug": "short-rate-models-vasicek-cir-hull-white",
+ "title": "Short-rate models: Vasicek, CIR and Hull-White, from scratch",
+ "lesson": "lessons/short-rate-models-vasicek-cir-hull-white.html",
+ "minutes": 21,
+ "blurb": "Three stories for how interest rates move, each fixing the last one's flaw, and what happened when real rates went below zero. No maths background needed.",
+ "sources": [
+  "lessons/short-rate-models-vasicek-cir-hull-white.html",
+  "js/deskEvidence.js: no entry tests short-rate mean reversion (checked 2026-11-29; agrees with the lesson's 'untested')"
+ ],
+ "scenes": [
+  {
+   "title": "What is the short rate?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every rates model you will meet starts with something called the short rate. It is the interest rate on money lent for the shortest possible time. Think of it as overnight, shrunk down to an instant.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the short rate: the rate for the shortest possible loan",
+       "size": 24
+      },
+      {
+       "icon": "bank",
+       "name": "bank",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "lend for an instant",
+       "tone": "blue",
+       "sym": "%"
+      },
+      {
+       "box": "r",
+       "x": 230,
+       "y": 90,
+       "w": 520,
+       "h": 80,
+       "text": "the short rate, written r",
+       "size": 22,
+       "sub": "the rate for an instant of borrowing",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Why does it need a model? Because every bond price is built from where you think that rate will go. Bootstrapping the yield curve, from the yield curve classes, starts from exactly this building block.",
+     "do": [
+      {
+       "box": "b",
+       "x": 230,
+       "y": 190,
+       "w": 520,
+       "h": 80,
+       "text": "every bond price is built on it",
+       "size": 22,
+       "sub": "the curve classes start from here",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So we need a story for how the short rate moves. This class tells three such stories, in order. Vasicek, then CIR, then Hull-White. Each one fixes a specific flaw in the one before.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 300,
+       "w": 225,
+       "h": 90,
+       "text": "Vasicek",
+       "size": 24,
+       "sub": "1977",
+       "tone": "blue"
+      },
+      {
+       "box": "m2",
+       "x": 288,
+       "y": 300,
+       "w": 225,
+       "h": 90,
+       "text": "CIR",
+       "size": 24,
+       "sub": "1985",
+       "tone": "green"
+      },
+      {
+       "box": "m3",
+       "x": 536,
+       "y": 300,
+       "w": 225,
+       "h": 90,
+       "text": "Hull-White",
+       "size": 24,
+       "sub": "1990",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "m1",
+        "m2"
+       ],
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "m2",
+        "m3"
+       ],
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three fixes in one picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is the whole class in three pictures. Vasicek says the interest rate is a ball on a string. It is always pulled gently back toward an average level, but random jostles knock it about.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three stories, three pictures",
+       "size": 26
+      },
+      {
+       "icon": "i1",
+       "name": "dice",
+       "x": 85,
+       "y": 80,
+       "s": 0.8,
+       "label": "ball on a string",
+       "tone": "blue"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 230,
+       "w": 230,
+       "h": 110,
+       "text": "Vasicek",
+       "size": 22,
+       "sub": "string + jostles",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The trouble is that nothing stops a jostle from shoving the ball below zero. For decades that looked like an obvious mistake. Who would pay to lend money?",
+     "do": [
+      {
+       "note": "p1n",
+       "x": 155,
+       "y": 375,
+       "text": "can go below zero",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "CIR is like a car whose brakes get stronger and stronger the closer it gets to a wall. As the rate nears zero, the jostling shrinks toward nothing, so it never gets pushed through.",
+     "do": [
+      {
+       "icon": "i2",
+       "name": "shield",
+       "x": 345,
+       "y": 80,
+       "s": 0.8,
+       "label": "brakes near the wall",
+       "tone": "green"
+      },
+      {
+       "box": "p2",
+       "x": 285,
+       "y": 230,
+       "w": 230,
+       "h": 110,
+       "text": "CIR",
+       "size": 22,
+       "sub": "shove shrinks near 0",
+       "tone": "green"
+      },
+      {
+       "note": "p2n",
+       "x": 400,
+       "y": 375,
+       "text": "never below zero",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Hull-White solves a different problem. Fixed settings give one natural shape for the yield curve, and real curves rarely match it. So Hull-White lets the target level move over time, dialled in to match today's curve.",
+     "do": [
+      {
+       "icon": "i3",
+       "name": "key",
+       "x": 605,
+       "y": 80,
+       "s": 0.8,
+       "label": "a moving target",
+       "tone": "purple"
+      },
+      {
+       "box": "p3",
+       "x": 530,
+       "y": 230,
+       "w": 230,
+       "h": 110,
+       "text": "Hull-White",
+       "size": 22,
+       "sub": "fits today's curve",
+       "tone": "purple"
+      },
+      {
+       "note": "p3n",
+       "x": 645,
+       "y": 375,
+       "text": "matches the market",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Start with the pull",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build the equations, one piece at a time. d r is the tiny change in the short rate over a tiny moment of time, d t.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "building Vasicek, piece 1: the pull",
+       "size": 24
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 44,
+       "parts": [
+        [
+         "dr",
+         "dr"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "a(b − r) dt",
+         "drift",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "plus",
+         null,
+         true
+        ],
+        [
+         "σ dW",
+         "noise",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "dr",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Start with the pull. b is the long-run level the rate is drawn back to. b minus r is the gap to that level, with its sign.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "drift"
+      },
+      {
+       "hl": "e",
+       "part": "drift",
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 70,
+       "text": "b: the long-run level",
+       "size": 21,
+       "sub": "b − r: the gap, with its sign",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "When the rate sits above b, the gap is negative, so the pull drags it down. When it sits below b, the gap is positive, so the pull pushes it up. The pull always points home.",
+     "do": [
+      {
+       "box": "ab",
+       "x": 60,
+       "y": 270,
+       "w": 330,
+       "h": 70,
+       "text": "r above b",
+       "size": 20,
+       "sub": "gap < 0 → pulled down",
+       "tone": "blue"
+      },
+      {
+       "box": "be",
+       "x": 410,
+       "y": 270,
+       "w": 330,
+       "h": 70,
+       "text": "r below b",
+       "size": 20,
+       "sub": "gap > 0 → pushed up",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And a is the speed. It sets how hard the pull is. A big a is a stiff string. A small a is a slack one.",
+     "do": [
+      {
+       "box": "a",
+       "x": 60,
+       "y": 360,
+       "w": 680,
+       "h": 60,
+       "text": "a: speed of the pull, how stiff the string is",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Add the noise: Vasicek",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now add the random jostles. Sigma times d W. d W is the tiny random wiggle from Brownian motion, and sigma sets its size. That's it. This is the Vasicek model.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "building Vasicek, piece 2: the noise",
+       "size": 24
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 44,
+       "parts": [
+        [
+         "dr",
+         "dr"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "a(b − r) dt",
+         "drift"
+        ],
+        [
+         " + ",
+         "plus"
+        ],
+        [
+         "σ dW",
+         "noise",
+         "red"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "noise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Notice one thing about this noise. Its size is sigma, a constant. The shove is just as big when the rate is at 5% as when it is at zero.",
+     "speak": "Notice one thing about this noise. Its size is sigma, a constant. The shove is just as big when the rate is at 5 percent as when it is at zero.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 170,
+       "w": 680,
+       "h": 70,
+       "text": "σ is constant",
+       "size": 21,
+       "sub": "the same shove at 5% and at 0%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "If you watched the Ornstein-Uhlenbeck class, this equation should look familiar. How does Vasicek relate to the O U process? Pause and decide.",
+     "speak": "If you watched the Ornstein Uhlenbeck class, this equation should look familiar. How does Vasicek relate to the O U process? Pause and decide.",
+     "ask": {
+      "q": "How does the Vasicek short-rate model relate to the Ornstein-Uhlenbeck (OU) process?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "They are the identical equation. O U was written d X equals theta, times mu minus X, d t, plus sigma d W. Rename theta as a, mu as b, and X as the short rate, and you have Vasicek.",
+     "do": [
+      {
+       "box": "ou",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 70,
+       "text": "OU: dX = θ(μ − X)dt + σ dW",
+       "size": 21,
+       "sub": "θ ↔ a · μ ↔ b · X ↔ r",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So everything from that class carries over unchanged. The bell-shaped spread, the resting variance, and the half-life, the log of two over a. Only the meaning of the variable changes. We won't re-derive it here.",
+     "do": [
+      {
+       "box": "hl",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 66,
+       "text": "half-life = ln 2 / a, exactly as in the OU class",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The flaw that became a feature",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is Vasicek's well-known flaw, stated precisely. At any fixed time, the rate has a bell-shaped, Gaussian distribution. A bell curve has two tails, and one of them always reaches below zero.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Vasicek's 'flaw'",
+       "size": 26
+      },
+      {
+       "box": "g",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 80,
+       "text": "r is Gaussian at every time",
+       "size": 22,
+       "sub": "so P(r < 0) > 0, for any a, b and σ > 0",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "You can make that chance small, by picking a long-run level b that is large compared with sigma. But you can never make it exactly zero.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 70,
+       "text": "small, but never exactly zero",
+       "size": 21,
+       "sub": "a big b relative to σ only shrinks it",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For decades this was treated as an obvious defect. A policy rate at minus half a percent looked like nonsense.",
+     "do": [
+      {
+       "box": "d",
+       "x": 60,
+       "y": 270,
+       "w": 330,
+       "h": 80,
+       "text": "for decades",
+       "size": 21,
+       "sub": "'a negative rate is nonsense'",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then, through the 2010s and into the 2020s, the European Central Bank and the Bank of Japan ran policy rates below zero for years. Vasicek needed no change at all. It was the models built to forbid negative rates that had to be patched.",
+     "do": [
+      {
+       "box": "f",
+       "x": 410,
+       "y": 270,
+       "w": 330,
+       "h": 80,
+       "text": "2010s and 2020s",
+       "size": 21,
+       "sub": "rates really went negative",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So which behaviour is correct? It depends on the regime you are modelling, not on which equation looks more elegant.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 395,
+       "text": "'correct' depends on the regime, not on elegance",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "CIR: shrink the shove",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the first fix. Cox, Ingersoll and Ross, in 1985, kept Vasicek's pull exactly as it was. They changed only the noise.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "CIR: the same pull, new noise",
+       "size": 24
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 90,
+       "size": 42,
+       "parts": [
+        [
+         "dr",
+         "dr"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "a(b − r) dt",
+         "drift"
+        ],
+        [
+         " + ",
+         "plus"
+        ],
+        [
+         "σ",
+         "s"
+        ],
+        [
+         "√r",
+         "sq",
+         "green",
+         true
+        ],
+        [
+         " dW",
+         "w"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The shove is now sigma times the square root of the current rate. Square root is the key piece.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "sq"
+      },
+      {
+       "hl": "e",
+       "part": "sq",
+       "tone": "green"
+      },
+      {
+       "chart": "k",
+       "x": 60,
+       "y": 130,
+       "w": 470,
+       "h": 290,
+       "title": "size of the random shove (shape only)",
+       "xd": [
+        0,
+        5
+       ],
+       "yd": [
+        0,
+        1.25
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         1,
+         "1%"
+        ],
+        [
+         2,
+         "2%"
+        ],
+        [
+         3,
+         "3%"
+        ],
+        [
+         4,
+         "4%"
+        ],
+        [
+         5,
+         "5%"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "kv",
+       "chart": "k",
+       "pts": [
+        [
+         0,
+         1
+        ],
+        [
+         5,
+         1
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 900,
+       "width": 2.4,
+       "label": "Vasicek: σ",
+       "lat": [
+        3.6,
+        1
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "Watch what it does. At a healthy rate the shove is a decent size. As the rate falls toward zero, the square root falls toward zero, and the shove shrinks to nothing.",
+     "do": [
+      {
+       "series": "kc",
+       "chart": "k",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.062,
+         0.112
+        ],
+        [
+         0.125,
+         0.158
+        ],
+        [
+         0.188,
+         0.194
+        ],
+        [
+         0.25,
+         0.224
+        ],
+        [
+         0.312,
+         0.25
+        ],
+        [
+         0.375,
+         0.274
+        ],
+        [
+         0.438,
+         0.296
+        ],
+        [
+         0.5,
+         0.316
+        ],
+        [
+         0.562,
+         0.335
+        ],
+        [
+         0.625,
+         0.354
+        ],
+        [
+         0.688,
+         0.371
+        ],
+        [
+         0.75,
+         0.387
+        ],
+        [
+         0.812,
+         0.403
+        ],
+        [
+         0.875,
+         0.418
+        ],
+        [
+         0.938,
+         0.433
+        ],
+        [
+         1.0,
+         0.447
+        ],
+        [
+         1.062,
+         0.461
+        ],
+        [
+         1.125,
+         0.474
+        ],
+        [
+         1.188,
+         0.487
+        ],
+        [
+         1.25,
+         0.5
+        ],
+        [
+         1.312,
+         0.512
+        ],
+        [
+         1.375,
+         0.524
+        ],
+        [
+         1.438,
+         0.536
+        ],
+        [
+         1.5,
+         0.548
+        ],
+        [
+         1.562,
+         0.559
+        ],
+        [
+         1.625,
+         0.57
+        ],
+        [
+         1.688,
+         0.581
+        ],
+        [
+         1.75,
+         0.592
+        ],
+        [
+         1.812,
+         0.602
+        ],
+        [
+         1.875,
+         0.612
+        ],
+        [
+         1.938,
+         0.622
+        ],
+        [
+         2.0,
+         0.632
+        ],
+        [
+         2.062,
+         0.642
+        ],
+        [
+         2.125,
+         0.652
+        ],
+        [
+         2.188,
+         0.661
+        ],
+        [
+         2.25,
+         0.671
+        ],
+        [
+         2.312,
+         0.68
+        ],
+        [
+         2.375,
+         0.689
+        ],
+        [
+         2.438,
+         0.698
+        ],
+        [
+         2.5,
+         0.707
+        ],
+        [
+         2.562,
+         0.716
+        ],
+        [
+         2.625,
+         0.725
+        ],
+        [
+         2.688,
+         0.733
+        ],
+        [
+         2.75,
+         0.742
+        ],
+        [
+         2.812,
+         0.75
+        ],
+        [
+         2.875,
+         0.758
+        ],
+        [
+         2.938,
+         0.766
+        ],
+        [
+         3.0,
+         0.775
+        ],
+        [
+         3.062,
+         0.783
+        ],
+        [
+         3.125,
+         0.791
+        ],
+        [
+         3.188,
+         0.798
+        ],
+        [
+         3.25,
+         0.806
+        ],
+        [
+         3.312,
+         0.814
+        ],
+        [
+         3.375,
+         0.822
+        ],
+        [
+         3.438,
+         0.829
+        ],
+        [
+         3.5,
+         0.837
+        ],
+        [
+         3.562,
+         0.844
+        ],
+        [
+         3.625,
+         0.851
+        ],
+        [
+         3.688,
+         0.859
+        ],
+        [
+         3.75,
+         0.866
+        ],
+        [
+         3.812,
+         0.873
+        ],
+        [
+         3.875,
+         0.88
+        ],
+        [
+         3.938,
+         0.887
+        ],
+        [
+         4.0,
+         0.894
+        ],
+        [
+         4.062,
+         0.901
+        ],
+        [
+         4.125,
+         0.908
+        ],
+        [
+         4.188,
+         0.915
+        ],
+        [
+         4.25,
+         0.922
+        ],
+        [
+         4.312,
+         0.929
+        ],
+        [
+         4.375,
+         0.935
+        ],
+        [
+         4.438,
+         0.942
+        ],
+        [
+         4.5,
+         0.949
+        ],
+        [
+         4.562,
+         0.955
+        ],
+        [
+         4.625,
+         0.962
+        ],
+        [
+         4.688,
+         0.968
+        ],
+        [
+         4.75,
+         0.975
+        ],
+        [
+         4.812,
+         0.981
+        ],
+        [
+         4.875,
+         0.987
+        ],
+        [
+         4.938,
+         0.994
+        ],
+        [
+         5.0,
+         1.0
+        ]
+       ],
+       "tone": "green",
+       "ms": 1600,
+       "width": 2.6,
+       "label": "CIR: σ√r",
+       "lat": [
+        3.2,
+        0.8
+       ],
+       "ldy": 22
+      }
+     ]
+    },
+    {
+     "say": "Meanwhile the pull still points up, because below b the gap is positive. So near zero there is almost no noise left to push the rate through, and a pull lifting it away.",
+     "do": [
+      {
+       "box": "w",
+       "x": 550,
+       "y": 150,
+       "w": 220,
+       "h": 120,
+       "text": "near 0%:\nshove → 0\npull points up",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 660,
+       "y": 300,
+       "text": "the brakes near",
+       "size": 19
+      },
+      {
+       "note": "n2",
+       "x": 660,
+       "y": 325,
+       "text": "the wall",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Feller condition",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Does the shrinking shove always keep the rate above zero? Not quite. It only works if the pull is strong enough compared with the noise. That check is the Feller condition.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "is the brake strong enough?",
+       "size": 26
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 110,
+       "size": 50,
+       "tone": "amber",
+       "parts": [
+        [
+         "2ab",
+         "l",
+         "green"
+        ],
+        [
+         " ≥ ",
+         "ge"
+        ],
+        [
+         "σ²",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the left, twice the speed times the long-run level: the strength of the pull toward a comfortably positive level. On the right, sigma squared: the variance of the random shocks.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "l",
+       "tone": "green"
+      },
+      {
+       "box": "l",
+       "x": 60,
+       "y": 160,
+       "w": 330,
+       "h": 80,
+       "text": "2ab: the pull",
+       "size": 21,
+       "sub": "speed × level, doubled",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If the left side wins, the rate never reaches exactly zero. If it loses, the rate can touch zero, though it is usually reflected straight back up rather than going negative.",
+     "do": [
+      {
+       "hl": "f",
+       "part": [
+        "l",
+        "r"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "r",
+       "x": 410,
+       "y": 160,
+       "w": 330,
+       "h": 80,
+       "text": "σ²: the noise",
+       "size": 21,
+       "sub": "variance of the shocks",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now the lesson's numbers. Speed a equals 0.20. Long-run level b equals 0.005, which is half a percent. Volatility sigma equals 0.010, which is 1%.",
+     "speak": "Now the lesson's numbers. Speed a equals nought point two. Long-run level b equals nought point nought nought five, which is half a percent. Volatility sigma equals nought point nought one, which is 1 percent.",
+     "do": [
+      {
+       "box": "n",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 60,
+       "text": "a = 0.20 · b = 0.005 (0.5%) · σ = 0.010 (1%)",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Twice 0.20 times 0.005 is 0.002. And 0.010 squared is 0.0001. So 0.002 is at least 0.0001. The condition holds, by a factor of 20.",
+     "speak": "Twice nought point two times nought point nought nought five is nought point nought nought two. And nought point nought one squared is nought point nought nought nought one. So nought point nought nought two is at least nought point nought nought nought one. The condition holds, by a factor of 20.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 340,
+       "w": 330,
+       "h": 76,
+       "text": "2ab = 2(0.20)(0.005)",
+       "size": 21,
+       "sub": "= 0.002",
+       "tone": "green"
+      },
+      {
+       "box": "w2",
+       "x": 410,
+       "y": 340,
+       "w": 330,
+       "h": 76,
+       "text": "σ² = (0.010)²",
+       "size": 21,
+       "sub": "= 0.0001 · holds 20×",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Predict: how much noise?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Keep a at 0.20 and b at 0.005. How large can the volatility sigma get, in percent, before the Feller condition fails? Pause and make a guess.",
+     "speak": "Your turn. Keep a at nought point two and b at nought point nought nought five. How large can the volatility sigma get, in percent, before the Feller condition fails? Pause and make a guess.",
+     "ask": {
+      "q": "Keep a = 0.20 and b = 0.005. How large can σ get, in percent, before the Feller condition fails?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 26
+      },
+      {
+       "box": "q",
+       "x": 130,
+       "y": 80,
+       "w": 540,
+       "h": 80,
+       "text": "a = 0.20, b = 0.005 → largest σ?",
+       "size": 22,
+       "sub": "Feller needs σ² ≤ 2ab = 0.002",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "About 4.47%. Feller needs sigma squared to be at most 0.002. So sigma can be at most the square root of 0.002, about 0.0447.",
+     "speak": "About 4 point four seven percent. Feller needs sigma squared to be at most nought point nought nought two. So sigma can be at most the square root of nought point nought nought two, about nought point nought four four seven.",
+     "do": [
+      {
+       "box": "a",
+       "x": 130,
+       "y": 180,
+       "w": 540,
+       "h": 70,
+       "text": "σ ≤ √0.002 ≈ 0.0447, about 4.47%",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Check it. At 0.044, sigma squared is 0.00194, so it passes. At 0.045, it is 0.00203, so it fails.",
+     "speak": "Check it. At nought point nought four four, sigma squared is nought point nought nought one nine four, so it passes. At nought point nought four five, it is nought point nought nought two nought three, so it fails.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 130,
+       "y": 270,
+       "w": 260,
+       "h": 70,
+       "text": "σ = 0.044",
+       "size": 21,
+       "sub": "σ² = 0.00194 ✓",
+       "tone": "green"
+      },
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 270,
+       "w": 260,
+       "h": 70,
+       "text": "σ = 0.045",
+       "size": 21,
+       "sub": "σ² = 0.00203 ✗",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Notice the trap. The lesson's 1% sigma was 20 times inside in variance, but only about 4.5 times inside in volatility. And if you halve b to 0.0025, the limit falls to about 3.2%.",
+     "speak": "Notice the trap. The lesson's 1 percent sigma was 20 times inside in variance, but only about 4 point five times inside in volatility. And if you halve b to nought point nought nought two five, the limit falls to about 3 point two percent.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 375,
+       "text": "20× in variance is only ~4.5× in volatility",
+       "size": 23,
+       "tone": "amber"
+      },
+      {
+       "note": "k2",
+       "x": 400,
+       "y": 410,
+       "text": "halve b to 0.0025 → limit ≈ 3.2%",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same shocks, two models",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's see it in a simulation. Two paths, ten years each. Identical settings: a of 0.20, b of half a percent, sigma of 1%, both starting at half a percent. And the identical sequence of random shocks.",
+     "speak": "Now let's see it in a simulation. Two paths, ten years each. Identical settings: a of nought point two, b of half a percent, sigma of 1 percent, both starting at half a percent. And the identical sequence of random shocks.",
+     "do": [
+      {
+       "chart": "p",
+       "x": 30,
+       "y": 30,
+       "w": 715,
+       "h": 390,
+       "title": "one simulated short rate, same shocks, 10 years",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        -2.6,
+        2.6
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -2,
+         "−2%"
+        ],
+        [
+         -1,
+         "−1%"
+        ],
+        [
+         0,
+         "0%"
+        ],
+        [
+         0.5,
+         "0.5%"
+        ],
+        [
+         1,
+         "1%"
+        ],
+        [
+         2,
+         "2%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "t = 0"
+        ],
+        [
+         5,
+         "5 yr"
+        ],
+        [
+         10,
+         "10y"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "Here is Vasicek, with its constant shove. It dips to about minus 2%, and rises as high as about plus 2%.",
+     "speak": "Here is Vasicek, with its constant shove. It dips to about minus 2 percent, and rises as high as about plus 2 percent.",
+     "do": [
+      {
+       "series": "pv",
+       "chart": "p",
+       "pts": [
+        [
+         0.0,
+         0.5
+        ],
+        [
+         0.038,
+         0.607
+        ],
+        [
+         0.077,
+         0.276
+        ],
+        [
+         0.115,
+         0.043
+        ],
+        [
+         0.154,
+         0.256
+        ],
+        [
+         0.192,
+         0.487
+        ],
+        [
+         0.231,
+         0.454
+        ],
+        [
+         0.269,
+         0.621
+        ],
+        [
+         0.308,
+         0.508
+        ],
+        [
+         0.346,
+         0.337
+        ],
+        [
+         0.385,
+         0.331
+        ],
+        [
+         0.423,
+         0.243
+        ],
+        [
+         0.462,
+         0.172
+        ],
+        [
+         0.5,
+         -0.004
+        ],
+        [
+         0.538,
+         0.074
+        ],
+        [
+         0.577,
+         0.462
+        ],
+        [
+         0.615,
+         0.1
+        ],
+        [
+         0.654,
+         0.295
+        ],
+        [
+         0.692,
+         0.409
+        ],
+        [
+         0.731,
+         0.489
+        ],
+        [
+         0.769,
+         0.138
+        ],
+        [
+         0.808,
+         0.163
+        ],
+        [
+         0.846,
+         0.218
+        ],
+        [
+         0.885,
+         0.642
+        ],
+        [
+         0.923,
+         0.445
+        ],
+        [
+         0.962,
+         0.404
+        ],
+        [
+         1.0,
+         0.382
+        ],
+        [
+         1.038,
+         -0.012
+        ],
+        [
+         1.077,
+         -0.203
+        ],
+        [
+         1.115,
+         -0.147
+        ],
+        [
+         1.154,
+         -0.047
+        ],
+        [
+         1.192,
+         0.05
+        ],
+        [
+         1.231,
+         -0.097
+        ],
+        [
+         1.269,
+         0.207
+        ],
+        [
+         1.308,
+         0.503
+        ],
+        [
+         1.346,
+         0.222
+        ],
+        [
+         1.385,
+         -0.491
+        ],
+        [
+         1.423,
+         -0.539
+        ],
+        [
+         1.462,
+         -0.805
+        ],
+        [
+         1.5,
+         -0.927
+        ],
+        [
+         1.538,
+         -0.994
+        ],
+        [
+         1.577,
+         -1.157
+        ],
+        [
+         1.615,
+         -1.247
+        ],
+        [
+         1.654,
+         -1.22
+        ],
+        [
+         1.692,
+         -0.896
+        ],
+        [
+         1.731,
+         -0.759
+        ],
+        [
+         1.769,
+         -0.587
+        ],
+        [
+         1.808,
+         -0.822
+        ],
+        [
+         1.846,
+         -1.008
+        ],
+        [
+         1.885,
+         -1.302
+        ],
+        [
+         1.923,
+         -1.307
+        ],
+        [
+         1.962,
+         -1.617
+        ],
+        [
+         2.0,
+         -1.508
+        ],
+        [
+         2.038,
+         -1.521
+        ],
+        [
+         2.077,
+         -1.497
+        ],
+        [
+         2.115,
+         -1.551
+        ],
+        [
+         2.154,
+         -1.962
+        ],
+        [
+         2.192,
+         -1.732
+        ],
+        [
+         2.231,
+         -1.422
+        ],
+        [
+         2.269,
+         -1.281
+        ],
+        [
+         2.308,
+         -1.352
+        ],
+        [
+         2.346,
+         -0.925
+        ],
+        [
+         2.385,
+         -1.066
+        ],
+        [
+         2.423,
+         -0.941
+        ],
+        [
+         2.462,
+         -0.929
+        ],
+        [
+         2.5,
+         -0.619
+        ],
+        [
+         2.538,
+         -0.462
+        ],
+        [
+         2.577,
+         -0.447
+        ],
+        [
+         2.615,
+         -0.279
+        ],
+        [
+         2.654,
+         -0.057
+        ],
+        [
+         2.692,
+         -0.299
+        ],
+        [
+         2.731,
+         -0.245
+        ],
+        [
+         2.769,
+         -0.334
+        ],
+        [
+         2.808,
+         -0.139
+        ],
+        [
+         2.846,
+         0.1
+        ],
+        [
+         2.885,
+         -0.011
+        ],
+        [
+         2.923,
+         0.095
+        ],
+        [
+         2.962,
+         0.177
+        ],
+        [
+         3.0,
+         0.007
+        ],
+        [
+         3.038,
+         0.04
+        ],
+        [
+         3.077,
+         0.103
+        ],
+        [
+         3.115,
+         0.226
+        ],
+        [
+         3.154,
+         0.03
+        ],
+        [
+         3.192,
+         -0.155
+        ],
+        [
+         3.231,
+         -0.483
+        ],
+        [
+         3.269,
+         -0.727
+        ],
+        [
+         3.308,
+         -0.57
+        ],
+        [
+         3.346,
+         -0.858
+        ],
+        [
+         3.385,
+         -0.536
+        ],
+        [
+         3.423,
+         -0.533
+        ],
+        [
+         3.462,
+         -0.518
+        ],
+        [
+         3.5,
+         -0.341
+        ],
+        [
+         3.538,
+         -0.265
+        ],
+        [
+         3.577,
+         -0.342
+        ],
+        [
+         3.615,
+         -0.271
+        ],
+        [
+         3.654,
+         -0.497
+        ],
+        [
+         3.692,
+         -0.299
+        ],
+        [
+         3.731,
+         0.028
+        ],
+        [
+         3.769,
+         -0.112
+        ],
+        [
+         3.808,
+         0.034
+        ],
+        [
+         3.846,
+         -0.349
+        ],
+        [
+         3.885,
+         -0.653
+        ],
+        [
+         3.923,
+         -0.622
+        ],
+        [
+         3.962,
+         -0.489
+        ],
+        [
+         4.0,
+         -0.458
+        ],
+        [
+         4.038,
+         -0.795
+        ],
+        [
+         4.077,
+         -0.493
+        ],
+        [
+         4.115,
+         -0.65
+        ],
+        [
+         4.154,
+         -0.72
+        ],
+        [
+         4.192,
+         -1.098
+        ],
+        [
+         4.231,
+         -0.886
+        ],
+        [
+         4.269,
+         -0.569
+        ],
+        [
+         4.308,
+         -0.464
+        ],
+        [
+         4.346,
+         -0.323
+        ],
+        [
+         4.385,
+         -0.331
+        ],
+        [
+         4.423,
+         -0.294
+        ],
+        [
+         4.462,
+         -0.073
+        ],
+        [
+         4.5,
+         0.148
+        ],
+        [
+         4.538,
+         0.011
+        ],
+        [
+         4.577,
+         -0.091
+        ],
+        [
+         4.615,
+         -0.301
+        ],
+        [
+         4.654,
+         -0.511
+        ],
+        [
+         4.692,
+         -0.554
+        ],
+        [
+         4.731,
+         -0.304
+        ],
+        [
+         4.769,
+         -0.058
+        ],
+        [
+         4.808,
+         0.127
+        ],
+        [
+         4.846,
+         0.694
+        ],
+        [
+         4.885,
+         0.83
+        ],
+        [
+         4.923,
+         0.874
+        ],
+        [
+         4.962,
+         0.838
+        ],
+        [
+         5.0,
+         0.763
+        ],
+        [
+         5.038,
+         0.347
+        ],
+        [
+         5.077,
+         0.181
+        ],
+        [
+         5.115,
+         0.039
+        ],
+        [
+         5.154,
+         -0.03
+        ],
+        [
+         5.192,
+         -0.087
+        ],
+        [
+         5.231,
+         0.136
+        ],
+        [
+         5.269,
+         0.246
+        ],
+        [
+         5.308,
+         0.46
+        ],
+        [
+         5.346,
+         0.095
+        ],
+        [
+         5.385,
+         0.156
+        ],
+        [
+         5.423,
+         0.386
+        ],
+        [
+         5.462,
+         0.738
+        ],
+        [
+         5.5,
+         0.626
+        ],
+        [
+         5.538,
+         0.55
+        ],
+        [
+         5.577,
+         0.866
+        ],
+        [
+         5.615,
+         0.514
+        ],
+        [
+         5.654,
+         0.658
+        ],
+        [
+         5.692,
+         0.623
+        ],
+        [
+         5.731,
+         0.927
+        ],
+        [
+         5.769,
+         1.129
+        ],
+        [
+         5.808,
+         0.992
+        ],
+        [
+         5.846,
+         1.129
+        ],
+        [
+         5.885,
+         1.418
+        ],
+        [
+         5.923,
+         1.562
+        ],
+        [
+         5.962,
+         1.856
+        ],
+        [
+         6.0,
+         1.933
+        ],
+        [
+         6.038,
+         1.713
+        ],
+        [
+         6.077,
+         1.333
+        ],
+        [
+         6.115,
+         1.221
+        ],
+        [
+         6.154,
+         1.063
+        ],
+        [
+         6.192,
+         1.052
+        ],
+        [
+         6.231,
+         0.954
+        ],
+        [
+         6.269,
+         0.931
+        ],
+        [
+         6.308,
+         1.009
+        ],
+        [
+         6.346,
+         1.091
+        ],
+        [
+         6.385,
+         1.457
+        ],
+        [
+         6.423,
+         1.291
+        ],
+        [
+         6.462,
+         1.51
+        ],
+        [
+         6.5,
+         1.459
+        ],
+        [
+         6.538,
+         1.198
+        ],
+        [
+         6.577,
+         1.237
+        ],
+        [
+         6.615,
+         1.307
+        ],
+        [
+         6.654,
+         1.346
+        ],
+        [
+         6.692,
+         1.277
+        ],
+        [
+         6.731,
+         1.049
+        ],
+        [
+         6.769,
+         0.936
+        ],
+        [
+         6.808,
+         1.055
+        ],
+        [
+         6.846,
+         0.947
+        ],
+        [
+         6.885,
+         0.886
+        ],
+        [
+         6.923,
+         1.141
+        ],
+        [
+         6.962,
+         1.106
+        ],
+        [
+         7.0,
+         0.987
+        ],
+        [
+         7.038,
+         0.742
+        ],
+        [
+         7.077,
+         0.855
+        ],
+        [
+         7.115,
+         0.793
+        ],
+        [
+         7.154,
+         0.663
+        ],
+        [
+         7.192,
+         0.726
+        ],
+        [
+         7.231,
+         0.506
+        ],
+        [
+         7.269,
+         0.854
+        ],
+        [
+         7.308,
+         0.898
+        ],
+        [
+         7.346,
+         0.651
+        ],
+        [
+         7.385,
+         0.681
+        ],
+        [
+         7.423,
+         0.612
+        ],
+        [
+         7.462,
+         0.758
+        ],
+        [
+         7.5,
+         0.443
+        ],
+        [
+         7.538,
+         0.127
+        ],
+        [
+         7.577,
+         0.068
+        ],
+        [
+         7.615,
+         0.318
+        ],
+        [
+         7.654,
+         0.208
+        ],
+        [
+         7.692,
+         0.015
+        ],
+        [
+         7.731,
+         0.293
+        ],
+        [
+         7.769,
+         0.288
+        ],
+        [
+         7.808,
+         0.261
+        ],
+        [
+         7.846,
+         -0.044
+        ],
+        [
+         7.885,
+         -0.17
+        ],
+        [
+         7.923,
+         -0.342
+        ],
+        [
+         7.962,
+         -0.428
+        ],
+        [
+         8.0,
+         -0.426
+        ],
+        [
+         8.038,
+         -0.4
+        ],
+        [
+         8.077,
+         -0.02
+        ],
+        [
+         8.115,
+         -0.101
+        ],
+        [
+         8.154,
+         -0.187
+        ],
+        [
+         8.192,
+         -0.2
+        ],
+        [
+         8.231,
+         -0.104
+        ],
+        [
+         8.269,
+         -0.068
+        ],
+        [
+         8.308,
+         0.111
+        ],
+        [
+         8.346,
+         0.084
+        ],
+        [
+         8.385,
+         0.229
+        ],
+        [
+         8.423,
+         0.552
+        ],
+        [
+         8.462,
+         0.853
+        ],
+        [
+         8.5,
+         1.102
+        ],
+        [
+         8.538,
+         0.861
+        ],
+        [
+         8.577,
+         0.831
+        ],
+        [
+         8.615,
+         0.998
+        ],
+        [
+         8.654,
+         1.072
+        ],
+        [
+         8.692,
+         1.015
+        ],
+        [
+         8.731,
+         1.333
+        ],
+        [
+         8.769,
+         1.279
+        ],
+        [
+         8.808,
+         1.291
+        ],
+        [
+         8.846,
+         1.146
+        ],
+        [
+         8.885,
+         1.079
+        ],
+        [
+         8.923,
+         1.123
+        ],
+        [
+         8.962,
+         1.63
+        ],
+        [
+         9.0,
+         1.601
+        ],
+        [
+         9.038,
+         1.914
+        ],
+        [
+         9.077,
+         1.868
+        ],
+        [
+         9.115,
+         1.399
+        ],
+        [
+         9.154,
+         1.43
+        ],
+        [
+         9.192,
+         1.293
+        ],
+        [
+         9.231,
+         1.145
+        ],
+        [
+         9.269,
+         1.301
+        ],
+        [
+         9.308,
+         1.22
+        ],
+        [
+         9.346,
+         0.899
+        ],
+        [
+         9.385,
+         0.91
+        ],
+        [
+         9.423,
+         0.713
+        ],
+        [
+         9.462,
+         0.828
+        ],
+        [
+         9.5,
+         1.072
+        ],
+        [
+         9.538,
+         1.018
+        ],
+        [
+         9.577,
+         0.845
+        ],
+        [
+         9.615,
+         0.942
+        ],
+        [
+         9.654,
+         1.009
+        ],
+        [
+         9.692,
+         1.0
+        ],
+        [
+         9.731,
+         1.147
+        ],
+        [
+         9.769,
+         0.924
+        ],
+        [
+         9.808,
+         0.804
+        ],
+        [
+         9.846,
+         0.564
+        ],
+        [
+         9.885,
+         0.591
+        ],
+        [
+         9.923,
+         0.459
+        ],
+        [
+         9.962,
+         0.334
+        ],
+        [
+         10.0,
+         0.319
+        ]
+       ],
+       "tone": "red",
+       "ms": 2600,
+       "width": 2.0
+      },
+      {
+       "dot": "dmin",
+       "chart": "p",
+       "at": [
+        2.17,
+        -2.01
+       ],
+       "text": "Vasicek ≈ −2%",
+       "tone": "red",
+       "dx": 14,
+       "dy": 6,
+       "anchor": "start"
+      },
+      {
+       "dot": "dmax",
+       "chart": "p",
+       "at": [
+        5.98,
+        1.95
+       ],
+       "text": "≈ +2%",
+       "tone": "red",
+       "dx": 12,
+       "dy": -6,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "And here is CIR, built from exactly the same shocks. It never leaves a tight band, roughly 0.33% to 0.61%, and never goes negative.",
+     "speak": "And here is C I R, built from exactly the same shocks. It never leaves a tight band, roughly nought point three three percent to nought point six one percent, and never goes negative.",
+     "do": [
+      {
+       "series": "pc",
+       "chart": "p",
+       "pts": [
+        [
+         0.0,
+         0.5
+        ],
+        [
+         0.038,
+         0.508
+        ],
+        [
+         0.077,
+         0.484
+        ],
+        [
+         0.115,
+         0.468
+        ],
+        [
+         0.154,
+         0.482
+        ],
+        [
+         0.192,
+         0.498
+        ],
+        [
+         0.231,
+         0.496
+        ],
+        [
+         0.269,
+         0.508
+        ],
+        [
+         0.308,
+         0.5
+        ],
+        [
+         0.346,
+         0.488
+        ],
+        [
+         0.385,
+         0.487
+        ],
+        [
+         0.423,
+         0.481
+        ],
+        [
+         0.462,
+         0.476
+        ],
+        [
+         0.5,
+         0.464
+        ],
+        [
+         0.538,
+         0.469
+        ],
+        [
+         0.577,
+         0.496
+        ],
+        [
+         0.615,
+         0.471
+        ],
+        [
+         0.654,
+         0.484
+        ],
+        [
+         0.692,
+         0.492
+        ],
+        [
+         0.731,
+         0.497
+        ],
+        [
+         0.769,
+         0.473
+        ],
+        [
+         0.808,
+         0.474
+        ],
+        [
+         0.846,
+         0.478
+        ],
+        [
+         0.885,
+         0.508
+        ],
+        [
+         0.923,
+         0.494
+        ],
+        [
+         0.962,
+         0.491
+        ],
+        [
+         1.0,
+         0.489
+        ],
+        [
+         1.038,
+         0.462
+        ],
+        [
+         1.077,
+         0.449
+        ],
+        [
+         1.115,
+         0.453
+        ],
+        [
+         1.154,
+         0.459
+        ],
+        [
+         1.192,
+         0.466
+        ],
+        [
+         1.231,
+         0.456
+        ],
+        [
+         1.269,
+         0.477
+        ],
+        [
+         1.308,
+         0.497
+        ],
+        [
+         1.346,
+         0.477
+        ],
+        [
+         1.385,
+         0.429
+        ],
+        [
+         1.423,
+         0.425
+        ],
+        [
+         1.462,
+         0.408
+        ],
+        [
+         1.5,
+         0.4
+        ],
+        [
+         1.538,
+         0.396
+        ],
+        [
+         1.577,
+         0.386
+        ],
+        [
+         1.615,
+         0.38
+        ],
+        [
+         1.654,
+         0.382
+        ],
+        [
+         1.692,
+         0.402
+        ],
+        [
+         1.731,
+         0.411
+        ],
+        [
+         1.769,
+         0.422
+        ],
+        [
+         1.808,
+         0.407
+        ],
+        [
+         1.846,
+         0.395
+        ],
+        [
+         1.885,
+         0.377
+        ],
+        [
+         1.923,
+         0.377
+        ],
+        [
+         1.962,
+         0.358
+        ],
+        [
+         2.0,
+         0.364
+        ],
+        [
+         2.038,
+         0.364
+        ],
+        [
+         2.077,
+         0.365
+        ],
+        [
+         2.115,
+         0.362
+        ],
+        [
+         2.154,
+         0.338
+        ],
+        [
+         2.192,
+         0.351
+        ],
+        [
+         2.231,
+         0.37
+        ],
+        [
+         2.269,
+         0.378
+        ],
+        [
+         2.308,
+         0.374
+        ],
+        [
+         2.346,
+         0.4
+        ],
+        [
+         2.385,
+         0.392
+        ],
+        [
+         2.423,
+         0.399
+        ],
+        [
+         2.462,
+         0.4
+        ],
+        [
+         2.5,
+         0.42
+        ],
+        [
+         2.538,
+         0.43
+        ],
+        [
+         2.577,
+         0.431
+        ],
+        [
+         2.615,
+         0.442
+        ],
+        [
+         2.654,
+         0.457
+        ],
+        [
+         2.692,
+         0.441
+        ],
+        [
+         2.731,
+         0.445
+        ],
+        [
+         2.769,
+         0.439
+        ],
+        [
+         2.808,
+         0.451
+        ],
+        [
+         2.846,
+         0.467
+        ],
+        [
+         2.885,
+         0.46
+        ],
+        [
+         2.923,
+         0.467
+        ],
+        [
+         2.962,
+         0.473
+        ],
+        [
+         3.0,
+         0.461
+        ],
+        [
+         3.038,
+         0.463
+        ],
+        [
+         3.077,
+         0.468
+        ],
+        [
+         3.115,
+         0.476
+        ],
+        [
+         3.154,
+         0.462
+        ],
+        [
+         3.192,
+         0.45
+        ],
+        [
+         3.231,
+         0.428
+        ],
+        [
+         3.269,
+         0.412
+        ],
+        [
+         3.308,
+         0.422
+        ],
+        [
+         3.346,
+         0.404
+        ],
+        [
+         3.385,
+         0.424
+        ],
+        [
+         3.423,
+         0.425
+        ],
+        [
+         3.462,
+         0.426
+        ],
+        [
+         3.5,
+         0.437
+        ],
+        [
+         3.538,
+         0.442
+        ],
+        [
+         3.577,
+         0.437
+        ],
+        [
+         3.615,
+         0.442
+        ],
+        [
+         3.654,
+         0.427
+        ],
+        [
+         3.692,
+         0.44
+        ],
+        [
+         3.731,
+         0.461
+        ],
+        [
+         3.769,
+         0.452
+        ],
+        [
+         3.808,
+         0.462
+        ],
+        [
+         3.846,
+         0.436
+        ],
+        [
+         3.885,
+         0.416
+        ],
+        [
+         3.923,
+         0.418
+        ],
+        [
+         3.962,
+         0.427
+        ],
+        [
+         4.0,
+         0.429
+        ],
+        [
+         4.038,
+         0.407
+        ],
+        [
+         4.077,
+         0.426
+        ],
+        [
+         4.115,
+         0.416
+        ],
+        [
+         4.154,
+         0.412
+        ],
+        [
+         4.192,
+         0.388
+        ],
+        [
+         4.231,
+         0.401
+        ],
+        [
+         4.269,
+         0.421
+        ],
+        [
+         4.308,
+         0.428
+        ],
+        [
+         4.346,
+         0.437
+        ],
+        [
+         4.385,
+         0.437
+        ],
+        [
+         4.423,
+         0.439
+        ],
+        [
+         4.462,
+         0.454
+        ],
+        [
+         4.5,
+         0.469
+        ],
+        [
+         4.538,
+         0.46
+        ],
+        [
+         4.577,
+         0.453
+        ],
+        [
+         4.615,
+         0.439
+        ],
+        [
+         4.654,
+         0.425
+        ],
+        [
+         4.692,
+         0.422
+        ],
+        [
+         4.731,
+         0.439
+        ],
+        [
+         4.769,
+         0.455
+        ],
+        [
+         4.808,
+         0.468
+        ],
+        [
+         4.846,
+         0.507
+        ],
+        [
+         4.885,
+         0.517
+        ],
+        [
+         4.923,
+         0.52
+        ],
+        [
+         4.962,
+         0.517
+        ],
+        [
+         5.0,
+         0.512
+        ],
+        [
+         5.038,
+         0.482
+        ],
+        [
+         5.077,
+         0.471
+        ],
+        [
+         5.115,
+         0.461
+        ],
+        [
+         5.154,
+         0.456
+        ],
+        [
+         5.192,
+         0.452
+        ],
+        [
+         5.231,
+         0.467
+        ],
+        [
+         5.269,
+         0.475
+        ],
+        [
+         5.308,
+         0.49
+        ],
+        [
+         5.346,
+         0.465
+        ],
+        [
+         5.385,
+         0.469
+        ],
+        [
+         5.423,
+         0.485
+        ],
+        [
+         5.462,
+         0.509
+        ],
+        [
+         5.5,
+         0.501
+        ],
+        [
+         5.538,
+         0.496
+        ],
+        [
+         5.577,
+         0.518
+        ],
+        [
+         5.615,
+         0.493
+        ],
+        [
+         5.654,
+         0.503
+        ],
+        [
+         5.692,
+         0.501
+        ],
+        [
+         5.731,
+         0.523
+        ],
+        [
+         5.769,
+         0.537
+        ],
+        [
+         5.808,
+         0.527
+        ],
+        [
+         5.846,
+         0.537
+        ],
+        [
+         5.885,
+         0.559
+        ],
+        [
+         5.923,
+         0.569
+        ],
+        [
+         5.962,
+         0.592
+        ],
+        [
+         6.0,
+         0.598
+        ],
+        [
+         6.038,
+         0.581
+        ],
+        [
+         6.077,
+         0.552
+        ],
+        [
+         6.115,
+         0.544
+        ],
+        [
+         6.154,
+         0.532
+        ],
+        [
+         6.192,
+         0.532
+        ],
+        [
+         6.231,
+         0.524
+        ],
+        [
+         6.269,
+         0.523
+        ],
+        [
+         6.308,
+         0.528
+        ],
+        [
+         6.346,
+         0.534
+        ],
+        [
+         6.385,
+         0.561
+        ],
+        [
+         6.423,
+         0.549
+        ],
+        [
+         6.462,
+         0.565
+        ],
+        [
+         6.5,
+         0.561
+        ],
+        [
+         6.538,
+         0.542
+        ],
+        [
+         6.577,
+         0.545
+        ],
+        [
+         6.615,
+         0.55
+        ],
+        [
+         6.654,
+         0.553
+        ],
+        [
+         6.692,
+         0.548
+        ],
+        [
+         6.731,
+         0.531
+        ],
+        [
+         6.769,
+         0.523
+        ],
+        [
+         6.808,
+         0.532
+        ],
+        [
+         6.846,
+         0.524
+        ],
+        [
+         6.885,
+         0.519
+        ],
+        [
+         6.923,
+         0.538
+        ],
+        [
+         6.962,
+         0.535
+        ],
+        [
+         7.0,
+         0.527
+        ],
+        [
+         7.038,
+         0.509
+        ],
+        [
+         7.077,
+         0.517
+        ],
+        [
+         7.115,
+         0.513
+        ],
+        [
+         7.154,
+         0.503
+        ],
+        [
+         7.192,
+         0.508
+        ],
+        [
+         7.231,
+         0.492
+        ],
+        [
+         7.269,
+         0.517
+        ],
+        [
+         7.308,
+         0.52
+        ],
+        [
+         7.346,
+         0.502
+        ],
+        [
+         7.385,
+         0.504
+        ],
+        [
+         7.423,
+         0.499
+        ],
+        [
+         7.462,
+         0.51
+        ],
+        [
+         7.5,
+         0.487
+        ],
+        [
+         7.538,
+         0.465
+        ],
+        [
+         7.577,
+         0.461
+        ],
+        [
+         7.615,
+         0.478
+        ],
+        [
+         7.654,
+         0.471
+        ],
+        [
+         7.692,
+         0.458
+        ],
+        [
+         7.731,
+         0.477
+        ],
+        [
+         7.769,
+         0.476
+        ],
+        [
+         7.808,
+         0.474
+        ],
+        [
+         7.846,
+         0.454
+        ],
+        [
+         7.885,
+         0.445
+        ],
+        [
+         7.923,
+         0.434
+        ],
+        [
+         7.962,
+         0.428
+        ],
+        [
+         8.0,
+         0.428
+        ],
+        [
+         8.038,
+         0.43
+        ],
+        [
+         8.077,
+         0.455
+        ],
+        [
+         8.115,
+         0.449
+        ],
+        [
+         8.154,
+         0.443
+        ],
+        [
+         8.192,
+         0.443
+        ],
+        [
+         8.231,
+         0.449
+        ],
+        [
+         8.269,
+         0.452
+        ],
+        [
+         8.308,
+         0.464
+        ],
+        [
+         8.346,
+         0.462
+        ],
+        [
+         8.385,
+         0.472
+        ],
+        [
+         8.423,
+         0.494
+        ],
+        [
+         8.462,
+         0.515
+        ],
+        [
+         8.5,
+         0.533
+        ],
+        [
+         8.538,
+         0.516
+        ],
+        [
+         8.577,
+         0.513
+        ],
+        [
+         8.615,
+         0.526
+        ],
+        [
+         8.654,
+         0.531
+        ],
+        [
+         8.692,
+         0.527
+        ],
+        [
+         8.731,
+         0.55
+        ],
+        [
+         8.769,
+         0.546
+        ],
+        [
+         8.808,
+         0.547
+        ],
+        [
+         8.846,
+         0.537
+        ],
+        [
+         8.885,
+         0.532
+        ],
+        [
+         8.923,
+         0.535
+        ],
+        [
+         8.962,
+         0.572
+        ],
+        [
+         9.0,
+         0.57
+        ],
+        [
+         9.038,
+         0.594
+        ],
+        [
+         9.077,
+         0.591
+        ],
+        [
+         9.115,
+         0.555
+        ],
+        [
+         9.154,
+         0.557
+        ],
+        [
+         9.192,
+         0.547
+        ],
+        [
+         9.231,
+         0.536
+        ],
+        [
+         9.269,
+         0.548
+        ],
+        [
+         9.308,
+         0.542
+        ],
+        [
+         9.346,
+         0.518
+        ],
+        [
+         9.385,
+         0.519
+        ],
+        [
+         9.423,
+         0.505
+        ],
+        [
+         9.462,
+         0.513
+        ],
+        [
+         9.5,
+         0.531
+        ],
+        [
+         9.538,
+         0.527
+        ],
+        [
+         9.577,
+         0.515
+        ],
+        [
+         9.615,
+         0.522
+        ],
+        [
+         9.654,
+         0.527
+        ],
+        [
+         9.692,
+         0.526
+        ],
+        [
+         9.731,
+         0.537
+        ],
+        [
+         9.769,
+         0.52
+        ],
+        [
+         9.808,
+         0.511
+        ],
+        [
+         9.846,
+         0.494
+        ],
+        [
+         9.885,
+         0.496
+        ],
+        [
+         9.923,
+         0.487
+        ],
+        [
+         9.962,
+         0.479
+        ],
+        [
+         10.0,
+         0.478
+        ]
+       ],
+       "tone": "green",
+       "ms": 2600,
+       "width": 2.6
+      },
+      {
+       "note": "cl",
+       "chart": "p",
+       "at": [
+        5.0,
+        -1.75
+       ],
+       "text": "CIR: 0.33% to 0.61%, never negative",
+       "size": 18,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "That's the shrinking shove, shown rather than just asserted. One honest warning: these settings were picked to make the contrast dramatic. Real fitted settings often sit much closer to the Feller boundary, where the difference is subtle.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "The whole idea in one picture",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now zoom out from one path to all of them. Run either model for long enough and it settles into a resting spread of likely rates. Here are both, with the same pull, level and volatility.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 30,
+       "y": 30,
+       "w": 740,
+       "h": 330,
+       "title": "where the rate settles, same a, b and σ (heights scaled)",
+       "xd": [
+        -3,
+        4
+       ],
+       "yd": [
+        0,
+        1.15
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ]
+       ],
+       "xt": [
+        [
+         -3,
+         "−3%"
+        ],
+        [
+         -2,
+         "−2%"
+        ],
+        [
+         -1,
+         "−1%"
+        ],
+        [
+         0,
+         "0%"
+        ],
+        [
+         1,
+         "1%"
+        ],
+        [
+         2,
+         "2%"
+        ],
+        [
+         3,
+         "3%"
+        ],
+        [
+         4,
+         "4%"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "dv",
+       "chart": "d",
+       "pts": [
+        [
+         -3.0,
+         0.047
+        ],
+        [
+         -2.95,
+         0.051
+        ],
+        [
+         -2.9,
+         0.054
+        ],
+        [
+         -2.85,
+         0.058
+        ],
+        [
+         -2.8,
+         0.062
+        ],
+        [
+         -2.75,
+         0.067
+        ],
+        [
+         -2.7,
+         0.071
+        ],
+        [
+         -2.65,
+         0.076
+        ],
+        [
+         -2.6,
+         0.08
+        ],
+        [
+         -2.55,
+         0.086
+        ],
+        [
+         -2.5,
+         0.091
+        ],
+        [
+         -2.45,
+         0.096
+        ],
+        [
+         -2.4,
+         0.102
+        ],
+        [
+         -2.35,
+         0.108
+        ],
+        [
+         -2.3,
+         0.115
+        ],
+        [
+         -2.25,
+         0.121
+        ],
+        [
+         -2.2,
+         0.128
+        ],
+        [
+         -2.15,
+         0.135
+        ],
+        [
+         -2.1,
+         0.142
+        ],
+        [
+         -2.05,
+         0.15
+        ],
+        [
+         -2.0,
+         0.158
+        ],
+        [
+         -1.95,
+         0.166
+        ],
+        [
+         -1.9,
+         0.174
+        ],
+        [
+         -1.85,
+         0.182
+        ],
+        [
+         -1.8,
+         0.191
+        ],
+        [
+         -1.75,
+         0.2
+        ],
+        [
+         -1.7,
+         0.209
+        ],
+        [
+         -1.65,
+         0.218
+        ],
+        [
+         -1.6,
+         0.228
+        ],
+        [
+         -1.55,
+         0.237
+        ],
+        [
+         -1.5,
+         0.247
+        ],
+        [
+         -1.45,
+         0.257
+        ],
+        [
+         -1.4,
+         0.267
+        ],
+        [
+         -1.35,
+         0.277
+        ],
+        [
+         -1.3,
+         0.288
+        ],
+        [
+         -1.25,
+         0.298
+        ],
+        [
+         -1.2,
+         0.309
+        ],
+        [
+         -1.15,
+         0.319
+        ],
+        [
+         -1.1,
+         0.33
+        ],
+        [
+         -1.05,
+         0.34
+        ],
+        [
+         -1.0,
+         0.351
+        ],
+        [
+         -0.95,
+         0.361
+        ],
+        [
+         -0.9,
+         0.372
+        ],
+        [
+         -0.85,
+         0.382
+        ],
+        [
+         -0.8,
+         0.392
+        ],
+        [
+         -0.75,
+         0.402
+        ],
+        [
+         -0.7,
+         0.412
+        ],
+        [
+         -0.65,
+         0.422
+        ],
+        [
+         -0.6,
+         0.432
+        ],
+        [
+         -0.55,
+         0.441
+        ],
+        [
+         -0.5,
+         0.45
+        ],
+        [
+         -0.45,
+         0.459
+        ],
+        [
+         -0.4,
+         0.468
+        ],
+        [
+         -0.35,
+         0.476
+        ],
+        [
+         -0.3,
+         0.484
+        ],
+        [
+         -0.25,
+         0.491
+        ],
+        [
+         -0.2,
+         0.499
+        ],
+        [
+         -0.15,
+         0.505
+        ],
+        [
+         -0.1,
+         0.512
+        ],
+        [
+         -0.05,
+         0.518
+        ],
+        [
+         0.0,
+         0.523
+        ],
+        [
+         0.05,
+         0.528
+        ],
+        [
+         0.1,
+         0.533
+        ],
+        [
+         0.15,
+         0.537
+        ],
+        [
+         0.2,
+         0.54
+        ],
+        [
+         0.25,
+         0.543
+        ],
+        [
+         0.3,
+         0.546
+        ],
+        [
+         0.35,
+         0.548
+        ],
+        [
+         0.4,
+         0.549
+        ],
+        [
+         0.45,
+         0.55
+        ],
+        [
+         0.5,
+         0.55
+        ],
+        [
+         0.55,
+         0.55
+        ],
+        [
+         0.6,
+         0.549
+        ],
+        [
+         0.65,
+         0.548
+        ],
+        [
+         0.7,
+         0.546
+        ],
+        [
+         0.75,
+         0.543
+        ],
+        [
+         0.8,
+         0.54
+        ],
+        [
+         0.85,
+         0.537
+        ],
+        [
+         0.9,
+         0.533
+        ],
+        [
+         0.95,
+         0.528
+        ],
+        [
+         1.0,
+         0.523
+        ],
+        [
+         1.05,
+         0.518
+        ],
+        [
+         1.1,
+         0.512
+        ],
+        [
+         1.15,
+         0.505
+        ],
+        [
+         1.2,
+         0.499
+        ],
+        [
+         1.25,
+         0.491
+        ],
+        [
+         1.3,
+         0.484
+        ],
+        [
+         1.35,
+         0.476
+        ],
+        [
+         1.4,
+         0.468
+        ],
+        [
+         1.45,
+         0.459
+        ],
+        [
+         1.5,
+         0.45
+        ],
+        [
+         1.55,
+         0.441
+        ],
+        [
+         1.6,
+         0.432
+        ],
+        [
+         1.65,
+         0.422
+        ],
+        [
+         1.7,
+         0.412
+        ],
+        [
+         1.75,
+         0.402
+        ],
+        [
+         1.8,
+         0.392
+        ],
+        [
+         1.85,
+         0.382
+        ],
+        [
+         1.9,
+         0.372
+        ],
+        [
+         1.95,
+         0.361
+        ],
+        [
+         2.0,
+         0.351
+        ],
+        [
+         2.05,
+         0.34
+        ],
+        [
+         2.1,
+         0.33
+        ],
+        [
+         2.15,
+         0.319
+        ],
+        [
+         2.2,
+         0.309
+        ],
+        [
+         2.25,
+         0.298
+        ],
+        [
+         2.3,
+         0.288
+        ],
+        [
+         2.35,
+         0.277
+        ],
+        [
+         2.4,
+         0.267
+        ],
+        [
+         2.45,
+         0.257
+        ],
+        [
+         2.5,
+         0.247
+        ],
+        [
+         2.55,
+         0.237
+        ],
+        [
+         2.6,
+         0.228
+        ],
+        [
+         2.65,
+         0.218
+        ],
+        [
+         2.7,
+         0.209
+        ],
+        [
+         2.75,
+         0.2
+        ],
+        [
+         2.8,
+         0.191
+        ],
+        [
+         2.85,
+         0.182
+        ],
+        [
+         2.9,
+         0.174
+        ],
+        [
+         2.95,
+         0.166
+        ],
+        [
+         3.0,
+         0.158
+        ],
+        [
+         3.05,
+         0.15
+        ],
+        [
+         3.1,
+         0.142
+        ],
+        [
+         3.15,
+         0.135
+        ],
+        [
+         3.2,
+         0.128
+        ],
+        [
+         3.25,
+         0.121
+        ],
+        [
+         3.3,
+         0.115
+        ],
+        [
+         3.35,
+         0.108
+        ],
+        [
+         3.4,
+         0.102
+        ],
+        [
+         3.45,
+         0.096
+        ],
+        [
+         3.5,
+         0.091
+        ],
+        [
+         3.55,
+         0.086
+        ],
+        [
+         3.6,
+         0.08
+        ],
+        [
+         3.65,
+         0.076
+        ],
+        [
+         3.7,
+         0.071
+        ],
+        [
+         3.75,
+         0.067
+        ],
+        [
+         3.8,
+         0.062
+        ],
+        [
+         3.85,
+         0.058
+        ],
+        [
+         3.9,
+         0.054
+        ],
+        [
+         3.95,
+         0.051
+        ],
+        [
+         4.0,
+         0.047
+        ]
+       ],
+       "tone": "red",
+       "ms": 1800,
+       "width": 2.4,
+       "label": "Vasicek",
+       "lat": [
+        2.3,
+        0.28770000220637554
+       ],
+       "ldy": -16
+      }
+     ]
+    },
+    {
+     "say": "Vasicek's bell spills well below zero. With these numbers, it is below 0% about 38% of the time.",
+     "speak": "Vasicek's bell spills well below zero. With these numbers, it is below 0 percent about 38 percent of the time.",
+     "do": [
+      {
+       "gap": "neg",
+       "chart": "d",
+       "top": [
+        [
+         -3.0,
+         0.047
+        ],
+        [
+         -2.95,
+         0.051
+        ],
+        [
+         -2.9,
+         0.054
+        ],
+        [
+         -2.85,
+         0.058
+        ],
+        [
+         -2.8,
+         0.062
+        ],
+        [
+         -2.75,
+         0.067
+        ],
+        [
+         -2.7,
+         0.071
+        ],
+        [
+         -2.65,
+         0.076
+        ],
+        [
+         -2.6,
+         0.08
+        ],
+        [
+         -2.55,
+         0.086
+        ],
+        [
+         -2.5,
+         0.091
+        ],
+        [
+         -2.45,
+         0.096
+        ],
+        [
+         -2.4,
+         0.102
+        ],
+        [
+         -2.35,
+         0.108
+        ],
+        [
+         -2.3,
+         0.115
+        ],
+        [
+         -2.25,
+         0.121
+        ],
+        [
+         -2.2,
+         0.128
+        ],
+        [
+         -2.15,
+         0.135
+        ],
+        [
+         -2.1,
+         0.142
+        ],
+        [
+         -2.05,
+         0.15
+        ],
+        [
+         -2.0,
+         0.158
+        ],
+        [
+         -1.95,
+         0.166
+        ],
+        [
+         -1.9,
+         0.174
+        ],
+        [
+         -1.85,
+         0.182
+        ],
+        [
+         -1.8,
+         0.191
+        ],
+        [
+         -1.75,
+         0.2
+        ],
+        [
+         -1.7,
+         0.209
+        ],
+        [
+         -1.65,
+         0.218
+        ],
+        [
+         -1.6,
+         0.228
+        ],
+        [
+         -1.55,
+         0.237
+        ],
+        [
+         -1.5,
+         0.247
+        ],
+        [
+         -1.45,
+         0.257
+        ],
+        [
+         -1.4,
+         0.267
+        ],
+        [
+         -1.35,
+         0.277
+        ],
+        [
+         -1.3,
+         0.288
+        ],
+        [
+         -1.25,
+         0.298
+        ],
+        [
+         -1.2,
+         0.309
+        ],
+        [
+         -1.15,
+         0.319
+        ],
+        [
+         -1.1,
+         0.33
+        ],
+        [
+         -1.05,
+         0.34
+        ],
+        [
+         -1.0,
+         0.351
+        ],
+        [
+         -0.95,
+         0.361
+        ],
+        [
+         -0.9,
+         0.372
+        ],
+        [
+         -0.85,
+         0.382
+        ],
+        [
+         -0.8,
+         0.392
+        ],
+        [
+         -0.75,
+         0.402
+        ],
+        [
+         -0.7,
+         0.412
+        ],
+        [
+         -0.65,
+         0.422
+        ],
+        [
+         -0.6,
+         0.432
+        ],
+        [
+         -0.55,
+         0.441
+        ],
+        [
+         -0.5,
+         0.45
+        ],
+        [
+         -0.45,
+         0.459
+        ],
+        [
+         -0.4,
+         0.468
+        ],
+        [
+         -0.35,
+         0.476
+        ],
+        [
+         -0.3,
+         0.484
+        ],
+        [
+         -0.25,
+         0.491
+        ],
+        [
+         -0.2,
+         0.499
+        ],
+        [
+         -0.15,
+         0.505
+        ],
+        [
+         -0.1,
+         0.512
+        ],
+        [
+         -0.05,
+         0.518
+        ],
+        [
+         0.0,
+         0.523
+        ]
+       ],
+       "bot": [
+        [
+         -3.0,
+         0
+        ],
+        [
+         -2.95,
+         0
+        ],
+        [
+         -2.9,
+         0
+        ],
+        [
+         -2.85,
+         0
+        ],
+        [
+         -2.8,
+         0
+        ],
+        [
+         -2.75,
+         0
+        ],
+        [
+         -2.7,
+         0
+        ],
+        [
+         -2.65,
+         0
+        ],
+        [
+         -2.6,
+         0
+        ],
+        [
+         -2.55,
+         0
+        ],
+        [
+         -2.5,
+         0
+        ],
+        [
+         -2.45,
+         0
+        ],
+        [
+         -2.4,
+         0
+        ],
+        [
+         -2.35,
+         0
+        ],
+        [
+         -2.3,
+         0
+        ],
+        [
+         -2.25,
+         0
+        ],
+        [
+         -2.2,
+         0
+        ],
+        [
+         -2.15,
+         0
+        ],
+        [
+         -2.1,
+         0
+        ],
+        [
+         -2.05,
+         0
+        ],
+        [
+         -2.0,
+         0
+        ],
+        [
+         -1.95,
+         0
+        ],
+        [
+         -1.9,
+         0
+        ],
+        [
+         -1.85,
+         0
+        ],
+        [
+         -1.8,
+         0
+        ],
+        [
+         -1.75,
+         0
+        ],
+        [
+         -1.7,
+         0
+        ],
+        [
+         -1.65,
+         0
+        ],
+        [
+         -1.6,
+         0
+        ],
+        [
+         -1.55,
+         0
+        ],
+        [
+         -1.5,
+         0
+        ],
+        [
+         -1.45,
+         0
+        ],
+        [
+         -1.4,
+         0
+        ],
+        [
+         -1.35,
+         0
+        ],
+        [
+         -1.3,
+         0
+        ],
+        [
+         -1.25,
+         0
+        ],
+        [
+         -1.2,
+         0
+        ],
+        [
+         -1.15,
+         0
+        ],
+        [
+         -1.1,
+         0
+        ],
+        [
+         -1.05,
+         0
+        ],
+        [
+         -1.0,
+         0
+        ],
+        [
+         -0.95,
+         0
+        ],
+        [
+         -0.9,
+         0
+        ],
+        [
+         -0.85,
+         0
+        ],
+        [
+         -0.8,
+         0
+        ],
+        [
+         -0.75,
+         0
+        ],
+        [
+         -0.7,
+         0
+        ],
+        [
+         -0.65,
+         0
+        ],
+        [
+         -0.6,
+         0
+        ],
+        [
+         -0.55,
+         0
+        ],
+        [
+         -0.5,
+         0
+        ],
+        [
+         -0.45,
+         0
+        ],
+        [
+         -0.4,
+         0
+        ],
+        [
+         -0.35,
+         0
+        ],
+        [
+         -0.3,
+         0
+        ],
+        [
+         -0.25,
+         0
+        ],
+        [
+         -0.2,
+         0
+        ],
+        [
+         -0.15,
+         0
+        ],
+        [
+         -0.1,
+         0
+        ],
+        [
+         -0.05,
+         0
+        ],
+        [
+         0.0,
+         0
+        ]
+       ],
+       "tone": "red",
+       "op": 0.25
+      },
+      {
+       "note": "pn",
+       "chart": "d",
+       "at": [
+        -2.0,
+        0.8
+       ],
+       "text": "≈ 38% below 0%",
+       "size": 18,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "CIR's square-root noise walls it off at zero. Its spread is narrow, and all of it sits above zero.",
+     "do": [
+      {
+       "series": "dc",
+       "chart": "d",
+       "pts": [
+        [
+         0.001,
+         0.0
+        ],
+        [
+         0.011,
+         0.0
+        ],
+        [
+         0.021,
+         0.0
+        ],
+        [
+         0.031,
+         0.0
+        ],
+        [
+         0.041,
+         0.0
+        ],
+        [
+         0.051,
+         0.0
+        ],
+        [
+         0.061,
+         0.0
+        ],
+        [
+         0.071,
+         0.0
+        ],
+        [
+         0.081,
+         0.0
+        ],
+        [
+         0.091,
+         0.0
+        ],
+        [
+         0.101,
+         0.0
+        ],
+        [
+         0.111,
+         0.0
+        ],
+        [
+         0.121,
+         0.0
+        ],
+        [
+         0.131,
+         0.0
+        ],
+        [
+         0.141,
+         0.0
+        ],
+        [
+         0.151,
+         0.0
+        ],
+        [
+         0.161,
+         0.0
+        ],
+        [
+         0.171,
+         0.001
+        ],
+        [
+         0.181,
+         0.001
+        ],
+        [
+         0.191,
+         0.003
+        ],
+        [
+         0.201,
+         0.005
+        ],
+        [
+         0.211,
+         0.008
+        ],
+        [
+         0.221,
+         0.012
+        ],
+        [
+         0.231,
+         0.019
+        ],
+        [
+         0.241,
+         0.029
+        ],
+        [
+         0.251,
+         0.042
+        ],
+        [
+         0.261,
+         0.059
+        ],
+        [
+         0.271,
+         0.081
+        ],
+        [
+         0.281,
+         0.109
+        ],
+        [
+         0.291,
+         0.142
+        ],
+        [
+         0.301,
+         0.18
+        ],
+        [
+         0.311,
+         0.225
+        ],
+        [
+         0.321,
+         0.275
+        ],
+        [
+         0.331,
+         0.331
+        ],
+        [
+         0.341,
+         0.391
+        ],
+        [
+         0.351,
+         0.453
+        ],
+        [
+         0.361,
+         0.519
+        ],
+        [
+         0.371,
+         0.584
+        ],
+        [
+         0.381,
+         0.649
+        ],
+        [
+         0.391,
+         0.712
+        ],
+        [
+         0.401,
+         0.772
+        ],
+        [
+         0.411,
+         0.826
+        ],
+        [
+         0.421,
+         0.875
+        ],
+        [
+         0.431,
+         0.916
+        ],
+        [
+         0.441,
+         0.95
+        ],
+        [
+         0.451,
+         0.975
+        ],
+        [
+         0.461,
+         0.992
+        ],
+        [
+         0.471,
+         1.0
+        ],
+        [
+         0.481,
+         0.999
+        ],
+        [
+         0.491,
+         0.991
+        ],
+        [
+         0.501,
+         0.974
+        ],
+        [
+         0.511,
+         0.951
+        ],
+        [
+         0.521,
+         0.922
+        ],
+        [
+         0.531,
+         0.887
+        ],
+        [
+         0.541,
+         0.848
+        ],
+        [
+         0.551,
+         0.805
+        ],
+        [
+         0.561,
+         0.76
+        ],
+        [
+         0.571,
+         0.712
+        ],
+        [
+         0.581,
+         0.664
+        ],
+        [
+         0.591,
+         0.616
+        ],
+        [
+         0.601,
+         0.568
+        ],
+        [
+         0.611,
+         0.521
+        ],
+        [
+         0.621,
+         0.476
+        ],
+        [
+         0.631,
+         0.432
+        ],
+        [
+         0.641,
+         0.391
+        ],
+        [
+         0.651,
+         0.352
+        ],
+        [
+         0.661,
+         0.315
+        ],
+        [
+         0.671,
+         0.281
+        ],
+        [
+         0.681,
+         0.249
+        ],
+        [
+         0.691,
+         0.221
+        ],
+        [
+         0.701,
+         0.194
+        ],
+        [
+         0.71,
+         0.171
+        ],
+        [
+         0.72,
+         0.149
+        ],
+        [
+         0.73,
+         0.13
+        ],
+        [
+         0.74,
+         0.113
+        ],
+        [
+         0.75,
+         0.098
+        ],
+        [
+         0.76,
+         0.084
+        ],
+        [
+         0.77,
+         0.072
+        ],
+        [
+         0.78,
+         0.062
+        ],
+        [
+         0.79,
+         0.053
+        ],
+        [
+         0.8,
+         0.045
+        ],
+        [
+         0.81,
+         0.038
+        ],
+        [
+         0.82,
+         0.032
+        ],
+        [
+         0.83,
+         0.027
+        ],
+        [
+         0.84,
+         0.023
+        ],
+        [
+         0.85,
+         0.019
+        ],
+        [
+         0.86,
+         0.016
+        ],
+        [
+         0.87,
+         0.013
+        ],
+        [
+         0.88,
+         0.011
+        ],
+        [
+         0.89,
+         0.009
+        ],
+        [
+         0.9,
+         0.008
+        ],
+        [
+         0.91,
+         0.006
+        ],
+        [
+         0.92,
+         0.005
+        ],
+        [
+         0.93,
+         0.004
+        ],
+        [
+         0.94,
+         0.004
+        ],
+        [
+         0.95,
+         0.003
+        ],
+        [
+         0.96,
+         0.002
+        ],
+        [
+         0.97,
+         0.002
+        ],
+        [
+         0.98,
+         0.002
+        ],
+        [
+         0.99,
+         0.001
+        ],
+        [
+         1.0,
+         0.001
+        ],
+        [
+         1.01,
+         0.001
+        ],
+        [
+         1.02,
+         0.001
+        ],
+        [
+         1.03,
+         0.001
+        ],
+        [
+         1.04,
+         0.0
+        ],
+        [
+         1.05,
+         0.0
+        ],
+        [
+         1.06,
+         0.0
+        ],
+        [
+         1.07,
+         0.0
+        ],
+        [
+         1.08,
+         0.0
+        ],
+        [
+         1.09,
+         0.0
+        ],
+        [
+         1.1,
+         0.0
+        ],
+        [
+         1.11,
+         0.0
+        ],
+        [
+         1.12,
+         0.0
+        ],
+        [
+         1.13,
+         0.0
+        ],
+        [
+         1.14,
+         0.0
+        ],
+        [
+         1.15,
+         0.0
+        ],
+        [
+         1.16,
+         0.0
+        ],
+        [
+         1.17,
+         0.0
+        ],
+        [
+         1.18,
+         0.0
+        ],
+        [
+         1.19,
+         0.0
+        ],
+        [
+         1.2,
+         0.0
+        ],
+        [
+         1.21,
+         0.0
+        ],
+        [
+         1.22,
+         0.0
+        ],
+        [
+         1.23,
+         0.0
+        ],
+        [
+         1.24,
+         0.0
+        ],
+        [
+         1.25,
+         0.0
+        ],
+        [
+         1.26,
+         0.0
+        ],
+        [
+         1.27,
+         0.0
+        ],
+        [
+         1.28,
+         0.0
+        ],
+        [
+         1.29,
+         0.0
+        ],
+        [
+         1.3,
+         0.0
+        ],
+        [
+         1.31,
+         0.0
+        ],
+        [
+         1.32,
+         0.0
+        ],
+        [
+         1.33,
+         0.0
+        ],
+        [
+         1.34,
+         0.0
+        ],
+        [
+         1.35,
+         0.0
+        ],
+        [
+         1.36,
+         0.0
+        ],
+        [
+         1.37,
+         0.0
+        ],
+        [
+         1.38,
+         0.0
+        ],
+        [
+         1.39,
+         0.0
+        ],
+        [
+         1.4,
+         0.0
+        ]
+       ],
+       "tone": "green",
+       "ms": 1600,
+       "width": 2.6
+      },
+      {
+       "note": "cn",
+       "chart": "d",
+       "at": [
+        1.15,
+        0.95
+       ],
+       "text": "CIR: never below 0%",
+       "size": 18,
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Real rates did neither. They found a soft floor, near minus three quarters of a percent. Hold that thought, because it comes back later in this class.",
+     "do": [
+      {
+       "series": "fl",
+       "chart": "d",
+       "pts": [
+        [
+         -0.75,
+         0
+        ],
+        [
+         -0.75,
+         0.66
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "width": 2
+      },
+      {
+       "note": "fn",
+       "x": 400,
+       "y": 400,
+       "text": "real-world floor ≈ −0.75%: a floor neither model has",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A square root that breaks the rules",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a mathematical price for that square root. An earlier lesson in this sequence, on existence and uniqueness, used a promise called the Lipschitz condition. It says a coefficient's slope never gets infinitely steep.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "CIR needs a special theorem",
+       "size": 26
+      },
+      {
+       "chart": "q",
+       "x": 40,
+       "y": 70,
+       "w": 400,
+       "h": 340,
+       "title": "√r, close to zero",
+       "xd": [
+        0,
+        1
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "qs",
+       "chart": "q",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.002,
+         0.0447
+        ],
+        [
+         0.004,
+         0.0632
+        ],
+        [
+         0.006,
+         0.0775
+        ],
+        [
+         0.008,
+         0.0894
+        ],
+        [
+         0.01,
+         0.1
+        ],
+        [
+         0.012,
+         0.1095
+        ],
+        [
+         0.014,
+         0.1183
+        ],
+        [
+         0.016,
+         0.1265
+        ],
+        [
+         0.018,
+         0.1342
+        ],
+        [
+         0.02,
+         0.1414
+        ],
+        [
+         0.022,
+         0.1483
+        ],
+        [
+         0.024,
+         0.1549
+        ],
+        [
+         0.026,
+         0.1612
+        ],
+        [
+         0.028,
+         0.1673
+        ],
+        [
+         0.03,
+         0.1732
+        ],
+        [
+         0.032,
+         0.1789
+        ],
+        [
+         0.034,
+         0.1844
+        ],
+        [
+         0.036,
+         0.1897
+        ],
+        [
+         0.038,
+         0.1949
+        ],
+        [
+         0.04,
+         0.2
+        ],
+        [
+         0.05,
+         0.2236
+        ],
+        [
+         0.0744,
+         0.2727
+        ],
+        [
+         0.0987,
+         0.3142
+        ],
+        [
+         0.1231,
+         0.3508
+        ],
+        [
+         0.1474,
+         0.384
+        ],
+        [
+         0.1718,
+         0.4145
+        ],
+        [
+         0.1962,
+         0.4429
+        ],
+        [
+         0.2205,
+         0.4696
+        ],
+        [
+         0.2449,
+         0.4948
+        ],
+        [
+         0.2692,
+         0.5189
+        ],
+        [
+         0.2936,
+         0.5418
+        ],
+        [
+         0.3179,
+         0.5639
+        ],
+        [
+         0.3423,
+         0.5851
+        ],
+        [
+         0.3667,
+         0.6055
+        ],
+        [
+         0.391,
+         0.6253
+        ],
+        [
+         0.4154,
+         0.6445
+        ],
+        [
+         0.4397,
+         0.6631
+        ],
+        [
+         0.4641,
+         0.6813
+        ],
+        [
+         0.4885,
+         0.6989
+        ],
+        [
+         0.5128,
+         0.7161
+        ],
+        [
+         0.5372,
+         0.7329
+        ],
+        [
+         0.5615,
+         0.7494
+        ],
+        [
+         0.5859,
+         0.7654
+        ],
+        [
+         0.6103,
+         0.7812
+        ],
+        [
+         0.6346,
+         0.7966
+        ],
+        [
+         0.659,
+         0.8118
+        ],
+        [
+         0.6833,
+         0.8266
+        ],
+        [
+         0.7077,
+         0.8412
+        ],
+        [
+         0.7321,
+         0.8556
+        ],
+        [
+         0.7564,
+         0.8697
+        ],
+        [
+         0.7808,
+         0.8836
+        ],
+        [
+         0.8051,
+         0.8973
+        ],
+        [
+         0.8295,
+         0.9108
+        ],
+        [
+         0.8538,
+         0.924
+        ],
+        [
+         0.8782,
+         0.9371
+        ],
+        [
+         0.9026,
+         0.95
+        ],
+        [
+         0.9269,
+         0.9628
+        ],
+        [
+         0.9513,
+         0.9753
+        ],
+        [
+         0.9756,
+         0.9877
+        ],
+        [
+         1.0,
+         1.0
+        ]
+       ],
+       "tone": "green",
+       "ms": 1600,
+       "width": 2.6
+      }
+     ]
+    },
+    {
+     "say": "Look at the square root right at zero. The graph goes nearly vertical. Its slope is sigma over twice root r, and that blows up as r goes to zero.",
+     "do": [
+      {
+       "dot": "q0",
+       "chart": "q",
+       "at": [
+        0.002,
+        0.045
+       ],
+       "text": "nearly vertical here",
+       "tone": "red",
+       "dx": 16,
+       "dy": 4,
+       "anchor": "start"
+      },
+      {
+       "box": "s",
+       "x": 470,
+       "y": 80,
+       "w": 300,
+       "h": 80,
+       "text": "slope = σ / (2√r)",
+       "size": 21,
+       "sub": "→ infinity as r → 0",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the standard existence theorem simply doesn't apply to CIR. Instead, CIR is shown to be a genuine, well-defined process by a separate, more forgiving result: the Yamada-Watanabe conditions, from 1971.",
+     "speak": "So the standard existence theorem simply doesn't apply to C I R. Instead, C I R is shown to be a genuine, well-defined process by a separate, more forgiving result: the Yamada Watanabe conditions, from 1971.",
+     "do": [
+      {
+       "box": "y",
+       "x": 470,
+       "y": 180,
+       "w": 300,
+       "h": 100,
+       "text": "Yamada-Watanabe\n(1971)",
+       "size": 21,
+       "sub": "built for square roots",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "This isn't a technicality being glossed over. It's the earlier lesson's caveat landing on a model that desks actually use.",
+     "do": [
+      {
+       "box": "z",
+       "x": 470,
+       "y": 300,
+       "w": 300,
+       "h": 100,
+       "text": "the caveat,\nmade concrete",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hull-White: the problem",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the third model, and a completely different problem. Give Vasicek or CIR fixed settings, and they draw one natural shape for the whole yield curve.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one fixed shape vs today's curve (a sketch, not data)",
+       "size": 22
+      },
+      {
+       "line": "m",
+       "points": [
+        [
+         80,
+         300
+        ],
+        [
+         200,
+         280
+        ],
+        [
+         320,
+         268
+        ],
+        [
+         440,
+         262
+        ],
+        [
+         560,
+         258
+        ],
+        [
+         700,
+         256
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "note": "ml",
+       "x": 700,
+       "y": 288,
+       "text": "the model's one natural shape",
+       "size": 19,
+       "tone": "blue",
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "But the real curve, bootstrapped from today's market prices, rarely matches that shape on any given day.",
+     "do": [
+      {
+       "line": "mk",
+       "points": [
+        [
+         80,
+         250
+        ],
+        [
+         160,
+         200
+        ],
+        [
+         240,
+         186
+        ],
+        [
+         330,
+         200
+        ],
+        [
+         440,
+         178
+        ],
+        [
+         560,
+         140
+        ],
+        [
+         700,
+         116
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "mkl",
+       "x": 700,
+       "y": 100,
+       "text": "today's market curve",
+       "size": 19,
+       "tone": "amber",
+       "anchor": "end"
+      },
+      {
+       "note": "gap",
+       "x": 400,
+       "y": 330,
+       "text": "they disagree",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A rates desk pricing a new instrument needs the model to at least agree with the market on things that already trade. That is a hard, non-negotiable constraint.",
+     "do": [
+      {
+       "box": "c",
+       "x": 60,
+       "y": 360,
+       "w": 680,
+       "h": 60,
+       "text": "must reprice what already trades, exactly",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hull-White: one substitution",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the trick. Take Vasicek's pull and multiply it out. a times b minus r becomes ab, minus a r. That constant ab is the one fixed target the whole curve shape hangs on.",
+     "speak": "Here's the trick. Take Vasicek's pull and multiply it out. a times b minus r becomes a b, minus a r. That constant a b is the one fixed target the whole curve shape hangs on.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Vasicek, with the drift multiplied out",
+       "size": 24
+      },
+      {
+       "eq": "v",
+       "x": 400,
+       "y": 110,
+       "size": 42,
+       "parts": [
+        [
+         "dr = [",
+         "l"
+        ],
+        [
+         "ab",
+         "ab",
+         "amber"
+        ],
+        [
+         " − a r] dt + σ dW",
+         "rest"
+        ]
+       ]
+      },
+      {
+       "hl": "v",
+       "part": "ab",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So, what single substitution would turn Vasicek into a model that can fit any curve? Pause and decide.",
+     "ask": {
+      "q": "What single substitution turns Vasicek into Hull-White, and what problem does it solve?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Replace the constant ab with a function of time, theta of t. That's the entire extension.",
+     "speak": "Replace the constant a b with a function of time, theta of t. That's the entire extension.",
+     "do": [
+      {
+       "eq": "h",
+       "x": 400,
+       "y": 200,
+       "size": 42,
+       "tone": "green",
+       "parts": [
+        [
+         "dr = [",
+         "l"
+        ],
+        [
+         "θ(t)",
+         "th",
+         "green"
+        ],
+        [
+         " − a r] dt + σ dW",
+         "rest"
+        ]
+       ]
+      },
+      {
+       "hl": "h",
+       "part": "th",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Theta of t is chosen, in closed form, from today's forward-rate curve, so the model's own bond prices reproduce today's curve exactly. Then the randomness takes over from there.",
+     "do": [
+      {
+       "box": "f",
+       "x": 60,
+       "y": 250,
+       "w": 680,
+       "h": 70,
+       "text": "θ(t) is picked from today's forward curve f(0,t)",
+       "size": 21,
+       "sub": "so the model reprices today's curve exactly",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Everything else is still Vasicek. Constant a, constant sigma, a Gaussian rate, and the same ability to go below zero.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 340,
+       "w": 680,
+       "h": 70,
+       "text": "everything else is still Vasicek",
+       "size": 21,
+       "sub": "constant a and σ · Gaussian · can go below 0",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "On the desk: centring the paths",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a tool on this site that shows this idea. Fed path odds shows the policy path the futures market prices today.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on the desk: Fed path odds",
+       "size": 26
+      },
+      {
+       "icon": "c",
+       "name": "clock",
+       "x": 60,
+       "y": 80,
+       "s": 0.8,
+       "label": "Fed path odds",
+       "tone": "blue"
+      },
+      {
+       "box": "f",
+       "x": 220,
+       "y": 90,
+       "w": 540,
+       "h": 80,
+       "text": "the path the market prices today",
+       "size": 22,
+       "sub": "from futures",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A Hull-White model fitted to today's curve centres its paths on the forward rates behind those odds. Then it adds noise around them.",
+     "do": [
+      {
+       "box": "h",
+       "x": 220,
+       "y": 190,
+       "w": 540,
+       "h": 80,
+       "text": "Hull-White centres its paths there",
+       "size": 22,
+       "sub": "then adds noise around them",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "f",
+        "h"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That exact fit is what makes Hull-White usable for pricing interest-rate derivatives. A model that already disagrees with today's market on plain instruments can't be trusted on anything more exotic built on top.",
+     "do": [
+      {
+       "box": "u",
+       "x": 60,
+       "y": 300,
+       "w": 700,
+       "h": 90,
+       "text": "exact fit today → usable for pricing",
+       "size": 21,
+       "sub": "a model wrong on vanillas can't price exotics",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: below zero",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real world. In June 2014 the European Central Bank cut its deposit rate to minus 0.10%. It was the first of the major central banks to go below zero.",
+     "speak": "Now the real world. In June 2014 the European Central Bank cut its deposit rate to minus nought point one percent. It was the first of the major central banks to go below zero.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "2012–2019: rates go below zero",
+       "size": 26
+      },
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 76,
+       "text": "ECB, June 2014",
+       "size": 21,
+       "sub": "deposit rate −0.10%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Denmark had gone negative in 2012. Switzerland and Sweden followed in 2015. In January 2015 the Swiss National Bank's rate fell to minus 0.75%. The Bank of Japan introduced minus 0.1% in 2016.",
+     "speak": "Denmark had gone negative in 2012. Switzerland and Sweden followed in 2015. In January 2015 the Swiss National Bank's rate fell to minus nought point seven five percent. The Bank of Japan introduced minus nought point one percent in 2016.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 76,
+       "text": "Denmark 2012 · Sweden 2015",
+       "size": 21,
+       "sub": "other early movers",
+       "tone": "red"
+      },
+      {
+       "box": "e3",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 76,
+       "text": "SNB, January 2015",
+       "size": 21,
+       "sub": "−0.75%",
+       "tone": "red"
+      },
+      {
+       "box": "e4",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 76,
+       "text": "Bank of Japan, 2016",
+       "size": 21,
+       "sub": "−0.1%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The ECB took its rate in steps to minus 0.50% by September 2019. Overnight money-market rates and short swap rates fixed below zero. By 2019, Germany's 10-year government bond yielded less than nothing.",
+     "speak": "The E C B took its rate in steps to minus nought point five percent by September 2019. Overnight money-market rates and short swap rates fixed below zero. By 2019, Germany's 10-year government bond yielded less than nothing.",
+     "do": [
+      {
+       "box": "e5",
+       "x": 40,
+       "y": 260,
+       "w": 720,
+       "h": 76,
+       "text": "ECB: −0.50% by September 2019",
+       "size": 20,
+       "sub": "overnight and short swap rates below zero · German 10-year below zero",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Any desk marking risk with a model that assumed rates can't go negative had to patch it, or abandon it, for those currencies.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 380,
+       "text": "models that forbid negative rates had to be patched",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Scenario drill: 5 June 2014",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put yourself on that desk. It's the 5th of June 2014. You run a euro rates book. Your caps and swaptions are marked with a lognormal model, which assumes rates stay positive, and your short-rate scenarios come from CIR.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "scenario drill · 5 June 2014",
+       "size": 26
+      },
+      {
+       "box": "s",
+       "x": 60,
+       "y": 80,
+       "w": 680,
+       "h": 76,
+       "text": "your models: lognormal + CIR",
+       "size": 22,
+       "sub": "both assume rates stay above zero",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The ECB has just cut below zero. A client asks you to price a floor struck at minus 0.25%. What do you do with your models? Pause and decide.",
+     "speak": "The E C B has just cut below zero. A client asks you to price a floor struck at minus nought point two five percent. What do you do with your models? Pause and decide.",
+     "ask": {
+      "q": "The ECB just went below zero. A client wants a floor struck at −0.25%. Your models are lognormal and CIR. What do you do?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 175,
+       "w": 680,
+       "h": 76,
+       "text": "price a floor struck at −0.25%",
+       "size": 22,
+       "sub": "what do you do with your models?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Keeping both models, and betting the blip snaps back, fails. Neither can produce a rate below zero, so that strike has no sensible price. Refitting CIR with a level near zero fails too. A lower target doesn't move the wall.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 60,
+       "y": 270,
+       "w": 330,
+       "h": 66,
+       "text": "keep both: no price",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "box": "x2",
+       "x": 410,
+       "y": 270,
+       "w": 330,
+       "h": 66,
+       "text": "refit CIR: wall stays",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The answer that fits the regime: move to models that allow negative rates, like Hull-White fitted to today's curve, and quote volatility in basis points. Patching the lognormal model with a fixed shift is also defensible. But the shift is a number someone picks, and if rates fall past it, the model breaks again.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 60,
+       "y": 350,
+       "w": 330,
+       "h": 66,
+       "text": "Gaussian model: fits",
+       "size": 20,
+       "sub": "but no floor anywhere",
+       "tone": "green"
+      },
+      {
+       "box": "y2",
+       "x": 410,
+       "y": 350,
+       "w": 330,
+       "h": 66,
+       "text": "shifted model: OK",
+       "size": 20,
+       "sub": "shift is hand-picked",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How the desks adapted",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here is what the market actually did. The first casualty was the quoting convention. Swaptions and caps had long been quoted in lognormal, or Black, volatility.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the first casualty: how volatility is quoted",
+       "size": 24
+      },
+      {
+       "box": "l",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "lognormal (Black) vol",
+       "size": 21,
+       "sub": "assumes rates stay positive",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A lognormal model has no answer for a strike below zero. And as rates approach zero, its volatility numbers blow up.",
+     "do": [
+      {
+       "note": "ln",
+       "x": 210,
+       "y": 210,
+       "text": "blows up near zero",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the market moved to normal, or Bachelier, volatility, quoted in basis points. That is the Gaussian view of rates, the same one Vasicek and Hull-White take.",
+     "do": [
+      {
+       "box": "n",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "normal (Bachelier) vol",
+       "size": 21,
+       "sub": "basis points: the Gaussian view",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "l",
+        "n"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It also patched lognormal models with a fixed shift, so a shifted model allows rates down to minus the shift. The shift is a number someone chooses. It isn't estimated from anything.",
+     "do": [
+      {
+       "box": "sh",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 90,
+       "text": "shifted models: rates allowed down to −shift",
+       "size": 21,
+       "sub": "the shift is chosen by hand, not estimated",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A soft floor, then a fast exit",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What none of the models had was the shape the data actually showed. Rates went below zero, but not far below. The deepest major policy rates were around minus 0.75%, because past some point savers and banks would rather hold cash.",
+     "speak": "What none of the models had was the shape the data actually showed. Rates went below zero, but not far below. The deepest major policy rates were around minus nought point seven five percent, because past some point savers and banks would rather hold cash.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 30,
+       "y": 30,
+       "w": 740,
+       "h": 330,
+       "title": "ECB deposit rate: the lesson's dated points only",
+       "xd": [
+        2013.5,
+        2024.5
+       ],
+       "yd": [
+        -1.2,
+        4.6
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -0.75,
+         "−0.75%"
+        ],
+        [
+         0,
+         "0%"
+        ],
+        [
+         2,
+         "2%"
+        ],
+        [
+         4,
+         "4%"
+        ]
+       ],
+       "xt": [
+        [
+         2014,
+         "2014"
+        ],
+        [
+         2016,
+         "2016"
+        ],
+        [
+         2018,
+         "2018"
+        ],
+        [
+         2020,
+         "2020"
+        ],
+        [
+         2022,
+         "2022"
+        ],
+        [
+         2024,
+         "2024"
+        ]
+       ],
+       "pl": 54
+      },
+      {
+       "series": "fl",
+       "chart": "r",
+       "pts": [
+        [
+         2013.6,
+         -0.75
+        ],
+        [
+         2024.4,
+         -0.75
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "width": 2,
+       "label": "deepest ≈ −0.75%",
+       "lat": [
+        2015.6,
+        -0.75
+       ],
+       "ldy": -14
+      }
+     ]
+    },
+    {
+     "say": "And they sat there, barely moving, for years. The ECB went from minus 0.10% in June 2014 to minus 0.50% by September 2019.",
+     "speak": "And they sat there, barely moving, for years. The E C B went from minus nought point one percent in June 2014 to minus nought point five percent by September 2019.",
+     "do": [
+      {
+       "dot": "p1",
+       "chart": "r",
+       "at": [
+        2014.45,
+        -0.1
+       ],
+       "text": "Jun 2014: −0.10%",
+       "tone": "red",
+       "dx": 4,
+       "dy": -16,
+       "anchor": "start"
+      },
+      {
+       "dot": "p2",
+       "chart": "r",
+       "at": [
+        2019.7,
+        -0.5
+       ],
+       "text": "Sep 2019: −0.50%",
+       "tone": "red",
+       "dx": -10,
+       "dy": -16,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Then the exit came quickly. In July 2022 the ECB raised its deposit rate to zero, and kept going, to 4.00% by September 2023. The Swiss left negative rates in September 2022. The Bank of Japan, the last, ended them in March 2024.",
+     "speak": "Then the exit came quickly. In July 2022 the E C B raised its deposit rate to zero, and kept going, to 4 percent by September 2023. The Swiss left negative rates in September 2022. The Bank of Japan, the last, ended them in March 2024.",
+     "do": [
+      {
+       "dot": "p3",
+       "chart": "r",
+       "at": [
+        2022.55,
+        0.0
+       ],
+       "text": "Jul 2022: 0%",
+       "tone": "amber",
+       "dx": 10,
+       "dy": 14,
+       "anchor": "start"
+      },
+      {
+       "dot": "p4",
+       "chart": "r",
+       "at": [
+        2023.7,
+        4.0
+       ],
+       "text": "Sep 2023: 4.00%",
+       "tone": "green",
+       "dx": -12,
+       "dy": 2,
+       "anchor": "end"
+      },
+      {
+       "series": "jn",
+       "chart": "r",
+       "pts": [
+        [
+         2019.7,
+         -0.5
+        ],
+        [
+         2022.55,
+         0.0
+        ],
+        [
+         2023.7,
+         4.0
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "width": 1.6
+      }
+     ]
+    },
+    {
+     "say": "From minus half a percent to 4% in about fourteen months. Only the dated points are drawn. The dashes just join them, they are not the real path.",
+     "speak": "From minus half a percent to 4 percent in about fourteen months. Only the dated points are drawn. The dashes just join them, they are not the real path.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 400,
+       "text": "−0.50% to 4.00% in about fourteen months",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So where does the textbook version break? Each model in this class builds its floor into the noise term.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "each model's floor lives in its noise term",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "CIR's square root puts a hard wall at zero. Vasicek's constant sigma puts no wall anywhere, so it gives real probability to minus 3%.",
+     "speak": "C I R's square root puts a hard wall at zero. Vasicek's constant sigma puts no wall anywhere, so it gives real probability to minus 3 percent.",
+     "do": [
+      {
+       "box": "c",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "CIR: a hard wall at 0%",
+       "size": 21,
+       "sub": "but rates went below it",
+       "tone": "red"
+      },
+      {
+       "box": "v",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "Vasicek: no wall at all",
+       "size": 21,
+       "sub": "real odds of −3%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The data had a soft floor somewhere below zero, set by the cost of holding cash. Volatility collapsed near that floor, and came back when policy moved.",
+     "do": [
+      {
+       "box": "d",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 80,
+       "text": "the data: a soft floor below zero",
+       "size": 21,
+       "sub": "set by the cost of holding cash · vol collapsed there",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And mean reversion toward one fixed b fits badly when a rate sits pinned for eight years, then rises 4.5 percentage points in fourteen months.",
+     "speak": "And mean reversion toward one fixed b fits badly when a rate sits pinned for eight years, then rises 4 point five percentage points in fourteen months.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 80,
+       "text": "one fixed b vs eight years pinned, then a sprint",
+       "size": 21,
+       "sub": "+4.5 percentage points in fourteen months",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The one line to remember: the noise term decides where a rate model thinks the floor is. So check that floor against the regime you're actually in.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 405,
+       "text": "check the model's floor against the regime you're in",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use these",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how are these models used in practice? Vasicek and CIR are rarely used directly for pricing exotic derivatives on a modern desk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on a real desk",
+       "size": 26
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 90,
+       "text": "Vasicek and CIR: intuition and stress tests",
+       "size": 21,
+       "sub": "the baseline for Gaussian vs positive-only assumptions",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But they are still the standard teaching and stress-testing baseline. They are how people choose between a Gaussian view and a positive-only one.",
+     "do": []
+    },
+    {
+     "say": "Hull-White, and its extensions, are used for actual derivatives pricing, because of that exact fit to today's curve.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 90,
+       "text": "Hull-White: actual derivatives pricing",
+       "size": 21,
+       "sub": "because it fits today's curve exactly",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the Feller condition is a routine check on fitted settings. That applies to CIR, and to CIR-style variance processes like Heston's. A fit that fails it can still be used. But touching zero then has to be handled explicitly, not assumed away.",
+     "speak": "And the Feller condition is a routine check on fitted settings. That applies to C I R, and to C I R style variance processes like Heston's. A fit that fails it can still be used. But touching zero then has to be handled explicitly, not assumed away.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 90,
+       "text": "Feller check on every CIR-type fit (Heston too)",
+       "size": 21,
+       "sub": "fails? still usable, but handle the zero touches",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four pitfalls. One: simulating CIR naively, step by step, with no handling at the boundary. A single step can land below zero purely from the rounding of the time steps, even when Feller holds. Then the square root of a negative number crashes the simulation.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where these models get misapplied",
+       "size": 24
+      },
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "1. naive CIR steps",
+       "size": 20,
+       "sub": "can go negative: use truncation",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The standard fixes are full truncation, or reflecting at zero. The simulation you saw earlier uses full truncation, for exactly this reason. Two: thinking Hull-White's exact fit makes it more correct. It fits today's curve by construction. That's a calibration convenience, not evidence about how rates really move.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "2. exact fit ≠ true model",
+       "size": 20,
+       "sub": "θ(t) is a convenience",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: treating the Feller condition as a strict pass or fail. Here's the lesson's question. A CIR fit comes out with Feller only mildly violated. Is the model unusable? Pause and decide.",
+     "ask": {
+      "q": "A CIR fit mildly violates the Feller condition (2ab slightly below σ²). Is the model unusable?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "m3",
+       "x": 40,
+       "y": 190,
+       "w": 340,
+       "h": 90,
+       "text": "3. Feller mildly fails",
+       "size": 20,
+       "sub": "unusable?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "No. The process is still well defined, thanks to Yamada-Watanabe. It just touches zero now and then, usually bouncing straight back, instead of never. Whether that matters depends on what you're using it for.",
+     "speak": "No. The process is still well defined, thanks to Yamada Watanabe. It just touches zero now and then, usually bouncing straight back, instead of never. Whether that matters depends on what you're using it for.",
+     "do": [
+      {
+       "sub": "m3",
+       "text": "no: it touches 0 now and then"
+      }
+     ]
+    },
+    {
+     "say": "Four: picking settings to make one model look obviously better. Our own simulation did that, honestly flagged. Never mistake a demonstration chart for a general claim about realistic fits.",
+     "do": [
+      {
+       "box": "m4",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 90,
+       "text": "4. cherry-picked settings",
+       "size": 20,
+       "sub": "a demo is not a claim",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk tested? Vasicek invites a simple claim. The short rate mean-reverts to b, so fade it when it's far away. No entry in the desk's evidence ledger tests that.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "desk evidence: not tested here",
+       "size": 26
+      },
+      {
+       "box": "v",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "\"the short rate reverts to b, so fade it\"",
+       "size": 22,
+       "sub": "untested: no ledger entry tests it",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The desk's mean-reversion results are about a yield spread between countries, and about currency crosses. Those are different objects, so they aren't borrowed here.",
+     "do": [
+      {
+       "box": "n",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 70,
+       "text": "spread and FX-cross results are different objects",
+       "size": 21,
+       "sub": "not borrowed here",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's how the lesson says it would be tested. Take daily 3-month bill and overnight rates for the US and the euro area. Each month, fit a and b on the trailing ten years only, and forecast twelve months ahead.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 270,
+       "w": 350,
+       "h": 90,
+       "text": "fit a, b on trailing 10 years",
+       "size": 20,
+       "sub": "forecast 12 months ahead",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It passes only if it beats both a no-change forecast and the forward curve's own forecast by at least 10%, in each currency, and across the 2014 to 2022 regime. A fade trade is then charged 1 basis point each way.",
+     "speak": "It passes only if it beats both a no-change forecast and the forward curve's own forecast by at least 10 percent, in each currency, and across the 2014 to 2022 regime. A fade trade is then charged 1 basis point each way.",
+     "do": [
+      {
+       "box": "h2",
+       "x": 410,
+       "y": 270,
+       "w": 350,
+       "h": 90,
+       "text": "beat no-change and forwards",
+       "size": 20,
+       "sub": "by 10% · 1 bp cost each way",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Policy rates move in a handful of long regimes, so there are only a few cycles to learn from. Expect the test to be underpowered before it's run. Until then, it's a description, not a signal.",
+     "do": [
+      {
+       "note": "k",
+       "x": 400,
+       "y": 400,
+       "text": "a few cycles only: expect it to be underpowered",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Vasicek is the O U process pointed at the short rate: a pull toward b at speed a, plus a constant shove. Its Gaussian rate can go below zero, which looked like a flaw until rates really did.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 36,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 80,
+       "text": "Vasicek: dr = a(b − r)dt + σ dW",
+       "size": 22,
+       "sub": "OU for the short rate · can go below zero",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "CIR shrinks the shove with the square root of the rate, so it can't be pushed through zero, as long as the Feller condition holds. 2ab at least σ². With the lesson's numbers, 0.002 against 0.0001.",
+     "speak": "C I R shrinks the shove with the square root of the rate, so it can't be pushed through zero, as long as the Feller condition holds. two a b at least sigma squared. With the lesson's numbers, nought point nought nought two against nought point nought nought nought one.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 80,
+       "text": "CIR: σ√r · Feller 2ab ≥ σ²",
+       "size": 22,
+       "sub": "0.002 ≥ 0.0001 · needs Yamada-Watanabe",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Hull-White swaps the constant ab for theta of t, so it fits today's curve exactly. And real rates had a soft floor near minus 0.75%, which none of these models has. Short-rate mean reversion as a trade is untested on this desk.",
+     "speak": "Hull-White swaps the constant a b for theta of t, so it fits today's curve exactly. And real rates had a soft floor near minus nought point seven five percent, which none of these models has. Short-rate mean reversion as a trade is untested on this desk.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "Hull-White: θ(t) fits today's curve",
+       "size": 22,
+       "sub": "real floor ≈ −0.75%: no model has it",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live Feller calculator and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 395,
+       "text": "full lesson: the live Feller calculator and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

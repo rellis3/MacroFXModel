@@ -1,0 +1,2807 @@
+{
+ "slug": "action-base-rates",
+ "title": "Base rates first, from scratch",
+ "lesson": "lessons/action-base-rates.html",
+ "minutes": 21,
+ "blurb": "Why a pattern that shows up before 60% of turns can still leave you at 13.6%: start from how often things happen at all, then move only as far as the evidence earns.",
+ "sources": [
+  "lessons/action-base-rates.html",
+  "js/deskEvidence.js: rates-pivot-lead, dr-copper, post-fomc-usd-drift (2026-11-28 re-run), fed-two-moves"
+ ],
+ "scenes": [
+  {
+   "title": "Two ways to guess",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before guessing whether it will rain tomorrow, look at how many days it rained this month.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how often does it rain at all?",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "icon": "um",
+       "name": "umbrella",
+       "x": 70,
+       "y": 70,
+       "s": 1.0,
+       "label": "rain tomorrow?",
+       "tone": "blue"
+      },
+      {
+       "box": "cnt",
+       "x": 250,
+       "y": 85,
+       "w": 230,
+       "h": 80,
+       "text": "3 days of 30",
+       "sub": "it rained",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "If it rained on 3 days out of 30, start from probably not, even if the sky looks a bit grey. Grey skies happen a lot without rain.",
+     "do": [
+      {
+       "box": "grey",
+       "x": 510,
+       "y": 85,
+       "w": 240,
+       "h": 80,
+       "text": "a grey sky",
+       "sub": "common, rain or not",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "cnt",
+        "grey"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "There are two ways to estimate how likely something is. The inside view looks at the case in front of you: the chart, the story, the reasons it should work.",
+     "do": [
+      {
+       "box": "in",
+       "x": 50,
+       "y": 225,
+       "w": 330,
+       "h": 90,
+       "text": "inside view",
+       "sub": "this chart, this story",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The outside view ignores the details and asks how often things like this have worked before.",
+     "do": [
+      {
+       "box": "out",
+       "x": 420,
+       "y": 225,
+       "w": 330,
+       "h": 90,
+       "text": "outside view",
+       "sub": "how often, in general",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Forecasting research keeps finding the outside view is the better place to start, and that people skip it. The fix is mechanical: write the base rate down first, then let the specifics move you, by an amount you can justify.",
+     "do": [
+      {
+       "note": "fix",
+       "x": 400,
+       "y": 370,
+       "text": "outside view first, written down → then the specifics",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This idea reached finance through the event study. In 1969 Fama, Fisher, Jensen and Roll lined up many stock split announcements, and measured what the average stock did against what it would normally have done.",
+     "speak": "This idea reached finance through the event study. In nineteen sixty nine Fama, Fisher, Jensen and Roll lined up many stock split announcements, and measured what the average stock did against what it would normally have done.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "line up the events and count",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "y69",
+       "x": 40,
+       "y": 90,
+       "w": 220,
+       "h": 100,
+       "text": "1969",
+       "sub": "the event study",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That is a base-rate method: define a class of events, count what usually happens, and compare it with what happens anyway.",
+     "do": [
+      {
+       "line": "tl",
+       "points": [
+        [
+         40,
+         215
+        ],
+        [
+         760,
+         215
+        ]
+       ],
+       "tone": "chalk",
+       "width": 3
+      },
+      {
+       "note": "bm",
+       "x": 150,
+       "y": 245,
+       "text": "class → count → compare",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Psychology supplied the warning. In the 1970s Kahneman and Tversky showed that people judge by how well a case fits a story, and largely ignore how common the outcome is: base-rate neglect.",
+     "speak": "Psychology supplied the warning. In the nineteen seventies Kahneman and Tuh versky showed that people judge by how well a case fits a story, and largely ignore how common the outcome is: base-rate neglect.",
+     "do": [
+      {
+       "box": "y70",
+       "x": 290,
+       "y": 90,
+       "w": 220,
+       "h": 100,
+       "text": "1970s",
+       "sub": "base-rate neglect",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 1993 Kahneman and Lovallo named the remedy the outside view. Superforecasters in Tetlock's tournaments were later described as starting from it routinely.",
+     "speak": "In nineteen ninety three Kahneman and Lo vallo named the remedy the outside view. Superforecasters in Tetlock's tournaments were later described as starting from it routinely.",
+     "do": [
+      {
+       "box": "y93",
+       "x": 540,
+       "y": 90,
+       "w": 220,
+       "h": 100,
+       "text": "1993",
+       "sub": "the outside view",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On a desk, base rates show up as tables of what usually happens after something: post-event drifts, gap-fill rates, the hit rate of a random entry. They are the yardstick every signal is measured against.",
+     "do": [
+      {
+       "box": "yard",
+       "x": 130,
+       "y": 310,
+       "w": 540,
+       "h": 90,
+       "text": "“what usually happens after X”",
+       "sub": "the yardstick for every signal",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A base rate is a count",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what exactly is a base rate? First you choose a reference class: a set of past situations similar enough to today that their outcomes tell you something.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a frequency in a reference class",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "rc",
+       "x": 200,
+       "y": 70,
+       "w": 400,
+       "h": 80,
+       "text": "reference class",
+       "sub": "past cases “like this one”",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The base rate is simply the share of those cases where the outcome happened. Count the cases where it happened.",
+     "do": [
+      {
+       "eq": "p0",
+       "x": 400,
+       "y": 205,
+       "size": 30,
+       "parts": [
+        [
+         "p₀ = ",
+         "l",
+         "amber"
+        ],
+        [
+         "# where it happened",
+         "top",
+         "green",
+         true
+        ],
+        [
+         " ÷ ",
+         "s",
+         null,
+         true
+        ],
+        [
+         "# in the class",
+         "bot",
+         "blue",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "p0",
+       "part": "top"
+      },
+      {
+       "hl": "p0",
+       "part": "top",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then divide by all the cases in the class. We call it p nought: your probability before today's specifics. It's also called the prior.",
+     "do": [
+      {
+       "reveal": "p0",
+       "part": [
+        "s",
+        "bot"
+       ]
+      },
+      {
+       "hl": "p0",
+       "part": "bot",
+       "tone": "blue"
+      },
+      {
+       "note": "p0n",
+       "x": 400,
+       "y": 245,
+       "text": "p₀ = the base rate, or prior",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Some examples. The share of weeks EUR/USD closed higher. The share of Monday gaps that filled the same day. Or the hit rate a random entry gets with your stop and target: the stop over the stop plus the target.",
+     "speak": "Some examples. The share of weeks euro dollar closed higher. The share of Monday gaps that filled the same day. Or the hit rate a random entry gets with your stop and target: the stop over the stop plus the target.",
+     "do": [
+      {
+       "hl": "p0"
+      },
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 285,
+       "w": 230,
+       "h": 90,
+       "text": "weeks EUR/USD\nclosed higher",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "e2",
+       "x": 285,
+       "y": 285,
+       "w": 230,
+       "h": 90,
+       "text": "Monday gaps\nfilled that day",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "e3",
+       "x": 530,
+       "y": 285,
+       "w": 230,
+       "h": 90,
+       "text": "random entry\nhit rate S/(S+T)",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Which past cases count as like this one is the choice that matters most. We'll come back to it.",
+     "do": [
+      {
+       "note": "ch",
+       "x": 400,
+       "y": 415,
+       "text": "the choice of class matters most",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A thousand days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's main example. A reversal pattern appears on the chart this morning. A colleague says it shows up before most big turns, so call it 60%.",
+     "speak": "Here's the lesson's main example. A reversal pattern appears on the chart this morning. A colleague says it shows up before most big turns, so call it 60 percent.",
+     "do": [
+      {
+       "note": "cl",
+       "x": 400,
+       "y": 40,
+       "text": "“it shows up before most turns: call it 60%”",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Define a turn as a day that starts a move of a set size. In your history, 5% of days are turns. Picture 1,000 days. 50 are turns. 950 are ordinary.",
+     "speak": "Define a turn as a day that starts a move of a set size. In your history, 5 percent of days are turns. Picture a thousand days. 50 are turns. 950 are ordinary.",
+     "do": [
+      {
+       "box": "all",
+       "x": 300,
+       "y": 70,
+       "w": 200,
+       "h": 56,
+       "text": "1,000 days",
+       "size": 22
+      },
+      {
+       "box": "tu",
+       "x": 110,
+       "y": 160,
+       "w": 220,
+       "h": 70,
+       "text": "50 turns",
+       "sub": "the 5% base rate",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "or",
+       "x": 470,
+       "y": 160,
+       "w": 220,
+       "h": 70,
+       "text": "950 ordinary",
+       "sub": "the other 95%",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "all",
+        "tu"
+       ]
+      },
+      {
+       "arrow": [
+        "all",
+        "or"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The pattern appeared before 60% of turns. That's 30 of the 50.",
+     "speak": "The pattern appeared before 60 percent of turns. That's 30 of the 50.",
+     "do": [
+      {
+       "box": "hit",
+       "x": 130,
+       "y": 270,
+       "w": 180,
+       "h": 70,
+       "text": "30 show it",
+       "sub": "60% of turns",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "tu",
+        "hit"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But it also shows up on 20% of ordinary days. 20% of 950 is 190 false alarms. Here's a question. Of all the days with the pattern, how many are real turns? Pause and count.",
+     "speak": "But it also shows up on 20 percent of ordinary days. 20 percent of 950 is 190 false alarms. Here's a question. Of all the days with the pattern, how many are real turns? Pause and count.",
+     "ask": {
+      "q": "Of all the days that show the pattern, what share are real turns?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "fa",
+       "x": 490,
+       "y": 270,
+       "w": 180,
+       "h": 70,
+       "text": "190 show it",
+       "sub": "20% of ordinary",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "or",
+        "fa"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "220 days show the pattern, and only 30 of them are turns. That's 13.6%, not 60. The story says 60. The base rate says 13.6.",
+     "speak": "220 days show the pattern, and only 30 of them are turns. That's 13 point six percent, not 60. The story says 60. The base rate says 13 point six.",
+     "do": [
+      {
+       "box": "res",
+       "x": 150,
+       "y": 365,
+       "w": 500,
+       "h": 70,
+       "text": "30 real of 220 = 13.6%",
+       "sub": "the story said 60%",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bayes, as one multiplication",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The Bayesian inference class built Bayes' rule as a fraction. Here we use the same rule in odds, where it becomes one multiplication.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "posterior odds = prior odds × likelihood ratio",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Odds compare yes to no. A 20% chance is 1 yes to 4 nos, so odds of 1 to 4. To go back, odds of a to b are a probability of a over a plus b.",
+     "speak": "Odds compare yes to no. A 20 percent chance is 1 yes to 4 nos, so odds of 1 to 4. To go back, odds of a to b are a probability of a over a plus b.",
+     "do": [
+      {
+       "box": "od",
+       "x": 200,
+       "y": 70,
+       "w": 400,
+       "h": 80,
+       "text": "20%  =  1 to 4",
+       "sub": "odds a:b → probability a/(a+b)",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Start with the prior odds: the base rate, written as odds. Where you start.",
+     "do": [
+      {
+       "eq": "ob",
+       "x": 400,
+       "y": 215,
+       "size": 30,
+       "parts": [
+        [
+         "posterior odds",
+         "po",
+         "green",
+         true
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "prior odds",
+         "pr",
+         "purple"
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "LR",
+         "lr",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "ob",
+       "part": "pr",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Multiply by the likelihood ratio, LR for short. It's the hit rate divided by the false-alarm rate. The hit rate: how often you see the evidence before the outcome. The false-alarm rate: how often you see it when the outcome doesn't follow.",
+     "speak": "Multiply by the likelihood ratio, L R for short. It's the hit rate divided by the false-alarm rate. The hit rate: how often you see the evidence before the outcome. The false-alarm rate: how often you see it when the outcome doesn't follow.",
+     "do": [
+      {
+       "reveal": "ob",
+       "part": [
+        "x",
+        "lr"
+       ]
+      },
+      {
+       "hl": "ob",
+       "part": "lr",
+       "tone": "amber"
+      },
+      {
+       "eq": "lr",
+       "x": 400,
+       "y": 285,
+       "size": 28,
+       "parts": [
+        [
+         "LR = ",
+         "l",
+         "amber"
+        ],
+        [
+         "hit rate",
+         "h",
+         "green"
+        ],
+        [
+         " ÷ ",
+         "s"
+        ],
+        [
+         "false-alarm rate",
+         "f",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Out comes the posterior odds: where you end, once you've seen the evidence. Convert back to a probability and you're done.",
+     "do": [
+      {
+       "reveal": "ob",
+       "part": [
+        "e",
+        "po"
+       ]
+      },
+      {
+       "hl": "ob",
+       "part": "po",
+       "tone": "green"
+      },
+      {
+       "note": "how",
+       "x": 400,
+       "y": 360,
+       "text": "how much more often you'd see it if the outcome is coming",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "note": "how2",
+       "x": 400,
+       "y": 395,
+       "text": "than if it isn't",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The pattern, in odds",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now build it on the reversal pattern, one term at a time. 5% of days are turns, so the prior odds are 5 to 95. That's 1 to 19.",
+     "speak": "Now build it on the reversal pattern, one term at a time. 5 percent of days are turns, so the prior odds are 5 to 95. That's 1 to 19.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the reversal pattern, one term at a time",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "prior odds = 0.05 / 0.95 = ",
+         "l"
+        ],
+        [
+         "1 : 19",
+         "r",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The likelihood ratio is the hit rate, 0.60, divided by the false-alarm rate, 0.20. That's 3. The pattern is three times as common before a turn as on an ordinary day.",
+     "speak": "The likelihood ratio is the hit rate, nought point six nought, divided by the false-alarm rate, nought point two nought. That's 3. The pattern is three times as common before a turn as on an ordinary day.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 170,
+       "size": 32,
+       "parts": [
+        [
+         "LR = 0.60 / 0.20 = ",
+         "l"
+        ],
+        [
+         "3",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Multiply. 1 to 19, times 3, is 3 to 19. The odds tripled.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 240,
+       "size": 32,
+       "parts": [
+        [
+         "1:19 × 3 = ",
+         "l"
+        ],
+        [
+         "3 : 19",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Convert back: 3 over 3 plus 19 is 3 over 22, which is 13.6%. The same answer we counted. A strong pattern, and the day is still about six times more likely not to be a turn.",
+     "speak": "Convert back: 3 over 3 plus 19 is 3 over 22, which is 13 point six percent. The same answer we counted. A strong pattern, and the day is still about six times more likely not to be a turn.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 310,
+       "size": 34,
+       "parts": [
+        [
+         "P = 3 / 22 = ",
+         "l"
+        ],
+        [
+         "13.6%",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "pulse": "d"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What the odds make obvious",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Writing it as odds makes three things obvious. One: evidence with an LR of 1 doesn't move you at all, however impressive its hit rate looks.",
+     "speak": "Writing it as odds makes three things obvious. One: evidence with an L R of 1 doesn't move you at all, however impressive its hit rate looks.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "three things the odds form shows",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 80,
+       "text": "LR = 1  →  the odds don't move",
+       "sub": "however good the hit rate looks",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: an LR of 3 triples your odds. From 1 to 1 that's a big move, to 3 to 1. From 1 to 19 it's a small one, to 3 to 19. Rare events stay rare.",
+     "speak": "Two: an L R of 3 triples your odds. From 1 to 1 that's a big move, to 3 to 1. From 1 to 19 it's a small one, to 3 to 19. Rare events stay rare.",
+     "do": [
+      {
+       "box": "o2",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 80,
+       "text": "LR = 3: 1:1 → 3:1 (big), 1:19 → 3:19 (small)",
+       "sub": "rare stays rare",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Three: a hit rate alone is never enough. The false-alarm rate is half of the ratio. Without it, you can't compute an LR at all.",
+     "speak": "Three: a hit rate alone is never enough. The false-alarm rate is half of the ratio. Without it, you can't compute an L R at all.",
+     "do": [
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 275,
+       "w": 720,
+       "h": 80,
+       "text": "a hit rate alone is never enough",
+       "sub": "the false-alarm rate is half the ratio",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The cab problem",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a classic from Tversky and Kahneman. In a city, 15% of cabs are Blue and 85% are Green.",
+     "speak": "Here's a classic from Tuh versky and Kahneman. In a city, 15 percent of cabs are Blue and 85 percent are Green.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "Tversky and Kahneman's cab problem",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "bl",
+       "x": 60,
+       "y": 75,
+       "w": 300,
+       "h": 80,
+       "text": "15% Blue",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "gr",
+       "x": 440,
+       "y": 75,
+       "w": 300,
+       "h": 80,
+       "text": "85% Green",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A witness says the cab in an accident was Blue. Witnesses identify colours correctly 80% of the time. Most people answer 80%.",
+     "speak": "A witness says the cab in an accident was Blue. Witnesses identify colours correctly 80 percent of the time. Most people answer 80 percent.",
+     "do": [
+      {
+       "icon": "wit",
+       "name": "person",
+       "x": 70,
+       "y": 175,
+       "s": 0.8,
+       "label": "“it was Blue”",
+       "tone": "amber"
+      },
+      {
+       "note": "most",
+       "x": 480,
+       "y": 230,
+       "text": "most people say: 80%",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Do it in odds. Prior odds are 15 to 85. The LR is 0.8 divided by 0.2, which is 4. So the posterior odds are 60 to 85.",
+     "speak": "Do it in odds. Prior odds are 15 to 85. The L R is nought point eight divided by nought point two, which is 4. So the posterior odds are 60 to 85.",
+     "do": [
+      {
+       "eq": "cab",
+       "x": 450,
+       "y": 300,
+       "size": 30,
+       "parts": [
+        [
+         "15:85",
+         "p",
+         "purple"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "4",
+         "lr",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "60:85",
+         "po",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "60 over 145 is 41%. Even after an 80% reliable witness says Blue, the cab is still more likely Green.",
+     "speak": "60 over 145 is 41 percent. Even after an 80 percent reliable witness says Blue, the cab is still more likely Green.",
+     "do": [
+      {
+       "eq": "cabp",
+       "x": 450,
+       "y": 360,
+       "size": 32,
+       "parts": [
+        [
+         "60 / 145 = ",
+         "l"
+        ],
+        [
+         "41%",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "dim": "most"
+      }
+     ]
+    },
+    {
+     "say": "A child's version: 2 children have red bikes and 28 have blue. A red-ish bike seen at dusk is probably blue. Always ask how many of each there are first.",
+     "do": [
+      {
+       "note": "bike",
+       "x": 400,
+       "y": 420,
+       "text": "2 red bikes, 28 blue: ask “how many of each?” first",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A “95% accurate” test",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A harder case. A test is called 95% accurate. It fires on 95% of real cases and on only 10% of the rest. The event is rare: 2% of cases. When the test fires, how likely is the event? Pause and guess.",
+     "speak": "A harder case. A test is called 95 percent accurate. It fires on 95 percent of real cases and on only 10 percent of the rest. The event is rare: 2 percent of cases. When the test fires, how likely is the event? Pause and guess.",
+     "ask": {
+      "q": "Base rate 2%. The test fires on 95% of real cases and 10% of the rest. It fires. How likely is the event?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "rare event, “95% accurate” test",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "spec",
+       "x": 470,
+       "y": 80,
+       "w": 300,
+       "h": 110,
+       "text": "base rate 2%\nhits 95%, false alarms 10%",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "About 16.2%. Of 1,000 cases, 20 are real and 19 of those fire. Of the other 980, 98 fire too. So only 19 of 117 alarms are real.",
+     "speak": "About 16 point two percent. Of a thousand cases, 20 are real and 19 of those fire. Of the other 980, 98 fire too. So only 19 of 117 alarms are real.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 470,
+       "y": 210,
+       "w": 300,
+       "h": 80,
+       "text": "19 of 117 = 16.2%",
+       "sub": "more likely wrong than right",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In odds: 1 to 49, times an LR of 9.5, is about 1 to 5.2.",
+     "speak": "In odds: 1 to 49, times an L R of 9 point five, is about 1 to 5 point two.",
+     "do": [
+      {
+       "note": "odd",
+       "x": 620,
+       "y": 320,
+       "text": "1:49 × 9.5 ≈ 1:5.2",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now keep the same test and slide the base rate. The curve shows the answer for each base rate. At 2% the test is more likely wrong than right.",
+     "speak": "Now keep the same test and slide the base rate. The curve shows the answer for each base rate. At 2 percent the test is more likely wrong than right.",
+     "do": [
+      {
+       "chart": "k",
+       "x": 30,
+       "y": 70,
+       "w": 420,
+       "h": 360,
+       "title": "chance the event is real, when the test fires",
+       "xd": [
+        0,
+        60
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         75,
+         "75%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         30,
+         "30%"
+        ],
+        [
+         50,
+         "50%"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "cv",
+       "chart": "k",
+       "pts": [
+        [
+         0.1,
+         0.94
+        ],
+        [
+         0.5,
+         4.56
+        ],
+        [
+         1.0,
+         8.76
+        ],
+        [
+         2.0,
+         16.24
+        ],
+        [
+         3.0,
+         22.71
+        ],
+        [
+         5.0,
+         33.33
+        ],
+        [
+         7.5,
+         43.51
+        ],
+        [
+         10.0,
+         51.35
+        ],
+        [
+         15.0,
+         62.64
+        ],
+        [
+         20.0,
+         70.37
+        ],
+        [
+         25.0,
+         76.0
+        ],
+        [
+         30.0,
+         80.28
+        ],
+        [
+         40.0,
+         86.36
+        ],
+        [
+         50.0,
+         90.48
+        ],
+        [
+         60.0,
+         93.44
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "dot": "d2",
+       "chart": "k",
+       "at": [
+        2,
+        16.2
+       ],
+       "text": "2% → 16%",
+       "dx": 10,
+       "dy": 16,
+       "anchor": "start",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "At a 50% base rate, the very same test is about 90% reliable. The test didn't change. Only the base rate did.",
+     "speak": "At a 50 percent base rate, the very same test is about 90 percent reliable. The test didn't change. Only the base rate did.",
+     "do": [
+      {
+       "dot": "d50",
+       "chart": "k",
+       "at": [
+        50,
+        90.5
+       ],
+       "text": "50% → 90%",
+       "dx": -8,
+       "dy": 58,
+       "anchor": "end",
+       "tone": "green"
+      },
+      {
+       "note": "same",
+       "x": 620,
+       "y": 390,
+       "text": "same test, new base rate",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lift: is it just the base rate?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Research write-ups often report a hit rate: how often the outcome followed the signal. Sometimes they also report a lift.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "lift: did the signal add anything?",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Lift is what happened after the signal, divided by what happens anyway. A lift of 1.0 means the signal adds nothing.",
+     "speak": "Lift is what happened after the signal, divided by what happens anyway. A lift of 1 point nought means the signal adds nothing.",
+     "do": [
+      {
+       "eq": "lift",
+       "x": 400,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "lift = ",
+         "l",
+         "amber"
+        ],
+        [
+         "P(H | E)",
+         "a",
+         "green"
+        ],
+        [
+         " ÷ ",
+         "s"
+        ],
+        [
+         "P(H)",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "la",
+       "x": 260,
+       "y": 165,
+       "text": "after the signal",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "lb",
+       "x": 560,
+       "y": 165,
+       "text": "what happens anyway",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question. A research note says: after this signal the index rallied 54% of the time. What do you need before you react? Pause and decide.",
+     "speak": "Here's a self-test question. A research note says: after this signal the index rallied 54 percent of the time. What do you need before you react? Pause and decide.",
+     "ask": {
+      "q": "'After this signal the index rallied 54% of the time.' What do you need before you react?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "nt",
+       "x": 150,
+       "y": 205,
+       "w": 500,
+       "h": 80,
+       "text": "“after this signal, the index",
+       "sub": "rallied 54% of the time”",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The base rate: how often the index rallies over the same horizon without the signal. If that is also about 54%, the lift is 1 and the signal is worthless. You'd also want the sample size and an interval.",
+     "speak": "The base rate: how often the index rallies over the same horizon without the signal. If that is also about 54 percent, the lift is 1 and the signal is worthless. You'd also want the sample size and an interval.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 310,
+       "w": 320,
+       "h": 80,
+       "text": "54% vs 54%",
+       "sub": "lift 1.0",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And a hit rate of 90% is worthless too, if the base rate is 90%. Always ask for the second number before you react to the first.",
+     "speak": "And a hit rate of 90 percent is worthless too, if the base rate is 90 percent. Always ask for the second number before you react to the first.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 310,
+       "w": 320,
+       "h": 80,
+       "text": "90% vs 90%",
+       "sub": "lift 1.0 too",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "note": "ask2",
+       "x": 400,
+       "y": 420,
+       "text": "always ask for the second number",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Small classes: shrink them",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The more specific the reference class, the more relevant it is, and the fewer cases it holds.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "narrow is relevant, but small",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "nar",
+       "x": 60,
+       "y": 75,
+       "w": 300,
+       "h": 80,
+       "text": "narrow class",
+       "sub": "k hits in n cases",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "brd",
+       "x": 440,
+       "y": 75,
+       "w": 300,
+       "h": 80,
+       "text": "broad class",
+       "sub": "rate p₀",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So blend the narrow record with the broader rate. Add m pretend cases at the broad rate to the narrow class's real k hits in n cases.",
+     "do": [
+      {
+       "eq": "sh",
+       "x": 400,
+       "y": 205,
+       "size": 34,
+       "parts": [
+        [
+         "p̂ = ",
+         "l",
+         "amber"
+        ],
+        [
+         "(k + ",
+         "k",
+         "purple"
+        ],
+        [
+         "m·p₀",
+         "m",
+         "blue"
+        ],
+        [
+         ") / (n + m)",
+         "n"
+        ]
+       ]
+      },
+      {
+       "hl": "sh",
+       "part": [
+        "k",
+        "m"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "p hat, the estimate you carry forward, comes with an uncertainty: roughly the square root of p hat times one minus p hat, over n plus m plus one.",
+     "do": [
+      {
+       "hl": "sh"
+      },
+      {
+       "eq": "un",
+       "x": 400,
+       "y": 265,
+       "size": 24,
+       "parts": [
+        [
+         "uncertainty ≈ √( p̂(1−p̂) / (n + m + 1) )",
+         "u",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "This is the Beta-prior posterior from the Conjugate Priors lesson: small groups borrow strength from the population they belong to.",
+     "do": [
+      {
+       "note": "beta",
+       "x": 400,
+       "y": 310,
+       "text": "small groups borrow strength from the population",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. A narrow class has 7 hits in 8 cases. The broad rate is 45%. With m of 10, what probability do you carry forward? Pause and work it out.",
+     "speak": "A self-test question. A narrow class has 7 hits in 8 cases. The broad rate is 45 percent. With m of 10, what probability do you carry forward? Pause and work it out.",
+     "ask": {
+      "q": "7 hits in 8 cases, broad rate 45%, m = 10. What probability do you carry forward?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "q5",
+       "x": 400,
+       "y": 355,
+       "text": "7 of 8 · p₀ = 45% · m = 10",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "7 plus 10 times 0.45 is 11.5. Divided by 18, that's about 63.9%, not 87.5%. Eight cases can't support a near-certain rate. The shrunk value is still well above the broad rate.",
+     "speak": "7 plus 10 times nought point four five is 11 point five. Divided by 18, that's about 63 point nine percent, not 87 point five percent. Eight cases can't support a near-certain rate. The shrunk value is still well above the broad rate.",
+     "do": [
+      {
+       "note": "a5",
+       "x": 400,
+       "y": 405,
+       "text": "(7 + 4.5) / 18 = 63.9%, not 87.5%",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Choosing the class, then the card",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Most of the judgement is in choosing the class. Too broad, like all trading days, is stable but may not resemble today. Use it as the outer anchor.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "most of the judgement is here",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "too broad",
+       "sub": "the outer anchor to beat",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Too narrow, like hawkish surprise, oil up, on a Tuesday, might hold seven cases. Mostly noise, so shrink it hard.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "too narrow",
+       "sub": "mostly noise: shrink hard",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Use a ladder of nested classes. If they agree, you're on firm ground. If the narrowest jumps away on few cases, believe the broader ones.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "a ladder of classes",
+       "sub": "agree = firm ground",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And split the sample in halves. A rate that differs between halves describes a regime, not a constant.",
+     "do": [
+      {
+       "box": "c4",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "check both halves",
+       "sub": "differs = a regime",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson turns this into a base-rate card, written before the chart. One, the exact question. Two, the broad rate. Three, the narrow class, shrunk.",
+     "do": [
+      {
+       "chip": "k1",
+       "x": 130,
+       "y": 290,
+       "text": "1 the question",
+       "tone": "blue"
+      },
+      {
+       "chip": "k2",
+       "x": 360,
+       "y": 290,
+       "text": "2 broad rate p₀",
+       "tone": "blue"
+      },
+      {
+       "chip": "k3",
+       "x": 610,
+       "y": 290,
+       "text": "3 narrow, shrunk p̂",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Four, each extra fact as a likelihood ratio, from data. No data means an LR of 1. Five, the final probability, rounded and logged to score later.",
+     "speak": "Four, each extra fact as a likelihood ratio, from data. No data means an L R of 1. Five, the final probability, rounded and logged to score later.",
+     "do": [
+      {
+       "chip": "k4",
+       "x": 230,
+       "y": 345,
+       "text": "4 each fact as an LR (no data = 1)",
+       "tone": "amber"
+      },
+      {
+       "chip": "k5",
+       "x": 590,
+       "y": 345,
+       "text": "5 final p, logged",
+       "tone": "green"
+      },
+      {
+       "note": "card",
+       "x": 400,
+       "y": 420,
+       "text": "written before the chart",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the Fed and the dollar",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example. The Fed just surprised hawkish. Will the dollar be higher in five sessions? The inside view writes itself: higher yields, stronger dollar, call it 80%.",
+     "speak": "Now the lesson's worked example. The Fed just surprised hawkish. Will the dollar be higher in five sessions? The inside view writes itself: higher yields, stronger dollar, call it 80 percent.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "“will the dollar be higher in five sessions?”",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "chart": "f",
+       "x": 30,
+       "y": 70,
+       "w": 470,
+       "h": 360,
+       "title": "chance the dollar is higher in 5 sessions",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         75,
+         "75%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "story"
+        ],
+        [
+         2,
+         "broad"
+        ],
+        [
+         3,
+         "after FOMC"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "b0",
+       "chart": "f",
+       "data": [
+        [
+         1,
+         80,
+         "80%",
+         "red"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "The base-rate route starts with the exact question: the dollar basket, higher five sessions after an FOMC decision. Yes or no.",
+     "speak": "The base-rate route starts with the exact question: the dollar basket, higher five sessions after an F O M C decision. Yes or no.",
+     "do": [
+      {
+       "box": "q",
+       "x": 530,
+       "y": 80,
+       "w": 240,
+       "h": 90,
+       "text": "dollar basket",
+       "sub": "up after 5 sessions?",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The broad class: any five-session window. On windows with no Fed meeting, the dollar rose 49% of the time. Close to a coin.",
+     "speak": "The broad class: any five-session window. On windows with no Fed meeting, the dollar rose 49 percent of the time. Close to a coin.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "f",
+       "data": [
+        [
+         2,
+         49,
+         "49%",
+         "blue"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "box": "br",
+       "x": 530,
+       "y": 190,
+       "w": 240,
+       "h": 80,
+       "text": "broad: 49%",
+       "sub": "any 5-day window",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The narrow class: five sessions after any FOMC meeting. Over 81 meetings, the dollar rose about 53 times, 65.4%. The raw 95% interval is wide: 54.6 to 74.9%.",
+     "speak": "The narrow class: five sessions after any F O M C meeting. Over 81 meetings, the dollar rose about 53 times, 65 point four percent. The raw 95 percent interval is wide: 54 point six to 74 point nine percent.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "f",
+       "data": [
+        [
+         3,
+         65.4,
+         "65%",
+         "purple"
+        ]
+       ],
+       "bw": 70
+      },
+      {
+       "box": "nr",
+       "x": 530,
+       "y": 290,
+       "w": 240,
+       "h": 80,
+       "text": "53 of 81 = 65.4%",
+       "sub": "band 54.6–74.9%",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The desk checked it against 10,000 placebo dates and in both halves, and it held.",
+     "speak": "The desk checked it against ten thousand placebo dates and in both halves, and it held.",
+     "do": [
+      {
+       "note": "held",
+       "x": 650,
+       "y": 405,
+       "text": "placebos + halves: held",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Shrink it, then weigh the surprise",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Shrink toward the broad rate with m of 20. 53 plus 20 times 0.49 is 62.8. Divided by 101, that's 62.2%, with a 95% band of about 52.8 to 71.6%.",
+     "speak": "Shrink toward the broad rate with m of 20. 53 plus 20 times nought point four nine is 62 point eight. Divided by 101, that's 62 point two percent, with a 95 percent band of about 52 point eight to 71 point six percent.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "shrink, then weigh today's evidence",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 100,
+       "size": 28,
+       "parts": [
+        [
+         "p̂ = (53 + 20 × 0.49) / (81 + 20) = 62.8 / 101 = ",
+         "l"
+        ],
+        [
+         "62.2%",
+         "r",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "band",
+       "x": 400,
+       "y": 135,
+       "text": "95% band ≈ 52.8% to 71.6%",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now today's specific: a hawkish surprise. This is where the inside view wants to add 20 points. The evidence says don't.",
+     "do": [
+      {
+       "box": "hk",
+       "x": 60,
+       "y": 170,
+       "w": 320,
+       "h": 90,
+       "text": "hawkish surprise",
+       "sub": "inside view: +20 points",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The desk found the drift doesn't depend on the meeting's outcome. After hawkish surprises the dollar was up 64%, with a 95% interval of 43 to 86%, on few meetings. The same as all meetings, so the LR is about 1.",
+     "speak": "The desk found the drift doesn't depend on the meeting's outcome. After hawkish surprises the dollar was up 64 percent, with a 95 percent interval of 43 to 86 percent, on few meetings. The same as all meetings, so the L R is about 1.",
+     "do": [
+      {
+       "box": "lr1",
+       "x": 420,
+       "y": 170,
+       "w": 320,
+       "h": 90,
+       "text": "64%  [43, 86]",
+       "sub": "same as all meetings: LR ≈ 1",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "hk",
+        "lr1"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "The odds stay at 0.622 over 0.378, which is 1.65. The probability stays at 62%.",
+     "speak": "The odds stay at nought point six two two over nought point three seven eight, which is 1 point six five. The probability stays at 62 percent.",
+     "do": [
+      {
+       "eq": "o",
+       "x": 400,
+       "y": 300,
+       "size": 28,
+       "parts": [
+        [
+         "odds 0.622 / 0.378 = 1.65",
+         "a"
+        ],
+        [
+         " × 1 → ",
+         "x",
+         "amber"
+        ],
+        [
+         "62%",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Round to what the data supports: about 60 to 65%, not 80. A lean, not a conviction, and a calendar base rate, not a forecast for this meeting. The surprise, the thing the story leaned on, added nothing.",
+     "speak": "Round to what the data supports: about 60 to 65 percent, not 80. A lean, not a conviction, and a calendar base rate, not a forecast for this meeting. The surprise, the thing the story leaned on, added nothing.",
+     "do": [
+      {
+       "box": "fin",
+       "x": 110,
+       "y": 345,
+       "w": 580,
+       "h": 80,
+       "text": "≈ 60–65%, not 80%",
+       "sub": "a lean, not a conviction · not a call on one meeting",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn, with the lesson's first practice round. The narrow class went up 21 times in 35. The broad rate is 40%, worth 15 cases.",
+     "speak": "Your turn, with the lesson's first practice round. The narrow class went up 21 times in 35. The broad rate is 40 percent, worth 15 cases.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: round 1",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "in1",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 70,
+       "text": "21 of 35 · p₀ = 40% · m = 15 · LR = 1.5",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Shrink: 21 plus 15 times 0.40 is 27. Over 50 cases, that's 54%.",
+     "speak": "Shrink: 21 plus 15 times nought point four nought is 27. Over 50 cases, that's 54 percent.",
+     "do": [
+      {
+       "eq": "r1",
+       "x": 400,
+       "y": 185,
+       "size": 28,
+       "parts": [
+        [
+         "p̂ = (21 + 6) / 50 = ",
+         "l"
+        ],
+        [
+         "54.0%",
+         "r",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "As odds that's 0.54 over 0.46, or 1.174. Today's evidence has an LR of 1.5, so the posterior odds are 1.174 times 1.5, which is 1.761.",
+     "speak": "As odds that's nought point five four over nought point four six, or 1 point one seven four. Today's evidence has an L R of 1 point five, so the posterior odds are 1 point one seven four times 1 point five, which is 1 point seven six one.",
+     "do": [
+      {
+       "eq": "r2",
+       "x": 400,
+       "y": 245,
+       "size": 28,
+       "parts": [
+        [
+         "1.174 × 1.5 = ",
+         "l"
+        ],
+        [
+         "1.761",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Last step. Turn odds of 1.761 back into a probability. Pause and work it out.",
+     "speak": "Last step. Turn odds of 1 point seven six one back into a probability. Pause and work it out.",
+     "ask": {
+      "q": "Posterior odds are 1.761. What probability is that?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "r3q",
+       "x": 400,
+       "y": 300,
+       "text": "odds 1.761 → probability = ?",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "1.761 divided by 2.761 is about 63.8%. The lesson's third round makes the point the other way: a 60% raw count ends near a coin once it's shrunk and the evidence is weighed.",
+     "speak": "1 point seven six one divided by 2 point seven six one is about 63 point eight percent. The lesson's third round makes the point the other way: a 60 percent raw count ends near a coin once it's shrunk and the evidence is weighed.",
+     "do": [
+      {
+       "eq": "r4",
+       "x": 400,
+       "y": 355,
+       "size": 30,
+       "parts": [
+        [
+         "1.761 / 2.761 ≈ ",
+         "l"
+        ],
+        [
+         "63.8%",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "r5",
+       "x": 400,
+       "y": 410,
+       "text": "round 3: a raw 60% ends near a coin",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This trap catches experts too. Daniel Kahneman tells this story about himself. In the 1970s his team was writing a textbook on judgement for Israeli high schools.",
+     "speak": "This trap catches experts too. Daniel Kahneman tells this story about himself. In the nineteen seventies his team was writing a textbook on judgement for Israeli high schools.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the textbook that took eight years",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "icon": "bk",
+       "name": "scroll",
+       "x": 60,
+       "y": 70,
+       "s": 0.8,
+       "label": "the textbook",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A year in, he asked each member how long it would take to finish. The guesses clustered around two years.",
+     "do": [
+      {
+       "box": "iv",
+       "x": 230,
+       "y": 75,
+       "w": 240,
+       "h": 80,
+       "text": "≈ 2 years",
+       "sub": "the team's guess",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then he asked their curriculum expert how long similar teams had taken. About 40% never finished. None of the rest took less than about seven years.",
+     "speak": "Then he asked their curriculum expert how long similar teams had taken. About 40 percent never finished. None of the rest took less than about seven years.",
+     "do": [
+      {
+       "box": "ov",
+       "x": 500,
+       "y": 75,
+       "w": 260,
+       "h": 80,
+       "text": "40% never finished",
+       "sub": "the rest: 7+ years",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The team carried on anyway. The book took about eight years, and by then it was never used. The base rate was asked for, given, and ignored.",
+     "do": [
+      {
+       "note": "ig",
+       "x": 400,
+       "y": 200,
+       "text": "asked for, given, ignored → ≈ 8 years, never used",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A second study, from 1973, called Tom W: people read a sketch of a student written to fit the computer-science stereotype, and ranked his likely field. Rankings followed the stereotype almost exactly. How big each field was made little difference.",
+     "speak": "A second study, from nineteen seventy three, called Tom W: people read a sketch of a student written to fit the computer-science stereotype, and ranked his likely field. Rankings followed the stereotype almost exactly. How big each field was made little difference.",
+     "do": [
+      {
+       "chip": "s1",
+       "x": 150,
+       "y": 250,
+       "text": "a vivid setup",
+       "tone": "red"
+      },
+      {
+       "chip": "s2",
+       "x": 400,
+       "y": 250,
+       "text": "judge by resemblance",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The trading version is a chart that looks exactly like a famous reversal. The fix: write the base rate first, adjust by measured likelihood ratios, and end with a probability you can price and score.",
+     "do": [
+      {
+       "chip": "s3",
+       "x": 130,
+       "y": 320,
+       "text": "★ base rate first",
+       "tone": "amber"
+      },
+      {
+       "chip": "s4",
+       "x": 390,
+       "y": 320,
+       "text": "adjust by measured LRs",
+       "tone": "blue"
+      },
+      {
+       "chip": "s5",
+       "x": 650,
+       "y": 320,
+       "text": "price it, score it",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "s3",
+        "s4"
+       ]
+      },
+      {
+       "arrow": [
+        "s4",
+        "s5"
+       ]
+      },
+      {
+       "note": "tw",
+       "x": 400,
+       "y": 410,
+       "text": "“looks exactly like a turn” is resemblance, not frequency",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: the missing number",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now what our own desk found. Four results show the method from four angles. First, a claim that a confirmed turn in short-term rates leads the Nasdaq.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "rp",
+       "x": 40,
+       "y": 70,
+       "w": 340,
+       "h": 100,
+       "text": "rates turn → Nasdaq?",
+       "sub": "nothing found",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Across 2,010 events, the one-hour return sat inside its control interval. The test was well powered, so anything tradeable would have shown.",
+     "speak": "Across two thousand and ten events, the one-hour return sat inside its control interval. The test was well powered, so anything tradeable would have shown.",
+     "do": [
+      {
+       "note": "rp1",
+       "x": 210,
+       "y": 200,
+       "text": "2,010 events · inside the control band",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the number that makes this lesson's point. A confirmed rates low was followed by an up-move 54.1% of the time. The base rate is 54.1%. The lift is 1.0.",
+     "speak": "And the number that makes this lesson's point. A confirmed rates low was followed by an up-move 54 point one percent of the time. The base rate is 54 point one percent. The lift is 1 point nought.",
+     "do": [
+      {
+       "box": "rp2",
+       "x": 40,
+       "y": 225,
+       "w": 340,
+       "h": 80,
+       "text": "54.1% vs 54.1%",
+       "sub": "lift 1.0",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Second, a famous saying: copper falls before every recession. A self-test question. What one number is missing from that claim? Pause and decide.",
+     "ask": {
+      "q": "'Copper has fallen before every recession.' What one number is missing?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "cu",
+       "x": 420,
+       "y": 70,
+       "w": 340,
+       "h": 100,
+       "text": "“Dr Copper never misses”",
+       "sub": "nothing found",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The false-alarm rate. Before every recession is a hit rate alone. And the claim failed outright: 12 of the 14 negative US quarters since 1990 had no 15% copper fall in front of them.",
+     "speak": "The false-alarm rate. Before every recession is a hit rate alone. And the claim failed outright: 12 of the 14 negative U S quarters since nineteen ninety had no 15 percent copper fall in front of them.",
+     "do": [
+      {
+       "box": "cu2",
+       "x": 420,
+       "y": 190,
+       "w": 340,
+       "h": 80,
+       "text": "12 of 14 not called",
+       "sub": "the universal claim fails",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "At a looser 10% gate it fired 22 times, with an 82% false-alarm rate. Only 5 signals fired at the pre-registered gate, so a weaker lift couldn't be tested. Copper describes growth. It isn't a recession signal.",
+     "speak": "At a looser 10 percent gate it fired 22 times, with an 82 percent false-alarm rate. Only 5 signals fired at the pre-registered gate, so a weaker lift couldn't be tested. Copper describes growth. It isn't a recession signal.",
+     "do": [
+      {
+       "note": "cu3",
+       "x": 590,
+       "y": 300,
+       "text": "10% gate: 82% false alarms",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 380,
+       "text": "desk rule: no hit rate quoted without its base rate beside it",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: the Fed",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Third, the base rate that beat its base rate: the dollar in the five sessions after an FOMC meeting. 81 meetings, 65% up, against 49% for other windows. It held up.",
+     "speak": "Third, the base rate that beat its base rate: the dollar in the five sessions after an F O M C meeting. 81 meetings, 65 percent up, against 49 percent for other windows. It held up.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found: the Fed",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "fd",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 100,
+       "text": "post-Fed dollar drift",
+       "sub": "held up",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Our evidence ledger re-ran it on 28 November 2026 against ordinary days near each meeting, so a local dollar trend can't fake it. It still stands. The excess is about +30.5bp, above 99.9% of 10,000 local placebos, and both halves are positive.",
+     "speak": "Our evidence ledger re-ran it on 28 November twenty twenty six against ordinary days near each meeting, so a local dollar trend can't fake it. It still stands. The excess is about plus 30 point five basis points, above 99 point nine percent of ten thousand local placebos, and both halves are positive.",
+     "do": [
+      {
+       "box": "rr",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 100,
+       "text": "re-run: ≈ +30.5bp",
+       "sub": "> 99.9th pct of placebos",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "old",
+       "x": 585,
+       "y": 195,
+       "text": "the lesson's box shows the earlier run",
+       "size": 17,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But it is in-sample only. From 2022 onward the drift is +19.6bp and not significant on its own, so it's not forward-proven. Quote it as a base rate, never as a call on one meeting.",
+     "speak": "But it is in-sample only. From twenty twenty two onward the drift is plus 19 point six basis points and not significant on its own, so it's not forward-proven. Quote it as a base rate, never as a call on one meeting.",
+     "do": [
+      {
+       "box": "nf",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 80,
+       "text": "a calendar base rate, not forward-proven",
+       "sub": "never a call on a single meeting",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, the right comparison. The story says a Fed day's first move is later unwound. Against ordinary days with a move of the same size, the share giving back half within 20 sessions was about the same. The class that mattered was big days, not Fed days.",
+     "do": [
+      {
+       "box": "fm",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 90,
+       "text": "Fed days ≈ any big day",
+       "sub": "about even odds of being half-undone in a month",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners use base rates? Matched controls: compare after the signal with comparable moments without it, matched on volatility, time of day or move size. The control is the base rate.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners actually use this",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "matched controls",
+       "sub": "the control is the base rate",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Placebos. Run the same test on thousands of random dates. If the real result doesn't beat most placebos, the edge is just the base rate.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "placebos",
+       "sub": "beat random dates, or nothing",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A base-rate library: gap fills, post-event drifts, day-of-week ranges. Kept as tables, quoted as frequencies.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 205,
+       "w": 350,
+       "h": 100,
+       "text": "a base-rate library",
+       "sub": "tables, quoted as frequencies",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the prior first, in writing, before the analysis. It stops the story from quietly replacing the frequency.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 205,
+       "w": 350,
+       "h": 100,
+       "text": "prior first, in writing",
+       "sub": "before the analysis",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "u5",
+       "x": 400,
+       "y": 370,
+       "text": "on the desk: the Evidence Book, filtered to “base rate”",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five ways it goes wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five common pitfalls. One: base-rate neglect, judging by how well the case fits the story. The cure is to write p nought first.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "where base-rate thinking goes wrong",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 62,
+       "text": "1  base-rate neglect: write p₀ first",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: a hit rate without false alarms. That's half the evidence. You can't compute an LR without the other half.",
+     "speak": "Two: a hit rate without false alarms. That's half the evidence. You can't compute an L R without the other half.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 40,
+       "y": 137,
+       "w": 720,
+       "h": 62,
+       "text": "2  a hit rate without its false alarms",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: multiplying correlated evidence. Multiplying LRs assumes the pieces are independent. Three momentum indicators are one piece of evidence, not three.",
+     "speak": "Three: multiplying correlated evidence. Multiplying L Rs assumes the pieces are independent. Three momentum indicators are one piece of evidence, not three.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 209,
+       "w": 720,
+       "h": 62,
+       "text": "3  multiplying correlated evidence",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: a class chosen after seeing the outcome. Picking the class that gives the answer you want is a form of p-hacking. Fix the class before you count.",
+     "do": [
+      {
+       "box": "f4",
+       "x": 40,
+       "y": 281,
+       "w": 720,
+       "h": 62,
+       "text": "4  a class picked after the outcome",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five: a base rate from a different regime. A rate that differs between halves describes a period, not a constant. Check stability before you lean on it.",
+     "do": [
+      {
+       "box": "f5",
+       "x": 40,
+       "y": 353,
+       "w": 720,
+       "h": 62,
+       "text": "5  a base rate from another regime",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A morning drill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill, an illustrative morning, not a real date. The reversal pattern prints: 5% base rate, 60% hit rate, 20% false alarms.",
+     "speak": "A drill, an illustrative morning, not a real date. The reversal pattern prints: 5 percent base rate, 60 percent hit rate, 20 percent false alarms.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "illustrative morning: “this is the turn”",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "set",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 70,
+       "text": "base 5% · hit 60% · false alarm 20%",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A colleague says it looks exactly like the last big turn and wants to bet heavily. The trade risks 1 to make 3. Four choices are on the board. Pause and choose.",
+     "ask": {
+      "q": "Risk 1 to make 3. Which approach: A, B, C or D?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "chip": "c1",
+       "x": 200,
+       "y": 170,
+       "text": "A  treat it as 60%",
+       "tone": "purple"
+      },
+      {
+       "chip": "c2",
+       "x": 570,
+       "y": 170,
+       "text": "B  5% → 13.6%, check payoff",
+       "tone": "purple"
+      },
+      {
+       "chip": "c3",
+       "x": 200,
+       "y": 222,
+       "text": "C  ignore the pattern",
+       "tone": "purple"
+      },
+      {
+       "chip": "c4",
+       "x": 570,
+       "y": 222,
+       "text": "D  multiply 3 indicators",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "B. At 3 to 1, the expected value is 0.136 times 3, minus 0.864 times 1. That's about −0.45 per unit risked. A pass at this payoff. It would need to pay more than about 6.3 to 1 to break even.",
+     "speak": "B. At 3 to 1, the expected value is nought point one three six times 3, minus nought point eight six four times 1. That's about minus nought point four five per unit risked. A pass at this payoff. It would need to pay more than about 6 point three to 1 to break even.",
+     "do": [
+      {
+       "pulse": "c2"
+      },
+      {
+       "eq": "ev",
+       "x": 400,
+       "y": 300,
+       "size": 28,
+       "parts": [
+        [
+         "EV = 0.136 × 3 − 0.864 × 1 ≈ ",
+         "l"
+        ],
+        [
+         "−0.45",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A treats the hit rate as the probability. C gives the same answer here, but throws away real evidence. D counts one price move three times. Writing the 5% down first stops the resemblance from setting the size.",
+     "speak": "A treats the hit rate as the probability. C gives the same answer here, but throws away real evidence. D counts one price move three times. Writing the 5 percent down first stops the resemblance from setting the size.",
+     "do": [
+      {
+       "dim": "c1"
+      },
+      {
+       "dim": "c3"
+      },
+      {
+       "dim": "c4"
+      },
+      {
+       "note": "dr",
+       "x": 400,
+       "y": 380,
+       "text": "the 5%, written first, stops resemblance setting the size",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Write the base rate down first, from a named reference class, before you look at the specifics.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 70,
+       "w": 660,
+       "h": 80,
+       "text": "base rate first, from a named class",
+       "sub": "written before the chart",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Posterior odds are prior odds times the likelihood ratio, the hit rate over the false-alarm rate. An LR of 1 means don't move, and rare stays rare: an LR of 3 on 5% gives 13.6%.",
+     "speak": "Posterior odds are prior odds times the likelihood ratio, the hit rate over the false-alarm rate. An L R of 1 means don't move, and rare stays rare: an L R of 3 on 5 percent gives 13 point six percent.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 170,
+       "w": 660,
+       "h": 80,
+       "text": "posterior odds = prior odds × LR",
+       "sub": "LR 3 on a 5% base rate → 13.6%",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Shrink small classes toward broader ones, and check them across halves. And never trust a hit rate without its base rate: on our desk, 54.1% against 54.1% was exactly nothing.",
+     "speak": "Shrink small classes toward broader ones, and check them across halves. And never trust a hit rate without its base rate: on our desk, 54 point one percent against 54 point one percent was exactly nothing.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 270,
+       "w": 660,
+       "h": 80,
+       "text": "shrink small classes · ask for the second number",
+       "sub": "54.1% vs 54.1% = nothing",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live updater, the shrinkage tool and the base-rate card. Write the base rate down before you read the chart. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: live updater, shrinkage tool, base-rate card",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

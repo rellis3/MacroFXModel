@@ -1,0 +1,5145 @@
+{
+ "slug": "foundation-complex-numbers",
+ "title": "Complex numbers, from scratch",
+ "lesson": "lessons/foundation-complex-numbers.html",
+ "minutes": 21,
+ "blurb": "Why i squared is minus one, complex numbers as points on a map, and how Euler's formula joins growth and rotation. No maths background needed.",
+ "sources": [
+  "lessons/foundation-complex-numbers.html",
+  "js/deskEvidence.js: none (concept lesson, not a market claim)"
+ ],
+ "scenes": [
+  {
+   "title": "A question with no answer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a story about numbers. Long ago, someone asked: what is three take away five? With only counting numbers, there was no answer. So people invented negative numbers.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "each time a question had no answer...",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "n1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "3 − 5 = ?",
+       "size": 24,
+       "sub": "→ negative numbers",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then someone asked how to share three cakes between two people. That needed a new kind of number too. Fractions.",
+     "do": [
+      {
+       "box": "n2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "3 ÷ 2 = ?",
+       "size": 24,
+       "sub": "→ fractions",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now here's a question ordinary numbers still can't answer. What number, times itself, gives minus one? Every ordinary number squared is zero or positive. Two times two is four. Minus two times minus two is also four. No exceptions.",
+     "do": [
+      {
+       "box": "n3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "? × ? = −1",
+       "size": 24,
+       "sub": "no ordinary answer",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So mathematicians made the same move again. They invented a number that does it, and called it i. Its whole definition is one line: i squared equals minus one.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 260,
+       "size": 52,
+       "parts": [
+        [
+         "i² = −1",
+         "def",
+         "amber"
+        ],
+        [
+         "     or     ",
+         "or",
+         null,
+         true
+        ],
+        [
+         "i = √−1",
+         "root",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Another way to say it: i is the square root of minus one. That's all it is. There's nothing more mysterious than that. We extended the number system, so the question finally has an answer.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "or",
+        "root"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "root",
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "a new number, invented so the question has an answer",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the name? Imaginary is just a historical label, from when people were suspicious of these numbers. It's not a judgement. They are just as properly defined as the numbers you already know.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "nm",
+       "x": 400,
+       "y": 400,
+       "text": "\"imaginary\" is a historical label, not \"fake\"",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why learn this at all? Honestly, the reason is what comes later. Several important tools later in this course are built directly on top of this page.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why this matters",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The first is the Fourier Transform. It breaks a signal down into a sum of waves, and it's covered properly in a later lesson. It is written with exactly the formula we'll build today.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 130,
+       "text": "The Fourier Transform",
+       "size": 22,
+       "sub": "breaks a signal into waves",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second is option pricing with something called a characteristic function. Some pricing models turn a probability distribution into a complex-valued function, and work with that instead.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 130,
+       "text": "Option pricing",
+       "size": 22,
+       "sub": "via characteristic functions",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The unit circle from the previous lesson, on trig, logs and exponentials, comes straight back. And the endless sums called Taylor series, from the Calculus for Finance lesson, are where today's big formula comes from.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 240,
+       "w": 350,
+       "h": 130,
+       "text": "The unit circle",
+       "size": 22,
+       "sub": "from the previous lesson",
+       "tone": "purple"
+      },
+      {
+       "box": "c4",
+       "x": 410,
+       "y": 240,
+       "w": 350,
+       "h": 130,
+       "text": "Taylor series",
+       "size": 22,
+       "sub": "built in Calculus for Finance",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two numbers glued together",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Once i exists, a whole family of new numbers comes with it. Combinations like three plus four i. We call these complex numbers.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a complex number: two parts, kept separate",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 120,
+       "size": 56,
+       "parts": [
+        [
+         "z",
+         "z"
+        ],
+        [
+         " = ",
+         "is"
+        ],
+        [
+         "a",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "b",
+         "b",
+         null,
+         true
+        ],
+        [
+         "i",
+         "i",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "We usually call one z. The general shape is z equals a plus b i.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "a",
+        "pl",
+        "b",
+        "i"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The a is the real part. It's an ordinary number.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "a",
+       "tone": "blue"
+      },
+      {
+       "note": "na",
+       "x": 240,
+       "y": 190,
+       "text": "a: the real part",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The b is the imaginary part. And here's a small surprise. b itself is also an ordinary number. It's just the amount multiplying i.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "note": "nb",
+       "x": 560,
+       "y": 190,
+       "text": "b: the imaginary part",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of it like apples and oranges. Three plus four i is two numbers glued together, a regular part and an i part. You keep them separate. Apples go with apples, and oranges with oranges.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "ap",
+       "x": 120,
+       "y": 250,
+       "w": 250,
+       "h": 110,
+       "text": "3",
+       "size": 26,
+       "sub": "real part: apples",
+       "tone": "blue"
+      },
+      {
+       "box": "or",
+       "x": 430,
+       "y": 250,
+       "w": 250,
+       "h": 110,
+       "text": "4",
+       "size": 26,
+       "sub": "i part: oranges",
+       "tone": "amber"
+      },
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 400,
+       "text": "z = 3 + 4i",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Adding and multiplying",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Adding is exactly that. Add the real parts together, and add the imaginary parts together, separately.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the rules: ordinary algebra, plus one swap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "add",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "(a + bi) + (c + di)",
+         "l"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "(a + c)",
+         "re",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "(b + d)i",
+         "im",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Multiplying works like expanding any two brackets, from the algebra lesson. Each piece of the first bracket multiplies each piece of the second. That gives four pieces.",
+     "do": [
+      {
+       "eq": "m1",
+       "x": 400,
+       "y": 200,
+       "size": 32,
+       "parts": [
+        [
+         "(a + bi)(c + di)",
+         "l"
+        ],
+        [
+         "  =  ",
+         "is"
+        ],
+        [
+         "ac",
+         "t1",
+         null,
+         true
+        ],
+        [
+         " + adi",
+         "t2",
+         null,
+         true
+        ],
+        [
+         " + bci",
+         "t3",
+         null,
+         true
+        ],
+        [
+         " + bd",
+         "t4",
+         null,
+         true
+        ],
+        [
+         "i²",
+         "i2",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "m1",
+       "part": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "i2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now the one extra rule. Whenever you see i squared, swap it for minus one.",
+     "do": [
+      {
+       "hl": "m1",
+       "part": "i2",
+       "tone": "red"
+      },
+      {
+       "note": "sw",
+       "x": 400,
+       "y": 245,
+       "text": "i² → −1",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the last piece, b d i squared, becomes minus b d. That has no i left, so it joins the real part.",
+     "do": [
+      {
+       "hl": "m1",
+       "part": [
+        "t1",
+        "t4",
+        "i2"
+       ],
+       "tone": "blue"
+      },
+      {
+       "eq": "m2",
+       "x": 400,
+       "y": 300,
+       "size": 34,
+       "parts": [
+        [
+         "=  ",
+         "is"
+        ],
+        [
+         "(ac − bd)",
+         "re",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "(ad + bc)i",
+         "im",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And the two middle pieces both carry one i, so they gather into the imaginary part. Real with real, i with i.",
+     "do": [
+      {
+       "hl": "m1",
+       "part": [
+        "t2",
+        "t3"
+       ],
+       "tone": "amber"
+      },
+      {
+       "reveal": "m2",
+       "part": "im"
+      },
+      {
+       "hl": "m2",
+       "part": "im",
+       "tone": "amber"
+      },
+      {
+       "note": "rule",
+       "x": 400,
+       "y": 380,
+       "text": "expand the brackets, then swap i² for −1",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: multiply",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Work out two plus three i, times one minus i. Expand the brackets, then swap i squared for minus one. Pause and work it out.",
+     "ask": {
+      "q": "Compute (2 + 3i)(1 − i).",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 110,
+       "size": 50,
+       "parts": [
+        [
+         "(2 + 3i)(1 − i)",
+         "q"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, the four pieces. Two times one is two. Two times minus i is minus two i. Three i times one is three i. And three i times minus i is minus three i squared.",
+     "do": [
+      {
+       "eq": "s1",
+       "x": 400,
+       "y": 190,
+       "size": 40,
+       "parts": [
+        [
+         "2",
+         "a"
+        ],
+        [
+         " − 2i",
+         "b"
+        ],
+        [
+         " + 3i",
+         "c"
+        ],
+        [
+         " − 3i²",
+         "d"
+        ]
+       ]
+      },
+      {
+       "hl": "s1",
+       "part": "d",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now the swap. Minus three i squared is minus three times minus one, which is plus three.",
+     "do": [
+      {
+       "note": "sw",
+       "x": 400,
+       "y": 245,
+       "text": "−3i² = −3 × (−1) = +3",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Gather up. Real parts: two plus three is five. The i parts: minus two i plus three i is one i. So the answer is five plus i.",
+     "do": [
+      {
+       "hl": "s1"
+      },
+      {
+       "eq": "s2",
+       "x": 400,
+       "y": 320,
+       "size": 38,
+       "parts": [
+        [
+         "= ",
+         "is"
+        ],
+        [
+         "(2 + 3)",
+         "re",
+         "blue"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "(−2 + 3)i",
+         "im",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "eq": "s3",
+       "x": 400,
+       "y": 395,
+       "size": 44,
+       "parts": [
+        [
+         "= 5 + i",
+         "ans",
+         "green"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A point on a map",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the big picture idea. Ordinary numbers live on a line, running left and right. Where does the i part go? Give it its own direction, up and down.",
+     "do": [
+      {
+       "chart": "pq",
+       "x": 40,
+       "y": 72,
+       "w": 350,
+       "h": 350,
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "pl": 40,
+       "pr": 10,
+       "pt": 20,
+       "pb": 30,
+       "title": "",
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "yt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ]
+      },
+      {
+       "note": "re",
+       "chart": "pq",
+       "at": [
+        6,
+        0
+       ],
+       "text": "real →",
+       "size": 17,
+       "dx": -4,
+       "dy": -14,
+       "anchor": "end"
+      },
+      {
+       "note": "im",
+       "chart": "pq",
+       "at": [
+        0,
+        6
+       ],
+       "text": "imaginary ↑",
+       "size": 17,
+       "dx": 8,
+       "dy": 6,
+       "anchor": "start"
+      },
+      {
+       "note": "t",
+       "x": 590,
+       "y": 40,
+       "text": "the complex plane",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That flat map is called the complex plane. Across is the real part. Up is the imaginary part. It works exactly like plotting a point x, y on an ordinary graph.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 420,
+       "y": 80,
+       "w": 350,
+       "h": 100,
+       "text": "across = real part a",
+       "size": 22,
+       "sub": "up = imaginary part b",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So three plus four i is a place you can walk to. Three steps east, then four steps north.",
+     "do": [
+      {
+       "series": "a",
+       "chart": "pq",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         3,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 700,
+       "width": 3
+      },
+      {
+       "series": "b",
+       "chart": "pq",
+       "pts": [
+        [
+         3,
+         0
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       "tone": "amber",
+       "ms": 700,
+       "width": 3
+      },
+      {
+       "note": "la",
+       "chart": "pq",
+       "at": [
+        1.5,
+        0
+       ],
+       "text": "3 across",
+       "size": 17,
+       "dx": 0,
+       "dy": -14,
+       "tone": "blue"
+      },
+      {
+       "note": "lb",
+       "chart": "pq",
+       "at": [
+        3,
+        2
+       ],
+       "text": "4 up",
+       "size": 17,
+       "dx": 8,
+       "dy": 0,
+       "tone": "amber",
+       "anchor": "start"
+      },
+      {
+       "dot": "z",
+       "chart": "pq",
+       "at": [
+        3,
+        4
+       ],
+       "dx": 0,
+       "dy": -16,
+       "size": 18,
+       "text": "3 + 4i",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Like dropping a pin on a map, and saying: go three blocks east and four blocks north. That's one way to give directions to the spot.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 200,
+       "w": 350,
+       "h": 100,
+       "text": "Rectangular form",
+       "size": 22,
+       "sub": "a + bi: across, then up",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Distance: the modulus",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a second way to give directions. Just walk straight there. How far is that?",
+     "do": [
+      {
+       "chart": "pq",
+       "x": 40,
+       "y": 72,
+       "w": 350,
+       "h": 350,
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "pl": 40,
+       "pr": 10,
+       "pt": 20,
+       "pb": 30,
+       "title": "",
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "yt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ]
+      },
+      {
+       "note": "t",
+       "x": 590,
+       "y": 40,
+       "text": "how far from the start?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "series": "a",
+       "chart": "pq",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         3,
+         0
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "series": "b",
+       "chart": "pq",
+       "pts": [
+        [
+         3,
+         0
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "dot": "z",
+       "chart": "pq",
+       "at": [
+        3,
+        4
+       ],
+       "dx": 0,
+       "dy": -16,
+       "size": 18,
+       "text": "3 + 4i",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The straight line, the across and the up make a right-angled triangle. So it's Pythagoras.",
+     "do": [
+      {
+       "series": "r",
+       "chart": "pq",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       "tone": "green",
+       "ms": 900,
+       "width": 3.5
+      },
+      {
+       "eq": "e",
+       "x": 590,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "|z|",
+         "m",
+         "green"
+        ],
+        [
+         " = ",
+         "is"
+        ],
+        [
+         "√(",
+         "s1",
+         null,
+         true
+        ],
+        [
+         "a²",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "b²",
+         "b",
+         null,
+         true
+        ],
+        [
+         ")",
+         "s2",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Square the across, square the up, add them, and take the square root. That distance has a name, the modulus. We write it with two straight bars around z.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "s1",
+        "a",
+        "p",
+        "b",
+        "s2"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": [
+        "a",
+        "b"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "nm",
+       "x": 590,
+       "y": 160,
+       "text": "the modulus: distance from 0",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For three plus four i: three squared is nine, four squared is sixteen. Nine plus sixteen is twenty-five. And the square root of twenty-five is five.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "eq": "e2",
+       "x": 590,
+       "y": 230,
+       "size": 32,
+       "parts": [
+        [
+         "√(9 + 16)",
+         "a"
+        ],
+        [
+         " = √25",
+         "b"
+        ],
+        [
+         " = 5",
+         "c",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "l5",
+       "chart": "pq",
+       "at": [
+        1.5,
+        2
+       ],
+       "text": "5",
+       "size": 22,
+       "dx": -8,
+       "dy": -6,
+       "tone": "green",
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Three, four, five. The classic right-angled triangle. The modulus is never negative. Think of it as the size of the number.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 590,
+       "y": 300,
+       "text": "3, 4, 5: the classic triangle",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "n4",
+       "x": 590,
+       "y": 345,
+       "text": "|z| is never negative",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Direction: the argument",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The distance alone isn't enough. Lots of points are five away. We also need the direction.",
+     "do": [
+      {
+       "chart": "pq",
+       "x": 40,
+       "y": 72,
+       "w": 350,
+       "h": 350,
+       "xd": [
+        0,
+        6
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "pl": 40,
+       "pr": 10,
+       "pt": 20,
+       "pb": 30,
+       "title": "",
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "yt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ]
+      },
+      {
+       "note": "t",
+       "x": 590,
+       "y": 40,
+       "text": "which direction?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "series": "r",
+       "chart": "pq",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       "tone": "green",
+       "ms": 600,
+       "width": 3.5
+      },
+      {
+       "dot": "z",
+       "chart": "pq",
+       "at": [
+        3,
+        4
+       ],
+       "dx": 0,
+       "dy": -16,
+       "size": 18,
+       "text": "3 + 4i",
+       "tone": "green"
+      },
+      {
+       "series": "arc",
+       "chart": "pq",
+       "pts": [
+        [
+         1.2,
+         0.0
+        ],
+        [
+         1.1987,
+         0.0556
+        ],
+        [
+         1.1948,
+         0.1111
+        ],
+        [
+         1.1884,
+         0.1664
+        ],
+        [
+         1.1794,
+         0.2213
+        ],
+        [
+         1.1679,
+         0.2757
+        ],
+        [
+         1.1539,
+         0.3295
+        ],
+        [
+         1.1374,
+         0.3827
+        ],
+        [
+         1.1184,
+         0.435
+        ],
+        [
+         1.097,
+         0.4863
+        ],
+        [
+         1.0733,
+         0.5367
+        ],
+        [
+         1.0473,
+         0.5858
+        ],
+        [
+         1.019,
+         0.6337
+        ],
+        [
+         0.9885,
+         0.6803
+        ],
+        [
+         0.9559,
+         0.7254
+        ],
+        [
+         0.9213,
+         0.7689
+        ],
+        [
+         0.8847,
+         0.8108
+        ],
+        [
+         0.8461,
+         0.8509
+        ],
+        [
+         0.8058,
+         0.8892
+        ],
+        [
+         0.7637,
+         0.9256
+        ],
+        [
+         0.72,
+         0.96
+        ]
+       ],
+       "tone": "amber",
+       "ms": 600,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "The direction is the angle the line makes with the positive real axis, measured anticlockwise. It's called the argument, and we write it theta.",
+     "do": [
+      {
+       "note": "th",
+       "chart": "pq",
+       "at": [
+        1.35,
+        0.55
+       ],
+       "text": "θ",
+       "size": 22,
+       "dx": 0,
+       "dy": 0,
+       "tone": "amber",
+       "anchor": "start"
+      },
+      {
+       "eq": "e",
+       "x": 590,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "θ",
+         "th",
+         "amber"
+        ],
+        [
+         " = ",
+         "is"
+        ],
+        [
+         "tan⁻¹",
+         "f",
+         null,
+         true
+        ],
+        [
+         "(b / a)",
+         "r",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Up over across gives the tangent of the angle. So the inverse tangent, the button that undoes tangent, gives back the angle.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "f",
+        "r"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "r",
+       "tone": "blue"
+      },
+      {
+       "note": "ud",
+       "x": 590,
+       "y": 160,
+       "text": "up ÷ across → undo the tangent",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Four over three, through the inverse tangent, gives about 0.9273 radians. That's about 53.13 degrees. Radians are the angle units from the previous lesson. Both parts are positive here, so no adjustment is needed.",
+     "speak": "Four over three, through the inverse tangent, gives about nought point nine two seven three radians. That's about 53 point one three degrees. Radians are the angle units from the previous lesson. Both parts are positive here, so no adjustment is needed.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "an",
+       "x": 420,
+       "y": 200,
+       "w": 350,
+       "h": 90,
+       "text": "θ ≈ 0.9273 rad",
+       "size": 26,
+       "sub": "≈ 53.13°",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now we have the second set of directions. Walk five, in the direction 53.13 degrees. That's called polar form. Same spot, two descriptions.",
+     "speak": "Now we have the second set of directions. Walk five, in the direction 53 point one three degrees. That's called polar form. Same spot, two descriptions.",
+     "do": [
+      {
+       "box": "pf",
+       "x": 420,
+       "y": 310,
+       "w": 350,
+       "h": 100,
+       "text": "Polar form",
+       "size": 24,
+       "sub": "distance 5, angle 53.13°",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Back again, and a prediction",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Can we get back? Yes, with the unit circle from the previous lesson, scaled up by the distance. The across is the modulus times cos theta. The up is the modulus times sin theta.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from distance and angle back to across and up",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "a = |z| cos θ",
+         "a",
+         "blue"
+        ],
+        [
+         ",   ",
+         "gap"
+        ],
+        [
+         "b = |z| sin θ",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Check it. Five times cos of 53.13 degrees is about five times 0.6, which is three. Five times sin of 53.13 degrees is about five times 0.8, which is four. We're back at three plus four i.",
+     "speak": "Check it. Five times cos of 53 point one three degrees is about five times nought point six, which is three. Five times sin of 53 point one three degrees is about five times nought point eight, which is four. We're back at three plus four i.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 170,
+       "w": 320,
+       "h": 80,
+       "text": "5 × 0.6 = 3",
+       "size": 26,
+       "sub": "across",
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 170,
+       "w": 320,
+       "h": 80,
+       "text": "5 × 0.8 = 4",
+       "size": 26,
+       "sub": "up",
+       "tone": "amber"
+      },
+      {
+       "note": "ok",
+       "x": 400,
+       "y": 285,
+       "text": "back to 3 + 4i  ✓",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now predict. Three plus four i is five from the start. What about six plus eight i, with both parts doubled? What's the distance, and does the angle change? Pause and decide.",
+     "ask": {
+      "q": "3 + 4i is 5 away. How far is 6 + 8i? Does the angle change?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 160,
+       "y": 320,
+       "w": 480,
+       "h": 80,
+       "text": "6 + 8i:  distance?  angle?",
+       "size": 26,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Ten, and the angle stays at 53.13 degrees. Six squared plus eight squared is thirty-six plus sixty-four, which is one hundred. Its square root is ten. Doubling both parts just walks twice as far, in exactly the same direction.",
+     "speak": "Ten, and the angle stays at 53 point one three degrees. Six squared plus eight squared is thirty-six plus sixty-four, which is one hundred. Its square root is ten. Doubling both parts just walks twice as far, in exactly the same direction.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "a",
+       "x": 160,
+       "y": 320,
+       "w": 480,
+       "h": 80,
+       "text": "√(36 + 64) = √100 = 10",
+       "size": 24,
+       "sub": "same angle: 53.13°",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The quadrant trap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a trap that catches people. Say you need the angle of minus three minus four i. A spreadsheet works it out as the inverse tangent of b over a.",
+     "do": [
+      {
+       "chart": "pa",
+       "x": 40,
+       "y": 72,
+       "w": 350,
+       "h": 350,
+       "xd": [
+        -9,
+        9
+       ],
+       "yd": [
+        -9,
+        9
+       ],
+       "pl": 34,
+       "pr": 16,
+       "pt": 16,
+       "pb": 34,
+       "title": "",
+       "xt": [
+        [
+         -8,
+         "−8"
+        ],
+        [
+         -4,
+         "−4"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ],
+       "yt": [
+        [
+         -8,
+         "−8"
+        ],
+        [
+         -4,
+         "−4"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         8,
+         "8"
+        ]
+       ]
+      },
+      {
+       "series": "paax",
+       "chart": "pa",
+       "pts": [
+        [
+         -9,
+         0
+        ],
+        [
+         9,
+         0
+        ]
+       ],
+       "ms": 400,
+       "width": 2
+      },
+      {
+       "series": "paay",
+       "chart": "pa",
+       "pts": [
+        [
+         0,
+         -9
+        ],
+        [
+         0,
+         9
+        ]
+       ],
+       "ms": 400,
+       "width": 2
+      },
+      {
+       "note": "pare",
+       "chart": "pa",
+       "at": [
+        9,
+        0
+       ],
+       "text": "real",
+       "size": 16,
+       "dx": -4,
+       "dy": -12,
+       "anchor": "end"
+      },
+      {
+       "note": "paim",
+       "chart": "pa",
+       "at": [
+        0,
+        9
+       ],
+       "text": "imaginary",
+       "size": 16,
+       "dx": 6,
+       "dy": 8,
+       "anchor": "start"
+      },
+      {
+       "note": "t",
+       "x": 590,
+       "y": 40,
+       "text": "the quadrant trap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "dot": "w",
+       "chart": "pa",
+       "at": [
+        -3,
+        -4
+       ],
+       "dx": 0,
+       "dy": 18,
+       "size": 18,
+       "text": "−3 − 4i",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Minus four over minus three is the same as four over three. So the spreadsheet says 53.13 degrees. A colleague wants to use that number. What do you say? Pause and decide.",
+     "speak": "Minus four over minus three is the same as four over three. So the spreadsheet says 53 point one three degrees. A colleague wants to use that number. What do you say? Pause and decide.",
+     "ask": {
+      "q": "Use 53.13°, or check something first?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "ss",
+       "x": 420,
+       "y": 80,
+       "w": 350,
+       "h": 90,
+       "text": "spreadsheet: 53.13°",
+       "size": 22,
+       "sub": "(−4) ÷ (−3) = 4 ÷ 3",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Check the signs first. 53.13 degrees points up and to the right, at three plus four i. But this number has both parts negative. It sits down and to the left, in the third quarter of the plane, called the third quadrant.",
+     "speak": "Check the signs first. 53 point one three degrees points up and to the right, at three plus four i. But this number has both parts negative. It sits down and to the left, in the third quarter of the plane, called the third quadrant.",
+     "do": [
+      {
+       "dot": "r",
+       "chart": "pa",
+       "at": [
+        3,
+        4
+       ],
+       "dx": 0,
+       "dy": -16,
+       "size": 18,
+       "text": "3 + 4i",
+       "tone": "blue"
+      },
+      {
+       "series": "rw",
+       "chart": "pa",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "series": "rr",
+       "chart": "pa",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         -3,
+         -4
+        ]
+       ],
+       "tone": "red",
+       "ms": 700,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "So add 180 degrees. 53.13 plus 180 is 233.13 degrees, which is the same direction as minus 126.87 degrees. Check it by converting back: five cos of 233.13 degrees is minus three, and five sin of it is minus four.",
+     "speak": "So add 180 degrees. 53 point one three plus 180 is 233 point one three degrees, which is the same direction as minus 126 point eight seven degrees. Check it by converting back: five cos of 233 point one three degrees is minus three, and five sin of it is minus four.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 420,
+       "y": 190,
+       "w": 350,
+       "h": 90,
+       "text": "53.13° + 180° = 233.13°",
+       "size": 22,
+       "sub": "same as −126.87°",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Another one from the lesson. Minus eight plus six i has distance ten. A calculator's inverse tangent gives minus 36.87 degrees. But the real part is negative and the imaginary part positive, so it's in the second quadrant. Add 180, and you get 143.13 degrees.",
+     "speak": "Another one from the lesson. Minus eight plus six i has distance ten. A calculator's inverse tangent gives minus 36 point eight seven degrees. But the real part is negative and the imaginary part positive, so it's in the second quadrant. Add 180, and you get 143 point one three degrees.",
+     "do": [
+      {
+       "dot": "q2",
+       "chart": "pa",
+       "at": [
+        -8,
+        6
+       ],
+       "dx": 6,
+       "dy": -16,
+       "size": 18,
+       "text": "−8 + 6i",
+       "tone": "purple",
+       "anchor": "start"
+      },
+      {
+       "box": "q2b",
+       "x": 420,
+       "y": 300,
+       "w": 350,
+       "h": 90,
+       "text": "−36.87° + 180° = 143.13°",
+       "size": 22,
+       "sub": "second quadrant",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The trap fails silently. No error appears, just an angle on the wrong side. Two habits catch it. Use a two-argument arctangent, often called atan2, which checks the signs for you. And convert back to see if you get the number you started with.",
+     "speak": "The trap fails silently. No error appears, just an angle on the wrong side. Two habits catch it. Use a two-argument arctangent, often called a tan two, which checks the signs for you. And convert back to see if you get the number you started with.",
+     "do": [
+      {
+       "note": "fn",
+       "x": 595,
+       "y": 420,
+       "text": "use atan2, then convert back",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: minus one plus i",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. Find the modulus and the argument of minus one plus i. Watch the signs. Pause and work it out.",
+     "ask": {
+      "q": "Find the modulus and argument of z = −1 + i.",
+      "wait": 9
+     },
+     "do": [
+      {
+       "chart": "pb",
+       "x": 40,
+       "y": 72,
+       "w": 350,
+       "h": 350,
+       "xd": [
+        -1.6,
+        1.6
+       ],
+       "yd": [
+        -1.6,
+        1.6
+       ],
+       "pl": 34,
+       "pr": 16,
+       "pt": 16,
+       "pb": 34,
+       "title": "",
+       "xt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ]
+      },
+      {
+       "series": "pbax",
+       "chart": "pb",
+       "pts": [
+        [
+         -1.6,
+         0
+        ],
+        [
+         1.6,
+         0
+        ]
+       ],
+       "ms": 400,
+       "width": 2
+      },
+      {
+       "series": "pbay",
+       "chart": "pb",
+       "pts": [
+        [
+         0,
+         -1.6
+        ],
+        [
+         0,
+         1.6
+        ]
+       ],
+       "ms": 400,
+       "width": 2
+      },
+      {
+       "note": "pbre",
+       "chart": "pb",
+       "at": [
+        1.6,
+        0
+       ],
+       "text": "real",
+       "size": 16,
+       "dx": -4,
+       "dy": -12,
+       "anchor": "end"
+      },
+      {
+       "note": "pbim",
+       "chart": "pb",
+       "at": [
+        0,
+        1.6
+       ],
+       "text": "imaginary",
+       "size": 16,
+       "dx": 6,
+       "dy": 8,
+       "anchor": "start"
+      },
+      {
+       "note": "t",
+       "x": 590,
+       "y": 40,
+       "text": "your turn",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "dot": "z",
+       "chart": "pb",
+       "at": [
+        -1,
+        1
+       ],
+       "dx": 0,
+       "dy": -16,
+       "size": 18,
+       "text": "−1 + i",
+       "tone": "green"
+      },
+      {
+       "box": "q",
+       "x": 420,
+       "y": 80,
+       "w": 350,
+       "h": 80,
+       "text": "z = −1 + i",
+       "size": 24,
+       "sub": "modulus?  argument?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The modulus: minus one squared is one, plus one squared is one. That's two. The square root of two is about 1.414.",
+     "speak": "The modulus: minus one squared is one, plus one squared is one. That's two. The square root of two is about 1 point four one four.",
+     "do": [
+      {
+       "series": "r",
+       "chart": "pb",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         -1,
+         1
+        ]
+       ],
+       "tone": "green",
+       "ms": 700,
+       "width": 3.5
+      },
+      {
+       "box": "m",
+       "x": 420,
+       "y": 180,
+       "w": 350,
+       "h": 80,
+       "text": "|z| = √(1 + 1) = √2",
+       "size": 24,
+       "sub": "≈ 1.414",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "For the angle, the real part is negative and the imaginary part is positive. So it's in the second quadrant, up and to the left, and the raw inverse tangent needs adjusting. The correct argument is 135 degrees, which is three quarters of pi radians.",
+     "do": [
+      {
+       "series": "arc",
+       "chart": "pb",
+       "pts": [
+        [
+         0.45,
+         0.0
+        ],
+        [
+         0.4478,
+         0.0441
+        ],
+        [
+         0.4414,
+         0.0878
+        ],
+        [
+         0.4306,
+         0.1306
+        ],
+        [
+         0.4157,
+         0.1722
+        ],
+        [
+         0.3969,
+         0.2121
+        ],
+        [
+         0.3742,
+         0.25
+        ],
+        [
+         0.3479,
+         0.2855
+        ],
+        [
+         0.3182,
+         0.3182
+        ],
+        [
+         0.2855,
+         0.3479
+        ],
+        [
+         0.25,
+         0.3742
+        ],
+        [
+         0.2121,
+         0.3969
+        ],
+        [
+         0.1722,
+         0.4157
+        ],
+        [
+         0.1306,
+         0.4306
+        ],
+        [
+         0.0878,
+         0.4414
+        ],
+        [
+         0.0441,
+         0.4478
+        ],
+        [
+         0.0,
+         0.45
+        ],
+        [
+         -0.0441,
+         0.4478
+        ],
+        [
+         -0.0878,
+         0.4414
+        ],
+        [
+         -0.1306,
+         0.4306
+        ],
+        [
+         -0.1722,
+         0.4157
+        ],
+        [
+         -0.2121,
+         0.3969
+        ],
+        [
+         -0.25,
+         0.3742
+        ],
+        [
+         -0.2855,
+         0.3479
+        ],
+        [
+         -0.3182,
+         0.3182
+        ]
+       ],
+       "tone": "amber",
+       "ms": 600,
+       "width": 3
+      },
+      {
+       "box": "a",
+       "x": 420,
+       "y": 280,
+       "w": 350,
+       "h": 80,
+       "text": "θ = 135° = 3π/4 rad",
+       "size": 24,
+       "sub": "second quadrant",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Check by converting back. Root two times cos of 135 degrees is minus one. Root two times sin of 135 degrees is one. It matches.",
+     "do": [
+      {
+       "note": "ck",
+       "x": 595,
+       "y": 400,
+       "text": "back to −1 + i  ✓",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Euler's formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the famous one. Picture two toys. A toy car that drives straight ahead, always growing faster. That's the exponential, e to the x, from the previous lesson. And a spinning top that goes round and round. That's cosine and sine.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two toys, the same gears",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "car",
+       "name": "up",
+       "x": 140,
+       "y": 90,
+       "s": 1.0,
+       "label": "growth: e to the x",
+       "tone": "green"
+      },
+      {
+       "icon": "top",
+       "name": "clock",
+       "x": 560,
+       "y": 90,
+       "s": 1.0,
+       "label": "rotation: cos and sin",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "They look completely different. Euler's formula says they're secretly built from the exact same gears.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 300,
+       "size": 52,
+       "parts": [
+        [
+         "e^(iθ)",
+         "l",
+         "green"
+        ],
+        [
+         "  =  ",
+         "is",
+         null,
+         true
+        ],
+        [
+         "cos θ",
+         "c",
+         "purple",
+         true
+        ],
+        [
+         " + i ",
+         "i",
+         null,
+         true
+        ],
+        [
+         "sin θ",
+         "s",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the left, e is raised to an imaginary power, i times theta. On the right, a cosine plus i times a sine. Growth on one side. Rotation on the other.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "is",
+        "c",
+        "i",
+        "s"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "l",
+       "tone": "green"
+      },
+      {
+       "hl": "e",
+       "part": [
+        "c",
+        "s"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And what is cos theta plus i sin theta? Across is cos theta, up is sin theta. That's a point at distance exactly one, at angle theta. A point on the unit circle.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "uc",
+       "x": 400,
+       "y": 390,
+       "text": "a point on the circle of radius 1, at angle θ",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Round the circle",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's draw it. Here's the circle of radius one. As theta grows, e to the i theta just walks round the circle.",
+     "do": [
+      {
+       "chart": "uc",
+       "x": 40,
+       "y": 72,
+       "w": 350,
+       "h": 350,
+       "xd": [
+        -1.45,
+        1.45
+       ],
+       "yd": [
+        -1.45,
+        1.45
+       ],
+       "pl": 16,
+       "pr": 16,
+       "pt": 16,
+       "pb": 16,
+       "title": ""
+      },
+      {
+       "series": "ux",
+       "chart": "uc",
+       "pts": [
+        [
+         -1.45,
+         0
+        ],
+        [
+         1.45,
+         0
+        ]
+       ],
+       "ms": 400,
+       "width": 2
+      },
+      {
+       "series": "uy",
+       "chart": "uc",
+       "pts": [
+        [
+         0,
+         -1.45
+        ],
+        [
+         0,
+         1.45
+        ]
+       ],
+       "ms": 400,
+       "width": 2
+      },
+      {
+       "series": "cir",
+       "chart": "uc",
+       "pts": [
+        [
+         1.0,
+         0.0
+        ],
+        [
+         0.9979,
+         0.0654
+        ],
+        [
+         0.9914,
+         0.1305
+        ],
+        [
+         0.9808,
+         0.1951
+        ],
+        [
+         0.9659,
+         0.2588
+        ],
+        [
+         0.9469,
+         0.3214
+        ],
+        [
+         0.9239,
+         0.3827
+        ],
+        [
+         0.8969,
+         0.4423
+        ],
+        [
+         0.866,
+         0.5
+        ],
+        [
+         0.8315,
+         0.5556
+        ],
+        [
+         0.7934,
+         0.6088
+        ],
+        [
+         0.7518,
+         0.6593
+        ],
+        [
+         0.7071,
+         0.7071
+        ],
+        [
+         0.6593,
+         0.7518
+        ],
+        [
+         0.6088,
+         0.7934
+        ],
+        [
+         0.5556,
+         0.8315
+        ],
+        [
+         0.5,
+         0.866
+        ],
+        [
+         0.4423,
+         0.8969
+        ],
+        [
+         0.3827,
+         0.9239
+        ],
+        [
+         0.3214,
+         0.9469
+        ],
+        [
+         0.2588,
+         0.9659
+        ],
+        [
+         0.1951,
+         0.9808
+        ],
+        [
+         0.1305,
+         0.9914
+        ],
+        [
+         0.0654,
+         0.9979
+        ],
+        [
+         0.0,
+         1.0
+        ],
+        [
+         -0.0654,
+         0.9979
+        ],
+        [
+         -0.1305,
+         0.9914
+        ],
+        [
+         -0.1951,
+         0.9808
+        ],
+        [
+         -0.2588,
+         0.9659
+        ],
+        [
+         -0.3214,
+         0.9469
+        ],
+        [
+         -0.3827,
+         0.9239
+        ],
+        [
+         -0.4423,
+         0.8969
+        ],
+        [
+         -0.5,
+         0.866
+        ],
+        [
+         -0.5556,
+         0.8315
+        ],
+        [
+         -0.6088,
+         0.7934
+        ],
+        [
+         -0.6593,
+         0.7518
+        ],
+        [
+         -0.7071,
+         0.7071
+        ],
+        [
+         -0.7518,
+         0.6593
+        ],
+        [
+         -0.7934,
+         0.6088
+        ],
+        [
+         -0.8315,
+         0.5556
+        ],
+        [
+         -0.866,
+         0.5
+        ],
+        [
+         -0.8969,
+         0.4423
+        ],
+        [
+         -0.9239,
+         0.3827
+        ],
+        [
+         -0.9469,
+         0.3214
+        ],
+        [
+         -0.9659,
+         0.2588
+        ],
+        [
+         -0.9808,
+         0.1951
+        ],
+        [
+         -0.9914,
+         0.1305
+        ],
+        [
+         -0.9979,
+         0.0654
+        ],
+        [
+         -1.0,
+         0.0
+        ],
+        [
+         -0.9979,
+         -0.0654
+        ],
+        [
+         -0.9914,
+         -0.1305
+        ],
+        [
+         -0.9808,
+         -0.1951
+        ],
+        [
+         -0.9659,
+         -0.2588
+        ],
+        [
+         -0.9469,
+         -0.3214
+        ],
+        [
+         -0.9239,
+         -0.3827
+        ],
+        [
+         -0.8969,
+         -0.4423
+        ],
+        [
+         -0.866,
+         -0.5
+        ],
+        [
+         -0.8315,
+         -0.5556
+        ],
+        [
+         -0.7934,
+         -0.6088
+        ],
+        [
+         -0.7518,
+         -0.6593
+        ],
+        [
+         -0.7071,
+         -0.7071
+        ],
+        [
+         -0.6593,
+         -0.7518
+        ],
+        [
+         -0.6088,
+         -0.7934
+        ],
+        [
+         -0.5556,
+         -0.8315
+        ],
+        [
+         -0.5,
+         -0.866
+        ],
+        [
+         -0.4423,
+         -0.8969
+        ],
+        [
+         -0.3827,
+         -0.9239
+        ],
+        [
+         -0.3214,
+         -0.9469
+        ],
+        [
+         -0.2588,
+         -0.9659
+        ],
+        [
+         -0.1951,
+         -0.9808
+        ],
+        [
+         -0.1305,
+         -0.9914
+        ],
+        [
+         -0.0654,
+         -0.9979
+        ],
+        [
+         -0.0,
+         -1.0
+        ],
+        [
+         0.0654,
+         -0.9979
+        ],
+        [
+         0.1305,
+         -0.9914
+        ],
+        [
+         0.1951,
+         -0.9808
+        ],
+        [
+         0.2588,
+         -0.9659
+        ],
+        [
+         0.3214,
+         -0.9469
+        ],
+        [
+         0.3827,
+         -0.9239
+        ],
+        [
+         0.4423,
+         -0.8969
+        ],
+        [
+         0.5,
+         -0.866
+        ],
+        [
+         0.5556,
+         -0.8315
+        ],
+        [
+         0.6088,
+         -0.7934
+        ],
+        [
+         0.6593,
+         -0.7518
+        ],
+        [
+         0.7071,
+         -0.7071
+        ],
+        [
+         0.7518,
+         -0.6593
+        ],
+        [
+         0.7934,
+         -0.6088
+        ],
+        [
+         0.8315,
+         -0.5556
+        ],
+        [
+         0.866,
+         -0.5
+        ],
+        [
+         0.8969,
+         -0.4423
+        ],
+        [
+         0.9239,
+         -0.3827
+        ],
+        [
+         0.9469,
+         -0.3214
+        ],
+        [
+         0.9659,
+         -0.2588
+        ],
+        [
+         0.9808,
+         -0.1951
+        ],
+        [
+         0.9914,
+         -0.1305
+        ],
+        [
+         0.9979,
+         -0.0654
+        ],
+        [
+         1.0,
+         -0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400,
+       "width": 3
+      },
+      {
+       "note": "t",
+       "x": 590,
+       "y": 40,
+       "text": "e^(iθ) walks round the circle",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "dot": "p0",
+       "chart": "uc",
+       "at": [
+        1,
+        0
+       ],
+       "dx": 8,
+       "dy": -14,
+       "size": 18,
+       "text": "1",
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "series": "rad",
+       "chart": "uc",
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         0.5999961743944295,
+         0.8000028691898856
+        ]
+       ],
+       "tone": "green",
+       "ms": 700,
+       "width": 3
+      },
+      {
+       "dot": "pt",
+       "chart": "uc",
+       "at": [
+        0.6,
+        0.8
+       ],
+       "dx": 8,
+       "dy": -12,
+       "size": 18,
+       "text": "angle θ",
+       "tone": "green",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So any complex number can be written as a distance times e to the i theta. Our three plus four i is five times e to the i times 0.9273. The circle picture just scaled up to radius five.",
+     "speak": "So any complex number can be written as a distance times e to the i theta. Our three plus four i is five times e to the i times nought point nine two seven three. The circle picture just scaled up to radius five.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 420,
+       "y": 80,
+       "w": 350,
+       "h": 110,
+       "text": "z = |z| e^(iθ)",
+       "size": 24,
+       "sub": "3 + 4i = 5 e^(i·0.9273)",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One warning. In this formula theta must be in radians, not degrees. It's the same radians-only rule as for sine and cosine in the previous lesson, because the formula is built from them.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 420,
+       "y": 220,
+       "w": 350,
+       "h": 110,
+       "text": "θ in radians",
+       "size": 24,
+       "sub": "never degrees here",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where it comes from: an endless sum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where does this come from? Here's the sketch. The full version is built in the Calculus for Finance lesson. Start with e to the x, written as an endless sum of powers.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where Euler's formula comes from",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 105,
+       "size": 34,
+       "parts": [
+        [
+         "e^x = ",
+         "l"
+        ],
+        [
+         "1 + x + x²/2! + x³/3! + x⁴/4! + …",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "You don't need to derive that today. The exclamation mark is a factorial. Three factorial means three times two times one, which is six.",
+     "do": [
+      {
+       "note": "fa",
+       "x": 400,
+       "y": 150,
+       "text": "3! = 3 × 2 × 1 = 6",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now the clever bit. Feed in an imaginary input. Everywhere you see x, put i theta. Now every term carries a power of i.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 215,
+       "size": 28,
+       "parts": [
+        [
+         "e^(iθ) = 1 + ",
+         "l"
+        ],
+        [
+         "iθ",
+         "a",
+         "amber"
+        ],
+        [
+         " + ",
+         "p1"
+        ],
+        [
+         "(iθ)²",
+         "b",
+         "amber"
+        ],
+        [
+         "/2! + ",
+         "p2"
+        ],
+        [
+         "(iθ)³",
+         "c",
+         "amber"
+        ],
+        [
+         "/3! + ",
+         "p3"
+        ],
+        [
+         "(iθ)⁴",
+         "d",
+         "amber"
+        ],
+        [
+         "/4! + …",
+         "p4"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Powers of i follow a pattern. i to the one is i. i squared is minus one. i cubed is minus i. i to the four is one. And then the pattern repeats every four.",
+     "do": [
+      {
+       "hl": "e2",
+       "part": [
+        "a",
+        "b",
+        "c",
+        "d"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "c1",
+       "x": 50,
+       "y": 270,
+       "w": 155,
+       "h": 70,
+       "text": "i¹ = i",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "c2",
+       "x": 235,
+       "y": 270,
+       "w": 155,
+       "h": 70,
+       "text": "i² = −1",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 420,
+       "y": 270,
+       "w": 155,
+       "h": 70,
+       "text": "i³ = −i",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "c4",
+       "x": 605,
+       "y": 270,
+       "w": 155,
+       "h": 70,
+       "text": "i⁴ = 1",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "rep",
+       "x": 400,
+       "y": 375,
+       "text": "... then it repeats every four",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Notice the pattern. Even powers, two and four, give plain numbers, with no i left. Odd powers, one and three, keep exactly one i.",
+     "do": [
+      {
+       "hl": "e2"
+      },
+      {
+       "pulse": "c2"
+      },
+      {
+       "pulse": "c4"
+      },
+      {
+       "note": "ev",
+       "x": 400,
+       "y": 415,
+       "text": "even powers: no i left  ·  odd powers: one i left",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two brackets: cosine and sine",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Simplify each power of i. The terms become one, plus i theta, minus theta squared over two factorial, minus i theta cubed over three factorial, plus theta to the four over four factorial, and so on.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "sort the terms into two piles",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "e^(iθ) = ",
+         "l"
+        ],
+        [
+         "1",
+         "a"
+        ],
+        [
+         " + iθ",
+         "b"
+        ],
+        [
+         " − θ²/2!",
+         "c"
+        ],
+        [
+         " − iθ³/3!",
+         "d"
+        ],
+        [
+         " + θ⁴/4!",
+         "f"
+        ],
+        [
+         " + …",
+         "g"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now gather into two piles. The terms with no i, in one bracket.",
+     "do": [
+      {
+       "hl": "e",
+       "part": [
+        "a",
+        "c",
+        "f"
+       ],
+       "tone": "purple"
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 210,
+       "size": 30,
+       "parts": [
+        [
+         "(1 − θ²/2! + θ⁴/4! − …)",
+         "re",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And the terms with an i in another, with the i pulled out in front.",
+     "do": [
+      {
+       "hl": "e",
+       "part": [
+        "b",
+        "d"
+       ],
+       "tone": "amber"
+      },
+      {
+       "eq": "i",
+       "x": 400,
+       "y": 280,
+       "size": 30,
+       "parts": [
+        [
+         "+ i ",
+         "i"
+        ],
+        [
+         "(θ − θ³/3! + …)",
+         "im",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's the surprise. Those two brackets are exactly the endless sums for cosine and for sine. Term for term.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "note": "nc",
+       "x": 650,
+       "y": 210,
+       "text": "= cos θ",
+       "size": 24,
+       "tone": "purple",
+       "anchor": "start"
+      },
+      {
+       "note": "ns",
+       "x": 650,
+       "y": 280,
+       "text": "= sin θ",
+       "size": 24,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So it's not a coincidence. It's what happens when i's repeating powers go into the same sum that defines e to the x. And that is Euler's formula.",
+     "do": [
+      {
+       "eq": "eu",
+       "x": 400,
+       "y": 370,
+       "size": 44,
+       "parts": [
+        [
+         "e^(iθ) = cos θ + i sin θ",
+         "a",
+         "green"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A quarter turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's use it. What is e to the i times pi over two? Pi over two radians is a quarter turn, ninety degrees. Use Euler's formula. Pause and decide which number it lands on.",
+     "ask": {
+      "q": "Using Euler's formula, what is e^(iπ/2)?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "chart": "uc",
+       "x": 40,
+       "y": 72,
+       "w": 350,
+       "h": 350,
+       "xd": [
+        -1.45,
+        1.45
+       ],
+       "yd": [
+        -1.45,
+        1.45
+       ],
+       "pl": 16,
+       "pr": 16,
+       "pt": 16,
+       "pb": 16,
+       "title": ""
+      },
+      {
+       "series": "ux",
+       "chart": "uc",
+       "pts": [
+        [
+         -1.45,
+         0
+        ],
+        [
+         1.45,
+         0
+        ]
+       ],
+       "ms": 400,
+       "width": 2
+      },
+      {
+       "series": "uy",
+       "chart": "uc",
+       "pts": [
+        [
+         0,
+         -1.45
+        ],
+        [
+         0,
+         1.45
+        ]
+       ],
+       "ms": 400,
+       "width": 2
+      },
+      {
+       "series": "cir",
+       "chart": "uc",
+       "pts": [
+        [
+         1.0,
+         0.0
+        ],
+        [
+         0.9979,
+         0.0654
+        ],
+        [
+         0.9914,
+         0.1305
+        ],
+        [
+         0.9808,
+         0.1951
+        ],
+        [
+         0.9659,
+         0.2588
+        ],
+        [
+         0.9469,
+         0.3214
+        ],
+        [
+         0.9239,
+         0.3827
+        ],
+        [
+         0.8969,
+         0.4423
+        ],
+        [
+         0.866,
+         0.5
+        ],
+        [
+         0.8315,
+         0.5556
+        ],
+        [
+         0.7934,
+         0.6088
+        ],
+        [
+         0.7518,
+         0.6593
+        ],
+        [
+         0.7071,
+         0.7071
+        ],
+        [
+         0.6593,
+         0.7518
+        ],
+        [
+         0.6088,
+         0.7934
+        ],
+        [
+         0.5556,
+         0.8315
+        ],
+        [
+         0.5,
+         0.866
+        ],
+        [
+         0.4423,
+         0.8969
+        ],
+        [
+         0.3827,
+         0.9239
+        ],
+        [
+         0.3214,
+         0.9469
+        ],
+        [
+         0.2588,
+         0.9659
+        ],
+        [
+         0.1951,
+         0.9808
+        ],
+        [
+         0.1305,
+         0.9914
+        ],
+        [
+         0.0654,
+         0.9979
+        ],
+        [
+         0.0,
+         1.0
+        ],
+        [
+         -0.0654,
+         0.9979
+        ],
+        [
+         -0.1305,
+         0.9914
+        ],
+        [
+         -0.1951,
+         0.9808
+        ],
+        [
+         -0.2588,
+         0.9659
+        ],
+        [
+         -0.3214,
+         0.9469
+        ],
+        [
+         -0.3827,
+         0.9239
+        ],
+        [
+         -0.4423,
+         0.8969
+        ],
+        [
+         -0.5,
+         0.866
+        ],
+        [
+         -0.5556,
+         0.8315
+        ],
+        [
+         -0.6088,
+         0.7934
+        ],
+        [
+         -0.6593,
+         0.7518
+        ],
+        [
+         -0.7071,
+         0.7071
+        ],
+        [
+         -0.7518,
+         0.6593
+        ],
+        [
+         -0.7934,
+         0.6088
+        ],
+        [
+         -0.8315,
+         0.5556
+        ],
+        [
+         -0.866,
+         0.5
+        ],
+        [
+         -0.8969,
+         0.4423
+        ],
+        [
+         -0.9239,
+         0.3827
+        ],
+        [
+         -0.9469,
+         0.3214
+        ],
+        [
+         -0.9659,
+         0.2588
+        ],
+        [
+         -0.9808,
+         0.1951
+        ],
+        [
+         -0.9914,
+         0.1305
+        ],
+        [
+         -0.9979,
+         0.0654
+        ],
+        [
+         -1.0,
+         0.0
+        ],
+        [
+         -0.9979,
+         -0.0654
+        ],
+        [
+         -0.9914,
+         -0.1305
+        ],
+        [
+         -0.9808,
+         -0.1951
+        ],
+        [
+         -0.9659,
+         -0.2588
+        ],
+        [
+         -0.9469,
+         -0.3214
+        ],
+        [
+         -0.9239,
+         -0.3827
+        ],
+        [
+         -0.8969,
+         -0.4423
+        ],
+        [
+         -0.866,
+         -0.5
+        ],
+        [
+         -0.8315,
+         -0.5556
+        ],
+        [
+         -0.7934,
+         -0.6088
+        ],
+        [
+         -0.7518,
+         -0.6593
+        ],
+        [
+         -0.7071,
+         -0.7071
+        ],
+        [
+         -0.6593,
+         -0.7518
+        ],
+        [
+         -0.6088,
+         -0.7934
+        ],
+        [
+         -0.5556,
+         -0.8315
+        ],
+        [
+         -0.5,
+         -0.866
+        ],
+        [
+         -0.4423,
+         -0.8969
+        ],
+        [
+         -0.3827,
+         -0.9239
+        ],
+        [
+         -0.3214,
+         -0.9469
+        ],
+        [
+         -0.2588,
+         -0.9659
+        ],
+        [
+         -0.1951,
+         -0.9808
+        ],
+        [
+         -0.1305,
+         -0.9914
+        ],
+        [
+         -0.0654,
+         -0.9979
+        ],
+        [
+         -0.0,
+         -1.0
+        ],
+        [
+         0.0654,
+         -0.9979
+        ],
+        [
+         0.1305,
+         -0.9914
+        ],
+        [
+         0.1951,
+         -0.9808
+        ],
+        [
+         0.2588,
+         -0.9659
+        ],
+        [
+         0.3214,
+         -0.9469
+        ],
+        [
+         0.3827,
+         -0.9239
+        ],
+        [
+         0.4423,
+         -0.8969
+        ],
+        [
+         0.5,
+         -0.866
+        ],
+        [
+         0.5556,
+         -0.8315
+        ],
+        [
+         0.6088,
+         -0.7934
+        ],
+        [
+         0.6593,
+         -0.7518
+        ],
+        [
+         0.7071,
+         -0.7071
+        ],
+        [
+         0.7518,
+         -0.6593
+        ],
+        [
+         0.7934,
+         -0.6088
+        ],
+        [
+         0.8315,
+         -0.5556
+        ],
+        [
+         0.866,
+         -0.5
+        ],
+        [
+         0.8969,
+         -0.4423
+        ],
+        [
+         0.9239,
+         -0.3827
+        ],
+        [
+         0.9469,
+         -0.3214
+        ],
+        [
+         0.9659,
+         -0.2588
+        ],
+        [
+         0.9808,
+         -0.1951
+        ],
+        [
+         0.9914,
+         -0.1305
+        ],
+        [
+         0.9979,
+         -0.0654
+        ],
+        [
+         1.0,
+         -0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400,
+       "width": 3
+      },
+      {
+       "note": "t",
+       "x": 590,
+       "y": 40,
+       "text": "a quarter turn",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "dot": "p0",
+       "chart": "uc",
+       "at": [
+        1,
+        0
+       ],
+       "dx": 8,
+       "dy": -14,
+       "size": 18,
+       "text": "1",
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "box": "q",
+       "x": 420,
+       "y": 80,
+       "w": 350,
+       "h": 80,
+       "text": "e^(iπ/2) = ?",
+       "size": 24,
+       "sub": "π/2 = a quarter turn",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Cos of pi over two is zero. Sin of pi over two is one. So it's zero plus i times one, which is just i.",
+     "do": [
+      {
+       "series": "arc",
+       "chart": "uc",
+       "pts": [
+        [
+         1.0,
+         0.0
+        ],
+        [
+         0.9979,
+         0.0654
+        ],
+        [
+         0.9914,
+         0.1305
+        ],
+        [
+         0.9808,
+         0.1951
+        ],
+        [
+         0.9659,
+         0.2588
+        ],
+        [
+         0.9469,
+         0.3214
+        ],
+        [
+         0.9239,
+         0.3827
+        ],
+        [
+         0.8969,
+         0.4423
+        ],
+        [
+         0.866,
+         0.5
+        ],
+        [
+         0.8315,
+         0.5556
+        ],
+        [
+         0.7934,
+         0.6088
+        ],
+        [
+         0.7518,
+         0.6593
+        ],
+        [
+         0.7071,
+         0.7071
+        ],
+        [
+         0.6593,
+         0.7518
+        ],
+        [
+         0.6088,
+         0.7934
+        ],
+        [
+         0.5556,
+         0.8315
+        ],
+        [
+         0.5,
+         0.866
+        ],
+        [
+         0.4423,
+         0.8969
+        ],
+        [
+         0.3827,
+         0.9239
+        ],
+        [
+         0.3214,
+         0.9469
+        ],
+        [
+         0.2588,
+         0.9659
+        ],
+        [
+         0.1951,
+         0.9808
+        ],
+        [
+         0.1305,
+         0.9914
+        ],
+        [
+         0.0654,
+         0.9979
+        ],
+        [
+         0.0,
+         1.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 900,
+       "width": 5
+      },
+      {
+       "dot": "pi2",
+       "chart": "uc",
+       "at": [
+        0,
+        1
+       ],
+       "dx": 12,
+       "dy": -8,
+       "size": 18,
+       "text": "i",
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "box": "a",
+       "x": 420,
+       "y": 180,
+       "w": 350,
+       "h": 90,
+       "text": "cos(π/2) + i sin(π/2)",
+       "size": 22,
+       "sub": "= 0 + i(1) = i",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A quarter turn round the circle from one lands exactly on the imaginary unit itself. Straight up.",
+     "do": [
+      {
+       "note": "n",
+       "x": 595,
+       "y": 320,
+       "text": "a quarter turn from 1 lands on i",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Euler's identity",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now go halfway round. Set theta equal to pi, a half turn. Cos of pi is minus one, and sin of pi is zero.",
+     "do": [
+      {
+       "chart": "uc",
+       "x": 40,
+       "y": 72,
+       "w": 350,
+       "h": 350,
+       "xd": [
+        -1.45,
+        1.45
+       ],
+       "yd": [
+        -1.45,
+        1.45
+       ],
+       "pl": 16,
+       "pr": 16,
+       "pt": 16,
+       "pb": 16,
+       "title": ""
+      },
+      {
+       "series": "ux",
+       "chart": "uc",
+       "pts": [
+        [
+         -1.45,
+         0
+        ],
+        [
+         1.45,
+         0
+        ]
+       ],
+       "ms": 400,
+       "width": 2
+      },
+      {
+       "series": "uy",
+       "chart": "uc",
+       "pts": [
+        [
+         0,
+         -1.45
+        ],
+        [
+         0,
+         1.45
+        ]
+       ],
+       "ms": 400,
+       "width": 2
+      },
+      {
+       "series": "cir",
+       "chart": "uc",
+       "pts": [
+        [
+         1.0,
+         0.0
+        ],
+        [
+         0.9979,
+         0.0654
+        ],
+        [
+         0.9914,
+         0.1305
+        ],
+        [
+         0.9808,
+         0.1951
+        ],
+        [
+         0.9659,
+         0.2588
+        ],
+        [
+         0.9469,
+         0.3214
+        ],
+        [
+         0.9239,
+         0.3827
+        ],
+        [
+         0.8969,
+         0.4423
+        ],
+        [
+         0.866,
+         0.5
+        ],
+        [
+         0.8315,
+         0.5556
+        ],
+        [
+         0.7934,
+         0.6088
+        ],
+        [
+         0.7518,
+         0.6593
+        ],
+        [
+         0.7071,
+         0.7071
+        ],
+        [
+         0.6593,
+         0.7518
+        ],
+        [
+         0.6088,
+         0.7934
+        ],
+        [
+         0.5556,
+         0.8315
+        ],
+        [
+         0.5,
+         0.866
+        ],
+        [
+         0.4423,
+         0.8969
+        ],
+        [
+         0.3827,
+         0.9239
+        ],
+        [
+         0.3214,
+         0.9469
+        ],
+        [
+         0.2588,
+         0.9659
+        ],
+        [
+         0.1951,
+         0.9808
+        ],
+        [
+         0.1305,
+         0.9914
+        ],
+        [
+         0.0654,
+         0.9979
+        ],
+        [
+         0.0,
+         1.0
+        ],
+        [
+         -0.0654,
+         0.9979
+        ],
+        [
+         -0.1305,
+         0.9914
+        ],
+        [
+         -0.1951,
+         0.9808
+        ],
+        [
+         -0.2588,
+         0.9659
+        ],
+        [
+         -0.3214,
+         0.9469
+        ],
+        [
+         -0.3827,
+         0.9239
+        ],
+        [
+         -0.4423,
+         0.8969
+        ],
+        [
+         -0.5,
+         0.866
+        ],
+        [
+         -0.5556,
+         0.8315
+        ],
+        [
+         -0.6088,
+         0.7934
+        ],
+        [
+         -0.6593,
+         0.7518
+        ],
+        [
+         -0.7071,
+         0.7071
+        ],
+        [
+         -0.7518,
+         0.6593
+        ],
+        [
+         -0.7934,
+         0.6088
+        ],
+        [
+         -0.8315,
+         0.5556
+        ],
+        [
+         -0.866,
+         0.5
+        ],
+        [
+         -0.8969,
+         0.4423
+        ],
+        [
+         -0.9239,
+         0.3827
+        ],
+        [
+         -0.9469,
+         0.3214
+        ],
+        [
+         -0.9659,
+         0.2588
+        ],
+        [
+         -0.9808,
+         0.1951
+        ],
+        [
+         -0.9914,
+         0.1305
+        ],
+        [
+         -0.9979,
+         0.0654
+        ],
+        [
+         -1.0,
+         0.0
+        ],
+        [
+         -0.9979,
+         -0.0654
+        ],
+        [
+         -0.9914,
+         -0.1305
+        ],
+        [
+         -0.9808,
+         -0.1951
+        ],
+        [
+         -0.9659,
+         -0.2588
+        ],
+        [
+         -0.9469,
+         -0.3214
+        ],
+        [
+         -0.9239,
+         -0.3827
+        ],
+        [
+         -0.8969,
+         -0.4423
+        ],
+        [
+         -0.866,
+         -0.5
+        ],
+        [
+         -0.8315,
+         -0.5556
+        ],
+        [
+         -0.7934,
+         -0.6088
+        ],
+        [
+         -0.7518,
+         -0.6593
+        ],
+        [
+         -0.7071,
+         -0.7071
+        ],
+        [
+         -0.6593,
+         -0.7518
+        ],
+        [
+         -0.6088,
+         -0.7934
+        ],
+        [
+         -0.5556,
+         -0.8315
+        ],
+        [
+         -0.5,
+         -0.866
+        ],
+        [
+         -0.4423,
+         -0.8969
+        ],
+        [
+         -0.3827,
+         -0.9239
+        ],
+        [
+         -0.3214,
+         -0.9469
+        ],
+        [
+         -0.2588,
+         -0.9659
+        ],
+        [
+         -0.1951,
+         -0.9808
+        ],
+        [
+         -0.1305,
+         -0.9914
+        ],
+        [
+         -0.0654,
+         -0.9979
+        ],
+        [
+         -0.0,
+         -1.0
+        ],
+        [
+         0.0654,
+         -0.9979
+        ],
+        [
+         0.1305,
+         -0.9914
+        ],
+        [
+         0.1951,
+         -0.9808
+        ],
+        [
+         0.2588,
+         -0.9659
+        ],
+        [
+         0.3214,
+         -0.9469
+        ],
+        [
+         0.3827,
+         -0.9239
+        ],
+        [
+         0.4423,
+         -0.8969
+        ],
+        [
+         0.5,
+         -0.866
+        ],
+        [
+         0.5556,
+         -0.8315
+        ],
+        [
+         0.6088,
+         -0.7934
+        ],
+        [
+         0.6593,
+         -0.7518
+        ],
+        [
+         0.7071,
+         -0.7071
+        ],
+        [
+         0.7518,
+         -0.6593
+        ],
+        [
+         0.7934,
+         -0.6088
+        ],
+        [
+         0.8315,
+         -0.5556
+        ],
+        [
+         0.866,
+         -0.5
+        ],
+        [
+         0.8969,
+         -0.4423
+        ],
+        [
+         0.9239,
+         -0.3827
+        ],
+        [
+         0.9469,
+         -0.3214
+        ],
+        [
+         0.9659,
+         -0.2588
+        ],
+        [
+         0.9808,
+         -0.1951
+        ],
+        [
+         0.9914,
+         -0.1305
+        ],
+        [
+         0.9979,
+         -0.0654
+        ],
+        [
+         1.0,
+         -0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1400,
+       "width": 3
+      },
+      {
+       "note": "t",
+       "x": 590,
+       "y": 40,
+       "text": "a half turn",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "dot": "p0",
+       "chart": "uc",
+       "at": [
+        1,
+        0
+       ],
+       "dx": 8,
+       "dy": -14,
+       "size": 18,
+       "text": "1",
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "series": "arc",
+       "chart": "uc",
+       "pts": [
+        [
+         1.0,
+         0.0
+        ],
+        [
+         0.9979,
+         0.0654
+        ],
+        [
+         0.9914,
+         0.1305
+        ],
+        [
+         0.9808,
+         0.1951
+        ],
+        [
+         0.9659,
+         0.2588
+        ],
+        [
+         0.9469,
+         0.3214
+        ],
+        [
+         0.9239,
+         0.3827
+        ],
+        [
+         0.8969,
+         0.4423
+        ],
+        [
+         0.866,
+         0.5
+        ],
+        [
+         0.8315,
+         0.5556
+        ],
+        [
+         0.7934,
+         0.6088
+        ],
+        [
+         0.7518,
+         0.6593
+        ],
+        [
+         0.7071,
+         0.7071
+        ],
+        [
+         0.6593,
+         0.7518
+        ],
+        [
+         0.6088,
+         0.7934
+        ],
+        [
+         0.5556,
+         0.8315
+        ],
+        [
+         0.5,
+         0.866
+        ],
+        [
+         0.4423,
+         0.8969
+        ],
+        [
+         0.3827,
+         0.9239
+        ],
+        [
+         0.3214,
+         0.9469
+        ],
+        [
+         0.2588,
+         0.9659
+        ],
+        [
+         0.1951,
+         0.9808
+        ],
+        [
+         0.1305,
+         0.9914
+        ],
+        [
+         0.0654,
+         0.9979
+        ],
+        [
+         0.0,
+         1.0
+        ],
+        [
+         -0.0654,
+         0.9979
+        ],
+        [
+         -0.1305,
+         0.9914
+        ],
+        [
+         -0.1951,
+         0.9808
+        ],
+        [
+         -0.2588,
+         0.9659
+        ],
+        [
+         -0.3214,
+         0.9469
+        ],
+        [
+         -0.3827,
+         0.9239
+        ],
+        [
+         -0.4423,
+         0.8969
+        ],
+        [
+         -0.5,
+         0.866
+        ],
+        [
+         -0.5556,
+         0.8315
+        ],
+        [
+         -0.6088,
+         0.7934
+        ],
+        [
+         -0.6593,
+         0.7518
+        ],
+        [
+         -0.7071,
+         0.7071
+        ],
+        [
+         -0.7518,
+         0.6593
+        ],
+        [
+         -0.7934,
+         0.6088
+        ],
+        [
+         -0.8315,
+         0.5556
+        ],
+        [
+         -0.866,
+         0.5
+        ],
+        [
+         -0.8969,
+         0.4423
+        ],
+        [
+         -0.9239,
+         0.3827
+        ],
+        [
+         -0.9469,
+         0.3214
+        ],
+        [
+         -0.9659,
+         0.2588
+        ],
+        [
+         -0.9808,
+         0.1951
+        ],
+        [
+         -0.9914,
+         0.1305
+        ],
+        [
+         -0.9979,
+         0.0654
+        ],
+        [
+         -1.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1200,
+       "width": 5
+      },
+      {
+       "dot": "pm",
+       "chart": "uc",
+       "at": [
+        -1,
+        0
+       ],
+       "dx": -8,
+       "dy": -14,
+       "size": 18,
+       "text": "−1",
+       "tone": "red",
+       "anchor": "end"
+      },
+      {
+       "eq": "e",
+       "x": 590,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "e^(iπ)",
+         "l"
+        ],
+        [
+         " = ",
+         "is"
+        ],
+        [
+         "−1 + i(0)",
+         "r",
+         null,
+         true
+        ],
+        [
+         " = −1",
+         "a",
+         "red",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So e to the i pi is minus one, plus i times zero. Which is just minus one.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "r",
+        "a"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add one to both sides, and you get Euler's identity: e to the i pi, plus one, equals zero.",
+     "do": [
+      {
+       "eq": "id",
+       "x": 590,
+       "y": 185,
+       "size": 40,
+       "parts": [
+        [
+         "e",
+         "e",
+         null
+        ],
+        [
+         "^(i",
+         "p1"
+        ],
+        [
+         "π",
+         "pi"
+        ],
+        [
+         ")",
+         "p2"
+        ],
+        [
+         " + ",
+         "pl"
+        ],
+        [
+         "1",
+         "one"
+        ],
+        [
+         " = ",
+         "is"
+        ],
+        [
+         "0",
+         "zero"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Look at what's in it. e, from growth. i, the imaginary unit. Pi, from circles. And one and zero, from plain counting.",
+     "do": [
+      {
+       "hl": "id",
+       "part": [
+        "e",
+        "pi"
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "k1",
+       "x": 420,
+       "y": 230,
+       "w": 350,
+       "h": 70,
+       "text": "e: growth  ·  π: circles",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "hl": "id",
+       "part": [
+        "one",
+        "zero"
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "k2",
+       "x": 420,
+       "y": 310,
+       "w": 350,
+       "h": 70,
+       "text": "i: imaginary  ·  1, 0: counting",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Five favourite toys, from completely different shelves, all snapping together into one tiny box. Nothing left over, nothing missing. That's why it's so often called the most beautiful equation in mathematics.",
+     "do": [
+      {
+       "hl": "id"
+      },
+      {
+       "note": "b",
+       "x": 595,
+       "y": 410,
+       "text": "five constants in one short line",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Real or complex?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more question. e to the i pi has an i in it. It looks complex. Is it a real number or a complex number? Pause and decide.",
+     "ask": {
+      "q": "Is e^(iπ) a real number or a complex number?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it looks complex. is it?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 130,
+       "size": 44,
+       "parts": [
+        [
+         "e^(iπ)",
+         "l"
+        ],
+        [
+         "  :  real or complex?",
+         "q"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Real. It equals minus one, and its imaginary part is exactly zero, not just small.",
+     "do": [
+      {
+       "hl": "q",
+       "part": "l",
+       "tone": "green"
+      },
+      {
+       "box": "a",
+       "x": 150,
+       "y": 200,
+       "w": 500,
+       "h": 90,
+       "text": "e^(iπ) = −1 + 0i = −1",
+       "size": 26,
+       "sub": "the imaginary part is exactly 0",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So an expression built from i can still give a perfectly real answer. How it looks before you work it out doesn't decide anything. Checking the actual imaginary part does. Remember that. It comes back in option pricing.",
+     "do": [
+      {
+       "hl": "q"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "check the answer, not how the formula looks",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how did this reach trading? Start with Black–Scholes. It has a neat formula for an option's price, because its model has a simple, known spread of returns.",
+     "speak": "So how did this reach trading? Start with Black Scholes. It has a neat formula for an option's price, because its model has a simple, known spread of returns.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "Black–Scholes: a simple model, a neat price formula",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But models closer to real markets, where volatility moves or prices jump, usually have no usable formula for the spread of returns. Pricing them meant slow simulation, too slow to fit a whole volatility surface every time the market moved.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 40,
+       "y": 175,
+       "w": 720,
+       "h": 80,
+       "text": "moving vol, jumps: no usable formula",
+       "size": 22,
+       "sub": "slow simulation instead",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In 1993, Steven Heston's stochastic volatility model, where volatility itself moves, found a way round. Its characteristic function, a complex-valued version of the probabilities, could be written down, even though the ordinary one couldn't. He got real option prices back out by Fourier inversion.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 40,
+       "y": 270,
+       "w": 350,
+       "h": 110,
+       "text": "1993: Heston",
+       "size": 22,
+       "sub": "characteristic function → price",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In 1999, Peter Carr and Dilip Madan showed how to use the fast Fourier transform to price a whole row of strikes in one pass. A strike is the fixed price written in an option contract.",
+     "do": [
+      {
+       "box": "b4",
+       "x": 410,
+       "y": 270,
+       "w": 350,
+       "h": 110,
+       "text": "1999: Carr and Madan",
+       "size": 22,
+       "sub": "a whole row of strikes at once",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Today it's the standard way models like Heston, Bates and variance gamma are fitted to quoted prices. Complex in the middle, real at the end. Bombelli first used that pattern in 1572, solving cubic equations.",
+     "do": [
+      {
+       "note": "cm",
+       "x": 400,
+       "y": 420,
+       "text": "complex in the middle, real at the end",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice, complex numbers turn up in finance through two connected tools.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The first is the characteristic function. It's a way of encoding a probability distribution using e to the i theta X, where X is the random outcome. A model's characteristic function can often be written down when its probabilities can't. Then a fast, well-understood numerical step turns it back into a price.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 120,
+       "text": "1 · Characteristic functions",
+       "size": 22,
+       "sub": "encode a distribution with e^(iθX), then invert to a price",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The second is the Fourier Transform. It breaks a time series into its cycles. Each cycle is written with e to the i theta, because one rotating complex number can stand in for a paired cosine and sine. That's far neater than carrying the two around separately.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 220,
+       "w": 720,
+       "h": 120,
+       "text": "2 · The Fourier Transform",
+       "size": 22,
+       "sub": "each cycle = one rotating e^(iθ), not a cos and a sin",
+       "tone": "blue"
+      },
+      {
+       "note": "nx",
+       "x": 400,
+       "y": 395,
+       "text": "both are covered properly in later lessons",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four common slips. First, forgetting the quadrant. The inverse tangent of b over a can't tell three plus four i from minus three minus four i. Check the signs, or use atan2.",
+     "speak": "Four common slips. First, forgetting the quadrant. The inverse tangent of b over a can't tell three plus four i from minus three minus four i. Check the signs, or use a tan two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 150,
+       "text": "forgetting the quadrant",
+       "size": 22,
+       "sub": "check signs, or use atan2",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, treating imaginary as not real, or not useful. It's a historical name. These numbers are just as properly defined, and they are the standard tool for rotation and waves.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 150,
+       "text": "\"imaginary\" = not real",
+       "size": 22,
+       "sub": "just an old name",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, using degrees. In Euler's formula, theta must be in radians.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 255,
+       "w": 345,
+       "h": 150,
+       "text": "angle in degrees",
+       "size": 22,
+       "sub": "Euler's formula needs radians",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And fourth, panicking at a complex number halfway through a calculation. In characteristic function pricing, that's expected and correct. Check that the final answer comes out real, not every step along the way.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 415,
+       "y": 255,
+       "w": 345,
+       "h": 150,
+       "text": "a complex middle step",
+       "size": 22,
+       "sub": "normal: check the final answer",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why traders care",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What did our tests find? Nothing to test, honestly. This lesson is a concept. It hasn't been built or tested here as a trading idea, and it isn't a market claim.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why traders care",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "c",
+       "x": 90,
+       "y": 80,
+       "w": 620,
+       "h": 90,
+       "text": "a concept, not a market claim",
+       "size": 22,
+       "sub": "not built or tested in this repo",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It's groundwork. The models that price options with moving volatility are solved in complex numbers, and the price only comes out real at the end. The Heston model, Fourier pricing and Fourier analysis all lean on today's ideas.",
+     "do": [
+      {
+       "box": "u",
+       "x": 90,
+       "y": 200,
+       "w": 620,
+       "h": 90,
+       "text": "the pricing models with moving volatility",
+       "size": 22,
+       "sub": "are solved in complex numbers",
+       "tone": "amber"
+      },
+      {
+       "note": "nx",
+       "x": 400,
+       "y": 350,
+       "text": "next: Fourier analysis, the Heston model, FFT option pricing",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. i is defined by i squared equals minus one. A complex number, a plus b i, has a real part and an imaginary part, and both are ordinary numbers. Add and multiply like normal algebra, and swap i squared for minus one.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "i² = −1 · a + bi: two parts, kept separate",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A complex number is a point. Across and up, or a distance and a direction. The modulus is Pythagoras. The argument is the angle, and always check the quadrant.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "A point: across and up, or distance and angle",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Euler's formula says e to the i theta is cos theta plus i sin theta, a point on the unit circle. A half turn gives Euler's identity, e to the i pi plus one equals zero. And complex in the middle can still mean real at the end.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "e^(iθ) = cos θ + i sin θ · e^(iπ) + 1 = 0",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live complex plane you can drag, a converter, and more practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 406,
+       "text": "full lesson: a draggable complex plane, a converter, practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

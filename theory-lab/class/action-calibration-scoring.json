@@ -1,0 +1,3683 @@
+{
+ "slug": "action-calibration-scoring",
+ "title": "Scoring your own calls, from scratch",
+ "lesson": "lessons/action-calibration-scoring.html",
+ "minutes": 18,
+ "blurb": "Does your 70% really mean 70%? Calibration, the reliability diagram, the Brier score and its three parts, and how a quarter of 40 scored calls changes your position size. No maths background needed.",
+ "sources": [
+  "lessons/action-calibration-scoring.html",
+  "js/deskEvidence.js: conviction-vote, rates-pivot-lead"
+ ],
+ "scenes": [
+  {
+   "title": "A weather forecaster's homework",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A weather forecaster says there's a seventy percent chance of rain tomorrow. Tomorrow comes, and it stays dry. Was she wrong?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "can you grade one forecast?",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "u",
+       "name": "umbrella",
+       "x": 70,
+       "y": 70,
+       "s": 1.0,
+       "label": "\"70% rain\"",
+       "tone": "blue"
+      },
+      {
+       "box": "q",
+       "x": 230,
+       "y": 90,
+       "w": 520,
+       "h": 74,
+       "text": "it stays dry",
+       "sub": "was she wrong?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You can't tell from one day. Rain wouldn't prove her right, and sunshine doesn't prove her wrong. A seventy percent call is meant to miss about three times in ten.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "one day can't tell you"
+      }
+     ]
+    },
+    {
+     "say": "So collect every day she said seventy percent, and count. If it rained on about seven in ten of them, her seventy means seventy. If it rained on half, her seventy is really fifty, with extra confidence painted on.",
+     "do": [
+      {
+       "chip": "c0",
+       "x": 85,
+       "y": 230,
+       "text": "rain",
+       "tone": "blue"
+      },
+      {
+       "chip": "c1",
+       "x": 155,
+       "y": 230,
+       "text": "rain",
+       "tone": "blue"
+      },
+      {
+       "chip": "c2",
+       "x": 225,
+       "y": 230,
+       "text": "dry",
+       "tone": "amber"
+      },
+      {
+       "chip": "c3",
+       "x": 295,
+       "y": 230,
+       "text": "rain",
+       "tone": "blue"
+      },
+      {
+       "chip": "c4",
+       "x": 365,
+       "y": 230,
+       "text": "rain",
+       "tone": "blue"
+      },
+      {
+       "chip": "c5",
+       "x": 435,
+       "y": 230,
+       "text": "dry",
+       "tone": "amber"
+      },
+      {
+       "chip": "c6",
+       "x": 505,
+       "y": 230,
+       "text": "rain",
+       "tone": "blue"
+      },
+      {
+       "chip": "c7",
+       "x": 575,
+       "y": 230,
+       "text": "dry",
+       "tone": "amber"
+      },
+      {
+       "chip": "c8",
+       "x": 645,
+       "y": 230,
+       "text": "rain",
+       "tone": "blue"
+      },
+      {
+       "chip": "c9",
+       "x": 715,
+       "y": 230,
+       "text": "rain",
+       "tone": "blue"
+      },
+      {
+       "note": "cn",
+       "x": 400,
+       "y": 275,
+       "text": "ten \"70%\" days: rain on 7 of them = honest",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A second question. In a town where it rains on thirty percent of days, a forecaster who says thirty percent every day is perfectly calibrated, and completely useless. She never tells you which day to take the umbrella.",
+     "do": [
+      {
+       "box": "t30",
+       "x": 60,
+       "y": 310,
+       "w": 680,
+       "h": 74,
+       "text": "says \"30%\" every day, in a 30% town",
+       "sub": "calibrated, but useless",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Good forecasting is both. Calibrated, and willing to say ten percent or ninety percent when the evidence is there.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 418,
+       "text": "good = calibrated AND willing to say 10% or 90%",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why your numbers matter",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The class Judge the Decision, Not the Result asked you to write a confidence on every call, before the outcome is known. Without scoring, that journal is a diary. With scoring, it answers one question: when you say seventy percent, is it really seventy?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a journal with numbers in it",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "s",
+       "name": "scroll",
+       "x": 60,
+       "y": 62,
+       "s": 0.8,
+       "label": "",
+       "tone": "blue"
+      },
+      {
+       "box": "d1",
+       "x": 170,
+       "y": 75,
+       "w": 590,
+       "h": 74,
+       "text": "without scoring: a diary",
+       "sub": "with scoring: is your 70% really 70%?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Everything downstream uses that number. Expected value multiplies by it. Kelly sizing is built from it. If it runs too high, and for most people it does, as the Overconfidence class showed, every step is quietly wrong in the same direction.",
+     "do": [
+      {
+       "box": "p0",
+       "x": 40,
+       "y": 170,
+       "w": 160,
+       "h": 74,
+       "text": "your 70%",
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 250,
+       "y": 170,
+       "w": 150,
+       "h": 74,
+       "text": "expected\nvalue",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "p2",
+       "x": 425,
+       "y": 170,
+       "w": 150,
+       "h": 74,
+       "text": "Kelly\nsizing",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "p3",
+       "x": 600,
+       "y": 170,
+       "w": 160,
+       "h": 74,
+       "text": "combining\nsignals",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "p0",
+        "p1"
+       ]
+      },
+      {
+       "pulse": "p0"
+      }
+     ]
+    },
+    {
+     "say": "The score for this is old. Glenn Brier, a meteorologist at the US Weather Bureau, proposed it in 1950 to grade weather forecasts. In 1973, Allan Murphy showed how it splits into three parts.",
+     "speak": "The score for this is old. Glenn Brier, a meteorologist at the U S Weather Bureau, proposed it in 1950 to grade weather forecasts. In 1973, Allan Murphy showed how it splits into three parts.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 30,
+       "y": 275,
+       "w": 230,
+       "h": 80,
+       "text": "1950: Brier",
+       "sub": "rain forecasts",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "h2",
+       "x": 285,
+       "y": 275,
+       "w": 230,
+       "h": 80,
+       "text": "1973: Murphy",
+       "sub": "three parts",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "It reached finance through forecasting research: Philip Tetlock's studies of experts, and the Good Judgment Project, both scored with Brier. And any model that outputs a probability is checked with the same tools.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 540,
+       "y": 275,
+       "w": 230,
+       "h": 80,
+       "text": "2005, 2011",
+       "sub": "Tetlock, Good Judgment",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "h2",
+        "h3"
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "people and models: the same report card",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Write calls that can be scored",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, write calls that can be scored. That takes four parts: a yes or no event, a deadline, a probability written before the outcome, and a rule for what counts as true that leaves no room for argument.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four parts of a scorable call",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 70,
+       "w": 170,
+       "h": 74,
+       "text": "yes / no",
+       "sub": "event",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 225,
+       "y": 70,
+       "w": 170,
+       "h": 74,
+       "text": "deadline",
+       "sub": "by when",
+       "tone": "blue"
+      },
+      {
+       "box": "c",
+       "x": 410,
+       "y": 70,
+       "w": 170,
+       "h": 74,
+       "text": "probability",
+       "sub": "written first",
+       "tone": "amber"
+      },
+      {
+       "box": "d",
+       "x": 595,
+       "y": 70,
+       "w": 170,
+       "h": 74,
+       "text": "rule",
+       "sub": "no arguing",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Bullish euro can't be scored. Sixty-two percent that EUR/USD closes Friday above today's close, can.",
+     "speak": "Bullish euro can't be scored. Sixty-two percent that euro dollar closes Friday above today's close, can.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 170,
+       "w": 250,
+       "h": 74,
+       "text": "\"bullish euro\"",
+       "sub": "can't be scored",
+       "tone": "red"
+      },
+      {
+       "box": "x2",
+       "x": 320,
+       "y": 170,
+       "w": 445,
+       "h": 74,
+       "text": "62%: EUR/USD closes Friday",
+       "sub": "above today's close",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Phrase each call as the side you think more likely, so the number runs from fifty to a hundred percent, and round to the nearest ten. That drops your calls into five buckets. And buckets are what make calibration measurable.",
+     "do": [
+      {
+       "chip": "k0",
+       "x": 160,
+       "y": 300,
+       "text": "50%",
+       "tone": "amber"
+      },
+      {
+       "chip": "k1",
+       "x": 280,
+       "y": 300,
+       "text": "60%",
+       "tone": "amber"
+      },
+      {
+       "chip": "k2",
+       "x": 400,
+       "y": 300,
+       "text": "70%",
+       "tone": "amber"
+      },
+      {
+       "chip": "k3",
+       "x": 520,
+       "y": 300,
+       "text": "80%",
+       "tone": "amber"
+      },
+      {
+       "chip": "k4",
+       "x": 640,
+       "y": 300,
+       "text": "90%",
+       "tone": "amber"
+      },
+      {
+       "note": "kn",
+       "x": 400,
+       "y": 340,
+       "text": "five buckets",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And never write a hundred percent. One wrong call at a hundred is an infinitely bad log score, and a very bad Brier score.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "never write 100%",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The reliability diagram",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the report card. For each bucket, count the calls, and count the ones that came true. Hits divided by calls is that bucket's observed frequency, its hit rate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what you said vs what came true",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 600,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "ōₖ = ",
+         "o",
+         "amber"
+        ],
+        [
+         "hₖ",
+         "h",
+         "green"
+        ],
+        [
+         " / ",
+         "s"
+        ],
+        [
+         "nₖ",
+         "n",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "e1",
+       "x": 600,
+       "y": 160,
+       "text": "hits ÷ calls, per bucket",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Plot each bucket's hit rate against the number you wrote. If you're calibrated, the points sit on the diagonal: your seventy percent calls come true seventy percent of the time.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 40,
+       "y": 65,
+       "w": 400,
+       "h": 360,
+       "title": "",
+       "xd": [
+        40,
+        100
+       ],
+       "yd": [
+        40,
+        100
+       ],
+       "yt": [
+        [
+         50,
+         "50%"
+        ],
+        [
+         70,
+         "70%"
+        ],
+        [
+         90,
+         "90%"
+        ]
+       ],
+       "xt": [
+        [
+         50,
+         "50%"
+        ],
+        [
+         70,
+         "70%"
+        ],
+        [
+         90,
+         "90%"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "dg",
+       "chart": "r",
+       "pts": [
+        [
+         40,
+         40
+        ],
+        [
+         100,
+         100
+        ]
+       ],
+       "tone": "green",
+       "dash": true
+      },
+      {
+       "note": "ax",
+       "x": 260,
+       "y": 438,
+       "text": "what you said →",
+       "size": 17
+      },
+      {
+       "note": "ay",
+       "chart": "r",
+       "at": [
+        42,
+        97
+       ],
+       "dx": 0,
+       "dy": 0,
+       "text": "what came true ↑",
+       "size": 17,
+       "anchor": "start"
+      },
+      {
+       "box": "k1",
+       "x": 470,
+       "y": 195,
+       "w": 300,
+       "h": 64,
+       "text": "on the line: calibrated",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A point below the line is overconfidence: you said eighty, it happened sixty. A point above is underconfidence.",
+     "do": [
+      {
+       "dot": "d1",
+       "chart": "r",
+       "at": [
+        80,
+        60
+       ],
+       "text": "said 80, got 60",
+       "tone": "red",
+       "dy": 18,
+       "r": 7
+      },
+      {
+       "dot": "d2",
+       "chart": "r",
+       "at": [
+        60,
+        74
+       ],
+       "text": "above: under",
+       "tone": "blue",
+       "dy": -16,
+       "r": 7
+      },
+      {
+       "box": "k2",
+       "x": 470,
+       "y": 275,
+       "w": 300,
+       "h": 64,
+       "text": "below: overconfident",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Explained like you're five: if you say I'm pretty sure ten times, and you're right only five times, then pretty sure really means fifty-fifty. Counting tells you what your own words mean.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 470,
+       "y": 355,
+       "w": 300,
+       "h": 64,
+       "text": "\"pretty sure\" = 5 of 10?",
+       "sub": "then it means 50-50",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How close is close enough?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How close to the line is close enough? Even an honest forecaster's buckets wobble. If you really are calibrated, the hit count in a bucket is like a run of coin flips, so its hit rate has a standard error.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the luck band around the line",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 105,
+       "size": 36,
+       "parts": [
+        [
+         "SE = ",
+         "se",
+         "amber"
+        ],
+        [
+         "√( fₖ(1 − fₖ)",
+         "num",
+         "blue"
+        ],
+        [
+         " / nₖ )",
+         "n",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top, how uncertain each call is. Underneath, the number of calls. More calls, smaller wobble.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "num",
+       "tone": "blue"
+      },
+      {
+       "hl": "e",
+       "part": [
+        "num",
+        "n"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Ten calls at seventy percent give a standard error of 14.5 percentage points. So anything from about 42 to 98 percent is consistent with being perfectly calibrated.",
+     "speak": "Ten calls at seventy percent give a standard error of 14 point five percentage points. So anything from about 42 to 98 percent is consistent with being perfectly calibrated.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "chart": "b",
+       "x": 40,
+       "y": 145,
+       "w": 460,
+       "h": 280,
+       "title": "95% luck band, 10 calls a bucket",
+       "xd": [
+        50,
+        95
+       ],
+       "yd": [
+        10,
+        118
+       ],
+       "yt": [
+        [
+         25,
+         "25%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         75,
+         "75%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         50,
+         "50%"
+        ],
+        [
+         70,
+         "70%"
+        ],
+        [
+         90,
+         "90%"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "gap": "bd",
+       "chart": "b",
+       "top": [
+        [
+         50.0,
+         80.99
+        ],
+        [
+         51.0,
+         81.98
+        ],
+        [
+         52.0,
+         82.97
+        ],
+        [
+         53.0,
+         83.93
+        ],
+        [
+         54.0,
+         84.89
+        ],
+        [
+         55.0,
+         85.83
+        ],
+        [
+         56.0,
+         86.77
+        ],
+        [
+         57.0,
+         87.69
+        ],
+        [
+         58.0,
+         88.59
+        ],
+        [
+         59.0,
+         89.48
+        ],
+        [
+         60.0,
+         90.36
+        ],
+        [
+         61.0,
+         91.23
+        ],
+        [
+         62.0,
+         92.08
+        ],
+        [
+         63.0,
+         92.92
+        ],
+        [
+         64.0,
+         93.75
+        ],
+        [
+         65.0,
+         94.56
+        ],
+        [
+         66.0,
+         95.36
+        ],
+        [
+         67.0,
+         96.14
+        ],
+        [
+         68.0,
+         96.91
+        ],
+        [
+         69.0,
+         97.67
+        ],
+        [
+         70.0,
+         98.4
+        ],
+        [
+         71.0,
+         99.12
+        ],
+        [
+         72.0,
+         99.83
+        ],
+        [
+         73.0,
+         100.0
+        ],
+        [
+         74.0,
+         100.0
+        ],
+        [
+         75.0,
+         100.0
+        ],
+        [
+         76.0,
+         100.0
+        ],
+        [
+         77.0,
+         100.0
+        ],
+        [
+         78.0,
+         100.0
+        ],
+        [
+         79.0,
+         100.0
+        ],
+        [
+         80.0,
+         100.0
+        ],
+        [
+         81.0,
+         100.0
+        ],
+        [
+         82.0,
+         100.0
+        ],
+        [
+         83.0,
+         100.0
+        ],
+        [
+         84.0,
+         100.0
+        ],
+        [
+         85.0,
+         100.0
+        ],
+        [
+         86.0,
+         100.0
+        ],
+        [
+         87.0,
+         100.0
+        ],
+        [
+         88.0,
+         100.0
+        ],
+        [
+         89.0,
+         100.0
+        ],
+        [
+         90.0,
+         100.0
+        ],
+        [
+         91.0,
+         100.0
+        ],
+        [
+         92.0,
+         100.0
+        ],
+        [
+         93.0,
+         100.0
+        ],
+        [
+         94.0,
+         100.0
+        ],
+        [
+         95.0,
+         100.0
+        ]
+       ],
+       "bot": [
+        [
+         50.0,
+         19.01
+        ],
+        [
+         51.0,
+         20.02
+        ],
+        [
+         52.0,
+         21.03
+        ],
+        [
+         53.0,
+         22.07
+        ],
+        [
+         54.0,
+         23.11
+        ],
+        [
+         55.0,
+         24.17
+        ],
+        [
+         56.0,
+         25.23
+        ],
+        [
+         57.0,
+         26.31
+        ],
+        [
+         58.0,
+         27.41
+        ],
+        [
+         59.0,
+         28.52
+        ],
+        [
+         60.0,
+         29.64
+        ],
+        [
+         61.0,
+         30.77
+        ],
+        [
+         62.0,
+         31.92
+        ],
+        [
+         63.0,
+         33.08
+        ],
+        [
+         64.0,
+         34.25
+        ],
+        [
+         65.0,
+         35.44
+        ],
+        [
+         66.0,
+         36.64
+        ],
+        [
+         67.0,
+         37.86
+        ],
+        [
+         68.0,
+         39.09
+        ],
+        [
+         69.0,
+         40.33
+        ],
+        [
+         70.0,
+         41.6
+        ],
+        [
+         71.0,
+         42.88
+        ],
+        [
+         72.0,
+         44.17
+        ],
+        [
+         73.0,
+         45.48
+        ],
+        [
+         74.0,
+         46.81
+        ],
+        [
+         75.0,
+         48.16
+        ],
+        [
+         76.0,
+         49.53
+        ],
+        [
+         77.0,
+         50.92
+        ],
+        [
+         78.0,
+         52.32
+        ],
+        [
+         79.0,
+         53.75
+        ],
+        [
+         80.0,
+         55.21
+        ],
+        [
+         81.0,
+         56.68
+        ],
+        [
+         82.0,
+         58.19
+        ],
+        [
+         83.0,
+         59.72
+        ],
+        [
+         84.0,
+         61.28
+        ],
+        [
+         85.0,
+         62.87
+        ],
+        [
+         86.0,
+         64.49
+        ],
+        [
+         87.0,
+         66.16
+        ],
+        [
+         88.0,
+         67.86
+        ],
+        [
+         89.0,
+         69.61
+        ],
+        [
+         90.0,
+         71.41
+        ],
+        [
+         91.0,
+         73.26
+        ],
+        [
+         92.0,
+         75.19
+        ],
+        [
+         93.0,
+         77.19
+        ],
+        [
+         94.0,
+         79.28
+        ],
+        [
+         95.0,
+         81.49
+        ]
+       ],
+       "tone": "blue",
+       "op": 0.22
+      },
+      {
+       "series": "dg",
+       "chart": "b",
+       "pts": [
+        [
+         50,
+         50
+        ],
+        [
+         95,
+         95
+        ]
+       ],
+       "tone": "green",
+       "dash": true
+      },
+      {
+       "dot": "m",
+       "chart": "b",
+       "at": [
+        70,
+        70
+       ],
+       "r": 6,
+       "tone": "amber",
+       "text": ""
+      },
+      {
+       "box": "s1",
+       "x": 530,
+       "y": 165,
+       "w": 240,
+       "h": 74,
+       "text": "10 calls at 70%",
+       "sub": "SE = 14.5 points",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "s2",
+       "x": 530,
+       "y": 255,
+       "w": 240,
+       "h": 74,
+       "text": "42% to 98%",
+       "sub": "all look honest",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Calibration needs many calls. A bucket with five calls in it is a rumour.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 530,
+       "y": 345,
+       "w": 240,
+       "h": 74,
+       "text": "5 calls = a rumour",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pool the buckets: the z test",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A stronger test pools all the buckets. If you're calibrated, your total hits should be close to the sum of your stated probabilities. Ten calls at seventy percent should produce about seven hits.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "hits vs expected hits, in standard errors",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 120,
+       "size": 38,
+       "parts": [
+        [
+         "z = ",
+         "z",
+         "amber"
+        ],
+        [
+         "(Σ oᵢ − Σ fᵢ)",
+         "top",
+         "green",
+         true
+        ],
+        [
+         " / ",
+         "s",
+         null,
+         true
+        ],
+        [
+         "√ Σ fᵢ(1 − fᵢ)",
+         "bot",
+         "blue",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top: how many came true, minus how many you said would. Underneath: how much that count wobbles if your numbers were honest.",
+     "do": [
+      {
+       "reveal": "z",
+       "part": [
+        "top",
+        "s",
+        "bot"
+       ]
+      },
+      {
+       "hl": "z",
+       "part": "top",
+       "tone": "green"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 180,
+       "w": 345,
+       "h": 74,
+       "text": "came true − said would",
+       "sub": "the gap in hits",
+       "tone": "green",
+       "size": 21
+      },
+      {
+       "box": "b",
+       "x": 415,
+       "y": 180,
+       "w": 345,
+       "h": 74,
+       "text": "honest wobble",
+       "sub": "the count's standard error",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "If z is below about minus two, you're overconfident beyond reasonable luck. Try one. Twenty calls at ninety percent, and fifteen came true. Is that overconfidence? Pause and work it out.",
+     "ask": {
+      "q": "Twenty calls at 90%, fifteen came true. Is that evidence of overconfidence?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "hl": "z"
+      },
+      {
+       "box": "q",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 74,
+       "text": "20 calls at 90%, 15 came true",
+       "sub": "overconfident, or unlucky?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "You expected eighteen. The variance is twenty times 0.9 times 0.1, which is 1.8, so the standard error is 1.34. z is fifteen minus eighteen, over 1.34: minus 2.24. Yes, overconfident. Those calls behave more like seventy-five percent calls.",
+     "speak": "You expected eighteen. The variance is twenty times nought point nine times nought point one, which is 1 point eight, so the standard error is 1 point three four. z is fifteen minus eighteen, over 1 point three four: minus 2 point two four. Yes, overconfident. Those calls behave more like seventy-five percent calls.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "expected 18 · SE 1.34 · z = −2.24: overconfident"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "they behave like 75% calls",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Brier score",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now one number for the whole record: the Brier score. For each call, take what you said, f, as a number between nought and one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the average squared miss",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 42,
+       "parts": [
+        [
+         "BS = ",
+         "bs",
+         "amber"
+        ],
+        [
+         "(1/N) Σ ",
+         "avg",
+         "blue",
+         true
+        ],
+        [
+         "(",
+         "l",
+         null,
+         true
+        ],
+        [
+         "fᵢ",
+         "f",
+         "amber"
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "oᵢ",
+         "o",
+         "green",
+         true
+        ],
+        [
+         ")²",
+         "sq",
+         "red",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "f = what you said, e.g. 0.7",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then what happened, o: one if it happened, nought if not. Square the gap, and average over all your calls. Nought is perfect. Lower is better.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "avg",
+        "l",
+        "m",
+        "o",
+        "sq"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": [
+        "o",
+        "sq"
+       ],
+       "tone": "green"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 170,
+       "text": "o = 1 if it happened, 0 if not",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A seventy percent call that comes true costs 0.3 squared, 0.09. One that fails costs 0.7 squared, 0.49. More than five times as much. That's the point of squaring: confident misses hurt far more than timid hits help.",
+     "speak": "A seventy percent call that comes true costs nought point three squared, nought point nought nine. One that fails costs nought point seven squared, nought point four nine. More than five times as much. That's the point of squaring: confident misses hurt far more than timid hits help.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "hide": "n2"
+      },
+      {
+       "box": "w",
+       "x": 60,
+       "y": 200,
+       "w": 320,
+       "h": 74,
+       "text": "70% call, came true",
+       "sub": "(0.7 − 1)² = 0.09",
+       "tone": "green"
+      },
+      {
+       "box": "l",
+       "x": 420,
+       "y": 200,
+       "w": 320,
+       "h": 74,
+       "text": "70% call, failed",
+       "sub": "0.7² = 0.49",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Try it. Three calls at eighty percent. Two come true, one fails. What's your Brier score? Pause and work it out.",
+     "ask": {
+      "q": "Three calls at 80%: two came true, one failed. What is the Brier score?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 74,
+       "text": "3 calls at 80%: two hits, one miss",
+       "sub": "Brier score = ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Each hit costs 0.04. The miss costs 0.64. That's 0.72 in total, divided by three: 0.24. Just better than always saying fifty percent. And three calls tell you almost nothing about calibration.",
+     "speak": "Each hit costs nought point nought four. The miss costs nought point six four. That's nought point seven two in total, divided by three: nought point two four. Just better than always saying fifty percent. And three calls tell you almost nothing about calibration.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "(0.04 + 0.04 + 0.64) / 3 = 0.24"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The bar to beat",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What counts as a good Brier score? Not nought. There are two benchmarks. Saying fifty percent on everything scores exactly 0.25.",
+     "speak": "What counts as a good Brier score? Not nought. There are two benchmarks. Saying fifty percent on everything scores exactly nought point two five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "compare with the base rate, not with zero",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 75,
+       "w": 320,
+       "h": 80,
+       "text": "say 50% every time",
+       "sub": "BS = 0.25",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The honest one uses the base rate, ō, the fraction of your calls that come true. Quote it on every call and you score ō times one minus ō. That's what no skill at telling calls apart earns.",
+     "speak": "The honest one uses the base rate, o bar, the fraction of your calls that come true. Quote it on every call and you score o bar times one minus o bar. That's what no skill at telling calls apart earns.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 75,
+       "w": 320,
+       "h": 80,
+       "text": "quote the base rate",
+       "sub": "BS = ō(1 − ō)",
+       "tone": "amber"
+      },
+      {
+       "eq": "u",
+       "x": 400,
+       "y": 200,
+       "size": 32,
+       "parts": [
+        [
+         "at ō = 0.55:  0.55 × 0.45 = ",
+         "a"
+        ],
+        [
+         "0.2475",
+         "v",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For example, if sixty percent of your calls come true, quoting sixty percent every time earns 0.6 times 0.4, which is 0.24. Your skill is how far below that you get.",
+     "speak": "For example, if sixty percent of your calls come true, quoting sixty percent every time earns nought point six times nought point four, which is nought point two four. Your skill is how far below that you get.",
+     "do": [
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 250,
+       "text": "60% come true → benchmark 0.6 × 0.4 = 0.24",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "The Brier skill score measures you against it: one, minus your score divided by the base-rate score. Positive means you add something. Negative means the base rate would have done better.",
+     "do": [
+      {
+       "eq": "s",
+       "x": 400,
+       "y": 310,
+       "size": 36,
+       "parts": [
+        [
+         "BSS = 1 − ",
+         "a",
+         "green"
+        ],
+        [
+         "BS",
+         "b",
+         "amber"
+        ],
+        [
+         " / ",
+         "c"
+        ],
+        [
+         "ō(1 − ō)",
+         "d",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "above zero: you add something · below zero: the base rate wins",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Honesty pays",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Can you game the score by shading your numbers? No. The Brier score is proper. Say your true chance of being right is p, and you write f. Your expected score is this.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the best strategy is honesty",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 90,
+       "size": 32,
+       "parts": [
+        [
+         "E[BS] = ",
+         "a",
+         "amber"
+        ],
+        [
+         "p(1 − f)²",
+         "b",
+         "green"
+        ],
+        [
+         " + ",
+         "c"
+        ],
+        [
+         "(1 − p)f²",
+         "d",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Plot it for a true hit rate of fifty-five percent. The curve is lowest exactly where you write fifty-five. Write seventy instead and you pay more, every call, on average.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 120,
+       "w": 470,
+       "h": 300,
+       "title": "expected Brier, true p = 55%",
+       "xd": [
+        50,
+        100
+       ],
+       "yd": [
+        0.2,
+        0.5
+       ],
+       "yt": [
+        [
+         0.25,
+         "0.25"
+        ],
+        [
+         0.35,
+         "0.35"
+        ],
+        [
+         0.45,
+         "0.45"
+        ]
+       ],
+       "xt": [
+        [
+         55,
+         "55%"
+        ],
+        [
+         70,
+         "70%"
+        ],
+        [
+         85,
+         "85%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "cv",
+       "chart": "c",
+       "pts": [
+        [
+         50.0,
+         0.25
+        ],
+        [
+         51.0,
+         0.2491
+        ],
+        [
+         52.0,
+         0.2484
+        ],
+        [
+         53.0,
+         0.2479
+        ],
+        [
+         54.0,
+         0.2476
+        ],
+        [
+         55.0,
+         0.2475
+        ],
+        [
+         56.0,
+         0.2476
+        ],
+        [
+         57.0,
+         0.2479
+        ],
+        [
+         58.0,
+         0.2484
+        ],
+        [
+         59.0,
+         0.2491
+        ],
+        [
+         60.0,
+         0.25
+        ],
+        [
+         61.0,
+         0.2511
+        ],
+        [
+         62.0,
+         0.2524
+        ],
+        [
+         63.0,
+         0.2539
+        ],
+        [
+         64.0,
+         0.2556
+        ],
+        [
+         65.0,
+         0.2575
+        ],
+        [
+         66.0,
+         0.2596
+        ],
+        [
+         67.0,
+         0.2619
+        ],
+        [
+         68.0,
+         0.2644
+        ],
+        [
+         69.0,
+         0.2671
+        ],
+        [
+         70.0,
+         0.27
+        ],
+        [
+         71.0,
+         0.2731
+        ],
+        [
+         72.0,
+         0.2764
+        ],
+        [
+         73.0,
+         0.2799
+        ],
+        [
+         74.0,
+         0.2836
+        ],
+        [
+         75.0,
+         0.2875
+        ],
+        [
+         76.0,
+         0.2916
+        ],
+        [
+         77.0,
+         0.2959
+        ],
+        [
+         78.0,
+         0.3004
+        ],
+        [
+         79.0,
+         0.3051
+        ],
+        [
+         80.0,
+         0.31
+        ],
+        [
+         81.0,
+         0.3151
+        ],
+        [
+         82.0,
+         0.3204
+        ],
+        [
+         83.0,
+         0.3259
+        ],
+        [
+         84.0,
+         0.3316
+        ],
+        [
+         85.0,
+         0.3375
+        ],
+        [
+         86.0,
+         0.3436
+        ],
+        [
+         87.0,
+         0.3499
+        ],
+        [
+         88.0,
+         0.3564
+        ],
+        [
+         89.0,
+         0.3631
+        ],
+        [
+         90.0,
+         0.37
+        ],
+        [
+         91.0,
+         0.3771
+        ],
+        [
+         92.0,
+         0.3844
+        ],
+        [
+         93.0,
+         0.3919
+        ],
+        [
+         94.0,
+         0.3996
+        ],
+        [
+         95.0,
+         0.4075
+        ],
+        [
+         96.0,
+         0.4156
+        ],
+        [
+         97.0,
+         0.4239
+        ],
+        [
+         98.0,
+         0.4324
+        ],
+        [
+         99.0,
+         0.4411
+        ],
+        [
+         100.0,
+         0.45
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "lo",
+       "chart": "c",
+       "at": [
+        55,
+        0.2475
+       ],
+       "text": "honest: 0.2475",
+       "tone": "green",
+       "dy": 18,
+       "anchor": "start",
+       "dx": 4
+      },
+      {
+       "dot": "hi",
+       "chart": "c",
+       "at": [
+        70,
+        0.27
+       ],
+       "text": "write 70%: 0.27",
+       "tone": "red",
+       "dy": -18,
+       "anchor": "end",
+       "dx": -6
+      }
+     ]
+    },
+    {
+     "say": "The extra cost of writing f instead of the truth is exactly f minus p, squared. That penalty is the reliability part of the score, coming up next.",
+     "do": [
+      {
+       "box": "p",
+       "x": 540,
+       "y": 150,
+       "w": 230,
+       "h": 80,
+       "text": "penalty",
+       "sub": "(f − p)²",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Your turn, from the lesson's self-test. Your true hit rate on a type of call is sixty percent, but you write seventy-five. How much does that cost per call? Pause and work it out.",
+     "ask": {
+      "q": "True hit rate 60%, you write 75%. What does that cost per call in expected Brier score?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 540,
+       "y": 250,
+       "w": 230,
+       "h": 80,
+       "text": "true 60%, write 75%",
+       "sub": "cost per call?",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "0.15 squared, which is 0.0225. Writing seventy-five scores 0.2625 on average, against 0.24 at the honest sixty. The gap is exactly 0.0225.",
+     "speak": "nought point one five squared, which is nought point nought two two five. Writing seventy-five scores nought point two six two five on average, against nought point two four at the honest sixty. The gap is exactly nought point nought two two five.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "(0.75 − 0.60)² = 0.0225"
+      },
+      {
+       "note": "n",
+       "x": 655,
+       "y": 370,
+       "text": "0.2625 vs 0.24",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three parts of the score",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "With calls grouped into buckets, the Brier score splits exactly into three parts. This is Murphy's split from 1973.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Brier = reliability − resolution + uncertainty",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 105,
+       "size": 40,
+       "parts": [
+        [
+         "BS = ",
+         "bs",
+         "amber"
+        ],
+        [
+         "REL",
+         "rel",
+         "red",
+         true
+        ],
+        [
+         " − ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "RES",
+         "res",
+         "green",
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "UNC",
+         "unc",
+         "blue",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Start with the last part, uncertainty: ō times one minus ō, how hard the questions were. It depends only on the outcomes, not on you. It's exactly what the base-rate quoter scores.",
+     "speak": "Start with the last part, uncertainty: o bar times one minus o bar, how hard the questions were. It depends only on the outcomes, not on you. It's exactly what the base-rate quoter scores.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "p",
+        "unc"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "unc",
+       "tone": "blue"
+      },
+      {
+       "box": "u",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 74,
+       "text": "uncertainty = ō(1 − ō)",
+       "sub": "how hard the questions were · not about you",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Add reliability. Each bucket pays for the squared gap between its stated number and its hit rate, weighted by its number of calls. It's zero only if every bucket comes true as often as it says. This is the calibration error. You want it small.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "rel"
+      },
+      {
+       "hl": "e",
+       "part": "rel",
+       "tone": "red"
+      },
+      {
+       "box": "r",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 74,
+       "text": "reliability = (1/N) Σ nₖ (fₖ − ōₖ)²",
+       "sub": "stated vs hit rate · want small",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Then subtract resolution. Buckets whose hit rates differ from the base rate earn you a reward. Calls that all come true at the same rate earn nothing. This is discrimination. You want it big.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "m",
+        "res"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "res",
+       "tone": "green"
+      },
+      {
+       "box": "s",
+       "x": 40,
+       "y": 340,
+       "w": 720,
+       "h": 74,
+       "text": "resolution = (1/N) Σ nₖ (ōₖ − ō)²",
+       "sub": "buckets that separate outcomes · want big",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Since the base-rate quoter scores exactly the uncertainty term, you beat it only when resolution is bigger than your reliability error.",
+     "do": [
+      {
+       "hl": "e",
+       "part": [
+        "rel",
+        "res"
+       ],
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two ways to be a bad guesser",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Explained like you're five, there are two ways to be a bad guesser. Saying super sure when you're only a bit sure. And saying a bit sure about everything, so your guesses never tell anyone anything. The score catches both.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what kind of bad are you?",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 75,
+       "w": 345,
+       "h": 100,
+       "text": "\"super sure\"",
+       "sub": "when only a bit sure",
+       "tone": "red"
+      },
+      {
+       "box": "b",
+       "x": 415,
+       "y": 75,
+       "w": 345,
+       "h": 100,
+       "text": "\"a bit sure\"",
+       "sub": "about everything",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "High reliability error means your numbers are inflated. Fix it by mapping what you stated to what you observed. Low resolution means your eighty percent calls do no better than your sixty percent ones. That confidence carries no information, and shouldn't drive size.",
+     "do": [
+      {
+       "sub": "a",
+       "text": "inflated numbers: remap them"
+      },
+      {
+       "sub": "b",
+       "text": "low resolution: don't size by it"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. A forecaster's reliability term is 0.001, and her resolution is zero. Is she good? Pause and decide.",
+     "speak": "A self-test question. A forecaster's reliability term is nought point nought nought one, and her resolution is zero. Is she good? Pause and decide.",
+     "ask": {
+      "q": "Reliability 0.001, resolution 0.000. Is this forecaster good?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 40,
+       "y": 205,
+       "w": 720,
+       "h": 74,
+       "text": "reliability 0.001 · resolution 0.000",
+       "sub": "is she good?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "She's calibrated but useless. Her calls don't separate outcomes at all. She scores the base-rate score plus a little, so her skill is slightly negative. Calibration is necessary, not sufficient. Resolution is what makes calls worth acting on.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "calibrated but useless: skill slightly below zero"
+      }
+     ]
+    },
+    {
+     "say": "An aside: the log score, from I J Good in 1952, is also proper but punishes confident misses much harder. A wrong ninety-nine percent call costs 4.6, against 0.69 for a wrong fifty. Brier is friendlier for a journal, because one bad call can't dominate it.",
+     "speak": "An aside: the log score, from I J Good in 1952, is also proper but punishes confident misses much harder. A wrong ninety-nine percent call costs 4 point six, against nought point six nine for a wrong fifty. Brier is friendlier for a journal, because one bad call can't dominate it.",
+     "do": [
+      {
+       "box": "lg",
+       "x": 40,
+       "y": 305,
+       "w": 720,
+       "h": 80,
+       "text": "log score: wrong 99% call costs 4.6",
+       "sub": "a wrong 50% call costs 0.69 · Brier is friendlier",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: a quarter of calls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example. Forty calls on FX, gold and indices, from January to March. Every one written with a probability and a deadline before the trade.",
+     "speak": "Now the lesson's worked example. Forty calls on F X, gold and indices, from January to March. Every one written with a probability and a deadline before the trade.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "40 calls, January to March",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "tb",
+       "x": 470,
+       "y": 70,
+       "w": 300,
+       "h": 190,
+       "size": 21,
+       "tone": "blue",
+       "text": "said 50%:  4 of 8\nsaid 60%:  7 of 12\nsaid 70%:  6 of 10\nsaid 80%:  3 of 6\nsaid 90%:  2 of 4"
+      }
+     ]
+    },
+    {
+     "say": "Here's the tally on a reliability diagram. Twenty-two of the forty came true, a base rate of fifty-five percent. The fifty percent calls landed right on the line.",
+     "do": [
+      {
+       "chart": "r",
+       "x": 30,
+       "y": 65,
+       "w": 420,
+       "h": 360,
+       "title": "",
+       "xd": [
+        40,
+        100
+       ],
+       "yd": [
+        40,
+        100
+       ],
+       "yt": [
+        [
+         50,
+         "50%"
+        ],
+        [
+         70,
+         "70%"
+        ],
+        [
+         90,
+         "90%"
+        ]
+       ],
+       "xt": [
+        [
+         50,
+         "50%"
+        ],
+        [
+         70,
+         "70%"
+        ],
+        [
+         90,
+         "90%"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "dg",
+       "chart": "r",
+       "pts": [
+        [
+         40,
+         40
+        ],
+        [
+         100,
+         100
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "calibrated",
+       "lat": [
+        92,
+        92
+       ],
+       "ldx": -40,
+       "ldy": -14
+      },
+      {
+       "series": "br",
+       "chart": "r",
+       "pts": [
+        [
+         40,
+         55
+        ],
+        [
+         100,
+         55
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "note": "ay",
+       "chart": "r",
+       "at": [
+        42,
+        97
+       ],
+       "dx": 0,
+       "dy": 0,
+       "text": "what came true ↑",
+       "size": 17,
+       "anchor": "start"
+      },
+      {
+       "note": "bl",
+       "chart": "r",
+       "at": [
+        42,
+        55
+       ],
+       "dx": 0,
+       "dy": -14,
+       "text": "base 55%",
+       "size": 17,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "dot": "b50",
+       "chart": "r",
+       "at": [
+        50,
+        50
+       ],
+       "r": 7,
+       "tone": "green",
+       "text": ""
+      },
+      {
+       "box": "all",
+       "x": 470,
+       "y": 280,
+       "w": 300,
+       "h": 74,
+       "text": "all: 22 of 40",
+       "sub": "base rate 55%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But the sixty and seventy percent calls came in at 58 and 60. And the eighty and ninety percent calls came true only half the time, no better than the fifty percent calls. Everything to the right sits below the line: overconfidence.",
+     "do": [
+      {
+       "dot": "b60",
+       "chart": "r",
+       "at": [
+        60,
+        58.3
+       ],
+       "r": 8,
+       "tone": "amber",
+       "text": ""
+      },
+      {
+       "dot": "b70",
+       "chart": "r",
+       "at": [
+        70,
+        60
+       ],
+       "r": 7.5,
+       "tone": "amber",
+       "text": ""
+      },
+      {
+       "dot": "b80",
+       "chart": "r",
+       "at": [
+        80,
+        50
+       ],
+       "r": 6.5,
+       "tone": "red",
+       "text": ""
+      },
+      {
+       "dot": "b90",
+       "chart": "r",
+       "at": [
+        90,
+        50
+       ],
+       "r": 6,
+       "tone": "red",
+       "text": "80% and 90%: half",
+       "dy": 20,
+       "anchor": "end",
+       "dx": 8
+      },
+      {
+       "note": "n",
+       "x": 620,
+       "y": 395,
+       "text": "below the line = overconfident",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Scoring the quarter",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Score it. The squared misses add up to 11.10. Divide by forty: a Brier score of 0.2775.",
+     "speak": "Score it. The squared misses add up to 11 point one nought. Divide by forty: a Brier score of nought point two seven seven five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Brier, benchmark, skill",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "bs",
+       "x": 40,
+       "y": 70,
+       "w": 230,
+       "h": 80,
+       "text": "your Brier",
+       "sub": "11.10 ÷ 40 = 0.2775",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The benchmark: quoting fifty-five percent on every call would have scored 0.55 times 0.45, which is 0.2475. Lower is better, so the record lost.",
+     "speak": "The benchmark: quoting fifty-five percent on every call would have scored nought point five five times nought point four five, which is nought point two four seven five. Lower is better, so the record lost.",
+     "do": [
+      {
+       "box": "bm",
+       "x": 285,
+       "y": 70,
+       "w": 230,
+       "h": 80,
+       "text": "quote 55% always",
+       "sub": "0.2475",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Skill is one minus 0.2775 over 0.2475: minus 12.1 percent. Worse even than saying fifty percent on everything.",
+     "speak": "Skill is one minus nought point two seven seven five over nought point two four seven five: minus 12 point one percent. Worse even than saying fifty percent on everything.",
+     "do": [
+      {
+       "box": "sk",
+       "x": 530,
+       "y": 70,
+       "w": 230,
+       "h": 80,
+       "text": "skill",
+       "sub": "−12.1%: worse",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now split it. Reliability, the calibration error, is 0.0321, mostly from the eighty and ninety percent buckets, which said 30 and 40 points more than they delivered.",
+     "speak": "Now split it. Reliability, the calibration error, is nought point nought three two one, mostly from the eighty and ninety percent buckets, which said 30 and 40 points more than they delivered.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 215,
+       "size": 36,
+       "parts": [
+        [
+         "0.0321",
+         "rel",
+         "red"
+        ],
+        [
+         "  −  ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "0.0021",
+         "res",
+         "green",
+         true
+        ],
+        [
+         "  +  ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "0.2475",
+         "unc",
+         "blue",
+         true
+        ],
+        [
+         "  =  0.2775",
+         "bs",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "note": "l1",
+       "x": 140,
+       "y": 265,
+       "text": "reliability",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Resolution is only 0.0021: the buckets barely separate anything. Add the uncertainty, 0.2475, and it checks: 0.2775.",
+     "speak": "Resolution is only nought point nought nought two one: the buckets barely separate anything. Add the uncertainty, nought point two four seven five, and it checks: nought point two seven seven five.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "m",
+        "res",
+        "p",
+        "unc",
+        "bs"
+       ]
+      },
+      {
+       "note": "l2",
+       "x": 330,
+       "y": 265,
+       "text": "resolution",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "l3",
+       "x": 520,
+       "y": 265,
+       "text": "uncertainty",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Reliability beats resolution, so the record loses to the base-rate quoter. The numbers were inflated, and they barely told good calls from bad.",
+     "do": [
+      {
+       "hl": "e",
+       "part": [
+        "rel",
+        "res"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "v",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 80,
+       "text": "reliability 0.0321 > resolution 0.0021",
+       "sub": "inflated numbers that separate almost nothing",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "More than bad luck?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Could this be bad luck? Across all forty calls, the stated probabilities add up to 26.6 expected hits. Twenty-two came.",
+     "speak": "Could this be bad luck? Across all forty calls, the stated probabilities add up to 26 point six expected hits. Twenty-two came.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "pooled z test on the quarter",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 75,
+       "w": 345,
+       "h": 120,
+       "text": "all 40 calls",
+       "sub": "expected 26.6, got 22",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The variance is 8.30, so the standard error is 2.88. z is 22 minus 26.6, over 2.88: minus 1.60. Suggestive, but not conclusive.",
+     "speak": "The variance is 8 point three nought, so the standard error is 2 point eight eight. z is 22 minus 26 point six, over 2 point eight eight: minus 1 point six nought. Suggestive, but not conclusive.",
+     "do": [
+      {
+       "sub": "a",
+       "text": "z = (22 − 26.6) / 2.88 = −1.60"
+      },
+      {
+       "note": "na",
+       "x": 212,
+       "y": 220,
+       "text": "suggestive, not conclusive",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now just the seventy to ninety percent calls. Expected 15.4 hits, observed 11, variance 3.42, standard error 1.85. z is minus 2.38.",
+     "speak": "Now just the seventy to ninety percent calls. Expected 15 point four hits, observed 11, variance 3 point four two, standard error 1 point eight five. z is minus 2 point three eight.",
+     "do": [
+      {
+       "box": "b",
+       "x": 415,
+       "y": 75,
+       "w": 345,
+       "h": 120,
+       "text": "the 70-90% calls",
+       "sub": "z = (11 − 15.4) / 1.85 = −2.38",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Past minus two: the high-confidence calls are overconfident beyond reasonable luck. The problem is the calls that felt surest.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 588,
+       "y": 220,
+       "text": "beyond reasonable luck",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "c",
+       "x": 60,
+       "y": 270,
+       "w": 680,
+       "h": 80,
+       "text": "the problem: the calls that felt surest",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What it costs in size",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why does this matter for money? Because size is built from the probability. At an even payoff, where a win pays what a loss costs, the Kelly fraction is two p minus one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "felt confidence vs measured confidence",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "k",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "f* = p − (1 − p)/b",
+         "a",
+         "blue"
+        ],
+        [
+         "  =  2p − 1 at b = 1",
+         "b",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Size off your average stated number, 66.5 percent, and Kelly says risk thirty-three percent of the bankroll. Size off what actually happened, fifty-five percent, and it says ten.",
+     "speak": "Size off your average stated number, 66 point five percent, and Kelly says risk thirty-three percent of the bankroll. Size off what actually happened, fifty-five percent, and it says ten.",
+     "do": [
+      {
+       "reveal": "k",
+       "part": "b"
+      },
+      {
+       "chart": "kb",
+       "x": 160,
+       "y": 150,
+       "w": 480,
+       "h": 230,
+       "title": "Kelly fraction at even odds",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        47
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         30,
+         "30%"
+        ],
+        [
+         40,
+         "40%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "felt 66.5%"
+        ],
+        [
+         2,
+         "measured 55%"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "bars": "kk",
+       "chart": "kb",
+       "data": [
+        [
+         1,
+         33,
+         "33%",
+         "red"
+        ],
+        [
+         2,
+         10,
+         "10%",
+         "green"
+        ]
+       ],
+       "bw": 70
+      }
+     ]
+    },
+    {
+     "say": "That's 3.3 times Kelly. As the Drawdowns and Risk of Ruin lesson showed, that's past the point where growth turns negative. Uncalibrated confidence is over-betting.",
+     "speak": "That's 3 point three times Kelly. As the Drawdowns and Risk of Ruin lesson showed, that's past the point where growth turns negative. Uncalibrated confidence is over-betting.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "3.3 × Kelly: past where growth turns negative",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The correction table, and a rule",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what changes next quarter? Replace each stated number with the bucket's real hit rate, shrunk toward the fifty-five percent base rate by ten pretend calls, so a small bucket can't swing too far.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "next quarter: size from the measured number",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 95,
+       "size": 32,
+       "parts": [
+        [
+         "use next time = ",
+         "a",
+         "amber"
+        ],
+        [
+         "(hₖ + 10 × ō)",
+         "b",
+         "green"
+        ],
+        [
+         " / ",
+         "c"
+        ],
+        [
+         "(nₖ + 10)",
+         "d",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Fifty becomes 52.8. Sixty becomes 56.8. Seventy becomes 57.5. Eighty becomes 53.1. And ninety becomes 53.6.",
+     "speak": "Fifty becomes 52 point eight. Sixty becomes 56 point eight. Seventy becomes 57 point five. Eighty becomes 53 point one. And ninety becomes 53 point six.",
+     "do": [
+      {
+       "chart": "ct",
+       "x": 40,
+       "y": 130,
+       "w": 460,
+       "h": 290,
+       "title": "",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        40,
+        100
+       ],
+       "yt": [
+        [
+         50,
+         "50%"
+        ],
+        [
+         70,
+         "70%"
+        ],
+        [
+         90,
+         "90%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "50%"
+        ],
+        [
+         2,
+         "60%"
+        ],
+        [
+         3,
+         "70%"
+        ],
+        [
+         4,
+         "80%"
+        ],
+        [
+         5,
+         "90%"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "said",
+       "chart": "ct",
+       "pts": [
+        [
+         1,
+         50
+        ],
+        [
+         2,
+         60
+        ],
+        [
+         3,
+         70
+        ],
+        [
+         4,
+         80
+        ],
+        [
+         5,
+         90
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "what you said",
+       "lat": [
+        4,
+        80
+       ],
+       "ldx": -50,
+       "ldy": -14
+      },
+      {
+       "dot": "u0",
+       "chart": "ct",
+       "at": [
+        1,
+        52.8
+       ],
+       "r": 6,
+       "tone": "green",
+       "text": "52.8",
+       "dy": -16
+      },
+      {
+       "dot": "u1",
+       "chart": "ct",
+       "at": [
+        2,
+        56.8
+       ],
+       "r": 6,
+       "tone": "green",
+       "text": "56.8",
+       "dy": 18
+      },
+      {
+       "dot": "u2",
+       "chart": "ct",
+       "at": [
+        3,
+        57.5
+       ],
+       "r": 6,
+       "tone": "green",
+       "text": "57.5",
+       "dy": 18
+      },
+      {
+       "dot": "u3",
+       "chart": "ct",
+       "at": [
+        4,
+        53.1
+       ],
+       "r": 6,
+       "tone": "green",
+       "text": "53.1",
+       "dy": 18
+      },
+      {
+       "dot": "u4",
+       "chart": "ct",
+       "at": [
+        5,
+        53.6
+       ],
+       "r": 6,
+       "tone": "green",
+       "text": "53.6",
+       "dy": 18
+      }
+     ]
+    },
+    {
+     "say": "And a rule. Until my eighty and ninety percent calls beat my sixty percent calls, they get the same size.",
+     "do": [
+      {
+       "box": "rule",
+       "x": 520,
+       "y": 150,
+       "w": 250,
+       "h": 110,
+       "text": "until 80-90% calls\nbeat 60% calls:",
+       "sub": "same size",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson's scenario drill. The morning after this review, a setup appears that feels like a ninety percent call, at an even payoff. How do you size it? Pause and decide.",
+     "ask": {
+      "q": "A setup feels like a 90% call at an even payoff, right after this review. How do you size it?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 520,
+       "y": 280,
+       "w": 250,
+       "h": 110,
+       "text": "a setup feels\nlike 90%",
+       "sub": "how big?",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Use the corrected number, about 54 percent, and size it like your ordinary calls: a Kelly fraction of about seven percent. The felt ninety would say eighty percent of the bankroll, and halving it still sizes off the felt number. That gap is what an unscored confidence costs.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "~54% → Kelly ~7%"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The template",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson turns this into a routine. Before: one line per call, with the event, deadline, probability and exact rule. Written before the trade, never edited.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the scorable call, and the quarterly review",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 74,
+       "text": "1. before: one line per call",
+       "sub": "event · deadline · 50-90% · exact rule · never edited",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "After: one mark. At the deadline, a tick or a cross by the rule, not by whether the trade made money. A stopped-out trade can still be a correct call.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 40,
+       "y": 158,
+       "w": 720,
+       "h": 74,
+       "text": "2. after: ✓ or ✗ by the rule",
+       "sub": "not by the P&L",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every quarter, or every forty calls: Brier, skill, the reliability diagram, and the pooled z for the high-confidence calls. Is the problem inflated numbers, or numbers that separate nothing?",
+     "do": [
+      {
+       "box": "t3",
+       "x": 40,
+       "y": 246,
+       "w": 720,
+       "h": 74,
+       "text": "3. every quarter: Brier, skill, diagram, z",
+       "sub": "inflated numbers, or no separation?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And act on it. Write the correction table. Size from the corrected numbers, not the felt ones. If resolution is near zero, size every call the same until it isn't.",
+     "do": [
+      {
+       "box": "t4",
+       "x": 40,
+       "y": 334,
+       "w": 720,
+       "h": 74,
+       "text": "4. act: correction table, size from it",
+       "sub": "no resolution → equal size",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Does anyone manage this? Weather forecasters do. In the 1970s, Allan Murphy and Robert Winkler found US National Weather Service rain forecasts remarkably well calibrated. They get many calls, quick outcomes, and a score on every one.",
+     "speak": "Does anyone manage this? Weather forecasters do. In the 1970s, Allan Murphy and Robert Winkler found U S National Weather Service rain forecasts remarkably well calibrated. They get many calls, quick outcomes, and a score on every one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "people who keep score",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "w",
+       "name": "umbrella",
+       "x": 50,
+       "y": 70,
+       "s": 0.85,
+       "label": "1970s",
+       "tone": "green"
+      },
+      {
+       "box": "a",
+       "x": 170,
+       "y": 80,
+       "w": 590,
+       "h": 74,
+       "text": "US weather service: well calibrated",
+       "sub": "many calls, quick outcomes, every one scored",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Nate Silver's book, The Signal and the Noise, describes a wet bias in some commercial TV forecasts. They overstated rain on purpose, because viewers forgive an unneeded umbrella more readily than a soaking. Same science, different incentive, worse calibration.",
+     "speak": "Nate Silver's book, The Signal and the Noise, describes a wet bias in some commercial T V forecasts. They overstated rain on purpose, because viewers forgive an unneeded umbrella more readily than a soaking. Same science, different incentive, worse calibration.",
+     "do": [
+      {
+       "box": "b",
+       "x": 170,
+       "y": 170,
+       "w": 590,
+       "h": 74,
+       "text": "TV forecasts: a \"wet bias\"",
+       "sub": "same science, different incentive",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Philip Tetlock scored experts' forecasts for about two decades. On average they did little better than simple rules of thumb. The better ones drew on many ideas, and adjusted.",
+     "do": [
+      {
+       "icon": "p",
+       "name": "crowd",
+       "x": 50,
+       "y": 270,
+       "s": 0.85,
+       "label": "",
+       "tone": "amber"
+      },
+      {
+       "box": "c",
+       "x": 170,
+       "y": 265,
+       "w": 590,
+       "h": 74,
+       "text": "experts: little better than rules of thumb",
+       "sub": "the better ones adjusted",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "From 2011, Tetlock and Barbara Mellers ran the Good Judgment Project in a US intelligence forecasting tournament, scored with Brier. The best, the superforecasters, kept outperforming year after year, which is what skill looks like. Their habits: precise probabilities, small updates, and keeping score.",
+     "speak": "From 2011, Tetlock and Barbara Mellers ran the Good Judgment Project in a U S intelligence forecasting tournament, scored with Brier. The best, the superforecasters, kept outperforming year after year, which is what skill looks like. Their habits: precise probabilities, small updates, and keeping score.",
+     "do": [
+      {
+       "box": "d",
+       "x": 170,
+       "y": 355,
+       "w": 590,
+       "h": 74,
+       "text": "superforecasters: year after year",
+       "sub": "precise numbers, small updates, keep score",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do desks use this? Desks that keep score write a number and a deadline on each idea, then review calibration per analyst and per type of call.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners actually use this",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 345,
+       "h": 100,
+       "text": "a number on every call",
+       "sub": "reviewed per analyst",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They calibrate models too. Any model that outputs a probability gets a reliability diagram on out-of-sample data before it is allowed to set size.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 415,
+       "y": 75,
+       "w": 345,
+       "h": 100,
+       "text": "calibrate the models",
+       "sub": "out of sample, before sizing",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Good desks quote Brier skill, never a raw hit rate. Real edges are small: a skill of a few percent, out of sample, is meaningful.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 205,
+       "w": 345,
+       "h": 100,
+       "text": "skill vs the base rate",
+       "sub": "a few % is meaningful",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the calibrated probability goes into sizing, not the felt one. With fractional Kelly on top, because even a calibrated number is only an estimate.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 415,
+       "y": 205,
+       "w": 345,
+       "h": 100,
+       "text": "calibrated p into sizing",
+       "sub": "plus fractional Kelly",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five pitfalls. One: scoring the profit, not the call. A winning trade on a failed call is luck.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where scoring goes wrong",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 62,
+       "text": "1. scoring the P&L, not the call",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: judging a bucket of five. Three out of five at eighty percent is consistent with being calibrated. Wait, or pool buckets.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 142,
+       "w": 720,
+       "h": 62,
+       "text": "2. judging a bucket of five",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: hiding at fifty. It keeps calibration perfect and resolution zero. The score rewards the courage to say eighty when you can back it.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 214,
+       "w": 720,
+       "h": 62,
+       "text": "3. hiding at 50%: calibrated, zero resolution",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: editing calls after the fact. Then the score measures your memory.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 286,
+       "w": 720,
+       "h": 62,
+       "text": "4. editing calls after the fact",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And five: a hit rate means nothing until you know how often the event happens anyway.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 358,
+       "w": 720,
+       "h": 62,
+       "text": "5. a hit rate without its base rate",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk found? First, the honest gap. Whether the confidence on the desk's own calls matches its hit rate hasn't been tested here. The ledger doesn't yet hold a Brier score for calls.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "e0",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 74,
+       "text": "our own calls' confidence vs hit rate",
+       "sub": "not tested here yet",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Second, a backtest system graded its own entries with a conviction vote, and nobody had checked it. When it was tested, the vote turned out anti-predictive, and the system was a net loser on a thirty percent win rate.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 165,
+       "w": 345,
+       "h": 110,
+       "text": "conviction vote",
+       "sub": "nothing found: anti-predictive",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "That check is just a reliability diagram with two buckets. The ruling: never scale size by a score that hasn't been scored.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 212,
+       "y": 300,
+       "text": "never size by an unscored score",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third, testing whether a confirmed turn in short-term rates leads the Nasdaq, the desk found a confirmed rates low was followed by an up-move 54.1 percent of the time. The base rate was 54.1 percent. Perfectly calibrated, zero resolution, a Brier skill of zero.",
+     "speak": "Third, testing whether a confirmed turn in short-term rates leads the Nasdaq, the desk found a confirmed rates low was followed by an up-move 54 point one percent of the time. The base rate was 54 point one percent. Perfectly calibrated, zero resolution, a Brier skill of zero.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 415,
+       "y": 165,
+       "w": 345,
+       "h": 110,
+       "text": "rates turn → Nasdaq",
+       "sub": "nothing found: 54.1% = base",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Both are still the ledger's current verdicts: nothing found, for those signals, not for rates or conviction in general. Score any confidence before it sets size, and never quote a hit rate without its base rate.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 588,
+       "y": 300,
+       "text": "never quote a hit rate alone",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "box": "e3",
+       "x": 40,
+       "y": 335,
+       "w": 720,
+       "h": 74,
+       "text": "score any confidence before it sets size",
+       "sub": "yours or a model's",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Calibration is countable. Bucket your calls by the number you wrote, and compare each bucket's hit rate with it. Below the diagonal is overconfidence, and it takes many calls to see.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 84,
+       "text": "calibration is countable",
+       "sub": "bucket, count, compare · below the line = overconfident",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Brier is reliability, minus resolution, plus uncertainty. Beat the base-rate score, not zero. And honesty pays: writing f instead of your true p costs f minus p, squared.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 84,
+       "text": "Brier = REL − RES + UNC",
+       "sub": "beat ō(1 − ō), and write your honest number",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Size from the measured number. Stated 66.5 percent against an actual 55 is a Kelly fraction of 33 percent against 10, at even odds.",
+     "speak": "Size from the measured number. Stated 66 point five percent against an actual 55 is a Kelly fraction of 33 percent against 10, at even odds.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 84,
+       "text": "size from what you measured",
+       "sub": "felt 66.5% → 33% · measured 55% → 10%",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the calibration scorer, where you can enter your own calls, and practice rounds to try. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the calibration scorer and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

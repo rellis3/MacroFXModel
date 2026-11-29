@@ -1,0 +1,1836 @@
+{
+ "slug": "interest-rate-parity",
+ "hash": "86b73605",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1180.493,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.549,
+     "You'll often hear people say the dollar is strong because American interest rates are high."
+    ],
+    [
+     7.829,
+     11.435,
+     "Or the yen is weak because Japanese rates are near zero."
+    ]
+   ],
+   "end": 11.435
+  },
+  {
+   "start": 12.185,
+   "sents": [
+    [
+     12.185,
+     17.155,
+     "Both point at one link: the gap between two countries' interest rates, and their exchange rate."
+    ],
+    [
+     17.435,
+     20.977,
+     "Interest rate parity is the formal statement of that link."
+    ]
+   ],
+   "end": 20.977
+  },
+  {
+   "start": 21.727,
+   "sents": [
+    [
+     21.727,
+     25.225,
+     "And it comes in two flavours that people mix up all the time."
+    ],
+    [
+     25.505,
+     29.196,
+     "One is close to an accounting identity: it has to hold."
+    ],
+    [
+     29.476,
+     32.42,
+     "The other is a forecast, and it's famously wrong."
+    ]
+   ],
+   "end": 32.42
+  },
+  {
+   "start": 33.72,
+   "sents": [
+    [
+     33.72,
+     35.192,
+     "Start with a picture."
+    ],
+    [
+     35.472,
+     38.779,
+     "Think of an interest rate as the rental price of money."
+    ],
+    [
+     39.059,
+     41.363,
+     "Borrow money and you pay rent on it."
+    ],
+    [
+     41.643,
+     43.648,
+     "Lend it, and you collect the rent."
+    ]
+   ],
+   "end": 43.648
+  },
+  {
+   "start": 44.398,
+   "sents": [
+    [
+     44.398,
+     47.555,
+     "Money rents at different prices in different currencies."
+    ],
+    [
+     47.835,
+     50.011,
+     "Yen might rent for almost nothing."
+    ],
+    [
+     50.291,
+     53.001,
+     "Australian dollars might rent for much more."
+    ]
+   ],
+   "end": 53.001
+  },
+  {
+   "start": 53.751,
+   "sents": [
+    [
+     53.751,
+     58.529,
+     "So borrow cheap yen, swap into Australian dollars, park them for a year, and swap back."
+    ],
+    [
+     58.809,
+     64.335,
+     "If the rate you locked in for the trip home were today's rate, you'd have a machine that prints riskless money."
+    ]
+   ],
+   "end": 64.335
+  },
+  {
+   "start": 65.085,
+   "sents": [
+    [
+     65.085,
+     71.57,
+     "So the forward market, where you agree today on a rate for a future date, has to charge you a worse rate on the way back."
+    ],
+    [
+     71.85,
+     74.73,
+     "That adjustment is the covered parity formula."
+    ],
+    [
+     75.01,
+     76.674,
+     "It isn't a forecast."
+    ],
+    [
+     76.954,
+     79.919,
+     "It's just the terms that make the round trip a wash."
+    ]
+   ],
+   "end": 79.919
+  },
+  {
+   "start": 81.219,
+   "sents": [
+    [
+     81.219,
+     83.203,
+     "Let's do it with real numbers."
+    ],
+    [
+     83.483,
+     87.217,
+     "You're an American investor with one million dollars, and one year."
+    ],
+    [
+     87.497,
+     91.401,
+     "The dollar rate is 5%, and the euro rate is 3%."
+    ],
+    [
+     91.681,
+     94.753,
+     "One euro costs 1.10 dollars today."
+    ]
+   ],
+   "end": 94.753
+  },
+  {
+   "start": 95.503,
+   "sents": [
+    [
+     95.503,
+     97.188,
+     "Route one: stay home."
+    ],
+    [
+     97.468,
+     102.716,
+     "Leave it in dollars at 5%, and in a year you have $1,050,000."
+    ],
+    [
+     102.996,
+     105.492,
+     "No exchange rate involved at all."
+    ]
+   ],
+   "end": 105.492
+  },
+  {
+   "start": 106.242,
+   "sents": [
+    [
+     106.242,
+     107.991,
+     "Route two: go abroad."
+    ],
+    [
+     108.271,
+     114.309,
+     "Divide by 1.10 at today's rate, and you get €909,090.91."
+    ],
+    [
+     114.589,
+     122.247,
+     "Put that in a euro account at 3%, and in a year it's €936,363.64."
+    ]
+   ],
+   "end": 122.247
+  },
+  {
+   "start": 122.997,
+   "sents": [
+    [
+     122.997,
+     124.725,
+     "And here's the key move."
+    ],
+    [
+     125.005,
+     131.32,
+     "Today, you also sign a forward contract to sell those euros back for dollars in a year, at a rate fixed now."
+    ],
+    [
+     131.6,
+     137.765,
+     "At the fair forward rate of about 1.1214, that's $1,050,000 again."
+    ]
+   ],
+   "end": 137.765
+  },
+  {
+   "start": 138.515,
+   "sents": [
+    [
+     138.515,
+     140.371,
+     "Same money both ways."
+    ],
+    [
+     140.651,
+     144.235,
+     "Both routes are riskless, because every price was fixed today."
+    ],
+    [
+     144.515,
+     147.63,
+     "So they have to pay the same, or someone gets free money."
+    ]
+   ],
+   "end": 147.63
+  },
+  {
+   "start": 148.93,
+   "sents": [
+    [
+     148.93,
+     150.978,
+     "Now the same thing in symbols."
+    ],
+    [
+     151.258,
+     155.098,
+     "S is the spot rate, today's price of one euro in dollars."
+    ],
+    [
+     155.378,
+     158.77,
+     "r d is the home rate, and r f is the foreign rate."
+    ]
+   ],
+   "end": 158.77
+  },
+  {
+   "start": 159.52,
+   "sents": [
+    [
+     159.52,
+     161.227,
+     "Route one, stay home."
+    ],
+    [
+     161.507,
+     164.003,
+     "One dollar becomes 1 plus r d."
+    ],
+    [
+     164.283,
+     166.245,
+     "No exchange rate risk."
+    ]
+   ],
+   "end": 166.245
+  },
+  {
+   "start": 166.995,
+   "sents": [
+    [
+     166.995,
+     168.958,
+     "Route two starts abroad."
+    ],
+    [
+     169.238,
+     172.865,
+     "Convert at spot, and one dollar buys 1 over S euros."
+    ],
+    [
+     173.145,
+     178.585,
+     "Deposit them at the foreign rate, and you hold 1 over S, times 1 plus r f, in euros."
+    ]
+   ],
+   "end": 178.585
+  },
+  {
+   "start": 179.335,
+   "sents": [
+    [
+     179.335,
+     182.492,
+     "Today, also sell that known amount forward at F."
+    ],
+    [
+     182.772,
+     185.631,
+     "Now route two pays a fixed number of dollars too."
+    ]
+   ],
+   "end": 185.631
+  },
+  {
+   "start": 186.381,
+   "sents": [
+    [
+     186.381,
+     190.135,
+     "Two riskless routes from the same starting dollar must pay the same."
+    ],
+    [
+     190.415,
+     195.706,
+     "If they didn't, desks would borrow on the cheap route and invest on the rich one until the gap closed."
+    ],
+    [
+     195.986,
+     198.439,
+     "So we can put an equals sign between them."
+    ]
+   ],
+   "end": 198.439
+  },
+  {
+   "start": 199.189,
+   "sents": [
+    [
+     199.189,
+     202.645,
+     "Rearrange, and out drops covered interest rate parity."
+    ],
+    [
+     202.925,
+     207.427,
+     "The forward equals spot, times 1 plus r d, over 1 plus r f."
+    ],
+    [
+     207.707,
+     211.504,
+     "There's also a continuous-compounding version, with the same meaning."
+    ]
+   ],
+   "end": 211.504
+  },
+  {
+   "start": 212.804,
+   "sents": [
+    [
+     212.804,
+     214.383,
+     "Plug in our numbers."
+    ],
+    [
+     214.663,
+     219.377,
+     "Spot 1.10, times 1.05, over 1.03."
+    ]
+   ],
+   "end": 219.377
+  },
+  {
+   "start": 220.127,
+   "sents": [
+    [
+     220.127,
+     225.013,
+     "The ratio of the two growth factors is 1.019417."
+    ],
+    [
+     225.293,
+     229.559,
+     "So the fair forward is about 1.1214 dollars per euro."
+    ]
+   ],
+   "end": 229.559
+  },
+  {
+   "start": 230.309,
+   "sents": [
+    [
+     230.309,
+     232.592,
+     "Notice what this formula needs."
+    ],
+    [
+     232.872,
+     235.027,
+     "Nothing about anyone's beliefs."
+    ],
+    [
+     235.307,
+     240.0,
+     "Spot and both rates are all visible today, so the forward is pinned down today."
+    ]
+   ],
+   "end": 240.0
+  },
+  {
+   "start": 240.75,
+   "sents": [
+    [
+     240.75,
+     242.563,
+     "Here's a question for you."
+    ],
+    [
+     242.843,
+     246.086,
+     "Dollars pay 5%, euros pay 3%."
+    ],
+    [
+     246.366,
+     251.934,
+     "Is the euro, the lower-paying currency, more expensive in the forward market than today, or cheaper?"
+    ],
+    [
+     252.214,
+     253.835,
+     "Pause and decide."
+    ]
+   ],
+   "end": 253.835,
+   "ask": {
+    "q": "Home rate 5%, foreign rate 3%. Does the foreign currency trade forward at a premium or a discount?",
+    "at": 253.835,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 262.585,
+   "sents": [
+    [
+     262.585,
+     263.801,
+     "A premium."
+    ],
+    [
+     264.081,
+     267.708,
+     "1.1214 is above 1.10."
+    ],
+    [
+     267.988,
+     276.415,
+     "When the home rate is higher, F over S is bigger than one, so the lower-yielding currency trades forward at a premium, and the higher-yielding one at a discount."
+    ],
+    [
+     276.695,
+     279.191,
+     "That's pure mechanics, not a forecast."
+    ]
+   ],
+   "end": 279.191
+  },
+  {
+   "start": 279.941,
+   "sents": [
+    [
+     279.941,
+     281.285,
+     "One detail."
+    ],
+    [
+     281.565,
+     287.133,
+     "The premium is about 1.94%, close to the 2-point rate gap but not exactly."
+    ],
+    [
+     287.413,
+     289.61,
+     "The small difference is compounding."
+    ],
+    [
+     289.89,
+     293.794,
+     "For small rates, F over S, minus one, is roughly the rate gap."
+    ]
+   ],
+   "end": 293.794
+  },
+  {
+   "start": 295.094,
+   "sents": [
+    [
+     295.094,
+     297.697,
+     "The lesson has a little calculator for this."
+    ],
+    [
+     297.977,
+     299.982,
+     "Let's predict before we touch it."
+    ]
+   ],
+   "end": 299.982
+  },
+  {
+   "start": 300.732,
+   "sents": [
+    [
+     300.732,
+     304.721,
+     "Keep spot at 1.10 and the foreign rate at 3%."
+    ],
+    [
+     305.001,
+     308.393,
+     "Raise the home rate from 5% to 7%."
+    ],
+    [
+     308.673,
+     311.468,
+     "What forward premium will the calculator show?"
+    ],
+    [
+     311.748,
+     313.455,
+     "Pause and make a guess."
+    ]
+   ],
+   "end": 313.455,
+   "ask": {
+    "q": "Spot 1.10, foreign rate 3%. Raise the home rate from 5% to 7%. What forward premium comes out?",
+    "at": 313.455,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 322.205,
+   "sents": [
+    [
+     322.205,
+     324.317,
+     "3.88%."
+    ],
+    [
+     324.597,
+     332.874,
+     "1.07 over 1.03 is 1.038835, so the forward is about 1.1427."
+    ],
+    [
+     333.154,
+     336.397,
+     "The rule of thumb, a gap of 4 points, gets you close."
+    ],
+    [
+     336.677,
+     339.045,
+     "The small gap is compounding again."
+    ]
+   ],
+   "end": 339.045
+  },
+  {
+   "start": 339.795,
+   "sents": [
+    [
+     339.795,
+     344.808,
+     "Set both rates to 5%, and the premium is zero: the forward equals spot."
+    ],
+    [
+     345.088,
+     349.44,
+     "The higher the home rate, the deeper its currency trades at a forward discount."
+    ]
+   ],
+   "end": 349.44
+  },
+  {
+   "start": 350.74,
+   "sents": [
+    [
+     350.74,
+     357.204,
+     "Now suppose the market quoted the forward at 1.15 instead of the fair 1.1214."
+    ],
+    [
+     357.484,
+     361.388,
+     "That's deliberately exaggerated, so the mechanics are easy to see."
+    ],
+    [
+     361.668,
+     364.804,
+     "A real mispricing this size wouldn't last an instant."
+    ]
+   ],
+   "end": 364.804
+  },
+  {
+   "start": 365.554,
+   "sents": [
+    [
+     365.554,
+     368.221,
+     "Borrow $1,000,000 at 5%."
+    ],
+    [
+     368.501,
+     371.679,
+     "You'll owe $1,050,000 in a year."
+    ]
+   ],
+   "end": 371.679
+  },
+  {
+   "start": 372.429,
+   "sents": [
+    [
+     372.429,
+     376.781,
+     "Convert at spot, and you have €909,090.91."
+    ],
+    [
+     377.061,
+     383.525,
+     "Invest at 3%, and it grows to €936,363.64."
+    ]
+   ],
+   "end": 383.525
+  },
+  {
+   "start": 384.275,
+   "sents": [
+    [
+     384.275,
+     391.422,
+     "Sell that forward at the mispriced 1.15, and you get $1,076,818.18."
+    ],
+    [
+     391.702,
+     396.289,
+     "Repay the loan, and you pocket $26,818.18."
+    ]
+   ],
+   "end": 396.289
+  },
+  {
+   "start": 397.039,
+   "sents": [
+    [
+     397.039,
+     400.921,
+     "Guaranteed, from zero capital, with no exchange rate risk."
+    ],
+    [
+     401.201,
+     406.919,
+     "Real desks run exactly this the moment the forward drifts from fair, and their trading pulls it back."
+    ]
+   ],
+   "end": 406.919
+  },
+  {
+   "start": 408.219,
+   "sents": [
+    [
+     408.219,
+     411.44,
+     "So how well does covered parity hold in real life?"
+    ],
+    [
+     411.72,
+     417.309,
+     "Before 2008, in the big liquid currency pairs, it held to within a few basis points."
+    ],
+    [
+     417.589,
+     420.512,
+     "A basis point is one hundredth of a percent."
+    ]
+   ],
+   "end": 420.512
+  },
+  {
+   "start": 421.262,
+   "sents": [
+    [
+     421.262,
+     428.622,
+     "The small gaps were bounded by transaction costs, so thin that only the largest bank desks could act on them, and only briefly."
+    ]
+   ],
+   "end": 428.622
+  },
+  {
+   "start": 429.372,
+   "sents": [
+    [
+     429.372,
+     432.188,
+     "After 2008 it got messier."
+    ],
+    [
+     432.468,
+     440.169,
+     "Du, Tepper and Verdelhan showed in 2018 that gaps of often tens of basis points persisted across major currencies."
+    ]
+   ],
+   "end": 440.169
+  },
+  {
+   "start": 440.919,
+   "sents": [
+    [
+     440.919,
+     443.223,
+     "That wasn't free money lying around."
+    ],
+    [
+     443.503,
+     450.159,
+     "New rules made bank balance sheets more expensive, and the textbook arbitrage assumes unlimited, free balance sheet."
+    ],
+    [
+     450.439,
+     453.319,
+     "The identity is still the right starting model."
+    ],
+    [
+     453.599,
+     456.693,
+     "The gaps are a story about who can fund the arbitrage."
+    ]
+   ],
+   "end": 456.693
+  },
+  {
+   "start": 457.993,
+   "sents": [
+    [
+     457.993,
+     459.827,
+     "Now the second flavour."
+    ],
+    [
+     460.107,
+     463.755,
+     "Uncovered parity asks: what if you don't sign the forward at all?"
+    ],
+    [
+     464.035,
+     469.262,
+     "You just hold the higher-paying currency, and convert back at whatever the rate turns out to be."
+    ]
+   ],
+   "end": 469.262
+  },
+  {
+   "start": 470.012,
+   "sents": [
+    [
+     470.012,
+     474.449,
+     "The theory says the expected future spot rate equals today's forward rate."
+    ],
+    [
+     474.729,
+     479.977,
+     "It's the same shape as before, but the locked-in forward has been swapped for a guess about the future."
+    ]
+   ],
+   "end": 479.977
+  },
+  {
+   "start": 480.727,
+   "sents": [
+    [
+     480.727,
+     484.098,
+     "Put the covered formula in for F, and the meaning comes out."
+    ],
+    [
+     484.378,
+     488.602,
+     "If the home rate is higher, the market must expect the spot rate to rise."
+    ],
+    [
+     488.882,
+     494.471,
+     "In other words, the higher-yielding currency is expected to fall, by roughly its rate advantage."
+    ]
+   ],
+   "end": 494.471
+  },
+  {
+   "start": 495.221,
+   "sents": [
+    [
+     495.221,
+     499.296,
+     "In our example, the dollar pays 5% and the euro 3%."
+    ],
+    [
+     499.576,
+     503.779,
+     "So the 5% currency should be expected to fall about 2%."
+    ],
+    [
+     504.059,
+     507.557,
+     "The extra interest gets cancelled by the currency's fall."
+    ],
+    [
+     507.837,
+     510.376,
+     "No free lunch, covered or uncovered."
+    ]
+   ],
+   "end": 510.376
+  },
+  {
+   "start": 511.676,
+   "sents": [
+    [
+     511.676,
+     514.428,
+     "These two look almost identical on paper."
+    ],
+    [
+     514.708,
+     517.759,
+     "But one holds almost exactly, and the other fails."
+    ],
+    [
+     518.039,
+     518.892,
+     "Why?"
+    ],
+    [
+     519.172,
+     521.817,
+     "What's actually different about the two claims?"
+    ],
+    [
+     522.097,
+     523.825,
+     "Pause and think it through."
+    ]
+   ],
+   "end": 523.825,
+   "ask": {
+    "q": "Why does covered parity hold almost exactly while uncovered parity fails? What is different about the two claims?",
+    "at": 523.825,
+    "wait": 10.0
+   }
+  },
+  {
+   "start": 534.575,
+   "sents": [
+    [
+     534.575,
+     537.733,
+     "Covered parity is enforced by riskless arbitrage."
+    ],
+    [
+     538.013,
+     540.914,
+     "Both routes have a payoff that's fully known today."
+    ],
+    [
+     541.194,
+     546.079,
+     "If they weren't equal, a desk could lock in free money, and that trading closes the gap."
+    ]
+   ],
+   "end": 546.079
+  },
+  {
+   "start": 546.829,
+   "sents": [
+    [
+     546.829,
+     551.8,
+     "Uncovered parity swaps the forward for an unhedged bet on a rate nobody knows yet."
+    ],
+    [
+     552.08,
+     555.963,
+     "That's real risk, and no amount of trading can arbitrage it away."
+    ],
+    [
+     556.243,
+     562.536,
+     "So it's a claim about what the market expects, a hypothesis about behaviour, and nothing forces it to be true."
+    ]
+   ],
+   "end": 562.536
+  },
+  {
+   "start": 563.836,
+   "sents": [
+    [
+     563.836,
+     565.244,
+     "So people checked."
+    ],
+    [
+     565.524,
+     574.975,
+     "In 1984, Eugene Fama took the forward premium, which is basically the rate gap, and asked how well it predicted the later move in the exchange rate."
+    ]
+   ],
+   "end": 574.975
+  },
+  {
+   "start": 575.725,
+   "sents": [
+    [
+     575.725,
+     582.509,
+     "If uncovered parity were right, the slope of that relationship should be plus one: the rate gap predicts the fall, one for one."
+    ]
+   ],
+   "end": 582.509
+  },
+  {
+   "start": 583.259,
+   "sents": [
+    [
+     583.259,
+     585.819,
+     "Instead the slope was typically negative."
+    ],
+    [
+     586.099,
+     593.629,
+     "A 1990 survey by Froot and Thaler put the average across published studies at about minus 0.88."
+    ],
+    [
+     593.909,
+     595.317,
+     "The wrong sign."
+    ]
+   ],
+   "end": 595.317
+  },
+  {
+   "start": 596.067,
+   "sents": [
+    [
+     596.067,
+     597.497,
+     "Here's the picture."
+    ],
+    [
+     597.777,
+     600.337,
+     "Across, the high-yielder's rate advantage."
+    ],
+    [
+     600.617,
+     603.177,
+     "Up, what the currency did over the next year."
+    ],
+    [
+     603.457,
+     607.169,
+     "Uncovered parity says it should fall one for one: the dashed line."
+    ]
+   ],
+   "end": 607.169
+  },
+  {
+   "start": 607.919,
+   "sents": [
+    [
+     607.919,
+     613.316,
+     "What studies have typically found is closer to flat, sometimes even sloping the wrong way."
+    ],
+    [
+     613.596,
+     617.564,
+     "High-yielding currencies have tended to hold steady or even rise."
+    ],
+    [
+     617.844,
+     622.196,
+     "It's weaker at multi-year horizons and for emerging-market currencies."
+    ]
+   ],
+   "end": 622.196
+  },
+  {
+   "start": 622.946,
+   "sents": [
+    [
+     622.946,
+     632.311,
+     "That gap between the lines is the whole carry trade: borrow the low-yielder, hold the high-yielder unhedged, and on average the extra interest hasn't been fully cancelled."
+    ],
+    [
+     632.591,
+     634.405,
+     "But notice the red dot."
+    ],
+    [
+     634.685,
+     637.287,
+     "Single episodes can still crash hard."
+    ]
+   ],
+   "end": 637.287
+  },
+  {
+   "start": 638.587,
+   "sents": [
+    [
+     638.587,
+     640.849,
+     "Here's the textbook carry trade."
+    ],
+    [
+     641.129,
+     648.937,
+     "Borrow Japanese yen, where policy rates sat at roughly zero through 2023 and into mid-2024."
+    ],
+    [
+     649.217,
+     657.686,
+     "Use them to buy Australian dollars, where the cash rate rose to 4.35% in November 2023 and held there."
+    ]
+   ],
+   "end": 657.686
+  },
+  {
+   "start": 658.436,
+   "sents": [
+    [
+     658.436,
+     661.679,
+     "The rate gap is roughly 4.2 percentage points."
+    ],
+    [
+     661.959,
+     671.729,
+     "On a position of $10,000,000, with the exchange rate unchanged, that's about $420,000 a year, dripping in day by day, just for holding on."
+    ]
+   ],
+   "end": 671.729
+  },
+  {
+   "start": 672.479,
+   "sents": [
+    [
+     672.479,
+     679.818,
+     "Uncovered parity says the Aussie dollar should fall about 4.2% over the year, leaving the trade a wash on average."
+    ],
+    [
+     680.098,
+     682.061,
+     "The puzzle says otherwise."
+    ],
+    [
+     682.341,
+     690.191,
+     "In calm stretches like 2023 to mid-2024, the trade tended to pocket the gap largely intact."
+    ]
+   ],
+   "end": 690.191
+  },
+  {
+   "start": 691.491,
+   "sents": [
+    [
+     691.491,
+     694.393,
+     "Then came summer 2024."
+    ],
+    [
+     694.673,
+     696.955,
+     "Aussie-yen peaked on 11 July."
+    ],
+    [
+     697.235,
+     704.745,
+     "On 31 July the Bank of Japan raised its rate, surprising a market that saw Japan as a permanent zero-rate funder."
+    ],
+    [
+     705.025,
+     709.355,
+     "Days later a soft American jobs report revived recession fears."
+    ]
+   ],
+   "end": 709.355
+  },
+  {
+   "start": 710.105,
+   "sents": [
+    [
+     710.105,
+     712.665,
+     "Everyone rushed to buy back yen at once."
+    ],
+    [
+     712.945,
+     719.239,
+     "Aussie-yen fell about 17% in roughly three and a half weeks, much of it in the sessions after the hike."
+    ]
+   ],
+   "end": 719.239
+  },
+  {
+   "start": 719.989,
+   "sents": [
+    [
+     719.989,
+     723.978,
+     "On ten million dollars, that's about $1,700,000."
+    ],
+    [
+     724.258,
+     727.138,
+     "Around four years of that carry, gone in a few weeks."
+    ]
+   ],
+   "end": 727.138
+  },
+  {
+   "start": 727.888,
+   "sents": [
+    [
+     727.888,
+     730.747,
+     "And nothing about the rate gap changed on the day."
+    ],
+    [
+     731.027,
+     735.976,
+     "What changed was the market's tolerance for being short the funding currency, all at once."
+    ]
+   ],
+   "end": 735.976
+  },
+  {
+   "start": 737.276,
+   "sents": [
+    [
+     737.276,
+     742.375,
+     "The lesson's picture for this: you pick up spare change off the pavement every day for two years."
+    ],
+    [
+     742.655,
+     745.023,
+     "Then one day you step in front of a bus."
+    ]
+   ],
+   "end": 745.023
+  },
+  {
+   "start": 745.773,
+   "sents": [
+    [
+     745.773,
+     748.055,
+     "So here's the self-test question."
+    ],
+    [
+     748.335,
+     751.322,
+     "In risk terms, what is a carry trade actually short?"
+    ],
+    [
+     751.602,
+     753.223,
+     "Pause and decide."
+    ]
+   ],
+   "end": 753.223,
+   "ask": {
+    "q": "In risk terms, what is a carry trade actually short?",
+    "at": 753.223,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 761.973,
+   "sents": [
+    [
+     761.973,
+     767.456,
+     "It's short a rare, large and fast fall of the high-yielding currency against the funding currency."
+    ],
+    [
+     767.736,
+     769.315,
+     "A left-tail crash."
+    ],
+    [
+     769.595,
+     775.291,
+     "It tends to arrive with a broader risk-off shock: a rate surprise, a mood swing, a liquidity squeeze."
+    ]
+   ],
+   "end": 775.291
+  },
+  {
+   "start": 776.041,
+   "sents": [
+    [
+     776.041,
+     780.67,
+     "It's the same shape of risk as in the extreme value and jump-diffusion lessons."
+    ],
+    [
+     780.95,
+     783.19,
+     "Most of the time nothing happens."
+    ],
+    [
+     783.47,
+     785.646,
+     "Then everything happens at once."
+    ],
+    [
+     785.926,
+     790.065,
+     "The average carry return is pay for holding that risk, not free money."
+    ]
+   ],
+   "end": 790.065
+  },
+  {
+   "start": 791.365,
+   "sents": [
+    [
+     791.365,
+     799.45,
+     "The lesson puts you in the seat on 31 July 2024, long Aussie-yen as a carry trade, as the Bank of Japan hikes."
+    ],
+    [
+     799.73,
+     801.095,
+     "Four choices."
+    ]
+   ],
+   "end": 801.095
+  },
+  {
+   "start": 801.845,
+   "sents": [
+    [
+     801.845,
+     803.424,
+     "Adding is the trap."
+    ],
+    [
+     803.704,
+     807.032,
+     "A failure of uncovered parity is not an arbitrage."
+    ],
+    [
+     807.312,
+     812.496,
+     "It's a risk-bearing bet, and the risk it bears is exactly a sudden yen rally like this one."
+    ]
+   ],
+   "end": 812.496
+  },
+  {
+   "start": 813.246,
+   "sents": [
+    [
+     813.246,
+     815.251,
+     "Holding misses the point too."
+    ],
+    [
+     815.531,
+     820.139,
+     "The gap barely moved; what matters is everyone's tolerance for being short yen."
+    ]
+   ],
+   "end": 820.139
+  },
+  {
+   "start": 820.889,
+   "sents": [
+    [
+     820.889,
+     827.183,
+     "Practitioners cut risk when the funding currency starts climbing, because one bad month can take years of carry."
+    ],
+    [
+     827.463,
+     832.369,
+     "A stop is defensible, but in a fast unwind it fills at whatever price is there."
+    ],
+    [
+     832.649,
+     834.207,
+     "It is not a hedge."
+    ]
+   ],
+   "end": 834.207
+  },
+  {
+   "start": 835.507,
+   "sents": [
+    [
+     835.507,
+     839.389,
+     "Now a harder case, because it broke the side we called an identity."
+    ],
+    [
+     839.669,
+     846.837,
+     "Going into 2008, many banks outside America held big dollar assets, funded by borrowing dollars short-term."
+    ]
+   ],
+   "end": 846.837
+  },
+  {
+   "start": 847.587,
+   "sents": [
+    [
+     847.587,
+     853.582,
+     "When Lehman Brothers failed on 15 September 2008, banks stopped lending dollars to each other."
+    ],
+    [
+     853.862,
+     861.606,
+     "So non-American banks turned to FX swaps: hand over euros or yen today, get dollars, and reverse it later at a forward rate."
+    ],
+    [
+     861.886,
+     865.107,
+     "That's route two, run in reverse, by everyone at once."
+    ]
+   ],
+   "end": 865.107
+  },
+  {
+   "start": 865.857,
+   "sents": [
+    [
+     865.857,
+     868.823,
+     "Normally an arbitrage desk takes the other side."
+    ],
+    [
+     869.103,
+     873.775,
+     "But the desks that would do that were the same banks, short of dollars and short of balance sheet."
+    ],
+    [
+     874.055,
+     876.081,
+     "Nobody took the other side."
+    ]
+   ],
+   "end": 876.081
+  },
+  {
+   "start": 876.831,
+   "sents": [
+    [
+     876.831,
+     881.525,
+     "So the dollar rate implied by FX swaps rose well above the cash dollar rate."
+    ],
+    [
+     881.805,
+     886.285,
+     "Covered parity opened gaps many times wider than any normal cost band."
+    ],
+    [
+     886.565,
+     891.813,
+     "Baba and Packer, at the BIS, tied them to dollar funding stress at non-American banks."
+    ]
+   ],
+   "end": 891.813
+  },
+  {
+   "start": 892.563,
+   "sents": [
+    [
+     892.563,
+     896.019,
+     "The gap was closed by a central bank, not a trading desk."
+    ],
+    [
+     896.299,
+     904.427,
+     "In mid-October the Fed removed the caps on its dollar swap lines with the ECB, the Bank of England, the SNB and the Bank of Japan."
+    ],
+    [
+     904.707,
+     909.592,
+     "They lent dollars on to their banks, and the gaps narrowed, though never all the way back to zero."
+    ]
+   ],
+   "end": 909.592
+  },
+  {
+   "start": 910.892,
+   "sents": [
+    [
+     910.892,
+     913.495,
+     "The uncovered side broke in the same weeks."
+    ],
+    [
+     913.775,
+     919.087,
+     "Yen-funded carry trades were unwound by investors facing losses and margin calls."
+    ],
+    [
+     919.367,
+     925.895,
+     "Aussie-yen lost something like 40–50% from its mid-2008 high to its late-October low."
+    ]
+   ],
+   "end": 925.895
+  },
+  {
+   "start": 926.645,
+   "sents": [
+    [
+     926.645,
+     932.597,
+     "Brunnermeier, Nagel and Pedersen had already shown the pattern: carry crashes cluster where funding dries up."
+    ]
+   ],
+   "end": 932.597
+  },
+  {
+   "start": 933.347,
+   "sents": [
+    [
+     933.347,
+     939.235,
+     "So the textbook's two quiet assumptions failed: a truly risk-free rate, and unlimited, free balance sheet."
+    ],
+    [
+     939.515,
+     943.781,
+     "Lenders feared their counterparty would fail, and the balance sheet disappeared."
+    ]
+   ],
+   "end": 943.781
+  },
+  {
+   "start": 944.531,
+   "sents": [
+    [
+     944.531,
+     950.462,
+     "And the carry return turned out to be a crash premium, paid out in exactly the moments when funding vanishes."
+    ]
+   ],
+   "end": 950.462
+  },
+  {
+   "start": 951.762,
+   "sents": [
+    [
+     951.762,
+     954.002,
+     "So how do professionals use this?"
+    ],
+    [
+     954.282,
+     963.733,
+     "The carry trade is a long-standing strategy built on the puzzle: long a basket of high-yielders, short a basket of low-yielders, often funded in yen or Swiss francs."
+    ]
+   ],
+   "end": 963.733
+  },
+  {
+   "start": 964.483,
+   "sents": [
+    [
+     964.483,
+     971.181,
+     "They spread it across many pairs, because the effect in the research is a group effect, not a property of any single pair."
+    ]
+   ],
+   "end": 971.181
+  },
+  {
+   "start": 971.931,
+   "sents": [
+    [
+     971.931,
+     981.233,
+     "Because losses come in sudden lumps, they often add crash protection: options on the funding currency, smaller positions when volatility rises, or trend filters."
+    ]
+   ],
+   "end": 981.233
+  },
+  {
+   "start": 981.983,
+   "sents": [
+    [
+     981.983,
+     987.039,
+     "Covered parity gaps are traded too, by bank desks in the cross-currency basis market."
+    ],
+    [
+     987.319,
+     989.836,
+     "That's a much lower-risk, separate business."
+    ],
+    [
+     990.116,
+     996.324,
+     "And rate gaps sit under a lot of everyday currency reasoning, like the Rate Differential Matrix on this desk."
+    ]
+   ],
+   "end": 996.324
+  },
+  {
+   "start": 997.624,
+   "sents": [
+    [
+     997.624,
+     1000.205,
+     "A few traps catch people again and again."
+    ],
+    [
+     1000.485,
+     1004.411,
+     "The first: treating a failure of uncovered parity as an arbitrage."
+    ],
+    [
+     1004.691,
+     1005.821,
+     "It isn't."
+    ],
+    [
+     1006.101,
+     1011.499,
+     "Carry returns get called arbitrage in the media, but they're pay for carrying a real tail risk."
+    ]
+   ],
+   "end": 1011.499
+  },
+  {
+   "start": 1012.249,
+   "sents": [
+    [
+     1012.249,
+     1019.865,
+     "The second: taking the rate gap from headline policy rates, ignoring costs, or matching a rate of one length against a forward of another."
+    ],
+    [
+     1020.145,
+     1022.001,
+     "That overstates the edge."
+    ],
+    [
+     1022.281,
+     1027.059,
+     "The gap that matters is the one in the forward you can actually trade, after costs."
+    ]
+   ],
+   "end": 1027.059
+  },
+  {
+   "start": 1027.809,
+   "sents": [
+    [
+     1027.809,
+     1031.735,
+     "The third: treating the puzzle as proof that any one pair will keep paying."
+    ],
+    [
+     1032.015,
+     1036.9,
+     "It's an average across many pairs and long samples, and it says nothing about timing."
+    ]
+   ],
+   "end": 1036.9
+  },
+  {
+   "start": 1038.2,
+   "sents": [
+    [
+     1038.2,
+     1041.549,
+     "One more pitfall gets its own name: the peso problem."
+    ],
+    [
+     1041.829,
+     1047.141,
+     "Picture a driver who buys expensive insurance every year against a rare, bad crash."
+    ]
+   ],
+   "end": 1047.141
+  },
+  {
+   "start": 1047.891,
+   "sents": [
+    [
+     1047.891,
+     1051.795,
+     "Watch only five calm years, and they look like they wasted their money."
+    ],
+    [
+     1052.075,
+     1053.419,
+     "They weren't wrong."
+    ],
+    [
+     1053.699,
+     1056.366,
+     "The crash just didn't happen while you were watching."
+    ]
+   ],
+   "end": 1056.366
+  },
+  {
+   "start": 1057.116,
+   "sents": [
+    [
+     1057.116,
+     1059.591,
+     "Currency data has the same trap."
+    ],
+    [
+     1059.871,
+     1070.687,
+     "If a rare devaluation the market was rightly bracing for isn't in your sample, the currency looks like it beat expectations, and uncovered parity looks like it failed by more than it did."
+    ],
+    [
+     1070.967,
+     1075.383,
+     "The puzzle is still real, but read any carry average with what wasn't in the window."
+    ]
+   ],
+   "end": 1075.383
+  },
+  {
+   "start": 1076.683,
+   "sents": [
+    [
+     1076.683,
+     1079.456,
+     "So does carry pay on this desk's own data?"
+    ],
+    [
+     1079.736,
+     1082.424,
+     "The desk has tested a carry basket once."
+    ],
+    [
+     1082.704,
+     1085.136,
+     "It's in the ledger as too small to tell."
+    ]
+   ],
+   "end": 1085.136
+  },
+  {
+   "start": 1085.886,
+   "sents": [
+    [
+     1085.886,
+     1090.963,
+     "Out of sample its Sharpe ratio, a risk-adjusted score, was +0.61."
+    ],
+    [
+     1091.243,
+     1102.123,
+     "That's only 1.5 standard errors, it sits in the 2021-26 era of diverging rates, and in sample it was −0.12."
+    ],
+    [
+     1102.403,
+     1106.179,
+     "The ledger's own instruction: don't cite that number as an edge."
+    ]
+   ],
+   "end": 1106.179
+  },
+  {
+   "start": 1106.929,
+   "sents": [
+    [
+     1106.929,
+     1112.071,
+     "The desk also looked at the carry-unwind shape: the yen firming while American yields rise."
+    ],
+    [
+     1112.351,
+     1116.084,
+     "Just 35 episodes in 18 years, too few to score."
+    ],
+    [
+     1116.364,
+     1120.737,
+     "Five sessions later, Aussie-yen was higher 47% of the time."
+    ],
+    [
+     1121.017,
+     1123.492,
+     "Nothing can be claimed about the week after."
+    ]
+   ],
+   "end": 1123.492
+  },
+  {
+   "start": 1124.242,
+   "sents": [
+    [
+     1124.242,
+     1127.122,
+     "Covered parity itself hasn't been tested here."
+    ],
+    [
+     1127.402,
+     1134.591,
+     "And a finding that's well replicated in the literature isn't the same as one that's passed this desk's own out-of-sample test."
+    ]
+   ],
+   "end": 1134.591
+  },
+  {
+   "start": 1135.891,
+   "sents": [
+    [
+     1135.891,
+     1137.107,
+     "Let's recap."
+    ],
+    [
+     1137.387,
+     1140.502,
+     "Covered parity is an identity, not a forecast."
+    ],
+    [
+     1140.782,
+     1147.033,
+     "The forward is pinned by today's spot and the two rates, and arbitrage keeps it there, as long as someone can fund it."
+    ]
+   ],
+   "end": 1147.033
+  },
+  {
+   "start": 1147.783,
+   "sents": [
+    [
+     1147.783,
+     1153.82,
+     "Uncovered parity drops the hedge and becomes a forecast: the higher-yielder should fall by about its rate gap."
+    ],
+    [
+     1154.1,
+     1158.772,
+     "Since Fama in 1984, the data has said the wrong sign."
+    ]
+   ],
+   "end": 1158.772
+  },
+  {
+   "start": 1159.522,
+   "sents": [
+    [
+     1159.522,
+     1161.655,
+     "That gap is the carry trade."
+    ],
+    [
+     1161.935,
+     1163.471,
+     "It isn't free money."
+    ],
+    [
+     1163.751,
+     1169.981,
+     "It's pay for being short a fat left tail, like Aussie-yen's 17% fall in 2024."
+    ]
+   ],
+   "end": 1169.981
+  },
+  {
+   "start": 1170.731,
+   "sents": [
+    [
+     1170.731,
+     1176.384,
+     "The full lesson has the calculator, the practice rounds and the 2008 story in detail."
+    ],
+    [
+     1176.664,
+     1178.093,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1178.093
+  }
+ ]
+}

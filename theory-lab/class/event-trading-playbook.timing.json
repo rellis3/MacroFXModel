@@ -1,0 +1,1884 @@
+{
+ "slug": "event-trading-playbook",
+ "hash": "aeadff9b",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1198.456,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.523,
+     "Most market days are a slow drift of news."
+    ],
+    [
+     5.803,
+     10.709,
+     "On a handful, a big piece of information lands at a time everyone knows in advance."
+    ]
+   ],
+   "end": 10.709
+  },
+  {
+   "start": 11.459,
+   "sents": [
+    [
+     11.459,
+     18.179,
+     "At 8:30 in the morning, New York time, on the first Friday of most months, the US publishes its jobs report."
+    ],
+    [
+     18.459,
+     19.825,
+     "That's payrolls."
+    ],
+    [
+     20.105,
+     25.182,
+     "About a week later comes inflation, the consumer price index, also at 8:30."
+    ]
+   ],
+   "end": 25.182
+  },
+  {
+   "start": 25.932,
+   "sents": [
+    [
+     25.932,
+     33.313,
+     "Eight times a year the Fed announces its interest-rate decision at 2:00 in the afternoon, and its Chair takes questions at 2:30."
+    ],
+    [
+     33.593,
+     36.388,
+     "Other central banks run their own calendars."
+    ]
+   ],
+   "end": 36.388
+  },
+  {
+   "start": 37.138,
+   "sents": [
+    [
+     37.138,
+     41.042,
+     "Think of each release as a sealed envelope, opened at a fixed time."
+    ],
+    [
+     41.322,
+     43.434,
+     "Nobody knows what's inside."
+    ],
+    [
+     43.714,
+     46.594,
+     "But everyone has a guess, called the consensus."
+    ]
+   ],
+   "end": 46.594
+  },
+  {
+   "start": 47.894,
+   "sents": [
+    [
+     47.894,
+     49.963,
+     "Here's a picture from the lesson."
+    ],
+    [
+     50.243,
+     54.937,
+     "If everyone knows it will rain tomorrow, umbrella shops don't get a rush when it rains."
+    ],
+    [
+     55.217,
+     57.627,
+     "The rush comes if it snows instead."
+    ]
+   ],
+   "end": 57.627
+  },
+  {
+   "start": 58.377,
+   "sents": [
+    [
+     58.377,
+     60.297,
+     "Markets work the same way."
+    ],
+    [
+     60.577,
+     65.441,
+     "The consensus is already in the price, so the direction is mostly priced already."
+    ],
+    [
+     65.721,
+     69.689,
+     "Only the part nobody expected, the surprise, is left to move it."
+    ]
+   ],
+   "end": 69.689
+  },
+  {
+   "start": 70.439,
+   "sents": [
+    [
+     70.439,
+     72.786,
+     "The size is priced too, in options."
+    ],
+    [
+     73.066,
+     78.143,
+     "Options expiring just after the release cost more than ones expiring just before it."
+    ],
+    [
+     78.423,
+     81.837,
+     "That extra cost is a quote for how big the move should be."
+    ]
+   ],
+   "end": 81.837
+  },
+  {
+   "start": 82.587,
+   "sents": [
+    [
+     82.587,
+     84.741,
+     "So the playbook is three questions."
+    ],
+    [
+     85.021,
+     88.157,
+     "Before: what size is priced, and am I sized for it?"
+    ],
+    [
+     88.437,
+     91.253,
+     "At the release: was it a surprise, and which way?"
+    ],
+    [
+     91.533,
+     93.965,
+     "After: did the details change the story?"
+    ]
+   ],
+   "end": 93.965
+  },
+  {
+   "start": 95.265,
+   "sents": [
+    [
+     95.265,
+     96.737,
+     "Start with size."
+    ],
+    [
+     97.017,
+     104.249,
+     "The tool is a straddle: a call option and a put option at the same strike, the fixed price in the contract, set at today's price."
+    ]
+   ],
+   "end": 104.249
+  },
+  {
+   "start": 104.999,
+   "sents": [
+    [
+     104.999,
+     108.029,
+     "It pays off if price moves far enough either way."
+    ],
+    [
+     108.309,
+     113.493,
+     "So its cost is the market's price for the size of a move, with no view on the direction."
+    ]
+   ],
+   "end": 113.493
+  },
+  {
+   "start": 114.243,
+   "sents": [
+    [
+     114.243,
+     121.987,
+     "For a short-dated option at today's price, there's a simple rule of thumb from Brenner and Subrahmanyam in 1988."
+    ],
+    [
+     122.267,
+     127.579,
+     "The straddle costs about 0.8, times sigma, times the square root of T, times S."
+    ]
+   ],
+   "end": 127.579
+  },
+  {
+   "start": 128.329,
+   "sents": [
+    [
+     128.329,
+     134.259,
+     "Sigma is the implied volatility, a yearly measure of how jumpy the market expects price to be."
+    ],
+    [
+     134.539,
+     137.099,
+     "T is the time to expiry, in years."
+    ],
+    [
+     137.379,
+     139.385,
+     "And S is today's price."
+    ]
+   ],
+   "end": 139.385
+  },
+  {
+   "start": 140.685,
+   "sents": [
+    [
+     140.685,
+     142.946,
+     "Where does the 0.8 come from?"
+    ],
+    [
+     143.226,
+     147.279,
+     "Picture all the moves the market thinks are possible, as a bell curve."
+    ],
+    [
+     147.559,
+     151.207,
+     "One standard deviation is the typical spread of that curve."
+    ]
+   ],
+   "end": 151.207
+  },
+  {
+   "start": 151.957,
+   "sents": [
+    [
+     151.957,
+     159.275,
+     "If you ignore the sign and just ask how big the average move is, the answer is about 0.8 of a standard deviation."
+    ],
+    [
+     159.555,
+     164.013,
+     "Precisely, the square root of two over pi, which is 0.798."
+    ]
+   ],
+   "end": 164.013
+  },
+  {
+   "start": 164.763,
+   "sents": [
+    [
+     164.763,
+     168.241,
+     "So the straddle's cost is the expected size of the move."
+    ],
+    [
+     168.521,
+     171.891,
+     "It breaks even when price ends exactly that far away."
+    ],
+    [
+     172.171,
+     174.283,
+     "But it's an average, not a cap."
+    ],
+    [
+     174.563,
+     177.038,
+     "About four moves in ten end up bigger."
+    ]
+   ],
+   "end": 177.038
+  },
+  {
+   "start": 178.338,
+   "sents": [
+    [
+     178.338,
+     179.661,
+     "Now a problem."
+    ],
+    [
+     179.941,
+     185.146,
+     "A one-week option covering payrolls prices the whole week, quiet days and event together."
+    ],
+    [
+     185.426,
+     189.245,
+     "Its volatility is an average, so the event gets diluted."
+    ]
+   ],
+   "end": 189.245
+  },
+  {
+   "start": 189.995,
+   "sents": [
+    [
+     189.995,
+     191.424,
+     "Think of tickets."
+    ],
+    [
+     191.704,
+     194.733,
+     "A five-day ticket costs more than a four-day one."
+    ],
+    [
+     195.013,
+     200.517,
+     "If each normal day costs the same, the extra cost of day five is what that one day is worth."
+    ]
+   ],
+   "end": 200.517
+  },
+  {
+   "start": 201.267,
+   "sents": [
+    [
+     201.267,
+     203.145,
+     "The catch is what adds up."
+    ],
+    [
+     203.425,
+     206.006,
+     "Volatility doesn't add across days."
+    ],
+    [
+     206.286,
+     207.715,
+     "Variance does."
+    ],
+    [
+     207.995,
+     210.641,
+     "Variance is just volatility squared."
+    ]
+   ],
+   "end": 210.641
+  },
+  {
+   "start": 211.391,
+   "sents": [
+    [
+     211.391,
+     216.361,
+     "And when the fifth day is payrolls day, it turns out to cost about four ordinary days."
+    ],
+    [
+     216.641,
+     219.137,
+     "That's the price of the event on its own."
+    ]
+   ],
+   "end": 219.137
+  },
+  {
+   "start": 220.437,
+   "sents": [
+    [
+     220.437,
+     222.827,
+     "Let's build the formula piece by piece."
+    ],
+    [
+     223.107,
+     226.691,
+     "We want sigma e, the volatility of the event day alone."
+    ],
+    [
+     226.971,
+     231.984,
+     "Start with the longer expiry's variance, sigma two squared, times its days, T two."
+    ]
+   ],
+   "end": 231.984
+  },
+  {
+   "start": 232.734,
+   "sents": [
+    [
+     232.734,
+     237.598,
+     "This expiry spans the event, so the event is hidden somewhere inside that total."
+    ]
+   ],
+   "end": 237.598
+  },
+  {
+   "start": 238.348,
+   "sents": [
+    [
+     238.348,
+     240.673,
+     "Next, take away the shorter expiry."
+    ],
+    [
+     240.953,
+     244.921,
+     "It ends before the event, so its variance is all ordinary days."
+    ],
+    [
+     245.201,
+     248.401,
+     "What's left is the variance between the two expiries."
+    ]
+   ],
+   "end": 248.401
+  },
+  {
+   "start": 249.151,
+   "sents": [
+    [
+     249.151,
+     256.362,
+     "If the gap between the expiries also holds some ordinary days, strip those out too, at the base volatility, sigma b."
+    ],
+    [
+     256.642,
+     260.269,
+     "When the expiries are one day apart, this last piece is zero."
+    ]
+   ],
+   "end": 260.269
+  },
+  {
+   "start": 261.019,
+   "sents": [
+    [
+     261.019,
+     266.501,
+     "Take the square root of what's left, and you have the event day's own volatility, in yearly terms."
+    ],
+    [
+     266.781,
+     269.32,
+     "That's the central formula of the lesson."
+    ]
+   ],
+   "end": 269.32
+  },
+  {
+   "start": 270.62,
+   "sents": [
+    [
+     270.62,
+     272.22,
+     "Now real numbers."
+    ],
+    [
+     272.5,
+     273.716,
+     "It's Monday."
+    ],
+    [
+     273.996,
+     278.049,
+     "Euro dollar is at 1.0800 and payrolls are on Friday."
+    ],
+    [
+     278.329,
+     281.551,
+     "An option expiring Thursday ends before the release."
+    ],
+    [
+     281.831,
+     284.113,
+     "One expiring Friday spans it."
+    ]
+   ],
+   "end": 284.113
+  },
+  {
+   "start": 284.863,
+   "sents": [
+    [
+     284.863,
+     289.301,
+     "Thursday's option is quoted at 7 percent, over 4 trading days."
+    ],
+    [
+     289.581,
+     292.951,
+     "7 percent squared is 0.0049."
+    ],
+    [
+     293.231,
+     296.005,
+     "Times 4 is 0.0196."
+    ]
+   ],
+   "end": 296.005
+  },
+  {
+   "start": 296.755,
+   "sents": [
+    [
+     296.755,
+     300.552,
+     "Friday's option is quoted at 9 percent, over 5 days."
+    ],
+    [
+     300.832,
+     304.139,
+     "9 percent squared is 0.0081."
+    ],
+    [
+     304.419,
+     307.192,
+     "Times 5 is 0.0405."
+    ]
+   ],
+   "end": 307.192
+  },
+  {
+   "start": 307.942,
+   "sents": [
+    [
+     307.942,
+     311.931,
+     "They're one day apart, so there are no other quiet days to strip out."
+    ],
+    [
+     312.211,
+     318.675,
+     "Subtract: 0.0405 minus 0.0196 is 0.0209."
+    ],
+    [
+     318.955,
+     321.835,
+     "The square root is 14.5 percent."
+    ]
+   ],
+   "end": 321.835
+  },
+  {
+   "start": 322.585,
+   "sents": [
+    [
+     322.585,
+     325.508,
+     "Nine percent didn't sound much bigger than seven."
+    ],
+    [
+     325.788,
+     328.967,
+     "But the one event day is priced at fourteen and a half."
+    ],
+    [
+     329.247,
+     332.724,
+     "It carries 52 percent of the whole week's priced variance."
+    ]
+   ],
+   "end": 332.724
+  },
+  {
+   "start": 334.024,
+   "sents": [
+    [
+     334.024,
+     336.584,
+     "Fourteen and a half percent is yearly."
+    ],
+    [
+     336.864,
+     344.843,
+     "For one day, divide by the square root of 252 trading days: about 15.87, the divide-by-sixteen rule."
+    ]
+   ],
+   "end": 344.843
+  },
+  {
+   "start": 345.593,
+   "sents": [
+    [
+     345.593,
+     352.761,
+     "14.46 percent divided by 15.87 is 0.911 percent for one day."
+    ]
+   ],
+   "end": 352.761
+  },
+  {
+   "start": 353.511,
+   "sents": [
+    [
+     353.511,
+     357.884,
+     "Times the price, 1.0800, that's 0.00984."
+    ],
+    [
+     358.164,
+     364.863,
+     "A pip on euro dollar is 0.0001, so that's about 98 pips, for one standard deviation."
+    ]
+   ],
+   "end": 364.863
+  },
+  {
+   "start": 365.613,
+   "sents": [
+    [
+     365.613,
+     370.541,
+     "And the straddle's breakeven is about 0.8 of that, roughly 78 pips."
+    ],
+    [
+     370.821,
+     374.426,
+     "Traders say: the straddle is pricing a 78-pip move."
+    ]
+   ],
+   "end": 374.426
+  },
+  {
+   "start": 375.176,
+   "sents": [
+    [
+     375.176,
+     379.272,
+     "Compare an ordinary day at 7 percent: about 48 pips."
+    ],
+    [
+     379.552,
+     385.461,
+     "The event day's move is 2.07 times bigger, and its variance 4.3 times bigger."
+    ],
+    [
+     385.741,
+     389.837,
+     "Payrolls are priced like 4.3 ordinary days squeezed into one."
+    ]
+   ],
+   "end": 389.837
+  },
+  {
+   "start": 391.137,
+   "sents": [
+    [
+     391.137,
+     392.247,
+     "Your turn."
+    ],
+    [
+     392.527,
+     395.727,
+     "A 3-day expiry is quoted at 6 percent."
+    ],
+    [
+     396.007,
+     400.7,
+     "A 4-day expiry, which also spans a CPI release, is at 8 percent."
+    ],
+    [
+     400.98,
+     404.777,
+     "What's the event vol, and the one-day move on an asset at 100?"
+    ],
+    [
+     405.057,
+     406.743,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 406.743,
+   "ask": {
+    "q": "3-day at 6%, 4-day (spanning CPI) at 8%. Event-day vol? One-day move on an asset at 100?",
+    "at": 406.743,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 416.493,
+   "sents": [
+    [
+     416.493,
+     418.306,
+     "Square and multiply."
+    ],
+    [
+     418.586,
+     422.703,
+     "0.08 squared times 4 is 0.0256."
+    ],
+    [
+     422.983,
+     427.122,
+     "0.06 squared times 3 is 0.0108."
+    ],
+    [
+     427.402,
+     432.543,
+     "The difference is 0.0148, and its square root is 12.2 percent."
+    ]
+   ],
+   "end": 432.543
+  },
+  {
+   "start": 433.293,
+   "sents": [
+    [
+     433.293,
+     438.669,
+     "Divide by 15.87 and you get 0.77 percent for the day."
+    ],
+    [
+     438.949,
+     446.288,
+     "On an asset at 100, about plus or minus 0.77, with a straddle breakeven near 0.61."
+    ]
+   ],
+   "end": 446.288
+  },
+  {
+   "start": 447.038,
+   "sents": [
+    [
+     447.038,
+     454.761,
+     "And the event is worth 0.0148 over 0.0036, about 4.1 ordinary days of variance."
+    ]
+   ],
+   "end": 454.761
+  },
+  {
+   "start": 456.061,
+   "sents": [
+    [
+     456.061,
+     457.447,
+     "Here's the trap."
+    ],
+    [
+     457.727,
+     463.146,
+     "The event variance is a small number left over after subtracting one big number from another."
+    ],
+    [
+     463.426,
+     466.861,
+     "So a tiny error in either quote moves the answer a lot."
+    ]
+   ],
+   "end": 466.861
+  },
+  {
+   "start": 467.611,
+   "sents": [
+    [
+     467.611,
+     476.443,
+     "Mark the 5-day at 8 percent instead of 9, everything else the same, and the event vol drops from 14.5 to 11.1 percent."
+    ],
+    [
+     476.723,
+     480.093,
+     "The event move falls from 98 pips to 76."
+    ]
+   ],
+   "end": 480.093
+  },
+  {
+   "start": 480.843,
+   "sents": [
+    [
+     480.843,
+     484.854,
+     "At 7 percent, the event is worth exactly one ordinary day."
+    ],
+    [
+     485.134,
+     489.55,
+     "And below about 6.3 percent, the quotes imply no event at all."
+    ]
+   ],
+   "end": 489.55
+  },
+  {
+   "start": 490.3,
+   "sents": [
+    [
+     490.3,
+     498.513,
+     "So use mid-market quotes taken at the same moment, count days the same way for both expiries, and treat the answer as a range, not a point."
+    ]
+   ],
+   "end": 498.513
+  },
+  {
+   "start": 499.813,
+   "sents": [
+    [
+     499.813,
+     501.669,
+     "Options give you the size."
+    ],
+    [
+     501.949,
+     505.853,
+     "The direction comes from comparing the release with what was expected."
+    ],
+    [
+     506.133,
+     508.245,
+     "That difference is the surprise."
+    ]
+   ],
+   "end": 508.245
+  },
+  {
+   "start": 508.995,
+   "sents": [
+    [
+     508.995,
+     511.193,
+     "A is the actual number released."
+    ],
+    [
+     511.473,
+     515.313,
+     "E is the consensus, the median of economists' forecasts."
+    ],
+    [
+     515.593,
+     523.081,
+     "If the consensus is 7.9 and the print is 7.7, the only new information is the 0.2 difference."
+    ]
+   ],
+   "end": 523.081
+  },
+  {
+   "start": 523.831,
+   "sents": [
+    [
+     523.831,
+     529.484,
+     "But how do you compare a 0.1-point miss on inflation with a 50,000 miss on jobs?"
+    ],
+    [
+     529.764,
+     534.329,
+     "Divide each surprise by the usual size of that release's past surprises."
+    ]
+   ],
+   "end": 534.329
+  },
+  {
+   "start": 535.079,
+   "sents": [
+    [
+     535.079,
+     537.277,
+     "That's the standardised surprise."
+    ],
+    [
+     537.557,
+     543.509,
+     "Andersen, Bollerslev, Diebold and Vega used it in 2003 on five-minute exchange rates."
+    ],
+    [
+     543.789,
+     551.703,
+     "They found the surprise explains the jump, the adjustment is very fast, and bad news moved rates more than good news of the same size."
+    ]
+   ],
+   "end": 551.703
+  },
+  {
+   "start": 553.003,
+   "sents": [
+    [
+     553.003,
+     554.923,
+     "The working model is simple."
+    ],
+    [
+     555.203,
+     560.643,
+     "The price change after the release equals beta, times the surprise z, plus everything else."
+    ]
+   ],
+   "end": 560.643
+  },
+  {
+   "start": 561.393,
+   "sents": [
+    [
+     561.393,
+     569.052,
+     "Here are forty made-up releases, built just like the lesson's chart: each move is minus 30 pips per unit of surprise, plus noise."
+    ],
+    [
+     569.332,
+     571.615,
+     "Against the surprise, they line up."
+    ]
+   ],
+   "end": 571.615
+  },
+  {
+   "start": 572.365,
+   "sents": [
+    [
+     572.365,
+     576.098,
+     "Against the level of the number, the same moves are a shapeless cloud."
+    ],
+    [
+     576.378,
+     581.434,
+     "The level doesn't appear in the model at all, because the consensus already put it in the price."
+    ]
+   ],
+   "end": 581.434
+  },
+  {
+   "start": 582.184,
+   "sents": [
+    [
+     582.184,
+     590.845,
+     "Kuttner found the same for the Fed in 2001: yields barely moved on the expected part of a rate change, and strongly on the unexpected part."
+    ],
+    [
+     591.125,
+     594.965,
+     "And beta is bigger when the central bank cares more about that release."
+    ]
+   ],
+   "end": 594.965
+  },
+  {
+   "start": 596.265,
+   "sents": [
+    [
+     596.265,
+     598.868,
+     "What happens in the minutes around a release?"
+    ],
+    [
+     599.148,
+     606.871,
+     "Fleming and Remolona documented four phases in Treasuries in 1999, seen in currencies and futures since."
+    ]
+   ],
+   "end": 606.871
+  },
+  {
+   "start": 607.621,
+   "sents": [
+    [
+     607.621,
+     608.965,
+     "One, before."
+    ],
+    [
+     609.245,
+     615.453,
+     "Market makers widen or pull their quotes, because nobody wants to be hit by someone who read the number faster."
+    ],
+    [
+     615.733,
+     618.25,
+     "Spreads widen and the order book thins."
+    ]
+   ],
+   "end": 618.25
+  },
+  {
+   "start": 619.0,
+   "sents": [
+    [
+     619.0,
+     620.579,
+     "Two, the first move."
+    ],
+    [
+     620.859,
+     625.339,
+     "Price jumps on the headline surprise within a minute or two, on thin volume."
+    ],
+    [
+     625.619,
+     630.312,
+     "It's the move a headline-reading machine makes, and often a poor fill for anyone else."
+    ]
+   ],
+   "end": 630.312
+  },
+  {
+   "start": 631.062,
+   "sents": [
+    [
+     631.062,
+     632.747,
+     "Three, the second move."
+    ],
+    [
+     633.027,
+     638.937,
+     "Volume surges and volatility stays high as traders digest everything that isn't the headline."
+    ],
+    [
+     639.217,
+     642.587,
+     "The first move gets confirmed, extended, or reversed."
+    ]
+   ],
+   "end": 642.587
+  },
+  {
+   "start": 643.337,
+   "sents": [
+    [
+     643.337,
+     644.617,
+     "Four, after."
+    ],
+    [
+     644.897,
+     649.676,
+     "The event's variance is spent, so short-dated implied vol drops back to normal."
+    ],
+    [
+     649.956,
+     654.564,
+     "That's the vol crush: an event straddle loses that premium, big move or not."
+    ]
+   ],
+   "end": 654.564
+  },
+  {
+   "start": 655.864,
+   "sents": [
+    [
+     655.864,
+     657.869,
+     "Think of a test handed back."
+    ],
+    [
+     658.149,
+     661.136,
+     "Everyone reads the score first: the first move."
+    ],
+    [
+     661.416,
+     664.915,
+     "Then the comments, which can change the story: the second move."
+    ]
+   ],
+   "end": 664.915
+  },
+  {
+   "start": 665.665,
+   "sents": [
+    [
+     665.665,
+     667.734,
+     "Four things write those comments."
+    ],
+    [
+     668.014,
+     672.302,
+     "Revisions: the jobs report rewrites the previous two months every month."
+    ],
+    [
+     672.582,
+     678.022,
+     "And the other half of the report: the unemployment rate, pay, or core versus headline CPI."
+    ]
+   ],
+   "end": 678.022
+  },
+  {
+   "start": 678.772,
+   "sents": [
+    [
+     678.772,
+     686.729,
+     "The reaction function: a number matters only through expected interest rates, so in 2022 CPI moved everything."
+    ],
+    [
+     687.009,
+     691.532,
+     "And the press conference: the first move trades the statement, the second the answers."
+    ]
+   ],
+   "end": 691.532
+  },
+  {
+   "start": 692.282,
+   "sents": [
+    [
+     692.282,
+     693.711,
+     "So try this."
+    ],
+    [
+     693.991,
+     701.053,
+     "Payrolls come in 50,000 above consensus, but the previous two months are revised down by a combined 80,000."
+    ],
+    [
+     701.333,
+     703.807,
+     "Euro dollar first drops, then rallies."
+    ],
+    [
+     704.087,
+     704.941,
+     "Why?"
+    ],
+    [
+     705.221,
+     706.842,
+     "Pause and decide."
+    ]
+   ],
+   "end": 706.842,
+   "ask": {
+    "q": "Payrolls +50,000 vs consensus, but earlier months revised down 80,000. EUR/USD drops, then rallies. Why?",
+    "at": 706.842,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 715.592,
+   "sents": [
+    [
+     715.592,
+     720.648,
+     "The first move trades the headline: a beat means a stronger dollar, so euro dollar drops."
+    ],
+    [
+     720.928,
+     723.147,
+     "The second trades the whole report."
+    ],
+    [
+     723.427,
+     729.848,
+     "With the revisions, employment is 30,000 lower than the market thought, so the dollar gives the gain back and more."
+    ]
+   ],
+   "end": 729.848
+  },
+  {
+   "start": 731.148,
+   "sents": [
+    [
+     731.148,
+     735.692,
+     "For a rate decision, the consensus is what futures and swaps already price."
+    ],
+    [
+     735.972,
+     738.148,
+     "A fully priced hike moves little."
+    ],
+    [
+     738.428,
+     743.228,
+     "A hold, when a cut was priced, is a hawkish surprise, even though nothing changed."
+    ]
+   ],
+   "end": 743.228
+  },
+  {
+   "start": 743.978,
+   "sents": [
+    [
+     743.978,
+     754.474,
+     "Gürkaynak, Sack and Swanson found in 2005 that Fed announcements carry two surprises: today's rate decision, and the signal about the future path, carried by the wording."
+    ],
+    [
+     754.754,
+     757.506,
+     "The second moved longer-dated yields more."
+    ]
+   ],
+   "end": 757.506
+  },
+  {
+   "start": 758.256,
+   "sents": [
+    [
+     758.256,
+     760.283,
+     "A widely cited example."
+    ],
+    [
+     760.563,
+     771.976,
+     "On 3 December 2015 the ECB cut its deposit rate by 10 basis points, to minus 0.30 percent, and extended its bond buying without making it bigger."
+    ],
+    [
+     772.256,
+     774.411,
+     "Markets had priced more easing."
+    ]
+   ],
+   "end": 774.411
+  },
+  {
+   "start": 775.161,
+   "sents": [
+    [
+     775.161,
+     782.734,
+     "The euro rose about 3 percent against the dollar that day, its biggest one-day rally since 2009 on Bloomberg's figures."
+    ],
+    [
+     783.014,
+     785.937,
+     "Less easing than expected sent the currency up."
+    ]
+   ],
+   "end": 785.937
+  },
+  {
+   "start": 787.237,
+   "sents": [
+    [
+     787.237,
+     789.199,
+     "Now the cleanest example."
+    ],
+    [
+     789.479,
+     799.186,
+     "In 2022 US inflation had peaked at 9.1 percent, and by November the Fed had hiked 75 basis points four meetings in a row."
+    ],
+    [
+     799.466,
+     803.178,
+     "Every CPI release decided how much further it would go."
+    ]
+   ],
+   "end": 803.178
+  },
+  {
+   "start": 803.928,
+   "sents": [
+    [
+     803.928,
+     807.555,
+     "Economists expected 7.9 percent over the year."
+    ],
+    [
+     807.835,
+     812.869,
+     "It came in at 7.7, still nearly four times the Fed's 2 percent target."
+    ],
+    [
+     813.149,
+     816.435,
+     "Yet US stocks had their best day in two and a half years."
+    ],
+    [
+     816.715,
+     817.568,
+     "Why?"
+    ],
+    [
+     817.848,
+     819.469,
+     "Pause and decide."
+    ]
+   ],
+   "end": 819.469,
+   "ask": {
+    "q": "Inflation at 7.7%, nearly four times target, and stocks have their best day in 2½ years. Why?",
+    "at": 819.469,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 827.219,
+   "sents": [
+    [
+     827.219,
+     833.534,
+     "Because prices react to the surprise: about 0.2 points below forecast, on both headline and core."
+    ],
+    [
+     833.814,
+     837.718,
+     "Core came in at 6.3 against about 6.5."
+    ],
+    [
+     837.998,
+     840.537,
+     "A soft surprise, at a still-high level."
+    ]
+   ],
+   "end": 840.537
+  },
+  {
+   "start": 841.287,
+   "sents": [
+    [
+     841.287,
+     843.399,
+     "Fewer hikes were now expected."
+    ],
+    [
+     843.679,
+     848.692,
+     "The 2-year Treasury yield fell from 4.62 to 4.32 percent."
+    ],
+    [
+     848.972,
+     855.777,
+     "The S&P 500 rose 5.5 percent, the Nasdaq 7.4, and the dollar fell broadly."
+    ]
+   ],
+   "end": 855.777
+  },
+  {
+   "start": 856.527,
+   "sents": [
+    [
+     856.527,
+     861.818,
+     "The next day the move extended, and in December the Fed slowed to a 50 basis-point hike."
+    ],
+    [
+     862.098,
+     866.066,
+     "The second move confirmed the first, because core and headline agreed."
+    ],
+    [
+     866.346,
+     868.885,
+     "Only the starred link carried information."
+    ]
+   ],
+   "end": 868.885
+  },
+  {
+   "start": 870.185,
+   "sents": [
+    [
+     870.185,
+     871.891,
+     "Where the textbook breaks."
+    ],
+    [
+     872.171,
+     875.371,
+     "Real event moves have fatter tails than a bell curve."
+    ],
+    [
+     875.651,
+     879.513,
+     "The whisper the market positions for can differ from the consensus."
+    ],
+    [
+     879.793,
+     882.182,
+     "And revisions can swamp the headline."
+    ]
+   ],
+   "end": 882.182
+  },
+  {
+   "start": 882.932,
+   "sents": [
+    [
+     882.932,
+     884.468,
+     "Above all, gaps."
+    ],
+    [
+     884.748,
+     895.265,
+     "On 15 January 2015, the Swiss National Bank, without warning, removed the 1.20 floor it had held under euro Swiss franc since 2011."
+    ],
+    [
+     895.545,
+     898.553,
+     "The euro fell far below 1.00 franc within minutes."
+    ]
+   ],
+   "end": 898.553
+  },
+  {
+   "start": 899.303,
+   "sents": [
+    [
+     899.303,
+     905.127,
+     "Stops just under 1.20 filled hundreds of pips away, with nobody to trade with in between."
+    ],
+    [
+     905.407,
+     913.941,
+     "The broker FXCM was left owed about 225 million dollars by clients, and needed a 300 million dollar rescue loan."
+    ]
+   ],
+   "end": 913.941
+  },
+  {
+   "start": 914.691,
+   "sents": [
+    [
+     914.691,
+     918.253,
+     "A stop is an order to trade at the next available price."
+    ],
+    [
+     918.533,
+     921.285,
+     "Around a shock, that price can be a long way off."
+    ]
+   ],
+   "end": 921.285
+  },
+  {
+   "start": 922.585,
+   "sents": [
+    [
+     922.585,
+     924.847,
+     "So: size for the gap, not the stop."
+    ],
+    [
+     925.127,
+     929.073,
+     "Same 98-pip event, and you expect a strong jobs number."
+    ],
+    [
+     929.353,
+     935.284,
+     "Your risk budget is 500 dollars, and a pip on 100,000 euro dollar is worth 10 dollars."
+    ]
+   ],
+   "end": 935.284
+  },
+  {
+   "start": 936.034,
+   "sents": [
+    [
+     936.034,
+     941.325,
+     "Plan for three event standard deviations against you: about 295 pips."
+    ],
+    [
+     941.605,
+     947.535,
+     "500 divided by 295 times 10 is about 0.17 lots."
+    ]
+   ],
+   "end": 947.535
+  },
+  {
+   "start": 948.285,
+   "sents": [
+    [
+     948.285,
+     954.493,
+     "Size off an ordinary 30-pip stop instead, and you'd hold 1.7 lots, ten times as much."
+    ],
+    [
+     954.773,
+     960.149,
+     "Then a 150-pip jump through the stop costs about 2,500 dollars."
+    ]
+   ],
+   "end": 960.149
+  },
+  {
+   "start": 960.899,
+   "sents": [
+    [
+     960.899,
+     966.595,
+     "Or buy the straddle: no direction needed, but you pay about 78 pips and the crush drains it."
+    ],
+    [
+     966.875,
+     972.337,
+     "Or stay flat, read the surprise and the revisions, and trade the second move once spreads are normal."
+    ]
+   ],
+   "end": 972.337
+  },
+  {
+   "start": 973.087,
+   "sents": [
+    [
+     973.087,
+     975.391,
+     "None of these is right every time."
+    ],
+    [
+     975.671,
+     983.244,
+     "What's wrong every time is an ordinary-sized position with an ordinary stop, held through a release priced at twice the ordinary move."
+    ]
+   ],
+   "end": 983.244
+  },
+  {
+   "start": 984.544,
+   "sents": [
+    [
+     984.544,
+     985.653,
+     "Your turn."
+    ],
+    [
+     985.933,
+     988.835,
+     "You buy the event straddle the day before payrolls."
+    ],
+    [
+     989.115,
+     991.867,
+     "Euro dollar moves 60 pips on the release."
+    ],
+    [
+     992.147,
+     994.152,
+     "Why might you still lose money?"
+    ],
+    [
+     994.432,
+     996.053,
+     "Pause and decide."
+    ]
+   ],
+   "end": 996.053,
+   "ask": {
+    "q": "You buy the payrolls straddle; EUR/USD moves 60 pips. Why might you still lose?",
+    "at": 996.053,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 1003.803,
+   "sents": [
+    [
+     1003.803,
+     1006.342,
+     "Because the straddle was priced for the event."
+    ],
+    [
+     1006.622,
+     1009.395,
+     "Its breakeven was about 78 pips."
+    ],
+    [
+     1009.675,
+     1013.302,
+     "A 60-pip move is real, but smaller than what you paid for."
+    ]
+   ],
+   "end": 1013.302
+  },
+  {
+   "start": 1014.052,
+   "sents": [
+    [
+     1014.052,
+     1019.727,
+     "And once the number is out, implied vol drops back to ordinary and takes the rest of the premium with it."
+    ],
+    [
+     1020.007,
+     1024.273,
+     "A straddle is a bet that the move beats the price, not that a move happens."
+    ]
+   ],
+   "end": 1024.273
+  },
+  {
+   "start": 1025.573,
+   "sents": [
+    [
+     1025.573,
+     1026.981,
+     "Last, discipline."
+    ],
+    [
+     1027.261,
+     1034.28,
+     "Fed officials keep a blackout, no public policy talk from the second Saturday before each meeting until the day after it."
+    ],
+    [
+     1034.56,
+     1040.064,
+     "Traders set their own: say, nothing new from 15 minutes before a release until spreads are normal."
+    ]
+   ],
+   "end": 1040.064
+  },
+  {
+   "start": 1040.814,
+   "sents": [
+    [
+     1040.814,
+     1043.438,
+     "Then a checklist before every big release."
+    ],
+    [
+     1043.718,
+     1045.574,
+     "What's released, and when?"
+    ],
+    [
+     1045.854,
+     1049.395,
+     "What's the consensus, and how big is a normal surprise?"
+    ],
+    [
+     1049.675,
+     1051.723,
+     "What move are options pricing?"
+    ],
+    [
+     1052.003,
+     1054.542,
+     "Which figure is the central bank watching?"
+    ]
+   ],
+   "end": 1054.542
+  },
+  {
+   "start": 1055.292,
+   "sents": [
+    [
+     1055.292,
+     1058.193,
+     "What does a three standard deviation move cost me?"
+    ],
+    [
+     1058.473,
+     1061.311,
+     "What's my plan if it's hot, in line, or soft?"
+    ],
+    [
+     1061.591,
+     1063.703,
+     "And when does my blackout end?"
+    ]
+   ],
+   "end": 1063.703
+  },
+  {
+   "start": 1065.003,
+   "sents": [
+    [
+     1065.003,
+     1067.307,
+     "Five ways it quietly goes wrong."
+    ],
+    [
+     1067.587,
+     1069.763,
+     "Trading the level, not the surprise."
+    ],
+    [
+     1070.043,
+     1075.44,
+     "Taking one expiry's vol as the event vol, which underestimates the event move by half."
+    ],
+    [
+     1075.72,
+     1082.696,
+     "And buying the straddle because something will happen: event straddles are often priced richly enough that the average buyer loses."
+    ]
+   ],
+   "end": 1082.696
+  },
+  {
+   "start": 1083.446,
+   "sents": [
+    [
+     1083.446,
+     1084.918,
+     "Trusting the stop."
+    ],
+    [
+     1085.198,
+     1091.406,
+     "And reacting to the first print alone, when the revisions, the other survey or the press conference can reverse it."
+    ]
+   ],
+   "end": 1091.406
+  },
+  {
+   "start": 1092.706,
+   "sents": [
+    [
+     1092.706,
+     1094.882,
+     "So what has our own desk tested?"
+    ],
+    [
+     1095.162,
+     1101.903,
+     "The lesson's big open question, whether event straddles over- or under-price the real move, has not been tested here."
+    ]
+   ],
+   "end": 1101.903
+  },
+  {
+   "start": 1102.653,
+   "sents": [
+    [
+     1102.653,
+     1105.085,
+     "The size of releases did hold up."
+    ],
+    [
+     1105.365,
+     1114.411,
+     "As a multiple of an ordinary half hour, payrolls run about 2.9 times, core CPI 2.8, central-bank decisions 5 to 9 times."
+    ],
+    [
+     1114.691,
+     1118.253,
+     "Only 13 of 76 release families clear twice."
+    ]
+   ],
+   "end": 1118.253
+  },
+  {
+   "start": 1119.003,
+   "sents": [
+    [
+     1119.003,
+     1122.502,
+     "An older test said bigger surprises meant wider days."
+    ],
+    [
+     1122.782,
+     1132.915,
+     "A re-run on 28 November 2026 downgraded it: within release days, bigger surprises weren't reliably wider, so it's now too small to tell."
+    ],
+    [
+     1133.195,
+     1135.371,
+     "The lesson's text predates that."
+    ]
+   ],
+   "end": 1135.371
+  },
+  {
+   "start": 1136.121,
+   "sents": [
+    [
+     1136.121,
+     1146.063,
+     "A newer pooled test held up, but only for the first 30 minutes: in currencies a 2-sigma surprise ran about 10 percent wider than a half-sigma one, gold about 9."
+    ],
+    [
+     1146.343,
+     1149.927,
+     "By the close, nothing; for the Nasdaq and S&P, not shown."
+    ]
+   ],
+   "end": 1149.927
+  },
+  {
+   "start": 1150.677,
+   "sents": [
+    [
+     1150.677,
+     1153.173,
+     "All of this is size, never direction."
+    ],
+    [
+     1153.453,
+     1156.397,
+     "Direction after the news was a coin flip."
+    ]
+   ],
+   "end": 1156.397
+  },
+  {
+   "start": 1157.697,
+   "sents": [
+    [
+     1157.697,
+     1158.913,
+     "Let's recap."
+    ],
+    [
+     1159.193,
+     1161.987,
+     "The size of the move is priced before the number."
+    ],
+    [
+     1162.267,
+     1169.755,
+     "Variance adds, so two expiries give you the event on its own: in our example, 98 pips against 48 on an ordinary day."
+    ]
+   ],
+   "end": 1169.755
+  },
+  {
+   "start": 1170.505,
+   "sents": [
+    [
+     1170.505,
+     1175.113,
+     "Direction comes from the surprise, actual minus consensus, not from the level."
+    ],
+    [
+     1175.393,
+     1179.105,
+     "And there are two moves: the fast headline jump, then the details."
+    ]
+   ],
+   "end": 1179.105
+  },
+  {
+   "start": 1179.855,
+   "sents": [
+    [
+     1179.855,
+     1182.437,
+     "A stop is an order, not a guarantee."
+    ],
+    [
+     1182.717,
+     1185.789,
+     "Size for the gap, set a blackout, and run the checklist."
+    ]
+   ],
+   "end": 1185.789
+  },
+  {
+   "start": 1186.539,
+   "sents": [
+    [
+     1186.539,
+     1194.347,
+     "The full lesson has a live calculator to back out event vol from any two quotes, the surprise chart to play with, and a scenario drill."
+    ],
+    [
+     1194.627,
+     1196.056,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1196.056
+  }
+ ]
+}

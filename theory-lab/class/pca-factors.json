@@ -1,0 +1,7189 @@
+{
+ "slug": "pca-factors",
+ "title": "PCA and factor regimes, from scratch",
+ "lesson": "lessons/pca-factors.html",
+ "minutes": 18,
+ "blurb": "Why six currency pairs can be one bet, how PCA measures it, and why a crisis merges your bets into one. No maths background needed.",
+ "sources": [
+  "lessons/pca-factors.html",
+  "js/deskEvidence.js: spread-sleeve-factor-audit, breadth-all-down"
+ ],
+ "scenes": [
+  {
+   "title": "Six pairs, one bet",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a screen of currency pairs, on a day the market moves.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 75,
+       "w": 140,
+       "h": 80,
+       "text": "EURUSD",
+       "sub": "up",
+       "tone": "green"
+      },
+      {
+       "box": "p2",
+       "x": 180,
+       "y": 75,
+       "w": 140,
+       "h": 80,
+       "text": "GBPUSD",
+       "sub": "up",
+       "tone": "green"
+      },
+      {
+       "box": "p3",
+       "x": 330,
+       "y": 75,
+       "w": 140,
+       "h": 80,
+       "text": "AUDUSD",
+       "sub": "up",
+       "tone": "green"
+      },
+      {
+       "box": "p4",
+       "x": 480,
+       "y": 75,
+       "w": 140,
+       "h": 80,
+       "text": "USDJPY",
+       "sub": "down",
+       "tone": "red"
+      },
+      {
+       "box": "p5",
+       "x": 630,
+       "y": 75,
+       "w": 140,
+       "h": 80,
+       "text": "USDCHF",
+       "sub": "down",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Euro-dollar up. Sterling-dollar up. Aussie-dollar up. Dollar-yen down, and dollar-franc down. Five different pairs, and they all just told you the same thing: the dollar got weaker.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 195,
+       "text": "five pairs, one message: the dollar fell",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If you hold all of them, thinking you have five separate views, you don't. You have one large bet on one shared factor, plus a little noise around it. One bet, wearing several costumes.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 150,
+       "y": 235,
+       "w": 500,
+       "h": 80,
+       "text": "one bet, in five costumes",
+       "sub": "a shared factor + a little noise",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "The opposite can happen too. One pair has its own story, like a central bank surprise or a commodity shock, and it breaks away from the pack.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 150,
+       "y": 335,
+       "w": 500,
+       "h": 75,
+       "text": "one pair breaks away",
+       "sub": "its own story: a surprise, a shock",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Knowing which situation you're in, with a number rather than by eyeballing a heatmap, is what this class is about. The tool is called principal component analysis, or PCA.",
+     "speak": "Knowing which situation you're in, with a number rather than by eyeballing a heatmap, is what this class is about. The tool is called principal component analysis, or P C A.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "the tool: principal component analysis (PCA)",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The best camera angle",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the picture to hold on to. Imagine filming a swarm of fireflies at night.",
+     "do": [
+      {
+       "line": "f0",
+       "points": [
+        [
+         335.7,
+         286.2
+        ],
+        [
+         339.7,
+         286.2
+        ],
+        [
+         337.7,
+         284.2
+        ],
+        [
+         337.7,
+         288.2
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f1",
+       "points": [
+        [
+         441.6,
+         284.9
+        ],
+        [
+         445.6,
+         284.9
+        ],
+        [
+         443.6,
+         282.9
+        ],
+        [
+         443.6,
+         286.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f2",
+       "points": [
+        [
+         288.6,
+         246.0
+        ],
+        [
+         292.6,
+         246.0
+        ],
+        [
+         290.6,
+         244.0
+        ],
+        [
+         290.6,
+         248.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f3",
+       "points": [
+        [
+         352.9,
+         272.5
+        ],
+        [
+         356.9,
+         272.5
+        ],
+        [
+         354.9,
+         270.5
+        ],
+        [
+         354.9,
+         274.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f4",
+       "points": [
+        [
+         393.6,
+         244.8
+        ],
+        [
+         397.6,
+         244.8
+        ],
+        [
+         395.6,
+         242.8
+        ],
+        [
+         395.6,
+         246.8
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f5",
+       "points": [
+        [
+         337.6,
+         327.1
+        ],
+        [
+         341.6,
+         327.1
+        ],
+        [
+         339.6,
+         325.1
+        ],
+        [
+         339.6,
+         329.1
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f6",
+       "points": [
+        [
+         406.8,
+         224.3
+        ],
+        [
+         410.8,
+         224.3
+        ],
+        [
+         408.8,
+         222.3
+        ],
+        [
+         408.8,
+         226.3
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f7",
+       "points": [
+        [
+         316.5,
+         281.9
+        ],
+        [
+         320.5,
+         281.9
+        ],
+        [
+         318.5,
+         279.9
+        ],
+        [
+         318.5,
+         283.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f8",
+       "points": [
+        [
+         584.0,
+         158.4
+        ],
+        [
+         588.0,
+         158.4
+        ],
+        [
+         586.0,
+         156.4
+        ],
+        [
+         586.0,
+         160.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f9",
+       "points": [
+        [
+         491.5,
+         242.5
+        ],
+        [
+         495.5,
+         242.5
+        ],
+        [
+         493.5,
+         240.5
+        ],
+        [
+         493.5,
+         244.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f10",
+       "points": [
+        [
+         301.8,
+         291.7
+        ],
+        [
+         305.8,
+         291.7
+        ],
+        [
+         303.8,
+         289.7
+        ],
+        [
+         303.8,
+         293.7
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f11",
+       "points": [
+        [
+         350.7,
+         269.5
+        ],
+        [
+         354.7,
+         269.5
+        ],
+        [
+         352.7,
+         267.5
+        ],
+        [
+         352.7,
+         271.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f12",
+       "points": [
+        [
+         448.3,
+         279.5
+        ],
+        [
+         452.3,
+         279.5
+        ],
+        [
+         450.3,
+         277.5
+        ],
+        [
+         450.3,
+         281.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f13",
+       "points": [
+        [
+         305.1,
+         334.9
+        ],
+        [
+         309.1,
+         334.9
+        ],
+        [
+         307.1,
+         332.9
+        ],
+        [
+         307.1,
+         336.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f14",
+       "points": [
+        [
+         361.7,
+         271.0
+        ],
+        [
+         365.7,
+         271.0
+        ],
+        [
+         363.7,
+         269.0
+        ],
+        [
+         363.7,
+         273.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f15",
+       "points": [
+        [
+         195.1,
+         297.8
+        ],
+        [
+         199.1,
+         297.8
+        ],
+        [
+         197.1,
+         295.8
+        ],
+        [
+         197.1,
+         299.8
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f16",
+       "points": [
+        [
+         527.7,
+         200.4
+        ],
+        [
+         531.7,
+         200.4
+        ],
+        [
+         529.7,
+         198.4
+        ],
+        [
+         529.7,
+         202.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f17",
+       "points": [
+        [
+         446.1,
+         286.7
+        ],
+        [
+         450.1,
+         286.7
+        ],
+        [
+         448.1,
+         284.7
+        ],
+        [
+         448.1,
+         288.7
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f18",
+       "points": [
+        [
+         450.3,
+         215.2
+        ],
+        [
+         454.3,
+         215.2
+        ],
+        [
+         452.3,
+         213.2
+        ],
+        [
+         452.3,
+         217.2
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f19",
+       "points": [
+        [
+         392.0,
+         239.9
+        ],
+        [
+         396.0,
+         239.9
+        ],
+        [
+         394.0,
+         237.9
+        ],
+        [
+         394.0,
+         241.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f20",
+       "points": [
+        [
+         467.9,
+         253.9
+        ],
+        [
+         471.9,
+         253.9
+        ],
+        [
+         469.9,
+         251.9
+        ],
+        [
+         469.9,
+         255.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f21",
+       "points": [
+        [
+         420.1,
+         267.3
+        ],
+        [
+         424.1,
+         267.3
+        ],
+        [
+         422.1,
+         265.3
+        ],
+        [
+         422.1,
+         269.3
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f22",
+       "points": [
+        [
+         173.1,
+         285.5
+        ],
+        [
+         177.1,
+         285.5
+        ],
+        [
+         175.1,
+         283.5
+        ],
+        [
+         175.1,
+         287.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f23",
+       "points": [
+        [
+         276.3,
+         276.9
+        ],
+        [
+         280.3,
+         276.9
+        ],
+        [
+         278.3,
+         274.9
+        ],
+        [
+         278.3,
+         278.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f24",
+       "points": [
+        [
+         614.5,
+         192.9
+        ],
+        [
+         618.5,
+         192.9
+        ],
+        [
+         616.5,
+         190.9
+        ],
+        [
+         616.5,
+         194.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f25",
+       "points": [
+        [
+         248.4,
+         288.7
+        ],
+        [
+         252.4,
+         288.7
+        ],
+        [
+         250.4,
+         286.7
+        ],
+        [
+         250.4,
+         290.7
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f26",
+       "points": [
+        [
+         259.5,
+         239.5
+        ],
+        [
+         263.5,
+         239.5
+        ],
+        [
+         261.5,
+         237.5
+        ],
+        [
+         261.5,
+         241.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f27",
+       "points": [
+        [
+         524.4,
+         210.0
+        ],
+        [
+         528.4,
+         210.0
+        ],
+        [
+         526.4,
+         208.0
+        ],
+        [
+         526.4,
+         212.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f28",
+       "points": [
+        [
+         339.1,
+         257.4
+        ],
+        [
+         343.1,
+         257.4
+        ],
+        [
+         341.1,
+         255.4
+        ],
+        [
+         341.1,
+         259.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f29",
+       "points": [
+        [
+         346.5,
+         277.0
+        ],
+        [
+         350.5,
+         277.0
+        ],
+        [
+         348.5,
+         275.0
+        ],
+        [
+         348.5,
+         279.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f30",
+       "points": [
+        [
+         412.2,
+         229.4
+        ],
+        [
+         416.2,
+         229.4
+        ],
+        [
+         414.2,
+         227.4
+        ],
+        [
+         414.2,
+         231.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f31",
+       "points": [
+        [
+         359.5,
+         312.5
+        ],
+        [
+         363.5,
+         312.5
+        ],
+        [
+         361.5,
+         310.5
+        ],
+        [
+         361.5,
+         314.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f32",
+       "points": [
+        [
+         411.4,
+         245.8
+        ],
+        [
+         415.4,
+         245.8
+        ],
+        [
+         413.4,
+         243.8
+        ],
+        [
+         413.4,
+         247.8
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f33",
+       "points": [
+        [
+         322.7,
+         211.9
+        ],
+        [
+         326.7,
+         211.9
+        ],
+        [
+         324.7,
+         209.9
+        ],
+        [
+         324.7,
+         213.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f34",
+       "points": [
+        [
+         360.0,
+         282.9
+        ],
+        [
+         364.0,
+         282.9
+        ],
+        [
+         362.0,
+         280.9
+        ],
+        [
+         362.0,
+         284.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f35",
+       "points": [
+        [
+         320.4,
+         346.0
+        ],
+        [
+         324.4,
+         346.0
+        ],
+        [
+         322.4,
+         344.0
+        ],
+        [
+         322.4,
+         348.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f36",
+       "points": [
+        [
+         347.9,
+         311.3
+        ],
+        [
+         351.9,
+         311.3
+        ],
+        [
+         349.9,
+         309.3
+        ],
+        [
+         349.9,
+         313.3
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f37",
+       "points": [
+        [
+         322.0,
+         288.7
+        ],
+        [
+         326.0,
+         288.7
+        ],
+        [
+         324.0,
+         286.7
+        ],
+        [
+         324.0,
+         290.7
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f38",
+       "points": [
+        [
+         434.7,
+         271.7
+        ],
+        [
+         438.7,
+         271.7
+        ],
+        [
+         436.7,
+         269.7
+        ],
+        [
+         436.7,
+         273.7
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f39",
+       "points": [
+        [
+         440.7,
+         236.1
+        ],
+        [
+         444.7,
+         236.1
+        ],
+        [
+         442.7,
+         234.1
+        ],
+        [
+         442.7,
+         238.1
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f40",
+       "points": [
+        [
+         431.8,
+         187.8
+        ],
+        [
+         435.8,
+         187.8
+        ],
+        [
+         433.8,
+         185.8
+        ],
+        [
+         433.8,
+         189.8
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f41",
+       "points": [
+        [
+         310.9,
+         306.1
+        ],
+        [
+         314.9,
+         306.1
+        ],
+        [
+         312.9,
+         304.1
+        ],
+        [
+         312.9,
+         308.1
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f42",
+       "points": [
+        [
+         587.9,
+         165.1
+        ],
+        [
+         591.9,
+         165.1
+        ],
+        [
+         589.9,
+         163.1
+        ],
+        [
+         589.9,
+         167.1
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f43",
+       "points": [
+        [
+         506.7,
+         256.4
+        ],
+        [
+         510.7,
+         256.4
+        ],
+        [
+         508.7,
+         254.4
+        ],
+        [
+         508.7,
+         258.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f44",
+       "points": [
+        [
+         307.1,
+         253.4
+        ],
+        [
+         311.1,
+         253.4
+        ],
+        [
+         309.1,
+         251.4
+        ],
+        [
+         309.1,
+         255.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f45",
+       "points": [
+        [
+         342.2,
+         254.2
+        ],
+        [
+         346.2,
+         254.2
+        ],
+        [
+         344.2,
+         252.2
+        ],
+        [
+         344.2,
+         256.2
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f46",
+       "points": [
+        [
+         513.8,
+         233.7
+        ],
+        [
+         517.8,
+         233.7
+        ],
+        [
+         515.8,
+         231.7
+        ],
+        [
+         515.8,
+         235.7
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f47",
+       "points": [
+        [
+         246.2,
+         282.6
+        ],
+        [
+         250.2,
+         282.6
+        ],
+        [
+         248.2,
+         280.6
+        ],
+        [
+         248.2,
+         284.6
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f48",
+       "points": [
+        [
+         533.7,
+         255.9
+        ],
+        [
+         537.7,
+         255.9
+        ],
+        [
+         535.7,
+         253.9
+        ],
+        [
+         535.7,
+         257.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f49",
+       "points": [
+        [
+         163.8,
+         332.7
+        ],
+        [
+         167.8,
+         332.7
+        ],
+        [
+         165.8,
+         330.7
+        ],
+        [
+         165.8,
+         334.7
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f50",
+       "points": [
+        [
+         314.7,
+         301.5
+        ],
+        [
+         318.7,
+         301.5
+        ],
+        [
+         316.7,
+         299.5
+        ],
+        [
+         316.7,
+         303.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f51",
+       "points": [
+        [
+         365.1,
+         288.1
+        ],
+        [
+         369.1,
+         288.1
+        ],
+        [
+         367.1,
+         286.1
+        ],
+        [
+         367.1,
+         290.1
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f52",
+       "points": [
+        [
+         315.2,
+         286.1
+        ],
+        [
+         319.2,
+         286.1
+        ],
+        [
+         317.2,
+         284.1
+        ],
+        [
+         317.2,
+         288.1
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f53",
+       "points": [
+        [
+         533.5,
+         213.1
+        ],
+        [
+         537.5,
+         213.1
+        ],
+        [
+         535.5,
+         211.1
+        ],
+        [
+         535.5,
+         215.1
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f54",
+       "points": [
+        [
+         359.4,
+         271.2
+        ],
+        [
+         363.4,
+         271.2
+        ],
+        [
+         361.4,
+         269.2
+        ],
+        [
+         361.4,
+         273.2
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f55",
+       "points": [
+        [
+         333.8,
+         259.5
+        ],
+        [
+         337.8,
+         259.5
+        ],
+        [
+         335.8,
+         257.5
+        ],
+        [
+         335.8,
+         261.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f56",
+       "points": [
+        [
+         449.4,
+         224.2
+        ],
+        [
+         453.4,
+         224.2
+        ],
+        [
+         451.4,
+         222.2
+        ],
+        [
+         451.4,
+         226.2
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f57",
+       "points": [
+        [
+         410.5,
+         230.5
+        ],
+        [
+         414.5,
+         230.5
+        ],
+        [
+         412.5,
+         228.5
+        ],
+        [
+         412.5,
+         232.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f58",
+       "points": [
+        [
+         664.7,
+         156.1
+        ],
+        [
+         668.7,
+         156.1
+        ],
+        [
+         666.7,
+         154.1
+        ],
+        [
+         666.7,
+         158.1
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f59",
+       "points": [
+        [
+         510.7,
+         211.4
+        ],
+        [
+         514.7,
+         211.4
+        ],
+        [
+         512.7,
+         209.4
+        ],
+        [
+         512.7,
+         213.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f60",
+       "points": [
+        [
+         438.5,
+         206.0
+        ],
+        [
+         442.5,
+         206.0
+        ],
+        [
+         440.5,
+         204.0
+        ],
+        [
+         440.5,
+         208.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f61",
+       "points": [
+        [
+         364.7,
+         252.9
+        ],
+        [
+         368.7,
+         252.9
+        ],
+        [
+         366.7,
+         250.9
+        ],
+        [
+         366.7,
+         254.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f62",
+       "points": [
+        [
+         316.6,
+         323.9
+        ],
+        [
+         320.6,
+         323.9
+        ],
+        [
+         318.6,
+         321.9
+        ],
+        [
+         318.6,
+         325.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f63",
+       "points": [
+        [
+         469.4,
+         175.8
+        ],
+        [
+         473.4,
+         175.8
+        ],
+        [
+         471.4,
+         173.8
+        ],
+        [
+         471.4,
+         177.8
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f64",
+       "points": [
+        [
+         268.4,
+         244.2
+        ],
+        [
+         272.4,
+         244.2
+        ],
+        [
+         270.4,
+         242.2
+        ],
+        [
+         270.4,
+         246.2
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f65",
+       "points": [
+        [
+         496.9,
+         220.1
+        ],
+        [
+         500.9,
+         220.1
+        ],
+        [
+         498.9,
+         218.1
+        ],
+        [
+         498.9,
+         222.1
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f66",
+       "points": [
+        [
+         374.4,
+         266.0
+        ],
+        [
+         378.4,
+         266.0
+        ],
+        [
+         376.4,
+         264.0
+        ],
+        [
+         376.4,
+         268.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f67",
+       "points": [
+        [
+         370.9,
+         241.4
+        ],
+        [
+         374.9,
+         241.4
+        ],
+        [
+         372.9,
+         239.4
+        ],
+        [
+         372.9,
+         243.4
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f68",
+       "points": [
+        [
+         342.9,
+         282.9
+        ],
+        [
+         346.9,
+         282.9
+        ],
+        [
+         344.9,
+         280.9
+        ],
+        [
+         344.9,
+         284.9
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "line": "f69",
+       "points": [
+        [
+         265.8,
+         277.8
+        ],
+        [
+         269.8,
+         277.8
+        ],
+        [
+         267.8,
+         275.8
+        ],
+        [
+         267.8,
+         279.8
+        ]
+       ],
+       "tone": "amber",
+       "width": 9,
+       "ms": 18
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a swarm of fireflies, filmed at night",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "From most camera angles, you see a confusing tangle of dots, moving every which way.",
+     "do": []
+    },
+    {
+     "say": "But from one angle, almost all the motion lines up. Maybe the fireflies are mostly drifting left to right together. Point the camera along that line, and one direction captures nearly everything.",
+     "do": [
+      {
+       "line": "la",
+       "points": [
+        [
+         124.2,
+         344.6
+        ],
+        [
+         675.8,
+         165.4
+        ]
+       ],
+       "tone": "green",
+       "width": 4,
+       "ms": 900
+      },
+      {
+       "note": "ln",
+       "x": 640,
+       "y": 120,
+       "text": "the best angle",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Turn the camera ninety degrees from that, and you'd barely see anything move. That's the angle with the least information.",
+     "do": [
+      {
+       "line": "sa",
+       "points": [
+        [
+         378.4,
+         188.4
+        ],
+        [
+         421.6,
+         321.6
+        ]
+       ],
+       "tone": "red",
+       "width": 4,
+       "ms": 600
+      },
+      {
+       "note": "sn",
+       "x": 330,
+       "y": 150,
+       "text": "the worst angle",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "PCA finds that best angle for you, automatically. Only instead of fireflies, it works on a cloud of daily returns.",
+     "speak": "P C A finds that best angle for you, automatically. Only instead of fireflies, it works on a cloud of daily returns.",
+     "do": [
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 425,
+       "text": "PCA finds the best angle automatically",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A cloud of days",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the real version. Take two pairs whose daily returns have a correlation of 0.75. Each dot is one day: one pair's return across, the other's up.",
+     "speak": "Here's the real version. Take two pairs whose daily returns have a correlation of nought point seven five. Each dot is one day: one pair's return across, the other's up.",
+     "do": [
+      {
+       "line": "ax",
+       "points": [
+        [
+         55,
+         255
+        ],
+        [
+         375,
+         255
+        ]
+       ],
+       "width": 1.6,
+       "ms": 300
+      },
+      {
+       "line": "ay",
+       "points": [
+        [
+         215,
+         415
+        ],
+        [
+         215,
+         95
+        ]
+       ],
+       "width": 1.6,
+       "ms": 300
+      },
+      {
+       "note": "xl",
+       "x": 335,
+       "y": 277,
+       "text": "pair A",
+       "size": 18
+      },
+      {
+       "note": "yl",
+       "x": 255,
+       "y": 95,
+       "text": "pair B",
+       "size": 18
+      },
+      {
+       "line": "c0",
+       "points": [
+        [
+         208.1,
+         250.2
+        ],
+        [
+         212.1,
+         250.2
+        ],
+        [
+         210.1,
+         248.2
+        ],
+        [
+         210.1,
+         252.2
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c1",
+       "points": [
+        [
+         239.3,
+         257.7
+        ],
+        [
+         243.3,
+         257.7
+        ],
+        [
+         241.3,
+         255.7
+        ],
+        [
+         241.3,
+         259.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c2",
+       "points": [
+        [
+         248.7,
+         251.6
+        ],
+        [
+         252.7,
+         251.6
+        ],
+        [
+         250.7,
+         249.6
+        ],
+        [
+         250.7,
+         253.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c3",
+       "points": [
+        [
+         188.6,
+         235.8
+        ],
+        [
+         192.6,
+         235.8
+        ],
+        [
+         190.6,
+         233.8
+        ],
+        [
+         190.6,
+         237.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c4",
+       "points": [
+        [
+         244.3,
+         243.9
+        ],
+        [
+         248.3,
+         243.9
+        ],
+        [
+         246.3,
+         241.9
+        ],
+        [
+         246.3,
+         245.9
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c5",
+       "points": [
+        [
+         186.1,
+         270.3
+        ],
+        [
+         190.1,
+         270.3
+        ],
+        [
+         188.1,
+         268.3
+        ],
+        [
+         188.1,
+         272.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c6",
+       "points": [
+        [
+         223.6,
+         274.7
+        ],
+        [
+         227.6,
+         274.7
+        ],
+        [
+         225.6,
+         272.7
+        ],
+        [
+         225.6,
+         276.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c7",
+       "points": [
+        [
+         203.0,
+         242.4
+        ],
+        [
+         207.0,
+         242.4
+        ],
+        [
+         205.0,
+         240.4
+        ],
+        [
+         205.0,
+         244.4
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c8",
+       "points": [
+        [
+         278.3,
+         204.6
+        ],
+        [
+         282.3,
+         204.6
+        ],
+        [
+         280.3,
+         202.6
+        ],
+        [
+         280.3,
+         206.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c9",
+       "points": [
+        [
+         315.8,
+         194.2
+        ],
+        [
+         319.8,
+         194.2
+        ],
+        [
+         317.8,
+         192.2
+        ],
+        [
+         317.8,
+         196.2
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c10",
+       "points": [
+        [
+         296.1,
+         179.6
+        ],
+        [
+         300.1,
+         179.6
+        ],
+        [
+         298.1,
+         177.6
+        ],
+        [
+         298.1,
+         181.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c11",
+       "points": [
+        [
+         263.1,
+         196.1
+        ],
+        [
+         267.1,
+         196.1
+        ],
+        [
+         265.1,
+         194.1
+        ],
+        [
+         265.1,
+         198.1
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c12",
+       "points": [
+        [
+         209.3,
+         264.8
+        ],
+        [
+         213.3,
+         264.8
+        ],
+        [
+         211.3,
+         262.8
+        ],
+        [
+         211.3,
+         266.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c13",
+       "points": [
+        [
+         330.1,
+         155.5
+        ],
+        [
+         334.1,
+         155.5
+        ],
+        [
+         332.1,
+         153.5
+        ],
+        [
+         332.1,
+         157.5
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c14",
+       "points": [
+        [
+         213.2,
+         251.1
+        ],
+        [
+         217.2,
+         251.1
+        ],
+        [
+         215.2,
+         249.1
+        ],
+        [
+         215.2,
+         253.1
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c15",
+       "points": [
+        [
+         286.6,
+         196.9
+        ],
+        [
+         290.6,
+         196.9
+        ],
+        [
+         288.6,
+         194.9
+        ],
+        [
+         288.6,
+         198.9
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c16",
+       "points": [
+        [
+         268.3,
+         226.0
+        ],
+        [
+         272.3,
+         226.0
+        ],
+        [
+         270.3,
+         224.0
+        ],
+        [
+         270.3,
+         228.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c17",
+       "points": [
+        [
+         180.5,
+         313.8
+        ],
+        [
+         184.5,
+         313.8
+        ],
+        [
+         182.5,
+         311.8
+        ],
+        [
+         182.5,
+         315.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c18",
+       "points": [
+        [
+         200.0,
+         239.2
+        ],
+        [
+         204.0,
+         239.2
+        ],
+        [
+         202.0,
+         237.2
+        ],
+        [
+         202.0,
+         241.2
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c19",
+       "points": [
+        [
+         239.9,
+         231.7
+        ],
+        [
+         243.9,
+         231.7
+        ],
+        [
+         241.9,
+         229.7
+        ],
+        [
+         241.9,
+         233.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c20",
+       "points": [
+        [
+         207.2,
+         258.7
+        ],
+        [
+         211.2,
+         258.7
+        ],
+        [
+         209.2,
+         256.7
+        ],
+        [
+         209.2,
+         260.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c21",
+       "points": [
+        [
+         264.5,
+         201.0
+        ],
+        [
+         268.5,
+         201.0
+        ],
+        [
+         266.5,
+         199.0
+        ],
+        [
+         266.5,
+         203.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c22",
+       "points": [
+        [
+         179.7,
+         338.6
+        ],
+        [
+         183.7,
+         338.6
+        ],
+        [
+         181.7,
+         336.6
+        ],
+        [
+         181.7,
+         340.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c23",
+       "points": [
+        [
+         174.1,
+         290.0
+        ],
+        [
+         178.1,
+         290.0
+        ],
+        [
+         176.1,
+         288.0
+        ],
+        [
+         176.1,
+         292.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c24",
+       "points": [
+        [
+         208.1,
+         194.9
+        ],
+        [
+         212.1,
+         194.9
+        ],
+        [
+         210.1,
+         192.9
+        ],
+        [
+         210.1,
+         196.9
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c25",
+       "points": [
+        [
+         199.7,
+         307.3
+        ],
+        [
+         203.7,
+         307.3
+        ],
+        [
+         201.7,
+         305.3
+        ],
+        [
+         201.7,
+         309.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c26",
+       "points": [
+        [
+         200.4,
+         248.8
+        ],
+        [
+         204.4,
+         248.8
+        ],
+        [
+         202.4,
+         246.8
+        ],
+        [
+         202.4,
+         250.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c27",
+       "points": [
+        [
+         210.0,
+         235.8
+        ],
+        [
+         214.0,
+         235.8
+        ],
+        [
+         212.0,
+         233.8
+        ],
+        [
+         212.0,
+         237.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c28",
+       "points": [
+        [
+         205.0,
+         241.3
+        ],
+        [
+         209.0,
+         241.3
+        ],
+        [
+         207.0,
+         239.3
+        ],
+        [
+         207.0,
+         243.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c29",
+       "points": [
+        [
+         162.1,
+         327.9
+        ],
+        [
+         166.1,
+         327.9
+        ],
+        [
+         164.1,
+         325.9
+        ],
+        [
+         164.1,
+         329.9
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c30",
+       "points": [
+        [
+         211.8,
+         271.3
+        ],
+        [
+         215.8,
+         271.3
+        ],
+        [
+         213.8,
+         269.3
+        ],
+        [
+         213.8,
+         273.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c31",
+       "points": [
+        [
+         226.8,
+         279.8
+        ],
+        [
+         230.8,
+         279.8
+        ],
+        [
+         228.8,
+         277.8
+        ],
+        [
+         228.8,
+         281.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c32",
+       "points": [
+        [
+         241.1,
+         233.3
+        ],
+        [
+         245.1,
+         233.3
+        ],
+        [
+         243.1,
+         231.3
+        ],
+        [
+         243.1,
+         235.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c33",
+       "points": [
+        [
+         155.7,
+         275.0
+        ],
+        [
+         159.7,
+         275.0
+        ],
+        [
+         157.7,
+         273.0
+        ],
+        [
+         157.7,
+         277.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c34",
+       "points": [
+        [
+         282.9,
+         211.0
+        ],
+        [
+         286.9,
+         211.0
+        ],
+        [
+         284.9,
+         209.0
+        ],
+        [
+         284.9,
+         213.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c35",
+       "points": [
+        [
+         217.6,
+         315.2
+        ],
+        [
+         221.6,
+         315.2
+        ],
+        [
+         219.6,
+         313.2
+        ],
+        [
+         219.6,
+         317.2
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c36",
+       "points": [
+        [
+         234.5,
+         236.7
+        ],
+        [
+         238.5,
+         236.7
+        ],
+        [
+         236.5,
+         234.7
+        ],
+        [
+         236.5,
+         238.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c37",
+       "points": [
+        [
+         147.7,
+         297.9
+        ],
+        [
+         151.7,
+         297.9
+        ],
+        [
+         149.7,
+         295.9
+        ],
+        [
+         149.7,
+         299.9
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c38",
+       "points": [
+        [
+         233.1,
+         246.9
+        ],
+        [
+         237.1,
+         246.9
+        ],
+        [
+         235.1,
+         244.9
+        ],
+        [
+         235.1,
+         248.9
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c39",
+       "points": [
+        [
+         199.0,
+         219.5
+        ],
+        [
+         203.0,
+         219.5
+        ],
+        [
+         201.0,
+         217.5
+        ],
+        [
+         201.0,
+         221.5
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c40",
+       "points": [
+        [
+         236.4,
+         241.5
+        ],
+        [
+         240.4,
+         241.5
+        ],
+        [
+         238.4,
+         239.5
+        ],
+        [
+         238.4,
+         243.5
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c41",
+       "points": [
+        [
+         199.8,
+         272.1
+        ],
+        [
+         203.8,
+         272.1
+        ],
+        [
+         201.8,
+         270.1
+        ],
+        [
+         201.8,
+         274.1
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c42",
+       "points": [
+        [
+         239.6,
+         264.6
+        ],
+        [
+         243.6,
+         264.6
+        ],
+        [
+         241.6,
+         262.6
+        ],
+        [
+         241.6,
+         266.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c43",
+       "points": [
+        [
+         220.7,
+         261.7
+        ],
+        [
+         224.7,
+         261.7
+        ],
+        [
+         222.7,
+         259.7
+        ],
+        [
+         222.7,
+         263.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c44",
+       "points": [
+        [
+         152.2,
+         294.6
+        ],
+        [
+         156.2,
+         294.6
+        ],
+        [
+         154.2,
+         292.6
+        ],
+        [
+         154.2,
+         296.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c45",
+       "points": [
+        [
+         203.2,
+         243.1
+        ],
+        [
+         207.2,
+         243.1
+        ],
+        [
+         205.2,
+         241.1
+        ],
+        [
+         205.2,
+         245.1
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c46",
+       "points": [
+        [
+         210.5,
+         223.3
+        ],
+        [
+         214.5,
+         223.3
+        ],
+        [
+         212.5,
+         221.3
+        ],
+        [
+         212.5,
+         225.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c47",
+       "points": [
+        [
+         203.7,
+         245.3
+        ],
+        [
+         207.7,
+         245.3
+        ],
+        [
+         205.7,
+         243.3
+        ],
+        [
+         205.7,
+         247.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c48",
+       "points": [
+        [
+         262.9,
+         193.8
+        ],
+        [
+         266.9,
+         193.8
+        ],
+        [
+         264.9,
+         191.8
+        ],
+        [
+         264.9,
+         195.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c49",
+       "points": [
+        [
+         318.7,
+         215.5
+        ],
+        [
+         322.7,
+         215.5
+        ],
+        [
+         320.7,
+         213.5
+        ],
+        [
+         320.7,
+         217.5
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c50",
+       "points": [
+        [
+         240.7,
+         256.5
+        ],
+        [
+         244.7,
+         256.5
+        ],
+        [
+         242.7,
+         254.5
+        ],
+        [
+         242.7,
+         258.5
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c51",
+       "points": [
+        [
+         169.4,
+         225.6
+        ],
+        [
+         173.4,
+         225.6
+        ],
+        [
+         171.4,
+         223.6
+        ],
+        [
+         171.4,
+         227.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c52",
+       "points": [
+        [
+         258.9,
+         229.4
+        ],
+        [
+         262.9,
+         229.4
+        ],
+        [
+         260.9,
+         227.4
+        ],
+        [
+         260.9,
+         231.4
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c53",
+       "points": [
+        [
+         196.1,
+         255.8
+        ],
+        [
+         200.1,
+         255.8
+        ],
+        [
+         198.1,
+         253.8
+        ],
+        [
+         198.1,
+         257.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c54",
+       "points": [
+        [
+         223.9,
+         250.8
+        ],
+        [
+         227.9,
+         250.8
+        ],
+        [
+         225.9,
+         248.8
+        ],
+        [
+         225.9,
+         252.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c55",
+       "points": [
+        [
+         174.3,
+         276.8
+        ],
+        [
+         178.3,
+         276.8
+        ],
+        [
+         176.3,
+         274.8
+        ],
+        [
+         176.3,
+         278.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c56",
+       "points": [
+        [
+         258.8,
+         211.8
+        ],
+        [
+         262.8,
+         211.8
+        ],
+        [
+         260.8,
+         209.8
+        ],
+        [
+         260.8,
+         213.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c57",
+       "points": [
+        [
+         228.6,
+         273.7
+        ],
+        [
+         232.6,
+         273.7
+        ],
+        [
+         230.6,
+         271.7
+        ],
+        [
+         230.6,
+         275.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c58",
+       "points": [
+        [
+         215.8,
+         280.1
+        ],
+        [
+         219.8,
+         280.1
+        ],
+        [
+         217.8,
+         278.1
+        ],
+        [
+         217.8,
+         282.1
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c59",
+       "points": [
+        [
+         168.0,
+         293.7
+        ],
+        [
+         172.0,
+         293.7
+        ],
+        [
+         170.0,
+         291.7
+        ],
+        [
+         170.0,
+         295.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c60",
+       "points": [
+        [
+         218.8,
+         268.5
+        ],
+        [
+         222.8,
+         268.5
+        ],
+        [
+         220.8,
+         266.5
+        ],
+        [
+         220.8,
+         270.5
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c61",
+       "points": [
+        [
+         250.6,
+         282.4
+        ],
+        [
+         254.6,
+         282.4
+        ],
+        [
+         252.6,
+         280.4
+        ],
+        [
+         252.6,
+         284.4
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c62",
+       "points": [
+        [
+         255.8,
+         200.4
+        ],
+        [
+         259.8,
+         200.4
+        ],
+        [
+         257.8,
+         198.4
+        ],
+        [
+         257.8,
+         202.4
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c63",
+       "points": [
+        [
+         290.8,
+         149.6
+        ],
+        [
+         294.8,
+         149.6
+        ],
+        [
+         292.8,
+         147.6
+        ],
+        [
+         292.8,
+         151.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c64",
+       "points": [
+        [
+         275.8,
+         167.6
+        ],
+        [
+         279.8,
+         167.6
+        ],
+        [
+         277.8,
+         165.6
+        ],
+        [
+         277.8,
+         169.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c65",
+       "points": [
+        [
+         236.7,
+         205.9
+        ],
+        [
+         240.7,
+         205.9
+        ],
+        [
+         238.7,
+         203.9
+        ],
+        [
+         238.7,
+         207.9
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c66",
+       "points": [
+        [
+         232.4,
+         285.6
+        ],
+        [
+         236.4,
+         285.6
+        ],
+        [
+         234.4,
+         283.6
+        ],
+        [
+         234.4,
+         287.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c67",
+       "points": [
+        [
+         135.8,
+         285.3
+        ],
+        [
+         139.8,
+         285.3
+        ],
+        [
+         137.8,
+         283.3
+        ],
+        [
+         137.8,
+         287.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c68",
+       "points": [
+        [
+         220.3,
+         256.6
+        ],
+        [
+         224.3,
+         256.6
+        ],
+        [
+         222.3,
+         254.6
+        ],
+        [
+         222.3,
+         258.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c69",
+       "points": [
+        [
+         235.7,
+         264.0
+        ],
+        [
+         239.7,
+         264.0
+        ],
+        [
+         237.7,
+         262.0
+        ],
+        [
+         237.7,
+         266.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c70",
+       "points": [
+        [
+         174.6,
+         311.1
+        ],
+        [
+         178.6,
+         311.1
+        ],
+        [
+         176.6,
+         309.1
+        ],
+        [
+         176.6,
+         313.1
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c71",
+       "points": [
+        [
+         228.1,
+         265.7
+        ],
+        [
+         232.1,
+         265.7
+        ],
+        [
+         230.1,
+         263.7
+        ],
+        [
+         230.1,
+         267.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c72",
+       "points": [
+        [
+         260.7,
+         248.8
+        ],
+        [
+         264.7,
+         248.8
+        ],
+        [
+         262.7,
+         246.8
+        ],
+        [
+         262.7,
+         250.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c73",
+       "points": [
+        [
+         161.4,
+         311.6
+        ],
+        [
+         165.4,
+         311.6
+        ],
+        [
+         163.4,
+         309.6
+        ],
+        [
+         163.4,
+         313.6
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c74",
+       "points": [
+        [
+         171.2,
+         296.3
+        ],
+        [
+         175.2,
+         296.3
+        ],
+        [
+         173.2,
+         294.3
+        ],
+        [
+         173.2,
+         298.3
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c75",
+       "points": [
+        [
+         248.2,
+         230.4
+        ],
+        [
+         252.2,
+         230.4
+        ],
+        [
+         250.2,
+         228.4
+        ],
+        [
+         250.2,
+         232.4
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c76",
+       "points": [
+        [
+         237.0,
+         230.8
+        ],
+        [
+         241.0,
+         230.8
+        ],
+        [
+         239.0,
+         228.8
+        ],
+        [
+         239.0,
+         232.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c77",
+       "points": [
+        [
+         234.0,
+         243.7
+        ],
+        [
+         238.0,
+         243.7
+        ],
+        [
+         236.0,
+         241.7
+        ],
+        [
+         236.0,
+         245.7
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c78",
+       "points": [
+        [
+         285.4,
+         208.8
+        ],
+        [
+         289.4,
+         208.8
+        ],
+        [
+         287.4,
+         206.8
+        ],
+        [
+         287.4,
+         210.8
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      },
+      {
+       "line": "c79",
+       "points": [
+        [
+         152.7,
+         337.1
+        ],
+        [
+         156.7,
+         337.1
+        ],
+        [
+         154.7,
+         335.1
+        ],
+        [
+         154.7,
+         339.1
+        ]
+       ],
+       "tone": "blue",
+       "width": 8,
+       "ms": 18
+      }
+     ]
+    },
+    {
+     "say": "The cloud is stretched along a diagonal, because the two pairs mostly move together.",
+     "do": []
+    },
+    {
+     "say": "The first principal component, PC1, is the direction the cloud is spread out along the most.",
+     "speak": "The first principal component, P C one, is the direction the cloud is spread out along the most.",
+     "do": [
+      {
+       "line": "pc1",
+       "points": [
+        [
+         128.9,
+         341.1
+        ],
+        [
+         301.1,
+         168.9
+        ],
+        [
+         296.5,
+         182.1
+        ],
+        [
+         301.1,
+         168.9
+        ],
+        [
+         287.9,
+         173.5
+        ]
+       ],
+       "width": 4,
+       "ms": 900,
+       "tone": "red"
+      },
+      {
+       "note": "l1",
+       "x": 323,
+       "y": 137,
+       "text": "PC1",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The second, PC2, sits at right angles to it, and it's much shorter. It's what PC1 leaves over.",
+     "speak": "The second, P C two, sits at right angles to it, and it's much shorter. It's what P C one leaves over.",
+     "do": [
+      {
+       "line": "pc2",
+       "points": [
+        [
+         247.5,
+         287.5
+        ],
+        [
+         182.5,
+         222.5
+        ],
+        [
+         193.8,
+         226.4
+        ],
+        [
+         182.5,
+         222.5
+        ],
+        [
+         186.4,
+         233.8
+        ]
+       ],
+       "width": 4,
+       "ms": 600,
+       "tone": "amber"
+      },
+      {
+       "note": "l2",
+       "x": 153,
+       "y": 217,
+       "text": "PC2",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For two pairs like this, there's an exact shortcut. PC1's share of the movement is one plus the correlation, over two. One plus 0.75, over two, is 87.5 percent.",
+     "speak": "For two pairs like this, there's an exact shortcut. P C one's share of the movement is one plus the correlation, over two. One plus nought point seven five, over two, is eighty seven point five percent.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 590,
+       "y": 160,
+       "size": 28,
+       "parts": [
+        [
+         "PC1 share = ",
+         "a"
+        ],
+        [
+         "(1 + r) / 2",
+         "f",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "eq": "e2",
+       "x": 590,
+       "y": 225,
+       "size": 28,
+       "parts": [
+        [
+         "(1 + 0.75) / 2 = ",
+         "a"
+        ],
+        [
+         "87.5%",
+         "v",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "n3",
+       "x": 590,
+       "y": 300,
+       "text": "two pairs only: a teaching",
+       "size": 18
+      },
+      {
+       "note": "n4",
+       "x": 590,
+       "y": 326,
+       "text": "shortcut, not a general formula",
+       "size": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Covariance: moving as a team",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every PCA starts from a simple table. One row per day, one column per instrument. Call it R. It could be daily, hourly or weekly returns. PCA doesn't care about the horizon.",
+     "speak": "Every P C A starts from a simple table. One row per day, one column per instrument. Call it R. It could be daily, hourly or weekly returns. P C A doesn't care about the horizon.",
+     "do": [
+      {
+       "box": "tb",
+       "x": 40,
+       "y": 70,
+       "w": 330,
+       "h": 175,
+       "text": ""
+      },
+      {
+       "note": "h1",
+       "x": 165,
+       "y": 92,
+       "text": "EURUSD",
+       "size": 16
+      },
+      {
+       "note": "h2",
+       "x": 245,
+       "y": 92,
+       "text": "GBPUSD",
+       "size": 16
+      },
+      {
+       "note": "h3",
+       "x": 325,
+       "y": 92,
+       "text": "AUDJPY",
+       "size": 16
+      },
+      {
+       "note": "r1",
+       "x": 82,
+       "y": 128,
+       "text": "day 1",
+       "size": 16
+      },
+      {
+       "note": "r2",
+       "x": 82,
+       "y": 160,
+       "text": "day 2",
+       "size": 16
+      },
+      {
+       "note": "r3",
+       "x": 82,
+       "y": 192,
+       "text": "…",
+       "size": 16
+      },
+      {
+       "note": "r4",
+       "x": 82,
+       "y": 222,
+       "text": "day T",
+       "size": 16
+      },
+      {
+       "note": "g00",
+       "x": 165,
+       "y": 128,
+       "text": "·",
+       "size": 18
+      },
+      {
+       "note": "g01",
+       "x": 245,
+       "y": 128,
+       "text": "·",
+       "size": 18
+      },
+      {
+       "note": "g02",
+       "x": 325,
+       "y": 128,
+       "text": "·",
+       "size": 18
+      },
+      {
+       "note": "g10",
+       "x": 165,
+       "y": 160,
+       "text": "·",
+       "size": 18
+      },
+      {
+       "note": "g11",
+       "x": 245,
+       "y": 160,
+       "text": "·",
+       "size": 18
+      },
+      {
+       "note": "g12",
+       "x": 325,
+       "y": 160,
+       "text": "·",
+       "size": 18
+      },
+      {
+       "note": "g20",
+       "x": 165,
+       "y": 192,
+       "text": "…",
+       "size": 18
+      },
+      {
+       "note": "g21",
+       "x": 245,
+       "y": 192,
+       "text": "…",
+       "size": 18
+      },
+      {
+       "note": "g22",
+       "x": 325,
+       "y": 192,
+       "text": "…",
+       "size": 18
+      },
+      {
+       "note": "g30",
+       "x": 165,
+       "y": 222,
+       "text": "·",
+       "size": 18
+      },
+      {
+       "note": "g31",
+       "x": 245,
+       "y": 222,
+       "text": "·",
+       "size": 18
+      },
+      {
+       "note": "g32",
+       "x": 325,
+       "y": 222,
+       "text": "·",
+       "size": 18
+      },
+      {
+       "note": "rn",
+       "x": 590,
+       "y": 110,
+       "text": "R = the return table",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "rn2",
+       "x": 590,
+       "y": 148,
+       "text": "T days × N instruments",
+       "size": 20
+      },
+      {
+       "note": "rn3",
+       "x": 590,
+       "y": 186,
+       "text": "daily, hourly or weekly",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Now, how do two pairs move together? On each day, take how far pair x was from its own average.",
+     "do": [
+      {
+       "eq": "cv",
+       "x": 400,
+       "y": 290,
+       "size": 30,
+       "parts": [
+        [
+         "Cov(x,y) = ",
+         "l"
+        ],
+        [
+         "1/(T−1)",
+         "n",
+         null,
+         true
+        ],
+        [
+         " Σ ",
+         "s",
+         null,
+         true
+        ],
+        [
+         "(xₜ − x̄)",
+         "dx"
+        ],
+        [
+         "(yₜ − ȳ)",
+         "dy",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "cv",
+       "part": "dx",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Do the same for pair y, on the same day, and multiply the two.",
+     "do": [
+      {
+       "reveal": "cv",
+       "part": "dy"
+      },
+      {
+       "hl": "cv",
+       "part": [
+        "dx",
+        "dy"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If both are above average on the same days, or below average together, the products are mostly positive. Positive times positive, or negative times negative.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 335,
+       "w": 220,
+       "h": 75,
+       "text": "+ × + → +",
+       "sub": "a team",
+       "tone": "green"
+      },
+      {
+       "box": "s2",
+       "x": 290,
+       "y": 335,
+       "w": 220,
+       "h": 75,
+       "text": "− × − → +",
+       "sub": "still a team",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If one is up exactly when the other is down, the products are mostly negative. And if there's no pattern, they roughly cancel out to zero.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 540,
+       "y": 335,
+       "w": 220,
+       "h": 75,
+       "text": "+ × − → −",
+       "sub": "opposite ways",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Add up every day's product, and divide by the number of days minus one. That's covariance. Positive means the two move as a team.",
+     "do": [
+      {
+       "reveal": "cv",
+       "part": [
+        "n",
+        "s"
+       ]
+      },
+      {
+       "hl": "cv",
+       "part": [
+        "n",
+        "s",
+        "dx",
+        "dy"
+       ],
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The grid",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Covariance has messy units. So we usually rescale it into correlation, which always sits between minus one and one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "correlation = covariance, rescaled to between −1 and +1",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Do that for every pair, and lay the results out in a grid. This is the lesson's example, for euro-dollar, sterling-dollar and Aussie-yen.",
+     "do": [
+      {
+       "note": "ca",
+       "x": 270,
+       "y": 100,
+       "text": "EURUSD",
+       "size": 16
+      },
+      {
+       "note": "cb",
+       "x": 365,
+       "y": 100,
+       "text": "GBPUSD",
+       "size": 16
+      },
+      {
+       "note": "cc",
+       "x": 460,
+       "y": 100,
+       "text": "AUDJPY",
+       "size": 16
+      },
+      {
+       "note": "ra",
+       "x": 150,
+       "y": 150,
+       "text": "EURUSD",
+       "size": 18
+      },
+      {
+       "note": "rb",
+       "x": 150,
+       "y": 210,
+       "text": "GBPUSD",
+       "size": 18
+      },
+      {
+       "note": "rc",
+       "x": 150,
+       "y": 270,
+       "text": "AUDJPY",
+       "size": 18
+      },
+      {
+       "line": "bl",
+       "points": [
+        [
+         228,
+         122
+        ],
+        [
+         215,
+         122
+        ],
+        [
+         215,
+         298
+        ],
+        [
+         228,
+         298
+        ]
+       ],
+       "width": 2.4,
+       "ms": 400
+      },
+      {
+       "line": "br",
+       "points": [
+        [
+         502,
+         122
+        ],
+        [
+         515,
+         122
+        ],
+        [
+         515,
+         298
+        ],
+        [
+         502,
+         298
+        ]
+       ],
+       "width": 2.4,
+       "ms": 400
+      },
+      {
+       "eq": "m00",
+       "x": 270,
+       "y": 150,
+       "size": 28,
+       "parts": [
+        [
+         "1.00",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "m01",
+       "x": 365,
+       "y": 150,
+       "size": 28,
+       "parts": [
+        [
+         "0.75",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "m02",
+       "x": 460,
+       "y": 150,
+       "size": 28,
+       "parts": [
+        [
+         "0.20",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "m10",
+       "x": 270,
+       "y": 210,
+       "size": 28,
+       "parts": [
+        [
+         "0.75",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "m11",
+       "x": 365,
+       "y": 210,
+       "size": 28,
+       "parts": [
+        [
+         "1.00",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "m12",
+       "x": 460,
+       "y": 210,
+       "size": 28,
+       "parts": [
+        [
+         "0.15",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "m20",
+       "x": 270,
+       "y": 270,
+       "size": 28,
+       "parts": [
+        [
+         "0.20",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "m21",
+       "x": 365,
+       "y": 270,
+       "size": 28,
+       "parts": [
+        [
+         "0.15",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "m22",
+       "x": 460,
+       "y": 270,
+       "size": 28,
+       "parts": [
+        [
+         "1.00",
+         "a"
+        ]
+       ]
+      },
+      {
+       "note": "sg",
+       "x": 610,
+       "y": 210,
+       "text": "Σ  (sigma)",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The diagonal is each pair with itself, so it's one. Euro and sterling move together strongly, at 0.75. Both have the dollar on one side.",
+     "speak": "The diagonal is each pair with itself, so it's one. Euro and sterling move together strongly, at nought point seven five. Both have the dollar on one side.",
+     "do": [
+      {
+       "hl": "m00",
+       "part": "a",
+       "tone": "blue"
+      },
+      {
+       "hl": "m11",
+       "part": "a",
+       "tone": "blue"
+      },
+      {
+       "hl": "m22",
+       "part": "a",
+       "tone": "blue"
+      },
+      {
+       "hl": "m01",
+       "part": "a",
+       "tone": "amber"
+      },
+      {
+       "hl": "m10",
+       "part": "a",
+       "tone": "amber"
+      },
+      {
+       "note": "x1",
+       "x": 400,
+       "y": 350,
+       "text": "EUR and GBP: 0.75, a shared dollar story",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Aussie-yen is only weakly linked to either, at 0.20 and 0.15. It has its own drivers: commodities, risk mood and carry.",
+     "speak": "Aussie-yen is only weakly linked to either, at nought point two and nought point one five. It has its own drivers: commodities, risk mood and carry.",
+     "do": [
+      {
+       "hl": "m02",
+       "part": "a",
+       "tone": "purple"
+      },
+      {
+       "hl": "m12",
+       "part": "a",
+       "tone": "purple"
+      },
+      {
+       "hl": "m20",
+       "part": "a",
+       "tone": "purple"
+      },
+      {
+       "hl": "m21",
+       "part": "a",
+       "tone": "purple"
+      },
+      {
+       "note": "x2",
+       "x": 400,
+       "y": 390,
+       "text": "AUDJPY: 0.20 and 0.15, mostly its own drivers",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Using correlation also puts every pair on the same footing, however noisy each one is on its own. Hold that thought. It comes back as a pitfall.",
+     "do": [
+      {
+       "note": "x3",
+       "x": 400,
+       "y": 428,
+       "text": "every pair on the same footing",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A machine that only stretches",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the one piece of linear algebra we need. The linear algebra class built it in full, so here's the short version.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the grid is a machine for arrows",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Think of the grid as a machine. Feed it almost any arrow, and it stretches it and turns it to point somewhere new.",
+     "do": [
+      {
+       "line": "o1",
+       "points": [
+        [
+         110,
+         300
+        ],
+        [
+         330,
+         300
+        ]
+       ],
+       "width": 1.4,
+       "ms": 200
+      },
+      {
+       "line": "o1y",
+       "points": [
+        [
+         130,
+         320
+        ],
+        [
+         130,
+         130
+        ]
+       ],
+       "width": 1.4,
+       "ms": 200
+      },
+      {
+       "line": "in",
+       "points": [
+        [
+         130,
+         300
+        ],
+        [
+         230,
+         250
+        ],
+        [
+         222.7,
+         259.5
+        ],
+        [
+         230,
+         250
+        ],
+        [
+         218.0,
+         250.2
+        ]
+       ],
+       "width": 3,
+       "ms": 500,
+       "tone": "blue"
+      },
+      {
+       "note": "inl",
+       "x": 255,
+       "y": 270,
+       "text": "in",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "line": "ot",
+       "points": [
+        [
+         130,
+         300
+        ],
+        [
+         210,
+         160
+        ],
+        [
+         209.2,
+         172.0
+        ],
+        [
+         210,
+         160
+        ],
+        [
+         200.1,
+         166.8
+        ]
+       ],
+       "width": 3,
+       "ms": 500,
+       "tone": "red"
+      },
+      {
+       "note": "otl",
+       "x": 185,
+       "y": 140,
+       "text": "out: turned",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "note": "n1",
+       "x": 220,
+       "y": 365,
+       "text": "most arrows get turned",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "But a few special arrows only get stretched. They come out on exactly the same line. Those are the eigenvectors.",
+     "do": [
+      {
+       "line": "o2",
+       "points": [
+        [
+         470,
+         300
+        ],
+        [
+         720,
+         300
+        ]
+       ],
+       "width": 1.4,
+       "ms": 200
+      },
+      {
+       "line": "o2y",
+       "points": [
+        [
+         490,
+         320
+        ],
+        [
+         490,
+         130
+        ]
+       ],
+       "width": 1.4,
+       "ms": 200
+      },
+      {
+       "line": "ev2",
+       "points": [
+        [
+         490,
+         300
+        ],
+        [
+         690,
+         160
+        ],
+        [
+         683.2,
+         172.2
+        ],
+        [
+         690,
+         160
+        ],
+        [
+         676.2,
+         162.2
+        ]
+       ],
+       "width": 3,
+       "ms": 700,
+       "tone": "green"
+      },
+      {
+       "line": "ev1",
+       "points": [
+        [
+         490,
+         300
+        ],
+        [
+         560,
+         251
+        ],
+        [
+         554.1,
+         261.5
+        ],
+        [
+         560,
+         251
+        ],
+        [
+         548.2,
+         252.9
+        ]
+       ],
+       "width": 5,
+       "ms": 400,
+       "tone": "blue"
+      },
+      {
+       "note": "evl",
+       "x": 690,
+       "y": 140,
+       "text": "out: same line, longer",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 600,
+       "y": 365,
+       "text": "a few only get stretched",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "We write that as sigma times v equals lambda times v.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 85,
+       "size": 40,
+       "parts": [
+        [
+         "Σ",
+         "S"
+        ],
+        [
+         " v",
+         "v1"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "λ",
+         "L"
+        ],
+        [
+         " v",
+         "v2"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Sigma is the machine. v is a special direction, one principal component. And lambda, the eigenvalue, is how much it gets stretched, which is the variance along that direction.",
+     "do": [
+      {
+       "note": "p1",
+       "x": 160,
+       "y": 410,
+       "text": "Σ: the machine",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "p2",
+       "x": 400,
+       "y": 410,
+       "text": "v: a special direction",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "p3",
+       "x": 640,
+       "y": 410,
+       "text": "λ: the stretch = variance",
+       "size": 19,
+       "tone": "amber"
+      },
+      {
+       "hl": "e",
+       "part": [
+        "S",
+        "v1",
+        "v2",
+        "L"
+       ],
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Always at right angles",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For a grid like ours, with three pairs, there are exactly three of these special directions. And they are always at right angles to each other.",
+     "do": [
+      {
+       "line": "ox",
+       "points": [
+        [
+         80,
+         330
+        ],
+        [
+         380,
+         330
+        ]
+       ],
+       "width": 1.4,
+       "ms": 200
+      },
+      {
+       "line": "oy",
+       "points": [
+        [
+         100,
+         350
+        ],
+        [
+         100,
+         90
+        ]
+       ],
+       "width": 1.4,
+       "ms": 200
+      },
+      {
+       "line": "a1",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         330,
+         120
+        ],
+        [
+         325.4,
+         133.2
+        ],
+        [
+         330,
+         120
+        ],
+        [
+         316.8,
+         124.6
+        ]
+       ],
+       "width": 4,
+       "ms": 700,
+       "tone": "amber"
+      },
+      {
+       "line": "a2",
+       "points": [
+        [
+         200,
+         250
+        ],
+        [
+         145,
+         195
+        ],
+        [
+         156.3,
+         198.9
+        ],
+        [
+         145,
+         195
+        ],
+        [
+         148.9,
+         206.3
+        ]
+       ],
+       "width": 4,
+       "ms": 500,
+       "tone": "blue"
+      },
+      {
+       "line": "rt",
+       "points": [
+        [
+         210,
+         240
+        ],
+        [
+         200,
+         230
+        ],
+        [
+         190,
+         240
+        ]
+       ],
+       "width": 2,
+       "ms": 200
+      },
+      {
+       "note": "al1",
+       "x": 330,
+       "y": 100,
+       "text": "PC1",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "al2",
+       "x": 128,
+       "y": 180,
+       "text": "PC2",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "ra",
+       "x": 200,
+       "y": 280,
+       "text": "90°",
+       "size": 18
+      },
+      {
+       "box": "f1",
+       "x": 430,
+       "y": 80,
+       "w": 340,
+       "h": 80,
+       "text": "3 pairs → 3 directions",
+       "sub": "all at right angles",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Their stretch factors, the eigenvalues, are never negative. Variance can't be less than zero.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 430,
+       "y": 180,
+       "w": 340,
+       "h": 80,
+       "text": "eigenvalues ≥ 0",
+       "sub": "variance can't go below zero",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So here's a question. Principal components always come out uncorrelated with each other. Is that something we discover in the data, or something built in? Pause and decide.",
+     "ask": {
+      "q": "Principal components are always uncorrelated with each other. A discovery about the data, or built in?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "It's built in. The directions are perpendicular by the geometry, and perpendicular directions can't share variance. So uncorrelated isn't a finding. It's how the components were made.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 430,
+       "y": 290,
+       "w": 340,
+       "h": 100,
+       "text": "uncorrelated by construction",
+       "sub": "geometry, not a discovery",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ranked by eigenvalue",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now line the special directions up, from the biggest stretch to the smallest.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 60,
+       "size": 34,
+       "parts": [
+        [
+         "λ₁",
+         "a",
+         "amber"
+        ],
+        [
+         " ≥ ",
+         "g"
+        ],
+        [
+         "λ₂",
+         "b",
+         "blue"
+        ],
+        [
+         " ≥ λ₃ ≥ …",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The biggest is PC1. It's the single direction that best explains what happened today. PC2 is the best direction at right angles to it, and so on. By the last one, it's usually mopping up scraps of noise.",
+     "speak": "The biggest is P C one. It's the single direction that best explains what happened today. P C two is the best direction at right angles to it, and so on. By the last one, it's usually mopping up scraps of noise.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 105,
+       "w": 340,
+       "h": 70,
+       "text": "PC1: the most variance",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "k2",
+       "x": 40,
+       "y": 190,
+       "w": 300,
+       "h": 70,
+       "text": "PC2: next, at 90°",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "k3",
+       "x": 40,
+       "y": 275,
+       "w": 260,
+       "h": 70,
+       "text": "last: scraps of noise",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Each day can now be described in these new directions instead. Not 3.2 pips on euro-dollar and minus 1.1 pips on sterling-dollar, but so much along PC1, and so much along PC2.",
+     "speak": "Each day can now be described in these new directions instead. Not three point two pips on euro-dollar and minus one point one pips on sterling-dollar, but so much along P C one, and so much along P C two.",
+     "do": [
+      {
+       "box": "d1",
+       "x": 430,
+       "y": 105,
+       "w": 340,
+       "h": 80,
+       "text": "a day, in pips",
+       "sub": "EURUSD +3.2, GBPUSD −1.1, …",
+       "size": 20
+      },
+      {
+       "box": "d2",
+       "x": 430,
+       "y": 265,
+       "w": 340,
+       "h": 80,
+       "text": "the same day, rotated",
+       "sub": "so much on PC1, on PC2, …",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "d1",
+        "d2"
+       ],
+       "label": "same information"
+      }
+     ]
+    },
+    {
+     "say": "A day's number along PC1 is called its PC1 score. It's one number for how much the shared factor moved today.",
+     "speak": "A day's number along P C one is called its P C one score. It's one number for how much the shared factor moved today.",
+     "do": [
+      {
+       "note": "ps",
+       "x": 400,
+       "y": 395,
+       "text": "PC1 score: how much the shared factor moved today",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Explained variance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the headline number. Add up all the eigenvalues, and you get the basket's total variance. Nothing is lost. It's just shared out among the directions.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 70,
+       "text": "λ₁ + λ₂ + … + λₙ = total variance",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So each component's share is its eigenvalue, over the total. This is the explained variance ratio, or EVR. All the shares add up to one.",
+     "speak": "So each component's share is its eigenvalue, over the total. This is the explained variance ratio, or E V R. All the shares add up to one.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 190,
+       "size": 40,
+       "parts": [
+        [
+         "EVRᵢ = ",
+         "l"
+        ],
+        [
+         "λᵢ",
+         "t",
+         "amber"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "Σ λⱼ",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "et",
+       "x": 300,
+       "y": 245,
+       "text": "this one's stretch",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "note": "eb",
+       "x": 520,
+       "y": 245,
+       "text": "the total",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If PC1's share is 72 percent, then almost three-quarters of everything moving in the basket boils down to one shared story.",
+     "speak": "If P C one's share is seventy two percent, then almost three-quarters of everything moving in the basket boils down to one shared story.",
+     "do": [
+      {
+       "box": "x",
+       "x": 150,
+       "y": 280,
+       "w": 500,
+       "h": 70,
+       "text": "EVR₁ = 72%  →  ~¾ is one story",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Now suppose PC1 explains 70 percent of your basket of six pairs. What does that say about how diversified you are? Pause and decide.",
+     "speak": "Now suppose P C one explains seventy percent of your basket of six pairs. What does that say about how diversified you are? Pause and decide.",
+     "ask": {
+      "q": "PC1 explains 70% of your six-pair basket. What does that say about your diversification?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Much less than six positions suggests. About 70 percent of what moves your book on a given day is one factor, running through all six at once. The effective number of bets, from the linear algebra class, is closer to one or two than to six. A broad dollar move hits most of the book the same way, at the same time.",
+     "speak": "Much less than six positions suggests. About seventy percent of what moves your book on a given day is one factor, running through all six at once. The effective number of bets, from the linear algebra class, is closer to one or two than to six. A broad dollar move hits most of the book the same way, at the same time.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 150,
+       "y": 365,
+       "w": 220,
+       "h": 60,
+       "text": "6 positions",
+       "size": 22
+      },
+      {
+       "cross": "y1"
+      },
+      {
+       "box": "y2",
+       "x": 430,
+       "y": 365,
+       "w": 220,
+       "h": 60,
+       "text": "≈ 1–2 bets",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "arrow": [
+        "y1",
+        "y2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The worked example",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our three pairs. Run PCA on that grid, and out come three eigenvalues.",
+     "speak": "Back to our three pairs. Run P C A on that grid, and out come three eigenvalues.",
+     "do": [
+      {
+       "note": "mt",
+       "x": 160,
+       "y": 85,
+       "text": "the grid",
+       "size": 18
+      },
+      {
+       "eq": "m0",
+       "x": 160,
+       "y": 120,
+       "size": 22,
+       "parts": [
+        [
+         "1.00  0.75  0.20",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "m1",
+       "x": 160,
+       "y": 152,
+       "size": 22,
+       "parts": [
+        [
+         "0.75  1.00  0.15",
+         "a"
+        ]
+       ]
+      },
+      {
+       "eq": "m2",
+       "x": 160,
+       "y": 184,
+       "size": 22,
+       "parts": [
+        [
+         "0.20  0.15  1.00",
+         "a"
+        ]
+       ]
+      },
+      {
+       "chart": "b",
+       "x": 330,
+       "y": 60,
+       "w": 440,
+       "h": 240,
+       "title": "eigenvalues",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        2.2
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "PC1"
+        ],
+        [
+         2,
+         "PC2"
+        ],
+        [
+         3,
+         "PC3"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 1.82, 0.93 and 0.25. They add up to three, because each of the three pairs brings a variance of one.",
+     "speak": "About one point eight two, nought point nine three and nought point two five. They add up to three, because each of the three pairs brings a variance of one.",
+     "do": [
+      {
+       "bars": "bb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         1.82,
+         "1.82",
+         "amber"
+        ],
+        [
+         2,
+         0.93,
+         "0.93",
+         "blue"
+        ],
+        [
+         3,
+         0.25,
+         "0.25",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "note": "sm",
+       "x": 160,
+       "y": 240,
+       "text": "sum = 3",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So PC1's share is 1.82, over 1.82 plus 0.93 plus 0.25. That's 1.82 over three.",
+     "speak": "So P C one's share is one point eight two, over one point eight two plus nought point nine three plus nought point two five. That's one point eight two over three.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 345,
+       "size": 27,
+       "parts": [
+        [
+         "EVR₁ ≈ ",
+         "l"
+        ],
+        [
+         "1.82",
+         "t",
+         "amber"
+        ],
+        [
+         " / (1.82 + 0.93 + 0.25)",
+         "b"
+        ],
+        [
+         " = 1.82 / 3",
+         "c",
+         null,
+         true
+        ],
+        [
+         " ≈ 61%",
+         "v",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "About 61 percent. PC1 alone explains about 61 percent of everything that moves in this basket. PC2 holds about 31, and PC3 about 8.",
+     "speak": "About sixty one percent. P C one alone explains about sixty one percent of everything that moves in this basket. P C two holds about thirty one, and P C three about eight.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "c",
+        "v"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "v",
+       "tone": "green"
+      },
+      {
+       "note": "sh",
+       "x": 400,
+       "y": 405,
+       "text": "PC1 61%   ·   PC2 31%   ·   PC3 8%",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Loadings: who is in the factor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The eigenvalue says how big a factor is. It doesn't say who's in it. For that, read the eigenvector itself.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an eigenvector is a list: one number per pair",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "PC1 is a list of three numbers, one per pair. These are its loadings. Roughly 0.68 for euro-dollar, 0.67 for sterling-dollar, and 0.29 for Aussie-yen.",
+     "speak": "P C one is a list of three numbers, one per pair. These are its loadings. Roughly nought point six eight for euro-dollar, nought point six seven for sterling-dollar, and nought point two nine for Aussie-yen.",
+     "do": [
+      {
+       "chart": "l",
+       "x": 40,
+       "y": 70,
+       "w": 440,
+       "h": 300,
+       "title": "PC1 loadings",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        0.85
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.8,
+         "0.8"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "EURUSD"
+        ],
+        [
+         2,
+         "GBPUSD"
+        ],
+        [
+         3,
+         "AUDJPY"
+        ]
+       ]
+      },
+      {
+       "bars": "lb",
+       "chart": "l",
+       "data": [
+        [
+         1,
+         0.68,
+         "0.68",
+         "amber"
+        ],
+        [
+         2,
+         0.67,
+         "0.67",
+         "amber"
+        ],
+        [
+         3,
+         0.29,
+         "0.29",
+         "purple"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Euro and sterling load almost equally, and strongly. They're driving the shared factor. Aussie-yen loads the same way, but less. It's partly doing its own thing.",
+     "do": [
+      {
+       "note": "ln",
+       "x": 260,
+       "y": 405,
+       "text": "AUDJPY: same direction, smaller part",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Think of it as a cast list. A big loading is a starring role in that story. A loading near zero is an extra who barely appears.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 510,
+       "y": 90,
+       "w": 260,
+       "h": 85,
+       "text": "big loading",
+       "sub": "a starring role",
+       "tone": "green"
+      },
+      {
+       "box": "c2",
+       "x": 510,
+       "y": 195,
+       "w": 260,
+       "h": 85,
+       "text": "near zero",
+       "sub": "an extra"
+      }
+     ]
+    },
+    {
+     "say": "Quick check. What question does an eigenvalue answer, and what question does a loading answer? Pause and decide.",
+     "ask": {
+      "q": "What question does an eigenvalue answer, and what question does a loading answer?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "An eigenvalue is one number per component: how much of the total it captures. A loading is one number per instrument, inside a component: how much, and which way, that instrument takes part. So a big factor can still have a pair that barely joins in.",
+     "do": [
+      {
+       "hide": "c1"
+      },
+      {
+       "hide": "c2"
+      },
+      {
+       "box": "q1",
+       "x": 510,
+       "y": 90,
+       "w": 260,
+       "h": 95,
+       "text": "eigenvalue",
+       "sub": "how big is the factor?",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "q2",
+       "x": 510,
+       "y": 205,
+       "w": 260,
+       "h": 95,
+       "text": "loading",
+       "sub": "who's in it, which way?",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which end is positive?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One small wrinkle. Flip the sign of every loading, and you get a direction that works just as well.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 80,
+       "size": 34,
+       "parts": [
+        [
+         "Σ(−v)",
+         "a",
+         "amber"
+        ],
+        [
+         " = −Σv = −λv = ",
+         "m"
+        ],
+        [
+         "λ(−v)",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So one program may hand you PC1 as 0.68, 0.67 and 0.29, and another as minus 0.68, minus 0.67 and minus 0.29. Same factor, same line, just labelled from the other end.",
+     "speak": "So one program may hand you P C one as nought point six eight, nought point six seven and nought point two nine, and another as minus nought point six eight, minus nought point six seven and minus nought point two nine. Same factor, same line, just labelled from the other end.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 150,
+       "w": 300,
+       "h": 90,
+       "text": "program A",
+       "sub": "+0.68, +0.67, +0.29",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 460,
+       "y": 150,
+       "w": 300,
+       "h": 90,
+       "text": "program B",
+       "sub": "−0.68, −0.67, −0.29",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "label": "same factor"
+      }
+     ]
+    },
+    {
+     "say": "What's never arbitrary is how the pairs compare inside one component: their signs and sizes relative to each other. That's the real content.",
+     "do": [
+      {
+       "box": "c",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 90,
+       "text": "what counts",
+       "sub": "signs and sizes relative to each other",
+       "tone": "amber",
+       "size": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The holdout",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now change one thing. Make Aussie-yen fully independent, with correlations of 0.02 and minus 0.03, instead of 0.20 and 0.15.",
+     "speak": "Now change one thing. Make Aussie-yen fully independent, with correlations of nought point nought two and minus nought point nought three, instead of nought point two and nought point one five.",
+     "do": [
+      {
+       "chart": "l",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 300,
+       "title": "PC1 loadings: before and after",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        -0.1,
+        0.85
+       ],
+       "pl": 50,
+       "zero": true,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.4,
+         "0.4"
+        ],
+        [
+         0.8,
+         "0.8"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "EURUSD"
+        ],
+        [
+         2,
+         "GBPUSD"
+        ],
+        [
+         3,
+         "AUDJPY"
+        ]
+       ]
+      },
+      {
+       "bars": "bf",
+       "chart": "l",
+       "data": [
+        [
+         0.82,
+         0.68,
+         "0.68",
+         "blue"
+        ],
+        [
+         1.82,
+         0.67,
+         "0.67",
+         "blue"
+        ],
+        [
+         2.82,
+         0.29,
+         "0.29",
+         "blue"
+        ]
+       ],
+       "bw": 34
+      },
+      {
+       "note": "lg1",
+       "x": 560,
+       "y": 90,
+       "text": "before",
+       "size": 20,
+       "tone": "blue",
+       "anchor": "start"
+      },
+      {
+       "box": "nm",
+       "x": 545,
+       "y": 120,
+       "w": 225,
+       "h": 85,
+       "text": "new AUDJPY",
+       "sub": "0.02 and −0.03",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "What happens to Aussie-yen's loading on PC1, and where does its movement go? Pause and decide.",
+     "speak": "What happens to Aussie-yen's loading on P C one, and where does its movement go? Pause and decide.",
+     "ask": {
+      "q": "AUDJPY's correlations drop to about zero. What happens to its PC1 loading, and where does its movement go?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Its loading shrinks to about zero. PC1 becomes roughly 0.71, 0.71 and minus 0.01: euro and sterling alone.",
+     "speak": "Its loading shrinks to about zero. P C one becomes roughly nought point seven one, nought point seven one and minus nought point nought one: euro and sterling alone.",
+     "do": [
+      {
+       "bars": "af",
+       "chart": "l",
+       "data": [
+        [
+         1.18,
+         0.71,
+         "0.71",
+         "amber"
+        ],
+        [
+         2.18,
+         0.71,
+         "0.71",
+         "amber"
+        ],
+        [
+         3.18,
+         -0.01,
+         "",
+         "amber"
+        ]
+       ],
+       "bw": 34
+      },
+      {
+       "note": "lg2",
+       "x": 650,
+       "y": 90,
+       "text": "after",
+       "size": 20,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "But Aussie-yen still moves. Its variance has to show up somewhere, so it gets a component of its own, loading almost entirely on it.",
+     "do": [
+      {
+       "box": "own",
+       "x": 545,
+       "y": 225,
+       "w": 225,
+       "h": 85,
+       "text": "AUDJPY gets",
+       "sub": "its own component",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And PC1's share dips a little, to about 58 percent, from 61. That's the whole diagnostic in miniature. Every pair loading high on PC1 means one trade in several costumes. A pair near zero, with a component of its own, is doing something different.",
+     "speak": "And P C one's share dips a little, to about fifty eight percent, from sixty one. That's the whole diagnostic in miniature. Every pair loading high on P C one means one trade in several costumes. A pair near zero, with a component of its own, is doing something different.",
+     "do": [
+      {
+       "box": "ev",
+       "x": 545,
+       "y": 330,
+       "w": 225,
+       "h": 85,
+       "text": "EVR₁",
+       "sub": "61% → about 58%",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: a sell-off",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. In a sell-off, the three pairs start moving together. The eigenvalues shift to 2.40, 0.45 and 0.15. They still add up to three. What is PC1's share now? Pause and work it out.",
+     "speak": "Your turn. In a sell-off, the three pairs start moving together. The eigenvalues shift to two point four, nought point four five and nought point one five. They still add up to three. What is P C one's share now? Pause and work it out.",
+     "ask": {
+      "q": "Eigenvalues 2.40, 0.45, 0.15 (sum 3). What is PC1's share?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "g",
+       "x": 520,
+       "y": 80,
+       "w": 250,
+       "h": 95,
+       "text": "sell-off",
+       "sub": "λ = 2.40, 0.45, 0.15",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "chart": "s",
+       "x": 40,
+       "y": 60,
+       "w": 450,
+       "h": 330,
+       "title": "share of total variance, %",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         50,
+         "50"
+        ],
+        [
+         100,
+         "100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "PC1"
+        ],
+        [
+         2,
+         "PC2"
+        ],
+        [
+         3,
+         "PC3"
+        ]
+       ]
+      },
+      {
+       "bars": "cm",
+       "chart": "s",
+       "data": [
+        [
+         0.82,
+         61,
+         "61",
+         "blue"
+        ],
+        [
+         1.82,
+         31,
+         "31",
+         "blue"
+        ],
+        [
+         2.82,
+         8,
+         "8",
+         "blue"
+        ]
+       ],
+       "bw": 34
+      },
+      {
+       "note": "lc",
+       "x": 535,
+       "y": 210,
+       "text": "calm (worked example)",
+       "size": 19,
+       "tone": "blue",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "2.40 over three is 80 percent, up from about 61. The total variance didn't change. It just moved into one direction. That's what correlations going to one looks like in this table.",
+     "speak": "two point four over three is eighty percent, up from about sixty one. The total variance didn't change. It just moved into one direction. That's what correlations going to one looks like in this table.",
+     "do": [
+      {
+       "bars": "so",
+       "chart": "s",
+       "data": [
+        [
+         1.18,
+         80,
+         "80",
+         "red"
+        ],
+        [
+         2.18,
+         15,
+         "15",
+         "red"
+        ],
+        [
+         3.18,
+         5,
+         "5",
+         "red"
+        ]
+       ],
+       "bw": 34
+      },
+      {
+       "note": "ls",
+       "x": 535,
+       "y": 245,
+       "text": "sell-off",
+       "size": 19,
+       "tone": "red",
+       "anchor": "start"
+      },
+      {
+       "eq": "e",
+       "x": 645,
+       "y": 300,
+       "size": 28,
+       "parts": [
+        [
+         "2.40 / 3 = ",
+         "a"
+        ],
+        [
+         "80%",
+         "b",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "At the other extreme, eigenvalues of one, one and one mean three truly separate bets, at 33.3 percent each.",
+     "speak": "At the other extreme, eigenvalues of one, one and one mean three truly separate bets, at thirty three point three percent each.",
+     "do": [
+      {
+       "box": "eq3",
+       "x": 520,
+       "y": 340,
+       "w": 250,
+       "h": 75,
+       "text": "λ = 1, 1, 1",
+       "sub": "33.3% each",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "March 2020: the dash for cash",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This really happened. In March 2020, as COVID spread and lockdowns began, the S&P 500 fell about 34 percent, from its 19 February peak to its 23 March low. The VIX closed at a record 82.69 on 16 March.",
+     "speak": "This really happened. In March 2020, as covid spread and lockdowns began, the S and P five hundred fell about thirty four percent, from its nineteen February peak to its twenty three March low. The vix closed at a record eighty two point six nine on sixteen March.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "March 2020: the dash for cash",
+       "size": 24
+      },
+      {
+       "box": "c1",
+       "x": 30,
+       "y": 75,
+       "w": 220,
+       "h": 90,
+       "text": "pandemic shock",
+       "sub": "S&P −34%, VIX 82.69",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Firms, funds and foreign borrowers all needed dollars at once, for margin calls, redemptions and dollar debts. So they sold whatever they could sell quickly. Even Treasuries and gold, which normally rally in a panic.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 290,
+       "y": 75,
+       "w": 220,
+       "h": 90,
+       "text": "everyone needs $",
+       "sub": "margin calls, debts",
+       "size": 20
+      },
+      {
+       "box": "c3",
+       "x": 550,
+       "y": 75,
+       "w": 220,
+       "h": 90,
+       "text": "sell what's liquid",
+       "sub": "even Treasuries, gold",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ]
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The dollar rose against almost every other currency at the same time. A basket with a euro story, a commodity story and a yen story collapsed onto one factor: the dollar.",
+     "do": [
+      {
+       "box": "c4",
+       "x": 550,
+       "y": 225,
+       "w": 220,
+       "h": 90,
+       "text": "dollar up",
+       "sub": "against nearly all",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In this class's language, PC1's share jumped, and the effective number of bets fell towards one. Just when diversification was supposed to help.",
+     "speak": "In this class's language, P C one's share jumped, and the effective number of bets fell towards one. Just when diversification was supposed to help.",
+     "do": [
+      {
+       "box": "c5",
+       "x": 290,
+       "y": 225,
+       "w": 220,
+       "h": 90,
+       "text": "★ EVR₁ jumps",
+       "sub": "bets fall towards 1",
+       "tone": "amber",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "c4",
+        "c5"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Risk models that size by recent volatility and correlation suddenly showed far more risk. So investors were forced to cut, adding to the selling.",
+     "do": [
+      {
+       "box": "c6",
+       "x": 30,
+       "y": 225,
+       "w": 220,
+       "h": 90,
+       "text": "forced risk cuts",
+       "sub": "more selling",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "arrow": [
+        "c5",
+        "c6"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The Fed cut rates to zero on 15 March, widened its dollar swap lines with other central banks, and on 23 March announced open-ended purchases. The squeeze eased after that, and with it the one-factor market.",
+     "speak": "The Fed cut rates to zero on fifteen March, widened its dollar swap lines with other central banks, and on twenty three March announced open-ended purchases. The squeeze eased after that, and with it the one-factor market.",
+     "do": [
+      {
+       "box": "c7",
+       "x": 30,
+       "y": 345,
+       "w": 740,
+       "h": 70,
+       "text": "Fed: zero rates, swap lines, then open-ended buying (23 Mar)",
+       "sub": "the squeeze eased, and so did the one-factor market",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's where the textbook version breaks. PCA summarises one grid for the whole window, as if the structure inside it never changed.",
+     "speak": "Here's where the textbook version breaks. P C A summarises one grid for the whole window, as if the structure inside it never changed.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one grid for the whole window",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "A PCA fitted on the calm months before March 2020 described a market with several factors. That market disappeared in days.",
+     "speak": "A P C A fitted on the calm months before March 2020 described a market with several factors. That market disappeared in days.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "calm months",
+       "sub": "PCA: several bets",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 460,
+       "y": 80,
+       "w": 300,
+       "h": 90,
+       "text": "March 2020",
+       "sub": "really: one bet",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "label": "in days"
+      }
+     ]
+    },
+    {
+     "say": "And correlation is an average. Assets tend to fall together more tightly than they rise together. So a calm-period reading overstates how many separate bets you hold in the tail, which is exactly when it matters.",
+     "do": [
+      {
+       "box": "c",
+       "x": 100,
+       "y": 205,
+       "w": 600,
+       "h": 80,
+       "text": "correlation is an average",
+       "sub": "falls are tighter than rallies"
+      },
+      {
+       "box": "d",
+       "x": 100,
+       "y": 305,
+       "w": 600,
+       "h": 80,
+       "text": "calm readings overstate your bets",
+       "sub": "in the tail, when it matters",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Back to the fireflies. Most days they drift a few different ways, so you need a few camera angles. In March 2020, something scared them all at once, and they flew the same way. One angle showed everything.",
+     "do": [
+      {
+       "note": "ff",
+       "x": 400,
+       "y": 418,
+       "text": "the fireflies, scared together: one angle shows them all",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: 16 March 2020",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's make it a drill. It's 16 March 2020. You hold six currency positions, sized as six separate bets, because a PCA on the calm months showed several factors. Now the dollar is rising against almost everything.",
+     "speak": "Let's make it a drill. It's sixteen March 2020. You hold six currency positions, sized as six separate bets, because a P C A on the calm months showed several factors. Now the dollar is rising against almost everything.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "16 March 2020: six positions, moving as one",
+       "size": 22
+      },
+      {
+       "box": "A",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 100,
+       "text": "A. keep the sizes",
+       "sub": "the PCA says several bets",
+       "size": 20
+      },
+      {
+       "box": "B",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 100,
+       "text": "B. add two more pairs",
+       "sub": "to spread the risk",
+       "size": 20
+      },
+      {
+       "box": "C",
+       "x": 40,
+       "y": 205,
+       "w": 350,
+       "h": 100,
+       "text": "C. re-run PCA, one dollar bet",
+       "sub": "cut to one position's size",
+       "size": 20
+      },
+      {
+       "box": "D",
+       "x": 410,
+       "y": 205,
+       "w": 350,
+       "h": 100,
+       "text": "D. hold: the Fed acted",
+       "sub": "the squeeze should ease",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Which would you do? Pause and decide.",
+     "ask": {
+      "q": "Six positions, one dollar factor. Which of A to D would you do?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Keeping the sizes trusts a PCA that describes a market that just vanished. Adding pairs only adds to the one dollar bet you already have too much of. And holding for the Fed is a bet on policy timing, not risk management.",
+     "speak": "Keeping the sizes trusts a P C A that describes a market that just vanished. Adding pairs only adds to the one dollar bet you already have too much of. And holding for the Fed is a bet on policy timing, not risk management.",
+     "do": [
+      {
+       "cross": "A"
+      },
+      {
+       "cross": "B"
+      },
+      {
+       "cross": "D"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's answer is C. Re-run the PCA on the last few weeks, treat the book as one dollar bet, and cut it to the size of a single position. Count bets by factors, not by positions.",
+     "speak": "The lesson's answer is C. Re-run the P C A on the last few weeks, treat the book as one dollar bet, and cut it to the size of a single position. Count bets by factors, not by positions.",
+     "do": [
+      {
+       "hide": "C"
+      },
+      {
+       "box": "C2",
+       "x": 40,
+       "y": 205,
+       "w": 350,
+       "h": 100,
+       "text": "C. re-run PCA, one dollar bet",
+       "sub": "cut to one position's size",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "note": "m",
+       "x": 400,
+       "y": 365,
+       "text": "count bets by factors, not by positions",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Across the G10 currencies, PC1 very reliably reads as a broad dollar or risk mood factor. Most majors load on it with the same sign. Later components pick up regional stories, like a euro factor or a commodity-bloc factor.",
+     "speak": "Across the G ten currencies, P C one very reliably reads as a broad dollar or risk mood factor. Most majors load on it with the same sign. Later components pick up regional stories, like a euro factor or a commodity-bloc factor.",
+     "do": [
+      {
+       "box": "g",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 95,
+       "text": "G10 currencies",
+       "sub": "PC1 ≈ dollar / risk mood",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "On yield curves, the idea is even older. The first three components map almost exactly onto level, slope and curvature, the same three shapes you met in the Nelson-Siegel class. Many desks quote curve risk directly in those units.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 420,
+       "y": 70,
+       "w": 110,
+       "h": 90,
+       "text": ""
+      },
+      {
+       "box": "y2",
+       "x": 545,
+       "y": 70,
+       "w": 110,
+       "h": 90,
+       "text": ""
+      },
+      {
+       "box": "y3",
+       "x": 670,
+       "y": 70,
+       "w": 110,
+       "h": 90,
+       "text": ""
+      },
+      {
+       "line": "l1a",
+       "points": [
+        [
+         430.0,
+         123.5
+        ],
+        [
+         438.2,
+         123.5
+        ],
+        [
+         446.4,
+         123.5
+        ],
+        [
+         454.5,
+         123.5
+        ],
+        [
+         462.7,
+         123.5
+        ],
+        [
+         470.9,
+         123.5
+        ],
+        [
+         479.1,
+         123.5
+        ],
+        [
+         487.3,
+         123.5
+        ],
+        [
+         495.5,
+         123.5
+        ],
+        [
+         503.6,
+         123.5
+        ],
+        [
+         511.8,
+         123.5
+        ],
+        [
+         520.0,
+         123.5
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.5,
+       "ms": 300
+      },
+      {
+       "line": "l1b",
+       "points": [
+        [
+         430.0,
+         95.0
+        ],
+        [
+         438.2,
+         95.0
+        ],
+        [
+         446.4,
+         95.0
+        ],
+        [
+         454.5,
+         95.0
+        ],
+        [
+         462.7,
+         95.0
+        ],
+        [
+         470.9,
+         95.0
+        ],
+        [
+         479.1,
+         95.0
+        ],
+        [
+         487.3,
+         95.0
+        ],
+        [
+         495.5,
+         95.0
+        ],
+        [
+         503.6,
+         95.0
+        ],
+        [
+         511.8,
+         95.0
+        ],
+        [
+         520.0,
+         95.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.5,
+       "ms": 300
+      },
+      {
+       "line": "l2",
+       "points": [
+        [
+         555.0,
+         140.0
+        ],
+        [
+         563.2,
+         134.9
+        ],
+        [
+         571.4,
+         129.8
+        ],
+        [
+         579.5,
+         124.7
+        ],
+        [
+         587.7,
+         119.6
+        ],
+        [
+         595.9,
+         114.5
+        ],
+        [
+         604.1,
+         109.5
+        ],
+        [
+         612.3,
+         104.4
+        ],
+        [
+         620.5,
+         99.3
+        ],
+        [
+         628.6,
+         94.2
+        ],
+        [
+         636.8,
+         89.1
+        ],
+        [
+         645.0,
+         84.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.5,
+       "ms": 300
+      },
+      {
+       "line": "l3",
+       "points": [
+        [
+         680.0,
+         145.0
+        ],
+        [
+         688.2,
+         130.1
+        ],
+        [
+         696.4,
+         118.2
+        ],
+        [
+         704.5,
+         109.3
+        ],
+        [
+         712.7,
+         103.3
+        ],
+        [
+         720.9,
+         100.4
+        ],
+        [
+         729.1,
+         100.4
+        ],
+        [
+         737.3,
+         103.3
+        ],
+        [
+         745.5,
+         109.3
+        ],
+        [
+         753.6,
+         118.2
+        ],
+        [
+         761.8,
+         130.1
+        ],
+        [
+         770.0,
+         145.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 2.5,
+       "ms": 300
+      },
+      {
+       "note": "y1l",
+       "x": 475,
+       "y": 180,
+       "text": "level",
+       "size": 18
+      },
+      {
+       "note": "y2l",
+       "x": 600,
+       "y": 180,
+       "text": "slope",
+       "size": 18
+      },
+      {
+       "note": "y3l",
+       "x": 725,
+       "y": 180,
+       "text": "curvature",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Two uses fall out of this. The first is risk: how much of my book rides on PC1, versus the rest? A big grid of medium correlations can't tell you whether that's one factor or several. The eigenvalues can. That's the idea behind effective bets.",
+     "speak": "Two uses fall out of this. The first is risk: how much of my book rides on P C one, versus the rest? A big grid of medium correlations can't tell you whether that's one factor or several. The eigenvalues can. That's the idea behind effective bets.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 30,
+       "y": 225,
+       "w": 360,
+       "h": 95,
+       "text": "risk: how much rides on PC1?",
+       "sub": "the idea behind effective bets",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The second is spotting odd days. A pair that normally loads heavily on PC1 suddenly not moving with it, or a loner suddenly joining the pack, often means something happened to that one instrument.",
+     "speak": "The second is spotting odd days. A pair that normally loads heavily on P C one suddenly not moving with it, or a loner suddenly joining the pack, often means something happened to that one instrument.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 225,
+       "w": 360,
+       "h": 95,
+       "text": "odd days: a pair leaves the pack",
+       "sub": "or a loner joins it",
+       "tone": "purple",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Either way, PCA describes the window you fed it. It isn't a forecast of tomorrow's structure.",
+     "speak": "Either way, P C A describes the window you fed it. It isn't a forecast of tomorrow's structure.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 375,
+       "text": "a description of the past window, not a forecast",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfalls, part one",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the pitfalls. First: treating the loadings as fixed. They come from whatever window you fed in, and two years can tell a very different story from two months. Always say which window.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 70,
+       "w": 740,
+       "h": 85,
+       "text": "1. the loadings aren't fixed",
+       "sub": "say which window: two years ≠ two months",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second. Picture a calm G10 pair next to a wild emerging-market cross. Why could PCA on the raw covariance grid mislead you here? Pause and decide.",
+     "speak": "Second. Picture a calm G ten pair next to a wild emerging-market cross. Why could P C A on the raw covariance grid mislead you here? Pause and decide.",
+     "ask": {
+      "q": "A calm G10 pair and a volatile EM cross. Why can PCA on raw covariance mislead?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q1",
+       "x": 30,
+       "y": 180,
+       "w": 340,
+       "h": 85,
+       "text": "calm G10 pair",
+       "sub": "small daily moves",
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 430,
+       "y": 180,
+       "w": 340,
+       "h": 85,
+       "text": "volatile EM cross",
+       "sub": "big daily moves",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Covariance carries each series' own scale. The loud instrument has a bigger variance, so it dominates PC1 just for being loud, not for sharing more. The standard fix is to run on the correlation grid, which puts every series on the same footing. It's what this lesson, and the desk's own code, uses.",
+     "speak": "Covariance carries each series' own scale. The loud instrument has a bigger variance, so it dominates P C one just for being loud, not for sharing more. The standard fix is to run on the correlation grid, which puts every series on the same footing. It's what this lesson, and the desk's own code, uses.",
+     "do": [
+      {
+       "pulse": "q2"
+      },
+      {
+       "box": "p2",
+       "x": 30,
+       "y": 290,
+       "w": 740,
+       "h": 95,
+       "text": "2. loud beats shared on raw covariance",
+       "sub": "fix: use the correlation grid (as the desk does)",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pitfalls, part two",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Third: uncorrelated by construction isn't the same as economically independent. Later components mix real stories with plain estimation noise. Usually only PC1, and sometimes PC2, is worth giving a name.",
+     "speak": "Third: uncorrelated by construction isn't the same as economically independent. Later components mix real stories with plain estimation noise. Usually only P C one, and sometimes P C two, is worth giving a name.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 30,
+       "y": 70,
+       "w": 740,
+       "h": 95,
+       "text": "3. uncorrelated ≠ independent stories",
+       "sub": "usually only PC1, maybe PC2, is worth naming",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fourth: with only three to five instruments and a short sample, the eigenvectors are wobbly. When two eigenvalues are close together, their directions can rotate into each other. So don't trust a loading to two decimal places.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 30,
+       "y": 185,
+       "w": 740,
+       "h": 95,
+       "text": "4. few pairs, short window: wobbly loadings",
+       "sub": "close eigenvalues can swap directions",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fifth: PCA isn't causal. A high loading says a pair moves with the main direction. It doesn't say why, or whether that will last.",
+     "speak": "Fifth: P C A isn't causal. A high loading says a pair moves with the main direction. It doesn't say why, or whether that will last.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 30,
+       "y": 300,
+       "w": 740,
+       "h": 95,
+       "text": "5. PCA isn't causal",
+       "sub": "\"moves with\" is not \"because of\"",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk built and tested? The eigenvalues are built. They feed an effective bets number on the Combined Book Explorer, and Book Stress shows it inside crisis windows.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 38,
+       "text": "what this desk built and tested",
+       "size": 22
+      },
+      {
+       "box": "e1",
+       "x": 30,
+       "y": 68,
+       "w": 740,
+       "h": 80,
+       "text": "built: eigenvalues → effective bets",
+       "sub": "Combined Book Explorer, Book Stress",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The loadings are not built yet. So today's tools can tell you a book is concentrated, but not which pairs it's concentrated in. Adding them extends the existing code. It isn't a new algorithm.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 30,
+       "y": 156,
+       "w": 740,
+       "h": 80,
+       "text": "not built yet: the loadings",
+       "sub": "\"concentrated\", but not \"in which pairs\"",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The desk also ran a PCA audit on its yield-spread trading sleeves. About 55 percent of the raw book's risk was factor risk that did not pay. But the ledger files it as context, not proof. The hedge could leave a net dollar bet in the book, and the 2-year stream it rests on didn't hold on point-in-time data. So the relative-value claim is unconfirmed.",
+     "speak": "The desk also ran a P C A audit on its yield-spread trading sleeves. About fifty five percent of the raw book's risk was factor risk that did not pay. But the ledger files it as context, not proof. The hedge could leave a net dollar bet in the book, and the two year stream it rests on didn't hold on point-in-time data. So the relative-value claim is unconfirmed.",
+     "do": [
+      {
+       "box": "e3",
+       "x": 30,
+       "y": 244,
+       "w": 740,
+       "h": 80,
+       "text": "spread-sleeve PCA audit: context only",
+       "sub": "~55% unpaid factor risk; relative value unconfirmed",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The nearest thing to a one-factor day that was tested is all six stock indices closing down in one session. That held up, as a range fact: the next five sessions ran wider. Direction afterwards was just the ordinary drift. So it's not a bounce call.",
+     "do": [
+      {
+       "box": "e4",
+       "x": 30,
+       "y": 332,
+       "w": 740,
+       "h": 80,
+       "text": "all six indices down: held up",
+       "sub": "a wider week ahead; a range fact, not a bounce call",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. A basket of pairs can really be one bet. PC1's eigenvalue, over the total, tells you how much.",
+     "speak": "Let's recap. A basket of pairs can really be one bet. P C one's eigenvalue, over the total, tells you how much.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 78,
+       "w": 660,
+       "h": 80,
+       "text": "many pairs can be one bet",
+       "sub": "EVR₁ = λ₁ / Σλ says how much",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The loadings tell you which pairs are in that factor, and which way. That's the piece this desk hasn't built yet.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 178,
+       "w": 660,
+       "h": 80,
+       "text": "loadings show who is in the factor",
+       "sub": "the piece not built here yet",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the structure shifts. A calm-period PCA can count several bets, and a crisis can merge them into one.",
+     "speak": "And the structure shifts. A calm-period P C A can count several bets, and a crisis can merge them into one.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 278,
+       "w": 660,
+       "h": 80,
+       "text": "the structure shifts",
+       "sub": "a crisis merges your bets into one",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator, a drag-the-correlation chart, and three rounds of practice. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: live calculator, correlation chart, practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4091 @@
+{
+ "slug": "purchasing-power-parity",
+ "title": "Purchasing power parity, from scratch",
+ "lesson": "lessons/purchasing-power-parity.html",
+ "minutes": 21,
+ "blurb": "Why a basket of goods should cost the same everywhere, why currencies take years to get there, and why 'cheap' is not a timing signal.",
+ "sources": [
+  "lessons/purchasing-power-parity.html",
+  "js/deskEvidence.js: residual-reversion-fx, ou-bands-fx-crosses"
+ ],
+ "scenes": [
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the interest rate parity class, we met a parity that riskless arbitrage enforces in seconds.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two parities, two clocks",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "irp",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "interest rate parity",
+       "size": 24,
+       "sub": "enforced in seconds",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Purchasing power parity, or PPP, is the other classic idea in international finance. It anchors the spot exchange rate to prices: what the same basket of goods costs in each country.",
+     "speak": "Purchasing power parity, or P P P, is the other classic idea in international finance. It anchors the spot exchange rate to prices: what the same basket of goods costs in each country.",
+     "do": [
+      {
+       "box": "ppp",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "purchasing power parity",
+       "size": 24,
+       "sub": "anchored to prices",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But nothing forces it to hold quickly. To close a PPP gap, real goods have to move, and wages and prices have to adjust. That takes years.",
+     "speak": "But nothing forces it to hold quickly. To close a P P P gap, real goods have to move, and wages and prices have to adjust. That takes years.",
+     "do": [
+      {
+       "icon": "ship",
+       "name": "ship",
+       "x": 440,
+       "y": 200,
+       "s": 0.9,
+       "label": "goods must move",
+       "tone": "blue"
+      },
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 610,
+       "y": 200,
+       "s": 0.9,
+       "label": "years, not seconds",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So this lesson holds two facts together. PPP is basically right over the long run. And it is nearly useless for timing a trade. Both are true at once.",
+     "speak": "So this lesson holds two facts together. P P P is basically right over the long run. And it is nearly useless for timing a trade. Both are true at once.",
+     "do": [
+      {
+       "box": "two",
+       "x": 40,
+       "y": 340,
+       "w": 720,
+       "h": 80,
+       "text": "right over the long run  +  useless for timing",
+       "size": 23,
+       "sub": "keep both facts, don't collapse one into the other",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One coffee, two prices",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a picture. Imagine an identical cup of coffee. Same beans, same size, same everything. It costs $3 in New York and £3 in London.",
+     "speak": "Start with a picture. Imagine an identical cup of coffee. Same beans, same size, same everything. It costs three dollars in New York and three pounds in London.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the law of one price",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "ny",
+       "x": 40,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "New York coffee",
+       "size": 24,
+       "sub": "$3",
+       "tone": "blue"
+      },
+      {
+       "box": "ld",
+       "x": 430,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "London coffee",
+       "size": 24,
+       "sub": "£3",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "One pound buys $1.50. So in dollars, the London coffee costs $4.50. That's 50% more, for exactly the same cup.",
+     "speak": "One pound buys one dollar fifty. So in dollars, the London coffee costs four dollars fifty. That's 50 percent more, for exactly the same cup.",
+     "do": [
+      {
+       "sub": "ld",
+       "text": "£3 × 1.50 = $4.50"
+      },
+      {
+       "note": "fifty",
+       "x": 600,
+       "y": 195,
+       "text": "50% dearer, same cup",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That's a gap someone can exploit. Buy coffee where it's cheap, ship it, sell it where it's dear, until the prices meet. That's the Law of One Price: an identical, freely traded good should cost the same everywhere, once priced in one currency.",
+     "do": [
+      {
+       "arrow": [
+        "ny",
+        "ld"
+       ],
+       "tone": "green",
+       "bend": 0
+      },
+      {
+       "note": "bcsd",
+       "x": 205,
+       "y": 195,
+       "text": "buy cheap, sell dear",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "lop",
+       "x": 120,
+       "y": 230,
+       "w": 560,
+       "h": 80,
+       "text": "same good, same price, in one currency",
+       "size": 22,
+       "sub": "after transport, tariffs and taxes",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's your first question. How far would the pound have to fall against the dollar for the two coffees to cost the same? Is it 50%? Pause and decide.",
+     "speak": "Here's your first question. How far would the pound have to fall against the dollar for the two coffees to cost the same? Is it 50 percent? Pause and decide.",
+     "ask": {
+      "q": "Coffee: $3 in New York, £3 in London, £1 = $1.50. By what percent must the pound fall for the two to match?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "About 33%, not 50%. The matching rate is $3 over £3, which is 1.00 dollar per pound. Falling from 1.50 to 1.00 is a drop of 0.50 out of 1.50: one third. The two percentages start from different places.",
+     "speak": "About 33 percent, not 50 percent. The matching rate is three dollars over three pounds, which is 1 point nought nought dollar per pound. Falling from 1 point five nought to 1 point nought nought is a drop of nought point five nought out of 1 point five nought: one third. The two percentages start from different places.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 120,
+       "y": 330,
+       "w": 560,
+       "h": 90,
+       "text": "rate that matches: 3 ÷ 3 = 1.00",
+       "size": 22,
+       "sub": "1.50 → 1.00 is a fall of 33.3%, not 50%",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From a coffee to a basket",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Purchasing power parity is the Law of One Price, scaled up. Instead of one coffee, compare a whole economy's basket of goods and services.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one good → a whole basket",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "cup",
+       "name": "coin",
+       "x": 60,
+       "y": 90,
+       "s": 0.9,
+       "label": "one coffee",
+       "tone": "blue",
+       "sym": "☕"
+      },
+      {
+       "icon": "crowd",
+       "name": "crowd",
+       "x": 330,
+       "y": 90,
+       "s": 0.9,
+       "label": "everything a family buys",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of something like a CPI basket. CPI, the consumer price index, tracks what a typical household's shopping costs. Its level is called the price level.",
+     "speak": "Think of something like a C P I basket. C P I, the consumer price index, tracks what a typical household's shopping costs. Its level is called the price level.",
+     "do": [
+      {
+       "box": "cpi",
+       "x": 520,
+       "y": 95,
+       "w": 250,
+       "h": 90,
+       "text": "a CPI basket",
+       "size": 22,
+       "sub": "the price level",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "If one country's whole basket is systematically cheaper, once converted into one currency, PPP says something has to give. Either the price levels converge, or the exchange rate moves until the comparison is fair again.",
+     "speak": "If one country's whole basket is systematically cheaper, once converted into one currency, P P P says something has to give. Either the price levels converge, or the exchange rate moves until the comparison is fair again.",
+     "do": [
+      {
+       "box": "give",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 80,
+       "text": "a cheaper basket: prices converge, or the rate moves",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Same buy-low, sell-high logic as the coffee. But it's millions of goods and services, and it takes far longer. You can't ship a haircut, or a hospital visit, across a border.",
+     "do": [
+      {
+       "note": "slow",
+       "x": 400,
+       "y": 385,
+       "text": "you can't ship a haircut, so it plays out slowly",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Absolute PPP",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "PPP comes in two versions. The strict one is called absolute PPP. It says the exchange rate should equal the ratio of the two price levels.",
+     "speak": "P P P comes in two versions. The strict one is called absolute P P P. It says the exchange rate should equal the ratio of the two price levels.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "absolute PPP: the strict version",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 120,
+       "size": 40,
+       "parts": [
+        [
+         "S",
+         "s"
+        ],
+        [
+         "  =  ",
+         "eq"
+        ],
+        [
+         "P_domestic",
+         "pd",
+         null,
+         true
+        ],
+        [
+         " / ",
+         "sl",
+         null,
+         true
+        ],
+        [
+         "P_foreign",
+         "pf",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "a",
+       "part": "s",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "S is the spot exchange rate: units of domestic currency for one unit of foreign currency. When S rises, the domestic currency has weakened.",
+     "do": [
+      {
+       "box": "ks",
+       "x": 40,
+       "y": 200,
+       "w": 230,
+       "h": 100,
+       "text": "S",
+       "size": 22,
+       "sub": "home per 1 foreign",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "P domestic is the cost of the basket at home, in home currency. P foreign is the cost of the same basket abroad, in foreign currency.",
+     "do": [
+      {
+       "reveal": "a",
+       "part": [
+        "pd",
+        "sl",
+        "pf"
+       ]
+      },
+      {
+       "hl": "a",
+       "part": [
+        "pd",
+        "pf"
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "kd",
+       "x": 285,
+       "y": 200,
+       "w": 230,
+       "h": 100,
+       "text": "P_domestic",
+       "size": 22,
+       "sub": "basket cost at home",
+       "tone": "blue"
+      },
+      {
+       "box": "kf",
+       "x": 530,
+       "y": 200,
+       "w": 230,
+       "h": 100,
+       "text": "P_foreign",
+       "size": 22,
+       "sub": "same basket abroad",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In plain words: the exchange rate should be whatever number makes the same basket cost the same in either currency. With the coffee as our basket, taking dollars as domestic, that's 3 over 3, which is 1.00 dollar per pound.",
+     "speak": "In plain words: the exchange rate should be whatever number makes the same basket cost the same in either currency. With the coffee as our basket, taking dollars as domestic, that's 3 over 3, which is 1 point nought nought dollar per pound.",
+     "do": [
+      {
+       "hl": "a"
+      },
+      {
+       "box": "cof",
+       "x": 160,
+       "y": 330,
+       "w": 480,
+       "h": 80,
+       "text": "coffee: S = $3 / £3 = 1.00",
+       "size": 23,
+       "sub": "dollars per pound",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why the strict version fails",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Absolute PPP is close to never exactly true. The reasons are well understood. Here are three.",
+     "speak": "Absolute P P P is close to never exactly true. The reasons are well understood. Here are three.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why absolute PPP rarely holds",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One: baskets differ. A Japanese basket and an Argentine basket don't hold the same goods in the same proportions.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 120,
+       "text": "baskets differ",
+       "size": 22,
+       "sub": "different carts",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: a big share of any economy can't be traded. Haircuts, rent, a restaurant meal, most healthcare. You can't ship them to undercut a price.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 120,
+       "text": "non-tradeables",
+       "size": 22,
+       "sub": "haircuts, rent",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: tariffs, transport costs and taxes drive a wedge between the prices.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 120,
+       "text": "frictions",
+       "size": 21,
+       "sub": "tariffs, freight, tax",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Here's the simple version. Add up the cost of everything an average family buys in a year. Price the same list in another country, converted to dollars. Absolute PPP says the totals match. In real life they almost never do. So treat it as a clean textbook limit, not something that holds to the decimal.",
+     "speak": "Here's the simple version. Add up the cost of everything an average family buys in a year. Price the same list in another country, converted to dollars. Absolute P P P says the totals match. In real life they almost never do. So treat it as a clean textbook limit, not something that holds to the decimal.",
+     "do": [
+      {
+       "icon": "fam",
+       "name": "house",
+       "x": 80,
+       "y": 240,
+       "s": 0.9,
+       "label": "one family's year of shopping",
+       "tone": "amber"
+      },
+      {
+       "box": "lim",
+       "x": 330,
+       "y": 260,
+       "w": 430,
+       "h": 100,
+       "text": "a textbook limiting case",
+       "size": 23,
+       "sub": "not a fact to the decimal",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Logs, then differences",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So economists use a weaker version. To get there, we turn absolute PPP into a statement about change. Step one: take logs of both sides.",
+     "speak": "So economists use a weaker version. To get there, we turn absolute P P P into a statement about change. Step one: take logs of both sides.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from levels to changes",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "l",
+       "x": 400,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "ln S",
+         "ls"
+        ],
+        [
+         "  =  ",
+         "e"
+        ],
+        [
+         "ln P_domestic",
+         "ld"
+        ],
+        [
+         "  −  ",
+         "m"
+        ],
+        [
+         "ln P_foreign",
+         "lf"
+        ]
+       ]
+      },
+      {
+       "hl": "l",
+       "part": [
+        "ls",
+        "ld",
+        "lf"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A log turns a ratio into a difference. The domestic price level over the foreign one becomes the log of one, minus the log of the other. Differences are easier to track over time.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 165,
+       "text": "a ratio becomes a difference",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step two: look at how each piece changes over time. Delta means the change from one period to the next.",
+     "do": [
+      {
+       "hl": "l"
+      },
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 240,
+       "size": 34,
+       "parts": [
+        [
+         "Δ",
+         "d1",
+         "amber"
+        ],
+        [
+         "ln S  =  ",
+         "a"
+        ],
+        [
+         "Δ",
+         "d2",
+         "amber"
+        ],
+        [
+         "ln P_domestic  −  ",
+         "b"
+        ],
+        [
+         "Δ",
+         "d3",
+         "amber"
+        ],
+        [
+         "ln P_foreign",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now the claim is about how things change, not whether the levels ever matched. So the two baskets no longer have to be identical.",
+     "do": [
+      {
+       "box": "nb",
+       "x": 140,
+       "y": 300,
+       "w": 520,
+       "h": 90,
+       "text": "a claim about change, not levels",
+       "size": 23,
+       "sub": "the baskets needn't match",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Relative PPP",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One last step. The change in the log of a price level is just its growth rate. And the growth rate of the price level has a name: inflation, written pi.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "relative PPP: the useful version",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "%ΔS",
+         "s"
+        ],
+        [
+         "  ≈  ",
+         "e"
+        ],
+        [
+         "π_domestic",
+         "pd",
+         null,
+         true
+        ],
+        [
+         "  −  ",
+         "m",
+         null,
+         true
+        ],
+        [
+         "π_foreign",
+         "pf",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "s",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On the left, the exchange rate's percentage change over a period. On the right, home inflation minus foreign inflation over the same period.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "pd",
+        "m",
+        "pf"
+       ]
+      },
+      {
+       "hl": "r",
+       "part": [
+        "pd",
+        "pf"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In words: the currency with higher inflation should weaken by roughly the inflation gap. Say prices rise 8% a year at home and 2% abroad. Then the home currency should fall about 6% a year, to keep things level.",
+     "speak": "In words: the currency with higher inflation should weaken by roughly the inflation gap. Say prices rise 8 percent a year at home and 2 percent abroad. Then the home currency should fall about 6 percent a year, to keep things level.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "box": "h",
+       "x": 40,
+       "y": 180,
+       "w": 220,
+       "h": 90,
+       "text": "home inflation",
+       "size": 22,
+       "sub": "8% a year",
+       "tone": "red"
+      },
+      {
+       "box": "f",
+       "x": 290,
+       "y": 180,
+       "w": 220,
+       "h": 90,
+       "text": "foreign inflation",
+       "size": 22,
+       "sub": "2% a year",
+       "tone": "blue"
+      },
+      {
+       "box": "g",
+       "x": 540,
+       "y": 180,
+       "w": 220,
+       "h": 90,
+       "text": "home currency",
+       "size": 22,
+       "sub": "falls ≈ 6% a year",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A question from the lesson's self-test. Why is this relative version more useful in practice than the absolute one? Pause and think about what each one needs.",
+     "ask": {
+      "q": "Why is relative PPP more useful in practice than absolute PPP?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Absolute PPP needs identical baskets in identical proportions, and real CPI baskets don't give you that. Relative PPP only needs the growth rates to move together. That weaker claim survives real, messy data far better.",
+     "speak": "Absolute P P P needs identical baskets in identical proportions, and real C P I baskets don't give you that. Relative P P P only needs the growth rates to move together. That weaker claim survives real, messy data far better.",
+     "do": [
+      {
+       "box": "ans",
+       "x": 60,
+       "y": 300,
+       "w": 680,
+       "h": 100,
+       "text": "absolute: identical baskets (never true)",
+       "size": 23,
+       "sub": "relative: only the growth rates must line up",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The real exchange rate",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now PPP's most useful practical tool: the real exchange rate. It's the ordinary rate, adjusted for the two price levels.",
+     "speak": "Now P P P's most useful practical tool: the real exchange rate. It's the ordinary rate, adjusted for the two price levels.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a cheap-o-meter for currencies",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "q",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "Real FX",
+         "r",
+         "green"
+        ],
+        [
+         "  =  ",
+         "e"
+        ],
+        [
+         "S",
+         "s"
+        ],
+        [
+         "  ×  ",
+         "x"
+        ],
+        [
+         "P_foreign / P_domestic",
+         "p"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "S is the nominal rate, the one on your screen. The price-level ratio strips out the part of the move that is just catching up with inflation.",
+     "do": [
+      {
+       "hl": "q",
+       "part": [
+        "s",
+        "p"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Rearrange absolute PPP, and this number would be a constant. If PPP held exactly, every nominal move would just offset the inflation gap, and the real rate would never move.",
+     "speak": "Rearrange absolute P P P, and this number would be a constant. If P P P held exactly, every nominal move would just offset the inflation gap, and the real rate would never move.",
+     "do": [
+      {
+       "hl": "q",
+       "part": "r",
+       "tone": "green"
+      },
+      {
+       "box": "c",
+       "x": 140,
+       "y": 170,
+       "w": 520,
+       "h": 80,
+       "text": "if PPP held exactly: a constant",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here's one to reason out. With S as domestic per foreign, the real rate is sitting far above its usual level. Does the domestic currency look cheap or expensive? Pause and decide.",
+     "ask": {
+      "q": "Real FX = S × P_foreign / P_domestic sits far above its usual level. Is the domestic currency cheap or expensive on PPP?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Cheap. A high real rate means each unit of foreign currency buys a lot of home goods, so home goods look cheap to foreigners. That's what undervalued means. Unusually low means overvalued. And none of it says when, or even whether, it snaps back.",
+     "do": [
+      {
+       "hl": "q"
+      },
+      {
+       "box": "hi",
+       "x": 40,
+       "y": 280,
+       "w": 340,
+       "h": 100,
+       "text": "real rate unusually HIGH",
+       "size": 22,
+       "sub": "home currency undervalued",
+       "tone": "blue"
+      },
+      {
+       "box": "lo",
+       "x": 420,
+       "y": 280,
+       "w": 340,
+       "h": 100,
+       "text": "real rate unusually LOW",
+       "size": 22,
+       "sub": "home currency overvalued",
+       "tone": "purple"
+      },
+      {
+       "note": "nw",
+       "x": 400,
+       "y": 415,
+       "text": "a gauge of how far out of line, not a clock",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A slow wander",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice, the real exchange rate wanders. Here's a stylized picture over twenty-four years. It's illustrative, not real market data. The dashed line is the PPP fair value.",
+     "speak": "In practice, the real exchange rate wanders. Here's a stylized picture over twenty-four years. It's illustrative, not real market data. The dashed line is the P P P fair value.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "real rate vs. PPP fair value (illustrative)",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "",
+       "xd": [
+        0,
+        24
+       ],
+       "yd": [
+        80,
+        122
+       ],
+       "yt": [
+        [
+         100,
+         "fair"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "yr 0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         15,
+         "15"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         24,
+         "24"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "fv",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         24,
+         100
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      }
+     ]
+    },
+    {
+     "say": "First, one long slow swing above the line, real rate high, so undervalued. It lasts about a decade.",
+     "do": [
+      {
+       "series": "rx",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         103.53
+        ],
+        [
+         0.2,
+         104.2
+        ],
+        [
+         0.4,
+         104.45
+        ],
+        [
+         0.6,
+         104.79
+        ],
+        [
+         0.8,
+         105.63
+        ],
+        [
+         1.0,
+         106.64
+        ],
+        [
+         1.2,
+         107.14
+        ],
+        [
+         1.4,
+         107.89
+        ],
+        [
+         1.6,
+         108.59
+        ],
+        [
+         1.8,
+         109.27
+        ],
+        [
+         2.0,
+         109.76
+        ],
+        [
+         2.2,
+         110.13
+        ],
+        [
+         2.4,
+         110.78
+        ],
+        [
+         2.6,
+         111.5
+        ],
+        [
+         2.8,
+         111.45
+        ],
+        [
+         3.0,
+         111.78
+        ],
+        [
+         3.2,
+         112.18
+        ],
+        [
+         3.4,
+         113.26
+        ],
+        [
+         3.6,
+         113.44
+        ],
+        [
+         3.8,
+         113.54
+        ],
+        [
+         4.0,
+         114.11
+        ],
+        [
+         4.2,
+         114.42
+        ],
+        [
+         4.4,
+         114.21
+        ],
+        [
+         4.6,
+         114.53
+        ],
+        [
+         4.8,
+         115.06
+        ],
+        [
+         5.0,
+         115.13
+        ],
+        [
+         5.2,
+         114.61
+        ],
+        [
+         5.4,
+         114.6
+        ],
+        [
+         5.6,
+         114.63
+        ],
+        [
+         5.8,
+         114.2
+        ],
+        [
+         6.0,
+         113.81
+        ],
+        [
+         6.2,
+         113.7
+        ],
+        [
+         6.4,
+         113.29
+        ],
+        [
+         6.6,
+         112.33
+        ],
+        [
+         6.8,
+         111.89
+        ],
+        [
+         7.0,
+         112.17
+        ],
+        [
+         7.2,
+         111.84
+        ],
+        [
+         7.4,
+         111.27
+        ],
+        [
+         7.6,
+         110.89
+        ],
+        [
+         7.8,
+         110.47
+        ],
+        [
+         8.0,
+         109.33
+        ],
+        [
+         8.2,
+         109.05
+        ],
+        [
+         8.4,
+         108.58
+        ],
+        [
+         8.6,
+         107.96
+        ],
+        [
+         8.8,
+         106.9
+        ],
+        [
+         9.0,
+         105.87
+        ],
+        [
+         9.2,
+         105.27
+        ],
+        [
+         9.4,
+         104.7
+        ],
+        [
+         9.6,
+         103.65
+        ],
+        [
+         9.8,
+         103.07
+        ],
+        [
+         10.0,
+         101.96
+        ],
+        [
+         10.2,
+         101.47
+        ],
+        [
+         10.4,
+         100.88
+        ],
+        [
+         10.6,
+         99.98
+        ],
+        [
+         10.8,
+         99.19
+        ],
+        [
+         11.0,
+         98.18
+        ],
+        [
+         11.2,
+         97.33
+        ],
+        [
+         11.4,
+         96.87
+        ],
+        [
+         11.6,
+         96.12
+        ],
+        [
+         11.8,
+         95.41
+        ],
+        [
+         12.0,
+         94.11
+        ],
+        [
+         12.2,
+         93.06
+        ],
+        [
+         12.4,
+         92.78
+        ],
+        [
+         12.6,
+         91.78
+        ],
+        [
+         12.8,
+         90.92
+        ],
+        [
+         13.0,
+         90.48
+        ],
+        [
+         13.2,
+         90.34
+        ],
+        [
+         13.4,
+         89.53
+        ],
+        [
+         13.6,
+         88.95
+        ],
+        [
+         13.8,
+         88.5
+        ],
+        [
+         14.0,
+         87.87
+        ],
+        [
+         14.2,
+         87.79
+        ],
+        [
+         14.4,
+         87.56
+        ],
+        [
+         14.6,
+         87.07
+        ],
+        [
+         14.8,
+         87.19
+        ],
+        [
+         15.0,
+         88.17
+        ],
+        [
+         15.2,
+         88.58
+        ],
+        [
+         15.4,
+         89.03
+        ],
+        [
+         15.6,
+         89.45
+        ],
+        [
+         15.8,
+         89.68
+        ],
+        [
+         16.0,
+         90.71
+        ],
+        [
+         16.2,
+         92.07
+        ],
+        [
+         16.4,
+         93.9
+        ],
+        [
+         16.6,
+         95.46
+        ],
+        [
+         16.8,
+         96.59
+        ],
+        [
+         17.0,
+         97.63
+        ],
+        [
+         17.2,
+         98.03
+        ],
+        [
+         17.4,
+         99.51
+        ],
+        [
+         17.6,
+         100.77
+        ],
+        [
+         17.8,
+         101.49
+        ],
+        [
+         18.0,
+         101.47
+        ],
+        [
+         18.2,
+         102.31
+        ],
+        [
+         18.4,
+         102.97
+        ],
+        [
+         18.6,
+         103.47
+        ],
+        [
+         18.8,
+         104.12
+        ],
+        [
+         19.0,
+         104.26
+        ],
+        [
+         19.2,
+         104.31
+        ],
+        [
+         19.4,
+         104.51
+        ],
+        [
+         19.6,
+         105.17
+        ],
+        [
+         19.8,
+         106.41
+        ],
+        [
+         20.0,
+         106.7
+        ],
+        [
+         20.2,
+         107.08
+        ],
+        [
+         20.4,
+         107.02
+        ],
+        [
+         20.6,
+         107.53
+        ],
+        [
+         20.8,
+         107.68
+        ],
+        [
+         21.0,
+         108.3
+        ],
+        [
+         21.2,
+         108.42
+        ],
+        [
+         21.4,
+         108.57
+        ],
+        [
+         21.6,
+         108.17
+        ],
+        [
+         21.8,
+         108.25
+        ],
+        [
+         22.0,
+         108.76
+        ],
+        [
+         22.2,
+         108.54
+        ],
+        [
+         22.4,
+         108.09
+        ],
+        [
+         22.6,
+         107.74
+        ],
+        [
+         22.8,
+         107.17
+        ],
+        [
+         23.0,
+         107.07
+        ],
+        [
+         23.2,
+         106.78
+        ],
+        [
+         23.4,
+         105.98
+        ],
+        [
+         23.6,
+         105.27
+        ],
+        [
+         23.8,
+         105.28
+        ],
+        [
+         24.0,
+         105.33
+        ]
+       ],
+       "tone": "amber",
+       "ms": 3000,
+       "width": 3
+      },
+      {
+       "note": "u",
+       "chart": "c",
+       "at": [
+        5,
+        120
+       ],
+       "text": "undervalued leg, ~10 years",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then a slow decline through fair value, into an overvalued stretch of about six years. Then a slow climb back.",
+     "do": [
+      {
+       "note": "o",
+       "chart": "c",
+       "at": [
+        14.5,
+        83
+       ],
+       "text": "overvalued leg, ~6 years",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In the Ornstein-Uhlenbeck class, the pull back to the mean was fast and steady. PPP's pull is real too, on a far slower clock: years, not days or weeks.",
+     "speak": "In the Ornstein-Uhlenbeck class, the pull back to the mean was fast and steady. P P P's pull is real too, on a far slower clock: years, not days or weeks.",
+     "do": [
+      {
+       "note": "ou",
+       "x": 400,
+       "y": 405,
+       "text": "same idea as mean reversion, a far slower clock",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Big Mac Index",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The most famous informal check of absolute PPP is The Economist's Big Mac Index, published since 1986. A Big Mac is close to the same product in dozens of countries.",
+     "speak": "The most famous informal check of absolute P P P is The Economist's Big Mac Index, published since 1986. A Big Mac is close to the same product in dozens of countries.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the Big Mac Index",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "bm",
+       "name": "coin",
+       "x": 100,
+       "y": 80,
+       "s": 0.9,
+       "label": "one burger",
+       "tone": "amber",
+       "sym": "🍔"
+      }
+     ]
+    },
+    {
+     "say": "Say a Big Mac costs $5.50 in the US, and the equivalent of $3.20 in another country at today's exchange rate. On a Big Mac basis, that currency is cheap by roughly 42%.",
+     "speak": "Say a Big Mac costs five dollars fifty in the U S, and the equivalent of three dollars twenty in another country at today's exchange rate. On a Big Mac basis, that currency is cheap by roughly 42 percent.",
+     "do": [
+      {
+       "box": "us",
+       "x": 300,
+       "y": 80,
+       "w": 210,
+       "h": 90,
+       "text": "US",
+       "size": 23,
+       "sub": "$5.50",
+       "tone": "blue"
+      },
+      {
+       "box": "ot",
+       "x": 550,
+       "y": 80,
+       "w": 210,
+       "h": 90,
+       "text": "elsewhere",
+       "size": 23,
+       "sub": "$3.20",
+       "tone": "purple"
+      },
+      {
+       "note": "c42",
+       "x": 530,
+       "y": 200,
+       "text": "3.20 / 5.50 − 1 ≈ −42%: 'cheap'",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "It's great for teaching, because everyone knows a Big Mac. But it's not rigorous, for three reasons.",
+     "do": []
+    },
+    {
+     "say": "It's one good, not a basket. Its price bakes in local rent and wages, which have nothing to do with currency value. And it says nothing about timing. Treat it as a memorable picture of the Law of One Price, not a model to trade.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 250,
+       "w": 230,
+       "h": 110,
+       "text": "one good",
+       "size": 22,
+       "sub": "not a basket",
+       "tone": "red"
+      },
+      {
+       "box": "w2",
+       "x": 285,
+       "y": 250,
+       "w": 230,
+       "h": 110,
+       "text": "local inputs",
+       "size": 22,
+       "sub": "rent and labour",
+       "tone": "red"
+      },
+      {
+       "box": "w3",
+       "x": 530,
+       "y": 250,
+       "w": 230,
+       "h": 110,
+       "text": "no clock",
+       "size": 22,
+       "sub": "says nothing on when",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: a Big Mac sum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's try one from the lesson's practice rounds. A Big Mac costs $5.50 in the US, and 20 crowns in Country A. The market rate is 6.00 crowns per dollar.",
+     "speak": "Let's try one from the lesson's practice rounds. A Big Mac costs five dollars fifty in the U S, and 20 crowns in Country A. The market rate is 6 point nought nought crowns per dollar.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: Country A",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "in",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "US $5.50  ·  Country A 20 crowns  ·  market 6.00 crowns per $",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two steps first. The PPP rate is the local price over the US price: 20 over 5.50, about 3.64 crowns per dollar. The burger's dollar cost is the local price over the market rate: 20 over 6.00, about $3.33.",
+     "speak": "Two steps first. The P P P rate is the local price over the U S price: 20 over 5 point five nought, about 3 point six four crowns per dollar. The burger's dollar cost is the local price over the market rate: 20 over 6 point nought nought, about three dollars thirty three.",
+     "do": [
+      {
+       "box": "p",
+       "x": 40,
+       "y": 185,
+       "w": 340,
+       "h": 90,
+       "text": "PPP rate",
+       "size": 22,
+       "sub": "20 ÷ 5.50 = 3.64",
+       "tone": "purple"
+      },
+      {
+       "box": "d",
+       "x": 420,
+       "y": 185,
+       "w": 340,
+       "h": 90,
+       "text": "dollar cost",
+       "size": 22,
+       "sub": "20 ÷ 6.00 = $3.33",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Now you. The gap is the dollar cost against the US price, minus one. Is the crown cheap or dear, and by roughly how much? Pause and work it out.",
+     "speak": "Now you. The gap is the dollar cost against the U S price, minus one. Is the crown cheap or dear, and by roughly how much? Pause and work it out.",
+     "ask": {
+      "q": "Dollar cost $3.33 vs US price $5.50. Gap = 3.33 / 5.50 − 1 = ?",
+      "wait": 10
+     },
+     "do": []
+    },
+    {
+     "say": "3.33 over 5.50 is about 0.606. Minus one gives about −39.4%. Negative means the crown looks cheap. And like every Big Mac gap, it says nothing about when, or whether, it closes.",
+     "speak": "3 point three three over 5 point five nought is about nought point six nought six. Minus one gives about minus 39 point four percent. Negative means the crown looks cheap. And like every Big Mac gap, it says nothing about when, or whether, it closes.",
+     "do": [
+      {
+       "box": "g",
+       "x": 140,
+       "y": 300,
+       "w": 520,
+       "h": 100,
+       "text": "gap ≈ −39.4%",
+       "size": 24,
+       "sub": "the crown looks cheap; no clock attached",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The PPP puzzle",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the central fact of this lesson. PPP gaps are large, they last, and they close very slowly. Kenneth Rogoff's 1996 review named this the PPP puzzle.",
+     "speak": "Now the central fact of this lesson. P P P gaps are large, they last, and they close very slowly. Kenneth Rogoff's 1996 review named this the P P P puzzle.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the PPP puzzle: a very slow clock",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "h",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 300,
+       "title": "size of a 20% PPP gap",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        30
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         20,
+         "20%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "now"
+        ],
+        [
+         3,
+         "3 yrs"
+        ],
+        [
+         5,
+         "5 yrs"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "pl": 50
+      }
+     ]
+    },
+    {
+     "say": "Real exchange rates do drift back, given a long enough sample. But the half-life, the time for a gap to shrink by half, is usually found to be three to five years.",
+     "do": [
+      {
+       "gap": "band",
+       "chart": "h",
+       "top": [
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         19.32
+        ],
+        [
+         0.5,
+         18.66
+        ],
+        [
+         0.75,
+         18.03
+        ],
+        [
+         1.0,
+         17.41
+        ],
+        [
+         1.25,
+         16.82
+        ],
+        [
+         1.5,
+         16.25
+        ],
+        [
+         1.75,
+         15.69
+        ],
+        [
+         2.0,
+         15.16
+        ],
+        [
+         2.25,
+         14.64
+        ],
+        [
+         2.5,
+         14.14
+        ],
+        [
+         2.75,
+         13.66
+        ],
+        [
+         3.0,
+         13.2
+        ],
+        [
+         3.25,
+         12.75
+        ],
+        [
+         3.5,
+         12.31
+        ],
+        [
+         3.75,
+         11.89
+        ],
+        [
+         4.0,
+         11.49
+        ],
+        [
+         4.25,
+         11.1
+        ],
+        [
+         4.5,
+         10.72
+        ],
+        [
+         4.75,
+         10.35
+        ],
+        [
+         5.0,
+         10.0
+        ],
+        [
+         5.25,
+         9.66
+        ],
+        [
+         5.5,
+         9.33
+        ],
+        [
+         5.75,
+         9.01
+        ],
+        [
+         6.0,
+         8.71
+        ],
+        [
+         6.25,
+         8.41
+        ],
+        [
+         6.5,
+         8.12
+        ],
+        [
+         6.75,
+         7.85
+        ],
+        [
+         7.0,
+         7.58
+        ],
+        [
+         7.25,
+         7.32
+        ],
+        [
+         7.5,
+         7.07
+        ],
+        [
+         7.75,
+         6.83
+        ],
+        [
+         8.0,
+         6.6
+        ],
+        [
+         8.25,
+         6.37
+        ],
+        [
+         8.5,
+         6.16
+        ],
+        [
+         8.75,
+         5.95
+        ],
+        [
+         9.0,
+         5.74
+        ],
+        [
+         9.25,
+         5.55
+        ],
+        [
+         9.5,
+         5.36
+        ],
+        [
+         9.75,
+         5.18
+        ],
+        [
+         10.0,
+         5.0
+        ]
+       ],
+       "bot": [
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         18.88
+        ],
+        [
+         0.5,
+         17.82
+        ],
+        [
+         0.75,
+         16.82
+        ],
+        [
+         1.0,
+         15.87
+        ],
+        [
+         1.25,
+         14.98
+        ],
+        [
+         1.5,
+         14.14
+        ],
+        [
+         1.75,
+         13.35
+        ],
+        [
+         2.0,
+         12.6
+        ],
+        [
+         2.25,
+         11.89
+        ],
+        [
+         2.5,
+         11.22
+        ],
+        [
+         2.75,
+         10.59
+        ],
+        [
+         3.0,
+         10.0
+        ],
+        [
+         3.25,
+         9.44
+        ],
+        [
+         3.5,
+         8.91
+        ],
+        [
+         3.75,
+         8.41
+        ],
+        [
+         4.0,
+         7.94
+        ],
+        [
+         4.25,
+         7.49
+        ],
+        [
+         4.5,
+         7.07
+        ],
+        [
+         4.75,
+         6.67
+        ],
+        [
+         5.0,
+         6.3
+        ],
+        [
+         5.25,
+         5.95
+        ],
+        [
+         5.5,
+         5.61
+        ],
+        [
+         5.75,
+         5.3
+        ],
+        [
+         6.0,
+         5.0
+        ],
+        [
+         6.25,
+         4.72
+        ],
+        [
+         6.5,
+         4.45
+        ],
+        [
+         6.75,
+         4.2
+        ],
+        [
+         7.0,
+         3.97
+        ],
+        [
+         7.25,
+         3.75
+        ],
+        [
+         7.5,
+         3.54
+        ],
+        [
+         7.75,
+         3.34
+        ],
+        [
+         8.0,
+         3.15
+        ],
+        [
+         8.25,
+         2.97
+        ],
+        [
+         8.5,
+         2.81
+        ],
+        [
+         8.75,
+         2.65
+        ],
+        [
+         9.0,
+         2.5
+        ],
+        [
+         9.25,
+         2.36
+        ],
+        [
+         9.5,
+         2.23
+        ],
+        [
+         9.75,
+         2.1
+        ],
+        [
+         10.0,
+         1.98
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.25
+      },
+      {
+       "series": "h3",
+       "chart": "h",
+       "pts": [
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         18.88
+        ],
+        [
+         0.5,
+         17.82
+        ],
+        [
+         0.75,
+         16.82
+        ],
+        [
+         1.0,
+         15.87
+        ],
+        [
+         1.25,
+         14.98
+        ],
+        [
+         1.5,
+         14.14
+        ],
+        [
+         1.75,
+         13.35
+        ],
+        [
+         2.0,
+         12.6
+        ],
+        [
+         2.25,
+         11.89
+        ],
+        [
+         2.5,
+         11.22
+        ],
+        [
+         2.75,
+         10.59
+        ],
+        [
+         3.0,
+         10.0
+        ],
+        [
+         3.25,
+         9.44
+        ],
+        [
+         3.5,
+         8.91
+        ],
+        [
+         3.75,
+         8.41
+        ],
+        [
+         4.0,
+         7.94
+        ],
+        [
+         4.25,
+         7.49
+        ],
+        [
+         4.5,
+         7.07
+        ],
+        [
+         4.75,
+         6.67
+        ],
+        [
+         5.0,
+         6.3
+        ],
+        [
+         5.25,
+         5.95
+        ],
+        [
+         5.5,
+         5.61
+        ],
+        [
+         5.75,
+         5.3
+        ],
+        [
+         6.0,
+         5.0
+        ],
+        [
+         6.25,
+         4.72
+        ],
+        [
+         6.5,
+         4.45
+        ],
+        [
+         6.75,
+         4.2
+        ],
+        [
+         7.0,
+         3.97
+        ],
+        [
+         7.25,
+         3.75
+        ],
+        [
+         7.5,
+         3.54
+        ],
+        [
+         7.75,
+         3.34
+        ],
+        [
+         8.0,
+         3.15
+        ],
+        [
+         8.25,
+         2.97
+        ],
+        [
+         8.5,
+         2.81
+        ],
+        [
+         8.75,
+         2.65
+        ],
+        [
+         9.0,
+         2.5
+        ],
+        [
+         9.25,
+         2.36
+        ],
+        [
+         9.5,
+         2.23
+        ],
+        [
+         9.75,
+         2.1
+        ],
+        [
+         10.0,
+         1.98
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "series": "h5",
+       "chart": "h",
+       "pts": [
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         19.32
+        ],
+        [
+         0.5,
+         18.66
+        ],
+        [
+         0.75,
+         18.03
+        ],
+        [
+         1.0,
+         17.41
+        ],
+        [
+         1.25,
+         16.82
+        ],
+        [
+         1.5,
+         16.25
+        ],
+        [
+         1.75,
+         15.69
+        ],
+        [
+         2.0,
+         15.16
+        ],
+        [
+         2.25,
+         14.64
+        ],
+        [
+         2.5,
+         14.14
+        ],
+        [
+         2.75,
+         13.66
+        ],
+        [
+         3.0,
+         13.2
+        ],
+        [
+         3.25,
+         12.75
+        ],
+        [
+         3.5,
+         12.31
+        ],
+        [
+         3.75,
+         11.89
+        ],
+        [
+         4.0,
+         11.49
+        ],
+        [
+         4.25,
+         11.1
+        ],
+        [
+         4.5,
+         10.72
+        ],
+        [
+         4.75,
+         10.35
+        ],
+        [
+         5.0,
+         10.0
+        ],
+        [
+         5.25,
+         9.66
+        ],
+        [
+         5.5,
+         9.33
+        ],
+        [
+         5.75,
+         9.01
+        ],
+        [
+         6.0,
+         8.71
+        ],
+        [
+         6.25,
+         8.41
+        ],
+        [
+         6.5,
+         8.12
+        ],
+        [
+         6.75,
+         7.85
+        ],
+        [
+         7.0,
+         7.58
+        ],
+        [
+         7.25,
+         7.32
+        ],
+        [
+         7.5,
+         7.07
+        ],
+        [
+         7.75,
+         6.83
+        ],
+        [
+         8.0,
+         6.6
+        ],
+        [
+         8.25,
+         6.37
+        ],
+        [
+         8.5,
+         6.16
+        ],
+        [
+         8.75,
+         5.95
+        ],
+        [
+         9.0,
+         5.74
+        ],
+        [
+         9.25,
+         5.55
+        ],
+        [
+         9.5,
+         5.36
+        ],
+        [
+         9.75,
+         5.18
+        ],
+        [
+         10.0,
+         5.0
+        ]
+       ],
+       "tone": "amber"
+      },
+      {
+       "dot": "hl3",
+       "chart": "h",
+       "at": [
+        3,
+        10
+       ],
+       "text": "",
+       "r": 5
+      },
+      {
+       "dot": "hl5",
+       "chart": "h",
+       "at": [
+        5,
+        10
+       ],
+       "text": "half-life: 3 to 5 years",
+       "dx": 14,
+       "dy": -16,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So a currency 20% too cheap today takes three to five years just to get to 10%. Like a helium balloon that drifts down so slowly you'd have to check every few months to see it move.",
+     "speak": "So a currency 20 percent too cheap today takes three to five years just to get to 10 percent. Like a helium balloon that drifts down so slowly you'd have to check every few months to see it move.",
+     "do": [
+      {
+       "note": "bal",
+       "x": 590,
+       "y": 120,
+       "text": "a very slow balloon",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's self-test asks this. Why can a currency stay PPP-cheap for a decade or more? Pause and decide what would have to happen to close the gap.",
+     "speak": "The lesson's self-test asks this. Why can a currency stay P P P-cheap for a decade or more? Pause and decide what would have to happen to close the gap.",
+     "ask": {
+      "q": "Why can a currency stay \"PPP-cheap\" for a decade or more?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because nothing forces it quickly. There's no riskless arbitrage, like the one behind covered interest parity. Only slow real-economy channels: prices and wages adjusting, trade shifting, capital moving. The puzzle isn't whether PPP holds. It's why it takes so long.",
+     "speak": "Because nothing forces it quickly. There's no riskless arbitrage, like the one behind covered interest parity. Only slow real-economy channels: prices and wages adjusting, trade shifting, capital moving. The puzzle isn't whether P P P holds. It's why it takes so long.",
+     "do": [
+      {
+       "note": "why",
+       "x": 400,
+       "y": 405,
+       "text": "no arbitrage, only slow real-economy channels",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cheap can get cheaper",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "And here's the trap. A PPP gap can widen before it narrows. Nothing says a cheap currency is at its turning point.",
+     "speak": "And here's the trap. A P P P gap can widen before it narrows. Nothing says a cheap currency is at its turning point.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the trap: it can widen first",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "h",
+       "x": 30,
+       "y": 70,
+       "w": 480,
+       "h": 300,
+       "title": "size of a 20% PPP gap",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        30
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         20,
+         "20%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "now"
+        ],
+        [
+         3,
+         "3 yrs"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "gap": "band",
+       "chart": "h",
+       "top": [
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         19.32
+        ],
+        [
+         0.5,
+         18.66
+        ],
+        [
+         0.75,
+         18.03
+        ],
+        [
+         1.0,
+         17.41
+        ],
+        [
+         1.25,
+         16.82
+        ],
+        [
+         1.5,
+         16.25
+        ],
+        [
+         1.75,
+         15.69
+        ],
+        [
+         2.0,
+         15.16
+        ],
+        [
+         2.25,
+         14.64
+        ],
+        [
+         2.5,
+         14.14
+        ],
+        [
+         2.75,
+         13.66
+        ],
+        [
+         3.0,
+         13.2
+        ],
+        [
+         3.25,
+         12.75
+        ],
+        [
+         3.5,
+         12.31
+        ],
+        [
+         3.75,
+         11.89
+        ],
+        [
+         4.0,
+         11.49
+        ],
+        [
+         4.25,
+         11.1
+        ],
+        [
+         4.5,
+         10.72
+        ],
+        [
+         4.75,
+         10.35
+        ],
+        [
+         5.0,
+         10.0
+        ],
+        [
+         5.25,
+         9.66
+        ],
+        [
+         5.5,
+         9.33
+        ],
+        [
+         5.75,
+         9.01
+        ],
+        [
+         6.0,
+         8.71
+        ],
+        [
+         6.25,
+         8.41
+        ],
+        [
+         6.5,
+         8.12
+        ],
+        [
+         6.75,
+         7.85
+        ],
+        [
+         7.0,
+         7.58
+        ],
+        [
+         7.25,
+         7.32
+        ],
+        [
+         7.5,
+         7.07
+        ],
+        [
+         7.75,
+         6.83
+        ],
+        [
+         8.0,
+         6.6
+        ],
+        [
+         8.25,
+         6.37
+        ],
+        [
+         8.5,
+         6.16
+        ],
+        [
+         8.75,
+         5.95
+        ],
+        [
+         9.0,
+         5.74
+        ],
+        [
+         9.25,
+         5.55
+        ],
+        [
+         9.5,
+         5.36
+        ],
+        [
+         9.75,
+         5.18
+        ],
+        [
+         10.0,
+         5.0
+        ]
+       ],
+       "bot": [
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         18.88
+        ],
+        [
+         0.5,
+         17.82
+        ],
+        [
+         0.75,
+         16.82
+        ],
+        [
+         1.0,
+         15.87
+        ],
+        [
+         1.25,
+         14.98
+        ],
+        [
+         1.5,
+         14.14
+        ],
+        [
+         1.75,
+         13.35
+        ],
+        [
+         2.0,
+         12.6
+        ],
+        [
+         2.25,
+         11.89
+        ],
+        [
+         2.5,
+         11.22
+        ],
+        [
+         2.75,
+         10.59
+        ],
+        [
+         3.0,
+         10.0
+        ],
+        [
+         3.25,
+         9.44
+        ],
+        [
+         3.5,
+         8.91
+        ],
+        [
+         3.75,
+         8.41
+        ],
+        [
+         4.0,
+         7.94
+        ],
+        [
+         4.25,
+         7.49
+        ],
+        [
+         4.5,
+         7.07
+        ],
+        [
+         4.75,
+         6.67
+        ],
+        [
+         5.0,
+         6.3
+        ],
+        [
+         5.25,
+         5.95
+        ],
+        [
+         5.5,
+         5.61
+        ],
+        [
+         5.75,
+         5.3
+        ],
+        [
+         6.0,
+         5.0
+        ],
+        [
+         6.25,
+         4.72
+        ],
+        [
+         6.5,
+         4.45
+        ],
+        [
+         6.75,
+         4.2
+        ],
+        [
+         7.0,
+         3.97
+        ],
+        [
+         7.25,
+         3.75
+        ],
+        [
+         7.5,
+         3.54
+        ],
+        [
+         7.75,
+         3.34
+        ],
+        [
+         8.0,
+         3.15
+        ],
+        [
+         8.25,
+         2.97
+        ],
+        [
+         8.5,
+         2.81
+        ],
+        [
+         8.75,
+         2.65
+        ],
+        [
+         9.0,
+         2.5
+        ],
+        [
+         9.25,
+         2.36
+        ],
+        [
+         9.5,
+         2.23
+        ],
+        [
+         9.75,
+         2.1
+        ],
+        [
+         10.0,
+         1.98
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.2
+      },
+      {
+       "series": "wd",
+       "chart": "h",
+       "pts": [
+        [
+         0.0,
+         20.0
+        ],
+        [
+         0.25,
+         21.81
+        ],
+        [
+         0.5,
+         23.5
+        ],
+        [
+         0.75,
+         24.95
+        ],
+        [
+         1.0,
+         26.06
+        ],
+        [
+         1.25,
+         26.76
+        ],
+        [
+         1.5,
+         27.0
+        ],
+        [
+         1.75,
+         25.86
+        ],
+        [
+         2.0,
+         24.76
+        ],
+        [
+         2.25,
+         23.71
+        ],
+        [
+         2.5,
+         22.7
+        ],
+        [
+         2.75,
+         21.74
+        ],
+        [
+         3.0,
+         20.82
+        ],
+        [
+         3.25,
+         19.94
+        ],
+        [
+         3.5,
+         19.09
+        ],
+        [
+         3.75,
+         18.28
+        ],
+        [
+         4.0,
+         17.51
+        ],
+        [
+         4.25,
+         16.77
+        ],
+        [
+         4.5,
+         16.05
+        ],
+        [
+         4.75,
+         15.37
+        ],
+        [
+         5.0,
+         14.72
+        ],
+        [
+         5.25,
+         14.1
+        ],
+        [
+         5.5,
+         13.5
+        ],
+        [
+         5.75,
+         12.93
+        ],
+        [
+         6.0,
+         12.38
+        ],
+        [
+         6.25,
+         11.85
+        ],
+        [
+         6.5,
+         11.35
+        ],
+        [
+         6.75,
+         10.87
+        ],
+        [
+         7.0,
+         10.41
+        ],
+        [
+         7.25,
+         9.97
+        ],
+        [
+         7.5,
+         9.55
+        ],
+        [
+         7.75,
+         9.14
+        ],
+        [
+         8.0,
+         8.75
+        ],
+        [
+         8.25,
+         8.38
+        ],
+        [
+         8.5,
+         8.03
+        ],
+        [
+         8.75,
+         7.69
+        ],
+        [
+         9.0,
+         7.36
+        ],
+        [
+         9.25,
+         7.05
+        ],
+        [
+         9.5,
+         6.75
+        ],
+        [
+         9.75,
+         6.46
+        ],
+        [
+         10.0,
+         6.19
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "label": "can widen first",
+       "lat": [
+        2.4,
+        27
+       ],
+       "ldy": -4,
+       "lanchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Now picture a typical trade, held for three months. With a three-to-five-year half-life, a 20% gap is still about 19% when that trade ends.",
+     "speak": "Now picture a typical trade, held for three months. With a three-to-five-year half-life, a 20 percent gap is still about 19 percent when that trade ends.",
+     "do": [
+      {
+       "dot": "q3",
+       "chart": "h",
+       "at": [
+        0.25,
+        19.1
+       ],
+       "text": "3-month trade: 20% → about 19%",
+       "dx": 18,
+       "dy": 26,
+       "anchor": "start",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So suppose an analyst says a currency is 20% undervalued on PPP. On a horizon of days to a few months, that tells a trader almost nothing. Gaps of 20 or 30% have lasted for years.",
+     "speak": "So suppose an analyst says a currency is 20 percent undervalued on P P P. On a horizon of days to a few months, that tells a trader almost nothing. Gaps of 20 or 30 percent have lasted for years.",
+     "do": [
+      {
+       "box": "an",
+       "x": 530,
+       "y": 110,
+       "w": 240,
+       "h": 150,
+       "text": "an analyst says\n\"20% undervalued\"",
+       "size": 21,
+       "sub": "3 months: ~nothing",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Being right on a three-to-five-year clock is cold comfort to a position built for a few weeks. The loss along the way can sink the book before the thesis pays.",
+     "do": [
+      {
+       "note": "cc",
+       "x": 400,
+       "y": 405,
+       "text": "right eventually ≠ profitable on your horizon",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who PPP is for",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So is PPP useless? No. Its usefulness depends on the horizon of the decision.",
+     "speak": "So is P P P useless? No. Its usefulness depends on the horizon of the decision.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "PPP's usefulness depends on the horizon",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Picture a company treasurer deciding whether to hedge a five-year foreign-currency debt. They're not timing a three-week entry. They want a view on where the currency is likely to sit, on average, for years.",
+     "do": [
+      {
+       "icon": "tr",
+       "name": "factory",
+       "x": 85,
+       "y": 80,
+       "s": 0.85,
+       "label": "treasurer: 5-year debt",
+       "tone": "green"
+      },
+      {
+       "icon": "pf",
+       "name": "piggy",
+       "x": 330,
+       "y": 80,
+       "s": 0.85,
+       "label": "pension fund: hedge ratio",
+       "tone": "green"
+      },
+      {
+       "icon": "al",
+       "name": "globe",
+       "x": 610,
+       "y": 80,
+       "s": 0.85,
+       "label": "long-run allocator",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A pension fund setting a long-run currency hedge ratio is the same. For these people, a slow multi-year tendency is exactly the information they need.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 80,
+       "text": "the decision's horizon matches PPP's clock",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. A trader shorts a currency purely because it looks PPP-rich, that is, expensive. What's the realistic risk, and why might the same reading suit someone else? Pause and decide.",
+     "speak": "A self-test question. A trader shorts a currency purely because it looks P P P-rich, that is, expensive. What's the realistic risk, and why might the same reading suit someone else? Pause and decide.",
+     "ask": {
+      "q": "A trader shorts a currency only because it looks PPP-rich. What's the realistic risk, and who could still use that reading?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The risk is timing. The gap can last or widen for years, so the trader loses money on a thesis that may be right in the end. The same reading suits the treasurer or the allocator, whose horizon matches the slow clock.",
+     "do": [
+      {
+       "box": "risk",
+       "x": 60,
+       "y": 330,
+       "w": 680,
+       "h": 90,
+       "text": "trader: right eventually, losing for years",
+       "size": 22,
+       "sub": "treasurer, allocator: the reading fits",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A few mistakes come up again and again. The first, and most common: treating undervalued on PPP as a buy signal on a trading horizon.",
+     "speak": "A few mistakes come up again and again. The first, and most common: treating undervalued on P P P as a buy signal on a trading horizon.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 75,
+       "text": "1. \"undervalued\" is not a buy signal",
+       "size": 22,
+       "sub": "not on a trading horizon",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second: mixing up absolute and relative PPP. Quoting a Big Mac gap as if it were a precise, levels-based fact claims more than one burger can show.",
+     "speak": "Second: mixing up absolute and relative P P P. Quoting a Big Mac gap as if it were a precise, levels-based fact claims more than one burger can show.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 160,
+       "w": 720,
+       "h": 75,
+       "text": "2. absolute ≠ relative",
+       "size": 22,
+       "sub": "a Big Mac gap is not a precise level",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Third: forgetting a gap can widen. Long-run reversion is about the average tendency. It doesn't mean today's gap is near its turning point.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 245,
+       "w": 720,
+       "h": 75,
+       "text": "3. gaps can widen, not just narrow",
+       "size": 22,
+       "sub": "an average tendency, not a turning point",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fourth: not checking the horizon. The reading isn't wrong for a hedge decision. The mistake is using it at the wrong horizon.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 330,
+       "w": 720,
+       "h": 75,
+       "text": "4. check the decision's horizon",
+       "size": 22,
+       "sub": "the error is the horizon, not the reading",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Balassa-Samuelson effect",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One more pitfall has a name: the Balassa-Samuelson effect. It's about non-tradeable things like rent, haircuts and healthcare.",
+     "speak": "One more pitfall has a name: the Balassa Samuelson effect. It's about non-tradeable things like rent, haircuts and healthcare.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why rich countries look pricey",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "rich",
+       "x": 30,
+       "y": 80,
+       "w": 205,
+       "h": 100,
+       "text": "productive exports",
+       "size": 20,
+       "sub": "high wages",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In richer, more productive countries, workers who make exportable goods earn high wages.",
+     "do": [
+      {
+       "box": "wage",
+       "x": 298,
+       "y": 80,
+       "w": 205,
+       "h": 100,
+       "text": "wages rise",
+       "size": 20,
+       "sub": "across the economy",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "rich",
+        "wage"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Those high wages pull up wages, and so prices, in the services you can't trade too. So haircuts and restaurant meals cost more there, even in the long run.",
+     "do": [
+      {
+       "box": "svc",
+       "x": 565,
+       "y": 80,
+       "w": 205,
+       "h": 100,
+       "text": "pricey services",
+       "size": 20,
+       "sub": "haircuts, meals",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "wage",
+        "svc"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "That's not a currency bubble waiting to pop. A currency that looks expensive on a simple PPP check may partly reflect genuinely higher local wages, not a mispricing that will revert.",
+     "speak": "That's not a currency bubble waiting to pop. A currency that looks expensive on a simple P P P check may partly reflect genuinely higher local wages, not a mispricing that will revert.",
+     "do": [
+      {
+       "box": "nb",
+       "x": 100,
+       "y": 250,
+       "w": 600,
+       "h": 100,
+       "text": "\"PPP-expensive\" can be structural",
+       "size": 23,
+       "sub": "higher wages, not a gap that must close",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Japan, 2022: the price gap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real case. Japan from 2022 to 2024 was a real-world version of the 20% undervalued scenario, at a bigger scale. The yen looked deeply cheap on every PPP measure.",
+     "speak": "Now a real case. Japan from 2022 to 2024 was a real-world version of the 20 percent undervalued scenario, at a bigger scale. The yen looked deeply cheap on every P P P measure.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "it actually happened: the yen, 2022–24",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Run relative PPP. US inflation peaked at 9.1% in June 2022. Japanese inflation rose too, but stayed well below the US rate. With the US as domestic, the inflation gap was positive.",
+     "speak": "Run relative P P P. U S inflation peaked at 9 point one percent in June 2022. Japanese inflation rose too, but stayed well below the U S rate. With the U S as domestic, the inflation gap was positive.",
+     "do": [
+      {
+       "box": "us",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "US inflation",
+       "size": 22,
+       "sub": "peak 9.1%, June 2022",
+       "tone": "red"
+      },
+      {
+       "box": "jp",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 90,
+       "text": "Japanese inflation",
+       "size": 22,
+       "sub": "rose, but well below the US",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So relative PPP said the dollar should weaken, and the yen should gain.",
+     "speak": "So relative P P P said the dollar should weaken, and the yen should gain.",
+     "do": [
+      {
+       "box": "ppp",
+       "x": 140,
+       "y": 190,
+       "w": 520,
+       "h": 70,
+       "text": "relative PPP: the yen should gain",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The yen fell instead. USD/JPY, the number of yen per dollar, went from around 115 at the start of 2022 to near 152 that October. In 2024 it passed 160, the weakest yen against the dollar since the mid-1980s.",
+     "speak": "The yen fell instead. dollar yen, the number of yen per dollar, went from around 115 at the start of 2022 to near 152 that October. In 2024 it passed 160, the weakest yen against the dollar since the mid-1980s.",
+     "do": [
+      {
+       "chart": "b",
+       "x": 140,
+       "y": 270,
+       "w": 520,
+       "h": 170,
+       "title": "yen per dollar",
+       "xd": [
+        0,
+        4
+       ],
+       "yd": [
+        0,
+        190
+       ],
+       "pl": 44,
+       "pt": 22,
+       "xt": [
+        [
+         1,
+         "start 2022"
+        ],
+        [
+         2,
+         "Oct 2022"
+        ],
+        [
+         3,
+         "2024"
+        ]
+       ]
+      },
+      {
+       "bars": "bb",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         115,
+         "~115",
+         "blue"
+        ],
+        [
+         2,
+         152,
+         "~152",
+         "red"
+        ],
+        [
+         3,
+         160,
+         "160+",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "cross": "ppp"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The rate gap won",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What overpowered the price gap? The interest-rate gap from the interest rate parity class.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "rates beat prices",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "fed",
+       "name": "bank",
+       "x": 60,
+       "y": 75,
+       "s": 0.85,
+       "label": "the Fed",
+       "tone": "red",
+       "sym": "$"
+      },
+      {
+       "icon": "boj",
+       "name": "bank",
+       "x": 610,
+       "y": 75,
+       "s": 0.85,
+       "label": "Bank of Japan",
+       "tone": "blue",
+       "sym": "¥"
+      }
+     ]
+    },
+    {
+     "say": "The Fed raised its policy rate from near zero in March 2022 to 5.25–5.50% by July 2023.",
+     "speak": "The Fed raised its policy rate from near zero in March 2022 to 5 point two five to 5 point five nought percent by July 2023.",
+     "do": [
+      {
+       "box": "fr",
+       "x": 30,
+       "y": 210,
+       "w": 300,
+       "h": 90,
+       "text": "Fed: near zero",
+       "size": 21,
+       "sub": "→ 5.25–5.50% by July 2023",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The Bank of Japan kept its short rate at −0.1%, held down ten-year yields with yield-curve control, and didn't end negative rates until March 2024.",
+     "speak": "The Bank of Japan kept its short rate at minus nought point one percent, held down ten-year yields with yield-curve control, and didn't end negative rates until March 2024.",
+     "do": [
+      {
+       "box": "br",
+       "x": 470,
+       "y": 210,
+       "w": 300,
+       "h": 90,
+       "text": "BoJ: −0.1%",
+       "size": 21,
+       "sub": "negative until March 2024",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Holding dollars paid far more than holding yen. Capital followed the yield, and investors sold yen. Over two or three years, that money was far bigger and faster than any trade in goods.",
+     "do": [
+      {
+       "arrow": [
+        "br",
+        "fr"
+       ],
+       "label": "capital chases the yield",
+       "tone": "amber",
+       "bend": 30
+      },
+      {
+       "box": "cap",
+       "x": 140,
+       "y": 330,
+       "w": 520,
+       "h": 80,
+       "text": "rate gap > price gap, while it lasted",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cheap, and getting cheaper",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So the real exchange rate sank. The yen's real effective exchange rate, compiled by the BIS, fell to levels widely reported as the weakest in more than fifty years.",
+     "speak": "So the real exchange rate sank. The yen's real effective exchange rate, compiled by the B I S, fell to levels widely reported as the weakest in more than fifty years.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the real rate did what the lesson warns",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "reer",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 70,
+       "text": "yen real rate: weakest in 50+ years",
+       "size": 22,
+       "sub": "and among the cheapest on the Big Mac Index",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Foreign tourists poured into a Japan that had become cheap for them. That is PPP's arbitrage really happening: people travelling to buy cheap services. And it was nowhere near enough to turn the currency.",
+     "speak": "Foreign tourists poured into a Japan that had become cheap for them. That is P P P's arbitrage really happening: people travelling to buy cheap services. And it was nowhere near enough to turn the currency.",
+     "do": [
+      {
+       "icon": "tour",
+       "name": "crowd",
+       "x": 60,
+       "y": 170,
+       "s": 0.8,
+       "label": "tourists: real arbitrage",
+       "tone": "green"
+      },
+      {
+       "box": "ne",
+       "x": 220,
+       "y": 180,
+       "w": 540,
+       "h": 70,
+       "text": "real arbitrage, far too small to turn the yen",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Japan's Ministry of Finance bought yen in autumn 2022, its first yen-buying since 1998, and again in 2024. That slowed the fall. It didn't reverse it.",
+     "do": [
+      {
+       "box": "mof",
+       "x": 220,
+       "y": 265,
+       "w": 540,
+       "h": 70,
+       "text": "MoF buys yen, 2022 and 2024",
+       "size": 22,
+       "sub": "slowed the fall, didn't reverse it",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "When the yen finally bounced hard in mid-2024, the trigger was a Bank of Japan hike and the carry-trade unwind from the interest rate parity class. It wasn't PPP finally being right. Anyone who bought the yen in 2022 because it was 20% cheap sat through a much cheaper yen first.",
+     "speak": "When the yen finally bounced hard in mid-2024, the trigger was a Bank of Japan hike and the carry-trade unwind from the interest rate parity class. It wasn't P P P finally being right. Anyone who bought the yen in 2022 because it was 20 percent cheap sat through a much cheaper yen first.",
+     "do": [
+      {
+       "box": "bn",
+       "x": 40,
+       "y": 350,
+       "w": 720,
+       "h": 75,
+       "text": "the 2024 bounce came from rates, not prices",
+       "size": 22,
+       "sub": "buyers at '20% cheap' sat through far cheaper first",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Scenario drill: January 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's put you in the seat. It's early January 2022. You trade on a horizon of a few months. USD/JPY is around 115, and the yen looks cheap on every PPP measure.",
+     "speak": "Let's put you in the seat. It's early January 2022. You trade on a horizon of a few months. dollar yen is around 115, and the yen looks cheap on every P P P measure.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "you decide: early January 2022",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "ctx",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 75,
+       "text": "yen 20% 'undervalued' · US inflation above Japan's",
+       "size": 21,
+       "sub": "Fed not yet hiking · BoJ at −0.1%, capping yields",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "US inflation is above Japan's, so relative PPP says the yen should gain. The Fed hasn't started hiking. The Bank of Japan holds its rate at −0.1% and caps ten-year yields.",
+     "speak": "U S inflation is above Japan's, so relative P P P says the yen should gain. The Fed hasn't started hiking. The Bank of Japan holds its rate at minus nought point one percent and caps ten-year yields.",
+     "do": [
+      {
+       "box": "a",
+       "x": 40,
+       "y": 165,
+       "w": 350,
+       "h": 75,
+       "text": "A. buy yen, leveraged",
+       "size": 21,
+       "sub": "for a 3-month trade"
+      },
+      {
+       "box": "b",
+       "x": 410,
+       "y": 165,
+       "w": 350,
+       "h": 75,
+       "text": "B. buy, add as it falls",
+       "size": 21,
+       "sub": "the gap has to close"
+      },
+      {
+       "box": "c",
+       "x": 40,
+       "y": 255,
+       "w": 350,
+       "h": 75,
+       "text": "C. no position on PPP alone",
+       "size": 21,
+       "sub": "weigh the coming rate gap"
+      },
+      {
+       "box": "d",
+       "x": 410,
+       "y": 255,
+       "w": 350,
+       "h": 75,
+       "text": "D. small multi-year buy",
+       "size": 21,
+       "sub": "sized to survive a big move"
+      }
+     ]
+    },
+    {
+     "say": "Four choices. Leveraged yen for three months. Buying and adding as it gets cheaper. No position on PPP alone. Or a small multi-year position. Which fits your few-month book? Pause and decide.",
+     "speak": "Four choices. Leveraged yen for three months. Buying and adding as it gets cheaper. No position on P P P alone. Or a small multi-year position. Which fits your few-month book? Pause and decide.",
+     "ask": {
+      "q": "Few-month horizon, yen 20% cheap on PPP, Fed about to hike, BoJ below zero. A, B, C or D?",
+      "wait": 10
+     },
+     "do": []
+    },
+    {
+     "say": "C fits best. Over months, capital chasing a rate gap moves currencies far faster than goods, and a Fed about to hike against a Bank of Japan below zero points the other way. A ignores the slow clock. B turns a slow anchor into a fast drawdown. D is defensible only if your horizon really is years.",
+     "do": [
+      {
+       "hide": "c"
+      },
+      {
+       "box": "c2",
+       "x": 40,
+       "y": 255,
+       "w": 350,
+       "h": 75,
+       "text": "C. no position on PPP alone",
+       "size": 21,
+       "sub": "fits: PPP stays a long-run anchor",
+       "tone": "green"
+      },
+      {
+       "cross": "a"
+      },
+      {
+       "cross": "b"
+      },
+      {
+       "sub": "d",
+       "text": "only if your horizon is years"
+      },
+      {
+       "note": "wh",
+       "x": 400,
+       "y": 375,
+       "text": "what happened: Fed to 5.25–5.50%; USD/JPY near 152 by Oct, 160+ in 2024",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what has this desk tested? First, plainly: there is no PPP model here. There's no CPI data pipeline and no real-exchange-rate calculation. PPP itself hasn't been tested here.",
+     "speak": "So what has this desk tested? First, plainly: there is no P P P model here. There's no C P I data pipeline and no real-exchange-rate calculation. P P P itself hasn't been tested here.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "gap",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 65,
+       "text": "no PPP model, no CPI pipeline: PPP itself is untested here",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But the same shape of claim has been tested: a currency far from fair value will drift back, so trade the gap. The fair value here was an OLS macro model, a statistical fit, rather than PPP. The ledger says: nothing found.",
+     "speak": "But the same shape of claim has been tested: a currency far from fair value will drift back, so trade the gap. The fair value here was an O L S macro model, a statistical fit, rather than P P P. The ledger says: nothing found.",
+     "do": [
+      {
+       "box": "rr",
+       "x": 40,
+       "y": 155,
+       "w": 720,
+       "h": 95,
+       "text": "price minus a macro fair value: nothing found",
+       "size": 22,
+       "sub": "1/6 instruments cleared both bars · mean hit rate 0.485",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Across six instruments, only one, EURUSD, cleared both a real icEdge, a measure of predictive link, and a better-than-coin-flip hit rate. The pool reads that as chance. The mean icEdge was −0.030. USDJPY's numbers contradicted each other. A later check of the 2022 to 2024 window for EURUSD confirmed the null.",
+     "speak": "Across six instruments, only one, euro dollar, cleared both a real I C edge, a measure of predictive link, and a better-than-coin-flip hit rate. The pool reads that as chance. The mean I C edge was minus nought point nought three nought. dollar yen's numbers contradicted each other. A later check of the 2022 to 2024 window for euro dollar confirmed the null.",
+     "do": [
+      {
+       "note": "rrn",
+       "x": 400,
+       "y": 268,
+       "text": "USDJPY: + icEdge but < 50% hits · 2022–24 split: still null",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second, reversion bands on four currency crosses that ought to revert: too small to tell. Only 22 out-of-sample trades, against a floor of 30. Of 68 closed trades, 46, or 68%, ended on the time stop, and only 4, about 6%, reached the target. They mostly drift part of the way back, which is PPP's slow clock in miniature.",
+     "speak": "Second, reversion bands on four currency crosses that ought to revert: too small to tell. Only 22 out-of-sample trades, against a floor of 30. Of 68 closed trades, 46, or 68 percent, ended on the time stop, and only 4, about 6 percent, reached the target. They mostly drift part of the way back, which is P P P's slow clock in miniature.",
+     "do": [
+      {
+       "box": "ou",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 95,
+       "text": "reversion bands on crosses: too small to tell",
+       "size": 22,
+       "sub": "22 trades (floor 30) · 68% timed out · 6% hit target",
+       "tone": "amber"
+      },
+      {
+       "note": "ad",
+       "x": 400,
+       "y": 420,
+       "text": "description, not advice",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. PPP is the Law of One Price, scaled up. The strict absolute version rarely holds. Relative PPP is the useful one: the higher-inflation currency should weaken by roughly the inflation gap.",
+     "speak": "Let's recap. P P P is the Law of One Price, scaled up. The strict absolute version rarely holds. Relative P P P is the useful one: the higher-inflation currency should weaken by roughly the inflation gap.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 85,
+       "text": "%ΔS ≈ π_domestic − π_foreign",
+       "size": 22,
+       "sub": "8% at home, 2% abroad → ~6% weaker",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The real exchange rate is the cheap-o-meter. It would be constant if PPP held, but it wanders for years, and closes with a half-life of three to five years.",
+     "speak": "The real exchange rate is the cheap o meter. It would be constant if P P P held, but it wanders for years, and closes with a half-life of three to five years.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 85,
+       "text": "real rate wanders; half-life 3 to 5 years",
+       "size": 22,
+       "sub": "a 20% gap is still ~19% after 3 months",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And cheap can get cheaper. The yen showed it in 2022 to 2024, and fair-value reversion found nothing on this desk's data. PPP is a long-run anchor, not a timing signal.",
+     "speak": "And cheap can get cheaper. The yen showed it in 2022 to 2024, and fair-value reversion found nothing on this desk's data. P P P is a long-run anchor, not a timing signal.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 85,
+       "text": "a real anchor, a terrible clock",
+       "size": 22,
+       "sub": "the yen 2022–24: the rate gap won",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the practice rounds, the formula builder and the yen story in detail. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 410,
+       "text": "full lesson: practice rounds, formula builder, the yen story",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

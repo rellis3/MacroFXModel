@@ -1,0 +1,3040 @@
+{
+ "slug": "action-combining-signals",
+ "title": "Combining signals that disagree, from scratch",
+ "lesson": "lessons/action-combining-signals.html",
+ "minutes": 20,
+ "blurb": "Three indicators say long, two say short: why that is not a vote, how to count correlated signals once, shrink short track records, and treat \"no view\" as a real answer. No maths background needed.",
+ "sources": [
+  "lessons/action-combining-signals.html",
+  "js/deskEvidence.js: macro-confluence-baa-credit, multi-spread-sleeve"
+ ],
+ "scenes": [
+  {
+   "title": "Five friends and the rain",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You want to know if it will rain, so you ask five friends. Three say yes. Two say no. Do you take an umbrella?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "five friends, one question: will it rain?",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "u",
+       "name": "umbrella",
+       "x": 350,
+       "y": 70,
+       "s": 1.0,
+       "label": "rain?",
+       "tone": "blue"
+      },
+      {
+       "box": "y",
+       "x": 40,
+       "y": 220,
+       "w": 330,
+       "h": 80,
+       "text": "3 say yes",
+       "sub": "the yes camp",
+       "tone": "blue"
+      },
+      {
+       "box": "n",
+       "x": 430,
+       "y": 220,
+       "w": 330,
+       "h": 80,
+       "text": "2 say no",
+       "sub": "the no camp",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Then you notice: the three who said yes all read the same morning paper, and it said rain likely. That's one opinion, repeated three times.",
+     "do": [
+      {
+       "sub": "y",
+       "text": "all read the same paper"
+      },
+      {
+       "note": "one",
+       "x": 205,
+       "y": 330,
+       "text": "= one opinion, said 3 times",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The other two are different. One looked at the sky. One checked a barometer. Each of them is telling you something new.",
+     "do": [
+      {
+       "sub": "n",
+       "text": "sky + barometer: 2 opinions"
+      }
+     ]
+    },
+    {
+     "say": "Now suppose the barometer friend has been right for years, and the sky-watcher only started last week. You'd lean on the barometer, count the paper once, and mostly ignore the sky-watcher until he has a record.",
+     "do": [
+      {
+       "note": "rec",
+       "x": 595,
+       "y": 330,
+       "text": "trust each by its record",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And if the evidence still points nowhere, the right answer is, I don't know. This whole class is that story, done with numbers.",
+     "do": [
+      {
+       "note": "idk",
+       "x": 400,
+       "y": 400,
+       "text": "still a muddle?  the honest answer is \"I don't know\"",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five readings, one decision",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the trading version. You're deciding on EUR/USD for the next month. Your screen shows five readings, each scored so plus means long and minus means short.",
+     "speak": "Here's the trading version. You're deciding on euro dollar for the next month. Your screen shows five readings, each scored so plus means long and minus means short.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "five readings on EUR/USD",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "s",
+       "x": 30,
+       "y": 70,
+       "w": 470,
+       "h": 340,
+       "title": "today's score, + = long",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        -2,
+        2.5
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "momentum"
+        ],
+        [
+         2,
+         "MA cross"
+        ],
+        [
+         3,
+         "breakout"
+        ],
+        [
+         4,
+         "rates"
+        ],
+        [
+         5,
+         "positions"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "b",
+       "chart": "s",
+       "data": [
+        [
+         1,
+         1.2,
+         "+1.2",
+         "green"
+        ],
+        [
+         2,
+         1.0,
+         "+1.0",
+         "green"
+        ],
+        [
+         3,
+         1.5,
+         "+1.5",
+         "green"
+        ],
+        [
+         4,
+         -1.0,
+         "−1.0",
+         "red"
+        ],
+        [
+         5,
+         -0.5,
+         "−0.5",
+         "red"
+        ]
+       ],
+       "bw": 46
+      }
+     ]
+    },
+    {
+     "say": "Count the votes. Three say long, two say short. Three beats two, so you go long.",
+     "do": [
+      {
+       "box": "v",
+       "x": 530,
+       "y": 80,
+       "w": 240,
+       "h": 80,
+       "text": "votes: 3 vs 2",
+       "sub": "→ LONG?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But look at which three. Twenty-day momentum, a moving-average cross, and a three-month breakout. They are three ways of measuring the same thing: trend.",
+     "do": [
+      {
+       "note": "fam",
+       "chart": "s",
+       "at": [
+        2,
+        2.25
+       ],
+       "text": "all three = trend",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's mistake one: counting votes. Mistake two is its mirror image: believing the loudest record. One indicator had a great year, so it gets all the weight. But a year is only a few dozen observations.",
+     "do": [
+      {
+       "box": "m1",
+       "x": 530,
+       "y": 190,
+       "w": 240,
+       "h": 90,
+       "text": "mistake 1",
+       "sub": "counting votes",
+       "tone": "red"
+      },
+      {
+       "box": "m2",
+       "x": 530,
+       "y": 300,
+       "w": 240,
+       "h": 90,
+       "text": "mistake 2",
+       "sub": "the loudest record",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From gut feel to a formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For most of trading's history, combining indicators was a judgement call. A trader looked at the screens and weighed it all up in their head.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from \"weigh it up\" to a formula",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "p",
+       "name": "person",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "weigh it up",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "In 1989, Richard Grinold published the fundamental law of active management. A strategy's quality grows with the skill of each forecast, times the square root of the number of independent bets.",
+     "do": [
+      {
+       "box": "g",
+       "x": 220,
+       "y": 80,
+       "w": 540,
+       "h": 90,
+       "text": "1989: quality ≈ skill × √(independent bets)",
+       "sub": "Grinold's fundamental law",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One word carries this whole lesson: independent. Ten correlated signals are not ten bets.",
+     "do": [
+      {
+       "note": "ind",
+       "x": 490,
+       "y": 200,
+       "text": "the key word: independent",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In 1995, Grinold and Ronald Kahn turned it into a desk recipe: score every signal, then combine them with weights that account for how they correlate. And the idea of blending forecasts goes back to Bates and Granger, in 1969.",
+     "do": [
+      {
+       "box": "k",
+       "x": 40,
+       "y": 240,
+       "w": 720,
+       "h": 80,
+       "text": "1995: score each signal, weight for correlation",
+       "sub": "Grinold and Kahn, Active Portfolio Management",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "bg",
+       "x": 40,
+       "y": 335,
+       "w": 720,
+       "h": 70,
+       "text": "1969: blend forecasts, don't pick one",
+       "sub": "Bates and Granger",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Put every signal on one scale",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First problem. Momentum is in pips, a yield spread is in basis points, positioning is in contracts. You can't add those.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 1: one scale for everything",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chip": "c1",
+       "x": 150,
+       "y": 90,
+       "text": "momentum: pips",
+       "tone": "blue"
+      },
+      {
+       "chip": "c2",
+       "x": 400,
+       "y": 90,
+       "text": "spread: basis points",
+       "tone": "blue"
+      },
+      {
+       "chip": "c3",
+       "x": 650,
+       "y": 90,
+       "text": "positions: contracts",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So convert each to a score: how many of its own standard deviations it sits from its usual level. Plus 1.5 means unusually bullish for this indicator. Zero means nothing to say.",
+     "speak": "So convert each to a score: how many of its own standard deviations it sits from its usual level. Plus 1 point five means unusually bullish for this indicator. Zero means nothing to say.",
+     "do": [
+      {
+       "box": "sc",
+       "x": 40,
+       "y": 150,
+       "w": 720,
+       "h": 90,
+       "text": "score s = distance from usual, in its own std devs",
+       "sub": "+1.5 = unusually bullish  ·  0 = nothing to say",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Each signal also has a track record, called its information coefficient, or IC. It's the correlation between its past scores and the returns that came next.",
+     "speak": "Each signal also has a track record, called its information coefficient, or I C. It's the correlation between its past scores and the returns that came next.",
+     "do": [
+      {
+       "box": "ic",
+       "x": 40,
+       "y": 260,
+       "w": 720,
+       "h": 80,
+       "text": "IC = correlation(past score, next return)",
+       "sub": "the signal's track record",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And here's the surprise. Real ICs are tiny. Around 0.05 counts as good, and above 0.10 is rare. With edges this small, how you combine matters as much as what you combine.",
+     "speak": "And here's the surprise. Real I C's are tiny. Around nought point nought five counts as good, and above nought point one is rare. With edges this small, how you combine matters as much as what you combine.",
+     "do": [
+      {
+       "note": "sm",
+       "x": 400,
+       "y": 380,
+       "text": "good IC ≈ 0.05  ·  above 0.10 is rare",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How many opinions you really have",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the key formula, one piece at a time. If your signals were independent, averaging N of them cuts the noise to one over N. Five signals, a fifth of the noise. Statisticians call this noise the variance.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how many opinions do you really have?",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "noise of the average = ",
+         "l"
+        ],
+        [
+         "1 / N",
+         "inv",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "But correlated signals share part of their error, and averaging can't remove that shared part. Each signal overlaps with the other N minus one by rho, the correlation. So the noise becomes this.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 175,
+       "size": 34,
+       "parts": [
+        [
+         "noise = ( 1 + ",
+         "l"
+        ],
+        [
+         "(N−1) ρ",
+         "sh",
+         "red"
+        ],
+        [
+         " ) / N",
+         "r"
+        ]
+       ]
+      },
+      {
+       "dim": "a"
+      }
+     ]
+    },
+    {
+     "say": "Now ask: how many truly independent signals would give that same noise? Call that number N-eff, the effective number, and set the two equal.",
+     "speak": "Now ask: how many truly independent signals would give that same noise? Call that number N effective, the effective number, and set the two equal.",
+     "do": [
+      {
+       "eq": "c",
+       "x": 400,
+       "y": 240,
+       "size": 34,
+       "parts": [
+        [
+         "1 / Neff",
+         "ne",
+         "amber"
+        ],
+        [
+         "  =  ( 1 + (N−1) ρ ) / N",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Flip both sides over, and you get it. N-eff equals N, divided by one plus N minus one times rho.",
+     "speak": "Flip both sides over, and you get it. N effective equals N, divided by one plus N minus one times rho.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 315,
+       "size": 40,
+       "parts": [
+        [
+         "Neff",
+         "ne",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "N",
+         "n",
+         "blue"
+        ],
+        [
+         " / ( 1 + (N−1) ",
+         "m"
+        ],
+        [
+         "ρ",
+         "rho",
+         "purple"
+        ],
+        [
+         " )",
+         "z"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "N is what you count: lines on your screen. Rho is how alike they are. N-eff is what you really have. Three trend signals at a correlation of 0.8 give three over 2.6: just 1.15 opinions.",
+     "speak": "N is what you count: lines on your screen. Rho is how alike they are. N effective is what you really have. Three trend signals at a correlation of nought point eight give three over 2 point six: just 1 point one five opinions.",
+     "do": [
+      {
+       "hl": "d",
+       "part": [
+        "n",
+        "rho",
+        "ne"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 395,
+       "text": "3 trend signals at ρ = 0.8:  3 / 2.6 = 1.15",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The ceiling",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Watch what happens as you keep adding trend indicators at a correlation of 0.8. The dashed line is what you'd have if they were independent.",
+     "speak": "Watch what happens as you keep adding trend indicators at a correlation of nought point eight. The dashed line is what you'd have if they were independent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "more of the same: louder, not wiser",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 30,
+       "y": 70,
+       "w": 520,
+       "h": 350,
+       "title": "independent opinions you really have (ρ = 0.8)",
+       "xd": [
+        1,
+        20
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "yt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20 signals"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "series": "ind",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         3,
+         3
+        ],
+        [
+         4,
+         4
+        ],
+        [
+         5,
+         5
+        ],
+        [
+         5.5,
+         5.5
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "if independent",
+       "lat": [
+        3.2,
+        5.3
+       ]
+      },
+      {
+       "series": "ne",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.0
+        ],
+        [
+         2,
+         1.111
+        ],
+        [
+         3,
+         1.154
+        ],
+        [
+         4,
+         1.176
+        ],
+        [
+         5,
+         1.19
+        ],
+        [
+         6,
+         1.2
+        ],
+        [
+         7,
+         1.207
+        ],
+        [
+         8,
+         1.212
+        ],
+        [
+         9,
+         1.216
+        ],
+        [
+         10,
+         1.22
+        ],
+        [
+         11,
+         1.222
+        ],
+        [
+         12,
+         1.224
+        ],
+        [
+         13,
+         1.226
+        ],
+        [
+         14,
+         1.228
+        ],
+        [
+         15,
+         1.23
+        ],
+        [
+         16,
+         1.231
+        ],
+        [
+         17,
+         1.232
+        ],
+        [
+         18,
+         1.233
+        ],
+        [
+         19,
+         1.234
+        ],
+        [
+         20,
+         1.235
+        ]
+       ],
+       "tone": "green",
+       "ms": 1800,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Three signals give 1.15. Five give 1.19. And however many you add, it never passes one over rho: 1.25. That's a ceiling.",
+     "speak": "Three signals give 1 point one five. Five give 1 point one nine. And however many you add, it never passes one over rho: 1 point two five. That's a ceiling.",
+     "do": [
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        3,
+        1.154
+       ],
+       "text": "1.15",
+       "dx": 0,
+       "dy": 26
+      },
+      {
+       "dot": "d5",
+       "chart": "c",
+       "at": [
+        5,
+        1.19
+       ],
+       "text": "1.19",
+       "dx": 10,
+       "dy": 26
+      },
+      {
+       "series": "cl",
+       "chart": "c",
+       "pts": [
+        [
+         1,
+         1.25
+        ],
+        [
+         20,
+         1.25
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "ceiling 1/ρ = 1.25",
+       "lat": [
+        13,
+        1.7
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Your turn. You have four momentum indicators, with an average correlation of 0.7. How many independent signals are they worth? Pause and work it out.",
+     "speak": "Your turn. You have four momentum indicators, with an average correlation of nought point seven. How many independent signals are they worth? Pause and work it out.",
+     "ask": {
+      "q": "Four momentum indicators, average correlation 0.7. How many independent signals are they worth?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 570,
+       "y": 90,
+       "w": 200,
+       "h": 110,
+       "text": "4 signals\nρ = 0.7",
+       "sub": "worth how many?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four over one plus three times 0.7. That's four over 3.1: about 1.29. A fifth would only reach 1.32, and the ceiling is 1.43.",
+     "speak": "Four over one plus three times nought point seven. That's four over 3 point one: about 1 point two nine. A fifth would only reach 1 point three two, and the ceiling is 1 point four three.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "4 / 3.1 = 1.29"
+      }
+     ]
+    },
+    {
+     "say": "It works at any size. Twenty indicators at a correlation of 0.5 are worth only 1.90. Twenty lines, fewer than two opinions. Like asking three copies of the same parrot: you need a different animal.",
+     "speak": "It works at any size. Twenty indicators at a correlation of nought point five are worth only 1 point nine nought. Twenty lines, fewer than two opinions. Like asking three copies of the same parrot: you need a different animal.",
+     "do": [
+      {
+       "box": "p",
+       "x": 570,
+       "y": 230,
+       "w": 200,
+       "h": 110,
+       "text": "20 signals\nρ = 0.5",
+       "sub": "= 1.90",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Let a regression do the counting",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how should you combine them? Not by voting. The honest answer is a regression, a method that weighs all the signals at once. Here's what it gives, piece by piece.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "combine by regression, not by vote",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 110,
+       "size": 38,
+       "parts": [
+        [
+         "F",
+         "F",
+         "amber"
+        ],
+        [
+         " = Σ ",
+         "s"
+        ],
+        [
+         "wᵢ",
+         "w",
+         "blue"
+        ],
+        [
+         " sᵢ",
+         "si",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "F is the combined forecast. You take each signal's score today, times its weight, and add them up.",
+     "do": [
+      {
+       "hl": "f",
+       "part": [
+        "F",
+        "si"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "fn",
+       "x": 400,
+       "y": 160,
+       "text": "forecast = add up weight × today's score",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The weights come from this. R is the table of how correlated the signals are with each other. R-inverse undoes it: it's the part that stops a correlated signal being counted twice.",
+     "speak": "The weights come from this. R is the table of how correlated the signals are with each other. R inverse undoes it: it's the part that stops a correlated signal being counted twice.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 225,
+       "size": 38,
+       "parts": [
+        [
+         "w",
+         "w",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "R⁻¹",
+         "ri",
+         "red"
+        ],
+        [
+         " IC",
+         "ic",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "w",
+       "part": "ri",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And the skill of the whole combination, what all the signals together are worth, is this. Call it IC-comb.",
+     "speak": "And the skill of the whole combination, what all the signals together are worth, is this. Call it combined I C.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "eq": "k",
+       "x": 400,
+       "y": 300,
+       "size": 34,
+       "parts": [
+        [
+         "IC_comb",
+         "l",
+         "amber"
+        ],
+        [
+         " = √( ICᵀ R⁻¹ IC )",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For a family of near-copies, it has a simple effect. Each member's weight is its IC, divided by one plus m minus one times rho, where m is the family's size. That's the same factor as in N-eff. So three near-copies get about one signal's worth of influence between them.",
+     "speak": "For a family of near-copies, it has a simple effect. Each member's weight is its I C, divided by one plus m minus one times rho, where m is the family's size. That's the same factor as in N effective. So three near-copies get about one signal's worth of influence between them.",
+     "do": [
+      {
+       "box": "fam",
+       "x": 110,
+       "y": 345,
+       "w": 580,
+       "h": 75,
+       "text": "family member's weight = IC / (1 + (m−1) ρ)",
+       "sub": "the same factor as Neff",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two signals, worked",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Two signals make the point. Each has an IC of 0.05. For two signals, the combined skill is the IC times the square root of two over one plus rho.",
+     "speak": "Two signals make the point. Each has an I C of nought point nought five. For two signals, the combined skill is the I C times the square root of two over one plus rho.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two signals, each IC 0.05",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 105,
+       "size": 36,
+       "parts": [
+        [
+         "IC_comb = IC × √( 2 / (1 + ",
+         "l"
+        ],
+        [
+         "ρ",
+         "rho",
+         "purple"
+        ],
+        [
+         ") )",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "If they're independent, rho is zero, and together they're worth 0.05 times root two: 0.071.",
+     "speak": "If they're independent, rho is zero, and together they're worth nought point nought five times root two: nought point nought seven one.",
+     "do": [
+      {
+       "box": "i0",
+       "x": 60,
+       "y": 160,
+       "w": 320,
+       "h": 95,
+       "text": "independent, ρ = 0",
+       "sub": "0.05 × √2 = 0.071",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If they're correlated at 0.8, together they're worth only 0.053. Barely more than one on its own.",
+     "speak": "If they're correlated at nought point eight, together they're worth only nought point nought five three. Barely more than one on its own.",
+     "do": [
+      {
+       "box": "i8",
+       "x": 420,
+       "y": 160,
+       "w": 320,
+       "h": 95,
+       "text": "correlated, ρ = 0.8",
+       "sub": "= 0.053, barely > 0.05",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. Two signals each have an IC of 0.06. What are they worth together if their correlation is zero? And if it's 0.5? Pause and work it out.",
+     "speak": "Your turn. Two signals each have an I C of nought point nought six. What are they worth together if their correlation is zero? And if it's nought point five? Pause and work it out.",
+     "ask": {
+      "q": "Two signals each with IC 0.06. What are they worth combined at correlation 0, and at 0.5?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 160,
+       "y": 285,
+       "w": 480,
+       "h": 80,
+       "text": "IC 0.06 each: ρ = 0? ρ = 0.5?",
+       "sub": "pause and work it out",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At zero: 0.06 times 1.414, which is 0.085. At 0.5: 0.06 times the square root of 1.333, which is 0.069.",
+     "speak": "At zero: nought point nought six times 1 point four one four, which is nought point nought eight five. At nought point five: nought point nought six times the square root of 1 point three three three, which is nought point nought six nine.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "ρ = 0: 0.085  ·  ρ = 0.5: 0.069"
+      },
+      {
+       "note": "ate",
+       "x": 400,
+       "y": 410,
+       "text": "correlation eats the gain from a second signal",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Shrink a short record",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now mistake two, the loud record. A new player scores in their first two games. You wouldn't call them the best in the league yet. The fewer the games, the more you guess average.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "trust a record only as much as its length",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "pl",
+       "name": "person",
+       "x": 40,
+       "y": 70,
+       "s": 0.85,
+       "label": "2 games, 2 goals",
+       "tone": "blue"
+      },
+      {
+       "box": "se",
+       "x": 190,
+       "y": 75,
+       "w": 570,
+       "h": 90,
+       "text": "a measured IC wobbles by about 1/√n",
+       "sub": "n = 100 → ±0.10, twice a good signal",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Each IC is an estimate, and it wobbles. You shrink it toward zero, by a factor B. Tau is how widely true ICs vary across signals, 0.05 here. And n is how many observations the record rests on.",
+     "speak": "Each I C is an estimate, and it wobbles. You shrink it toward zero, by a factor B. Tau is how widely true I C's vary across signals, nought point nought five here. And n is how many observations the record rests on.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 205,
+       "size": 34,
+       "parts": [
+        [
+         "IC kept = ",
+         "l"
+        ],
+        [
+         "B",
+         "B",
+         "amber"
+        ],
+        [
+         " × IC,    B = ",
+         "m"
+        ],
+        [
+         "τ²",
+         "t",
+         "blue"
+        ],
+        [
+         " / (τ² + ",
+         "m2"
+        ],
+        [
+         "1/n",
+         "n",
+         "red"
+        ],
+        [
+         ")",
+         "z"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's B for different record lengths. Fifty observations keep 11 percent of the measured IC. A hundred keep 20 percent. Four hundred keep half. Sixteen hundred keep 80 percent. And no record keeps nothing, however good the chart looks.",
+     "speak": "Here's B for different record lengths. Fifty observations keep 11 percent of the measured I C. A hundred keep 20 percent. Four hundred keep half. Sixteen hundred keep 80 percent. And no record keeps nothing, however good the chart looks.",
+     "do": [
+      {
+       "hide": "se"
+      },
+      {
+       "hide": "pl"
+      },
+      {
+       "chart": "k",
+       "x": 30,
+       "y": 235,
+       "w": 470,
+       "h": 200,
+       "title": "share of the measured IC you keep",
+       "xd": [
+        1,
+        3.4
+       ],
+       "yd": [
+        0,
+        100
+       ],
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         50,
+         "50%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "10"
+        ],
+        [
+         2,
+         "100"
+        ],
+        [
+         3,
+         "1000 obs"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "kc",
+       "chart": "k",
+       "pts": [
+        [
+         1.0,
+         2.44
+        ],
+        [
+         1.05,
+         2.73
+        ],
+        [
+         1.1,
+         3.05
+        ],
+        [
+         1.15,
+         3.41
+        ],
+        [
+         1.2,
+         3.81
+        ],
+        [
+         1.25,
+         4.26
+        ],
+        [
+         1.3,
+         4.75
+        ],
+        [
+         1.35,
+         5.3
+        ],
+        [
+         1.4,
+         5.91
+        ],
+        [
+         1.45,
+         6.58
+        ],
+        [
+         1.5,
+         7.33
+        ],
+        [
+         1.55,
+         8.15
+        ],
+        [
+         1.6,
+         9.05
+        ],
+        [
+         1.65,
+         10.05
+        ],
+        [
+         1.7,
+         11.13
+        ],
+        [
+         1.75,
+         12.33
+        ],
+        [
+         1.8,
+         13.62
+        ],
+        [
+         1.85,
+         15.04
+        ],
+        [
+         1.9,
+         16.57
+        ],
+        [
+         1.95,
+         18.22
+        ],
+        [
+         2.0,
+         20.0
+        ],
+        [
+         2.05,
+         21.91
+        ],
+        [
+         2.1,
+         23.94
+        ],
+        [
+         2.15,
+         26.1
+        ],
+        [
+         2.2,
+         28.38
+        ],
+        [
+         2.25,
+         30.78
+        ],
+        [
+         2.3,
+         33.28
+        ],
+        [
+         2.35,
+         35.88
+        ],
+        [
+         2.4,
+         38.57
+        ],
+        [
+         2.45,
+         41.34
+        ],
+        [
+         2.5,
+         44.15
+        ],
+        [
+         2.55,
+         47.01
+        ],
+        [
+         2.6,
+         49.88
+        ],
+        [
+         2.65,
+         52.76
+        ],
+        [
+         2.7,
+         55.61
+        ],
+        [
+         2.75,
+         58.43
+        ],
+        [
+         2.8,
+         61.2
+        ],
+        [
+         2.85,
+         63.9
+        ],
+        [
+         2.9,
+         66.51
+        ],
+        [
+         2.95,
+         69.02
+        ],
+        [
+         3.0,
+         71.43
+        ],
+        [
+         3.05,
+         73.72
+        ],
+        [
+         3.1,
+         75.89
+        ],
+        [
+         3.15,
+         77.93
+        ],
+        [
+         3.2,
+         79.85
+        ],
+        [
+         3.25,
+         81.64
+        ],
+        [
+         3.3,
+         83.3
+        ],
+        [
+         3.35,
+         84.84
+        ],
+        [
+         3.4,
+         86.26
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1500,
+       "width": 3
+      },
+      {
+       "dot": "k1",
+       "chart": "k",
+       "at": [
+        1.699,
+        11
+       ],
+       "text": "11%",
+       "dx": -6,
+       "dy": -14
+      },
+      {
+       "dot": "k2",
+       "chart": "k",
+       "at": [
+        2.0,
+        20
+       ],
+       "text": "20%",
+       "dx": -8,
+       "dy": -14
+      },
+      {
+       "dot": "k3",
+       "chart": "k",
+       "at": [
+        2.602,
+        50
+       ],
+       "text": "50%",
+       "dx": -22,
+       "dy": -10
+      },
+      {
+       "dot": "k4",
+       "chart": "k",
+       "at": [
+        3.204,
+        80
+       ],
+       "text": "80%",
+       "dx": -22,
+       "dy": -10
+      }
+     ]
+    },
+    {
+     "say": "Your turn. A new indicator shows an IC of 0.12, over 100 trades. That's huge. With tau at 0.05, what IC should you actually use? Pause and work it out.",
+     "speak": "Your turn. A new indicator shows an I C of nought point one two, over 100 trades. That's huge. With tau at nought point nought five, what I C should you actually use? Pause and work it out.",
+     "ask": {
+      "q": "A new indicator shows IC 0.12 over 100 trades. With tau = 0.05, what IC should you use?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 530,
+       "y": 250,
+       "w": 240,
+       "h": 90,
+       "text": "IC 0.12, n = 100",
+       "sub": "use what?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A hundred observations keep 20 percent. So 0.12 times 0.2 is 0.024. Its wobble, about 0.10, is nearly as big as the measurement itself.",
+     "speak": "A hundred observations keep 20 percent. So nought point one two times nought point two is nought point nought two four. Its wobble, about nought point one, is nearly as big as the measurement itself.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "0.12 × 0.2 = 0.024"
+      }
+     ]
+    },
+    {
+     "say": "This is the forecast combination puzzle: simple equal-weight averages often beat weights estimated from data, because the estimates are so noisy. Shrinkage sits between the two.",
+     "do": [
+      {
+       "box": "pz",
+       "x": 530,
+       "y": 355,
+       "w": 240,
+       "h": 70,
+       "text": "equal weights",
+       "sub": "often beat estimated",
+       "tone": "blue",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From a score to a view",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You have a combined forecast, F. Three numbers turn it into something you can act on.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from a combined forecast to a view",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "First, z: F divided by IC-comb. It says how unusual today's reading is, in its own standard deviations.",
+     "speak": "First, z: F divided by combined I C. It says how unusual today's reading is, in its own standard deviations.",
+     "do": [
+      {
+       "eq": "z",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "z = F / IC_comb",
+         "a",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "zn",
+       "x": 400,
+       "y": 152,
+       "text": "how unusual is today's reading?",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, the expected move: sigma times F, where sigma is the instrument's volatility over the holding period. That's what goes into the cost check.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 210,
+       "size": 36,
+       "parts": [
+        [
+         "E[r] = σ × F",
+         "a",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "mn",
+       "x": 400,
+       "y": 252,
+       "text": "the expected move, for the cost check",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Third, the chance you're right about direction. Phi turns the forecast into a probability.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 310,
+       "size": 32,
+       "parts": [
+        [
+         "P(right) = Φ( |F| / √(1 − IC_comb²) )",
+         "a",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And it's sobering. With a combined IC of 0.10, an excellent set of signals, a two-standard-deviation reading gives only 58 percent. Small edges are the normal case.",
+     "speak": "And it's sobering. With a combined I C of nought point one, an excellent set of signals, a two-standard-deviation reading gives only 58 percent. Small edges are the normal case.",
+     "do": [
+      {
+       "note": "sob",
+       "x": 400,
+       "y": 385,
+       "text": "excellent signals, a strong reading: 58% right",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Write the no-view rule",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Because edges are small, you need a written rule for when the answer is no view. The lesson's rule has three parts.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "\"no view\" is an output, not a failure",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One: if z is under one, today's reading is ordinary. The signals cancel, or they're weak.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 30,
+       "y": 90,
+       "w": 235,
+       "h": 130,
+       "text": "|z| < 1",
+       "sub": "signals cancel",
+       "tone": "blue",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Two: if the expected move doesn't clear twice the round-trip cost, the edge is too small to pay for itself. That's the next lesson.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 283,
+       "y": 90,
+       "w": 235,
+       "h": 130,
+       "text": "|E[r]| < 2c",
+       "sub": "edge under 2× cost",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Three: if IC-comb is near zero, nothing has a record. Loud is not the same as tested.",
+     "speak": "Three: if combined I C is near zero, nothing has a record. Loud is not the same as tested.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 536,
+       "y": 90,
+       "w": 235,
+       "h": 130,
+       "text": "IC_comb ≈ 0",
+       "sub": "nothing tested",
+       "tone": "blue",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The thresholds are a choice, not a law. What matters is choosing them before you look at today's screen, so disagreement leads to a pre-agreed answer instead of a story.",
+     "do": [
+      {
+       "box": "w",
+       "x": 110,
+       "y": 270,
+       "w": 580,
+       "h": 100,
+       "text": "choose the thresholds BEFORE you look",
+       "sub": "then disagreement has an answer, not a story",
+       "tone": "amber",
+       "size": 23
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: shrink each record",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our EUR/USD screen, now with records. Three trend signals, each with an IC of 0.04 over 400 observations. A rates signal, IC 0.08 over 400. And positioning, IC 0.06, but over only 50.",
+     "speak": "Back to our euro dollar screen, now with records. Three trend signals, each with an I C of nought point nought four over 400 observations. A rates signal, I C nought point nought eight over 400. And positioning, I C nought point nought six, but over only 50.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: EUR/USD, one month ahead",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "s0",
+       "x": 30,
+       "y": 90,
+       "w": 140,
+       "h": 110,
+       "text": "A. momentum\n+1.2",
+       "sub": "IC 0.04 · 400",
+       "tone": "green",
+       "size": 18
+      },
+      {
+       "box": "s1",
+       "x": 180,
+       "y": 90,
+       "w": 140,
+       "h": 110,
+       "text": "B. MA cross\n+1.0",
+       "sub": "IC 0.04 · 400",
+       "tone": "green",
+       "size": 18
+      },
+      {
+       "box": "s2",
+       "x": 330,
+       "y": 90,
+       "w": 140,
+       "h": 110,
+       "text": "C. breakout\n+1.5",
+       "sub": "IC 0.04 · 400",
+       "tone": "green",
+       "size": 18
+      },
+      {
+       "box": "s3",
+       "x": 480,
+       "y": 90,
+       "w": 140,
+       "h": 110,
+       "text": "D. rates\n−1.0",
+       "sub": "IC 0.08 · 400",
+       "tone": "red",
+       "size": 18
+      },
+      {
+       "box": "s4",
+       "x": 630,
+       "y": 90,
+       "w": 140,
+       "h": 110,
+       "text": "E. positions\n−0.5",
+       "sub": "IC 0.06 · 50",
+       "tone": "red",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Which looks strongest? The rates signal, at 0.08. And positioning, at 0.06, looks better than any trend line. But records have to be shrunk first.",
+     "speak": "Which looks strongest? The rates signal, at nought point nought eight. And positioning, at nought point nought six, looks better than any trend line. But records have to be shrunk first.",
+     "do": [
+      {
+       "pulse": "s3"
+      },
+      {
+       "pulse": "s4"
+      }
+     ]
+    },
+    {
+     "say": "With 400 observations, B is a half. So each trend signal keeps 0.020, and rates keeps 0.040.",
+     "speak": "With 400 observations, B is a half. So each trend signal keeps nought point nought two nought, and rates keeps nought point nought four nought.",
+     "do": [
+      {
+       "sub": "s0",
+       "text": "kept 0.020"
+      },
+      {
+       "sub": "s1",
+       "text": "kept 0.020"
+      },
+      {
+       "sub": "s2",
+       "text": "kept 0.020"
+      },
+      {
+       "sub": "s3",
+       "text": "kept 0.040"
+      },
+      {
+       "note": "b4",
+       "x": 400,
+       "y": 300,
+       "text": "400 obs: keep ½",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "With only 50 observations, B is 0.111. So positioning's 0.06 shrinks to just 0.0067. The loud record mostly disappears.",
+     "speak": "With only 50 observations, B is nought point one one one. So positioning's nought point nought six shrinks to just nought point nought nought six seven. The loud record mostly disappears.",
+     "do": [
+      {
+       "sub": "s4",
+       "text": "kept 0.0067"
+      },
+      {
+       "note": "b5",
+       "x": 400,
+       "y": 345,
+       "text": "50 obs: keep 0.111 → positioning nearly vanishes",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One more fact: the three trend signals are correlated 0.8 with each other. The families are treated as unrelated to each other.",
+     "speak": "One more fact: the three trend signals are correlated nought point eight with each other. The families are treated as unrelated to each other.",
+     "do": [
+      {
+       "line": "br",
+       "points": [
+        [
+         35,
+         208
+        ],
+        [
+         35,
+         222
+        ],
+        [
+         445,
+         222
+        ],
+        [
+         445,
+         208
+        ]
+       ],
+       "tone": "amber",
+       "width": 3
+      },
+      {
+       "note": "bn",
+       "x": 240,
+       "y": 250,
+       "text": "trend family: ρ = 0.8 → 1.15 signals",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: combine",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Count the trend family once. Each trend signal gets its shrunk IC divided by 2.6: 0.00769. Rates and positioning are in their own families, so they keep their shrunk ICs as weights.",
+     "speak": "Count the trend family once. Each trend signal gets its shrunk I C divided by 2 point six: nought point nought nought seven six nine. Rates and positioning are in their own families, so they keep their shrunk I C's as weights.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "count the family once, then add up",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "wt",
+       "x": 40,
+       "y": 75,
+       "w": 230,
+       "h": 85,
+       "text": "trend, each",
+       "sub": "0.020 / 2.6 = 0.00769",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "wr",
+       "x": 285,
+       "y": 75,
+       "w": 230,
+       "h": 85,
+       "text": "rates",
+       "sub": "0.040",
+       "tone": "red",
+       "size": 20
+      },
+      {
+       "box": "wp",
+       "x": 530,
+       "y": 75,
+       "w": 230,
+       "h": 85,
+       "text": "positioning",
+       "sub": "0.0067",
+       "tone": "purple",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Now weight times score. The trend scores add to 3.7, so trend pulls long by 0.0285.",
+     "speak": "Now weight times score. The trend scores add to 3 point seven, so trend pulls long by nought point nought two eight five.",
+     "do": [
+      {
+       "eq": "F",
+       "x": 400,
+       "y": 210,
+       "size": 27,
+       "parts": [
+        [
+         "F = ",
+         "f"
+        ],
+        [
+         "0.00769 × 3.7",
+         "tr",
+         "green"
+        ],
+        [
+         "  + 0.040 × (−1.0)",
+         "ra",
+         "red",
+         true
+        ],
+        [
+         "  + 0.0067 × (−0.5)",
+         "po",
+         "purple",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "F",
+       "part": "tr",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Rates pulls short by 0.040. Positioning pulls short by 0.0033.",
+     "speak": "Rates pulls short by nought point nought four nought. Positioning pulls short by nought point nought nought three three.",
+     "do": [
+      {
+       "reveal": "F",
+       "part": [
+        "ra",
+        "po"
+       ]
+      },
+      {
+       "hl": "F",
+       "part": [
+        "ra",
+        "po"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Add them up. Plus 0.0285, minus 0.0400, minus 0.0033. The combined forecast is minus 0.0149. A faint lean short.",
+     "speak": "Add them up. Plus nought point nought two eight five, minus nought point nought four nought nought, minus nought point nought nought three three. The combined forecast is minus nought point nought one four nine. A faint lean short.",
+     "do": [
+      {
+       "hl": "F"
+      },
+      {
+       "eq": "F2",
+       "x": 400,
+       "y": 270,
+       "size": 28,
+       "parts": [
+        [
+         "= +0.0285 − 0.0400 − 0.0033 = ",
+         "a"
+        ],
+        [
+         "−0.0149",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And the skill of this combination, IC-comb, works out at 0.046.",
+     "speak": "And the skill of this combination, combined I C, works out at nought point nought four six.",
+     "do": [
+      {
+       "box": "icc",
+       "x": 200,
+       "y": 320,
+       "w": 400,
+       "h": 85,
+       "text": "IC_comb = √0.00211 = 0.046",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the verdict",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The screen looked bullish. So what does the honest arithmetic say: long, short, or no view? Pause and decide.",
+     "ask": {
+      "q": "F = −0.0149 and IC_comb = 0.046. Long, short, or no view?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the verdict, and what would change it",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "q",
+       "x": 200,
+       "y": 70,
+       "w": 400,
+       "h": 64,
+       "text": "F = −0.0149, IC_comb = 0.046",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Z is minus 0.0149 over 0.046: minus 0.32, far below one. The expected move is 2 percent volatility times F: minus 0.030 percent, about 3 pips. And the chance the direction is right is 50.6 percent. A coin flip.",
+     "speak": "Z is minus nought point nought one four nine over nought point nought four six: minus nought point three two, far below one. The expected move is 2 percent volatility times F: minus nought point nought three nought percent, about 3 pips. And the chance the direction is right is 50 point six percent. A coin flip.",
+     "do": [
+      {
+       "box": "z",
+       "x": 40,
+       "y": 150,
+       "w": 230,
+       "h": 95,
+       "text": "z = −0.32",
+       "sub": "|z| < 1",
+       "tone": "blue"
+      },
+      {
+       "box": "m",
+       "x": 285,
+       "y": 150,
+       "w": 230,
+       "h": 95,
+       "text": "move −0.030%",
+       "sub": "about 3 pips",
+       "tone": "blue"
+      },
+      {
+       "box": "p",
+       "x": 530,
+       "y": 150,
+       "w": 230,
+       "h": 95,
+       "text": "P = 50.6%",
+       "sub": "a coin flip",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the output is no view. Write down: no view, signals cancel. Three trend lines that looked like three confirmations were one opinion, and the rates signal cancelled it.",
+     "do": [
+      {
+       "box": "nv",
+       "x": 150,
+       "y": 265,
+       "w": 500,
+       "h": 90,
+       "text": "NO VIEW",
+       "sub": "\"signals cancel\" → journal",
+       "tone": "amber",
+       "size": 30
+      }
+     ]
+    },
+    {
+     "say": "So what would turn it into a trade? Independent agreement. If the yield spread read plus 1.0 instead of minus 1.0, the same arithmetic gives z of plus 1.42, an expected move of plus 0.13 percent, and a 52.6 percent chance of being right.",
+     "speak": "So what would turn it into a trade? Independent agreement. If the yield spread read plus 1 point nought instead of minus 1 point nought, the same arithmetic gives z of plus 1 point four two, an expected move of plus nought point one three percent, and a 52 point six percent chance of being right.",
+     "do": [
+      {
+       "hide": "nv"
+      },
+      {
+       "sub": "z",
+       "text": "flip rates: +1.42"
+      },
+      {
+       "sub": "m",
+       "text": "flip rates: +0.13%"
+      },
+      {
+       "sub": "p",
+       "text": "flip rates: 52.6%"
+      },
+      {
+       "box": "fl",
+       "x": 150,
+       "y": 265,
+       "w": 500,
+       "h": 90,
+       "text": "rates −1.0 → +1.0",
+       "sub": "a different family now agrees",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A modest, legitimate long, ready for the cost check in the next lesson. Agreement counts when it comes from a different family.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "agreement counts when it comes from a different family",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Same screen, five methods",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the same screen, read five ways. Counting votes: three long, two short. Long.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one screen, five methods",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "r0",
+       "x": 40,
+       "y": 70,
+       "w": 500,
+       "h": 58,
+       "text": "count the votes",
+       "sub": "3 long, 2 short",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "chip": "c0",
+       "x": 640,
+       "y": 85,
+       "text": "LONG",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Adding the scores: plus 2.2. Long. Weighting by shrunk IC but ignoring correlation: plus 0.031. Still long.",
+     "speak": "Adding the scores: plus 2 point two. Long. Weighting by shrunk I C but ignoring correlation: plus nought point nought three one. Still long.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 138,
+       "w": 500,
+       "h": 58,
+       "text": "add the scores",
+       "sub": "+2.2",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "chip": "c1",
+       "x": 640,
+       "y": 153,
+       "text": "LONG",
+       "tone": "red"
+      },
+      {
+       "box": "r2",
+       "x": 40,
+       "y": 206,
+       "w": 500,
+       "h": 58,
+       "text": "shrunk IC, ignore correlation",
+       "sub": "F = +0.031",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "chip": "c2",
+       "x": 640,
+       "y": 221,
+       "text": "LONG",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Correcting for correlation without shrinking gives no view, but it claims a skill of 0.109. Doing both gives no view, with an honest skill of 0.046.",
+     "speak": "Correcting for correlation without shrinking gives no view, but it claims a skill of nought point one nought nine. Doing both gives no view, with an honest skill of nought point nought four six.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 274,
+       "w": 500,
+       "h": 58,
+       "text": "correlation, no shrink",
+       "sub": "z = −0.49, IC_comb 0.109",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "chip": "c3",
+       "x": 640,
+       "y": 289,
+       "text": "NO VIEW",
+       "tone": "amber"
+      },
+      {
+       "box": "r4",
+       "x": 40,
+       "y": 342,
+       "w": 500,
+       "h": 58,
+       "text": "shrink and correct for correlation",
+       "sub": "z = −0.32, IC_comb 0.046",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "chip": "c4",
+       "x": 640,
+       "y": 357,
+       "text": "NO VIEW",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Your turn. Why does ignoring correlation flip the answer from no view to long? Pause and decide.",
+     "ask": {
+      "q": "In the worked example, why does ignoring correlation flip the answer from no view to long?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "pulse": "r2"
+      }
+     ]
+    },
+    {
+     "say": "Without the correlation step, each trend signal keeps its full 0.020. The trend family contributes 0.074, against the short side's 0.043. Net long. With it, trend contributes 0.028, and rates wins. The trend idea was being counted three times.",
+     "speak": "Without the correlation step, each trend signal keeps its full nought point nought two nought. The trend family contributes nought point nought seven four, against the short side's nought point nought four three. Net long. With it, trend contributes nought point nought two eight, and rates wins. The trend idea was being counted three times.",
+     "do": [
+      {
+       "note": "why",
+       "x": 400,
+       "y": 428,
+       "text": "ignore correlation → the trend idea counts three times",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The signal-combination card",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson turns all this into a card you fill in once per instrument and horizon, before you look at today's readings. Then each day is arithmetic, not a debate.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the signal-combination card: fill it in first",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One: list every signal and score it. If you can't score it, it's context only. Two: group them into families, checked with a correlation table of past scores, not by name.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 75,
+       "w": 345,
+       "h": 90,
+       "text": "1. list and score",
+       "sub": "can't score it? context only",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "k2",
+       "x": 415,
+       "y": 75,
+       "w": 345,
+       "h": 90,
+       "text": "2. group into families",
+       "sub": "by past correlation, not name",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Three: record and shrink each IC. Out-of-sample records only, and no record means weight zero. Four: write the no-view rule, fixed before today's numbers.",
+     "speak": "Three: record and shrink each I C. Out-of-sample records only, and no record means weight zero. Four: write the no-view rule, fixed before today's numbers.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 40,
+       "y": 185,
+       "w": 345,
+       "h": 90,
+       "text": "3. record and shrink",
+       "sub": "no record → weight zero",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "k4",
+       "x": 415,
+       "y": 185,
+       "w": 345,
+       "h": 90,
+       "text": "4. write the no-view rule",
+       "sub": "before today's numbers",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Five: one daily line. Combined z, expected move, chance of direction, then long, short or no view. That line, not the screen, goes in the plan and the journal.",
+     "do": [
+      {
+       "box": "k5",
+       "x": 40,
+       "y": 295,
+       "w": 720,
+       "h": 100,
+       "text": "5. the daily line",
+       "sub": "z = __, move = __%, P = __% → LONG / SHORT / NO VIEW",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: August 2007",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "It actually happened. Imagine it's the week of the 6th of August 2007. You run a market-neutral stock book built from many signals: value, momentum, earnings quality. You run it with leverage, because it's diversified.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "week of 6 August 2007: the quant quake",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "icon": "c",
+       "name": "crowd",
+       "x": 40,
+       "y": 70,
+       "s": 0.9,
+       "label": "many signals",
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 190,
+       "y": 80,
+       "w": 570,
+       "h": 80,
+       "text": "a \"diversified\" book, run with leverage",
+       "sub": "value, momentum, earnings quality",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "This week it's losing unusually fast, while the market as a whole has barely moved. Do you add to it, hold and wait, switch off the worst signals, or something else? Pause and decide.",
+     "ask": {
+      "q": "August 2007: your many-signal book is losing fast while the market barely moves. What do you do?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 190,
+       "y": 180,
+       "w": 570,
+       "h": 80,
+       "text": "losing fast, market calm: what now?",
+       "sub": "add? hold? switch some off?",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Measure how correlated your positions are right now, not in calm times. Treat the book as the number of bets it really is, and cut risk to fit. The signals you'd keep are probably in the same crowded trade.",
+     "do": [
+      {
+       "sub": "q",
+       "text": "measure today's overlap, cut risk to fit"
+      }
+     ]
+    },
+    {
+     "say": "Here's what happened. Many large quant funds lost heavily within a few days. Andrew Lo and Amir Khandani found their positions overlapped far more than anyone knew. When some were unwound quickly, the selling pushed prices against everyone holding the same trades.",
+     "do": [
+      {
+       "icon": "f",
+       "name": "fire",
+       "x": 40,
+       "y": 285,
+       "s": 0.85,
+       "label": "Aug 2007",
+       "tone": "red"
+      },
+      {
+       "box": "h",
+       "x": 190,
+       "y": 290,
+       "w": 570,
+       "h": 80,
+       "text": "many signals had become one crowded trade",
+       "sub": "Khandani and Lo",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A sharp partial rebound followed within days. The diversification had been counted, not measured.",
+     "do": [
+      {
+       "note": "n",
+       "x": 475,
+       "y": 410,
+       "text": "diversification counted, not measured",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 1998",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Nine years earlier, the same lesson at one fund. Long-Term Capital Management ran many relative-value trades across many countries: bond spreads, swap spreads, equity pairs, volatility.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "1998: Long-Term Capital Management",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "globe",
+       "x": 40,
+       "y": 70,
+       "s": 0.9,
+       "label": "many markets",
+       "tone": "blue"
+      },
+      {
+       "box": "a",
+       "x": 190,
+       "y": 80,
+       "w": 570,
+       "h": 80,
+       "text": "many trades, modest correlations",
+       "sub": "so: high leverage",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "After Russia's default in August 1998, investors everywhere rushed to the safest, most liquid assets at once. Spreads widened in almost all of its markets together.",
+     "do": [
+      {
+       "icon": "w",
+       "name": "warn",
+       "x": 40,
+       "y": 195,
+       "s": 0.85,
+       "label": "Aug 1998",
+       "tone": "red"
+      },
+      {
+       "box": "b",
+       "x": 190,
+       "y": 200,
+       "w": 570,
+       "h": 80,
+       "text": "all the spreads widened together",
+       "sub": "one shared exposure: liquidity and credit",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In September, the New York Fed organised a rescue of about $3.6 billion by a group of banks.",
+     "speak": "In September, the New York Fed organised a rescue of about 3 point six billion dollars by a group of banks.",
+     "do": [
+      {
+       "box": "c",
+       "x": 190,
+       "y": 300,
+       "w": 570,
+       "h": 65,
+       "text": "Sept 1998: ~$3.6bn recapitalisation",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The lesson: correlations measured in calm times can understate how much different-looking positions are really the same position.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 405,
+       "text": "calm-period correlations understate the overlap",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners actually use this? First, they average within a family before weighting across families. That avoids strange weights when two members are almost identical.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners actually use this",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 345,
+       "h": 100,
+       "text": "average each family first",
+       "sub": "then weight across families",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Second, they shrink weights toward equal weights, because estimated weights are noisy. Third, they test the combination itself out of sample, walk-forward. Picking a combination from many is a multiple-testing problem.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 415,
+       "y": 75,
+       "w": 345,
+       "h": 100,
+       "text": "shrink toward equal",
+       "sub": "estimated weights are noisy",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 195,
+       "w": 345,
+       "h": 100,
+       "text": "test the blend out of sample",
+       "sub": "choosing it is a test too",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Fourth, they check correlations in stress periods, not just on average. In 1998 and 2007 they jumped toward one exactly when it mattered.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 415,
+       "y": 195,
+       "w": 345,
+       "h": 100,
+       "text": "check stress correlations",
+       "sub": "1998, 2007: they jump to one",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "On this desk, combining is rare. The one combination it runs is two yield-spread legs, accepted only after a pre-registered check that the second was different. The worked example's numbers are illustrative, not desk measurements.",
+     "do": [
+      {
+       "box": "d",
+       "x": 40,
+       "y": 315,
+       "w": 720,
+       "h": 90,
+       "text": "this desk: combines rarely, checks overlap first",
+       "sub": "the worked example is illustrative",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five pitfalls. One: counting indicators. Three ways of measuring trend are one opinion. Count families, not lines.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where combining goes wrong",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 62,
+       "text": "1. counting indicators: count families, not lines",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Two: trusting a short record. An IC of 0.08 from 50 trades is noise-sized. Shrink it.",
+     "speak": "Two: trusting a short record. An I C of nought point nought eight from 50 trades is noise-sized. Shrink it.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 142,
+       "w": 720,
+       "h": 62,
+       "text": "2. a short record: shrink it, or give it no weight",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Three: choosing weights on the same data you test on. That overstates the result, often badly.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 214,
+       "w": 720,
+       "h": 62,
+       "text": "3. weights from the test data: overstates it",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: trusting calm-period correlations. Signals that look unrelated on average can move together in a crisis.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 286,
+       "w": 720,
+       "h": 62,
+       "text": "4. calm-period correlations: check stress too",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And five: treating no view as weakness. A desk that always has a view is either very good, or not measuring.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 358,
+       "w": 720,
+       "h": 62,
+       "text": "5. \"no view\" is not weakness",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What did this desk find? It tested the claim that when several independent macro domains agree, direction follows. Liquidity, the yield curve and credit stress, all pointing the same way on the same day.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "m",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 85,
+       "text": "3 macro domains agree → does direction follow?",
+       "sub": "EUR/USD, S&P 500, gold · 45 + 42 episodes, 2009–2026",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Nothing was found, even after two data fixes and a re-run. The intervals are wide, so it rules out large effects, not small ones.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 40,
+       "y": 165,
+       "w": 720,
+       "h": 70,
+       "text": "nothing found: agreement didn't predict direction",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Pause on this one. Does that mean combining signals is useless? Pause and decide.",
+     "ask": {
+      "q": "The desk found macro agreement did not predict direction. Does that mean combining signals is useless?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "No. Agreement only adds information if the agreeing signals each carry some. The second test was two yield-spread legs, correlated only 0.30. By this lesson's arithmetic, they should blend into a better book, and the backtest showed a combined Sharpe ratio, its return per unit of risk, of 1.15.",
+     "speak": "No. Agreement only adds information if the agreeing signals each carry some. The second test was two yield spread legs, correlated only nought point three. By this lesson's arithmetic, they should blend into a better book, and the backtest showed a combined Sharpe ratio, its return per unit of risk, of 1 point one five.",
+     "do": [
+      {
+       "box": "y",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 80,
+       "text": "2-year + 10-year spread legs: ρ = 0.30",
+       "sub": "backtest blend: Sharpe 1.15",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "But it's not confirmed. The two-year leg doesn't hold on point-in-time data, and the ten-year leg can't yet be told apart from luck. The ledger files it as context. The lesson's top summary still calls it a better book, so that line is out of date.",
+     "do": [
+      {
+       "dim": "y"
+      },
+      {
+       "box": "y2",
+       "x": 40,
+       "y": 345,
+       "w": 720,
+       "h": 80,
+       "text": "not confirmed: ledger files it as context",
+       "sub": "the lesson's top summary is out of date here",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Correlated signals are one vote. Three at 0.8 are worth 1.15, and no number of them is worth more than one over rho.",
+     "speak": "Let's recap. Correlated signals are one vote. Three at nought point eight are worth 1 point one five, and no number of them is worth more than one over rho.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 84,
+       "text": "count families, not indicators",
+       "sub": "Neff = N / (1 + (N−1)ρ)",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Shrink every record by its length. Keep about half at 400 observations, a ninth at 50, and nothing at zero. Then let a regression do the weighting.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 84,
+       "text": "shrink each record, then weight by regression",
+       "sub": "keep τ² / (τ² + 1/n)  ·  w = R⁻¹ IC",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And no view is a written output. Fix the rule before you look at today's screen.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 84,
+       "text": "\"no view\" is a real answer",
+       "sub": "write the rule before you look",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the signal combiner to try your own screen, and practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the signal combiner and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

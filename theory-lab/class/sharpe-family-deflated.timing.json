@@ -1,0 +1,1986 @@
+{
+ "slug": "sharpe-family-deflated",
+ "hash": "e4cdb843",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1227.508,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.952,
+     "Every backtest ends with a single number, meant to say whether it was any good."
+    ],
+    [
+     7.232,
+     9.472,
+     "Usually, that's a Sharpe ratio."
+    ]
+   ],
+   "end": 9.472
+  },
+  {
+   "start": 10.222,
+   "sents": [
+    [
+     10.222,
+     12.633,
+     "Before you answer, ask two questions."
+    ],
+    [
+     12.913,
+     14.577,
+     "First, which ratio?"
+    ],
+    [
+     14.857,
+     19.571,
+     "There are several ways to divide return by risk, and they answer different questions."
+    ]
+   ],
+   "end": 19.571
+  },
+  {
+   "start": 20.321,
+   "sents": [
+    [
+     20.321,
+     23.457,
+     "Second, how many versions did you try before this one?"
+    ],
+    [
+     23.737,
+     26.511,
+     "A Sharpe ratio carries no record of that."
+    ]
+   ],
+   "end": 26.511
+  },
+  {
+   "start": 27.261,
+   "sents": [
+    [
+     27.261,
+     29.202,
+     "This class answers both."
+    ],
+    [
+     29.482,
+     33.749,
+     "First we build three ratios from scratch: Sharpe, Sortino and Calmar."
+    ],
+    [
+     34.029,
+     38.253,
+     "Then the Deflated Sharpe Ratio, which corrects for every version you tried."
+    ]
+   ],
+   "end": 38.253
+  },
+  {
+   "start": 39.553,
+   "sents": [
+    [
+     39.553,
+     43.478,
+     "Picture two drives to the same town, arriving at the same time."
+    ],
+    [
+     43.758,
+     46.702,
+     "One road is smooth, the other full of potholes."
+    ]
+   ],
+   "end": 46.702
+  },
+  {
+   "start": 47.452,
+   "sents": [
+    [
+     47.452,
+     49.82,
+     "Both strategies made the same money."
+    ],
+    [
+     50.1,
+     52.447,
+     "But you'd rather sit through the smooth one."
+    ],
+    [
+     52.727,
+     55.671,
+     "The Sharpe ratio turns that feeling into a number."
+    ]
+   ],
+   "end": 55.671
+  },
+  {
+   "start": 56.421,
+   "sents": [
+    [
+     56.421,
+     58.127,
+     "It asks one question."
+    ],
+    [
+     58.407,
+     63.037,
+     "For every unit of bumpiness along the way, how much extra return did you earn?"
+    ]
+   ],
+   "end": 63.037
+  },
+  {
+   "start": 64.337,
+   "sents": [
+    [
+     64.337,
+     66.939,
+     "Here's the formula, one piece at a time."
+    ],
+    [
+     67.219,
+     68.862,
+     "On top, the reward."
+    ],
+    [
+     69.142,
+     72.321,
+     "X bar is the average excess return per period."
+    ]
+   ],
+   "end": 72.321
+  },
+  {
+   "start": 73.071,
+   "sents": [
+    [
+     73.071,
+     78.191,
+     "Excess means the return minus the risk-free rate, which is what plain cash would have paid you."
+    ],
+    [
+     78.471,
+     81.287,
+     "So it's only the extra you earned for taking risk."
+    ]
+   ],
+   "end": 81.287
+  },
+  {
+   "start": 82.037,
+   "sents": [
+    [
+     82.037,
+     83.594,
+     "Underneath, the risk."
+    ],
+    [
+     83.874,
+     89.975,
+     "Sigma is the standard deviation: the typical size of the wobble around the average, up and down alike."
+    ]
+   ],
+   "end": 89.975
+  },
+  {
+   "start": 90.725,
+   "sents": [
+    [
+     90.725,
+     92.965,
+     "Now the lesson's worked example."
+    ],
+    [
+     93.245,
+     96.595,
+     "A strategy earns 4 basis points a day on average."
+    ],
+    [
+     96.875,
+     99.648,
+     "A basis point is a hundredth of a percent."
+    ],
+    [
+     99.928,
+     102.595,
+     "Its daily wobble is 60 basis points."
+    ]
+   ],
+   "end": 102.595
+  },
+  {
+   "start": 103.345,
+   "sents": [
+    [
+     103.345,
+     108.635,
+     "So the Sharpe ratio is 0.0004 divided by 0.006."
+    ],
+    [
+     108.915,
+     111.539,
+     "That's 0.0667 a day."
+    ]
+   ],
+   "end": 111.539
+  },
+  {
+   "start": 112.839,
+   "sents": [
+    [
+     112.839,
+     116.317,
+     "A daily Sharpe of 0.0667 looks tiny."
+    ],
+    [
+     116.597,
+     120.223,
+     "To compare strategies fairly, we turn it into a yearly number."
+    ],
+    [
+     120.503,
+     124.258,
+     "There are about 252 trading days in a year."
+    ]
+   ],
+   "end": 124.258
+  },
+  {
+   "start": 125.008,
+   "sents": [
+    [
+     125.008,
+     126.736,
+     "So here's the question."
+    ],
+    [
+     127.016,
+     129.939,
+     "Do you multiply by 252?"
+    ],
+    [
+     130.219,
+     131.947,
+     "And if not, why not?"
+    ],
+    [
+     132.227,
+     133.848,
+     "Pause and decide."
+    ]
+   ],
+   "end": 133.848,
+   "ask": {
+    "q": "Annualising a Sharpe ratio: why multiply by √252 and not by 252?",
+    "at": 133.848,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 140.598,
+   "sents": [
+    [
+     140.598,
+     142.027,
+     "Here's why not."
+    ],
+    [
+     142.307,
+     149.646,
+     "Over a year, the average return adds up day by day, so the yearly mean is about 252 times the daily one."
+    ],
+    [
+     149.926,
+     154.513,
+     "Variance, the wobble squared, also adds up: 252 times."
+    ]
+   ],
+   "end": 154.513
+  },
+  {
+   "start": 155.263,
+   "sents": [
+    [
+     155.263,
+     159.017,
+     "But the standard deviation is the square root of the variance."
+    ],
+    [
+     159.297,
+     164.844,
+     "So it only grows by the square root of 252, about 15.87."
+    ],
+    [
+     165.124,
+     169.412,
+     "Top grows by k, bottom by root k, and a root k is left over."
+    ]
+   ],
+   "end": 169.412
+  },
+  {
+   "start": 170.162,
+   "sents": [
+    [
+     170.162,
+     176.391,
+     "So 0.0667 times 15.87 is about 1.06 a year."
+    ],
+    [
+     176.671,
+     182.41,
+     "It's the same square-root-of-time rule that turns daily volatility into twenty-day volatility."
+    ]
+   ],
+   "end": 182.41
+  },
+  {
+   "start": 183.16,
+   "sents": [
+    [
+     183.16,
+     184.291,
+     "One catch."
+    ],
+    [
+     184.571,
+     188.176,
+     "This assumes each day is roughly independent of the last."
+    ],
+    [
+     188.456,
+     197.16,
+     "If returns are positively linked from one period to the next, from overlapping trades or stale prices, the root-k answer overstates the true Sharpe."
+    ],
+    [
+     197.44,
+     200.171,
+     "Lo made this point in 2002."
+    ]
+   ],
+   "end": 200.171
+  },
+  {
+   "start": 201.471,
+   "sents": [
+    [
+     201.471,
+     203.903,
+     "Now picture grading a rollercoaster."
+    ],
+    [
+     204.183,
+     208.919,
+     "Sharpe counts every twist and turn as equally scary, even the fun upward loops."
+    ]
+   ],
+   "end": 208.919
+  },
+  {
+   "start": 209.669,
+   "sents": [
+    [
+     209.669,
+     210.522,
+     "Why?"
+    ],
+    [
+     210.802,
+     214.407,
+     "The standard deviation squares every distance from the average."
+    ],
+    [
+     214.687,
+     217.269,
+     "A square doesn't know which side it came from."
+    ],
+    [
+     217.549,
+     221.133,
+     "So a big winning day widens it just like a big losing day."
+    ]
+   ],
+   "end": 221.133
+  },
+  {
+   "start": 221.883,
+   "sents": [
+    [
+     221.883,
+     225.467,
+     "Sortino says: nobody complains about good surprises."
+    ],
+    [
+     225.747,
+     227.603,
+     "So it only counts the drops."
+    ],
+    [
+     227.883,
+     233.92,
+     "It uses the downside deviation: a standard deviation computed only over the losing periods."
+    ]
+   ],
+   "end": 233.92
+  },
+  {
+   "start": 234.67,
+   "sents": [
+    [
+     234.67,
+     236.227,
+     "Here's the formula."
+    ],
+    [
+     236.507,
+     241.755,
+     "Take only the periods below MAR, the minimum acceptable return, which is zero here."
+    ],
+    [
+     242.035,
+     247.881,
+     "Square how far each fell short, add them up, and divide by n d, the number of those losing periods."
+    ],
+    [
+     248.161,
+     249.931,
+     "Then take the square root."
+    ]
+   ],
+   "end": 249.931
+  },
+  {
+   "start": 250.681,
+   "sents": [
+    [
+     250.681,
+     254.095,
+     "This desk divides by n d, the losing days only."
+    ],
+    [
+     254.375,
+     257.788,
+     "The more common textbook version divides by all the days."
+    ],
+    [
+     258.068,
+     261.887,
+     "That gives a smaller downside deviation and a higher Sortino."
+    ]
+   ],
+   "end": 261.887
+  },
+  {
+   "start": 263.187,
+   "sents": [
+    [
+     263.187,
+     264.808,
+     "Back to our strategy."
+    ],
+    [
+     265.088,
+     272.512,
+     "Its losing days were small and orderly, so its downside deviation is 45 basis points, smaller than the full 60."
+    ],
+    [
+     272.792,
+     275.16,
+     "Most of the wobble came from the wins."
+    ]
+   ],
+   "end": 275.16
+  },
+  {
+   "start": 275.91,
+   "sents": [
+    [
+     275.91,
+     282.63,
+     "So 0.0004 divided by 0.0045 is 0.0889 a day."
+    ],
+    [
+     282.91,
+     289.203,
+     "Times 15.87 is about 1.41 a year, above the Sharpe of 1.06."
+    ],
+    [
+     289.483,
+     292.769,
+     "Sortino isn't charging the strategy for its good days."
+    ]
+   ],
+   "end": 292.769
+  },
+  {
+   "start": 293.519,
+   "sents": [
+    [
+     293.519,
+     294.799,
+     "Now predict."
+    ],
+    [
+     295.079,
+     298.407,
+     "Suppose all the extra wobble lands on winning days."
+    ],
+    [
+     298.687,
+     305.129,
+     "Daily sigma rises from 60 to 80 basis points, but the downside deviation stays at 45."
+    ],
+    [
+     305.409,
+     307.287,
+     "What's the yearly Sharpe now?"
+    ],
+    [
+     307.567,
+     309.252,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 309.252,
+   "ask": {
+    "q": "σ rises from 60bp to 80bp, all on winning days; downside deviation stays 45bp. New annual Sharpe?",
+    "at": 309.252,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 316.002,
+   "sents": [
+    [
+     316.002,
+     318.05,
+     "About 0.79."
+    ],
+    [
+     318.33,
+     325.989,
+     "4 over 80 is 0.05 a day, and 0.05 times 15.87 is 0.79."
+    ],
+    [
+     326.269,
+     330.898,
+     "But Sortino stays at 1.41, because it never charged for the upside."
+    ],
+    [
+     331.178,
+     334.037,
+     "That gap is exactly why Sortino exists."
+    ]
+   ],
+   "end": 334.037
+  },
+  {
+   "start": 335.337,
+   "sents": [
+    [
+     335.337,
+     338.601,
+     "The third ratio asks a completely different question."
+    ],
+    [
+     338.881,
+     340.609,
+     "Forget the typical day."
+    ],
+    [
+     340.889,
+     344.579,
+     "What was the single worst stretch this strategy ever put you through?"
+    ]
+   ],
+   "end": 344.579
+  },
+  {
+   "start": 345.329,
+   "sents": [
+    [
+     345.329,
+     349.852,
+     "That's the maximum drawdown: the worst fall from a peak to a low, start to finish."
+    ],
+    [
+     350.132,
+     352.244,
+     "It's not an average of anything."
+    ],
+    [
+     352.524,
+     354.828,
+     "It's one real event in the history."
+    ]
+   ],
+   "end": 354.828
+  },
+  {
+   "start": 355.578,
+   "sents": [
+    [
+     355.578,
+     358.735,
+     "Calmar divides the yearly growth by that worst fall."
+    ],
+    [
+     359.015,
+     362.45,
+     "On top is C A G R, the compound annual growth rate."
+    ],
+    [
+     362.73,
+     365.546,
+     "Underneath, the size of the maximum drawdown."
+    ]
+   ],
+   "end": 365.546
+  },
+  {
+   "start": 366.296,
+   "sents": [
+    [
+     366.296,
+     372.312,
+     "In the lesson's example, the strategy grows 9.5 percent a year but once fell 12 percent."
+    ],
+    [
+     372.592,
+     377.115,
+     "So Calmar is 9.5 over 12, about 0.79."
+    ]
+   ],
+   "end": 377.115
+  },
+  {
+   "start": 377.865,
+   "sents": [
+    [
+     377.865,
+     382.515,
+     "A Calmar below one means one bad stretch wiped out more than a year of gains."
+    ],
+    [
+     382.795,
+     386.315,
+     "Worth knowing, even with a respectable Sharpe sitting next to it."
+    ]
+   ],
+   "end": 386.315
+  },
+  {
+   "start": 387.615,
+   "sents": [
+    [
+     387.615,
+     389.962,
+     "Here's where Calmar earns its place."
+    ],
+    [
+     390.242,
+     393.741,
+     "Two strategies, ending in the same place over three years."
+    ],
+    [
+     394.021,
+     398.842,
+     "A wobbles moderately almost every day, but its worst fall is a shallow 6 percent."
+    ],
+    [
+     399.122,
+     402.45,
+     "B is quieter on most days, so it has the higher Sharpe."
+    ],
+    [
+     402.73,
+     405.205,
+     "But once, it crashed 45 percent."
+    ]
+   ],
+   "end": 405.205
+  },
+  {
+   "start": 405.955,
+   "sents": [
+    [
+     405.955,
+     412.056,
+     "Sharpe, built from the average wobble, barely notices that one terrible stretch among hundreds of calm days."
+    ],
+    [
+     412.336,
+     414.747,
+     "Calmar is built entirely around it."
+    ],
+    [
+     415.027,
+     417.032,
+     "So Calmar flips the ranking."
+    ]
+   ],
+   "end": 417.032
+  },
+  {
+   "start": 417.782,
+   "sents": [
+    [
+     417.782,
+     423.713,
+     "In practice, a modest Sharpe with a small worst drawdown is often more usable: easier to keep trading through."
+    ]
+   ],
+   "end": 423.713
+  },
+  {
+   "start": 424.463,
+   "sents": [
+    [
+     424.463,
+     427.108,
+     "Our worked strategy tells three stories too."
+    ],
+    [
+     427.388,
+     429.927,
+     "A solid Sharpe of 1.06."
+    ],
+    [
+     430.207,
+     434.473,
+     "A better Sortino, 1.41, because its wobble is lopsided."
+    ],
+    [
+     434.753,
+     440.385,
+     "And a Calmar of 0.79, because its worst stretch was a big slice of a year's gains."
+    ]
+   ],
+   "end": 440.385
+  },
+  {
+   "start": 441.135,
+   "sents": [
+    [
+     441.135,
+     443.055,
+     "None of them is the right one."
+    ],
+    [
+     443.335,
+     445.426,
+     "Each answers a different question."
+    ],
+    [
+     445.706,
+     449.439,
+     "The honest habit is to name the question before quoting a number."
+    ]
+   ],
+   "end": 449.439
+  },
+  {
+   "start": 450.739,
+   "sents": [
+    [
+     450.739,
+     453.363,
+     "All three ratios share one blind spot."
+    ],
+    [
+     453.643,
+     455.99,
+     "None of them knows how it was produced."
+    ]
+   ],
+   "end": 455.99
+  },
+  {
+   "start": 456.74,
+   "sents": [
+    [
+     456.74,
+     460.196,
+     "Buy 50 scratch cards and one wins a decent prize."
+    ],
+    [
+     460.476,
+     462.588,
+     "That ticket isn't magic."
+    ],
+    [
+     462.868,
+     467.113,
+     "With 50 tries, something was going to win, just from playing enough times."
+    ]
+   ],
+   "end": 467.113
+  },
+  {
+   "start": 467.863,
+   "sents": [
+    [
+     467.863,
+     477.997,
+     "A Sharpe of 1.8 looks the same on the page whether it was the only thing you ever tested, or the one winner you kept after testing 50 versions and throwing away 49."
+    ]
+   ],
+   "end": 477.997
+  },
+  {
+   "start": 478.747,
+   "sents": [
+    [
+     478.747,
+     480.709,
+     "Those are not the same claim."
+    ],
+    [
+     480.989,
+     484.595,
+     "The Deflated Sharpe Ratio is the tool that tells them apart."
+    ],
+    [
+     484.875,
+     489.376,
+     "It was published by Bailey & López de Prado in 2014."
+    ]
+   ],
+   "end": 489.376
+  },
+  {
+   "start": 490.676,
+   "sents": [
+    [
+     490.676,
+     496.116,
+     "Here are 50 simulated strategy versions with no edge at all: their true Sharpe is zero."
+    ],
+    [
+     496.396,
+     501.004,
+     "But each one, tested on a finite history, gets a lucky or unlucky score."
+    ]
+   ],
+   "end": 501.004
+  },
+  {
+   "start": 501.754,
+   "sents": [
+    [
+     501.754,
+     508.453,
+     "How spread out those scores are has a name: sigma S R, the standard deviation of the trials' own Sharpe ratios."
+    ],
+    [
+     508.733,
+     511.741,
+     "In the lesson's example it's 0.66."
+    ]
+   ],
+   "end": 511.741
+  },
+  {
+   "start": 512.491,
+   "sents": [
+    [
+     512.491,
+     514.155,
+     "Now look at the best one."
+    ],
+    [
+     514.435,
+     518.467,
+     "With zero skill anywhere, it still scores about 1.49."
+    ],
+    [
+     518.747,
+     523.12,
+     "If you kept only that one and wrote it up, it would look like a real strategy."
+    ]
+   ],
+   "end": 523.12
+  },
+  {
+   "start": 524.42,
+   "sents": [
+    [
+     524.42,
+     526.212,
+     "We don't need to simulate it."
+    ],
+    [
+     526.492,
+     533.447,
+     "A result from extreme value theory, the maths of the biggest of many draws, gives the expected best of N lucky tries."
+    ],
+    [
+     533.727,
+     535.689,
+     "It's called SR nought."
+    ]
+   ],
+   "end": 535.689
+  },
+  {
+   "start": 536.439,
+   "sents": [
+    [
+     536.439,
+     539.298,
+     "Phi inverse is the inverse normal curve."
+    ],
+    [
+     539.578,
+     547.023,
+     "Phi inverse of 0.98 asks: how many standard deviations up do you go to leave only the top 1 in 50 above you?"
+    ],
+    [
+     547.303,
+     549.287,
+     "About 2.05."
+    ]
+   ],
+   "end": 549.287
+  },
+  {
+   "start": 550.037,
+   "sents": [
+    [
+     550.037,
+     556.309,
+     "The second piece goes a little further out: one over N times e, where e is about 2.718."
+    ],
+    [
+     556.589,
+     561.539,
+     "That gives Phi inverse of 0.9926, about 2.44."
+    ]
+   ],
+   "end": 561.539
+  },
+  {
+   "start": 562.289,
+   "sents": [
+    [
+     562.289,
+     566.854,
+     "Gamma is the Euler-Mascheroni constant, 0.5772."
+    ],
+    [
+     567.134,
+     574.025,
+     "It just sets the mix: 0.4228 of the first piece, plus 0.5772 of the second."
+    ],
+    [
+     574.305,
+     577.398,
+     "That's about 2.28 standard deviations."
+    ]
+   ],
+   "end": 577.398
+  },
+  {
+   "start": 578.148,
+   "sents": [
+    [
+     578.148,
+     583.417,
+     "Multiply by the spread, 0.66, and the luck bar is about 1.50."
+    ],
+    [
+     583.697,
+     589.223,
+     "With 50 tries and zero skill, you'd expect the best to show a Sharpe of about 1.50."
+    ]
+   ],
+   "end": 589.223
+  },
+  {
+   "start": 589.973,
+   "sents": [
+    [
+     589.973,
+     591.082,
+     "Your turn."
+    ],
+    [
+     591.362,
+     597.463,
+     "What happens to this luck bar if the spread of Sharpe ratios across your trials is large, rather than small?"
+    ],
+    [
+     597.743,
+     599.365,
+     "Pause and decide."
+    ]
+   ],
+   "end": 599.365,
+   "ask": {
+    "q": "What does a larger σ_SR (more spread across the N trials) do to SR₀ and to your reported Sharpe?",
+    "at": 599.365,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 606.115,
+   "sents": [
+    [
+     606.115,
+     608.909,
+     "The whole thing is multiplied by the spread."
+    ],
+    [
+     609.189,
+     613.157,
+     "More spread gives luck more room to throw one trial far above the pack."
+    ],
+    [
+     613.437,
+     617.725,
+     "So the bar rises, and your reported Sharpe has a harder time clearing it."
+    ]
+   ],
+   "end": 617.725
+  },
+  {
+   "start": 619.025,
+   "sents": [
+    [
+     619.025,
+     621.244,
+     "Now let the number of tries change."
+    ],
+    [
+     621.524,
+     626.964,
+     "This curve is SR nought, the luck bar, for every N, with the same spread of 0.66."
+    ]
+   ],
+   "end": 626.964
+  },
+  {
+   "start": 627.714,
+   "sents": [
+    [
+     627.714,
+     631.17,
+     "Here's your reported 1.80, as a dashed line."
+    ]
+   ],
+   "end": 631.17
+  },
+  {
+   "start": 631.92,
+   "sents": [
+    [
+     631.92,
+     636.272,
+     "At 50 tries, luck alone is expected to reach about 1.50."
+    ],
+    [
+     636.552,
+     643.592,
+     "So your 1.80 clears the bar by only 0.30, not by the full 1.80 it seems to clear against zero."
+    ]
+   ],
+   "end": 643.592
+  },
+  {
+   "start": 644.342,
+   "sents": [
+    [
+     644.342,
+     646.113,
+     "And the curve keeps climbing."
+    ],
+    [
+     646.393,
+     650.787,
+     "Luck alone reaches 1.80 at about 180 tries."
+    ],
+    [
+     651.067,
+     655.313,
+     "Try 200 versions, and pure luck is expected to beat your number."
+    ],
+    [
+     655.593,
+     657.491,
+     "Your result would mean nothing."
+    ]
+   ],
+   "end": 657.491
+  },
+  {
+   "start": 658.791,
+   "sents": [
+    [
+     658.791,
+     661.266,
+     "Now we turn the gap into a probability."
+    ],
+    [
+     661.546,
+     666.41,
+     "The formula works per observation, so first both Sharpes go back into daily units."
+    ],
+    [
+     666.69,
+     675.842,
+     "Divide by the square root of 252: 1.80 becomes 0.1134, and the luck bar becomes 0.0946."
+    ]
+   ],
+   "end": 675.842
+  },
+  {
+   "start": 676.592,
+   "sents": [
+    [
+     676.592,
+     681.648,
+     "The record is ten years of daily returns: T equals 2,520."
+    ],
+    [
+     681.928,
+     686.792,
+     "The formula uses the square root of T minus one, about 50.19."
+    ],
+    [
+     687.072,
+     690.293,
+     "A longer record makes the same gap more convincing."
+    ]
+   ],
+   "end": 690.293
+  },
+  {
+   "start": 691.043,
+   "sents": [
+    [
+     691.043,
+     694.158,
+     "Next, real returns are rarely a neat bell curve."
+    ],
+    [
+     694.438,
+     699.11,
+     "Skew is lopsidedness: negative skew means the big moves are mostly losses."
+    ],
+    [
+     699.39,
+     701.63,
+     "Kurtosis measures fat tails."
+    ],
+    [
+     701.91,
+     705.259,
+     "A bell curve scores 3, and our example scores 7."
+    ]
+   ],
+   "end": 705.259
+  },
+  {
+   "start": 706.009,
+   "sents": [
+    [
+     706.009,
+     708.825,
+     "Both widen the uncertainty around a Sharpe."
+    ],
+    [
+     709.105,
+     715.932,
+     "Here's the widening term: one, minus skew times the Sharpe, plus kurtosis minus one over four, times the Sharpe squared."
+    ]
+   ],
+   "end": 715.932
+  },
+  {
+   "start": 716.682,
+   "sents": [
+    [
+     716.682,
+     720.287,
+     "With the daily Sharpe it comes to about 1.032."
+    ],
+    [
+     720.567,
+     725.239,
+     "Small, because a daily Sharpe is small, but it always pushes towards less certainty."
+    ],
+    [
+     725.519,
+     730.426,
+     "The same term already sits inside this desk's minimum track record length function."
+    ]
+   ],
+   "end": 730.426
+  },
+  {
+   "start": 731.726,
+   "sents": [
+    [
+     731.726,
+     733.155,
+     "Now assemble it."
+    ],
+    [
+     733.435,
+     737.745,
+     "On top, the gap above the luck bar, times the square root of T minus one."
+    ],
+    [
+     738.025,
+     739.987,
+     "Underneath, the widening term."
+    ]
+   ],
+   "end": 739.987
+  },
+  {
+   "start": 740.737,
+   "sents": [
+    [
+     740.737,
+     743.255,
+     "The gap is 0.0188."
+    ],
+    [
+     743.535,
+     751.897,
+     "Times 50.19, divided by 1.032, gives a score of about 0.91 standard errors above the luck bar."
+    ]
+   ],
+   "end": 751.897
+  },
+  {
+   "start": 752.647,
+   "sents": [
+    [
+     752.647,
+     755.357,
+     "Phi turns that score into a probability."
+    ],
+    [
+     755.637,
+     759.157,
+     "Phi of 0.91 is about 0.82."
+    ],
+    [
+     759.437,
+     765.261,
+     "That's the Deflated Sharpe Ratio: about an 82 percent chance that the true Sharpe is above zero."
+    ]
+   ],
+   "end": 765.261
+  },
+  {
+   "start": 766.011,
+   "sents": [
+    [
+     766.011,
+     772.283,
+     "Compare a naive test that ignores the 50 tries and just asks whether 1.8 is above zero."
+    ],
+    [
+     772.563,
+     777.896,
+     "Its score is about 5.5, a probability you can't tell from 100 percent."
+    ],
+    [
+     778.176,
+     779.563,
+     "Same backtest."
+    ],
+    [
+     779.843,
+     781.955,
+     "The whole difference is the search."
+    ]
+   ],
+   "end": 781.955
+  },
+  {
+   "start": 782.705,
+   "sents": [
+    [
+     782.705,
+     785.819,
+     "And 82 percent is not the end of the story."
+    ],
+    [
+     786.099,
+     791.283,
+     "A strategy must still pass a true out-of-sample test, on data the search never touched."
+    ],
+    [
+     791.563,
+     793.91,
+     "That's this desk's own house rule."
+    ]
+   ],
+   "end": 793.91
+  },
+  {
+   "start": 795.21,
+   "sents": [
+    [
+     795.21,
+     797.919,
+     "Everything hangs on N, the number of tries."
+    ],
+    [
+     798.199,
+     800.183,
+     "So, one more question for you."
+    ],
+    [
+     800.463,
+     804.538,
+     "Why is undercounting N one of the most damaging mistakes you can make?"
+    ],
+    [
+     804.818,
+     806.439,
+     "Pause and decide."
+    ]
+   ],
+   "end": 806.439,
+   "ask": {
+    "q": "Why is undercounting the number of trials N so damaging to a Deflated Sharpe Ratio?",
+    "at": 806.439,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 813.189,
+   "sents": [
+    [
+     813.189,
+     815.621,
+     "Because the luck bar rises with N."
+    ],
+    [
+     815.901,
+     821.256,
+     "Leave tries out, and the bar comes out too low, so the final probability comes out too high."
+    ],
+    [
+     821.536,
+     823.819,
+     "You get a falsely reassuring number."
+    ]
+   ],
+   "end": 823.819
+  },
+  {
+   "start": 824.569,
+   "sents": [
+    [
+     824.569,
+     830.905,
+     "Say a researcher logs 10 formal backtests, but nudged a threshold by feel and reran 20 more along the way."
+    ],
+    [
+     831.185,
+     837.073,
+     "Counted as 10, the luck bar is 1.04 and the DSR comes out at 99 percent."
+    ]
+   ],
+   "end": 837.073
+  },
+  {
+   "start": 837.823,
+   "sents": [
+    [
+     837.823,
+     839.935,
+     "But the honest count is 30."
+    ],
+    [
+     840.215,
+     845.207,
+     "Then the bar is 1.37, and the probability falls to 91 percent."
+    ],
+    [
+     845.487,
+     849.455,
+     "Same backtest, same 1.8, with the lesson's other inputs."
+    ]
+   ],
+   "end": 849.455
+  },
+  {
+   "start": 850.205,
+   "sents": [
+    [
+     850.205,
+     853.639,
+     "So the versions you tried by feel and threw away count too."
+    ],
+    [
+     853.919,
+     857.973,
+     "A DSR is only as honest as the log of the search behind it."
+    ]
+   ],
+   "end": 857.973
+  },
+  {
+   "start": 859.273,
+   "sents": [
+    [
+     859.273,
+     862.665,
+     "Now a real story, where every ratio looked excellent."
+    ],
+    [
+     862.945,
+     871.798,
+     "Long-Term Capital Management opened in 1994, with Nobel prize winners Myron Scholes and Robert Merton among its partners."
+    ]
+   ],
+   "end": 871.798
+  },
+  {
+   "start": 872.548,
+   "sents": [
+    [
+     872.548,
+     874.724,
+     "Its trades were convergence bets."
+    ],
+    [
+     875.004,
+     880.785,
+     "Buy the cheaper of two nearly identical bonds, sell the dearer one, and wait for the small gap to close."
+    ],
+    [
+     881.065,
+     889.513,
+     "In 1995 and 1996 it returned roughly 40 percent a year after fees, with low volatility."
+    ]
+   ],
+   "end": 889.513
+  },
+  {
+   "start": 890.263,
+   "sents": [
+    [
+     890.263,
+     897.154,
+     "Each gap was tiny, so the fund used heavy leverage: a balance sheet of the order of 25 times its capital."
+    ],
+    [
+     897.434,
+     900.421,
+     "The low measured risk made that look reasonable."
+    ]
+   ],
+   "end": 900.421
+  },
+  {
+   "start": 901.171,
+   "sents": [
+    [
+     901.171,
+     905.971,
+     "In August 1998, Russia defaulted on its domestic debt."
+    ],
+    [
+     906.251,
+     909.429,
+     "Investors ran for the safest, most liquid bonds."
+    ],
+    [
+     909.709,
+     915.149,
+     "The spreads the fund was betting would narrow widened instead, across many of its trades at once."
+    ]
+   ],
+   "end": 915.149
+  },
+  {
+   "start": 915.899,
+   "sents": [
+    [
+     915.899,
+     924.817,
+     "In September, the New York Fed brought its creditor banks together, and they put in about $3.6 billion to take over the portfolio and wind it down."
+    ],
+    [
+     925.097,
+     930.046,
+     "The fund lost roughly $4.6 billion in 1998."
+    ]
+   ],
+   "end": 930.046
+  },
+  {
+   "start": 930.796,
+   "sents": [
+    [
+     930.796,
+     933.271,
+     "The ratios weren't miscalculated."
+    ],
+    [
+     933.551,
+     936.196,
+     "They measured a sample with no storm in it."
+    ],
+    [
+     936.476,
+     939.207,
+     "This is Strategy B from earlier, for real."
+    ]
+   ],
+   "end": 939.207
+  },
+  {
+   "start": 940.507,
+   "sents": [
+    [
+     940.507,
+     943.728,
+     "This desk has its own example, running the other way."
+    ],
+    [
+     944.008,
+     955.571,
+     "A backtest of a Fibonacci-level vote portfolio, 10,190 trades from mid 2021 to 2026, reported a Sharpe ratio of 18.4."
+    ]
+   ],
+   "end": 955.571
+  },
+  {
+   "start": 956.321,
+   "sents": [
+    [
+     956.321,
+     961.185,
+     "It won 85.7 percent of trades risking one unit to make about one."
+    ],
+    [
+     961.465,
+     971.385,
+     "The paper-trading bot, over 90 days, won 39.6 percent of its 101 trades and lost $13,696 on paper."
+    ]
+   ],
+   "end": 971.385
+  },
+  {
+   "start": 972.135,
+   "sents": [
+    [
+     972.135,
+     974.545,
+     "The audit found no arithmetic error."
+    ],
+    [
+     974.825,
+     979.028,
+     "The problem sat upstream, in what counted as a fill and what a fill cost."
+    ],
+    [
+     979.308,
+     983.212,
+     "An 8 pip target was modelled with no spread paid on either leg."
+    ]
+   ],
+   "end": 983.212
+  },
+  {
+   "start": 983.962,
+   "sents": [
+    [
+     983.962,
+     987.482,
+     "And a limit order counted as filled whenever a bar touched it."
+    ],
+    [
+     987.762,
+     992.711,
+     "Live, the touches that fill are disproportionately the ones that keep going through the level."
+    ]
+   ],
+   "end": 992.711
+  },
+  {
+   "start": 993.461,
+   "sents": [
+    [
+     993.461,
+     997.984,
+     "No currency strategy sustains 85 percent wins at one to one."
+    ],
+    [
+     998.264,
+     1001.677,
+     "The Sharpe of 18.4 wasn't a measurement of edge."
+    ],
+    [
+     1001.957,
+     1003.472,
+     "It was the symptom."
+    ]
+   ],
+   "end": 1003.472
+  },
+  {
+   "start": 1004.772,
+   "sents": [
+    [
+     1004.772,
+     1008.783,
+     "Every ratio in this class is estimated from the sample you have."
+    ],
+    [
+     1009.063,
+     1014.823,
+     "It assumes that sample is a fair draw of the risks to come, with tails that have shown up at least once."
+    ]
+   ],
+   "end": 1014.823
+  },
+  {
+   "start": 1015.573,
+   "sents": [
+    [
+     1015.573,
+     1017.557,
+     "LTCM broke that."
+    ],
+    [
+     1017.837,
+     1022.039,
+     "The skew and kurtosis terms correct for tails the sample contains."
+    ],
+    [
+     1022.319,
+     1025.029,
+     "They can't repair tails it hasn't drawn yet."
+    ]
+   ],
+   "end": 1025.029
+  },
+  {
+   "start": 1025.779,
+   "sents": [
+    [
+     1025.779,
+     1031.56,
+     "The Fibonacci system broke a different assumption: that the returns were ones a live account could have earned."
+    ],
+    [
+     1031.84,
+     1035.253,
+     "A deflated Sharpe has nothing to say about a fill model."
+    ]
+   ],
+   "end": 1035.253
+  },
+  {
+   "start": 1036.553,
+   "sents": [
+    [
+     1036.553,
+     1042.377,
+     "On a professional tearsheet, the three ratios sit side by side, because none replaces the others."
+    ],
+    [
+     1042.657,
+     1047.095,
+     "Sharpe is the general-purpose comparison, when there's no known lopsidedness."
+    ]
+   ],
+   "end": 1047.095
+  },
+  {
+   "start": 1047.845,
+   "sents": [
+    [
+     1047.845,
+     1052.623,
+     "Sortino, when the payoff is known to be lopsided: option selling, trend following."
+    ]
+   ],
+   "end": 1052.623
+  },
+  {
+   "start": 1053.373,
+   "sents": [
+    [
+     1053.373,
+     1061.011,
+     "Calmar, when the audience cares most about the worst outcome: an allocator, a risk committee, or a trader who has to live through the drawdown."
+    ]
+   ],
+   "end": 1061.011
+  },
+  {
+   "start": 1061.761,
+   "sents": [
+    [
+     1061.761,
+     1068.118,
+     "The deflated Sharpe is used differently: as a gate a result must pass before anyone takes it seriously."
+    ],
+    [
+     1068.398,
+     1073.539,
+     "A grid search is built to find outliers, so its raw best Sharpe means little on its own."
+    ]
+   ],
+   "end": 1073.539
+  },
+  {
+   "start": 1074.289,
+   "sents": [
+    [
+     1074.289,
+     1080.668,
+     "The honest question after any sweep: does the best still beat what an empty search of the same shape would hand you for free?"
+    ]
+   ],
+   "end": 1080.668
+  },
+  {
+   "start": 1081.968,
+   "sents": [
+    [
+     1081.968,
+     1084.059,
+     "Let's collect the common mistakes."
+    ],
+    [
+     1084.339,
+     1089.267,
+     "First, annualising by root k when returns are linked from one period to the next."
+    ],
+    [
+     1089.547,
+     1091.339,
+     "It overstates the Sharpe."
+    ]
+   ],
+   "end": 1091.339
+  },
+  {
+   "start": 1092.089,
+   "sents": [
+    [
+     1092.089,
+     1096.313,
+     "Second, reaching for Sortino or Calmar only after the Sharpe looks bad."
+    ],
+    [
+     1096.593,
+     1099.878,
+     "Picking the flattering ratio is a small search of its own."
+    ]
+   ],
+   "end": 1099.878
+  },
+  {
+   "start": 1100.628,
+   "sents": [
+    [
+     1100.628,
+     1103.252,
+     "Third, undercounting N, as we just saw."
+    ]
+   ],
+   "end": 1103.252
+  },
+  {
+   "start": 1104.002,
+   "sents": [
+    [
+     1104.002,
+     1106.242,
+     "Fourth, near-identical trials."
+    ],
+    [
+     1106.522,
+     1112.666,
+     "A 19, 20 and 21 day lookback give almost the same curve, so there are fewer real tries than N."
+    ],
+    [
+     1112.946,
+     1117.853,
+     "A literal count is then somewhat conservative, by an amount the formula can't tell you."
+    ]
+   ],
+   "end": 1117.853
+  },
+  {
+   "start": 1118.603,
+   "sents": [
+    [
+     1118.603,
+     1121.653,
+     "And last, treating a high deflated Sharpe as proof."
+    ],
+    [
+     1121.933,
+     1126.669,
+     "It says nothing about costs, regime shifts, or data the whole search never touched."
+    ],
+    [
+     1126.949,
+     1131.92,
+     "A DSR of 0.9 on an in-sample search is still an in-sample number."
+    ]
+   ],
+   "end": 1131.92
+  },
+  {
+   "start": 1133.22,
+   "sents": [
+    [
+     1133.22,
+     1135.631,
+     "What does this desk's own record say?"
+    ],
+    [
+     1135.911,
+     1140.049,
+     "The lesson points to one evidence book entry, about backtest artefacts."
+    ],
+    [
+     1140.329,
+     1144.063,
+     "It's filed as context: a lesson learned, not a trading signal."
+    ]
+   ],
+   "end": 1144.063
+  },
+  {
+   "start": 1144.813,
+   "sents": [
+    [
+     1144.813,
+     1151.49,
+     "The Fibonacci system, 85.7 percent in backtest against 39.6 percent live."
+    ],
+    [
+     1151.77,
+     1157.658,
+     "One mean-reversion system's entire edge: its stops were not live for the first hour after entry."
+    ]
+   ],
+   "end": 1157.658
+  },
+  {
+   "start": 1158.408,
+   "sents": [
+    [
+     1158.408,
+     1165.896,
+     "A voting system, where one fix sat on top of a deeper look-ahead, leaving an honest edge of 0.23 times its cost."
+    ],
+    [
+     1166.176,
+     1171.189,
+     "And a volatility tool where 95 percent of the wins were scored before entry."
+    ]
+   ],
+   "end": 1171.189
+  },
+  {
+   "start": 1171.939,
+   "sents": [
+    [
+     1171.939,
+     1176.867,
+     "The desk's rule: before believing a curve, audit what the engine could see when it decided."
+    ],
+    [
+     1177.147,
+     1180.134,
+     "Every live bot here is graded against this list."
+    ]
+   ],
+   "end": 1180.134
+  },
+  {
+   "start": 1181.434,
+   "sents": [
+    [
+     1181.434,
+     1182.65,
+     "Let's recap."
+    ],
+    [
+     1182.93,
+     1185.085,
+     "Three ratios, three questions."
+    ],
+    [
+     1185.365,
+     1191.466,
+     "Sharpe divides by all the wobble, Sortino by the downside only, and Calmar by the single worst drawdown."
+    ],
+    [
+     1191.746,
+     1194.007,
+     "Annualise by root k, not k."
+    ]
+   ],
+   "end": 1194.007
+  },
+  {
+   "start": 1194.757,
+   "sents": [
+    [
+     1194.757,
+     1199.579,
+     "A reported Sharpe has to beat luck's best of all the versions you tried, not zero."
+    ],
+    [
+     1199.859,
+     1207.731,
+     "After 50 tries, a 1.80 clears the bar by only 0.30, and the deflated probability is about 82 percent."
+    ]
+   ],
+   "end": 1207.731
+  },
+  {
+   "start": 1208.481,
+   "sents": [
+    [
+     1208.481,
+     1213.473,
+     "And no ratio can see a storm the sample never had, or fills that could never happen."
+    ],
+    [
+     1213.753,
+     1217.358,
+     "A very high Sharpe is a reason to audit, not to celebrate."
+    ]
+   ],
+   "end": 1217.358
+  },
+  {
+   "start": 1218.108,
+   "sents": [
+    [
+     1218.108,
+     1223.399,
+     "The full lesson has a live ratio calculator, three practice rounds and the further reading."
+    ],
+    [
+     1223.679,
+     1225.108,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1225.108
+  }
+ ]
+}

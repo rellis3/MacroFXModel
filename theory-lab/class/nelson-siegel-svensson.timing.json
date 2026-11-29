@@ -1,0 +1,1910 @@
+{
+ "slug": "nelson-siegel-svensson",
+ "hash": "672f8006",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1152.141,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     6.568,
+     "In the bootstrapping class, we built a yield curve one bond at a time."
+    ],
+    [
+     6.848,
+     9.835,
+     "It reprices every bond you feed it exactly."
+    ]
+   ],
+   "end": 9.835
+  },
+  {
+   "start": 10.585,
+   "sents": [
+    [
+     10.585,
+     13.401,
+     "But exact and well behaved are different things."
+    ],
+    [
+     13.681,
+     16.795,
+     "A bootstrap only knows the maturities it was given."
+    ],
+    [
+     17.075,
+     25.694,
+     "Between two far-apart bonds, or where bonds are thin or noisy, the curve can kink, overshoot, or imply a strange forward rate nobody actually traded."
+    ]
+   ],
+   "end": 25.694
+  },
+  {
+   "start": 26.444,
+   "sents": [
+    [
+     26.444,
+     29.132,
+     "One stale quote can bend the curve around it."
+    ],
+    [
+     29.412,
+     33.465,
+     "And past the longest bond, extending the curve is close to guesswork."
+    ]
+   ],
+   "end": 33.465
+  },
+  {
+   "start": 34.215,
+   "sents": [
+    [
+     34.215,
+     36.498,
+     "Curve fitting takes a different route."
+    ],
+    [
+     36.778,
+     45.845,
+     "Pick one smooth shape that can look like any real curve, and find the few numbers that make it pass as close as possible to the bonds, without forcing it through every one."
+    ]
+   ],
+   "end": 45.845
+  },
+  {
+   "start": 47.145,
+   "sents": [
+    [
+     47.145,
+     48.553,
+     "Here's a picture."
+    ],
+    [
+     48.833,
+     51.819,
+     "Bootstrapping is like joining dots with a ruler."
+    ],
+    [
+     52.099,
+     55.875,
+     "Perfect at every dot, but the line between them can zig and zag."
+    ]
+   ],
+   "end": 55.875
+  },
+  {
+   "start": 56.625,
+   "sents": [
+    [
+     56.625,
+     59.633,
+     "Nelson-Siegel draws one smooth hill instead."
+    ],
+    [
+     59.913,
+     63.967,
+     "It passes close to all the dots, without insisting on hitting each one."
+    ]
+   ],
+   "end": 63.967
+  },
+  {
+   "start": 64.717,
+   "sents": [
+    [
+     64.717,
+     71.927,
+     "Because the hill is made from smooth pieces, with no switching from one segment to the next, there is no way for it to grow a kink."
+    ],
+    [
+     72.207,
+     75.322,
+     "That holds however sparse or noisy the bonds are."
+    ]
+   ],
+   "end": 75.322
+  },
+  {
+   "start": 76.622,
+   "sents": [
+    [
+     76.622,
+     81.017,
+     "Nearly every real yield curve, on nearly every day, is one of a few shapes."
+    ],
+    [
+     81.297,
+     82.598,
+     "Roughly flat."
+    ],
+    [
+     82.878,
+     85.225,
+     "Tilted up, which is the normal case."
+    ],
+    [
+     85.505,
+     87.51,
+     "Tilted down, an inversion."
+    ],
+    [
+     87.79,
+     90.478,
+     "Or one of those with a bump or a dip in the middle."
+    ]
+   ],
+   "end": 90.478
+  },
+  {
+   "start": 91.228,
+   "sents": [
+    [
+     91.228,
+     96.86,
+     "Charles Nelson and Andrew Siegel, in 1987, said you don't need every point."
+    ],
+    [
+     97.14,
+     99.657,
+     "Four dials describe the whole family."
+    ]
+   ],
+   "end": 99.657
+  },
+  {
+   "start": 100.407,
+   "sents": [
+    [
+     100.407,
+     104.887,
+     "Dial one, the level: how high the curve finally settles, far out in time."
+    ],
+    [
+     105.167,
+     109.391,
+     "Dial two, the slope: how far below or above that the short end starts."
+    ]
+   ],
+   "end": 109.391
+  },
+  {
+   "start": 110.141,
+   "sents": [
+    [
+     110.141,
+     114.109,
+     "Dial three, the curvature: a bump or a dip in the belly, and how big."
+    ],
+    [
+     114.389,
+     118.229,
+     "Dial four, the decay: where along the maturities that bump sits."
+    ]
+   ],
+   "end": 118.229
+  },
+  {
+   "start": 118.979,
+   "sents": [
+    [
+     118.979,
+     121.966,
+     "Turn the dials and you always get a smooth curve."
+    ],
+    [
+     122.246,
+     126.534,
+     "The price is that four dials can't match every bond to the last basis point."
+    ],
+    [
+     126.814,
+     128.35,
+     "They weren't built to."
+    ]
+   ],
+   "end": 128.35
+  },
+  {
+   "start": 129.65,
+   "sents": [
+    [
+     129.65,
+     132.637,
+     "Now let's build the formula, one piece at a time."
+    ],
+    [
+     132.917,
+     139.957,
+     "We'll use the lesson's worked numbers throughout: level 4.5%, slope minus 2, curvature 1, and decay 2."
+    ]
+   ],
+   "end": 139.957
+  },
+  {
+   "start": 140.707,
+   "sents": [
+    [
+     140.707,
+     143.053,
+     "Tau is the maturity in years."
+    ],
+    [
+     143.333,
+     146.192,
+     "Y of tau is the yield at that maturity."
+    ],
+    [
+     146.472,
+     148.243,
+     "Start with just the level."
+    ],
+    [
+     148.523,
+     152.384,
+     "A flat line at 4.5%, at every maturity."
+    ]
+   ],
+   "end": 152.384
+  },
+  {
+   "start": 153.134,
+   "sents": [
+    [
+     153.134,
+     155.353,
+     "Not very interesting on its own."
+    ],
+    [
+     155.633,
+     157.681,
+     "Real curves don't sit flat."
+    ],
+    [
+     157.961,
+     162.249,
+     "So the next two pieces bend this line, and both are built from one ingredient."
+    ]
+   ],
+   "end": 162.249
+  },
+  {
+   "start": 163.549,
+   "sents": [
+    [
+     163.549,
+     165.725,
+     "First, rescale the maturity."
+    ],
+    [
+     166.005,
+     168.906,
+     "Call x the maturity divided by lambda."
+    ],
+    [
+     169.186,
+     175.095,
+     "With lambda at 2, a one-year bond has x of 0.5, a ten-year bond has x of 5."
+    ]
+   ],
+   "end": 175.095
+  },
+  {
+   "start": 175.845,
+   "sents": [
+    [
+     175.845,
+     178.0,
+     "Now take e to the minus x."
+    ],
+    [
+     178.28,
+     181.608,
+     "E is Euler's number, about 2.718."
+    ],
+    [
+     181.888,
+     188.309,
+     "E to the minus x starts at 1 when the maturity is zero, and fades towards 0 as maturity grows."
+    ]
+   ],
+   "end": 188.309
+  },
+  {
+   "start": 189.059,
+   "sents": [
+    [
+     189.059,
+     192.153,
+     "Think of it as how much short-term behaviour is left."
+    ],
+    [
+     192.433,
+     197.169,
+     "At one year, e to the minus 0.5 is 0.6065."
+    ],
+    [
+     197.449,
+     200.905,
+     "At ten years, it's only 0.0067."
+    ],
+    [
+     201.185,
+     202.529,
+     "Almost nothing."
+    ]
+   ],
+   "end": 202.529
+  },
+  {
+   "start": 203.829,
+   "sents": [
+    [
+     203.829,
+     206.431,
+     "From that ingredient, build the slope loading."
+    ],
+    [
+     206.711,
+     209.655,
+     "A loading is a fixed shape across maturities."
+    ],
+    [
+     209.935,
+     213.327,
+     "The parameter in front says how much of that shape to add."
+    ]
+   ],
+   "end": 213.327
+  },
+  {
+   "start": 214.077,
+   "sents": [
+    [
+     214.077,
+     219.219,
+     "L starts at 1 for the shortest maturity, and fades smoothly to 0 for the longest."
+    ],
+    [
+     219.499,
+     226.048,
+     "With lambda at 2, it's 0.7870 at one year, and 0.1987 at ten years."
+    ]
+   ],
+   "end": 226.048
+  },
+  {
+   "start": 226.798,
+   "sents": [
+    [
+     226.798,
+     229.422,
+     "Now add beta one times L to the level."
+    ],
+    [
+     229.702,
+     232.582,
+     "The short end moves by the whole of beta one."
+    ],
+    [
+     232.862,
+     235.059,
+     "The long end barely moves at all."
+    ]
+   ],
+   "end": 235.059
+  },
+  {
+   "start": 235.809,
+   "sents": [
+    [
+     235.809,
+     244.108,
+     "With our numbers, the curve now starts at 4.5 minus 2, which is 2.5%, and climbs towards 4.5%."
+    ],
+    [
+     244.388,
+     246.863,
+     "A normal upward curve, from one dial."
+    ]
+   ],
+   "end": 246.863
+  },
+  {
+   "start": 248.163,
+   "sents": [
+    [
+     248.163,
+     252.515,
+     "The third piece is the curvature loading: L minus e to the minus x."
+    ],
+    [
+     252.795,
+     256.187,
+     "Two curves we already have, one taken away from the other."
+    ]
+   ],
+   "end": 256.187
+  },
+  {
+   "start": 256.937,
+   "sents": [
+    [
+     256.937,
+     260.414,
+     "At maturity zero, both are 1, so the difference is zero."
+    ],
+    [
+     260.694,
+     264.107,
+     "Far out, both are 0, so the difference is zero again."
+    ],
+    [
+     264.387,
+     269.294,
+     "In between, L fades more slowly than e to the minus x, so the gap bulges up."
+    ]
+   ],
+   "end": 269.294
+  },
+  {
+   "start": 270.044,
+   "sents": [
+    [
+     270.044,
+     273.735,
+     "So it's a single hump: zero at both ends, positive in the middle."
+    ],
+    [
+     274.015,
+     277.3,
+     "Beta two times this hump bends the belly of the curve."
+    ]
+   ],
+   "end": 277.3
+  },
+  {
+   "start": 278.05,
+   "sents": [
+    [
+     278.05,
+     282.146,
+     "A positive beta two lifts the belly above a straight short-to-long line."
+    ],
+    [
+     282.426,
+     285.242,
+     "A negative beta two digs a dip instead."
+    ]
+   ],
+   "end": 285.242
+  },
+  {
+   "start": 286.542,
+   "sents": [
+    [
+     286.542,
+     290.425,
+     "Stack the three pieces, and that's the whole Nelson-Siegel formula."
+    ]
+   ],
+   "end": 290.425
+  },
+  {
+   "start": 291.175,
+   "sents": [
+    [
+     291.175,
+     294.161,
+     "A baseline that never changes with maturity."
+    ]
+   ],
+   "end": 294.161
+  },
+  {
+   "start": 294.911,
+   "sents": [
+    [
+     294.911,
+     299.647,
+     "Plus a piece that matters a lot for short maturities and fades away for long ones."
+    ]
+   ],
+   "end": 299.647
+  },
+  {
+   "start": 300.397,
+   "sents": [
+    [
+     300.397,
+     304.131,
+     "Plus a piece that is zero at both ends but bulges in the middle."
+    ]
+   ],
+   "end": 304.131
+  },
+  {
+   "start": 304.881,
+   "sents": [
+    [
+     304.881,
+     309.723,
+     "Mix different amounts of those three, and you can draw almost any realistic yield curve."
+    ],
+    [
+     310.003,
+     312.35,
+     "Lambda sits inside every x."
+    ],
+    [
+     312.63,
+     315.766,
+     "It sets the maturity scale for both bending pieces."
+    ]
+   ],
+   "end": 315.766
+  },
+  {
+   "start": 317.066,
+   "sents": [
+    [
+     317.066,
+     319.498,
+     "Why are the dials called level and slope?"
+    ],
+    [
+     319.778,
+     324.365,
+     "Look at the two extremes of maturity, where the loadings collapse to simple numbers."
+    ]
+   ],
+   "end": 324.365
+  },
+  {
+   "start": 325.115,
+   "sents": [
+    [
+     325.115,
+     329.189,
+     "For a tiny x, e to the minus x is close to 1 minus x."
+    ],
+    [
+     329.469,
+     332.819,
+     "So 1 minus e to the minus x is close to x."
+    ],
+    [
+     333.099,
+     335.659,
+     "Divide by x, and L goes to 1."
+    ]
+   ],
+   "end": 335.659
+  },
+  {
+   "start": 336.409,
+   "sents": [
+    [
+     336.409,
+     339.118,
+     "E to the minus x also goes to 1."
+    ],
+    [
+     339.398,
+     342.939,
+     "So the curvature loading is 1 minus 1, which is zero."
+    ]
+   ],
+   "end": 342.939
+  },
+  {
+   "start": 343.689,
+   "sents": [
+    [
+     343.689,
+     347.252,
+     "The whole formula collapses to beta nought plus beta one."
+    ],
+    [
+     347.532,
+     349.857,
+     "That's the instantaneous short rate."
+    ]
+   ],
+   "end": 349.857
+  },
+  {
+   "start": 350.607,
+   "sents": [
+    [
+     350.607,
+     352.783,
+     "Here's a question from the lesson."
+    ],
+    [
+     353.063,
+     356.925,
+     "What does the sign of beta one tell you about the curve's tilt, and why?"
+    ],
+    [
+     357.205,
+     358.826,
+     "Pause and decide."
+    ]
+   ],
+   "end": 358.826,
+   "ask": {
+    "q": "What does the sign of β₁ tell you about the curve's slope, and why?",
+    "at": 358.826,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 368.576,
+   "sents": [
+    [
+     368.576,
+     373.717,
+     "The short end is beta nought plus beta one, and far out the curve settles at beta nought."
+    ],
+    [
+     373.997,
+     379.565,
+     "So a negative beta one puts the short end below the long-run level: a normal, upward curve."
+    ],
+    [
+     379.845,
+     383.429,
+     "A positive beta one puts it above: an inverted curve."
+    ],
+    [
+     383.709,
+     386.419,
+     "The sign is a literal readout of the tilt."
+    ]
+   ],
+   "end": 386.419
+  },
+  {
+   "start": 387.719,
+   "sents": [
+    [
+     387.719,
+     389.532,
+     "Now the other extreme."
+    ],
+    [
+     389.812,
+     393.801,
+     "As x grows without limit, e to the minus x goes to 0."
+    ]
+   ],
+   "end": 393.801
+  },
+  {
+   "start": 394.551,
+   "sents": [
+    [
+     394.551,
+     398.37,
+     "L is 1 minus almost nothing, divided by a huge number."
+    ],
+    [
+     398.65,
+     400.911,
+     "So L goes to 0 as well."
+    ],
+    [
+     401.191,
+     404.178,
+     "And the curvature loading is 0 minus 0."
+    ]
+   ],
+   "end": 404.178
+  },
+  {
+   "start": 404.928,
+   "sents": [
+    [
+     404.928,
+     408.469,
+     "Both bending pieces vanish, and only the level is left."
+    ],
+    [
+     408.749,
+     412.931,
+     "Beta nought is exactly where the curve settles at very long maturities."
+    ]
+   ],
+   "end": 412.931
+  },
+  {
+   "start": 413.681,
+   "sents": [
+    [
+     413.681,
+     415.665,
+     "That gives you a sanity check."
+    ],
+    [
+     415.945,
+     419.315,
+     "Beta nought on its own should be a sensible long-run rate."
+    ],
+    [
+     419.595,
+     424.374,
+     "A fit that hands you an implausible beta nought means something went wrong with the fit."
+    ],
+    [
+     424.654,
+     426.595,
+     "It's not a quirk to shrug off."
+    ]
+   ],
+   "end": 426.595
+  },
+  {
+   "start": 427.895,
+   "sents": [
+    [
+     427.895,
+     429.879,
+     "And the fourth dial, lambda."
+    ],
+    [
+     430.159,
+     433.637,
+     "It rescales the maturity axis for both bending pieces."
+    ]
+   ],
+   "end": 433.637
+  },
+  {
+   "start": 434.387,
+   "sents": [
+    [
+     434.387,
+     438.952,
+     "Shrink lambda, say to 0.5, and the hump slides towards the short end."
+    ],
+    [
+     439.232,
+     441.643,
+     "The slope loading fades faster too."
+    ]
+   ],
+   "end": 441.643
+  },
+  {
+   "start": 442.393,
+   "sents": [
+    [
+     442.393,
+     446.083,
+     "Make lambda bigger, and the hump moves out to longer maturities."
+    ],
+    [
+     446.363,
+     452.273,
+     "So lambda sets where the bump sits, and how quickly the short-end behaviour fades into the long-run level."
+    ]
+   ],
+   "end": 452.273
+  },
+  {
+   "start": 453.573,
+   "sents": [
+    [
+     453.573,
+     457.05,
+     "Now plug in numbers by hand, exactly like the lesson."
+    ],
+    [
+     457.33,
+     461.319,
+     "Level 4.5, slope minus 2, curvature 1, lambda 2."
+    ],
+    [
+     461.599,
+     463.199,
+     "The one-year yield."
+    ]
+   ],
+   "end": 463.199
+  },
+  {
+   "start": 463.949,
+   "sents": [
+    [
+     463.949,
+     465.123,
+     "Step one."
+    ],
+    [
+     465.403,
+     468.347,
+     "X is 1 over 2, which is 0.5."
+    ],
+    [
+     468.627,
+     472.979,
+     "E to the minus 0.5 is about 0.6065."
+    ]
+   ],
+   "end": 472.979
+  },
+  {
+   "start": 473.729,
+   "sents": [
+    [
+     473.729,
+     474.817,
+     "Step two."
+    ],
+    [
+     475.097,
+     482.371,
+     "L is 1 minus 0.6065, which is 0.3935, divided by 0.5."
+    ],
+    [
+     482.651,
+     485.062,
+     "That gives 0.7870."
+    ]
+   ],
+   "end": 485.062
+  },
+  {
+   "start": 485.812,
+   "sents": [
+    [
+     485.812,
+     487.689,
+     "Step three, put it together."
+    ],
+    [
+     487.969,
+     497.1,
+     "4.5, plus minus 2 times 0.7870, plus 1 times the gap, 0.7870 minus 0.6065."
+    ]
+   ],
+   "end": 497.1
+  },
+  {
+   "start": 497.85,
+   "sents": [
+    [
+     497.85,
+     501.05,
+     "The slope piece takes off 1.574."
+    ],
+    [
+     501.33,
+     504.871,
+     "The curvature piece adds back 0.1805."
+    ],
+    [
+     505.151,
+     508.927,
+     "So the one-year yield is 3.1065%."
+    ]
+   ],
+   "end": 508.927
+  },
+  {
+   "start": 510.227,
+   "sents": [
+    [
+     510.227,
+     513.235,
+     "The same arithmetic, at two, five and ten years."
+    ]
+   ],
+   "end": 513.235
+  },
+  {
+   "start": 513.985,
+   "sents": [
+    [
+     513.985,
+     517.932,
+     "At two years, x is 1, and the yield is 3.50%."
+    ],
+    [
+     518.212,
+     521.007,
+     "At five years, 4.05%."
+    ],
+    [
+     521.287,
+     523.868,
+     "At ten years, 4.29%."
+    ]
+   ],
+   "end": 523.868
+  },
+  {
+   "start": 524.618,
+   "sents": [
+    [
+     524.618,
+     529.397,
+     "Join them with the formula, and you get a smooth, upward-sloping, gently humped curve."
+    ],
+    [
+     529.677,
+     534.818,
+     "It starts at 2.5% and closes in on the 4.5% level."
+    ]
+   ],
+   "end": 534.818
+  },
+  {
+   "start": 535.568,
+   "sents": [
+    [
+     535.568,
+     542.139,
+     "At thirty years it sits at 4.4333%, almost at the level, just as the long-end limit said."
+    ],
+    [
+     542.419,
+     545.683,
+     "A whole yield curve, drawn entirely from four numbers."
+    ]
+   ],
+   "end": 545.683
+  },
+  {
+   "start": 546.983,
+   "sents": [
+    [
+     546.983,
+     549.393,
+     "Here's the lesson's prediction challenge."
+    ],
+    [
+     549.673,
+     553.684,
+     "With the worked numbers, the one-year yield is 3.11%."
+    ],
+    [
+     553.964,
+     557.292,
+     "Now flip only the slope, from minus 2 to plus 2."
+    ],
+    [
+     557.572,
+     559.62,
+     "What's the one-year yield now?"
+    ],
+    [
+     559.9,
+     561.521,
+     "Pause and decide."
+    ]
+   ],
+   "end": 561.521,
+   "ask": {
+    "q": "With β₁ flipped from −2.0 to +2.0, what is the 1-year yield?",
+    "at": 561.521,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 571.271,
+   "sents": [
+    [
+     571.271,
+     573.597,
+     "About 6.25%."
+    ],
+    [
+     573.877,
+     580.063,
+     "The slope piece was minus 2 times 0.7870, which is minus 1.574."
+    ],
+    [
+     580.343,
+     583.671,
+     "Flip the sign, and it's plus 1.574."
+    ],
+    [
+     583.951,
+     586.597,
+     "That's a swing of 3.15 points."
+    ]
+   ],
+   "end": 586.597
+  },
+  {
+   "start": 587.347,
+   "sents": [
+    [
+     587.347,
+     589.352,
+     "The curve is now inverted."
+    ],
+    [
+     589.632,
+     595.712,
+     "The short end starts at 6.5%, above the 4.5% level, and falls towards it."
+    ],
+    [
+     595.992,
+     598.232,
+     "Same machine, one dial flipped."
+    ]
+   ],
+   "end": 598.232
+  },
+  {
+   "start": 598.982,
+   "sents": [
+    [
+     598.982,
+     604.294,
+     "Out at thirty years, both versions close in on the same level, because beta nought didn't change."
+    ],
+    [
+     604.574,
+     606.451,
+     "Keep this picture in mind."
+    ],
+    [
+     606.731,
+     610.251,
+     "It's what 2022 did to real Treasuries."
+    ]
+   ],
+   "end": 610.251
+  },
+  {
+   "start": 611.551,
+   "sents": [
+    [
+     611.551,
+     613.791,
+     "Plain Nelson-Siegel has a limit."
+    ],
+    [
+     614.071,
+     617.591,
+     "Its curvature piece can make exactly one hump or one dip."
+    ],
+    [
+     617.871,
+     618.938,
+     "No more."
+    ]
+   ],
+   "end": 618.938
+  },
+  {
+   "start": 619.688,
+   "sents": [
+    [
+     619.688,
+     623.976,
+     "A rise-then-fall curve is still one hump, and Nelson-Siegel handles it."
+    ],
+    [
+     624.256,
+     631.019,
+     "But think of a near-term peak where hikes are priced, a trough further out where cuts are priced, then a rise again at the long end."
+    ],
+    [
+     631.299,
+     633.112,
+     "That's a hump and a dip."
+    ]
+   ],
+   "end": 633.112
+  },
+  {
+   "start": 633.862,
+   "sents": [
+    [
+     633.862,
+     635.291,
+     "Here's a question."
+    ],
+    [
+     635.571,
+     639.283,
+     "Could any setting of Nelson-Siegel's four dials fit that shape well?"
+    ],
+    [
+     639.563,
+     641.185,
+     "Pause and decide."
+    ]
+   ],
+   "end": 641.185,
+   "ask": {
+    "q": "Can plain Nelson-Siegel's four dials fit a curve with a hump AND a dip?",
+    "at": 641.185,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 649.935,
+   "sents": [
+    [
+     649.935,
+     650.788,
+     "No."
+    ],
+    [
+     651.068,
+     654.439,
+     "However you tune them, one curvature term gives one bump."
+    ],
+    [
+     654.719,
+     662.953,
+     "So in 1994 Lars Svensson bolted on a second curvature piece, the same shape, with its own decay dial, lambda two."
+    ]
+   ],
+   "end": 662.953
+  },
+  {
+   "start": 663.703,
+   "sents": [
+    [
+     663.703,
+     670.21,
+     "Six parameters in all: one shared level, one shared slope, and two independent humps at two different maturities."
+    ],
+    [
+     670.49,
+     673.733,
+     "Nelson-Siegel, twice, sharing a level and a slope."
+    ],
+    [
+     674.013,
+     679.175,
+     "Central banks like the ECB and the Fed use this version for the curves they publish."
+    ]
+   ],
+   "end": 679.175
+  },
+  {
+   "start": 680.475,
+   "sents": [
+    [
+     680.475,
+     682.63,
+     "So far we chose the dials."
+    ],
+    [
+     682.91,
+     686.793,
+     "In practice, you're handed real bond yields and must find the dials."
+    ],
+    [
+     687.073,
+     693.153,
+     "Like tuning a car radio until the static clears, except a computer tries thousands of settings for you."
+    ]
+   ],
+   "end": 693.153
+  },
+  {
+   "start": 693.903,
+   "sents": [
+    [
+     693.903,
+     701.049,
+     "The goal: make the gaps between the observed yields and the fitted curve as small as possible, squared and added up over all n bonds."
+    ]
+   ],
+   "end": 701.049
+  },
+  {
+   "start": 701.799,
+   "sents": [
+    [
+     701.799,
+     703.975,
+     "Here's a question from the lesson."
+    ],
+    [
+     704.255,
+     707.37,
+     "Why can't you solve this with ordinary linear regression?"
+    ],
+    [
+     707.65,
+     709.271,
+     "Pause and decide."
+    ]
+   ],
+   "end": 709.271,
+   "ask": {
+    "q": "Why is fitting Nelson-Siegel a nonlinear problem, not ordinary linear regression?",
+    "at": 709.271,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 719.021,
+   "sents": [
+    [
+     719.021,
+     724.696,
+     "If you fix lambda, the curve is just a weighted sum of fixed shapes, so the betas are linear and easy."
+    ],
+    [
+     724.976,
+     729.605,
+     "But lambda is unknown too, and it sits inside an exponential and a division."
+    ],
+    [
+     729.885,
+     733.811,
+     "That makes the whole problem nonlinear, with no closed-form answer."
+    ]
+   ],
+   "end": 733.811
+  },
+  {
+   "start": 734.561,
+   "sents": [
+    [
+     734.561,
+     736.587,
+     "So it's solved step by step."
+    ],
+    [
+     736.867,
+     740.942,
+     "Start from a guess, improve it, and stop when the squared error stops falling."
+    ],
+    [
+     741.222,
+     744.635,
+     "The Newton-Raphson and gradient descent lesson shows how."
+    ]
+   ],
+   "end": 744.635
+  },
+  {
+   "start": 745.935,
+   "sents": [
+    [
+     745.935,
+     747.301,
+     "Now the traps."
+    ],
+    [
+     747.581,
+     749.607,
+     "The hardest part is lambda."
+    ],
+    [
+     749.887,
+     757.354,
+     "The error surface can have several low points, so different starting guesses can end at visibly different lambdas with about the same fit."
+    ],
+    [
+     757.634,
+     761.709,
+     "One optimizer run isn't enough: try many starts and keep the best."
+    ]
+   ],
+   "end": 761.709
+  },
+  {
+   "start": 762.459,
+   "sents": [
+    [
+     762.459,
+     766.469,
+     "In Svensson it's worse if lambda one and lambda two end up close."
+    ],
+    [
+     766.749,
+     771.08,
+     "The two humps become almost the same shape, and the fit can't tell them apart."
+    ],
+    [
+     771.36,
+     774.453,
+     "So practitioners keep the two decay dials apart."
+    ]
+   ],
+   "end": 774.453
+  },
+  {
+   "start": 775.203,
+   "sents": [
+    [
+     775.203,
+     777.145,
+     "Next, chasing every wiggle."
+    ],
+    [
+     777.425,
+     783.483,
+     "Six parameters fitted to eight bonds is barely different from joining the dots, and the stability is gone."
+    ],
+    [
+     783.763,
+     788.841,
+     "And forcing a hump-and-dip curve into plain Nelson-Siegel will under-fit, whatever you do."
+    ]
+   ],
+   "end": 788.841
+  },
+  {
+   "start": 789.591,
+   "sents": [
+    [
+     789.591,
+     791.745,
+     "Last, a question from the lesson."
+    ],
+    [
+     792.025,
+     796.249,
+     "A fitted Svensson curve doesn't exactly reprice the bonds used to fit it."
+    ],
+    [
+     796.529,
+     799.644,
+     "Is that a red flag, or a mispriced bond to trade?"
+    ],
+    [
+     799.924,
+     801.545,
+     "Pause and decide."
+    ]
+   ],
+   "end": 801.545,
+   "ask": {
+    "q": "A fitted curve misses a bond by a little. Red flag, or a mispriced bond to trade?",
+    "at": 801.545,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 811.295,
+   "sents": [
+    [
+     811.295,
+     812.895,
+     "Neither, usually."
+    ],
+    [
+     813.175,
+     818.786,
+     "The fit was never built to reprice every bond, so a small gap is the normal cost of smoothness."
+    ],
+    [
+     819.066,
+     825.189,
+     "Trading it is trading fitting noise, unless something independent confirms it, like a truly stale quote."
+    ]
+   ],
+   "end": 825.189
+  },
+  {
+   "start": 826.489,
+   "sents": [
+    [
+     826.489,
+     828.195,
+     "First, daily curves."
+    ],
+    [
+     828.475,
+     834.811,
+     "Central banks refit a Nelson-Siegel or Svensson curve every trading day from that day's bond prices."
+    ],
+    [
+     835.091,
+     838.206,
+     "The Bank of England uses smoothing splines instead."
+    ]
+   ],
+   "end": 838.206
+  },
+  {
+   "start": 838.956,
+   "sents": [
+    [
+     838.956,
+     844.204,
+     "The ECB's euro area curve is built from bonds that are sparse at some maturities."
+    ],
+    [
+     844.484,
+     847.321,
+     "A bootstrap could kink where liquidity is thin."
+    ],
+    [
+     847.601,
+     851.399,
+     "The fitted curve changes shape gradually from day to day instead."
+    ],
+    [
+     851.679,
+     857.481,
+     "In the US, Gürkaynak, Sack and Wright built a Svensson-style Treasury curve that the Fed still updates."
+    ]
+   ],
+   "end": 857.481
+  },
+  {
+   "start": 858.231,
+   "sents": [
+    [
+     858.231,
+     860.237,
+     "Second, odd maturities."
+    ],
+    [
+     860.517,
+     867.791,
+     "A desk pricing a 17-year swap, between the usual 15 and 20-year points, reads the rate straight off the fitted curve."
+    ]
+   ],
+   "end": 867.791
+  },
+  {
+   "start": 868.541,
+   "sents": [
+    [
+     868.541,
+     869.843,
+     "Third, risk."
+    ],
+    [
+     870.123,
+     878.229,
+     "Level, slope and curvature become three numbers that say how the whole curve moved: level risk, steepener and flattener risk, and butterfly risk."
+    ],
+    [
+     878.509,
+     885.613,
+     "Principal component analysis of real curve changes tends to find those same three shapes, as the lesson on it shows."
+    ]
+   ],
+   "end": 885.613
+  },
+  {
+   "start": 886.363,
+   "sents": [
+    [
+     886.363,
+     887.899,
+     "Fourth, forecasting."
+    ],
+    [
+     888.179,
+     897.651,
+     "Diebold and Li, in 2006, treated the three fitted betas as time series, forecast each one with lambda held fixed, and rebuilt a future curve from them."
+    ]
+   ],
+   "end": 897.651
+  },
+  {
+   "start": 898.951,
+   "sents": [
+    [
+     898.951,
+     902.151,
+     "Level, slope and curvature are usually slow movers."
+    ],
+    [
+     902.431,
+     905.994,
+     "In 2022 they moved fast enough to watch."
+    ]
+   ],
+   "end": 905.994
+  },
+  {
+   "start": 906.744,
+   "sents": [
+    [
+     906.744,
+     910.755,
+     "Through 2021, the US curve had the textbook shape."
+    ],
+    [
+     911.035,
+     915.579,
+     "A short end near zero, and a 10-year yield around 1.5%."
+    ],
+    [
+     915.859,
+     918.845,
+     "A low beta nought, and a negative beta one."
+    ]
+   ],
+   "end": 918.845
+  },
+  {
+   "start": 919.595,
+   "sents": [
+    [
+     919.595,
+     924.758,
+     "Inflation built up, and in March 2022 the Fed began raising rates."
+    ],
+    [
+     925.038,
+     934.446,
+     "It moved faster than at any time since the early 1980s, including four 75bp increases in a row, from June to November."
+    ],
+    [
+     934.726,
+     939.59,
+     "By December the target range was 4.25 to 4.50%."
+    ]
+   ],
+   "end": 939.59
+  },
+  {
+   "start": 940.34,
+   "sents": [
+    [
+     940.34,
+     945.481,
+     "The 2-year yield went from about 0.7% to about 4.4%."
+    ],
+    [
+     945.761,
+     949.921,
+     "The 10-year went from about 1.5% to under 4%."
+    ],
+    [
+     950.201,
+     955.983,
+     "The short end rose more, and from July 2022 the 2-year stayed above the 10-year."
+    ]
+   ],
+   "end": 955.983
+  },
+  {
+   "start": 956.733,
+   "sents": [
+    [
+     956.733,
+     960.999,
+     "In Nelson-Siegel terms, beta one flipped from negative to positive."
+    ],
+    [
+     961.279,
+     965.674,
+     "The short end, beta nought plus beta one, now sat above the long-run level."
+    ],
+    [
+     965.954,
+     968.749,
+     "Exactly the dial we flipped a few minutes ago."
+    ]
+   ],
+   "end": 968.749
+  },
+  {
+   "start": 969.499,
+   "sents": [
+    [
+     969.499,
+     976.133,
+     "At its deepest, in 2023, the 10-year yield was roughly a full percentage point below the 2-year."
+    ],
+    [
+     976.413,
+     981.64,
+     "For holders of long bonds, 2022 was one of the worst years on record."
+    ]
+   ],
+   "end": 981.64
+  },
+  {
+   "start": 982.94,
+   "sents": [
+    [
+     982.94,
+     985.436,
+     "Then came the shape Svensson was built for."
+    ],
+    [
+     985.716,
+     991.156,
+     "Treasury bills, priced off the last hikes, yielded more than 2-year notes, which were priced for cuts."
+    ],
+    [
+     991.436,
+     993.932,
+     "Those yielded more than 10-year bonds."
+    ],
+    [
+     994.212,
+     999.332,
+     "Yet by late 2023, the 30-year yielded more than the 10-year again."
+    ]
+   ],
+   "end": 999.332
+  },
+  {
+   "start": 1000.082,
+   "sents": [
+    [
+     1000.082,
+     1003.154,
+     "A rise, a long fall, then a turn up at the long end."
+    ],
+    [
+     1003.434,
+     1007.978,
+     "One Nelson-Siegel hump can fit the rise and fall, but not the turn back up."
+    ],
+    [
+     1008.258,
+     1011.33,
+     "Svensson's second term, with its own lambda two, can."
+    ]
+   ],
+   "end": 1011.33
+  },
+  {
+   "start": 1012.08,
+   "sents": [
+    [
+     1012.08,
+     1014.213,
+     "And here's where the textbook breaks."
+    ],
+    [
+     1014.493,
+     1023.197,
+     "A Diebold-Li model fitted on the 2010s, when the short end sat near zero for years, learned a beta one that was almost always negative."
+    ],
+    [
+     1023.477,
+     1027.893,
+     "2022 was a regime change in exactly that dial."
+    ]
+   ],
+   "end": 1027.893
+  },
+  {
+   "start": 1028.643,
+   "sents": [
+    [
+     1028.643,
+     1031.715,
+     "The honest response is to separate the two jobs."
+    ],
+    [
+     1031.995,
+     1035.217,
+     "Nelson-Siegel still describes each day's curve well."
+    ],
+    [
+     1035.497,
+     1040.062,
+     "What broke was forecasting the dials as if the old regime still applied."
+    ]
+   ],
+   "end": 1040.062
+  },
+  {
+   "start": 1041.362,
+   "sents": [
+    [
+     1041.362,
+     1043.346,
+     "What has this desk tested?"
+    ],
+    [
+     1043.626,
+     1045.653,
+     "This lesson is a concept."
+    ],
+    [
+     1045.933,
+     1049.261,
+     "Nelson-Siegel isn't built or tested in this repo."
+    ]
+   ],
+   "end": 1049.261
+  },
+  {
+   "start": 1050.011,
+   "sents": [
+    [
+     1050.011,
+     1056.453,
+     "The most tempting claim, that the fitted dials can be forecast well enough to trade the curve, has not been tested here."
+    ],
+    [
+     1056.733,
+     1060.765,
+     "The lesson sets out how it would be tested, with the gate fixed in advance."
+    ]
+   ],
+   "end": 1060.765
+  },
+  {
+   "start": 1061.515,
+   "sents": [
+    [
+     1061.515,
+     1069.046,
+     "The slope flip's most famous reading, inversion as a recession call, was tested in its spread form, the 10-year minus the 2-year."
+    ],
+    [
+     1069.326,
+     1073.209,
+     "Ten inversion episodes since 1976."
+    ],
+    [
+     1073.489,
+     1076.902,
+     "A recession followed within two years after 6 of 10."
+    ],
+    [
+     1077.182,
+     1083.433,
+     "That's 60%, with a range from 31% to 83%, which includes a coin flip."
+    ]
+   ],
+   "end": 1083.433
+  },
+  {
+   "start": 1084.183,
+   "sents": [
+    [
+     1084.183,
+     1090.988,
+     "For shares, the Nasdaq a year after an inversion rose 10.5%, against 13.0% for matched months."
+    ],
+    [
+     1091.268,
+     1093.295,
+     "That could easily be chance."
+    ],
+    [
+     1093.575,
+     1097.564,
+     "And steepening episodes did worse, minus 1.1%."
+    ]
+   ],
+   "end": 1097.564
+  },
+  {
+   "start": 1098.314,
+   "sents": [
+    [
+     1098.314,
+     1100.511,
+     "So the verdict is nothing found."
+    ],
+    [
+     1100.791,
+     1103.522,
+     "Reading the flip as a sell signal fails."
+    ],
+    [
+     1103.802,
+     1106.767,
+     "And the fitted beta one itself hasn't been tested."
+    ]
+   ],
+   "end": 1106.767
+  },
+  {
+   "start": 1108.067,
+   "sents": [
+    [
+     1108.067,
+     1109.283,
+     "Let's recap."
+    ],
+    [
+     1109.563,
+     1113.553,
+     "Nelson-Siegel trades a little exact fit for a lot of stability."
+    ],
+    [
+     1113.833,
+     1116.755,
+     "Four dials draw a whole curve that can never kink."
+    ]
+   ],
+   "end": 1116.755
+  },
+  {
+   "start": 1117.505,
+   "sents": [
+    [
+     1117.505,
+     1119.233,
+     "Each dial means something."
+    ],
+    [
+     1119.513,
+     1121.839,
+     "Beta nought is the long-run level."
+    ],
+    [
+     1122.119,
+     1126.769,
+     "Beta nought plus beta one is the short end, so beta one's sign is the tilt."
+    ],
+    [
+     1127.049,
+     1130.271,
+     "Beta two sizes one hump, and lambda places it."
+    ],
+    [
+     1130.551,
+     1132.748,
+     "Svensson adds a second hump."
+    ]
+   ],
+   "end": 1132.748
+  },
+  {
+   "start": 1133.498,
+   "sents": [
+    [
+     1133.498,
+     1137.594,
+     "Fitting is nonlinear, because lambda sits inside the exponential."
+    ],
+    [
+     1137.874,
+     1143.186,
+     "Try many starts, don't trade the residuals, and trust the dials to describe more than to forecast."
+    ]
+   ],
+   "end": 1143.186
+  },
+  {
+   "start": 1143.936,
+   "sents": [
+    [
+     1143.936,
+     1148.032,
+     "The full lesson has a live curve with sliders, and three practice rounds."
+    ],
+    [
+     1148.312,
+     1149.741,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1149.741
+  }
+ ]
+}

@@ -1,0 +1,1659 @@
+{
+ "slug": "cornish-fisher-expansion",
+ "hash": "71f1dfb2",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1026.084,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.307,
+     "Let's start with a tailor."
+    ],
+    [
+     4.587,
+     10.091,
+     "For every customer, he marks the hem exactly 1.645 inches up from the floor."
+    ],
+    [
+     10.371,
+     14.936,
+     "That number is perfect for someone with perfectly average, symmetric proportions."
+    ]
+   ],
+   "end": 14.936
+  },
+  {
+   "start": 15.686,
+   "sents": [
+    [
+     15.686,
+     17.883,
+     "But most customers aren't average."
+    ],
+    [
+     18.163,
+     19.998,
+     "Some lean more one way."
+    ],
+    [
+     20.278,
+     22.966,
+     "Some have unusually long or short limbs."
+    ],
+    [
+     23.246,
+     28.643,
+     "For them, the average mark comes out a little wrong, and always in the same direction they differ."
+    ]
+   ],
+   "end": 28.643
+  },
+  {
+   "start": 29.393,
+   "sents": [
+    [
+     29.393,
+     32.508,
+     "A clever tailor keeps his tape measure and his method."
+    ],
+    [
+     32.788,
+     39.359,
+     "He only nudges that one mark, using two things he can measure: how lopsided this customer is, and how extreme."
+    ]
+   ],
+   "end": 39.359
+  },
+  {
+   "start": 40.109,
+   "sents": [
+    [
+     40.109,
+     44.695,
+     "Today's whole lesson is that nudge, done for a risk number called value at risk."
+    ],
+    [
+     44.975,
+     47.109,
+     "Keep the formula, move the mark."
+    ]
+   ],
+   "end": 47.109
+  },
+  {
+   "start": 48.409,
+   "sents": [
+    [
+     48.409,
+     52.398,
+     "You met value at risk, or VaR, in the extreme value theory class."
+    ],
+    [
+     52.678,
+     55.43,
+     "A 95% VaR is a loss line."
+    ],
+    [
+     55.71,
+     59.166,
+     "On about 19 days out of 20 you lose less than it."
+    ],
+    [
+     59.446,
+     62.219,
+     "On about 1 day in 20 you lose more."
+    ]
+   ],
+   "end": 62.219
+  },
+  {
+   "start": 62.969,
+   "sents": [
+    [
+     62.969,
+     70.095,
+     "On a picture of daily returns, the line sits at the edge of the worst 5% of days, out on the left, where the losses live."
+    ]
+   ],
+   "end": 70.095
+  },
+  {
+   "start": 70.845,
+   "sents": [
+    [
+     70.845,
+     73.575,
+     "The real question is how you find that line."
+    ],
+    [
+     73.855,
+     79.082,
+     "The most common shortcut is to assume returns follow a bell curve, and read it off a table."
+    ]
+   ],
+   "end": 79.082
+  },
+  {
+   "start": 80.382,
+   "sents": [
+    [
+     80.382,
+     82.003,
+     "Here's the shortcut."
+    ],
+    [
+     82.283,
+     85.718,
+     "The VaR equals minus mu, minus z times sigma."
+    ]
+   ],
+   "end": 85.718
+  },
+  {
+   "start": 86.468,
+   "sents": [
+    [
+     86.468,
+     89.241,
+     "Mu is the mean, the average daily return."
+    ]
+   ],
+   "end": 89.241
+  },
+  {
+   "start": 89.991,
+   "sents": [
+    [
+     89.991,
+     94.322,
+     "Sigma is the standard deviation: how much the days usually wobble."
+    ],
+    [
+     94.602,
+     97.119,
+     "You met both in the stats primer class."
+    ]
+   ],
+   "end": 97.119
+  },
+  {
+   "start": 97.869,
+   "sents": [
+    [
+     97.869,
+     100.685,
+     "And z is the mark from the bell-curve table."
+    ],
+    [
+     100.965,
+     105.275,
+     "For 95%, the tail chance, alpha, is 0.05."
+    ],
+    [
+     105.555,
+     111.357,
+     "The mark is minus 1.645: the z-score with 5% of the bell to its left."
+    ]
+   ],
+   "end": 111.357
+  },
+  {
+   "start": 112.107,
+   "sents": [
+    [
+     112.107,
+     115.329,
+     "That z is the tailor's 1.645."
+    ],
+    [
+     115.609,
+     118.105,
+     "It's the one number this lesson will nudge."
+    ]
+   ],
+   "end": 118.105
+  },
+  {
+   "start": 119.405,
+   "sents": [
+    [
+     119.405,
+     122.946,
+     "Notice z is negative, because it sits on the loss side."
+    ],
+    [
+     123.226,
+     125.167,
+     "Minus a negative adds."
+    ],
+    [
+     125.447,
+     128.626,
+     "So the loss line comes out positive, just as it should."
+    ]
+   ],
+   "end": 128.626
+  },
+  {
+   "start": 129.376,
+   "sents": [
+    [
+     129.376,
+     131.808,
+     "Take the lesson's example series."
+    ],
+    [
+     132.088,
+     135.907,
+     "The mean is zero, and sigma is 1.20% a day."
+    ]
+   ],
+   "end": 135.907
+  },
+  {
+   "start": 136.657,
+   "sents": [
+    [
+     136.657,
+     141.563,
+     "1.645 times 1.20 is 1.974."
+    ],
+    [
+     141.843,
+     147.646,
+     "So the plain bell-curve answer is a 95% VaR of 1.974%."
+    ]
+   ],
+   "end": 147.646
+  },
+  {
+   "start": 148.396,
+   "sents": [
+    [
+     148.396,
+     152.023,
+     "This formula is exact if returns really are a bell curve."
+    ],
+    [
+     152.303,
+     155.524,
+     "The rest of this class is about what to do when they aren't."
+    ]
+   ],
+   "end": 155.524
+  },
+  {
+   "start": 156.824,
+   "sents": [
+    [
+     156.824,
+     160.259,
+     "Real returns usually break the bell curve in two ways."
+    ],
+    [
+     160.539,
+     163.355,
+     "The first is lopsidedness, called skewness."
+    ],
+    [
+     163.635,
+     165.043,
+     "We'll call it S."
+    ]
+   ],
+   "end": 165.043
+  },
+  {
+   "start": 165.793,
+   "sents": [
+    [
+     165.793,
+     168.779,
+     "A bell curve is symmetric, so its skew is zero."
+    ],
+    [
+     169.059,
+     175.353,
+     "Negative skew means the nasty surprises are bigger than the nice ones, even if nice days happen more often."
+    ]
+   ],
+   "end": 175.353
+  },
+  {
+   "start": 176.103,
+   "sents": [
+    [
+     176.103,
+     177.745,
+     "That's the usual shape."
+    ],
+    [
+     178.025,
+     183.487,
+     "A currency can gap much further on a surprise devaluation than it drifts on an ordinary day."
+    ],
+    [
+     183.767,
+     185.943,
+     "Crashes are sharper than rallies."
+    ]
+   ],
+   "end": 185.943
+  },
+  {
+   "start": 187.243,
+   "sents": [
+    [
+     187.243,
+     189.291,
+     "The second way is fat tails."
+    ],
+    [
+     189.571,
+     194.072,
+     "Kurtosis measures how often really extreme days come, on either side."
+    ]
+   ],
+   "end": 194.072
+  },
+  {
+   "start": 194.822,
+   "sents": [
+    [
+     194.822,
+     197.147,
+     "A bell curve's kurtosis is 3."
+    ],
+    [
+     197.427,
+     201.353,
+     "So we subtract 3, and call what's left the excess kurtosis, K."
+    ],
+    [
+     201.633,
+     204.15,
+     "K of zero means bell-shaped tails."
+    ],
+    [
+     204.43,
+     208.441,
+     "K above zero means more extreme days than a bell curve predicts."
+    ]
+   ],
+   "end": 208.441
+  },
+  {
+   "start": 209.191,
+   "sents": [
+    [
+     209.191,
+     213.5,
+     "Zoom in on the far tail and the fat-tailed curve sits well above the bell."
+    ],
+    [
+     213.78,
+     217.172,
+     "Those are the big days the bell says should almost never come."
+    ]
+   ],
+   "end": 217.172
+  },
+  {
+   "start": 217.922,
+   "sents": [
+    [
+     217.922,
+     223.575,
+     "Daily stock-index returns, and many carry currencies, have both: negative skew and fat tails."
+    ],
+    [
+     223.855,
+     225.733,
+     "Now look back at the formula."
+    ],
+    [
+     226.013,
+     228.061,
+     "Only mu and sigma go in."
+    ],
+    [
+     228.341,
+     231.754,
+     "S and K never appear, so the shape is simply thrown away."
+    ]
+   ],
+   "end": 231.754
+  },
+  {
+   "start": 232.504,
+   "sents": [
+    [
+     232.504,
+     238.52,
+     "It's like guessing your worst day of the year from only your average day and how much your days usually wobble."
+    ],
+    [
+     238.8,
+     241.68,
+     "Fine if good and bad days are the same shape."
+    ],
+    [
+     241.96,
+     247.208,
+     "Wrong the moment the bad days are shaped differently, and wrong exactly in the tail, where VaR lives."
+    ]
+   ],
+   "end": 247.208
+  },
+  {
+   "start": 248.508,
+   "sents": [
+    [
+     248.508,
+     252.668,
+     "In 1938, Cornish and Fisher found the tailor's trick."
+    ],
+    [
+     252.948,
+     254.633,
+     "Keep the VaR formula."
+    ],
+    [
+     254.913,
+     260.161,
+     "Replace only the number that's wrong, the mark z, with an adjusted mark called z_CF."
+    ]
+   ],
+   "end": 260.161
+  },
+  {
+   "start": 260.911,
+   "sents": [
+    [
+     260.911,
+     265.583,
+     "Then drop z_CF into exactly the same formula, where z used to be."
+    ]
+   ],
+   "end": 265.583
+  },
+  {
+   "start": 266.333,
+   "sents": [
+    [
+     266.333,
+     268.381,
+     "No new distribution to fit."
+    ],
+    [
+     268.661,
+     270.624,
+     "No pipeline to rebuild."
+    ],
+    [
+     270.904,
+     276.152,
+     "Just two numbers you can already compute from your returns, the skew and the excess kurtosis."
+    ]
+   ],
+   "end": 276.152
+  },
+  {
+   "start": 277.452,
+   "sents": [
+    [
+     277.452,
+     286.113,
+     "Let's build the adjusted mark one piece at a time, with our example: skew of minus 0.5, excess kurtosis of 3, at 95%."
+    ]
+   ],
+   "end": 286.113
+  },
+  {
+   "start": 286.863,
+   "sents": [
+    [
+     286.863,
+     291.386,
+     "Start from the plain mark, z, which is minus 1.645 here."
+    ],
+    [
+     291.666,
+     294.759,
+     "If returns were truly normal, you'd stop right there."
+    ]
+   ],
+   "end": 294.759
+  },
+  {
+   "start": 295.509,
+   "sents": [
+    [
+     295.509,
+     300.245,
+     "Now add the main skew correction: z squared minus 1, times S, over 6."
+    ]
+   ],
+   "end": 300.245
+  },
+  {
+   "start": 300.995,
+   "sents": [
+    [
+     300.995,
+     304.345,
+     "z squared minus 1 is 1.706."
+    ],
+    [
+     304.625,
+     309.339,
+     "Times minus 0.5, over 6, that's minus 0.142."
+    ]
+   ],
+   "end": 309.339
+  },
+  {
+   "start": 310.089,
+   "sents": [
+    [
+     310.089,
+     312.863,
+     "Negative skew makes the mark more negative."
+    ],
+    [
+     313.143,
+     318.54,
+     "It pushes it further out into the loss tail, which is exactly what a lopsided loss side needs."
+    ]
+   ],
+   "end": 318.54
+  },
+  {
+   "start": 319.84,
+   "sents": [
+    [
+     319.84,
+     325.387,
+     "Next comes the fat-tail correction: z cubed minus 3 z, times K, over 24."
+    ]
+   ],
+   "end": 325.387
+  },
+  {
+   "start": 326.137,
+   "sents": [
+    [
+     326.137,
+     329.891,
+     "Here z cubed minus 3 z is 0.484."
+    ],
+    [
+     330.171,
+     334.054,
+     "Times 3, over 24, that's plus 0.060."
+    ]
+   ],
+   "end": 334.054
+  },
+  {
+   "start": 334.804,
+   "sents": [
+    [
+     334.804,
+     336.788,
+     "A surprise: it's positive."
+    ],
+    [
+     337.068,
+     341.441,
+     "At 95%, the fat-tail term pulls the mark slightly back in."
+    ]
+   ],
+   "end": 341.441
+  },
+  {
+   "start": 342.191,
+   "sents": [
+    [
+     342.191,
+     349.274,
+     "That's because it only pushes outward once z is bigger in size than the square root of 3, about 1.73."
+    ],
+    [
+     349.554,
+     352.967,
+     "That's past about 95.8% confidence."
+    ],
+    [
+     353.247,
+     355.871,
+     "At 95% we're just short of it."
+    ],
+    [
+     356.151,
+     358.519,
+     "Remember that, because it flips later."
+    ]
+   ],
+   "end": 358.519
+  },
+  {
+   "start": 359.819,
+   "sents": [
+    [
+     359.819,
+     363.766,
+     "The last piece is a second, smaller skew term, built from S squared."
+    ],
+    [
+     364.046,
+     366.841,
+     "Here it adds plus 0.005."
+    ]
+   ],
+   "end": 366.841
+  },
+  {
+   "start": 367.591,
+   "sents": [
+    [
+     367.591,
+     369.511,
+     "Now add the four pieces."
+    ],
+    [
+     369.791,
+     377.279,
+     "Minus 1.645, minus 0.142, plus 0.060, plus 0.005."
+    ],
+    [
+     377.559,
+     381.271,
+     "The adjusted mark is about minus 1.722."
+    ]
+   ],
+   "end": 381.271
+  },
+  {
+   "start": 382.021,
+   "sents": [
+    [
+     382.021,
+     383.706,
+     "A self-test question."
+    ],
+    [
+     383.986,
+     388.978,
+     "If a return series were perfectly normal, what would z_CF come out as, and why?"
+    ],
+    [
+     389.258,
+     390.879,
+     "Pause and decide."
+    ]
+   ],
+   "end": 390.879,
+   "ask": {
+    "q": "For a perfectly normal return series, what does z_CF equal, and why?",
+    "at": 390.879,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 399.629,
+   "sents": [
+    [
+     399.629,
+     401.784,
+     "Exactly z, the plain mark."
+    ],
+    [
+     402.064,
+     406.608,
+     "A perfect bell curve has S equal to zero and K equal to zero."
+    ],
+    [
+     406.888,
+     411.987,
+     "Every correction term is multiplied by S, K or S squared, so all three vanish."
+    ]
+   ],
+   "end": 411.987
+  },
+  {
+   "start": 412.737,
+   "sents": [
+    [
+     412.737,
+     419.393,
+     "Back to the tailor: a perfectly average customer gets a nudge of zero, and the original mark comes back untouched."
+    ]
+   ],
+   "end": 419.393
+  },
+  {
+   "start": 420.693,
+   "sents": [
+    [
+     420.693,
+     424.213,
+     "Now drop the adjusted mark into the unchanged formula."
+    ],
+    [
+     424.493,
+     432.493,
+     "Minus zero, minus minus 1.722, times 1.20%, gives a VaR of 2.066%."
+    ]
+   ],
+   "end": 432.493
+  },
+  {
+   "start": 433.243,
+   "sents": [
+    [
+     433.243,
+     435.141,
+     "Another self-test question."
+    ],
+    [
+     435.421,
+     441.075,
+     "Is minus 1.722 more or less negative than minus 1.645?"
+    ],
+    [
+     441.355,
+     443.68,
+     "And why does that make the VaR bigger?"
+    ],
+    [
+     443.96,
+     445.581,
+     "Pause and decide."
+    ]
+   ],
+   "end": 445.581,
+   "ask": {
+    "q": "Is z_CF = −1.722 more or less negative than −1.645, and why does that make VaR larger?",
+    "at": 445.581,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 454.331,
+   "sents": [
+    [
+     454.331,
+     455.675,
+     "More negative."
+    ],
+    [
+     455.955,
+     460.905,
+     "The formula subtracts z times sigma, so a more negative z adds more to the loss."
+    ],
+    [
+     461.185,
+     470.017,
+     "2.066% against 1.974%: about 4.7% bigger, from exactly the same mean and sigma."
+    ]
+   ],
+   "end": 470.017
+  },
+  {
+   "start": 470.767,
+   "sents": [
+    [
+     470.767,
+     473.711,
+     "The mean was set to zero to keep the sums clean."
+    ],
+    [
+     473.991,
+     479.217,
+     "A non-zero mean shifts both numbers by the same amount, so the comparison doesn't change."
+    ]
+   ],
+   "end": 479.217
+  },
+  {
+   "start": 480.517,
+   "sents": [
+    [
+     480.517,
+     482.885,
+     "Here's the picture of what just happened."
+    ],
+    [
+     483.165,
+     487.688,
+     "This is a left-skewed curve, shaped to match our skew of minus 0.5."
+    ],
+    [
+     487.968,
+     490.72,
+     "See the long, slow left tail, where the losses are."
+    ]
+   ],
+   "end": 490.72
+  },
+  {
+   "start": 491.47,
+   "sents": [
+    [
+     491.47,
+     495.822,
+     "The blue line is the plain bell mark, at minus 1.645."
+    ],
+    [
+     496.102,
+     498.875,
+     "It sits where an average-shaped curve would put it."
+    ]
+   ],
+   "end": 498.875
+  },
+  {
+   "start": 499.625,
+   "sents": [
+    [
+     499.625,
+     505.599,
+     "The red line is the adjusted mark, at minus 1.722, a little further into the tail."
+    ]
+   ],
+   "end": 505.599
+  },
+  {
+   "start": 506.349,
+   "sents": [
+    [
+     506.349,
+     512.663,
+     "The thin amber sliver between them is the extra tail risk that treating this curve as a perfect bell would miss."
+    ]
+   ],
+   "end": 512.663
+  },
+  {
+   "start": 513.963,
+   "sents": [
+    [
+     513.963,
+     516.715,
+     "At 95% the nudge was small."
+    ],
+    [
+     516.995,
+     520.302,
+     "Now push to 99%, with the same series."
+    ],
+    [
+     520.582,
+     524.081,
+     "The bell-curve VaR becomes 2.792%."
+    ],
+    [
+     524.361,
+     527.902,
+     "What will Cornish-Fisher give: a small nudge again, or a big one?"
+    ],
+    [
+     528.182,
+     529.59,
+     "Pause and guess."
+    ]
+   ],
+   "end": 529.59,
+   "ask": {
+    "q": "Same series at 99%: Gaussian VaR is 2.792%. What will the Cornish-Fisher VaR be?",
+    "at": 529.59,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 538.34,
+   "sents": [
+    [
+     538.34,
+     540.708,
+     "About 3.96%."
+    ],
+    [
+     540.988,
+     544.785,
+     "At 99%, z is minus 2.326."
+    ],
+    [
+     545.065,
+     548.479,
+     "The skew term grows to minus 0.368."
+    ],
+    [
+     548.759,
+     555.777,
+     "And the fat-tail term has flipped sign, to minus 0.701, because z is now past the square root of 3."
+    ]
+   ],
+   "end": 555.777
+  },
+  {
+   "start": 556.527,
+   "sents": [
+    [
+     556.527,
+     562.863,
+     "With plus 0.094 from the last term, z_CF is about minus 3.301."
+    ],
+    [
+     563.143,
+     570.013,
+     "Times 1.20%, that's 3.96%: about 42% above the bell-curve answer."
+    ]
+   ],
+   "end": 570.013
+  },
+  {
+   "start": 570.763,
+   "sents": [
+    [
+     570.763,
+     578.805,
+     "So the deeper into the tail you go, the bigger the nudge: about 5% at 95%, about 42% at 99%."
+    ],
+    [
+     579.085,
+     582.477,
+     "That's because the tail is where skew and fat tails live."
+    ]
+   ],
+   "end": 582.477
+  },
+  {
+   "start": 583.777,
+   "sents": [
+    [
+     583.777,
+     586.423,
+     "Here's where this matters on a real desk."
+    ],
+    [
+     586.703,
+     593.359,
+     "A desk runs short-volatility FX carry trades: small, steady gains most days, from the interest it earns."
+    ]
+   ],
+   "end": 593.359
+  },
+  {
+   "start": 594.109,
+   "sents": [
+    [
+     594.109,
+     597.949,
+     "Then, now and then, a sharp drawdown when a funding currency spikes."
+    ],
+    [
+     598.229,
+     602.09,
+     "The upside each day is capped, but the downside is left open."
+    ],
+    [
+     602.37,
+     605.207,
+     "That's negative skew and fat tails, built in."
+    ]
+   ],
+   "end": 605.207
+  },
+  {
+   "start": 605.957,
+   "sents": [
+    [
+     605.957,
+     610.992,
+     "The desk reports a 99% VaR the plain way, from mean and sigma alone."
+    ],
+    [
+     611.272,
+     617.203,
+     "That's pretending its returns look like a coin flip around a fair average, the opposite of their real shape."
+    ]
+   ],
+   "end": 617.203
+  },
+  {
+   "start": 617.953,
+   "sents": [
+    [
+     617.953,
+     626.23,
+     "A risk manager who feeds the desk's own skew and kurtosis into the adjusted mark gets a larger, more honest number for a really bad day."
+    ],
+    [
+     626.51,
+     629.667,
+     "No new model, just two statistics from its history."
+    ]
+   ],
+   "end": 629.667
+  },
+  {
+   "start": 630.967,
+   "sents": [
+    [
+     630.967,
+     632.738,
+     "Now the honest limits."
+    ],
+    [
+     633.018,
+     636.559,
+     "A VaR mark must rise as the confidence level rises."
+    ],
+    [
+     636.839,
+     642.898,
+     "A 99% VaR should never come out smaller than a 95% VaR on the same series."
+    ]
+   ],
+   "end": 642.898
+  },
+  {
+   "start": 643.648,
+   "sents": [
+    [
+     643.648,
+     649.259,
+     "For our example series, the adjusted VaR climbs as it should, and faster than the bell-curve line."
+    ]
+   ],
+   "end": 649.259
+  },
+  {
+   "start": 650.009,
+   "sents": [
+    [
+     650.009,
+     654.041,
+     "Now feed it an extreme skew: S of minus 3, with K of zero."
+    ],
+    [
+     654.321,
+     658.459,
+     "At 95% the VaR comes out about 2.8%."
+    ],
+    [
+     658.739,
+     662.473,
+     "At 99% it's only about 1.4%."
+    ],
+    [
+     662.753,
+     664.694,
+     "The line bends back down."
+    ]
+   ],
+   "end": 664.694
+  },
+  {
+   "start": 665.444,
+   "sents": [
+    [
+     665.444,
+     667.855,
+     "That isn't a valid answer at all."
+    ],
+    [
+     668.135,
+     670.652,
+     "It's the polynomial patch overshooting."
+    ],
+    [
+     670.932,
+     674.559,
+     "Jaschke described this failure formally in 2002."
+    ],
+    [
+     674.839,
+     679.916,
+     "Cornish-Fisher works inside a sensible range of skew and kurtosis, not everywhere."
+    ]
+   ],
+   "end": 679.916
+  },
+  {
+   "start": 681.216,
+   "sents": [
+    [
+     681.216,
+     686.165,
+     "The second limit: the adjustment is only as good as the skew and kurtosis you feed it."
+    ]
+   ],
+   "end": 686.165
+  },
+  {
+   "start": 686.915,
+   "sents": [
+    [
+     686.915,
+     689.731,
+     "Skew and kurtosis are higher-order moments."
+    ],
+    [
+     690.011,
+     695.707,
+     "From a limited sample they are notoriously noisy, far noisier than the mean or standard deviation."
+    ]
+   ],
+   "end": 695.707
+  },
+  {
+   "start": 696.457,
+   "sents": [
+    [
+     696.457,
+     704.265,
+     "Work them out from, say, 60 days, and they can be dominated by one or two extreme days, like these two red bars, instead of the true shape."
+    ]
+   ],
+   "end": 704.265
+  },
+  {
+   "start": 705.015,
+   "sents": [
+    [
+     705.015,
+     709.005,
+     "Whatever error is in S and K, the adjusted mark inherits it."
+    ]
+   ],
+   "end": 709.005
+  },
+  {
+   "start": 710.305,
+   "sents": [
+    [
+     710.305,
+     711.947,
+     "This really happened."
+    ],
+    [
+     712.227,
+     722.275,
+     "Going into 2020, the year of returns in most risk models' look-back windows was a quiet one: small sigma, few extreme days, a mild skew and kurtosis."
+    ]
+   ],
+   "end": 722.275
+  },
+  {
+   "start": 723.025,
+   "sents": [
+    [
+     723.025,
+     725.671,
+     "Then the pandemic reached Western markets."
+    ],
+    [
+     725.951,
+     735.828,
+     "On March 16, 2020, the S&P 500 fell about 12% in one session, its worst day since October 1987."
+    ],
+    [
+     736.108,
+     738.753,
+     "The VIX closed above 82, a record."
+    ]
+   ],
+   "end": 738.753
+  },
+  {
+   "start": 739.503,
+   "sents": [
+    [
+     739.503,
+     746.181,
+     "Bank desks that report a 99% daily VaR expect a loss beyond it on about 1 day in 100."
+    ],
+    [
+     746.461,
+     749.511,
+     "Many saw it far more often, bunched into a few weeks."
+    ]
+   ],
+   "end": 749.511
+  },
+  {
+   "start": 750.261,
+   "sents": [
+    [
+     750.261,
+     756.832,
+     "Under the Basel rules, too many misses in a year raise the multiplier a bank applies to its VaR when it sets capital."
+    ],
+    [
+     757.112,
+     760.589,
+     "So capital was about to rise in the middle of the crisis."
+    ],
+    [
+     760.869,
+     768.293,
+     "In April 2020, the European Central Bank temporarily cut the part of that multiplier its supervisors set."
+    ]
+   ],
+   "end": 768.293
+  },
+  {
+   "start": 769.593,
+   "sents": [
+    [
+     769.593,
+     774.009,
+     "Most banks' official VaR is historical simulation, not this formula."
+    ],
+    [
+     774.289,
+     776.38,
+     "But the problem is the same one."
+    ],
+    [
+     776.66,
+     781.311,
+     "Feed Cornish-Fisher a calm year, and z_CF sits close to the plain z."
+    ]
+   ],
+   "end": 781.311
+  },
+  {
+   "start": 782.061,
+   "sents": [
+    [
+     782.061,
+     787.906,
+     "The expansion assumes the shape stays fixed, and that the sample skew and kurtosis are good estimates."
+    ],
+    [
+     788.186,
+     790.895,
+     "March 2020 broke both."
+    ],
+    [
+     791.175,
+     799.303,
+     "The shape changed in days, and a calm window estimates those moments worst, because they're driven by the few extreme days it doesn't contain."
+    ]
+   ],
+   "end": 799.303
+  },
+  {
+   "start": 800.053,
+   "sents": [
+    [
+     800.053,
+     805.536,
+     "And a bigger K fed in after the fact would have pushed many inputs towards the range where the patch breaks."
+    ]
+   ],
+   "end": 805.536
+  },
+  {
+   "start": 806.286,
+   "sents": [
+    [
+     806.286,
+     809.294,
+     "It's like choosing an umbrella from last year's weather."
+    ],
+    [
+     809.574,
+     813.713,
+     "Last year was dry, so even allowing for storms, you pick a small one."
+    ],
+    [
+     813.993,
+     815.571,
+     "Your rule was fine."
+    ],
+    [
+     815.851,
+     818.155,
+     "It just had no storms to learn from."
+    ]
+   ],
+   "end": 818.155
+  },
+  {
+   "start": 819.455,
+   "sents": [
+    [
+     819.455,
+     821.951,
+     "So how do professionals actually use it?"
+    ],
+    [
+     822.231,
+     824.407,
+     "First, as a drop-in upgrade."
+    ],
+    [
+     824.687,
+     830.319,
+     "It only swaps z for z_CF, so it's cheap to bolt onto a bell-curve VaR that's already built."
+    ]
+   ],
+   "end": 830.319
+  },
+  {
+   "start": 831.069,
+   "sents": [
+    [
+     831.069,
+     840.499,
+     "Second, it's a standard option in risk software and the risk literature, because it's a fast way to allow for non-normal returns without refitting a whole distribution."
+    ]
+   ],
+   "end": 840.499
+  },
+  {
+   "start": 841.249,
+   "sents": [
+    [
+     841.249,
+     844.833,
+     "Third, they know it's only as good as the sample moments feeding it."
+    ],
+    [
+     845.113,
+     850.041,
+     "A short or unstable history gives an S and K that don't reflect the true shape."
+    ]
+   ],
+   "end": 850.041
+  },
+  {
+   "start": 850.791,
+   "sents": [
+    [
+     850.791,
+     855.036,
+     "And fourth, it's a stepping stone, not a replacement for full tail modelling."
+    ],
+    [
+     855.316,
+     861.375,
+     "For the really far tail, they turn to purpose-built tools, like the extreme value methods from that class."
+    ]
+   ],
+   "end": 861.375
+  },
+  {
+   "start": 862.675,
+   "sents": [
+    [
+     862.675,
+     864.04,
+     "Now the traps."
+    ],
+    [
+     864.32,
+     866.005,
+     "A self-test question."
+    ],
+    [
+     866.285,
+     872.045,
+     "A colleague says: Cornish-Fisher VaR is always more conservative, so it's always the safer number."
+    ],
+    [
+     872.325,
+     873.968,
+     "What's wrong with that?"
+    ],
+    [
+     874.248,
+     875.869,
+     "Pause and decide."
+    ]
+   ],
+   "end": 875.869,
+   "ask": {
+    "q": "Why is 'Cornish-Fisher VaR is always more conservative' wrong?",
+    "at": 875.869,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 884.619,
+   "sents": [
+    [
+     884.619,
+     888.374,
+     "The direction depends entirely on the S and K fed in."
+    ],
+    [
+     888.654,
+     893.625,
+     "A positively skewed, thin-tailed series could push z_CF towards a smaller VaR."
+    ],
+    [
+     893.905,
+     899.387,
+     "And a badly estimated S or K can push it the wrong way just as easily as the right one."
+    ]
+   ],
+   "end": 899.387
+  },
+  {
+   "start": 900.137,
+   "sents": [
+    [
+     900.137,
+     902.463,
+     "The second trap is noisy inputs."
+    ],
+    [
+     902.743,
+     907.713,
+     "Skew and kurtosis from, say, 60 days can be driven by one or two extreme days."
+    ]
+   ],
+   "end": 907.713
+  },
+  {
+   "start": 908.463,
+   "sents": [
+    [
+     908.463,
+     910.511,
+     "The third: it's still a quantile."
+    ],
+    [
+     910.791,
+     912.925,
+     "It moves where the VaR line sits."
+    ],
+    [
+     913.205,
+     916.319,
+     "It does not tell you how bad things get past the line."
+    ],
+    [
+     916.599,
+     921.847,
+     "That's what CVaR, the average of the tail, is for, as in the extreme value theory class."
+    ]
+   ],
+   "end": 921.847
+  },
+  {
+   "start": 922.597,
+   "sents": [
+    [
+     922.597,
+     929.36,
+     "And the fourth, the one we just saw: push the skew and kurtosis far enough, and the answer stops being a valid quantile at all."
+    ]
+   ],
+   "end": 929.36
+  },
+  {
+   "start": 930.66,
+   "sents": [
+    [
+     930.66,
+     932.623,
+     "What have our own tests found?"
+    ],
+    [
+     932.903,
+     936.273,
+     "Here the honest answer is: this hasn't been tested here."
+    ],
+    [
+     936.553,
+     940.905,
+     "This desk doesn't compute a Cornish-Fisher VaR, so there's no record to grade."
+    ]
+   ],
+   "end": 940.905
+  },
+  {
+   "start": 941.655,
+   "sents": [
+    [
+     941.655,
+     947.501,
+     "The Bot Audit page does show historical daily VaR at 95 and 99 for the live bots."
+    ],
+    [
+     947.781,
+     951.002,
+     "Those are the same quantiles this correction would adjust."
+    ]
+   ],
+   "end": 951.002
+  },
+  {
+   "start": 951.752,
+   "sents": [
+    [
+     951.752,
+     954.483,
+     "The lesson sets out how a fair test would work."
+    ],
+    [
+     954.763,
+     961.909,
+     "Each day, forecast a 99% VaR both ways, from the same rolling 250-day window, out of sample."
+    ],
+    [
+     962.189,
+     967.757,
+     "Then count the misses against the expected 1%, with a standard check called the Kupiec test."
+    ]
+   ],
+   "end": 967.757
+  },
+  {
+   "start": 968.507,
+   "sents": [
+    [
+     968.507,
+     973.947,
+     "Crisis windows like March 2020 would be reported apart from calm ones."
+    ],
+    [
+     974.227,
+     978.174,
+     "Until that's run, it's a well-known technique, not a tested result."
+    ]
+   ],
+   "end": 978.174
+  },
+  {
+   "start": 979.474,
+   "sents": [
+    [
+     979.474,
+     980.69,
+     "Let's recap."
+    ],
+    [
+     980.97,
+     986.218,
+     "Cornish-Fisher keeps the VaR formula and moves only the mark: z becomes z_CF."
+    ]
+   ],
+   "end": 986.218
+  },
+  {
+   "start": 986.968,
+   "sents": [
+    [
+     986.968,
+     989.997,
+     "The mark is nudged by skew and excess kurtosis."
+    ],
+    [
+     990.277,
+     992.368,
+     "With none, the nudge is zero."
+    ],
+    [
+     992.648,
+     1004.872,
+     "With our example, 1.974% becomes 2.066% at 95%, and 2.792% becomes 3.96% at 99%."
+    ]
+   ],
+   "end": 1004.872
+  },
+  {
+   "start": 1005.622,
+   "sents": [
+    [
+     1005.622,
+     1007.094,
+     "And it has limits."
+    ],
+    [
+     1007.374,
+     1009.273,
+     "Extreme inputs break it."
+    ],
+    [
+     1009.553,
+     1012.198,
+     "It only knows the tail its sample has seen."
+    ],
+    [
+     1012.478,
+     1015.422,
+     "And it's still a quantile, not the average of the tail."
+    ]
+   ],
+   "end": 1015.422
+  },
+  {
+   "start": 1016.172,
+   "sents": [
+    [
+     1016.172,
+     1021.975,
+     "The full lesson has a live calculator, three practice rounds and a March 2020 drill."
+    ],
+    [
+     1022.255,
+     1023.684,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1023.684
+  }
+ ]
+}

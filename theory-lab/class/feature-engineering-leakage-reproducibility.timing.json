@@ -1,0 +1,1791 @@
+{
+ "slug": "feature-engineering-leakage-reproducibility",
+ "hash": "fa2acdf0",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1144.995,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     4.243,
+     "Let's start with a beach."
+    ],
+    [
+     4.523,
+     8.192,
+     "Imagine a rule that predicts whether today will be a good beach day."
+    ]
+   ],
+   "end": 8.192
+  },
+  {
+   "start": 8.942,
+   "sents": [
+    [
+     8.942,
+     12.995,
+     "One of its inputs is how many people posted beach photos today."
+    ],
+    [
+     13.275,
+     17.243,
+     "In a spreadsheet of past days, that column predicts the weather beautifully."
+    ]
+   ],
+   "end": 17.243
+  },
+  {
+   "start": 17.993,
+   "sents": [
+    [
+     17.993,
+     19.743,
+     "But there are two problems."
+    ],
+    [
+     20.023,
+     26.209,
+     "First, that number isn't known until the end of the day, long after a forecaster had to make the call each morning."
+    ]
+   ],
+   "end": 26.209
+  },
+  {
+   "start": 26.959,
+   "sents": [
+    [
+     26.959,
+     29.647,
+     "Second, it's suspiciously close to the answer."
+    ],
+    [
+     29.927,
+     33.767,
+     "A sunny beach day is exactly when people post beach photos."
+    ],
+    [
+     34.047,
+     37.589,
+     "The input is partly a disguised description of the outcome."
+    ]
+   ],
+   "end": 37.589
+  },
+  {
+   "start": 38.339,
+   "sents": [
+    [
+     38.339,
+     44.248,
+     "A backtest on old data won't catch either problem, because hindsight is exactly what it smuggles in."
+    ],
+    [
+     44.528,
+     48.304,
+     "A live forecaster, working each morning, would spot both at once."
+    ]
+   ],
+   "end": 48.304
+  },
+  {
+   "start": 49.604,
+   "sents": [
+    [
+     49.604,
+     50.991,
+     "So, some words."
+    ],
+    [
+     51.271,
+     58.759,
+     "A feature is any input you feed a model: a number computed for each day, like today's volatility or a z-score of a spread."
+    ],
+    [
+     59.039,
+     62.217,
+     "A backtest is a replay of a rule on past data."
+    ]
+   ],
+   "end": 62.217
+  },
+  {
+   "start": 62.967,
+   "sents": [
+    [
+     62.967,
+     66.381,
+     "A backtest is only as honest as the features feeding it."
+    ],
+    [
+     66.661,
+     73.935,
+     "A perfect test split, with realistic costs, tells you nothing if the features used information that wasn't really available at the time."
+    ]
+   ],
+   "end": 73.935
+  },
+  {
+   "start": 74.685,
+   "sents": [
+    [
+     74.685,
+     79.016,
+     "In the walk-forward class, we saw leaks at the boundary between training and testing."
+    ],
+    [
+     79.296,
+     85.461,
+     "This class is about leaks that happen earlier, inside the features themselves, before any split even exists."
+    ]
+   ],
+   "end": 85.461
+  },
+  {
+   "start": 86.211,
+   "sents": [
+    [
+     86.211,
+     92.377,
+     "And then a second job: making sure the whole pipeline can be rebuilt months later and give the same answer."
+    ],
+    [
+     92.657,
+     94.555,
+     "That's reproducibility."
+    ]
+   ],
+   "end": 94.555
+  },
+  {
+   "start": 95.855,
+   "sents": [
+    [
+     95.855,
+     99.909,
+     "Here's the rule the whole lesson stands on, built one piece at a time."
+    ],
+    [
+     100.189,
+     103.517,
+     "A feature dated at time i is some function of data."
+    ]
+   ],
+   "end": 103.517
+  },
+  {
+   "start": 104.267,
+   "sents": [
+    [
+     104.267,
+     107.317,
+     "F of i is the feature's value on day i."
+    ],
+    [
+     107.597,
+     110.307,
+     "Little f is the recipe that computes it."
+    ],
+    [
+     110.587,
+     114.363,
+     "The whole question is which data the recipe is allowed to use."
+    ]
+   ],
+   "end": 114.363
+  },
+  {
+   "start": 115.113,
+   "sents": [
+    [
+     115.113,
+     118.035,
+     "The answer: only data known as of day i."
+    ],
+    [
+     118.315,
+     121.793,
+     "Published, observable, and in the version that existed then."
+    ],
+    [
+     122.073,
+     125.913,
+     "A data version as it stood on a given date is called a vintage."
+    ]
+   ],
+   "end": 125.913
+  },
+  {
+   "start": 126.663,
+   "sents": [
+    [
+     126.663,
+     132.807,
+     "And never data known as of i plus delta, where delta is any amount of peeking forward, however small."
+    ]
+   ],
+   "end": 132.807
+  },
+  {
+   "start": 133.557,
+   "sents": [
+    [
+     133.557,
+     140.703,
+     "Simply put: a feature is fair to use only if it could genuinely have existed, in real time, on the day it's dated to."
+    ]
+   ],
+   "end": 140.703
+  },
+  {
+   "start": 142.003,
+   "sents": [
+    [
+     142.003,
+     143.667,
+     "That sounds obvious."
+    ],
+    [
+     143.947,
+     146.187,
+     "So why does it fail all the time?"
+    ],
+    [
+     146.467,
+     152.697,
+     "Because data pipelines join tables by calendar date, not by the date the information became available."
+    ],
+    [
+     152.977,
+     155.601,
+     "And those two dates are routinely different."
+    ]
+   ],
+   "end": 155.601
+  },
+  {
+   "start": 156.351,
+   "sents": [
+    [
+     156.351,
+     157.801,
+     "Take inflation."
+    ],
+    [
+     158.081,
+     161.452,
+     "The March figure, called C P I, is labelled March."
+    ],
+    [
+     161.732,
+     167.428,
+     "A naive join pins it to the 31st of March, so every March row in the data can see it."
+    ]
+   ],
+   "end": 167.428
+  },
+  {
+   "start": 168.178,
+   "sents": [
+    [
+     168.178,
+     171.911,
+     "But the March number is actually published weeks later, in April."
+    ],
+    [
+     172.191,
+     175.029,
+     "In the lesson's example, on the 10th of April."
+    ],
+    [
+     175.309,
+     178.999,
+     "Join it there, and any row before the 10th simply doesn't have it yet."
+    ]
+   ],
+   "end": 178.999
+  },
+  {
+   "start": 179.749,
+   "sents": [
+    [
+     179.749,
+     185.744,
+     "The gap between the two is several weeks of pretend-available information, handed to every affected row."
+    ],
+    [
+     186.024,
+     190.163,
+     "The point-in-time data class covers this two-dates idea in depth."
+    ]
+   ],
+   "end": 190.163
+  },
+  {
+   "start": 191.463,
+   "sents": [
+    [
+     191.463,
+     194.215,
+     "The second idea is about stationarity."
+    ],
+    [
+     194.495,
+     202.153,
+     "A series is stationary when its average, its spread and its patterns stay roughly the same through time, instead of drifting with the calendar."
+    ]
+   ],
+   "end": 202.153
+  },
+  {
+   "start": 202.903,
+   "sents": [
+    [
+     202.903,
+     206.807,
+     "Now suppose you feed a model the raw price level of a currency pair."
+    ],
+    [
+     207.087,
+     210.522,
+     "Over most of the history, that price has drifted one way."
+    ],
+    [
+     210.802,
+     213.447,
+     "Most pairs do, over long enough windows."
+    ]
+   ],
+   "end": 213.447
+  },
+  {
+   "start": 214.197,
+   "sents": [
+    [
+     214.197,
+     216.373,
+     "Here's a question from the lesson."
+    ],
+    [
+     216.653,
+     222.499,
+     "Why can a feature like this look predictive in a backtest, without capturing any real, repeating pattern?"
+    ],
+    [
+     222.779,
+     224.4,
+     "Pause and decide."
+    ]
+   ],
+   "end": 224.4,
+   "ask": {
+    "q": "Why can a raw, trending price level look 'predictive' in a backtest without capturing any real, repeating pattern?",
+    "at": 224.4,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 232.15,
+   "sents": [
+    [
+     232.15,
+     235.243,
+     "Because the level is almost a disguised time index."
+    ],
+    [
+     235.523,
+     238.745,
+     "Knowing it tells you roughly which part of the sample you're in."
+    ],
+    [
+     239.025,
+     242.267,
+     "The model learns that later rows had higher values."
+    ],
+    [
+     242.547,
+     245.683,
+     "That's reading the page number, not predicting anything."
+    ]
+   ],
+   "end": 245.683
+  },
+  {
+   "start": 246.433,
+   "sents": [
+    [
+     246.433,
+     249.121,
+     "And it falls apart exactly when it matters."
+    ],
+    [
+     249.401,
+     255.417,
+     "Once the trend turns, or runs past the range the model was fit on, the trick stops working completely."
+    ]
+   ],
+   "end": 255.417
+  },
+  {
+   "start": 256.717,
+   "sents": [
+    [
+     256.717,
+     264.077,
+     "This is why so many standard features are changes, ratios, or z-scores against a rolling reference, rather than raw levels."
+    ]
+   ],
+   "end": 264.077
+  },
+  {
+   "start": 264.827,
+   "sents": [
+    [
+     264.827,
+     269.563,
+     "Each one is an attempt to turn a drifting series into something closer to stationary."
+    ],
+    [
+     269.843,
+     275.518,
+     "So a value seen early in the history means roughly the same thing as the same value seen late."
+    ]
+   ],
+   "end": 275.518
+  },
+  {
+   "start": 276.268,
+   "sents": [
+    [
+     276.268,
+     277.783,
+     "But there's a catch."
+    ],
+    [
+     278.063,
+     281.241,
+     "The transformation doesn't guarantee stationarity."
+    ],
+    [
+     281.521,
+     285.532,
+     "It has to be checked, with the diagnostics from the stationarity lesson."
+    ]
+   ],
+   "end": 285.532
+  },
+  {
+   "start": 286.282,
+   "sents": [
+    [
+     286.282,
+     292.639,
+     "Assuming a familiar-looking transformation fixed the problem, without checking, is itself one of the common failures."
+    ]
+   ],
+   "end": 292.639
+  },
+  {
+   "start": 293.939,
+   "sents": [
+    [
+     293.939,
+     297.054,
+     "The lesson names three specific ways a feature leaks."
+    ],
+    [
+     297.334,
+     299.467,
+     "The first is target leakage."
+    ],
+    [
+     299.747,
+     303.694,
+     "The label, or target, is the thing the model is trained to predict."
+    ],
+    [
+     303.974,
+     306.491,
+     "Say: did today close above where it opened?"
+    ]
+   ],
+   "end": 306.491
+  },
+  {
+   "start": 307.241,
+   "sents": [
+    [
+     307.241,
+     309.311,
+     "Now a question from the lesson."
+    ],
+    [
+     309.591,
+     315.671,
+     "Why is using same-day closing data to predict same-day direction leakage, rather than a fair feature?"
+    ],
+    [
+     315.951,
+     317.572,
+     "Pause and decide."
+    ]
+   ],
+   "end": 317.572,
+   "ask": {
+    "q": "Why is using same-day closing data to predict same-day direction target leakage, not a fair feature?",
+    "at": 317.572,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 325.322,
+   "sents": [
+    [
+     325.322,
+     329.866,
+     "Because both are functions of the same event: how today actually turned out."
+    ],
+    [
+     330.146,
+     332.493,
+     "The feature isn't predicting the label."
+    ],
+    [
+     332.773,
+     334.202,
+     "It's restating it."
+    ],
+    [
+     334.482,
+     338.023,
+     "So is anything measured through the close, like the day's range."
+    ]
+   ],
+   "end": 338.023
+  },
+  {
+   "start": 338.773,
+   "sents": [
+    [
+     338.773,
+     344.192,
+     "It's like a quiz asking whether the team that scored more points won, while handing you the final score."
+    ],
+    [
+     344.472,
+     348.397,
+     "The numbers sit in different columns, but they describe the same thing."
+    ]
+   ],
+   "end": 348.397
+  },
+  {
+   "start": 349.147,
+   "sents": [
+    [
+     349.147,
+     354.907,
+     "The practical test: could this feature have been known meaningfully before the outcome was largely decided?"
+    ],
+    [
+     355.187,
+     359.603,
+     "If the honest answer is, not really, they happen together, it's target leakage."
+    ]
+   ],
+   "end": 359.603
+  },
+  {
+   "start": 360.903,
+   "sents": [
+    [
+     360.903,
+     364.253,
+     "The second leak hides inside a single calculation."
+    ],
+    [
+     364.533,
+     373.151,
+     "Picture grading how unusually tall a student is for their class, using an average that includes every future class too, even kids not yet born."
+    ]
+   ],
+   "end": 373.151
+  },
+  {
+   "start": 373.901,
+   "sents": [
+    [
+     373.901,
+     377.293,
+     "That's what a z-score with full-sample statistics does."
+    ],
+    [
+     377.573,
+     385.659,
+     "A z-score asks how unusual today's reading is: today's value, minus the mean, divided by the standard deviation, the typical spread."
+    ]
+   ],
+   "end": 385.659
+  },
+  {
+   "start": 386.409,
+   "sents": [
+    [
+     386.409,
+     388.627,
+     "x of i is today's reading."
+    ],
+    [
+     388.907,
+     392.299,
+     "Mu is the mean, and sigma is the standard deviation."
+    ]
+   ],
+   "end": 392.299
+  },
+  {
+   "start": 393.049,
+   "sents": [
+    [
+     393.049,
+     395.332,
+     "The trouble is the little word full."
+    ],
+    [
+     395.612,
+     400.476,
+     "Both are computed over the entire sample, including rows that come after day i."
+    ],
+    [
+     400.756,
+     404.34,
+     "Every future extreme leaks into every past row's score."
+    ]
+   ],
+   "end": 404.34
+  },
+  {
+   "start": 405.09,
+   "sents": [
+    [
+     405.09,
+     412.663,
+     "The fix uses the same formula, with mean and spread from data up to day i only, recomputed fresh at every point in time."
+    ]
+   ],
+   "end": 412.663
+  },
+  {
+   "start": 413.963,
+   "sents": [
+    [
+     413.963,
+     416.737,
+     "Let's make it concrete with the lesson's numbers."
+    ],
+    [
+     417.017,
+     426.126,
+     "Here's a made-up spread reading over six days: 1.0, 1.2, 0.9, 1.4, then a news spike to 3.8, then 1.1."
+    ]
+   ],
+   "end": 426.126
+  },
+  {
+   "start": 426.876,
+   "sents": [
+    [
+     426.876,
+     430.503,
+     "We want a z-score for day 3, whose reading is 0.9."
+    ],
+    [
+     430.783,
+     435.753,
+     "The question it answers: how unusual is today, given only what's been seen so far?"
+    ]
+   ],
+   "end": 435.753
+  },
+  {
+   "start": 436.503,
+   "sents": [
+    [
+     436.503,
+     438.893,
+     "Here's the lesson's prediction question."
+    ],
+    [
+     439.173,
+     446.959,
+     "Compared with a score built from all six days, will the honest score, built only from days 1 to 3, be smaller or larger in size?"
+    ],
+    [
+     447.239,
+     448.861,
+     "Pause and decide."
+    ]
+   ],
+   "end": 448.861,
+   "ask": {
+    "q": "Will the honest z-score for day 3, built only from days 1 to 3, be smaller or larger in size than the full-sample one?",
+    "at": 448.861,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 456.611,
+   "sents": [
+    [
+     456.611,
+     457.656,
+     "Larger."
+    ],
+    [
+     457.936,
+     461.157,
+     "Day 3 looks more unusual using only the past."
+    ],
+    [
+     461.437,
+     468.371,
+     "The spike on day 5 hadn't happened yet, but the full-sample version lets it widen the spread, so day 3 looks ordinary."
+    ],
+    [
+     468.651,
+     469.995,
+     "Let's check both."
+    ]
+   ],
+   "end": 469.995
+  },
+  {
+   "start": 471.295,
+   "sents": [
+    [
+     471.295,
+     473.556,
+     "First, the contaminated version."
+    ],
+    [
+     473.836,
+     481.26,
+     "Using all six days, the mean is about 1.567, and the standard deviation is about 1.011."
+    ]
+   ],
+   "end": 481.26
+  },
+  {
+   "start": 482.01,
+   "sents": [
+    [
+     482.01,
+     488.133,
+     "So day 3 scores 0.9 minus 1.567, divided by 1.011."
+    ],
+    [
+     488.413,
+     491.037,
+     "That's about −0.66."
+    ],
+    [
+     491.317,
+     492.746,
+     "Fairly ordinary."
+    ]
+   ],
+   "end": 492.746
+  },
+  {
+   "start": 493.496,
+   "sents": [
+    [
+     493.496,
+     497.379,
+     "Now the point-in-time version, using only days 1 to 3."
+    ],
+    [
+     497.659,
+     504.123,
+     "The mean is about 1.033, and the standard deviation is only about 0.125."
+    ]
+   ],
+   "end": 504.123
+  },
+  {
+   "start": 504.873,
+   "sents": [
+    [
+     504.873,
+     511.145,
+     "So day 3 scores 0.9 minus 1.033, divided by 0.125."
+    ],
+    [
+     511.425,
+     513.921,
+     "That's about −1.07."
+    ],
+    [
+     514.201,
+     515.886,
+     "Clearly unusual."
+    ]
+   ],
+   "end": 515.886
+  },
+  {
+   "start": 516.636,
+   "sents": [
+    [
+     516.636,
+     519.175,
+     "Same reading, same day, a different signal."
+    ],
+    [
+     519.455,
+     528.18,
+     "A model trained on the first version is fed a future-informed idea of how unusual every day was, one no live system could ever have produced."
+    ]
+   ],
+   "end": 528.18
+  },
+  {
+   "start": 529.48,
+   "sents": [
+    [
+     529.48,
+     531.997,
+     "Try one from the lesson's practice rounds."
+    ],
+    [
+     532.277,
+     539.445,
+     "The series is 2.0, 2.4, 2.2, 2.6, then a one-off drop to 0.4, then 2.3."
+    ],
+    [
+     539.725,
+     542.627,
+     "We're scoring day 4, which reads 2.6."
+    ]
+   ],
+   "end": 542.627
+  },
+  {
+   "start": 543.377,
+   "sents": [
+    [
+     543.377,
+     549.691,
+     "With all six days, the mean is 1.983 and the standard deviation 0.731."
+    ],
+    [
+     549.971,
+     553.491,
+     "So the contaminated score is about 0.84."
+    ]
+   ],
+   "end": 553.491
+  },
+  {
+   "start": 554.241,
+   "sents": [
+    [
+     554.241,
+     560.983,
+     "With days 1 to 4 only, the mean is 2.300 and the standard deviation 0.224."
+    ],
+    [
+     561.263,
+     566.745,
+     "So the honest score is 2.6 minus 2.3, divided by 0.224."
+    ],
+    [
+     567.025,
+     568.945,
+     "About 1.34."
+    ]
+   ],
+   "end": 568.945
+  },
+  {
+   "start": 569.695,
+   "sents": [
+    [
+     569.695,
+     571.935,
+     "Again the future muted the reading."
+    ],
+    [
+     572.215,
+     577.57,
+     "The lesson's third round goes further: there the future spike flips the sign of the score altogether."
+    ]
+   ],
+   "end": 577.57
+  },
+  {
+   "start": 578.87,
+   "sents": [
+    [
+     578.87,
+     582.177,
+     "You might ask: didn't the walk-forward class already cover this?"
+    ],
+    [
+     582.457,
+     583.566,
+     "Not quite."
+    ],
+    [
+     583.846,
+     589.435,
+     "That leak lives at the boundary, where a window on one side of the train-test split reaches into the other."
+    ]
+   ],
+   "end": 589.435
+  },
+  {
+   "start": 590.185,
+   "sents": [
+    [
+     590.185,
+     595.967,
+     "Full-sample z-scoring is the same underlying mistake, using data from the wrong time."
+    ],
+    [
+     596.247,
+     600.556,
+     "But it happens inside the feature column itself, one feature at a time."
+    ]
+   ],
+   "end": 600.556
+  },
+  {
+   "start": 601.306,
+   "sents": [
+    [
+     601.306,
+     605.295,
+     "So it can contaminate the data before any split is even applied."
+    ],
+    [
+     605.575,
+     611.485,
+     "Every row has already baked in the full historical range, extremes that hadn't happened yet included."
+    ]
+   ],
+   "end": 611.485
+  },
+  {
+   "start": 612.235,
+   "sents": [
+    [
+     612.235,
+     615.029,
+     "That's why fixing the split alone would not fix it."
+    ],
+    [
+     615.309,
+     620.621,
+     "The cure is the same discipline, use data up to i only, applied one column at a time."
+    ]
+   ],
+   "end": 620.621
+  },
+  {
+   "start": 621.921,
+   "sents": [
+    [
+     621.921,
+     624.887,
+     "The third leak is on a different axis entirely."
+    ],
+    [
+     625.167,
+     630.948,
+     "Picture judging how risky small businesses are by interviewing only owners still in business today."
+    ]
+   ],
+   "end": 630.948
+  },
+  {
+   "start": 631.698,
+   "sents": [
+    [
+     631.698,
+     634.642,
+     "You'd miss everyone whose business already failed."
+    ],
+    [
+     634.922,
+     638.89,
+     "And they are exactly the stories that would tell you most about the real risk."
+    ]
+   ],
+   "end": 638.89
+  },
+  {
+   "start": 639.64,
+   "sents": [
+    [
+     639.64,
+     643.757,
+     "In trading, the universe is the list of instruments a test includes."
+    ],
+    [
+     644.037,
+     652.571,
+     "A list of all currency pairs, built today, silently leaves out anything that was delisted, devalued in a peg collapse, defaulted or discontinued."
+    ]
+   ],
+   "end": 652.571
+  },
+  {
+   "start": 653.321,
+   "sents": [
+    [
+     653.321,
+     656.201,
+     "This isn't a leak in what any row contains."
+    ],
+    [
+     656.481,
+     659.083,
+     "It's a leak in which rows exist at all."
+    ],
+    [
+     659.363,
+     665.934,
+     "The point-in-time data class covers survivorship bias in depth, so here we'll just see what it does to a strategy."
+    ]
+   ],
+   "end": 665.934
+  },
+  {
+   "start": 667.234,
+   "sents": [
+    [
+     667.234,
+     669.367,
+     "Here's the lesson's scenario."
+    ],
+    [
+     669.647,
+     673.039,
+     "A researcher builds an emerging-market carry strategy."
+    ],
+    [
+     673.319,
+     676.903,
+     "Rank a basket of EM currencies by interest-rate gap."
+    ],
+    [
+     677.183,
+     680.874,
+     "Go long the top three, short the bottom three, rebalance monthly."
+    ]
+   ],
+   "end": 680.874
+  },
+  {
+   "start": 681.624,
+   "sents": [
+    [
+     681.624,
+     686.232,
+     "The currency list comes from a data vendor's current list of EM FX pairs."
+    ],
+    [
+     686.512,
+     693.808,
+     "Over 20 years, the backtest shows a strong, steady Sharpe ratio, that's return per unit of risk, with only modest drawdowns."
+    ]
+   ],
+   "end": 693.808
+  },
+  {
+   "start": 694.558,
+   "sents": [
+    [
+     694.558,
+     699.401,
+     "But several currencies that really were in the carry universe are not on today's list."
+    ],
+    [
+     699.681,
+     705.227,
+     "They were pegged then violently devalued, stopped trading freely, or were replaced after a crisis."
+    ]
+   ],
+   "end": 705.227
+  },
+  {
+   "start": 705.977,
+   "sents": [
+    [
+     705.977,
+     707.833,
+     "Those aren't random gaps."
+    ],
+    [
+     708.113,
+     713.596,
+     "A peg collapsing after a spell of attractive carry is close to the textbook carry-trade failure."
+    ],
+    [
+     713.876,
+     717.012,
+     "The backtest quietly excluded its own worst cases."
+    ]
+   ],
+   "end": 717.012
+  },
+  {
+   "start": 717.762,
+   "sents": [
+    [
+     717.762,
+     722.583,
+     "And notice: the feature maths and the validation split could both be entirely correct."
+    ],
+    [
+     722.863,
+     724.762,
+     "The universe alone did it."
+    ]
+   ],
+   "end": 724.762
+  },
+  {
+   "start": 726.062,
+   "sents": [
+    [
+     726.062,
+     729.347,
+     "Now the second half of the lesson: reproducibility."
+    ],
+    [
+     729.627,
+     736.411,
+     "Can this exact result be regenerated months later, by someone else, or by you after you've forgotten the details?"
+    ],
+    [
+     736.691,
+     739.209,
+     "It needs no new maths, just two habits."
+    ]
+   ],
+   "end": 739.209
+  },
+  {
+   "start": 739.959,
+   "sents": [
+    [
+     739.959,
+     745.591,
+     "A result depends on three things: which data, which code, and which parameter values, the settings."
+    ]
+   ],
+   "end": 745.591
+  },
+  {
+   "start": 746.341,
+   "sents": [
+    [
+     746.341,
+     749.562,
+     "Version control tells you which script produced a number."
+    ],
+    [
+     749.842,
+     759.421,
+     "But if the data is silently updated, say a vendor revises history or a bug fix changes a column, the same script gives a different answer, with no record of why."
+    ]
+   ],
+   "end": 759.421
+  },
+  {
+   "start": 760.171,
+   "sents": [
+    [
+     760.171,
+     766.72,
+     "The habit: snapshot the exact data version, code commit and settings file together whenever you report a result."
+    ],
+    [
+     767.0,
+     771.203,
+     "Then rerun this means something concrete, not rerun approximately this."
+    ]
+   ],
+   "end": 771.203
+  },
+  {
+   "start": 772.503,
+   "sents": [
+    [
+     772.503,
+     774.977,
+     "The second habit is about revisions."
+    ],
+    [
+     775.257,
+     777.668,
+     "Many series change after the fact."
+    ],
+    [
+     777.948,
+     781.639,
+     "A macro release gets a first print, then later revisions."
+    ],
+    [
+     781.919,
+     784.457,
+     "Company financials get restated."
+    ],
+    [
+     784.737,
+     786.849,
+     "Even prices get adjusted."
+    ]
+   ],
+   "end": 786.849
+  },
+  {
+   "start": 787.599,
+   "sents": [
+    [
+     787.599,
+     789.519,
+     "A question from the lesson."
+    ],
+    [
+     789.799,
+     795.026,
+     "Why isn't storing the current version of a historical series enough to reproduce a backtest?"
+    ],
+    [
+     795.306,
+     796.927,
+     "Pause and decide."
+    ]
+   ],
+   "end": 796.927,
+   "ask": {
+    "q": "Why isn't storing 'the current version' of a historical data series enough for reproducibility?",
+    "at": 796.927,
+    "wait": 7.0
+   }
+  },
+  {
+   "start": 804.677,
+   "sents": [
+    [
+     804.677,
+     809.691,
+     "Because a live system in December only had December's first, unrevised numbers."
+    ],
+    [
+     809.971,
+     816.627,
+     "A feature computed as of December from today's revised data is not the feature that system could have computed."
+    ]
+   ],
+   "end": 816.627
+  },
+  {
+   "start": 817.377,
+   "sents": [
+    [
+     817.377,
+     822.091,
+     "The fix is an archive of snapshots: the data exactly as it stood at each date."
+    ],
+    [
+     822.371,
+     824.846,
+     "Not just the latest copy of the history."
+    ]
+   ],
+   "end": 824.846
+  },
+  {
+   "start": 825.596,
+   "sents": [
+    [
+     825.596,
+     826.727,
+     "And the trap."
+    ],
+    [
+     827.007,
+     831.636,
+     "The data hasn't changed since I ran this is rarely true for macro series."
+    ],
+    [
+     831.916,
+     834.86,
+     "Silent revisions are the norm, not the exception."
+    ]
+   ],
+   "end": 834.86
+  },
+  {
+   "start": 836.16,
+   "sents": [
+    [
+     836.16,
+     839.403,
+     "The best-known case came from economics, not trading."
+    ],
+    [
+     839.683,
+     847.149,
+     "In 2010, Carmen Reinhart and Kenneth Rogoff, two highly respected economists, published Growth in a Time of Debt."
+    ]
+   ],
+   "end": 847.149
+  },
+  {
+   "start": 847.899,
+   "sents": [
+    [
+     847.899,
+     855.217,
+     "Its headline: advanced economies with public debt above 90% of their output, or GDP, grew markedly slower."
+    ],
+    [
+     855.497,
+     861.129,
+     "In their data, average growth was slightly negative, about −0.1% a year."
+    ],
+    [
+     861.409,
+     867.958,
+     "After 2008, that 90% figure was cited widely as a threshold in the austerity debate."
+    ]
+   ],
+   "end": 867.958
+  },
+  {
+   "start": 868.708,
+   "sents": [
+    [
+     868.708,
+     877.988,
+     "In 2013, Thomas Herndon, a graduate student at the University of Massachusetts Amherst, tried to reproduce it for a class assignment, and couldn't."
+    ],
+    [
+     878.268,
+     880.167,
+     "He asked for their spreadsheet."
+    ]
+   ],
+   "end": 880.167
+  },
+  {
+   "start": 880.917,
+   "sents": [
+    [
+     880.917,
+     884.949,
+     "With his professors Michael Ash and Robert Pollin, he found three things."
+    ],
+    [
+     885.229,
+     891.458,
+     "An average left out the first five countries in the list: Australia, Austria, Belgium, Canada and Denmark."
+    ],
+    [
+     891.738,
+     894.234,
+     "Some available years had been excluded."
+    ]
+   ],
+   "end": 894.234
+  },
+  {
+   "start": 894.984,
+   "sents": [
+    [
+     894.984,
+     899.187,
+     "And each country's high-debt episode counted equally, whatever its length."
+    ],
+    [
+     899.467,
+     906.293,
+     "New Zealand's single year at −7.6% weighed as much as the United Kingdom's nineteen years."
+    ]
+   ],
+   "end": 906.293
+  },
+  {
+   "start": 907.043,
+   "sents": [
+    [
+     907.043,
+     914.019,
+     "Corrected, average growth above 90% came out at about 2.2%: slower than at lower debt, but no cliff."
+    ],
+    [
+     914.299,
+     919.206,
+     "Reinhart and Rogoff acknowledged the spreadsheet error, and defended their other choices."
+    ]
+   ],
+   "end": 919.206
+  },
+  {
+   "start": 920.506,
+   "sents": [
+    [
+     920.506,
+     921.935,
+     "Here's the twist."
+    ],
+    [
+     922.215,
+     928.722,
+     "Reinhart and Rogoff could rerun their own spreadsheet and get −0.1% every single time."
+    ],
+    [
+     929.002,
+     931.797,
+     "It was perfectly reproducible, and still wrong."
+    ]
+   ],
+   "end": 931.797
+  },
+  {
+   "start": 932.547,
+   "sents": [
+    [
+     932.547,
+     937.027,
+     "Reproducing your own result catches drift: data or code that changed."
+    ],
+    [
+     937.307,
+     943.28,
+     "Only an independent rebuild from the raw data catches a mistake baked into the procedure itself."
+    ]
+   ],
+   "end": 943.28
+  },
+  {
+   "start": 944.03,
+   "sents": [
+    [
+     944.03,
+     946.654,
+     "Two of the three problems weren't errors at all."
+    ],
+    [
+     946.934,
+     950.411,
+     "They were choices: which rows to include, and how to weight them."
+    ],
+    [
+     950.691,
+     954.659,
+     "The same kind of choice as which currencies are in a carry universe."
+    ],
+    [
+     954.939,
+     958.353,
+     "And they can only be argued about once someone else can see them."
+    ]
+   ],
+   "end": 958.353
+  },
+  {
+   "start": 959.103,
+   "sents": [
+    [
+     959.103,
+     964.223,
+     "So the unit that matters is the whole pipeline, handed to someone who can disagree with it."
+    ]
+   ],
+   "end": 964.223
+  },
+  {
+   "start": 965.523,
+   "sents": [
+    [
+     965.523,
+     968.189,
+     "So what does this desk's own record say?"
+    ],
+    [
+     968.469,
+     974.123,
+     "The evidence book files these under context: a base rate to check against, not a trading signal."
+    ],
+    [
+     974.403,
+     979.245,
+     "The claim: a backtest that looks too good has a bug, usually in what it was allowed to see."
+    ]
+   ],
+   "end": 979.245
+  },
+  {
+   "start": 979.995,
+   "sents": [
+    [
+     979.995,
+     985.478,
+     "A volatility tool: 95% of its wins were scored before the trade was even entered."
+    ],
+    [
+     985.758,
+     993.523,
+     "Another bot, the Fib Atlas, showed an 85.7% win rate in backtest, against 39.6% live."
+    ]
+   ],
+   "end": 993.523
+  },
+  {
+   "start": 994.273,
+   "sents": [
+    [
+     994.273,
+     998.54,
+     "A voting system: a survivorship fix sat on top of a deeper lookahead."
+    ],
+    [
+     998.82,
+     1002.212,
+     "The honest edge was 0.23 times its cost."
+    ],
+    [
+     1002.492,
+     1008.828,
+     "And one mean-reversion system's entire edge came from stops that weren't live for the first hour after entry."
+    ]
+   ],
+   "end": 1008.828
+  },
+  {
+   "start": 1009.578,
+   "sents": [
+    [
+     1009.578,
+     1014.933,
+     "Each surfaced only when someone re-ran the engine against what it could actually see at the time."
+    ],
+    [
+     1015.213,
+     1017.965,
+     "The same move that found the five missing rows."
+    ],
+    [
+     1018.245,
+     1023.429,
+     "The desk's rule: audit what each filter dropped and what the engine could see when it decided."
+    ]
+   ],
+   "end": 1023.429
+  },
+  {
+   "start": 1024.729,
+   "sents": [
+    [
+     1024.729,
+     1029.059,
+     "Serious research groups don't check this by hand, backtest by backtest."
+    ],
+    [
+     1029.339,
+     1033.649,
+     "They build the data system to answer one question: what did we know, and when?"
+    ]
+   ],
+   "end": 1033.649
+  },
+  {
+   "start": 1034.399,
+   "sents": [
+    [
+     1034.399,
+     1039.647,
+     "Every value carries two timestamps: its calendar date and its true availability time."
+    ],
+    [
+     1039.927,
+     1041.697,
+     "Joins use the second."
+    ],
+    [
+     1041.977,
+     1046.393,
+     "And any normalising, z-score or rank uses only data up to that point."
+    ]
+   ],
+   "end": 1046.393
+  },
+  {
+   "start": 1047.143,
+   "sents": [
+    [
+     1047.143,
+     1051.943,
+     "The universe is built to include delisted and discontinued instruments on purpose."
+    ],
+    [
+     1052.223,
+     1057.002,
+     "And the data is kept as each vintage stood, not just the latest revised copy."
+    ]
+   ],
+   "end": 1057.002
+  },
+  {
+   "start": 1057.752,
+   "sents": [
+    [
+     1057.752,
+     1064.387,
+     "An as-of query, one that refuses to return data that wouldn't have been known yet, makes the honest version the easy one."
+    ]
+   ],
+   "end": 1064.387
+  },
+  {
+   "start": 1065.687,
+   "sents": [
+    [
+     1065.687,
+     1068.012,
+     "Finally, the six common pitfalls."
+    ],
+    [
+     1068.292,
+     1072.964,
+     "One: joining macro data by calendar period instead of publication date."
+    ],
+    [
+     1073.244,
+     1076.636,
+     "Two: building a feature and its label from the same event."
+    ]
+   ],
+   "end": 1076.636
+  },
+  {
+   "start": 1077.386,
+   "sents": [
+    [
+     1077.386,
+     1081.546,
+     "Three: normalising with whole-sample statistics, just for convenience."
+    ],
+    [
+     1081.826,
+     1084.919,
+     "Four: building the universe from what's tradeable today."
+    ]
+   ],
+   "end": 1084.919
+  },
+  {
+   "start": 1085.669,
+   "sents": [
+    [
+     1085.669,
+     1089.851,
+     "Five: treating a familiar transformation as automatically stationary."
+    ],
+    [
+     1090.131,
+     1096.104,
+     "Six: storing only the current data vintage, so a backtest can never be proven free of later revisions."
+    ]
+   ],
+   "end": 1096.104
+  },
+  {
+   "start": 1097.404,
+   "sents": [
+    [
+     1097.404,
+     1098.62,
+     "Let's recap."
+    ],
+    [
+     1098.9,
+     1105.513,
+     "Every feature must be point-in-time: built only from what was known, in the version that existed, on the day it's dated."
+    ],
+    [
+     1105.793,
+     1110.103,
+     "Join on publication dates, and build from changes, not drifting levels."
+    ]
+   ],
+   "end": 1110.103
+  },
+  {
+   "start": 1110.853,
+   "sents": [
+    [
+     1110.853,
+     1113.029,
+     "Three leaks hide in plain sight."
+    ],
+    [
+     1113.309,
+     1115.506,
+     "A feature that restates the label."
+    ],
+    [
+     1115.786,
+     1122.698,
+     "A z-score built with the future in it: day 3 read −0.66 instead of −1.07."
+    ],
+    [
+     1122.978,
+     1125.303,
+     "And a universe missing its failures."
+    ]
+   ],
+   "end": 1125.303
+  },
+  {
+   "start": 1126.053,
+   "sents": [
+    [
+     1126.053,
+     1129.765,
+     "Pin data, code and settings together, and keep every vintage."
+    ],
+    [
+     1130.045,
+     1134.888,
+     "But reproducible isn't right: hand the whole pipeline to someone who can disagree with it."
+    ]
+   ],
+   "end": 1134.888
+  },
+  {
+   "start": 1135.638,
+   "sents": [
+    [
+     1135.638,
+     1140.886,
+     "The full lesson has all three practice rounds, the trading-scenario drill and the further reading."
+    ],
+    [
+     1141.166,
+     1142.595,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1142.595
+  }
+ ]
+}

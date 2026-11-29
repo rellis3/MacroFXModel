@@ -1,0 +1,1899 @@
+{
+ "slug": "hurst-variance-ratio",
+ "hash": "9c039e09",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1137.271,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     7.315,
+     "Almost every trading decision comes down to one question, asked again and again."
+    ],
+    [
+     7.595,
+     9.323,
+     "Price has just moved."
+    ],
+    [
+     9.603,
+     12.205,
+     "Do you bet it comes back, or bet it keeps going?"
+    ]
+   ],
+   "end": 12.205
+  },
+  {
+   "start": 12.955,
+   "sents": [
+    [
+     12.955,
+     15.814,
+     "Betting it comes back is called fading the move."
+    ],
+    [
+     16.094,
+     18.654,
+     "Betting it carries on is called following it."
+    ]
+   ],
+   "end": 18.654
+  },
+  {
+   "start": 19.404,
+   "sents": [
+    [
+     19.404,
+     22.583,
+     "Today's two tools don't say which way price will go."
+    ],
+    [
+     22.863,
+     30.052,
+     "They measure something about the recent path: does it have a memory that reinforces moves, one that undoes them, or no memory at all?"
+    ]
+   ],
+   "end": 30.052
+  },
+  {
+   "start": 31.352,
+   "sents": [
+    [
+     31.352,
+     33.656,
+     "Here's the picture to keep in mind."
+    ],
+    [
+     33.936,
+     37.179,
+     "Three people leave a bar, a little unsteady on their feet."
+    ]
+   ],
+   "end": 37.179
+  },
+  {
+   "start": 37.929,
+   "sents": [
+    [
+     37.929,
+     43.006,
+     "The first stumbles one way, and that makes his next stumble more likely to go the same way."
+    ],
+    [
+     43.286,
+     46.955,
+     "He drifts off further and faster than chance alone would take him."
+    ]
+   ],
+   "end": 46.955
+  },
+  {
+   "start": 47.705,
+   "sents": [
+    [
+     47.705,
+     50.223,
+     "The second is a pure random walker."
+    ],
+    [
+     50.503,
+     54.385,
+     "Every step is a fresh coin flip, with no memory of the last one."
+    ]
+   ],
+   "end": 54.385
+  },
+  {
+   "start": 55.135,
+   "sents": [
+    [
+     55.135,
+     58.634,
+     "The third is on a leash held by a patient friend at the door."
+    ],
+    [
+     58.914,
+     62.178,
+     "Stumble left, and the leash pulls the next step back right."
+    ],
+    [
+     62.458,
+     64.015,
+     "He keeps coming back."
+    ]
+   ],
+   "end": 64.015
+  },
+  {
+   "start": 64.765,
+   "sents": [
+    [
+     64.765,
+     67.816,
+     "These are simulated prices, two hundred days each."
+    ],
+    [
+     68.096,
+     70.272,
+     "Long smooth swings on the left."
+    ],
+    [
+     70.552,
+     72.515,
+     "Aimless wandering in the middle."
+    ],
+    [
+     72.795,
+     74.757,
+     "Quick snapping back on the right."
+    ]
+   ],
+   "end": 74.757
+  },
+  {
+   "start": 76.057,
+   "sents": [
+    [
+     76.057,
+     77.977,
+     "So how do you tell them apart?"
+    ],
+    [
+     78.257,
+     81.287,
+     "By how their distance from the door grows with time."
+    ]
+   ],
+   "end": 81.287
+  },
+  {
+   "start": 82.037,
+   "sents": [
+    [
+     82.037,
+     85.173,
+     "You met the random walker in the Itô's lemma class."
+    ],
+    [
+     85.453,
+     88.845,
+     "His typical distance grows with the square root of time."
+    ],
+    [
+     89.125,
+     92.325,
+     "A hundred steps takes him about ten steps from the door."
+    ]
+   ],
+   "end": 92.325
+  },
+  {
+   "start": 93.075,
+   "sents": [
+    [
+     93.075,
+     98.173,
+     "The stumbler who reinforces himself gets further, faster: more than the square root of time."
+    ]
+   ],
+   "end": 98.173
+  },
+  {
+   "start": 98.923,
+   "sents": [
+    [
+     98.923,
+     101.313,
+     "And the walker on the leash stays close."
+    ],
+    [
+     101.593,
+     106.371,
+     "His distance grows slower than the square root of time, and here it hardly grows at all."
+    ]
+   ],
+   "end": 106.371
+  },
+  {
+   "start": 107.121,
+   "sents": [
+    [
+     107.121,
+     109.703,
+     "The Hurst exponent puts one number on this."
+    ],
+    [
+     109.983,
+     114.527,
+     "It measures how the swing of a path has scaled with time, with no model of why."
+    ]
+   ],
+   "end": 114.527
+  },
+  {
+   "start": 115.827,
+   "sents": [
+    [
+     115.827,
+     120.179,
+     "Here's the recipe, called rescaled range, or R/S, analysis."
+    ],
+    [
+     120.459,
+     122.443,
+     "Take a chunk of returns."
+    ],
+    [
+     122.723,
+     126.051,
+     "A return is just the day's price change, in percent."
+    ],
+    [
+     126.331,
+     128.251,
+     "Here are the lesson's ten."
+    ]
+   ],
+   "end": 128.251
+  },
+  {
+   "start": 129.001,
+   "sents": [
+    [
+     129.001,
+     131.177,
+     "First find their average, X bar."
+    ],
+    [
+     131.457,
+     133.675,
+     "It's 0.09 percent."
+    ]
+   ],
+   "end": 133.675
+  },
+  {
+   "start": 134.425,
+   "sents": [
+    [
+     134.425,
+     135.897,
+     "Now walk a dot."
+    ],
+    [
+     136.177,
+     140.273,
+     "Start at zero, and each day add that day's return minus the average."
+    ],
+    [
+     140.553,
+     142.921,
+     "That running total is called Y."
+    ],
+    [
+     143.201,
+     146.231,
+     "Subtracting the average strips out any steady drift."
+    ]
+   ],
+   "end": 146.231
+  },
+  {
+   "start": 146.981,
+   "sents": [
+    [
+     146.981,
+     151.141,
+     "Because we took away the average, the walk always finishes back at zero."
+    ],
+    [
+     151.421,
+     154.237,
+     "What matters is how far it swings on the way."
+    ]
+   ],
+   "end": 154.237
+  },
+  {
+   "start": 155.537,
+   "sents": [
+    [
+     155.537,
+     158.843,
+     "R is the walk's highest point minus its lowest point."
+    ],
+    [
+     159.123,
+     165.971,
+     "Here the top is 0.54 and the bottom is minus 0.11, so R is 0.65."
+    ]
+   ],
+   "end": 165.971
+  },
+  {
+   "start": 166.721,
+   "sents": [
+    [
+     166.721,
+     169.687,
+     "A wild chunk will always swing more than a calm one."
+    ],
+    [
+     169.967,
+     175.663,
+     "So divide by S, the chunk's own standard deviation: the typical size of one day's move."
+    ],
+    [
+     175.943,
+     178.268,
+     "Here it's about 0.36."
+    ]
+   ],
+   "end": 178.268
+  },
+  {
+   "start": 179.018,
+   "sents": [
+    [
+     179.018,
+     181.685,
+     "R over S is about 1.8."
+    ],
+    [
+     181.965,
+     187.511,
+     "Dividing out the volatility means a calm market and a wild one are measured on the same footing."
+    ]
+   ],
+   "end": 187.511
+  },
+  {
+   "start": 188.811,
+   "sents": [
+    [
+     188.811,
+     190.795,
+     "One chunk gives one number."
+    ],
+    [
+     191.075,
+     198.606,
+     "So repeat it for windows of several lengths, say 16, 32, 64 days and more, and average R over S at each length."
+    ]
+   ],
+   "end": 198.606
+  },
+  {
+   "start": 199.356,
+   "sents": [
+    [
+     199.356,
+     203.111,
+     "Hurst found that R over S grows as a power of the window length."
+    ],
+    [
+     203.391,
+     206.1,
+     "A constant, c, times n to the power H."
+    ]
+   ],
+   "end": 206.1
+  },
+  {
+   "start": 206.85,
+   "sents": [
+    [
+     206.85,
+     210.839,
+     "Take logs of both sides, and a power turns into a straight line."
+    ],
+    [
+     211.119,
+     215.13,
+     "Log of R over S equals log c, plus H times log n."
+    ]
+   ],
+   "end": 215.13
+  },
+  {
+   "start": 215.88,
+   "sents": [
+    [
+     215.88,
+     219.293,
+     "So the slope of that line is the Hurst exponent itself."
+    ],
+    [
+     219.573,
+     225.461,
+     "Fit a straight line through the points with ordinary least squares, the usual best-fit line, and read off the slope."
+    ]
+   ],
+   "end": 225.461
+  },
+  {
+   "start": 226.211,
+   "sents": [
+    [
+     226.211,
+     230.179,
+     "For a pure random walk, R over S grows like the square root of n."
+    ],
+    [
+     230.459,
+     232.977,
+     "Square root means a power of one half."
+    ],
+    [
+     233.257,
+     236.179,
+     "So a random walk has H equal to one half."
+    ]
+   ],
+   "end": 236.179
+  },
+  {
+   "start": 237.479,
+   "sents": [
+    [
+     237.479,
+     245.906,
+     "Let's run it on long simulations of our three walkers, about eight thousand days each, with windows from 16 to 256 days."
+    ]
+   ],
+   "end": 245.906
+  },
+  {
+   "start": 246.656,
+   "sents": [
+    [
+     246.656,
+     248.853,
+     "The trending walker climbs steeply."
+    ],
+    [
+     249.133,
+     252.355,
+     "Its slope, its H, is about 0.63."
+    ]
+   ],
+   "end": 252.355
+  },
+  {
+   "start": 253.105,
+   "sents": [
+    [
+     253.105,
+     256.646,
+     "The random walker comes out at about 0.57."
+    ],
+    [
+     256.926,
+     259.55,
+     "That's close to a half, but a touch above it."
+    ],
+    [
+     259.83,
+     263.051,
+     "Remember that, because it's a known flaw we'll come back to."
+    ]
+   ],
+   "end": 263.051
+  },
+  {
+   "start": 263.801,
+   "sents": [
+    [
+     263.801,
+     268.153,
+     "And the walker on the leash has the shallowest line, about 0.33."
+    ],
+    [
+     268.433,
+     271.271,
+     "It keeps coming back, so its swing barely grows."
+    ]
+   ],
+   "end": 271.271
+  },
+  {
+   "start": 272.571,
+   "sents": [
+    [
+     272.571,
+     276.816,
+     "Think of H as a dial that reports what kind of memory a series has."
+    ],
+    [
+     277.096,
+     279.699,
+     "It usually sits between zero and one."
+    ]
+   ],
+   "end": 279.699
+  },
+  {
+   "start": 280.449,
+   "sents": [
+    [
+     280.449,
+     282.689,
+     "At exactly a half: no memory."
+    ],
+    [
+     282.969,
+     287.235,
+     "Pure coin-flip wandering, and no edge to be found in the shape of the path."
+    ]
+   ],
+   "end": 287.235
+  },
+  {
+   "start": 287.985,
+   "sents": [
+    [
+     287.985,
+     290.119,
+     "Above a half: a stubborn memory."
+    ],
+    [
+     290.399,
+     295.327,
+     "An up move makes another up move a little more likely, so moves compound into trends."
+    ],
+    [
+     295.607,
+     298.487,
+     "Near one, the path is close to a straight line."
+    ]
+   ],
+   "end": 298.487
+  },
+  {
+   "start": 299.237,
+   "sents": [
+    [
+     299.237,
+     301.797,
+     "Below a half: a contrarian memory."
+    ],
+    [
+     302.077,
+     306.471,
+     "An up move makes a down move a little more likely, so moves keep getting undone."
+    ],
+    [
+     306.751,
+     308.394,
+     "That's mean reversion."
+    ],
+    [
+     308.674,
+     311.191,
+     "Near zero, it's strongly mean-reverting."
+    ]
+   ],
+   "end": 311.191
+  },
+  {
+   "start": 311.941,
+   "sents": [
+    [
+     311.941,
+     319.216,
+     "It's a third, model-free lens on the same fade or follow question that the Ornstein-Uhlenbeck lesson asks with an equation."
+    ]
+   ],
+   "end": 319.216
+  },
+  {
+   "start": 320.516,
+   "sents": [
+    [
+     320.516,
+     322.287,
+     "Why is it called Hurst?"
+    ],
+    [
+     322.567,
+     329.287,
+     "Harold Hurst was a British hydrologist, a water engineer, who spent decades studying the Nile's floods and droughts."
+    ]
+   ],
+   "end": 329.287
+  },
+  {
+   "start": 330.037,
+   "sents": [
+    [
+     330.037,
+     332.938,
+     "He was designing a reservoir for the Aswan dam."
+    ],
+    [
+     333.218,
+     337.975,
+     "He needed to know how much water to store to smooth out runs of wet and dry years."
+    ]
+   ],
+   "end": 337.975
+  },
+  {
+   "start": 338.725,
+   "sents": [
+    [
+     338.725,
+     341.627,
+     "He found the Nile was not a random walk at all."
+    ],
+    [
+     341.907,
+     344.339,
+     "Wet years clustered with wet years."
+    ],
+    [
+     344.619,
+     349.44,
+     "His H came out at roughly 0.7 to 0.9: strong persistence."
+    ]
+   ],
+   "end": 349.44
+  },
+  {
+   "start": 350.19,
+   "sents": [
+    [
+     350.19,
+     354.414,
+     "That mattered for real engineering: a persistent river needs a bigger dam."
+    ]
+   ],
+   "end": 354.414
+  },
+  {
+   "start": 355.164,
+   "sents": [
+    [
+     355.164,
+     365.148,
+     "Decades later Benoit Mandelbrot took Hurst's method into financial markets, arguing that returns have longer memory and wilder behaviour than a pure random walk allows."
+    ]
+   ],
+   "end": 365.148
+  },
+  {
+   "start": 366.448,
+   "sents": [
+    [
+     366.448,
+     369.797,
+     "Now the second tool, the one the lesson says to trust more."
+    ],
+    [
+     370.077,
+     373.192,
+     "It starts from one exact fact about random walks."
+    ]
+   ],
+   "end": 373.192
+  },
+  {
+   "start": 373.942,
+   "sents": [
+    [
+     373.942,
+     378.23,
+     "Variance is the average squared distance from the middle: a measure of wobble."
+    ],
+    [
+     378.51,
+     381.859,
+     "Its square root is sigma, the typical size of a move."
+    ]
+   ],
+   "end": 381.859
+  },
+  {
+   "start": 382.609,
+   "sents": [
+    [
+     382.609,
+     385.34,
+     "Here's a question from the lesson's self-test."
+    ],
+    [
+     385.62,
+     393.897,
+     "If daily returns are independent, each with variance sigma squared, why must a five-day return have variance of exactly five sigma squared?"
+    ],
+    [
+     394.177,
+     395.521,
+     "Pause and think."
+    ]
+   ],
+   "end": 395.521,
+   "ask": {
+    "q": "Why is a 5-day return's variance exactly 5σ² when days are independent?",
+    "at": 395.521,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 404.271,
+   "sents": [
+    [
+     404.271,
+     408.517,
+     "Because a five-day return is just five daily returns added together."
+    ],
+    [
+     408.797,
+     412.061,
+     "And for independent pieces, variances simply add."
+    ],
+    [
+     412.341,
+     416.202,
+     "The cross terms, which measure how days move together, are all zero."
+    ]
+   ],
+   "end": 416.202
+  },
+  {
+   "start": 416.952,
+   "sents": [
+    [
+     416.952,
+     421.325,
+     "It's the square-root rule from the Itô's lemma class, seen from the other side."
+    ],
+    [
+     421.605,
+     426.64,
+     "Variance grows in a straight line with time, so the typical move grows with its square root."
+    ]
+   ],
+   "end": 426.64
+  },
+  {
+   "start": 427.94,
+   "sents": [
+    [
+     427.94,
+     430.799,
+     "So Lo and MacKinlay defined a ratio."
+    ],
+    [
+     431.079,
+     434.087,
+     "On top: the actual variance of q-day returns."
+    ],
+    [
+     434.367,
+     436.991,
+     "Q is the horizon, say five days."
+    ]
+   ],
+   "end": 436.991
+  },
+  {
+   "start": 437.741,
+   "sents": [
+    [
+     437.741,
+     441.026,
+     "Underneath: what that variance would be under a random walk."
+    ],
+    [
+     441.306,
+     443.546,
+     "Q times the one-day variance."
+    ],
+    [
+     443.826,
+     445.319,
+     "That's the yardstick."
+    ]
+   ],
+   "end": 445.319
+  },
+  {
+   "start": 446.069,
+   "sents": [
+    [
+     446.069,
+     450.336,
+     "Under a random walk, the ratio is exactly one, at every horizon."
+    ],
+    [
+     450.616,
+     454.819,
+     "No stronger assumption is needed than days being uncorrelated."
+    ]
+   ],
+   "end": 454.819
+  },
+  {
+   "start": 455.569,
+   "sents": [
+    [
+     455.569,
+     460.134,
+     "Above one: the days are teaming up, so returns lean the same way as recent ones."
+    ],
+    [
+     460.414,
+     463.571,
+     "That's trending, the same story as H above a half."
+    ]
+   ],
+   "end": 463.571
+  },
+  {
+   "start": 464.321,
+   "sents": [
+    [
+     464.321,
+     467.351,
+     "Below one: the days are cancelling each other out."
+    ],
+    [
+     467.631,
+     471.3,
+     "That's mean reversion, the same story as H below a half."
+    ]
+   ],
+   "end": 471.3
+  },
+  {
+   "start": 472.05,
+   "sents": [
+    [
+     472.05,
+     483.719,
+     "On our long simulations, the five-day ratio comes out at 1.72 for the trending walker, 0.95 for the random one, close to one, and 0.74 for the walker on the leash."
+    ]
+   ],
+   "end": 483.719
+  },
+  {
+   "start": 485.019,
+   "sents": [
+    [
+     485.019,
+     488.753,
+     "Let's do one by hand, with the same ten returns as before."
+    ],
+    [
+     489.033,
+     494.11,
+     "Their variance, the one-day variance, is 0.1289, in percent squared."
+    ]
+   ],
+   "end": 494.11
+  },
+  {
+   "start": 494.86,
+   "sents": [
+    [
+     494.86,
+     498.081,
+     "Five-day returns: add up each block of five days."
+    ],
+    [
+     498.361,
+     502.564,
+     "The first block sums to 0.4 and the second to 0.5."
+    ],
+    [
+     502.844,
+     505.831,
+     "A real test would want dozens of blocks, not two."
+    ],
+    [
+     506.111,
+     508.159,
+     "This is just the arithmetic."
+    ]
+   ],
+   "end": 508.159
+  },
+  {
+   "start": 508.909,
+   "sents": [
+    [
+     508.909,
+     517.506,
+     "The yardstick: if days were independent, five-day variance would be five times 0.1289, which is 0.6445."
+    ]
+   ],
+   "end": 517.506
+  },
+  {
+   "start": 518.256,
+   "sents": [
+    [
+     518.256,
+     523.909,
+     "Suppose a longer real dataset gave an actual five-day variance of 0.45."
+    ],
+    [
+     524.189,
+     530.995,
+     "Then the ratio is 0.45 divided by 0.6445: about 0.70."
+    ],
+    [
+     531.275,
+     532.491,
+     "Below one."
+    ],
+    [
+     532.771,
+     536.611,
+     "The days are partly cancelling out within the week: mean reversion."
+    ]
+   ],
+   "end": 536.611
+  },
+  {
+   "start": 537.911,
+   "sents": [
+    [
+     537.911,
+     539.02,
+     "Your turn."
+    ],
+    [
+     539.3,
+     544.527,
+     "Keep the one-day variance at 0.1289 and the horizon at five days."
+    ],
+    [
+     544.807,
+     550.951,
+     "If the actual five-day variance came out at 0.95 instead, what is the variance ratio?"
+    ],
+    [
+     551.231,
+     552.916,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 552.916,
+   "ask": {
+    "q": "1-day variance 0.1289, q = 5, actual 5-day variance 0.95. What is VR(5)?",
+    "at": 552.916,
+    "wait": 9.0
+   }
+  },
+  {
+   "start": 562.666,
+   "sents": [
+    [
+     562.666,
+     564.714,
+     "About 1.47."
+    ],
+    [
+     564.994,
+     570.029,
+     "Five-day variance is 47 percent bigger than independent days would give."
+    ],
+    [
+     570.309,
+     572.399,
+     "The days are teaming up: trending."
+    ]
+   ],
+   "end": 572.399
+  },
+  {
+   "start": 573.149,
+   "sents": [
+    [
+     573.149,
+     579.955,
+     "And if you typed in exactly 0.6445, the ratio would land on exactly one: the random walk."
+    ]
+   ],
+   "end": 579.955
+  },
+  {
+   "start": 580.705,
+   "sents": [
+    [
+     580.705,
+     583.115,
+     "Neither number can yet be called real."
+    ],
+    [
+     583.395,
+     590.009,
+     "With ten days behind it, the toy example can't tell 0.70 or 1.47 from noise."
+    ],
+    [
+     590.289,
+     593.083,
+     "Which brings us to the test's big advantage."
+    ]
+   ],
+   "end": 593.083
+  },
+  {
+   "start": 594.383,
+   "sents": [
+    [
+     594.383,
+     598.437,
+     "Even a true random walk won't give exactly one in a finite sample."
+    ],
+    [
+     598.717,
+     606.141,
+     "Here are two thousand simulated random walks, each a year of 250 days, and the five-day ratio each one gives."
+    ]
+   ],
+   "end": 606.141
+  },
+  {
+   "start": 606.891,
+   "sents": [
+    [
+     606.891,
+     609.109,
+     "They scatter widely around one."
+    ],
+    [
+     609.389,
+     617.261,
+     "In this simulation, one sample in ten falls below about 0.71 or above about 1.29, from pure chance."
+    ]
+   ],
+   "end": 617.261
+  },
+  {
+   "start": 618.011,
+   "sents": [
+    [
+     618.011,
+     621.339,
+     "Lo and MacKinlay worked out how wide this scatter should be."
+    ],
+    [
+     621.619,
+     627.763,
+     "So the test comes with a standard error, and a z-score: how many standard errors your ratio sits from one."
+    ]
+   ],
+   "end": 627.763
+  },
+  {
+   "start": 628.513,
+   "sents": [
+    [
+     628.513,
+     631.18,
+     "That's its practical advantage over Hurst."
+    ],
+    [
+     631.46,
+     638.244,
+     "You can ask whether the gap from one is significant or just noise, instead of eyeballing how far a slope sits from a half."
+    ]
+   ],
+   "end": 638.244
+  },
+  {
+   "start": 638.994,
+   "sents": [
+    [
+     638.994,
+     647.101,
+     "Real returns have calm and stormy spells, which the GARCH lesson covers, so practitioners use a version of the test that is robust to that."
+    ]
+   ],
+   "end": 647.101
+  },
+  {
+   "start": 648.401,
+   "sents": [
+    [
+     648.401,
+     656.827,
+     "Mandelbrot had a name for the persistence Hurst found in the Nile: the Joseph effect, after the seven fat years and seven lean years in the Bible."
+    ],
+    [
+     657.107,
+     661.097,
+     "Trend following is a strategy that bets on it, weeks to months ahead."
+    ]
+   ],
+   "end": 661.097
+  },
+  {
+   "start": 661.847,
+   "sents": [
+    [
+     661.847,
+     663.66,
+     "2008."
+    ],
+    [
+     663.94,
+     668.292,
+     "Through the financial crisis, markets moved the same way month after month."
+    ],
+    [
+     668.572,
+     672.369,
+     "The S&P 500 lost about 37 percent."
+    ],
+    [
+     672.649,
+     678.793,
+     "Broad managed-futures indices, which track mostly trend-following funds, finished up by double digits."
+    ]
+   ],
+   "end": 678.793
+  },
+  {
+   "start": 679.543,
+   "sents": [
+    [
+     679.543,
+     690.231,
+     "A study of 58 futures markets by Moskowitz, Ooi and Pedersen found that a market's own past year tended to predict its next month, and did best in extreme markets like that one."
+    ]
+   ],
+   "end": 690.231
+  },
+  {
+   "start": 690.981,
+   "sents": [
+    [
+     690.981,
+     694.267,
+     "The 2010s were lean for the same funds."
+    ],
+    [
+     694.547,
+     701.736,
+     "With rates near zero and central banks stepping in after sell-offs, moves often reversed before trend rules had built a position."
+    ],
+    [
+     702.016,
+     704.384,
+     "A ratio near one, or below it."
+    ]
+   ],
+   "end": 704.384
+  },
+  {
+   "start": 705.134,
+   "sents": [
+    [
+     705.134,
+     707.203,
+     "2022."
+    ],
+    [
+     707.483,
+     713.265,
+     "Inflation surged, with US consumer prices up 9.1 percent on a year in June."
+    ],
+    [
+     713.545,
+     718.259,
+     "The Fed hiked from near zero, including four 75 basis point steps."
+    ],
+    [
+     718.539,
+     722.081,
+     "Yields rose most of the year and the dollar got very strong."
+    ],
+    [
+     722.361,
+     724.857,
+     "Trend followers had a very strong year."
+    ]
+   ],
+   "end": 724.857
+  },
+  {
+   "start": 725.607,
+   "sents": [
+    [
+     725.607,
+     728.017,
+     "The strategy was the same throughout."
+    ],
+    [
+     728.297,
+     732.031,
+     "What changed was whether the market's monthly moves were persistent."
+    ]
+   ],
+   "end": 732.031
+  },
+  {
+   "start": 733.331,
+   "sents": [
+    [
+     733.331,
+     735.635,
+     "That history exposes a weakness."
+    ],
+    [
+     735.915,
+     742.379,
+     "Both statistics treat persistence as one fixed property of a series: one H, one ratio per horizon."
+    ]
+   ],
+   "end": 742.379
+  },
+  {
+   "start": 743.129,
+   "sents": [
+    [
+     743.129,
+     749.145,
+     "In reality it switches on when one big force pushes the same way for months, then switches off for years."
+    ],
+    [
+     749.425,
+     754.31,
+     "A full-sample H can sit near a half while hiding long stretches above and below it."
+    ]
+   ],
+   "end": 754.31
+  },
+  {
+   "start": 755.06,
+   "sents": [
+    [
+     755.06,
+     759.86,
+     "And a rolling estimate only confirms a trend once much of it has already happened."
+    ]
+   ],
+   "end": 759.86
+  },
+  {
+   "start": 760.61,
+   "sents": [
+    [
+     760.61,
+     761.997,
+     "A second trap."
+    ],
+    [
+     762.277,
+     768.741,
+     "Persistence in the size of moves, volatility clustering, is far more reliable than persistence in their direction."
+    ],
+    [
+     769.021,
+     770.962,
+     "The two are easy to mix up."
+    ]
+   ],
+   "end": 770.962
+  },
+  {
+   "start": 772.262,
+   "sents": [
+    [
+     772.262,
+     775.078,
+     "Neither tool is a trading signal on its own."
+    ],
+    [
+     775.358,
+     782.483,
+     "The most common use is as a regime gate: a switch that decides which family of strategy is even allowed to trade right now."
+    ]
+   ],
+   "end": 782.483
+  },
+  {
+   "start": 783.233,
+   "sents": [
+    [
+     783.233,
+     787.756,
+     "Reading says mean-reverting: fade strategies, like range trades, are switched on."
+    ]
+   ],
+   "end": 787.756
+  },
+  {
+   "start": 788.506,
+   "sents": [
+    [
+     788.506,
+     792.623,
+     "Reading says persistent: trend and breakout strategies are switched on."
+    ]
+   ],
+   "end": 792.623
+  },
+  {
+   "start": 793.373,
+   "sents": [
+    [
+     793.373,
+     797.875,
+     "And near a half, or a ratio near one, the path can't be told apart from noise."
+    ],
+    [
+     798.155,
+     800.672,
+     "So stand aside, or trade smaller."
+    ]
+   ],
+   "end": 800.672
+  },
+  {
+   "start": 801.422,
+   "sents": [
+    [
+     801.422,
+     807.289,
+     "It's the same score-then-choose pattern as this project's day-type selector, just computed another way."
+    ],
+    [
+     807.569,
+     813.926,
+     "Others use H only to describe how random-walk-like a market has been, closer to Mandelbrot's own use."
+    ]
+   ],
+   "end": 813.926
+  },
+  {
+   "start": 815.226,
+   "sents": [
+    [
+     815.226,
+     816.997,
+     "Now the biggest pitfall."
+    ],
+    [
+     817.277,
+     820.541,
+     "Classic R over S is biased in short samples."
+    ],
+    [
+     820.821,
+     824.405,
+     "On a true random walk it tends to find H above a half."
+    ]
+   ],
+   "end": 824.405
+  },
+  {
+   "start": 825.155,
+   "sents": [
+    [
+     825.155,
+     825.944,
+     "Watch."
+    ],
+    [
+     826.224,
+     833.349,
+     "Each of these three thousand simulations is a pure random walk of 64 days, so the true H is exactly a half."
+    ],
+    [
+     833.629,
+     837.235,
+     "We estimate H with short windows of 2 to 16 days."
+    ]
+   ],
+   "end": 837.235
+  },
+  {
+   "start": 837.985,
+   "sents": [
+    [
+     837.985,
+     842.209,
+     "The readings average about 0.67, not 0.5."
+    ],
+    [
+     842.489,
+     848.377,
+     "Almost every one lands above 0.55, the line where a follow rule would call it a trend."
+    ],
+    [
+     848.657,
+     849.979,
+     "That's the bias."
+    ]
+   ],
+   "end": 849.979
+  },
+  {
+   "start": 850.729,
+   "sents": [
+    [
+     850.729,
+     855.103,
+     "The cause: the swing of short windows hasn't settled into the square-root law yet."
+    ],
+    [
+     855.383,
+     862.103,
+     "And ordinary day-to-day correlation inflates R over S too, as Lo showed in 1991."
+    ]
+   ],
+   "end": 862.103
+  },
+  {
+   "start": 862.853,
+   "sents": [
+    [
+     862.853,
+     869.743,
+     "So a reading of 0.55 from a few dozen bars carries far less evidence than the same number from thousands."
+    ]
+   ],
+   "end": 869.743
+  },
+  {
+   "start": 871.043,
+   "sents": [
+    [
+     871.043,
+     873.347,
+     "Another question from the self-test."
+    ],
+    [
+     873.627,
+     880.305,
+     "A rolling 20-day Hurst reading flips from 0.4 yesterday to 0.6 today, with no major news."
+    ],
+    [
+     880.585,
+     883.23,
+     "Has the market's character really changed?"
+    ],
+    [
+     883.51,
+     885.131,
+     "Pause and decide."
+    ]
+   ],
+   "end": 885.131,
+   "ask": {
+    "q": "A 20-day Hurst reading flips from 0.4 to 0.6 overnight with no news. Has the market changed?",
+    "at": 885.131,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 893.881,
+   "sents": [
+    [
+     893.881,
+     895.161,
+     "Probably not."
+    ],
+    [
+     895.441,
+     898.577,
+     "One new bar entered the window and one old bar left."
+    ],
+    [
+     898.857,
+     902.633,
+     "On a short window, that alone can swing the estimate across a half."
+    ]
+   ],
+   "end": 902.633
+  },
+  {
+   "start": 903.383,
+   "sents": [
+    [
+     903.383,
+     908.205,
+     "A flip like that should raise the bar for confirming evidence, not be acted on alone."
+    ],
+    [
+     908.485,
+     914.927,
+     "Treat a rolling reading as a noisy, fading hint about the recent past, never a permanent fact about the market."
+    ]
+   ],
+   "end": 914.927
+  },
+  {
+   "start": 916.227,
+   "sents": [
+    [
+     916.227,
+     917.742,
+     "A few more traps."
+    ],
+    [
+     918.022,
+     924.273,
+     "Bid-ask bounce, stale quotes, or one big jump inside the window can fake a memory the price doesn't really have."
+    ]
+   ],
+   "end": 924.273
+  },
+  {
+   "start": 925.023,
+   "sents": [
+    [
+     925.023,
+     927.561,
+     "Overlapping windows aren't independent."
+    ],
+    [
+     927.841,
+     934.689,
+     "A variance ratio built from overlapping blocks needs its own special standard error, or it overstates significance."
+    ]
+   ],
+   "end": 934.689
+  },
+  {
+   "start": 935.439,
+   "sents": [
+    [
+     935.439,
+     938.213,
+     "H near a half doesn't prove a random walk."
+    ],
+    [
+     938.493,
+     942.034,
+     "It only means the sample gave no strong evidence against one."
+    ]
+   ],
+   "end": 942.034
+  },
+  {
+   "start": 942.784,
+   "sents": [
+    [
+     942.784,
+     945.6,
+     "Neither number tells you the sign of the next move."
+    ],
+    [
+     945.88,
+     950.616,
+     "A high H says moves have reinforced each other, not that the market is going up."
+    ]
+   ],
+   "end": 950.616
+  },
+  {
+   "start": 951.366,
+   "sents": [
+    [
+     951.366,
+     954.63,
+     "And always run them on returns, never on raw prices."
+    ],
+    [
+     954.91,
+     961.374,
+     "Prices drift for long-run reasons, so they would mechanically report high persistence whatever the returns are doing."
+    ]
+   ],
+   "end": 961.374
+  },
+  {
+   "start": 962.674,
+   "sents": [
+    [
+     962.674,
+     964.445,
+     "A drill from the lesson."
+    ],
+    [
+     964.725,
+     967.754,
+     "It's 13 July 2022."
+    ],
+    [
+     968.034,
+     971.661,
+     "US inflation has just printed 9.1 percent."
+    ],
+    [
+     971.941,
+     976.165,
+     "You run trend rules over weeks to months, short bonds and long the dollar."
+    ],
+    [
+     976.445,
+     981.671,
+     "A Hurst reading on the last 30 days slips from 0.58 to 0.47."
+    ]
+   ],
+   "end": 981.671
+  },
+  {
+   "start": 982.421,
+   "sents": [
+    [
+     982.421,
+     983.659,
+     "What do you do?"
+    ],
+    [
+     983.939,
+     985.56,
+     "Pause and decide."
+    ]
+   ],
+   "end": 985.56,
+   "ask": {
+    "q": "H on the last 30 bars slips from 0.58 to 0.47. Close, keep, double, or trim?",
+    "at": 985.56,
+    "wait": 8.0
+   }
+  },
+  {
+   "start": 994.31,
+   "sents": [
+    [
+     994.31,
+     995.27,
+     "B."
+    ],
+    [
+     995.55,
+     1001.737,
+     "One reading from 30 bars is deep in the small-sample zone, where R over S is noisy and biased."
+    ],
+    [
+     1002.017,
+     1005.643,
+     "And the rules trade a longer horizon than that window measures."
+    ]
+   ],
+   "end": 1005.643
+  },
+  {
+   "start": 1006.393,
+   "sents": [
+    [
+     1006.393,
+     1008.911,
+     "A treats noise as a regime change."
+    ],
+    [
+     1009.191,
+     1014.076,
+     "C mistakes a macro story for a measurement, and neither tool forecasts direction."
+    ],
+    [
+     1014.356,
+     1019.433,
+     "D has the right instinct, asking for a proper test, but still lets noise move your size."
+    ]
+   ],
+   "end": 1019.433
+  },
+  {
+   "start": 1020.183,
+   "sents": [
+    [
+     1020.183,
+     1021.399,
+     "What happened?"
+    ],
+    [
+     1021.679,
+     1025.285,
+     "The Fed hiked by 75 basis points three more times."
+    ],
+    [
+     1025.565,
+     1031.09,
+     "Yields kept rising, the dollar hit multi-year highs, and trend followers had a very strong year."
+    ]
+   ],
+   "end": 1031.09
+  },
+  {
+   "start": 1032.39,
+   "sents": [
+    [
+     1032.39,
+     1033.99,
+     "What about this desk?"
+    ],
+    [
+     1034.27,
+     1043.337,
+     "This project's entry-bias logic runs a live R over S reading, with lags of 2, 4, 8 and 16 bars, as one of five entry-bias features."
+    ]
+   ],
+   "end": 1043.337
+  },
+  {
+   "start": 1044.087,
+   "sents": [
+    [
+     1044.087,
+     1049.612,
+     "Below 0.45 it counts toward a fade, above 0.55 toward a follow."
+    ],
+    [
+     1049.892,
+     1054.457,
+     "But the server's conviction score dropped it in July 2026."
+    ],
+    [
+     1054.737,
+     1059.985,
+     "An out-of-sample check across ten instruments found no usable predictive relationship."
+    ]
+   ],
+   "end": 1059.985
+  },
+  {
+   "start": 1060.735,
+   "sents": [
+    [
+     1060.735,
+     1063.893,
+     "The trend-following test found nothing on currencies."
+    ],
+    [
+     1064.173,
+     1068.482,
+     "An FX-only basket was null, checked with an independent rebuild."
+    ],
+    [
+     1068.762,
+     1075.013,
+     "A broad multi-asset version was modest, about 0.3 out of sample, barely beating buy-and-hold."
+    ]
+   ],
+   "end": 1075.013
+  },
+  {
+   "start": 1075.763,
+   "sents": [
+    [
+     1075.763,
+     1077.491,
+     "What held up was pace."
+    ],
+    [
+     1077.771,
+     1085.963,
+     "A slow fifteen minutes was followed by a slow hour, and a fast one by a fast hour, in 68 of 68 cells across 17 pairs."
+    ],
+    [
+     1086.243,
+     1088.141,
+     "Even at random prices."
+    ]
+   ],
+   "end": 1088.141
+  },
+  {
+   "start": 1088.891,
+   "sents": [
+    [
+     1088.891,
+     1092.454,
+     "That's persistence in the size of moves, not their direction."
+    ],
+    [
+     1092.734,
+     1096.254,
+     "A trend chip describes the past, not the next twenty days."
+    ]
+   ],
+   "end": 1096.254
+  },
+  {
+   "start": 1097.554,
+   "sents": [
+    [
+     1097.554,
+     1098.77,
+     "Let's recap."
+    ],
+    [
+     1099.05,
+     1104.021,
+     "The Hurst exponent is the slope of log R over S against log window length."
+    ],
+    [
+     1104.301,
+     1107.991,
+     "A half is random, above is trending, below is mean-reverting."
+    ]
+   ],
+   "end": 1107.991
+  },
+  {
+   "start": 1108.741,
+   "sents": [
+    [
+     1108.741,
+     1112.112,
+     "The variance ratio asks the same question more cleanly."
+    ],
+    [
+     1112.392,
+     1117.597,
+     "Under a random walk it's exactly one, and it comes with a standard error, so you can test the gap."
+    ]
+   ],
+   "end": 1117.597
+  },
+  {
+   "start": 1118.347,
+   "sents": [
+    [
+     1118.347,
+     1120.118,
+     "Neither says which way."
+    ],
+    [
+     1120.398,
+     1124.558,
+     "Short windows are noisy, and R over S is biased toward trend."
+    ],
+    [
+     1124.838,
+     1128.593,
+     "Use them as a gate on fade or follow, never as a signal."
+    ]
+   ],
+   "end": 1128.593
+  },
+  {
+   "start": 1129.343,
+   "sents": [
+    [
+     1129.343,
+     1133.161,
+     "The full lesson has the live calculator and more practice rounds."
+    ],
+    [
+     1133.441,
+     1134.871,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1134.871
+  }
+ ]
+}

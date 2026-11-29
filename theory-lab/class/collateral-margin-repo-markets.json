@@ -1,0 +1,2518 @@
+{
+ "slug": "collateral-margin-repo-markets",
+ "title": "Collateral, margin and repo, from scratch",
+ "lesson": "lessons/collateral-margin-repo-markets.html",
+ "minutes": 20,
+ "blurb": "The two kinds of margin, why $100 of collateral counts for less, how a repo is really a loan, and how March 2020 turned it all into a margin spiral.",
+ "sources": [
+  "lessons/collateral-margin-repo-markets.html",
+  "js/deskEvidence.js: funding-stress"
+ ],
+ "scenes": [
+  {
+   "title": "The plumbing under every trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Every leveraged position, and every derivatives trade, sits on plumbing most people never see. When it works, it's invisible. When it backs up, it sets prices.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the plumbing under every trade",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "p",
+       "name": "bolt",
+       "x": 350,
+       "y": 70,
+       "s": 1.0,
+       "label": "usually invisible",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This class is about three pieces of that machinery. First, margin: how much of a buffer has to sit against a position, before and after it moves.",
+     "do": [
+      {
+       "box": "m",
+       "x": 40,
+       "y": 225,
+       "w": 230,
+       "h": 110,
+       "text": "margin",
+       "size": 26,
+       "sub": "the buffer",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, haircuts: how much a piece of collateral is actually trusted to be worth if it has to be sold. Collateral is anything posted to guarantee a promise.",
+     "do": [
+      {
+       "box": "h",
+       "x": 285,
+       "y": 225,
+       "w": 230,
+       "h": 110,
+       "text": "haircuts",
+       "size": 26,
+       "sub": "the discount",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Third, repo: how a dealer, a firm that holds bonds to trade them, funds that pile of bonds overnight, day after day.",
+     "do": [
+      {
+       "box": "r",
+       "x": 530,
+       "y": 225,
+       "w": 230,
+       "h": 110,
+       "text": "repo",
+       "size": 24,
+       "sub": "the overnight loan",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The swap curves class already leaned on this. It discounted collateralised trades at SOFR. Today you'll see that SOFR is built directly from the repo market.",
+     "speak": "The swap curves class already leaned on this. It discounted collateralised trades at Sofer. Today you'll see that Sofer is built directly from the repo market.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 385,
+       "text": "swap curves class: SOFR discounting  →  today: where SOFR comes from",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A pawn shop, run every day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with a picture. Imagine a pawn shop. You leave an item, the shop lends you cash against it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a pawn shop that settles up every day",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "y",
+       "name": "person",
+       "x": 50,
+       "y": 80,
+       "s": 1.0,
+       "label": "you",
+       "tone": "blue"
+      },
+      {
+       "icon": "s",
+       "name": "house",
+       "x": 630,
+       "y": 80,
+       "s": 1.0,
+       "label": "the pawn shop",
+       "tone": "purple"
+      },
+      {
+       "chip": "it",
+       "x": 200,
+       "y": 110,
+       "text": "your guitar",
+       "tone": "amber"
+      },
+      {
+       "chip": "ca",
+       "x": 520,
+       "y": 150,
+       "text": "cash",
+       "tone": "green"
+      },
+      {
+       "move": "it",
+       "x": 500,
+       "y": 110
+      },
+      {
+       "move": "ca",
+       "x": 220,
+       "y": 150
+      }
+     ]
+    },
+    {
+     "say": "But this shop is strict. Every single day, it re-values your item. If the value dropped today, it asks you for a bit more cash. That daily top-up is variation margin.",
+     "do": [
+      {
+       "box": "vm",
+       "x": 40,
+       "y": 230,
+       "w": 230,
+       "h": 120,
+       "text": "daily top-up",
+       "size": 22,
+       "sub": "= variation margin",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On day one it also asks for an extra cushion up front, in case the value swings hard before it could re-sell. That cushion is initial margin.",
+     "do": [
+      {
+       "box": "im",
+       "x": 285,
+       "y": 230,
+       "w": 230,
+       "h": 120,
+       "text": "upfront cushion",
+       "size": 22,
+       "sub": "= initial margin",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it never values your item at full sticker price. A shaky, hard-to-sell item counts for less. That discount is the haircut.",
+     "do": [
+      {
+       "box": "hc",
+       "x": 530,
+       "y": 230,
+       "w": 230,
+       "h": 120,
+       "text": "counts for less",
+       "size": 22,
+       "sub": "= the haircut",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Repo is the shop's own funding trick: it sells something tonight and buys it back tomorrow for a little more.",
+     "do": [
+      {
+       "note": "rp",
+       "x": 400,
+       "y": 395,
+       "text": "repo: the shop sells tonight, buys back tomorrow for a little more",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Initial margin vs variation margin",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "These two get mixed up all the time. But they answer different questions.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two questions, two kinds of margin",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Initial margin, or IM, asks: how big a buffer do we need against what could go wrong before we can react? It looks forward.",
+     "speak": "Initial margin, or I M, asks: how big a buffer do we need against what could go wrong before we can react? It looks forward.",
+     "do": [
+      {
+       "box": "im",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "Initial margin (IM)\nlooks FORWARD",
+       "size": 22,
+       "sub": "what could go wrong next?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Variation margin, or VM, asks: how much has this position's value already moved since we last settled? It looks backward.",
+     "speak": "Variation margin, or V M, asks: how much has this position's value already moved since we last settled? It looks backward.",
+     "do": [
+      {
+       "box": "vm",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "Variation margin (VM)\nlooks BACKWARD",
+       "size": 22,
+       "sub": "what already moved?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Think of renting a flat. The security deposit is initial margin, set aside in case something breaks later. The rent is variation margin, paying for a month you've already lived there.",
+     "do": [
+      {
+       "icon": "dp",
+       "name": "piggy",
+       "x": 120,
+       "y": 250,
+       "s": 0.9,
+       "label": "deposit = IM",
+       "tone": "amber",
+       "sym": "$"
+      },
+      {
+       "icon": "rt",
+       "name": "house",
+       "x": 540,
+       "y": 250,
+       "s": 0.9,
+       "label": "rent = VM",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question. In one line each, what does initial margin protect against, and what does variation margin settle? Pause and decide.",
+     "ask": {
+      "q": "In one line each: what does initial margin protect against, and what does variation margin settle?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Initial margin buffers the future: a loss that might happen. Variation margin settles the past: a gain or loss that already happened. IM buffers the future; VM settles the past. Mixing them up is the most common pitfall of all.",
+     "speak": "Initial margin buffers the future: a loss that might happen. Variation margin settles the past: a gain or loss that already happened. I M buffers the future; V M settles the past. Mixing them up is the most common pitfall of all.",
+     "do": [
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 410,
+       "text": "IM buffers the future · VM settles the past",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How each one works",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Variation margin is swapped often, commonly daily, and intraday for very jumpy positions. It's usually cash, equal to the change in value since the last swap.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how each kind of margin works",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "your position",
+       "size": 21,
+       "sub": "gained value today",
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "the other side",
+       "size": 21,
+       "sub": "lost value today",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "b",
+        "a"
+       ],
+       "label": "VM: cash for the move",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "If your side gained, you receive it. If it lost, you pay. So each side's exposure to the other drops back close to zero at every exchange.",
+     "do": [
+      {
+       "box": "z",
+       "x": 200,
+       "y": 200,
+       "w": 400,
+       "h": 70,
+       "text": "exposure after each swap ≈ 0",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Initial margin is posted when the position opens. It covers the loss that could build up between the last variation margin payment and the moment a defaulter's position can actually be closed out.",
+     "do": [
+      {
+       "box": "mpr",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 70,
+       "text": "IM covers the margin period of risk",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The industry calls that window the margin period of risk. When the position is closed, initial margin comes back, minus any losses.",
+     "do": [
+      {
+       "note": "back",
+       "x": 400,
+       "y": 405,
+       "text": "IM is returned at the end, net of any losses",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "SPAN and SIMM",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How much initial margin? Firms don't each guess. Two standard methods do the sizing. We'll name them without deriving their insides.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two standard ways to size initial margin",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "SPAN, the Standard Portfolio Analysis of Risk, was built by CME, a futures exchange, in the 1980s. It tests a portfolio against a grid of price and volatility shifts, and looks for the worst plausible loss.",
+     "speak": "Span, the Standard Portfolio Analysis of Risk, was built by C M E, a futures exchange, in the 1980s. It tests a portfolio against a grid of price and volatility shifts, and looks for the worst plausible loss.",
+     "do": [
+      {
+       "box": "sp",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "SPAN  (CME)",
+       "size": 24,
+       "sub": "grid of what-if scenarios",
+       "tone": "blue"
+      },
+      {
+       "note": "sp2",
+       "x": 210,
+       "y": 200,
+       "text": "exchange-traded futures & options",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It has long been the most widely used method for exchange-traded futures and options. Many clearing houses for cleared swaps now use VaR models instead, and CME is moving to a successor, SPAN 2.",
+     "speak": "It has long been the most widely used method for exchange-traded futures and options. Many clearing houses for cleared swaps now use V A R models instead, and C M E is moving to a successor, Span two.",
+     "do": [
+      {
+       "note": "sp3",
+       "x": 210,
+       "y": 260,
+       "text": "many now: VaR models; CME → SPAN 2",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "ISDA SIMM, the Standard Initial Margin Model, is for derivatives traded privately between two firms, not through a clearing house. It works from the portfolio's sensitivities, sorted into buckets by risk type.",
+     "speak": "I S D A Sim, the Standard Initial Margin Model, is for derivatives traded privately between two firms, not through a clearing house. It works from the portfolio's sensitivities, sorted into buckets by risk type.",
+     "do": [
+      {
+       "box": "si",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 150,
+       "text": "ISDA SIMM",
+       "size": 24,
+       "sub": "sensitivities in buckets",
+       "tone": "purple"
+      },
+      {
+       "note": "si2",
+       "x": 590,
+       "y": 200,
+       "text": "bilateral, non-cleared OTC",
+       "size": 18,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Big firms use it to meet the global uncleared-margin rules that followed the 2008 crisis. The rules require the margin, not this model.",
+     "do": [
+      {
+       "note": "si3",
+       "x": 590,
+       "y": 260,
+       "text": "rules require the margin, not the model",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "The pitfall is treating them as two names for one thing. They serve two different parts of the market: cleared and bilateral.",
+     "do": [
+      {
+       "box": "x",
+       "x": 140,
+       "y": 310,
+       "w": 520,
+       "h": 80,
+       "text": "SPAN ≠ SIMM",
+       "size": 24,
+       "sub": "cleared vs bilateral: not interchangeable",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Haircuts: two risks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now haircuts. A haircut is the percentage knocked off collateral's market value, when deciding how much of a requirement it can cover.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why $100 of collateral often isn't $100",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "pawn",
+       "x": 345,
+       "y": 70,
+       "s": 1.0,
+       "label": "the pawn shop again",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Back to the pawn shop. Your guitar is worth $500, but they'll only lend $450 against it. Not because it isn't worth $500 today. Because if you never come back, they may have to sell it in a hurry.",
+     "speak": "Back to the pawn shop. Your guitar is worth 500 dollars, but they'll only lend 450 dollars against it. Not because it isn't worth 500 dollars today. Because if you never come back, they may have to sell it in a hurry.",
+     "do": [
+      {
+       "box": "gt",
+       "x": 220,
+       "y": 215,
+       "w": 360,
+       "h": 80,
+       "text": "worth $500  →  lend $450",
+       "size": 24,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Two separate risks justify that discount. One: the collateral's own price could fall between valuing it and selling it.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 320,
+       "w": 340,
+       "h": 90,
+       "text": "1. its price could fall",
+       "size": 22,
+       "sub": "before it's sold",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: even at a fair price, selling quickly takes time, maybe alongside other forced sellers, and the selling itself can push the price down.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 420,
+       "y": 320,
+       "w": 340,
+       "h": 90,
+       "text": "2. selling takes time",
+       "size": 22,
+       "sub": "and pushes the price",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The haircut formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The formula is simple. Start with the market value.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "eligible value, one piece at a time",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 34,
+       "parts": [
+        [
+         "Eligible value = ",
+         "l"
+        ],
+        [
+         "Market value",
+         "mv",
+         "blue"
+        ],
+        [
+         " × (1 − ",
+         "o",
+         null,
+         true
+        ],
+        [
+         "haircut",
+         "hc",
+         "red",
+         true
+        ],
+        [
+         ")",
+         "c",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "mv",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then multiply by one minus the haircut. The bigger the haircut, the less of the value counts.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": [
+        "o",
+        "hc",
+        "c"
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "hc",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here's a self-test question. Someone posts $100 of a volatile corporate bond, and the receiver applies a 5% haircut. How much does it count for? Pause and work it out.",
+     "speak": "Here's a self-test question. Someone posts 100 dollars of a volatile corporate bond, and the receiver applies a 5 percent haircut. How much does it count for? Pause and work it out.",
+     "ask": {
+      "q": "$100 of a bond with a 5% haircut. How much does it count for as collateral?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "e"
+      }
+     ]
+    },
+    {
+     "say": "It counts as $100 times 0.95, which is $95. The missing $5 is the receiver's own protection.",
+     "speak": "It counts as 100 dollars times nought point nine five, which is 95 dollars. The missing 5 dollars is the receiver's own protection.",
+     "do": [
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 200,
+       "size": 34,
+       "parts": [
+        [
+         "$100",
+         "a",
+         "blue"
+        ],
+        [
+         " × 0.95 = ",
+         "b"
+        ],
+        [
+         "$95",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Flip it round. To cover a full $100 requirement with only this bond, you'd need to post about $105.26 of it, because $105.26 times 0.95 is about $100.",
+     "speak": "Flip it round. To cover a full 100 dollar requirement with only this bond, you'd need to post about 105 dollars 26 of it, because 105 dollars 26 times nought point nine five is about 100 dollars.",
+     "do": [
+      {
+       "box": "fl",
+       "x": 160,
+       "y": 270,
+       "w": 480,
+       "h": 100,
+       "text": "to cover $100 you post $105.26",
+       "size": 24,
+       "sub": "105.26 × 0.95 ≈ 100",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Not one haircut for everything",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Haircuts aren't the same for every asset. They scale with how volatile and how easy to sell the collateral is, because that's exactly the risk they price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "riskier collateral, bigger haircut",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Cash and short-dated government bonds from the big G7 economies: roughly nought to two percent. Very liquid, not very jumpy.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 90,
+       "w": 220,
+       "h": 130,
+       "text": "~0–2%",
+       "size": 22,
+       "sub": "cash, short G7 govt",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Investment-grade corporate bonds: roughly five to ten percent. More price risk, harder to sell.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 290,
+       "y": 90,
+       "w": 220,
+       "h": 130,
+       "text": "~5–10%",
+       "size": 22,
+       "sub": "IG corporate bonds",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Listed shares: fifteen percent or more. Much more volatile.",
+     "do": [
+      {
+       "box": "c3",
+       "x": 540,
+       "y": 90,
+       "w": 220,
+       "h": 130,
+       "text": "~15%+",
+       "size": 22,
+       "sub": "listed equities",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ],
+       "tone": "chalk"
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "These are rough, order-of-magnitude figures, not a universal table. Real schedules vary by counterparty, term, credit rating and regulator. Using a Treasury-sized haircut on a share would badly understate the buffer needed. That is a common pitfall.",
+     "do": [
+      {
+       "box": "w",
+       "x": 80,
+       "y": 270,
+       "w": 640,
+       "h": 110,
+       "text": "illustrative only",
+       "size": 24,
+       "sub": "varies by counterparty, tenor, rating, regime"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Repo: a loan dressed as two trades",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now repo, short for repurchase agreement. Picture selling your bike to a friend today for $100, agreeing to buy it back tomorrow for $100.05.",
+     "speak": "Now repo, short for repurchase agreement. Picture selling your bike to a friend today for 100 dollars, agreeing to buy it back tomorrow for a hundred dollars and 5 cents.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "repo: a loan dressed up as two trades",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "me",
+       "name": "person",
+       "x": 50,
+       "y": 75,
+       "s": 0.9,
+       "label": "you",
+       "tone": "blue"
+      },
+      {
+       "icon": "fr",
+       "name": "person",
+       "x": 650,
+       "y": 75,
+       "s": 0.9,
+       "label": "your friend",
+       "tone": "green"
+      },
+      {
+       "chip": "bk",
+       "x": 190,
+       "y": 100,
+       "text": "bike",
+       "tone": "amber"
+      },
+      {
+       "chip": "m",
+       "x": 520,
+       "y": 135,
+       "text": "$100",
+       "tone": "green"
+      },
+      {
+       "move": "bk",
+       "x": 520,
+       "y": 100
+      },
+      {
+       "move": "m",
+       "x": 200,
+       "y": 135
+      }
+     ]
+    },
+    {
+     "say": "On paper, two sales. In reality, your friend lent you $100 overnight and charged 5 cents interest, holding the bike as a guarantee the whole time.",
+     "speak": "On paper, two sales. In reality, your friend lent you 100 dollars overnight and charged 5 cents interest, holding the bike as a guarantee the whole time.",
+     "do": [
+      {
+       "box": "b",
+       "x": 150,
+       "y": 200,
+       "w": 500,
+       "h": 80,
+       "text": "two sales on paper = one loan",
+       "size": 24,
+       "sub": "5 cents = the interest",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In markets, one party sells a security today, with a binding agreement to buy the same security back later at a slightly higher price. The bond doesn't change. It just goes out and comes back.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 40,
+       "y": 305,
+       "w": 340,
+       "h": 100,
+       "text": "leg 1, today",
+       "size": 22,
+       "sub": "security out, cash in",
+       "tone": "blue"
+      },
+      {
+       "box": "l2",
+       "x": 420,
+       "y": 305,
+       "w": 340,
+       "h": 100,
+       "text": "leg 2, tomorrow",
+       "size": 20,
+       "sub": "cash + interest out, security back",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The price difference between the two legs is the interest. The rate it implies is called the repo rate.",
+     "do": [
+      {
+       "pulse": "l2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who is borrowing, who is lending",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Name the two sides by what they really do. The side selling the bond and taking cash is the cash borrower, even though legally it's a seller.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "name the sides by what they really do",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "bo",
+       "x": 40,
+       "y": 90,
+       "w": 300,
+       "h": 110,
+       "text": "cash borrower",
+       "size": 24,
+       "sub": "sells the bond today",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The side buying the bond and paying cash is the cash lender. It holds the bond as collateral for the loan.",
+     "do": [
+      {
+       "box": "le",
+       "x": 460,
+       "y": 90,
+       "w": 300,
+       "h": 110,
+       "text": "cash lender",
+       "size": 20,
+       "sub": "holds the bond as collateral",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "bo",
+        "le"
+       ],
+       "label": "security →",
+       "tone": "blue",
+       "bend": -30
+      },
+      {
+       "arrow": [
+        "le",
+        "bo"
+       ],
+       "label": "← cash",
+       "tone": "green",
+       "bend": -30
+      }
+     ]
+    },
+    {
+     "say": "From the lender's side, the very same trade is called a reverse repo. It isn't a different trade. It's the mirror-image name for the other side.",
+     "do": [
+      {
+       "box": "rr",
+       "x": 460,
+       "y": 230,
+       "w": 300,
+       "h": 70,
+       "text": "its name: reverse repo",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A big pitfall is mixing up legal form and economic substance. Legally, a repo is two sales. Economically, it's a collateralised loan, and accounts and risk need to treat it that way.",
+     "do": [
+      {
+       "box": "p",
+       "x": 60,
+       "y": 330,
+       "w": 680,
+       "h": 80,
+       "text": "legal form: two sales · substance: a secured loan",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the repo price",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build the price the dealer pays to get its bonds back. Start with the sale price, the cash it gets today. With no interest, it would just hand the same amount back.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the repurchase price, one term at a time",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 120,
+       "size": 32,
+       "parts": [
+        [
+         "Repurchase = ",
+         "l"
+        ],
+        [
+         "Sale price",
+         "s",
+         "blue"
+        ],
+        [
+         " × (1 + ",
+         "o",
+         null,
+         true
+        ],
+        [
+         "r",
+         "rate",
+         "amber",
+         true
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "days/360",
+         "d",
+         "purple",
+         true
+        ],
+        [
+         ")",
+         "c",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "s",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Add interest at r, the repo rate. It's an annual rate. Charged for a whole year, that would be far too much for one night.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "o",
+        "rate",
+        "c"
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "rate",
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 190,
+       "text": "r = the repo rate, per year",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So scale it to the term. US repo counts actual days over a 360-day year. Most repo is overnight, so the term is just one day.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "x",
+        "d"
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "d",
+       "tone": "purple"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 230,
+       "text": "actual days over a 360-day year",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Multiply it out, and the repurchase price is just the sale price plus the interest.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "box": "w",
+       "x": 160,
+       "y": 280,
+       "w": 480,
+       "h": 90,
+       "text": "repurchase price = sale price + interest",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: one night",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's numbers. A dealer repos out $50 million of Treasuries overnight at 5.30%, actual/360, one day. We'll ignore any haircut for now.",
+     "speak": "Now the lesson's numbers. A dealer repos out 50 million dollars of Treasuries overnight at 5 point 3 percent, actual over 360, one day. We'll ignore any haircut for now.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "$50 million, one night, 5.30%",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "w",
+       "x": 400,
+       "y": 105,
+       "size": 32,
+       "parts": [
+        [
+         "50,000,000",
+         "a",
+         "blue"
+        ],
+        [
+         " × 0.0530",
+         "b",
+         "amber"
+        ],
+        [
+         " × 1/360",
+         "c",
+         "purple"
+        ],
+        [
+         " = $7,361.11",
+         "r",
+         "green",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Fifty million times 0.053, times one over 360. That's $7,361.11 of interest.",
+     "speak": "Fifty million times nought point nought five three, times one over 360. That's 7,361 dollars 11 of interest.",
+     "do": [
+      {
+       "reveal": "w",
+       "part": "r"
+      },
+      {
+       "hl": "w",
+       "part": "r",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So the dealer gets $50 million in cash today, and pays back $50,007,361.11 tomorrow to get its bonds back. Roll that every business day for a month, and it has a revolving, fully secured loan funding its bonds.",
+     "speak": "So the dealer gets 50 million dollars in cash today, and pays back 50 million, 7,361 dollars 11 tomorrow to get its bonds back. Roll that every business day for a month, and it has a revolving, fully secured loan funding its bonds.",
+     "do": [
+      {
+       "hl": "w"
+      },
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 160,
+       "w": 340,
+       "h": 100,
+       "text": "today",
+       "size": 24,
+       "sub": "+ $50,000,000 cash",
+       "tone": "blue"
+      },
+      {
+       "box": "t2",
+       "x": 420,
+       "y": 160,
+       "w": 340,
+       "h": 100,
+       "text": "tomorrow",
+       "size": 24,
+       "sub": "− $50,007,361.11",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "t1",
+        "t2"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "Here's a prediction to make. A repo agreed on a Friday usually runs to Monday, so it accrues three days, not one. Same $50 million at 5.30%. How much interest? Pause and guess in dollars.",
+     "speak": "Here's a prediction to make. A repo agreed on a Friday usually runs to Monday, so it accrues three days, not one. Same 50 million dollars at 5 point 3 percent. How much interest? Pause and guess in dollars.",
+     "ask": {
+      "q": "A Friday repo runs to Monday: 3 days. $50 million at 5.30%. How much interest?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 300,
+       "text": "Friday → Monday = 3 days: interest = ?",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It's $22,083.33. Exactly three times the overnight $7,361.11, because the formula is a straight line in the number of days.",
+     "speak": "It's 22,083 dollars 33. Exactly three times the overnight 7,361 dollars 11, because the formula is a straight line in the number of days.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "a3",
+       "x": 40,
+       "y": 290,
+       "w": 340,
+       "h": 110,
+       "text": "3 days",
+       "size": 24,
+       "sub": "$22,083.33 = 3 × one night",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A one-month term repo, thirty days at the same rate, costs $220,833.33. Term repos are priced exactly the same way, just with a longer day count.",
+     "speak": "A one-month term repo, thirty days at the same rate, costs 220,833 dollars 33. Term repos are priced exactly the same way, just with a longer day count.",
+     "do": [
+      {
+       "box": "a30",
+       "x": 420,
+       "y": 290,
+       "w": 340,
+       "h": 110,
+       "text": "30 days",
+       "size": 24,
+       "sub": "$220,833.33",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "SOFR is measured from repo",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the bridge to the swap curves class. SOFR, the Secured Overnight Financing Rate, is the dollar reference rate that replaced LIBOR. It now anchors discounting for collateralised derivatives.",
+     "speak": "Here's the bridge to the swap curves class. Sofer, the Secured Overnight Financing Rate, is the dollar reference rate that replaced Lie bor. It now anchors discounting for collateralised derivatives.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "SOFR comes straight out of this market",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "so",
+       "x": 200,
+       "y": 80,
+       "w": 400,
+       "h": 90,
+       "text": "SOFR",
+       "size": 30,
+       "sub": "the dollar reference rate",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It isn't an estimate, and it isn't a survey. It's computed from real, large-volume overnight Treasury repo trades. The New York Fed publishes it every day.",
+     "do": [
+      {
+       "icon": "rp",
+       "name": "scroll",
+       "x": 60,
+       "y": 200,
+       "s": 0.9,
+       "label": "real repo trades",
+       "tone": "blue"
+      },
+      {
+       "icon": "ny",
+       "name": "bank",
+       "x": 340,
+       "y": 200,
+       "s": 0.9,
+       "label": "NY Fed computes",
+       "tone": "purple",
+       "sym": "$"
+      },
+      {
+       "icon": "pub",
+       "name": "megaphone",
+       "x": 620,
+       "y": 200,
+       "s": 0.9,
+       "label": "published daily",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "rp",
+        "ny"
+       ],
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "ny",
+        "pub"
+       ],
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Self-test question. In your own words, how exactly does SOFR connect to the repo trade we just priced? Pause and decide.",
+     "speak": "Self-test question. In your own words, how exactly does Sofer connect to the repo trade we just priced? Pause and decide.",
+     "ask": {
+      "q": "How, specifically, does SOFR connect to the repo mechanism?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "SOFR is literally calculated from overnight repo trades like our $50 million trade. It's like averaging the price on every real gas receipt overnight, instead of asking people what they think gas costs.",
+     "speak": "Sofer is literally calculated from overnight repo trades like our 50 million dollar trade. It's like averaging the price on every real gas receipt overnight, instead of asking people what they think gas costs.",
+     "do": [
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 390,
+       "text": "not a survey: an average of real receipts",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Who is in the repo market",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Who fills these roles? In the US Treasury repo market, it's a small cast, each with its own limits.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a small cast of players",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Money market funds are the cash lenders. They must keep investors' cash safe and available, so they lend it overnight against Treasuries. They can't earn interest at the Fed.",
+     "do": [
+      {
+       "icon": "mm",
+       "name": "piggy",
+       "x": 30,
+       "y": 75,
+       "s": 0.85,
+       "label": "money funds",
+       "tone": "green",
+       "sym": "$"
+      },
+      {
+       "note": "mm2",
+       "x": 82,
+       "y": 225,
+       "text": "lend cash",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Primary dealers trade directly with the New York Fed and bid at Treasury auctions. They fund big bond piles overnight in repo, and pass cash on to hedge funds.",
+     "do": [
+      {
+       "icon": "dl",
+       "name": "scroll",
+       "x": 225,
+       "y": 75,
+       "s": 0.85,
+       "label": "primary dealers",
+       "tone": "purple"
+      },
+      {
+       "note": "dl2",
+       "x": 277,
+       "y": 225,
+       "text": "borrow cash",
+       "size": 18,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Banks hold reserves at the Fed and earn interest on them. They lend into repo when the repo rate beats that, after the cost of using their balance sheet. Around month-ends some pull back.",
+     "do": [
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 420,
+       "y": 75,
+       "s": 0.85,
+       "label": "banks",
+       "tone": "blue",
+       "sym": "$"
+      },
+      {
+       "note": "bk2",
+       "x": 472,
+       "y": 225,
+       "text": "lend when it pays",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And the Fed stands at both edges. A floor where it takes cash from money funds, and a ceiling where it lends cash against Treasuries. The Fed's corridor class covers each wall.",
+     "do": [
+      {
+       "icon": "fd",
+       "name": "govt",
+       "x": 615,
+       "y": 75,
+       "s": 0.85,
+       "label": "the Fed",
+       "tone": "amber"
+      },
+      {
+       "note": "fd2",
+       "x": 667,
+       "y": 225,
+       "text": "floor and ceiling",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "sw",
+       "x": 120,
+       "y": 280,
+       "w": 560,
+       "h": 100,
+       "text": "funds bring cash, dealers bring bonds",
+       "size": 21,
+       "sub": "banks join when it pays; the Fed sits at the edges"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The mid-month chain",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put the players together and you can see why SOFR tends to lift around the middle of the month. Each step is someone meeting a known bill on a known date.",
+     "speak": "Put the players together and you can see why Sofer tends to lift around the middle of the month. Each step is someone meeting a known bill on a known date.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the mid-month chain: a calendar, not a crisis",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "c1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "tax date",
+       "size": 21,
+       "sub": "bills due mid-month",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Investors pull money out of money market funds to pay the tax bill. So the funds pull cash out of repo.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "investors withdraw",
+       "size": 21,
+       "sub": "from money funds",
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 90,
+       "text": "funds lend less",
+       "size": 21,
+       "sub": "cash leaves repo",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ]
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The dealers still need the same funding, so they bid for scarcer cash. SOFR lifts for a day or two, then settles.",
+     "speak": "The dealers still need the same funding, so they bid for scarcer cash. Sofer lifts for a day or two, then settles.",
+     "do": [
+      {
+       "box": "c4",
+       "x": 285,
+       "y": 220,
+       "w": 230,
+       "h": 90,
+       "text": "dealers bid up",
+       "size": 21,
+       "sub": "same need, less cash",
+       "tone": "purple"
+      },
+      {
+       "box": "c5",
+       "x": 30,
+       "y": 220,
+       "w": 230,
+       "h": 90,
+       "text": "SOFR lifts",
+       "size": 21,
+       "sub": "for a day or two",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c3",
+        "c4"
+       ]
+      },
+      {
+       "arrow": [
+        "c4",
+        "c5"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Think of a shared savings jar that lends every night. On tax day people take money out, so there's less to lend, and the next day it flows back. That's plumbing working normally.",
+     "do": [
+      {
+       "note": "j",
+       "x": 400,
+       "y": 370,
+       "text": "plumbing working normally",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "March 2020: the basis trade",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real episode. Going into 2020, a popular hedge fund trade was the Treasury cash-futures basis trade.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "It actually happened: March 2020",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A fund buys a Treasury bond and sells the matching Treasury future, a contract to deliver that bond later. It pockets the small gap between their prices as the two converge.",
+     "do": [
+      {
+       "box": "bd",
+       "x": 40,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "buy the bond",
+       "size": 22,
+       "sub": "long cash Treasuries",
+       "tone": "green"
+      },
+      {
+       "box": "fu",
+       "x": 430,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "sell the future",
+       "size": 22,
+       "sub": "short Treasury futures",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The gap is tiny, so the trade only pays with leverage. And the leverage came from this lesson's machinery.",
+     "do": [
+      {
+       "note": "g",
+       "x": 400,
+       "y": 205,
+       "text": "a tiny gap × lots of leverage",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The bond is financed overnight in repo, on a thin haircut. The scenario uses 2%. And the fund posts initial margin at the exchange on the short future. Most of the position is borrowed money, rolled every night.",
+     "speak": "The bond is financed overnight in repo, on a thin haircut. The scenario uses 2 percent. And the fund posts initial margin at the exchange on the short future. Most of the position is borrowed money, rolled every night.",
+     "do": [
+      {
+       "box": "rp",
+       "x": 40,
+       "y": 240,
+       "w": 330,
+       "h": 100,
+       "text": "repo the bond",
+       "size": 22,
+       "sub": "2% haircut, rolled nightly",
+       "tone": "blue"
+      },
+      {
+       "box": "ex",
+       "x": 430,
+       "y": 240,
+       "w": 330,
+       "h": 100,
+       "text": "exchange margin",
+       "size": 22,
+       "sub": "IM on the short future",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "bd",
+        "rp"
+       ],
+       "tone": "chalk"
+      },
+      {
+       "arrow": [
+        "fu",
+        "ex"
+       ],
+       "tone": "chalk"
+      }
+     ]
+    },
+    {
+     "say": "For scale, the lesson's dealer example: $100 million of Treasuries at a 2% haircut raises $98 million in cash. The $2 million gap is the lender's whole cushion.",
+     "speak": "For scale, the lesson's dealer example: 100 million dollars of Treasuries at a 2 percent haircut raises 98 million dollars in cash. The 2 million dollar gap is the lender's whole cushion.",
+     "do": [
+      {
+       "note": "c",
+       "x": 400,
+       "y": 385,
+       "text": "$100m of bonds → $98m cash: a $2m cushion",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The dash for cash",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In mid-March 2020, as the pandemic hit, investors worldwide rushed for cash and sold even Treasuries. The dash for cash.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the dash for cash, mid-March 2020",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "v",
+       "x": 290,
+       "y": 75,
+       "w": 220,
+       "h": 70,
+       "text": "volatility up",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Volatility jumped. The exchange raised initial margin on Treasury futures, variation margin came due every day as prices swung, and repo lenders wanted bigger haircuts or lent less.",
+     "do": [
+      {
+       "box": "m",
+       "x": 560,
+       "y": 185,
+       "w": 210,
+       "h": 70,
+       "text": "margins up",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "v",
+        "m"
+       ],
+       "tone": "red",
+       "bend": 30
+      }
+     ]
+    },
+    {
+     "say": "The funds had to find cash for all of it on the same days, so they sold the bonds. Dealers' balance sheets were already full, and they couldn't absorb the flood.",
+     "do": [
+      {
+       "box": "s",
+       "x": 290,
+       "y": 310,
+       "w": 220,
+       "h": 70,
+       "text": "forced sales",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "m",
+        "s"
+       ],
+       "tone": "red",
+       "bend": 30
+      }
+     ]
+    },
+    {
+     "say": "So Treasury yields, normally the safe haven, rose sharply in the middle of the month while stocks were falling. Prices fell, volatility rose again, and margins rose again.",
+     "do": [
+      {
+       "box": "p",
+       "x": 30,
+       "y": 185,
+       "w": 210,
+       "h": 70,
+       "text": "prices fall",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "s",
+        "p"
+       ],
+       "tone": "red",
+       "bend": 30
+      },
+      {
+       "arrow": [
+        "p",
+        "v"
+       ],
+       "tone": "red",
+       "bend": 30
+      }
+     ]
+    },
+    {
+     "say": "Economists at the Bank for International Settlements called this a margin spiral. Higher margins force sales, sales move prices, and price moves raise margins again.",
+     "do": [
+      {
+       "note": "bis",
+       "x": 400,
+       "y": 230,
+       "text": "a margin spiral",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: the morning of 16 March",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put yourself there. It's Monday, 16 March 2020, and you run the basis trade. Margins are up, variation margin is due daily, and your repo lenders want bigger haircuts. Yesterday the Fed said it would buy Treasuries in size.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your \"safest\" trade needs cash today",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "o1",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 70,
+       "text": "A. hold: it's hedged",
+       "size": 22
+      },
+      {
+       "box": "o2",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 70,
+       "text": "B. add: the gap is wider",
+       "size": 22
+      },
+      {
+       "box": "o3",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 70,
+       "text": "C. cut to a fundable size",
+       "size": 22
+      },
+      {
+       "box": "o4",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 70,
+       "text": "D. post other collateral",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Hold, add, cut back, or post other assets? Pause and decide.",
+     "ask": {
+      "q": "Hold, add, cut to a size you can fund, or post other assets as collateral?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Holding fails because the trade is hedged against prices, not against funding. Margin calls must be paid in cash today. A hedged trade you can't fund is one someone else will close for you.",
+     "do": [
+      {
+       "cross": "o1"
+      }
+     ]
+    },
+    {
+     "say": "Adding needs more margin and more haircut cash, just as both are rising. Posting other assets buys time, but they face bigger haircuts too, and it uses up your last spare collateral.",
+     "do": [
+      {
+       "cross": "o2"
+      },
+      {
+       "cross": "o4"
+      }
+     ]
+    },
+    {
+     "say": "Cutting to a size you can fund under the new terms sizes leverage to the haircut you face now. And selling while a large buyer is there costs less than being forced to sell later without one.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 40,
+       "y": 270,
+       "w": 720,
+       "h": 100,
+       "text": "C: size to the haircut you face NOW",
+       "size": 22,
+       "sub": "sell while there's a buyer, not later into none",
+       "tone": "green"
+      },
+      {
+       "pulse": "o3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Fed steps in",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "From 15 March the Fed bought Treasuries in enormous size, and greatly expanded its repo operations.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the buyer of last resort",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "f",
+       "x": 60,
+       "y": 80,
+       "w": 400,
+       "h": 330,
+       "title": "Fed's Treasury holdings, $ trillion",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        4
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "11 Mar"
+        ],
+        [
+         2,
+         "8 Apr"
+        ]
+       ],
+       "pl": 46
+      }
+     ]
+    },
+    {
+     "say": "Its holdings rose from $2.52 trillion on 11 March to $3.63 trillion on 8 April. More than a trillion dollars in about a month.",
+     "speak": "Its holdings rose from 2 point five two trillion dollars on 11 March to 3 point six three trillion dollars on 8 April. More than a trillion dollars in about a month.",
+     "do": [
+      {
+       "bars": "fb",
+       "chart": "f",
+       "data": [
+        [
+         1,
+         2.52,
+         "2.52",
+         "blue"
+        ],
+        [
+         2,
+         3.63,
+         "3.63",
+         "amber"
+        ]
+       ],
+       "bw": 90
+      },
+      {
+       "box": "tn",
+       "x": 490,
+       "y": 120,
+       "w": 270,
+       "h": 90,
+       "text": "+ over $1 trillion",
+       "size": 22,
+       "sub": "in about a month",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's where the textbook breaks. It treats a haircut as fixed: Treasuries are safe, so the haircut is small.",
+     "do": [
+      {
+       "box": "tb",
+       "x": 490,
+       "y": 230,
+       "w": 270,
+       "h": 80,
+       "text": "textbook:",
+       "size": 22,
+       "sub": "haircut = fixed"
+      }
+     ]
+    },
+    {
+     "say": "In March 2020, haircuts and margins turned out to depend on volatility. They rose exactly when borrowers could least afford it. And bonds could be sold near market value only because the Fed became the buyer.",
+     "do": [
+      {
+       "cross": "tb"
+      },
+      {
+       "box": "rl",
+       "x": 490,
+       "y": 320,
+       "w": 270,
+       "h": 90,
+       "text": "reality:",
+       "size": 22,
+       "sub": "haircut rises with vol",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Day to day, a dealer funds its bond inventory with repo, raising cash overnight against bonds it owns, rolled daily.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how desks actually use it",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 340,
+       "h": 110,
+       "text": "fund the inventory",
+       "size": 22,
+       "sub": "repo, rolled daily",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On the other side, a money market fund uses reverse repo as a safe overnight place to park cash, earning the repo rate with good bonds as protection.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 420,
+       "y": 75,
+       "w": 340,
+       "h": 110,
+       "text": "park spare cash",
+       "size": 22,
+       "sub": "reverse repo",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "When a position's value moves, a variation margin call goes out. When the portfolio's risk changes, say volatility rises, initial margin is recalculated, through SPAN or a VaR model for futures, or SIMM for bilateral trades.",
+     "speak": "When a position's value moves, a variation margin call goes out. When the portfolio's risk changes, say volatility rises, initial margin is recalculated, through Span or a V A R model for futures, or Sim for bilateral trades.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 205,
+       "w": 340,
+       "h": 110,
+       "text": "margin calls",
+       "size": 22,
+       "sub": "VM for moves, IM re-sized",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Most repo uses general collateral, any bond from a broad basket, at a standard rate. But sometimes one bond is in high demand, say to deliver against a short sale. Lenders accept a lower rate to get that exact bond. It's trading special.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 420,
+       "y": 205,
+       "w": 340,
+       "h": 110,
+       "text": "GC vs specials",
+       "size": 22,
+       "sub": "a wanted bond repos cheaper",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Forgetting specials is one more pitfall: not every repo trades at the general rate.",
+     "do": [
+      {
+       "note": "sp",
+       "x": 400,
+       "y": 360,
+       "text": "not every repo trades at the general-collateral rate",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's gather the pitfalls. One: mixing up initial and variation margin.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where people go wrong",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 56,
+       "text": "1. IM ≠ VM: buffer the future vs settle the past",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: taking a repo's legal form for its substance.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 141,
+       "w": 720,
+       "h": 56,
+       "text": "2. legal form ≠ substance: repo is a loan",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: one haircut for every asset.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 207,
+       "w": 720,
+       "h": 56,
+       "text": "3. one haircut does not fit every asset",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: ignoring specialness. Five: treating SPAN and SIMM as the same thing.",
+     "speak": "Four: ignoring specialness. Five: treating Span and Sim as the same thing.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 273,
+       "w": 720,
+       "h": 56,
+       "text": "4. ignoring specials",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 339,
+       "w": 720,
+       "h": 56,
+       "text": "5. SPAN and SIMM are not interchangeable",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The tempting read of this lesson is: watch repo rates, and when funding gets expensive, trouble follows. We tested that on 2,123 SOFR sessions, from 2018 to 2026.",
+     "speak": "The tempting read of this lesson is: watch repo rates, and when funding gets expensive, trouble follows. We tested that on two thousand one hundred and twenty three Sofer sessions, from 2018 to 2026.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "desk test: SOFR as a warning light",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "h",
+       "x": 120,
+       "y": 75,
+       "w": 560,
+       "h": 70,
+       "text": "idea: expensive funding → trouble follows",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "SOFR at least 3bp over the Fed floor, away from month-end, gave only 15 episodes. Too few to test. And 12 of those 15 fell on the 14th–18th of a month: the mid-month tax chain again.",
+     "speak": "Sofer at least 3 basis points over the Fed floor, away from month-end, gave only 15 episodes. Too few to test. And 12 of those 15 fell on the 14th to the 18th of a month: the mid-month tax chain again.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 165,
+       "w": 340,
+       "h": 110,
+       "text": "SOFR over the floor",
+       "size": 22,
+       "sub": "15 episodes, 12 mid-month",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Days when the Standing Repo Facility was drawn gave 21 episodes. The S&P 500's range afterwards was narrower than control by 0.561 of an average daily range, with a plausible span of 0.181 to 0.984. Calmer, not wider. The euro and yen showed nothing, and no direction was found.",
+     "speak": "Days when the Standing Repo Facility was drawn gave 21 episodes. The S and P 500's range afterwards was narrower than control by nought point five six one of an average daily range, with a plausible span of nought point one eight one to nought point nine eight four. Calmer, not wider. The euro and yen showed nothing, and no direction was found.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 420,
+       "y": 165,
+       "w": 340,
+       "h": 110,
+       "text": "Standing Repo Facility drawn",
+       "size": 20,
+       "sub": "21 episodes: calmer, not wider",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And that facility is drawn on 667 of the 2,123 sessions, 31%. That's routine plumbing, not a stress marker. The calmer result is not proof the backstop works, either: those days are mostly ordinary days.",
+     "speak": "And that facility is drawn on 667 of the two thousand one hundred and twenty three sessions, 31 percent. That's routine plumbing, not a stress marker. The calmer result is not proof the backstop works, either: those days are mostly ordinary days.",
+     "do": [
+      {
+       "box": "s3",
+       "x": 40,
+       "y": 295,
+       "w": 720,
+       "h": 70,
+       "text": "drawn on 667 of 2,123 sessions (31%): routine",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So the verdict is: nothing found. The overnight rate was not a stress warning on our data. March 2020's stress ran through margins and Treasury prices, and a test on the overnight rate alone isn't built to see that. Description, not advice.",
+     "do": [
+      {
+       "note": "v",
+       "x": 400,
+       "y": 400,
+       "text": "verdict: nothing found (funding-stress)",
+       "size": 24,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Initial margin is a forward-looking cushion, sized by SPAN or SIMM. Variation margin settles what already moved, usually daily.",
+     "speak": "Let's recap. Initial margin is a forward-looking cushion, sized by Span or Sim. Variation margin settles what already moved, usually daily.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 90,
+       "text": "IM buffers the future, VM settles the past",
+       "size": 22,
+       "sub": "IM sized by SPAN or SIMM; VM usually daily",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A haircut counts collateral below market value, for price risk and selling time. $100 at a 5% haircut counts as $95. And haircuts rise with volatility, right when you can least afford it.",
+     "speak": "A haircut counts collateral below market value, for price risk and selling time. 100 dollars at a 5 percent haircut counts as 95 dollars. And haircuts rise with volatility, right when you can least afford it.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 185,
+       "w": 680,
+       "h": 90,
+       "text": "A haircut is a cushion, and it isn't fixed",
+       "size": 22,
+       "sub": "$100 at 5% counts as $95; it rises in a panic",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Repo is a secured loan dressed as two sales. The price gap is the interest, and SOFR is measured from those trades.",
+     "speak": "Repo is a secured loan dressed as two sales. The price gap is the interest, and Sofer is measured from those trades.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 295,
+       "w": 680,
+       "h": 90,
+       "text": "Repo is a secured overnight loan",
+       "size": 22,
+       "sub": "the price gap is the interest; SOFR is built from it",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the repo calculator, the practice rounds and the March 2020 sources. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 418,
+       "text": "full lesson: the repo calculator, practice rounds, sources",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

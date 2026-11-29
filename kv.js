@@ -86,6 +86,7 @@ const _CF_EXACT = new Set([
   'residual_fx8_carry_forward_v1',             // carry-guard forward shadow summary (forge/RESIDUAL_FX8_CARRY_FORWARD_PREREG.md)
   'residual_fx8_carry_forward_record_csv_v1',  // carry-guard shadow record.csv
   'residual_fx8_carry_forward_disc_v1',        // carry-guard shadow discrepancies.log
+  'residual_fx8_forward_lastrun_v1',           // the recorder's last run: stage, result or error (readable across redeploys)
   'xccy_basis_v1',
   'xccy_basis_hist',
   'options_skew_v1',        // the laptop's IBKR options-skew pull (scripts/rates_line/refresh_options_skew.py)

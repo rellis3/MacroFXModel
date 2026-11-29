@@ -1,0 +1,1859 @@
+{
+ "slug": "trade-management-exits",
+ "hash": "ad9ce7af",
+ "voice": "bm_daniel",
+ "speed": 0.96,
+ "duration": 1191.17,
+ "steps": [
+  {
+   "start": 2.6,
+   "sents": [
+    [
+     2.6,
+     5.224,
+     "Most trading lessons are about entries."
+    ],
+    [
+     5.504,
+     7.723,
+     "But an entry is one decision."
+    ],
+    [
+     8.003,
+     12.269,
+     "Everything after it is an exit decision, and there are many more of those."
+    ]
+   ],
+   "end": 12.269
+  },
+  {
+   "start": 13.019,
+   "sents": [
+    [
+     13.019,
+     19.078,
+     "Two traders with the same entries can end up with opposite results, purely from how they manage the trade."
+    ]
+   ],
+   "end": 19.078
+  },
+  {
+   "start": 19.828,
+   "sents": [
+    [
+     19.828,
+     26.825,
+     "This class gives you a language, the R-multiple, and a toolkit: stops, targets, trailing stops, time stops and partial exits."
+    ]
+   ],
+   "end": 26.825
+  },
+  {
+   "start": 27.575,
+   "sents": [
+    [
+     27.575,
+     30.626,
+     "And its most important fact is a negative one."
+    ],
+    [
+     30.906,
+     34.618,
+     "On a market with no edge, no exit rule can create one."
+    ],
+    [
+     34.898,
+     36.839,
+     "Exits reshape your results."
+    ],
+    [
+     37.119,
+     38.527,
+     "They don't make them."
+    ]
+   ],
+   "end": 38.527
+  },
+  {
+   "start": 39.827,
+   "sents": [
+    [
+     39.827,
+     41.961,
+     "Every trade starts with a reason."
+    ],
+    [
+     42.241,
+     44.139,
+     "Say: this range should hold."
+    ],
+    [
+     44.419,
+     47.001,
+     "If the range breaks, the reason is dead."
+    ],
+    [
+     47.281,
+     51.611,
+     "That price is the invalidation point, and the stop goes just beyond it."
+    ]
+   ],
+   "end": 51.611
+  },
+  {
+   "start": 52.361,
+   "sents": [
+    [
+     52.361,
+     56.457,
+     "A pain threshold is different: I don't want to lose more than 20 pips."
+    ],
+    [
+     56.737,
+     60.129,
+     "A pip is the small price step currencies are quoted in."
+    ],
+    [
+     60.409,
+     62.82,
+     "The market doesn't know about your pain."
+    ]
+   ],
+   "end": 62.82
+  },
+  {
+   "start": 63.57,
+   "sents": [
+    [
+     63.57,
+     70.887,
+     "If ordinary noise moves 50 pips a day, a 20-pip stop gets hit by noise most days, while your reason is still intact."
+    ],
+    [
+     71.167,
+     73.813,
+     "You're right about the idea, and you still lose."
+    ]
+   ],
+   "end": 73.813
+  },
+  {
+   "start": 74.563,
+   "sents": [
+    [
+     74.563,
+     80.643,
+     "So put the stop where the idea fails, then choose the size so that hitting it costs an amount you can accept."
+    ],
+    [
+     80.923,
+     83.781,
+     "Fear belongs in the size, never in the stop."
+    ]
+   ],
+   "end": 83.781
+  },
+  {
+   "start": 85.081,
+   "sents": [
+    [
+     85.081,
+     88.431,
+     "Once set, the stop defines one R, your unit of risk."
+    ],
+    [
+     88.711,
+     91.42,
+     "On top: what the trade actually made or lost."
+    ]
+   ],
+   "end": 91.42
+  },
+  {
+   "start": 92.17,
+   "sents": [
+    [
+     92.17,
+     96.01,
+     "Underneath: the planned risk, entry to stop, fixed before you enter."
+    ],
+    [
+     96.29,
+     97.634,
+     "That's one R."
+    ]
+   ],
+   "end": 97.634
+  },
+  {
+   "start": 98.384,
+   "sents": [
+    [
+     98.384,
+     105.104,
+     "Buy at 1.0850 with a stop at 1.0775: that risks 75 pips."
+    ],
+    [
+     105.384,
+     110.717,
+     "Exit at 1.1000, and you've made 150 pips: plus 2R."
+    ]
+   ],
+   "end": 110.717
+  },
+  {
+   "start": 111.467,
+   "sents": [
+    [
+     111.467,
+     113.707,
+     "Stopped out, it's minus 1R."
+    ],
+    [
+     113.987,
+     121.731,
+     "If the price gaps and fills at 1.0700, it's minus 150 over 75: minus 2R."
+    ]
+   ],
+   "end": 121.731
+  },
+  {
+   "start": 122.481,
+   "sents": [
+    [
+     122.481,
+     124.465,
+     "For a short, flip the signs."
+    ],
+    [
+     124.745,
+     129.14,
+     "R divides out size and instrument, so any trade fits the same journal."
+    ],
+    [
+     129.42,
+     131.809,
+     "Van Tharp made the idea popular."
+    ]
+   ],
+   "end": 131.809
+  },
+  {
+   "start": 133.109,
+   "sents": [
+    [
+     133.109,
+     136.608,
+     "Picture a game where you risk one sweet a round: that's 1R."
+    ],
+    [
+     136.888,
+     141.027,
+     "You win two sweets in 4 rounds of 10, and lose one in the other 6."
+    ]
+   ],
+   "end": 141.027
+  },
+  {
+   "start": 141.777,
+   "sents": [
+    [
+     141.777,
+     144.401,
+     "You end 2 sweets up, a fifth per round."
+    ],
+    [
+     144.681,
+     148.563,
+     "You lose more often, and still come out ahead, because the wins are bigger."
+    ]
+   ],
+   "end": 148.563
+  },
+  {
+   "start": 149.313,
+   "sents": [
+    [
+     149.313,
+     151.34,
+     "In symbols, start with the winners."
+    ],
+    [
+     151.62,
+     155.823,
+     "A share p of trades win, and the average winner makes W-bar R."
+    ]
+   ],
+   "end": 155.823
+  },
+  {
+   "start": 156.573,
+   "sents": [
+    [
+     156.573,
+     158.194,
+     "Subtract the losers."
+    ],
+    [
+     158.474,
+     161.973,
+     "The other one minus p lose L-bar R on average."
+    ],
+    [
+     162.253,
+     165.901,
+     "If every stop fills at its level, L-bar is exactly 1."
+    ]
+   ],
+   "end": 165.901
+  },
+  {
+   "start": 166.651,
+   "sents": [
+    [
+     166.651,
+     175.205,
+     "So 40 percent winners at 2R: 0.40 times 2, minus 0.60 times 1, is plus 0.20R a trade."
+    ],
+    [
+     175.485,
+     181.011,
+     "Risk half a percent of the account each time, and that's plus 0.10 percent per trade."
+    ]
+   ],
+   "end": 181.011
+  },
+  {
+   "start": 182.311,
+   "sents": [
+    [
+     182.311,
+     185.02,
+     "The hit rate alone isn't in the formula."
+    ],
+    [
+     185.3,
+     194.004,
+     "Win 70 percent of the time with 0.4R winners, and you get 0.28 minus 0.30: minus 0.02R."
+    ]
+   ],
+   "end": 194.004
+  },
+  {
+   "start": 194.754,
+   "sents": [
+    [
+     194.754,
+     201.559,
+     "Win 30 percent with 3R winners: 0.90 minus 0.70, plus 0.20R."
+    ]
+   ],
+   "end": 201.559
+  },
+  {
+   "start": 202.309,
+   "sents": [
+    [
+     202.309,
+     205.467,
+     "Now subtract costs, c: spread and slippage, in R."
+    ],
+    [
+     205.747,
+     210.483,
+     "Set expectancy to zero and solve: that's the break-even win rate, p star."
+    ],
+    [
+     210.763,
+     214.048,
+     "With 2R winners and no costs, it's one in three."
+    ]
+   ],
+   "end": 214.048
+  },
+  {
+   "start": 214.798,
+   "sents": [
+    [
+     214.798,
+     215.907,
+     "Your turn."
+    ],
+    [
+     216.187,
+     218.875,
+     "A system wins 30 percent of the time."
+    ],
+    [
+     219.155,
+     224.915,
+     "Winners average 2.5R, losers 1R, and costs are 0.05R a trade."
+    ],
+    [
+     225.195,
+     226.625,
+     "Is it profitable?"
+    ],
+    [
+     226.905,
+     228.59,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 228.59,
+   "ask": {
+    "q": "30% winners at +2.5R, losers −1R, costs 0.05R: profitable?",
+    "at": 228.59,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 235.34,
+   "sents": [
+    [
+     235.34,
+     241.207,
+     "0.75 minus 0.70 minus 0.05: exactly zero."
+    ],
+    [
+     241.487,
+     246.415,
+     "Break-even is 1.05 over 3.5, which is 30 percent."
+    ],
+    [
+     246.695,
+     248.764,
+     "The costs ate the whole edge."
+    ]
+   ],
+   "end": 248.764
+  },
+  {
+   "start": 250.064,
+   "sents": [
+    [
+     250.064,
+     252.795,
+     "One trade swings far more than its average."
+    ],
+    [
+     253.075,
+     257.875,
+     "The variance per trade is the average squared result, minus the squared average."
+    ]
+   ],
+   "end": 257.875
+  },
+  {
+   "start": 258.625,
+   "sents": [
+    [
+     258.625,
+     264.598,
+     "For our system: 1.6 plus 0.6, minus 0.04, is 2.16."
+    ],
+    [
+     264.878,
+     270.169,
+     "The square root is a swing of 1.47R per trade, seven times the average."
+    ]
+   ],
+   "end": 270.169
+  },
+  {
+   "start": 270.919,
+   "sents": [
+    [
+     270.919,
+     276.167,
+     "Over 200 trades you expect plus 40R, give or take about 20.8R."
+    ],
+    [
+     276.447,
+     281.268,
+     "So about 1 run in 37 still finishes below zero, with a real edge."
+    ]
+   ],
+   "end": 281.268
+  },
+  {
+   "start": 282.018,
+   "sents": [
+    [
+     282.018,
+     289.122,
+     "Seeing this edge clearly takes about 216 trades, so twenty trades tell you almost nothing about an exit rule."
+    ]
+   ],
+   "end": 289.122
+  },
+  {
+   "start": 290.422,
+   "sents": [
+    [
+     290.422,
+     292.769,
+     "Picture a puppy wandering on a walk."
+    ],
+    [
+     293.049,
+     296.611,
+     "A line one step to its left gets crossed almost at once."
+    ],
+    [
+     296.891,
+     300.774,
+     "A line five steps away gets crossed only if it really turns."
+    ],
+    [
+     301.054,
+     302.761,
+     "A stop is that line."
+    ]
+   ],
+   "end": 302.761
+  },
+  {
+   "start": 303.511,
+   "sents": [
+    [
+     303.511,
+     309.356,
+     "Treat price as a random walk whose daily standard deviation, sigma, is a typical day's move."
+    ],
+    [
+     309.636,
+     315.033,
+     "The reflection principle gives the chance it touches a level d below entry within T days."
+    ]
+   ],
+   "end": 315.033
+  },
+  {
+   "start": 315.783,
+   "sents": [
+    [
+     315.783,
+     317.746,
+     "d is your stop distance."
+    ],
+    [
+     318.026,
+     321.589,
+     "Sigma root T is how far noise wanders in T days."
+    ],
+    [
+     321.869,
+     326.029,
+     "Phi is the normal tail, and the 2 counts paths that touch and come back."
+    ]
+   ],
+   "end": 326.029
+  },
+  {
+   "start": 326.779,
+   "sents": [
+    [
+     326.779,
+     334.224,
+     "A stop 0.4 sigma away, 20 pips when a day's sigma is 50, is touched within a day 69 percent of the time."
+    ],
+    [
+     334.504,
+     340.157,
+     "A 1.5 sigma stop: 13 percent in a day, and about 50 percent within five days."
+    ]
+   ],
+   "end": 340.157
+  },
+  {
+   "start": 341.457,
+   "sents": [
+    [
+     341.457,
+     345.169,
+     "Double the volatility, from 50 pips a day to 100."
+    ],
+    [
+     345.449,
+     350.271,
+     "The same 20-pip stop is now touched within a day 84 percent of the time."
+    ],
+    [
+     350.551,
+     355.073,
+     "A stop that doubled to 150 pips stays at 13 percent."
+    ]
+   ],
+   "end": 355.073
+  },
+  {
+   "start": 355.823,
+   "sents": [
+    [
+     355.823,
+     361.605,
+     "So set stops as a multiple of sigma, or of the average true range, and their meaning stays constant."
+    ],
+    [
+     361.885,
+     366.514,
+     "A fixed-pip stop is wide in a quiet market and a coin toss in a busy one."
+    ]
+   ],
+   "end": 366.514
+  },
+  {
+   "start": 367.264,
+   "sents": [
+    [
+     367.264,
+     375.712,
+     "The average true range, or ATR, from Welles Wilder in 1978, averages each day's high-to-low range, including gaps."
+    ],
+    [
+     375.992,
+     382.349,
+     "On a random walk that's about 1.6 sigma, so an ATR of 80 pips goes with a sigma near 50."
+    ]
+   ],
+   "end": 382.349
+  },
+  {
+   "start": 383.099,
+   "sents": [
+    [
+     383.099,
+     385.19,
+     "Costs scale with tightness too."
+    ],
+    [
+     385.47,
+     395.262,
+     "Two pips of cost is 0.20R on a 10-pip stop, 0.10R on a 20-pip stop, and 0.027R on a 75-pip stop."
+    ]
+   ],
+   "end": 395.262
+  },
+  {
+   "start": 396.562,
+   "sents": [
+    [
+     396.562,
+     400.167,
+     "Moving a stop further away feels like giving the trade room."
+    ],
+    [
+     400.447,
+     406.25,
+     "But beyond invalidation, the reason has already failed: it's a new, bigger bet on a broken idea."
+    ]
+   ],
+   "end": 406.25
+  },
+  {
+   "start": 407.0,
+   "sents": [
+    [
+     407.0,
+     407.939,
+     "Predict."
+    ],
+    [
+     408.219,
+     411.291,
+     "Same entries: 40 percent winners at 2R."
+    ],
+    [
+     411.571,
+     416.008,
+     "But on 1 loser in 5 you move the stop, and those end at minus 3R."
+    ],
+    [
+     416.288,
+     419.211,
+     "The average loser becomes 1.4R."
+    ],
+    [
+     419.491,
+     421.432,
+     "What's the expectancy now?"
+    ],
+    [
+     421.712,
+     423.333,
+     "Pause and decide."
+    ]
+   ],
+   "end": 423.333,
+   "ask": {
+    "q": "One loser in five runs to −3R: what is the expectancy now?",
+    "at": 423.333,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 430.083,
+   "sents": [
+    [
+     430.083,
+     434.841,
+     "Minus 0.04R: 0.80 minus 0.84."
+    ],
+    [
+     435.121,
+     441.286,
+     "One moved stop in five turned a winning system into a losing one, with the same hit rate and the same winners."
+    ]
+   ],
+   "end": 441.286
+  },
+  {
+   "start": 442.586,
+   "sents": [
+    [
+     442.586,
+     445.85,
+     "In a game of pure luck, choosing when to stop can't help."
+    ],
+    [
+     446.13,
+     450.951,
+     "Two sweets up comes first one time in three; one sweet down, two times in three."
+    ]
+   ],
+   "end": 450.951
+  },
+  {
+   "start": 451.701,
+   "sents": [
+    [
+     451.701,
+     456.565,
+     "Put a stop a below entry and a target b above, on a random walk with no drift."
+    ],
+    [
+     456.845,
+     461.795,
+     "The chance of reaching the target first is a over a plus b: the gambler's-ruin result."
+    ]
+   ],
+   "end": 461.795
+  },
+  {
+   "start": 462.545,
+   "sents": [
+    [
+     462.545,
+     463.718,
+     "Self-test."
+    ],
+    [
+     463.998,
+     468.073,
+     "On a driftless walk, you exit at a 2R target or a 1R stop."
+    ],
+    [
+     468.353,
+     470.763,
+     "What's the hit rate, and the expectancy?"
+    ],
+    [
+     471.043,
+     472.729,
+     "Pause and work it out."
+    ]
+   ],
+   "end": 472.729,
+   "ask": {
+    "q": "Driftless walk, +2R target, −1R stop: hit rate and expectancy?",
+    "at": 472.729,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 479.479,
+   "sents": [
+    [
+     479.479,
+     481.911,
+     "One in three, so 33 percent."
+    ],
+    [
+     482.191,
+     486.052,
+     "Expectancy is a third of 2, minus two thirds of 1: zero."
+    ],
+    [
+     486.332,
+     492.967,
+     "With a 0.5R target, the hit rate jumps to 67 percent, and the expectancy is still zero."
+    ],
+    [
+     493.247,
+     494.783,
+     "The hit rate moved."
+    ],
+    [
+     495.063,
+     496.513,
+     "The edge didn't."
+    ]
+   ],
+   "end": 496.513
+  },
+  {
+   "start": 497.813,
+   "sents": [
+    [
+     497.813,
+     500.16,
+     "Wald's identity makes it general."
+    ],
+    [
+     500.44,
+     508.632,
+     "If price drifts mu a day in your favour, then for any exit that can't see the future, expected profit is mu times your average holding time."
+    ]
+   ],
+   "end": 508.632
+  },
+  {
+   "start": 509.382,
+   "sents": [
+    [
+     509.382,
+     514.779,
+     "No drift: every stop, target, trail or time rule earns zero before costs, and less after."
+    ],
+    [
+     515.059,
+     519.561,
+     "With a steady drift, an exit only changes how long you're exposed to it."
+    ]
+   ],
+   "end": 519.561
+  },
+  {
+   "start": 520.311,
+   "sents": [
+    [
+     520.311,
+     522.593,
+     "Exits matter in three cases."
+    ],
+    [
+     522.873,
+     525.903,
+     "When the edge fades, a time stop ends exposure."
+    ],
+    [
+     526.183,
+     529.66,
+     "When price says the idea is wrong, a stop cuts it early."
+    ],
+    [
+     529.94,
+     534.612,
+     "And trends reward letting winners run, while ranges reward taking profits."
+    ]
+   ],
+   "end": 534.612
+  },
+  {
+   "start": 535.362,
+   "sents": [
+    [
+     535.362,
+     542.53,
+     "Kaminski and Lo showed in 2014 that under a random walk a stop-loss always lowers expected return."
+    ],
+    [
+     542.81,
+     545.157,
+     "With momentum, it can add value."
+    ]
+   ],
+   "end": 545.157
+  },
+  {
+   "start": 546.457,
+   "sents": [
+    [
+     546.457,
+     550.105,
+     "A profit target caps the winner: high hit rate, capped payoff."
+    ],
+    [
+     550.385,
+     555.739,
+     "Letting winners run usually means a trailing stop, following the best price at a distance d."
+    ]
+   ],
+   "end": 555.739
+  },
+  {
+   "start": 556.489,
+   "sents": [
+    [
+     556.489,
+     559.476,
+     "So every trailed trade gives back d from its peak."
+    ],
+    [
+     559.756,
+     568.865,
+     "On a driftless walk the peak averages exactly d above entry, a result from Lehoczky in 1977, so the trail earns zero again."
+    ],
+    [
+     569.145,
+     571.833,
+     "With an upward drift, it earns a little more."
+    ]
+   ],
+   "end": 571.833
+  },
+  {
+   "start": 572.583,
+   "sents": [
+    [
+     572.583,
+     577.767,
+     "A tight trail is stopped by noise before a trend develops; a wide one hands back a lot."
+    ],
+    [
+     578.047,
+     582.079,
+     "Which wins is an empirical question about your market, not taste."
+    ]
+   ],
+   "end": 582.079
+  },
+  {
+   "start": 582.829,
+   "sents": [
+    [
+     582.829,
+     584.088,
+     "Time stops."
+    ],
+    [
+     584.368,
+     587.717,
+     "Most edges have a lifetime, like a reaction to news."
+    ],
+    [
+     587.997,
+     594.589,
+     "Once it has passed, each extra day adds variance and no expected profit, so a time stop ends the exposure."
+    ]
+   ],
+   "end": 594.589
+  },
+  {
+   "start": 595.889,
+   "sents": [
+    [
+     595.889,
+     600.711,
+     "Scaling out, say half at plus 1R and the rest later, blends two exit rules."
+    ],
+    [
+     600.991,
+     605.983,
+     "Its expectancy is the weighted average of the parts, so it can never beat the better one."
+    ]
+   ],
+   "end": 605.983
+  },
+  {
+   "start": 606.733,
+   "sents": [
+    [
+     606.733,
+     608.695,
+     "What changes is the shape."
+    ],
+    [
+     608.975,
+     615.525,
+     "On a driftless walk with a 1R stop, all out at 2R wins a third of the time and swings 1.41R."
+    ],
+    [
+     615.805,
+     619.389,
+     "Half at 1R, half at 3R swings 1.22R."
+    ],
+    [
+     619.669,
+     625.471,
+     "Add a break-even stop after the first half, and it wins half the time, swinging 1.12R."
+    ],
+    [
+     625.751,
+     628.482,
+     "Every plan's expectancy is still zero."
+    ]
+   ],
+   "end": 628.482
+  },
+  {
+   "start": 629.232,
+   "sents": [
+    [
+     629.232,
+     630.405,
+     "Self-test."
+    ],
+    [
+     630.685,
+     635.144,
+     "A trader takes half off at plus 1R on every trade, to lock in profits."
+    ],
+    [
+     635.424,
+     638.453,
+     "What happens to expectancy, hit rate and swings?"
+    ],
+    [
+     638.733,
+     640.355,
+     "Pause and decide."
+    ]
+   ],
+   "end": 640.355,
+   "ask": {
+    "q": "Half off at +1R on every trade: what happens to expectancy, hit rate and swings?",
+    "at": 640.355,
+    "wait": 6.0
+   }
+  },
+  {
+   "start": 647.105,
+   "sents": [
+    [
+     647.105,
+     652.225,
+     "The hit rate rises and the swings shrink, but expectancy is the average of the halves."
+    ],
+    [
+     652.505,
+     657.049,
+     "It trades upside for smoothness: worth it only if smoothness keeps you on the plan."
+    ]
+   ],
+   "end": 657.049
+  },
+  {
+   "start": 657.799,
+   "sents": [
+    [
+     657.799,
+     661.575,
+     "Scaling in, adding to a winner, pays only if moves persist."
+    ],
+    [
+     661.855,
+     664.329,
+     "Afterwards, recompute the combined stop."
+    ],
+    [
+     664.609,
+     667.404,
+     "It often risks more than the original 1R."
+    ]
+   ],
+   "end": 667.404
+  },
+  {
+   "start": 668.704,
+   "sents": [
+    [
+     668.704,
+     672.416,
+     "To set stops from evidence, record two more numbers per trade."
+    ],
+    [
+     672.696,
+     676.92,
+     "Maximum adverse excursion, or MAE: how far it went against you."
+    ],
+    [
+     677.2,
+     681.531,
+     "Maximum favourable excursion, or MFE: how far it went for you."
+    ],
+    [
+     681.811,
+     685.757,
+     "John Sweeney's 1996 book made this standard."
+    ]
+   ],
+   "end": 685.757
+  },
+  {
+   "start": 686.507,
+   "sents": [
+    [
+     686.507,
+     695.019,
+     "A simulated study like the lesson's: 20,000 trades, ideas right 55 percent of the time, held three days, no stop."
+    ],
+    [
+     695.299,
+     698.179,
+     "Green: how far eventual winners went against you."
+    ],
+    [
+     698.459,
+     699.931,
+     "Red: the losers."
+    ]
+   ],
+   "end": 699.931
+  },
+  {
+   "start": 700.681,
+   "sents": [
+    [
+     700.681,
+     708.66,
+     "In the lesson's run, a stop at 1 sigma kills 22.9 percent of the winners, and cuts 88.9 percent of the losers."
+    ],
+    [
+     708.94,
+     714.316,
+     "At half a sigma it kills over half the winners; at 2 sigma it catches far fewer losers."
+    ],
+    [
+     714.596,
+     717.561,
+     "The useful zone is where the green has run out."
+    ]
+   ],
+   "end": 717.561
+  },
+  {
+   "start": 718.311,
+   "sents": [
+    [
+     718.311,
+     725.159,
+     "And the MFE side: 22.7 percent of eventual losers had been at least 1 sigma in profit."
+    ],
+    [
+     725.439,
+     728.17,
+     "A partial exit or trail would have banked some."
+    ],
+    [
+     728.45,
+     732.525,
+     "Run this on your own trades, tuned on one sample, checked on another."
+    ]
+   ],
+   "end": 732.525
+  },
+  {
+   "start": 733.825,
+   "sents": [
+    [
+     733.825,
+     736.491,
+     "So far every stop filled at its level."
+    ],
+    [
+     736.771,
+     741.166,
+     "But over a weekend or a central bank announcement, price can jump past it."
+    ],
+    [
+     741.446,
+     746.31,
+     "If a share g of losers fill at G R instead of 1R, the average loser grows."
+    ]
+   ],
+   "end": 746.31
+  },
+  {
+   "start": 747.06,
+   "sents": [
+    [
+     747.06,
+     756.383,
+     "With 5 percent of losers gapping to minus 3R, L-bar is 1.10, and the system drops from 0.20R to 0.14R."
+    ],
+    [
+     756.663,
+     763.617,
+     "A rare, huge gap is a sizing problem: if one trade can fill at minus 20R, your risk per trade must survive it."
+    ]
+   ],
+   "end": 763.617
+  },
+  {
+   "start": 764.367,
+   "sents": [
+    [
+     764.367,
+     766.863,
+     "Now add up two habits that feel prudent."
+    ],
+    [
+     767.143,
+     772.093,
+     "Close half your winners at 1R instead of 2R: expectancy falls to zero."
+    ],
+    [
+     772.373,
+     776.639,
+     "Move the stop on 1 loser in 5: minus 0.04R."
+    ],
+    [
+     776.919,
+     781.442,
+     "Do both, and the same entries earn minus 0.24R a trade."
+    ]
+   ],
+   "end": 781.442
+  },
+  {
+   "start": 782.192,
+   "sents": [
+    [
+     782.192,
+     784.261,
+     "The entries never changed."
+    ],
+    [
+     784.541,
+     786.333,
+     "Only the exits did."
+    ]
+   ],
+   "end": 786.333
+  },
+  {
+   "start": 787.633,
+   "sents": [
+    [
+     787.633,
+     789.639,
+     "An illustrative scenario."
+    ],
+    [
+     789.919,
+     794.676,
+     "You're long from the worked example, and four days in you're up 1.47R."
+    ],
+    [
+     794.956,
+     798.711,
+     "Tomorrow the European Central Bank announces its decision."
+    ]
+   ],
+   "end": 798.711
+  },
+  {
+   "start": 799.461,
+   "sents": [
+    [
+     799.461,
+     801.679,
+     "Three instincts arrive at once."
+    ],
+    [
+     801.959,
+     804.05,
+     "Move the stop to break-even."
+    ],
+    [
+     804.33,
+     805.674,
+     "Take half off."
+    ],
+    [
+     805.954,
+     807.319,
+     "Or let it run."
+    ]
+   ],
+   "end": 807.319
+  },
+  {
+   "start": 808.069,
+   "sents": [
+    [
+     808.069,
+     814.747,
+     "A break-even stop, with a real edge, gives some up: an ordinary pullback now ends a trade whose reason is intact."
+    ],
+    [
+     815.027,
+     817.736,
+     "Half off is a blend: smoother, never better."
+    ]
+   ],
+   "end": 817.736
+  },
+  {
+   "start": 818.486,
+   "sents": [
+    [
+     818.486,
+     823.158,
+     "The right first question: is the reason still valid, and what happens over the event?"
+    ],
+    [
+     823.438,
+     826.083,
+     "A rate decision is a scheduled gap risk."
+    ],
+    [
+     826.363,
+     832.145,
+     "If a 150-pip jump is possible, you're sized for 1R but exposed to 3R."
+    ]
+   ],
+   "end": 832.145
+  },
+  {
+   "start": 832.895,
+   "sents": [
+    [
+     832.895,
+     837.225,
+     "If the trade wasn't meant to hold through the decision, close or cut it today."
+    ],
+    [
+     837.505,
+     842.327,
+     "If it was, keep the stop at invalidation and cut the size to what a gap could cost."
+    ],
+    [
+     842.607,
+     845.145,
+     "The plan decides, not the open profit."
+    ]
+   ],
+   "end": 845.145
+  },
+  {
+   "start": 846.445,
+   "sents": [
+    [
+     846.445,
+     847.96,
+     "It actually happened."
+    ],
+    [
+     848.24,
+     857.179,
+     "In September 2011 the Swiss National Bank set a floor of 1.20 francs per euro, promising unlimited buying to defend it."
+    ],
+    [
+     857.459,
+     862.365,
+     "For over three years traders bought near 1.20, with stops a little below."
+    ]
+   ],
+   "end": 862.365
+  },
+  {
+   "start": 863.115,
+   "sents": [
+    [
+     863.115,
+     868.171,
+     "On 15 January 2015, with no warning, the bank dropped the floor."
+    ],
+    [
+     868.451,
+     874.083,
+     "The euro fell below 0.90 francs within minutes, with almost no trading in between."
+    ],
+    [
+     874.363,
+     877.243,
+     "Stops filled wherever the next real price was."
+    ],
+    [
+     877.523,
+     883.497,
+     "FXCM needed a $300 million rescue loan, and Alpari UK went insolvent."
+    ]
+   ],
+   "end": 883.497
+  },
+  {
+   "start": 884.247,
+   "sents": [
+    [
+     884.247,
+     885.825,
+     "Illustrative fills."
+    ],
+    [
+     886.105,
+     892.1,
+     "Long at 1.2050 with a stop at 1.2000, so 1R is 50 pips."
+    ],
+    [
+     892.38,
+     898.204,
+     "If the stop filled at 1.1000, that's minus 1,050 pips over 50."
+    ]
+   ],
+   "end": 898.204
+  },
+  {
+   "start": 898.954,
+   "sents": [
+    [
+     898.954,
+     900.895,
+     "Minus 21R."
+    ],
+    [
+     901.175,
+     905.079,
+     "A fill at 1.0000 is minus 41R."
+    ],
+    [
+     905.359,
+     911.311,
+     "At 1 percent risk, that's 41 percent of the account in one trade whose plan said 1 percent."
+    ],
+    [
+     911.591,
+     914.151,
+     "At 2 percent risk, 82 percent."
+    ]
+   ],
+   "end": 914.151
+  },
+  {
+   "start": 914.901,
+   "sents": [
+    [
+     914.901,
+     918.101,
+     "The invalidation level was right; the fill was not."
+    ],
+    [
+     918.381,
+     922.669,
+     "A stop is an order to trade at the next available price, not a promise."
+    ],
+    [
+     922.949,
+     930.224,
+     "The defences sit outside the exit rule: a smaller size, a written gap line for each event, or protection like a bought option."
+    ]
+   ],
+   "end": 930.224
+  },
+  {
+   "start": 931.524,
+   "sents": [
+    [
+     931.524,
+     937.113,
+     "A drill: 23 June 2016, the UK votes on leaving the European Union."
+    ],
+    [
+     937.393,
+     945.095,
+     "You're long sterling from 1.4700 dollars, illustratively, with a 150-pip stop, and up about 2R."
+    ],
+    [
+     945.375,
+     948.063,
+     "Results come overnight, in thin markets."
+    ]
+   ],
+   "end": 948.063
+  },
+  {
+   "start": 948.813,
+   "sents": [
+    [
+     948.813,
+     950.647,
+     "Move the stop to entry?"
+    ],
+    [
+     950.927,
+     952.847,
+     "It's an order, not a floor."
+    ],
+    [
+     953.127,
+     954.322,
+     "Add to it?"
+    ],
+    [
+     954.602,
+     959.423,
+     "A vote isn't a trend, and that adds size right before the year's biggest gap risk."
+    ]
+   ],
+   "end": 959.423
+  },
+  {
+   "start": 960.173,
+   "sents": [
+    [
+     960.173,
+     966.68,
+     "Close it, or cut it to a size you could lose on a gap of many hundreds of pips: the trade was never built for a vote."
+    ],
+    [
+     966.96,
+     970.352,
+     "Buying an option is defensible, but expensive that night."
+    ]
+   ],
+   "end": 970.352
+  },
+  {
+   "start": 971.102,
+   "sents": [
+    [
+     971.102,
+     978.27,
+     "What happened: sterling fell to about 1.32 on 24 June, its lowest since 1985."
+    ],
+    [
+     978.55,
+     984.374,
+     "A long from 1.4700 faced roughly 1,500 pips: about 10R."
+    ]
+   ],
+   "end": 984.374
+  },
+  {
+   "start": 985.674,
+   "sents": [
+    [
+     985.674,
+     990.133,
+     "Professionals journal every trade in R, with its MAE and MFE."
+    ],
+    [
+     990.413,
+     995.426,
+     "Any loss beyond minus 1R gets flagged: either a gap, or a stop that wasn't honoured."
+    ]
+   ],
+   "end": 995.426
+  },
+  {
+   "start": 996.176,
+   "sents": [
+    [
+     996.176,
+     999.589,
+     "Systematic traders set stops in volatility units."
+    ],
+    [
+     999.869,
+     1004.797,
+     "The Turtle rules put stops two N from entry, N being a 20-day average true range."
+    ],
+    [
+     1005.077,
+     1009.429,
+     "The chandelier exit trails a multiple of ATR below the highest high."
+    ]
+   ],
+   "end": 1009.429
+  },
+  {
+   "start": 1010.179,
+   "sents": [
+    [
+     1010.179,
+     1019.267,
+     "Exits get tested like entries: fixed entries, each real path replayed under each exit, scored in R with costs, chosen on one sample and checked on another."
+    ]
+   ],
+   "end": 1019.267
+  },
+  {
+   "start": 1020.017,
+   "sents": [
+    [
+     1020.017,
+     1026.503,
+     "This desk's exit study page does that for the bot's trades, and labels itself exploratory, not a change to ship."
+    ]
+   ],
+   "end": 1026.503
+  },
+  {
+   "start": 1027.253,
+   "sents": [
+    [
+     1027.253,
+     1035.018,
+     "And gap risk is handled in the size: around weekends, central banks, elections and pegs, size for the plausible gap, or use options."
+    ]
+   ],
+   "end": 1035.018
+  },
+  {
+   "start": 1036.318,
+   "sents": [
+    [
+     1036.318,
+     1037.705,
+     "Six pitfalls."
+    ],
+    [
+     1037.985,
+     1042.23,
+     "One: moving stops away and cutting winners early, the disposition effect."
+    ],
+    [
+     1042.51,
+     1046.03,
+     "Write the stop before entry, and only move it to cut risk."
+    ]
+   ],
+   "end": 1046.03
+  },
+  {
+   "start": 1046.78,
+   "sents": [
+    [
+     1046.78,
+     1049.084,
+     "Two: the reflex break-even stop."
+    ],
+    [
+     1049.364,
+     1052.116,
+     "With an edge, it scratches ordinary pullbacks."
+    ],
+    [
+     1052.396,
+     1056.812,
+     "Use it only if your MAE data say winners rarely return to entry."
+    ]
+   ],
+   "end": 1056.812
+  },
+  {
+   "start": 1057.562,
+   "sents": [
+    [
+     1057.562,
+     1059.994,
+     "Three: testing exits without costs."
+    ],
+    [
+     1060.274,
+     1063.901,
+     "Tight stops look wonderful, because R shrinks while the spread doesn't."
+    ]
+   ],
+   "end": 1063.901
+  },
+  {
+   "start": 1064.651,
+   "sents": [
+    [
+     1064.651,
+     1067.531,
+     "Four: tuning stops on the trades you judge them on."
+    ],
+    [
+     1067.811,
+     1073.208,
+     "Prefer round, volatility-scaled numbers to an optimised 1.37 ATR."
+    ]
+   ],
+   "end": 1073.208
+  },
+  {
+   "start": 1073.958,
+   "sents": [
+    [
+     1073.958,
+     1076.689,
+     "Five: judging an exit on 30 trades."
+    ],
+    [
+     1076.969,
+     1081.406,
+     "The standard error is about 0.27R, bigger than most edges."
+    ],
+    [
+     1081.686,
+     1084.523,
+     "Six: treating a stop as a guaranteed exit."
+    ]
+   ],
+   "end": 1084.523
+  },
+  {
+   "start": 1085.823,
+   "sents": [
+    [
+     1085.823,
+     1090.751,
+     "The lesson is a framework, not a tested strategy, but this desk has tested exits."
+    ],
+    [
+     1091.031,
+     1104.578,
+     "One test fixed 32,738 entries in 13 markets, 2016 to 2026, and tried six exits, including time stops and half off at plus 1R, against a plain evening close."
+    ]
+   ],
+   "end": 1104.578
+  },
+  {
+   "start": 1105.328,
+   "sents": [
+    [
+     1105.328,
+     1106.864,
+     "Nothing was found."
+    ],
+    [
+     1107.144,
+     1110.835,
+     "They reshaped the payoff, not the mean, as Wald's identity says."
+    ],
+    [
+     1111.115,
+     1118.069,
+     "And those entries hit plus 1R before minus 1R about 48 percent of the time, the same as a random side."
+    ]
+   ],
+   "end": 1118.069
+  },
+  {
+   "start": 1118.819,
+   "sents": [
+    [
+     1118.819,
+     1124.003,
+     "On stops: a sigma-width stop's hit rate was far steadier month to month than a fixed-width stop's."
+    ],
+    [
+     1124.283,
+     1128.763,
+     "That held up in a pre-registered test, though its code awaits a full re-audit."
+    ],
+    [
+     1129.043,
+     1133.929,
+     "Stops hit at a weekend open lost 1.38R on average, not 1R."
+    ]
+   ],
+   "end": 1133.929
+  },
+  {
+   "start": 1134.679,
+   "sents": [
+    [
+     1134.679,
+     1141.249,
+     "On gold lines: across 36 settings, stop size was the whole effect, and targets and break-even mattered little."
+    ],
+    [
+     1141.529,
+     1145.775,
+     "That was too small to tell, and nothing was found on 16 other futures."
+    ],
+    [
+     1146.055,
+     1149.511,
+     "MAE-sized stops didn't make the plain line fade pay."
+    ],
+    [
+     1149.791,
+     1152.692,
+     "Read all of this as description, not advice."
+    ]
+   ],
+   "end": 1152.692
+  },
+  {
+   "start": 1153.992,
+   "sents": [
+    [
+     1153.992,
+     1155.208,
+     "Let's recap."
+    ],
+    [
+     1155.488,
+     1158.667,
+     "Count every trade in R, the loss you planned at entry."
+    ],
+    [
+     1158.947,
+     1161.72,
+     "Expectancy, not hit rate, is what pays."
+    ]
+   ],
+   "end": 1161.72
+  },
+  {
+   "start": 1162.47,
+   "sents": [
+    [
+     1162.47,
+     1166.907,
+     "Put stops where the idea dies, outside the noise, scaled with volatility."
+    ],
+    [
+     1167.187,
+     1169.193,
+     "Fear belongs in the size."
+    ],
+    [
+     1169.473,
+     1171.67,
+     "Never move a stop further away."
+    ]
+   ],
+   "end": 1171.67
+  },
+  {
+   "start": 1172.42,
+   "sents": [
+    [
+     1172.42,
+     1175.279,
+     "Exits reshape results; they don't create edge."
+    ],
+    [
+     1175.559,
+     1179.271,
+     "And a stop is an order, not a guarantee, so size for the gap."
+    ]
+   ],
+   "end": 1179.271
+  },
+  {
+   "start": 1180.021,
+   "sents": [
+    [
+     1180.021,
+     1187.061,
+     "The full lesson has a stop-touch slider, an MAE study, a trade simulator and an expectancy calculator to try."
+    ],
+    [
+     1187.341,
+     1188.77,
+     "Thanks for watching."
+    ]
+   ],
+   "end": 1188.77
+  }
+ ]
+}

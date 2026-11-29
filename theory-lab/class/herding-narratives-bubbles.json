@@ -1,0 +1,3590 @@
+{
+ "slug": "herding-narratives-bubbles",
+ "title": "Herding, narratives and bubbles, from scratch",
+ "lesson": "lessons/herding-narratives-bubbles.html",
+ "minutes": 20,
+ "blurb": "Why copying the crowd is rational for each person yet wrong for the group, how stories and leverage turn that into a bubble, and why being early costs as much as being wrong.",
+ "sources": [
+  "lessons/herding-narratives-bubbles.html",
+  "js/deskEvidence.js: breadth-narrowing, dispersion-crowded-week, dispersion-reset"
+ ],
+ "scenes": [
+  {
+   "title": "Two restaurants",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture yourself arriving in a new town, hungry. There are two restaurants side by side, A and B. Your guidebook mildly prefers B.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "herding, narratives and bubbles",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "ra",
+       "name": "house",
+       "x": 150,
+       "y": 90,
+       "s": 1.3,
+       "label": "restaurant A",
+       "tone": "blue"
+      },
+      {
+       "icon": "rb",
+       "name": "house",
+       "x": 520,
+       "y": 90,
+       "s": 1.3,
+       "label": "restaurant B",
+       "tone": "blue"
+      },
+      {
+       "icon": "gb",
+       "name": "scroll",
+       "x": 360,
+       "y": 300,
+       "s": 0.75,
+       "label": "your guidebook: B",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "But A has three tables of diners, and B is empty. You reason, quite sensibly, that those diners probably knew something. So you go into A.",
+     "do": [
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 50,
+       "y": 230,
+       "s": 0.8,
+       "label": "3 tables",
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "gb",
+        "ra"
+       ],
+       "label": "you go to A",
+       "tone": "amber",
+       "bend": -30
+      }
+     ]
+    },
+    {
+     "say": "The next couple arrive. Their guidebook also mildly prefers B. But now A has four tables, so in they go too.",
+     "do": [
+      {
+       "sub": "cr",
+       "text": "4 tables"
+      },
+      {
+       "pulse": "cr"
+      }
+     ]
+    },
+    {
+     "say": "Here's the catch. After you, every new diner's choice tells the street nothing, because everyone would pick A whatever their guidebook said. A busy restaurant can be full of people who each privately preferred the other one.",
+     "do": [
+      {
+       "note": "c1",
+       "x": 600,
+       "y": 330,
+       "text": "a full room of people",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "c2",
+       "x": 600,
+       "y": 360,
+       "text": "who each preferred B",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The first two or three diners decided for everyone, and may just have been unlucky. Economists call this an information cascade, from Abhijit Banerjee's 1992 paper.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 420,
+       "text": "the first few decide for everyone: an information cascade",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why it matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why should a trader care? In the overconfidence class, the problem was one person being too sure of their own information.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why it matters",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "oc",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "overconfidence",
+       "size": 22,
+       "sub": "too sure of my own information",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Herding is the mirror image: throwing your own information away, because the crowd seems to know better.",
+     "do": [
+      {
+       "box": "hd",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 100,
+       "text": "herding",
+       "size": 22,
+       "sub": "throwing my information away",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Both are expensive, and they combine. A trader can be overconfident about the crowd's story without having checked any of it.",
+     "do": [
+      {
+       "note": "cb",
+       "x": 400,
+       "y": 210,
+       "text": "they combine: sure of a story nobody checked",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And prices are the crowd's decisions, published live. The efficient markets argument, from the EMH class, assumes those prices pool everyone's independent information.",
+     "speak": "And prices are the crowd's decisions, published live. The efficient markets argument, from the E M H class, assumes those prices pool everyone's independent information.",
+     "do": [
+      {
+       "box": "pr",
+       "x": 140,
+       "y": 250,
+       "w": 520,
+       "h": 80,
+       "text": "a price = pooled independent information",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A cascade breaks that assumption. Prices can then be very confident and very wrong at the same time.",
+     "do": [
+      {
+       "cross": "pr"
+      },
+      {
+       "note": "br",
+       "x": 400,
+       "y": 375,
+       "text": "a cascade: confident and wrong at the same time",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The set-up",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the model, from Bikhchandani, Hirshleifer and Welch, also in 1992. The world is in one of two states: the asset is Good or Bad, equally likely to start with.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the cascade model: the set-up",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "g",
+       "x": 110,
+       "y": 75,
+       "w": 260,
+       "h": 80,
+       "text": "Good",
+       "size": 24,
+       "sub": "chance 50%",
+       "tone": "green"
+      },
+      {
+       "box": "b",
+       "x": 430,
+       "y": 75,
+       "w": 260,
+       "h": 80,
+       "text": "Bad",
+       "size": 24,
+       "sub": "chance 50%",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "People decide one at a time. They buy, which is betting on Good, or they pass, which is betting on Bad.",
+     "do": [
+      {
+       "box": "buy",
+       "x": 110,
+       "y": 175,
+       "w": 260,
+       "h": 70,
+       "text": "buy = bet Good",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "pass",
+       "x": 430,
+       "y": 175,
+       "w": 260,
+       "h": 70,
+       "text": "pass = bet Bad",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Each person gets a private signal, a hint. It points the right way with probability p, more than a half, and the wrong way with probability q, one minus p.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 290,
+       "size": 30,
+       "parts": [
+        [
+         "hint right: ",
+         "a"
+        ],
+        [
+         "p > ½",
+         "p",
+         "amber"
+        ],
+        [
+         "  ·  hint wrong: ",
+         "b"
+        ],
+        [
+         "q = 1 − p",
+         "q",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "In our main example p is 0.7, so each hint is right seven times in ten.",
+     "speak": "In our main example p is nought point seven, so each hint is right seven times in ten.",
+     "do": [
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 338,
+       "text": "main example: p = 0.7, q = 0.3",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Nobody can see anyone else's hint. But everyone can see what everyone before them did, just like the diners.",
+     "do": [
+      {
+       "note": "vis",
+       "x": 400,
+       "y": 395,
+       "text": "hints are private · actions are public",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What one signal is worth",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start alone. You hold one signal, called s. It's plus one if it says Good, and minus one if it says Bad.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what one signal is worth",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "o",
+       "x": 400,
+       "y": 130,
+       "size": 40,
+       "parts": [
+        [
+         "odds of Good = ",
+         "l"
+        ],
+        [
+         "(p/q)",
+         "pq"
+        ],
+        [
+         "^",
+         "car"
+        ],
+        [
+         "(",
+         "c1",
+         null,
+         true
+        ],
+        [
+         "d + ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "s",
+         "s"
+        ],
+        [
+         ")",
+         "c2",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "o",
+       "part": "s",
+       "tone": "amber"
+      },
+      {
+       "note": "sn",
+       "x": 400,
+       "y": 200,
+       "text": "s = +1 for a Good hint, −1 for a Bad one",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "By Bayes' rule, from the Bayesian inference class, a Good signal multiplies the odds of Good by p over q. A Bad signal divides them by p over q.",
+     "do": [
+      {
+       "hl": "o",
+       "part": "pq",
+       "tone": "blue"
+      },
+      {
+       "note": "pn",
+       "x": 400,
+       "y": 240,
+       "text": "each hint multiplies (or divides) the odds by p/q",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "At p equals 0.7, that's 0.7 over 0.3, about 2.33. One Good hint makes the odds of Good about two and a third times what they were.",
+     "speak": "At p equals nought point seven, that's nought point seven over nought point three, about 2 point three three. One Good hint makes the odds of Good about two and a third times what they were.",
+     "do": [
+      {
+       "box": "v",
+       "x": 230,
+       "y": 270,
+       "w": 340,
+       "h": 70,
+       "text": "0.7 / 0.3 ≈ 2.33",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now add the crowd. Earlier actions reveal a net count, called d: how many more Good signals than Bad. The odds become p over q, to the power d plus s.",
+     "do": [
+      {
+       "reveal": "o",
+       "part": [
+        "c1",
+        "d",
+        "c2"
+       ]
+      },
+      {
+       "hl": "o",
+       "part": "d",
+       "tone": "purple"
+      },
+      {
+       "note": "dn",
+       "x": 400,
+       "y": 370,
+       "text": "d = net Good-minus-Bad hints the crowd's actions revealed",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Only the net count matters. Three Goods and one Bad count exactly the same as two Goods.",
+     "do": [
+      {
+       "hl": "o"
+      },
+      {
+       "note": "nn",
+       "x": 400,
+       "y": 412,
+       "text": "3 Good + 1 Bad  =  2 Good",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The moment a cascade starts",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You buy if the odds are above one, which means d plus s is above zero. If they're exactly even, you follow your own signal.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the moment a cascade starts",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 95,
+       "size": 34,
+       "parts": [
+        [
+         "buy if  ",
+         "a"
+        ],
+        [
+         "d + s > 0",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "While d is between minus one and plus one, your own signal decides. So your action reveals your signal, and d moves by one.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 30,
+       "y": 140,
+       "w": 230,
+       "h": 120,
+       "text": "|d| ≤ 1: learning",
+       "size": 20,
+       "sub": "each action adds info",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now suppose the first two people both passed, so d is minus two. Person three's own signal says Good. What should person three do, and why? Pause and decide.",
+     "ask": {
+      "q": "The first two people passed (d = −2). Person 3's own signal says Good. Buy or pass?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "eq": "q1",
+       "x": 400,
+       "y": 310,
+       "size": 30,
+       "parts": [
+        [
+         "d = −2,  s = +1",
+         "a",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Pass. Minus two plus one is minus one, so the odds are below one. Bayes' rule says pass, even with a Good signal.",
+     "do": [
+      {
+       "eq": "q2",
+       "x": 400,
+       "y": 360,
+       "size": 28,
+       "parts": [
+        [
+         "d + s = −1  →  odds below 1  →  pass",
+         "a",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And here's the trap. Person three passes whatever they saw, so their action reveals nothing. d stays at minus two for everyone after them. That's a cascade.",
+     "do": [
+      {
+       "box": "l2",
+       "x": 285,
+       "y": 140,
+       "w": 230,
+       "h": 120,
+       "text": "|d| = 2: cascade",
+       "size": 20,
+       "sub": "everyone copies",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It locks itself in. Until some public news arrives, all later private information is thrown away. And nothing irrational happened: every single person used Bayes' rule correctly.",
+     "do": [
+      {
+       "box": "l3",
+       "x": 540,
+       "y": 140,
+       "w": 230,
+       "h": 120,
+       "text": "locked in",
+       "size": 20,
+       "sub": "later hints lost",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "l1",
+        "l2"
+       ]
+      },
+      {
+       "arrow": [
+        "l2",
+        "l3"
+       ]
+      },
+      {
+       "note": "nr",
+       "x": 400,
+       "y": 415,
+       "text": "nothing irrational: everyone used Bayes' rule",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A crowd, one at a time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's watch it happen. The truth is Good. Person one's hint is wrong: it says Bad, so they pass. Person two's hint is wrong too, so they pass.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the truth is Good",
+       "size": 28,
+       "tone": "green"
+      },
+      {
+       "note": "lg",
+       "x": 400,
+       "y": 80,
+       "text": "box = what they did (red = passed) · letter = their own hint",
+       "size": 19
+      },
+      {
+       "box": "p0",
+       "x": 40,
+       "y": 120,
+       "w": 64,
+       "h": 74,
+       "text": "1",
+       "size": 22,
+       "sub": "B",
+       "tone": "red"
+      },
+      {
+       "box": "p1",
+       "x": 114,
+       "y": 120,
+       "w": 64,
+       "h": 74,
+       "text": "2",
+       "size": 22,
+       "sub": "B",
+       "tone": "red"
+      },
+      {
+       "note": "d1",
+       "x": 112,
+       "y": 220,
+       "text": "d = −2",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Now persons three to ten all pass, whatever their own hint said.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 188,
+       "y": 120,
+       "w": 64,
+       "h": 74,
+       "text": "3",
+       "size": 22,
+       "sub": "G",
+       "tone": "red"
+      },
+      {
+       "box": "p3",
+       "x": 262,
+       "y": 120,
+       "w": 64,
+       "h": 74,
+       "text": "4",
+       "size": 22,
+       "sub": "G",
+       "tone": "red"
+      },
+      {
+       "box": "p4",
+       "x": 336,
+       "y": 120,
+       "w": 64,
+       "h": 74,
+       "text": "5",
+       "size": 22,
+       "sub": "B",
+       "tone": "red"
+      },
+      {
+       "box": "p5",
+       "x": 410,
+       "y": 120,
+       "w": 64,
+       "h": 74,
+       "text": "6",
+       "size": 22,
+       "sub": "G",
+       "tone": "red"
+      },
+      {
+       "box": "p6",
+       "x": 484,
+       "y": 120,
+       "w": 64,
+       "h": 74,
+       "text": "7",
+       "size": 22,
+       "sub": "G",
+       "tone": "red"
+      },
+      {
+       "box": "p7",
+       "x": 558,
+       "y": 120,
+       "w": 64,
+       "h": 74,
+       "text": "8",
+       "size": 22,
+       "sub": "B",
+       "tone": "red"
+      },
+      {
+       "box": "p8",
+       "x": 632,
+       "y": 120,
+       "w": 64,
+       "h": 74,
+       "text": "9",
+       "size": 22,
+       "sub": "G",
+       "tone": "red"
+      },
+      {
+       "box": "p9",
+       "x": 706,
+       "y": 120,
+       "w": 64,
+       "h": 74,
+       "text": "10",
+       "size": 22,
+       "sub": "G",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Six of them held Good hints. Every one of those was ignored.",
+     "do": [
+      {
+       "pulse": "p2"
+      },
+      {
+       "pulse": "p3"
+      },
+      {
+       "pulse": "p5"
+      },
+      {
+       "pulse": "p6"
+      },
+      {
+       "pulse": "p8"
+      },
+      {
+       "pulse": "p9"
+      },
+      {
+       "note": "ig",
+       "x": 480,
+       "y": 230,
+       "text": "6 Good hints ignored",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So the crowd of ten ends up holding the information of about two people. And it's unanimously, confidently wrong.",
+     "do": [
+      {
+       "box": "two",
+       "x": 150,
+       "y": 290,
+       "w": 500,
+       "h": 90,
+       "text": "ten people, the information of two",
+       "size": 24,
+       "sub": "and all of them wrong",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How often the crowd is wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How often does this happen? Before a cascade, d is a random walk: up one with probability p, down one with probability q, starting at zero and stopping at plus two or minus two.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how often the crowd locks onto the wrong answer",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "w0",
+       "x": 85,
+       "y": 66,
+       "w": 90,
+       "h": 56,
+       "text": "−2",
+       "size": 24,
+       "tone": "red"
+      },
+      {
+       "box": "w1",
+       "x": 215,
+       "y": 66,
+       "w": 90,
+       "h": 56,
+       "text": "−1",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "w2",
+       "x": 345,
+       "y": 66,
+       "w": 90,
+       "h": 56,
+       "text": "0",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "w3",
+       "x": 475,
+       "y": 66,
+       "w": 90,
+       "h": 56,
+       "text": "+1",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "box": "w4",
+       "x": 605,
+       "y": 66,
+       "w": 90,
+       "h": 56,
+       "text": "+2",
+       "size": 24,
+       "tone": "green"
+      },
+      {
+       "note": "st1",
+       "x": 130,
+       "y": 140,
+       "text": "stuck: wrong",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "note": "st2",
+       "x": 650,
+       "y": 140,
+       "text": "stuck: right",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Look at the first two hints. They agree with probability p squared plus q squared, and when they agree, the cascade starts. When they disagree, d is back at zero and it all restarts.",
+     "do": [
+      {
+       "note": "pq",
+       "x": 390,
+       "y": 165,
+       "text": "each step: +1 with chance p, −1 with chance q",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So it comes down to which comes first: two right hints in a row, or two wrong ones. That's p squared against q squared.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 215,
+       "size": 36,
+       "parts": [
+        [
+         "P(wrong cascade) = ",
+         "l"
+        ],
+        [
+         "q²",
+         "n",
+         "red"
+        ],
+        [
+         " / ",
+         "sl",
+         null,
+         true
+        ],
+        [
+         "(p² + q²)",
+         "dd",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "n",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The top is two wrong hints in a row. The bottom is any two that agree.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "sl",
+        "dd"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "dd",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Put in p equals 0.7. q squared is 0.09. p squared plus q squared is 0.49 plus 0.09, which is 0.58. And 0.09 over 0.58 is about 15.5%.",
+     "speak": "Put in p equals nought point seven. q squared is nought point nought nine. p squared plus q squared is nought point four nine plus nought point nought nine, which is nought point five eight. And nought point nought nine over nought point five eight is about 15 point five percent.",
+     "do": [
+      {
+       "hl": "f"
+      },
+      {
+       "eq": "f2",
+       "x": 400,
+       "y": 290,
+       "size": 30,
+       "parts": [
+        [
+         "0.3² / (0.7² + 0.3²) = 0.09 / 0.58 ≈ ",
+         "a"
+        ],
+        [
+         "15.5%",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On average, two over p squared plus q squared people settle it: about 3.4. The first three or four decide for everyone.",
+     "speak": "On average, two over p squared plus q squared people settle it: about 3 point four. The first three or four decide for everyone.",
+     "do": [
+      {
+       "eq": "f3",
+       "x": 400,
+       "y": 370,
+       "size": 28,
+       "parts": [
+        [
+         "people before it starts ≈ 2 / 0.58 ≈ ",
+         "a"
+        ],
+        [
+         "3.4",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Copying against voting",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Compare that with twenty people who each act on their own hint, and then take a majority vote. At p equals 0.7, that group is wrong only about 3.3% of the time.",
+     "speak": "Compare that with twenty people who each act on their own hint, and then take a majority vote. At p equals nought point seven, that group is wrong only about 3 point three percent of the time.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "copying against voting",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "cv",
+       "x": 40,
+       "y": 70,
+       "w": 500,
+       "h": 360,
+       "title": "how often the group is wrong (%)",
+       "xd": [
+        0.5,
+        0.95
+       ],
+       "yd": [
+        0,
+        50
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         20,
+         "20"
+        ],
+        [
+         30,
+         "30"
+        ],
+        [
+         40,
+         "40"
+        ],
+        [
+         50,
+         "50"
+        ]
+       ],
+       "xt": [
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         0.6,
+         "0.6"
+        ],
+        [
+         0.7,
+         "0.7"
+        ],
+        [
+         0.8,
+         "0.8"
+        ],
+        [
+         0.9,
+         "p = 0.9"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "sc",
+       "chart": "cv",
+       "pts": [
+        [
+         0.5,
+         50.0
+        ],
+        [
+         0.51,
+         48.0
+        ],
+        [
+         0.52,
+         46.01
+        ],
+        [
+         0.53,
+         44.02
+        ],
+        [
+         0.54,
+         42.05
+        ],
+        [
+         0.55,
+         40.1
+        ],
+        [
+         0.56,
+         38.17
+        ],
+        [
+         0.57,
+         36.27
+        ],
+        [
+         0.58,
+         34.4
+        ],
+        [
+         0.59,
+         32.56
+        ],
+        [
+         0.6,
+         30.77
+        ],
+        [
+         0.61,
+         29.02
+        ],
+        [
+         0.62,
+         27.31
+        ],
+        [
+         0.63,
+         25.65
+        ],
+        [
+         0.64,
+         24.04
+        ],
+        [
+         0.65,
+         22.48
+        ],
+        [
+         0.66,
+         20.97
+        ],
+        [
+         0.67,
+         19.52
+        ],
+        [
+         0.68,
+         18.13
+        ],
+        [
+         0.69,
+         16.79
+        ],
+        [
+         0.7,
+         15.52
+        ],
+        [
+         0.71,
+         14.3
+        ],
+        [
+         0.72,
+         13.14
+        ],
+        [
+         0.73,
+         12.03
+        ],
+        [
+         0.74,
+         10.99
+        ],
+        [
+         0.75,
+         10.0
+        ],
+        [
+         0.76,
+         9.07
+        ],
+        [
+         0.77,
+         8.19
+        ],
+        [
+         0.78,
+         7.37
+        ],
+        [
+         0.79,
+         6.6
+        ],
+        [
+         0.8,
+         5.88
+        ],
+        [
+         0.81,
+         5.22
+        ],
+        [
+         0.82,
+         4.6
+        ],
+        [
+         0.83,
+         4.03
+        ],
+        [
+         0.84,
+         3.5
+        ],
+        [
+         0.85,
+         3.02
+        ],
+        [
+         0.86,
+         2.58
+        ],
+        [
+         0.87,
+         2.18
+        ],
+        [
+         0.88,
+         1.83
+        ],
+        [
+         0.89,
+         1.5
+        ],
+        [
+         0.9,
+         1.22
+        ],
+        [
+         0.91,
+         0.97
+        ],
+        [
+         0.92,
+         0.75
+        ],
+        [
+         0.93,
+         0.56
+        ],
+        [
+         0.94,
+         0.41
+        ],
+        [
+         0.95,
+         0.28
+        ]
+       ],
+       "tone": "red",
+       "label": "copying crowd",
+       "lat": [
+        0.62,
+        30
+       ],
+       "lanchor": "start",
+       "ldx": 8,
+       "ldy": -6,
+       "ms": 1400
+      },
+      {
+       "series": "sv",
+       "chart": "cv",
+       "pts": [
+        [
+         0.5,
+         50.0
+        ],
+        [
+         0.51,
+         46.48
+        ],
+        [
+         0.52,
+         42.99
+        ],
+        [
+         0.53,
+         39.54
+        ],
+        [
+         0.54,
+         36.17
+        ],
+        [
+         0.55,
+         32.9
+        ],
+        [
+         0.56,
+         29.74
+        ],
+        [
+         0.57,
+         26.72
+        ],
+        [
+         0.58,
+         23.85
+        ],
+        [
+         0.59,
+         21.14
+        ],
+        [
+         0.6,
+         18.61
+        ],
+        [
+         0.61,
+         16.26
+        ],
+        [
+         0.62,
+         14.1
+        ],
+        [
+         0.63,
+         12.13
+        ],
+        [
+         0.64,
+         10.35
+        ],
+        [
+         0.65,
+         8.75
+        ],
+        [
+         0.66,
+         7.33
+        ],
+        [
+         0.67,
+         6.08
+        ],
+        [
+         0.68,
+         4.99
+        ],
+        [
+         0.69,
+         4.05
+        ],
+        [
+         0.7,
+         3.26
+        ],
+        [
+         0.71,
+         2.58
+        ],
+        [
+         0.72,
+         2.02
+        ],
+        [
+         0.73,
+         1.56
+        ],
+        [
+         0.74,
+         1.19
+        ],
+        [
+         0.75,
+         0.89
+        ],
+        [
+         0.76,
+         0.66
+        ],
+        [
+         0.77,
+         0.47
+        ],
+        [
+         0.78,
+         0.34
+        ],
+        [
+         0.79,
+         0.23
+        ],
+        [
+         0.8,
+         0.16
+        ],
+        [
+         0.81,
+         0.1
+        ],
+        [
+         0.82,
+         0.07
+        ],
+        [
+         0.83,
+         0.04
+        ],
+        [
+         0.84,
+         0.02
+        ],
+        [
+         0.85,
+         0.01
+        ],
+        [
+         0.86,
+         0.01
+        ],
+        [
+         0.87,
+         0.0
+        ],
+        [
+         0.88,
+         0.0
+        ],
+        [
+         0.89,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         0.91,
+         0.0
+        ],
+        [
+         0.92,
+         0.0
+        ],
+        [
+         0.93,
+         0.0
+        ],
+        [
+         0.94,
+         0.0
+        ],
+        [
+         0.95,
+         0.0
+        ]
+       ],
+       "tone": "green",
+       "label": "20 own votes",
+       "lat": [
+        0.625,
+        8
+       ],
+       "lanchor": "end",
+       "ldx": 0,
+       "ldy": 0,
+       "ms": 1400
+      },
+      {
+       "dot": "d7",
+       "chart": "cv",
+       "at": [
+        0.7,
+        15.5
+       ],
+       "text": "15.5%",
+       "tone": "red",
+       "dx": 26,
+       "dy": -8
+      },
+      {
+       "dot": "d7v",
+       "chart": "cv",
+       "at": [
+        0.7,
+        3.3
+       ],
+       "text": "3.3%",
+       "tone": "green",
+       "dx": -12,
+       "dy": 2,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "So copying, which is rational for each person, makes the group about five times more likely to be wrong. Two hints are wrong much more often than twenty.",
+     "do": [
+      {
+       "box": "x5",
+       "x": 560,
+       "y": 80,
+       "w": 210,
+       "h": 100,
+       "text": "about 5×",
+       "size": 24,
+       "sub": "more often wrong",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now you try one. At p equals 0.8, what's the chance of a wrong cascade? Pause and work it out.",
+     "speak": "Now you try one. At p equals nought point eight, what's the chance of a wrong cascade? Pause and work it out.",
+     "ask": {
+      "q": "At p = 0.8, what is the chance of a wrong cascade, q² / (p² + q²)?",
+      "wait": 10
+     },
+     "do": []
+    },
+    {
+     "say": "q squared is 0.04, and p squared is 0.64, so the bottom is 0.68. And 0.04 over 0.68 is about 5.9%. A twenty-person vote at 0.8 is wrong only about 0.2% of the time.",
+     "speak": "q squared is nought point nought four, and p squared is nought point six four, so the bottom is nought point six eight. And nought point nought four over nought point six eight is about 5 point nine percent. A twenty-person vote at nought point eight is wrong only about nought point two percent of the time.",
+     "do": [
+      {
+       "dot": "d8",
+       "chart": "cv",
+       "at": [
+        0.8,
+        5.9
+       ],
+       "text": "5.9%",
+       "tone": "red",
+       "dx": 0,
+       "dy": -16
+      },
+      {
+       "box": "a8",
+       "x": 560,
+       "y": 200,
+       "w": 210,
+       "h": 100,
+       "text": "p = 0.8",
+       "size": 22,
+       "sub": "5.9% against 0.2%",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "At 0.9 a wrong cascade is about 1.2%, but twenty votes would almost never be wrong. With weak hints, at 0.55, it climbs to about 40%.",
+     "speak": "At nought point nine a wrong cascade is about 1 point two percent, but twenty votes would almost never be wrong. With weak hints, at nought point five five, it climbs to about 40 percent.",
+     "do": [
+      {
+       "dot": "d55",
+       "chart": "cv",
+       "at": [
+        0.55,
+        40.1
+       ],
+       "text": "≈ 40%",
+       "tone": "red",
+       "dx": 30,
+       "dy": -6
+      },
+      {
+       "box": "a9",
+       "x": 560,
+       "y": 320,
+       "w": 210,
+       "h": 100,
+       "text": "copying always",
+       "size": 22,
+       "sub": "throws hints away",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: weak hints",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's walk through the lesson's worked example, with weaker hints. p is 0.6, so q is 0.4, and the truth is Good.",
+     "speak": "Let's walk through the lesson's worked example, with weaker hints. p is nought point six, so q is nought point four, and the truth is Good.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: p = 0.6, the truth is Good",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Person one's hint says Bad. That's a 40% chance, even though the truth is Good. With d at zero, they follow it and pass. Now d is minus one.",
+     "speak": "Person one's hint says Bad. That's a 40 percent chance, even though the truth is Good. With d at zero, they follow it and pass. Now d is minus one.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 75,
+       "w": 360,
+       "h": 100,
+       "text": "person 1: hint Bad → pass",
+       "size": 21,
+       "sub": "chance 0.4 · now d = −1",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Person two's hint also says Bad, another 40%. d plus s is minus two, so they pass, and now d is minus two. This pair of events has probability 0.4 squared, which is 0.16.",
+     "speak": "Person two's hint also says Bad, another 40 percent. d plus s is minus two, so they pass, and now d is minus two. This pair of events has probability nought point four squared, which is nought point one six.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 410,
+       "y": 75,
+       "w": 360,
+       "h": 100,
+       "text": "person 2: hint Bad → pass",
+       "size": 21,
+       "sub": "0.4 × 0.4 = 0.16 · d = −2",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Person three's hint says Good. Their odds are 1.5 to the power minus one, about 0.67. That's below one, so they pass anyway. On average, 60% of everyone after them holds a Good hint, and passes.",
+     "speak": "Person three's hint says Good. Their odds are 1 point five to the power minus one, about nought point six seven. That's below one, so they pass anyway. On average, 60 percent of everyone after them holds a Good hint, and passes.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 30,
+       "y": 195,
+       "w": 740,
+       "h": 90,
+       "text": "person 3: hint Good, odds 1.5^(−2+1) ≈ 0.67 → pass anyway",
+       "size": 21,
+       "sub": "their Good hint is lost, and so are everyone's after",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Overall, the chance of a wrong cascade is 0.16 over 0.36 plus 0.16, which is about 30.8%. An independent twenty-person vote at 0.6 is wrong about 18.6% of the time.",
+     "speak": "Overall, the chance of a wrong cascade is nought point one six over nought point three six plus nought point one six, which is about 30 point eight percent. An independent twenty-person vote at nought point six is wrong about 18 point six percent of the time.",
+     "do": [
+      {
+       "eq": "k4",
+       "x": 400,
+       "y": 330,
+       "size": 32,
+       "parts": [
+        [
+         "0.16 / (0.36 + 0.16) ≈ ",
+         "a"
+        ],
+        [
+         "30.8%",
+         "r",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "k5",
+       "x": 400,
+       "y": 390,
+       "text": "a 20-person independent vote: about 18.6%",
+       "size": 23,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stories spread like a cold",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Real markets also have stories. Robert Shiller argues that popular stories spread like epidemics: they pass from person to person, peak and fade, and move spending and investing as they go.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "narratives: what the cascade travels through",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "mg",
+       "name": "megaphone",
+       "x": 40,
+       "y": 80,
+       "s": 0.9,
+       "label": "a story",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "His book Irrational Exuberance was first published in March 2000, the very month the Nasdaq peaked. Narrative Economics followed in 2019.",
+     "do": [
+      {
+       "note": "bk",
+       "x": 470,
+       "y": 120,
+       "text": "Shiller: Irrational Exuberance (2000)",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "note": "bk2",
+       "x": 470,
+       "y": 152,
+       "text": "Narrative Economics (2019)",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A good market story is simple. It has a hero or a villain. And it gives you a reason the old rules don't apply: the internet changes everything, or the hedge funds are trapped.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 30,
+       "y": 205,
+       "w": 230,
+       "h": 70,
+       "text": "simple",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 285,
+       "y": 205,
+       "w": 230,
+       "h": 70,
+       "text": "hero or villain",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "s3",
+       "x": 540,
+       "y": 205,
+       "w": 230,
+       "h": 70,
+       "text": "old rules gone",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And a rising price is the most convincing evidence a story can have. That makes a loop: the price rises, the story gets more believable, more buyers arrive, and the price rises again.",
+     "do": [
+      {
+       "box": "lp1",
+       "x": 60,
+       "y": 305,
+       "w": 180,
+       "h": 60,
+       "text": "price up",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "lp2",
+       "x": 310,
+       "y": 305,
+       "w": 180,
+       "h": 60,
+       "text": "story believed",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "lp3",
+       "x": 560,
+       "y": 305,
+       "w": 180,
+       "h": 60,
+       "text": "more buyers",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "lp1",
+        "lp2"
+       ]
+      },
+      {
+       "arrow": [
+        "lp2",
+        "lp3"
+       ]
+      },
+      {
+       "arrow": [
+        "lp3",
+        "lp1"
+       ],
+       "tone": "green",
+       "bend": -50
+      }
+     ]
+    },
+    {
+     "say": "In a boom, the story replaces the cash flows as the reason to buy.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Minsky's stages",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Hyman Minsky's financial instability hypothesis says that stability itself breeds instability. Calm years make borrowing look safe, and the borrowing then makes the system fragile.",
+     "do": [
+      {
+       "chart": "mk",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 350,
+       "title": "Minsky-Kindleberger stages (an illustrative shape, not data)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        10
+       ],
+       "yt": [],
+       "xt": [
+        [
+         1,
+         "Displacement"
+        ],
+        [
+         3,
+         "Boom"
+        ],
+        [
+         5,
+         "Euphoria"
+        ],
+        [
+         6.9,
+         "Profit-taking"
+        ],
+        [
+         8.9,
+         "Panic"
+        ]
+       ],
+       "pl": 20,
+       "size": 18
+      },
+      {
+       "series": "fu",
+       "chart": "mk",
+       "pts": [
+        [
+         0,
+         2
+        ],
+        [
+         10,
+         3.6
+        ]
+       ],
+       "tone": "blue",
+       "dash": true,
+       "label": "trend of fundamentals",
+       "lat": [
+        2.2,
+        2.35
+       ],
+       "ldy": 22
+      }
+     ]
+    },
+    {
+     "say": "Charles Kindleberger, in Manias, Panics, and Crashes from 1978, turned this into a sequence that fits a long list of historical manias. Displacement: a real innovation or policy change creates genuine profit opportunities.",
+     "do": [
+      {
+       "series": "m1",
+       "chart": "mk",
+       "pts": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2.2
+        ],
+        [
+         2,
+         2.9
+        ]
+       ],
+       "tone": "amber",
+       "ms": 700
+      }
+     ]
+    },
+    {
+     "say": "Boom: credit expands, prices rise, and the story spreads.",
+     "do": [
+      {
+       "series": "m2",
+       "chart": "mk",
+       "pts": [
+        [
+         2,
+         2.9
+        ],
+        [
+         3,
+         3.9
+        ],
+        [
+         4,
+         5.4
+        ]
+       ],
+       "tone": "amber",
+       "ms": 700
+      }
+     ]
+    },
+    {
+     "say": "Euphoria: people buy because prices are rising, and valuation is dismissed. This time is different. Profit-taking: insiders and early buyers sell, and the market stalls.",
+     "do": [
+      {
+       "series": "m3",
+       "chart": "mk",
+       "pts": [
+        [
+         4,
+         5.4
+        ],
+        [
+         4.6,
+         6.8
+        ],
+        [
+         5.2,
+         8.2
+        ],
+        [
+         5.7,
+         8.7
+        ],
+        [
+         6.3,
+         8.4
+        ],
+        [
+         6.9,
+         8.6
+        ],
+        [
+         7.4,
+         8.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1200
+      },
+      {
+       "dot": "e1",
+       "chart": "mk",
+       "at": [
+        4.6,
+        6.8
+       ],
+       "text": "\"this time is different\"",
+       "tone": "amber",
+       "dx": -12,
+       "dy": -8,
+       "anchor": "end"
+      },
+      {
+       "dot": "e2",
+       "chart": "mk",
+       "at": [
+        6.9,
+        8.6
+       ],
+       "text": "sceptics give up",
+       "tone": "purple",
+       "dx": 0,
+       "dy": -18
+      }
+     ]
+    },
+    {
+     "say": "Panic: the same leverage that forced buying on the way up now forces selling on the way down, as the forced-selling class showed. The shape is schematic. Real episodes vary a great deal in timing and size.",
+     "do": [
+      {
+       "series": "m4",
+       "chart": "mk",
+       "pts": [
+        [
+         7.4,
+         8.0
+        ],
+        [
+         8.0,
+         5.8
+        ],
+        [
+         8.6,
+         3.4
+        ],
+        [
+         9.2,
+         2.0
+        ],
+        [
+         10,
+         1.8
+        ]
+       ],
+       "tone": "red",
+       "ms": 900
+      },
+      {
+       "dot": "e3",
+       "chart": "mk",
+       "at": [
+        8.6,
+        3.4
+       ],
+       "text": "forced selling",
+       "tone": "red",
+       "dx": 14,
+       "dy": -6,
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Early is the same as wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "If bubbles are visible, why doesn't smart money simply short them? Shorting means betting the price will fall.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "being early is the same as being wrong, for a while",
+       "size": 25,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Shleifer and Vishny's paper, The Limits of Arbitrage, from 1997, gives the answer. Professional money is managed for clients who judge it on recent results.",
+     "do": [
+      {
+       "box": "c1",
+       "x": 30,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "manager shorts",
+       "size": 21,
+       "sub": "the mispricing",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A manager who bets against a mispricing that then gets worse shows losses. Clients pull their money at exactly the moment the bet is most attractive.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "it gets worse",
+       "size": 21,
+       "sub": "losses show",
+       "tone": "red"
+      },
+      {
+       "box": "c3",
+       "x": 540,
+       "y": 80,
+       "w": 230,
+       "h": 100,
+       "text": "clients leave",
+       "size": 21,
+       "sub": "at the best moment",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ]
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "De Long, Shleifer, Summers and Waldmann call this noise-trader risk. The crowd can push prices further from value before they come back, and you have to survive that. A short seller also faces margin calls and potentially unlimited losses.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 30,
+       "y": 205,
+       "w": 740,
+       "h": 80,
+       "text": "noise-trader risk: further from value first",
+       "size": 22,
+       "sub": "plus margin calls and unlimited losses on a short",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The line that markets can stay irrational longer than you can stay solvent probably isn't Keynes's. But it's exactly what Shleifer and Vishny formalised.",
+     "do": [
+      {
+       "note": "ky",
+       "x": 400,
+       "y": 318,
+       "text": "\"irrational longer than you can stay solvent\": probably not Keynes",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "So rational professionals often ride a bubble instead of fighting it. Brunnermeier and Nagel found hedge funds were heavily in technology stocks in the late 1990s, and mostly cut back before the collapse rather than shorting it.",
+     "do": [
+      {
+       "box": "bn",
+       "x": 110,
+       "y": 345,
+       "w": 580,
+       "h": 80,
+       "text": "hedge funds rode the tech bubble",
+       "size": 22,
+       "sub": "and mostly cut back before the collapse",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: dot-com",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, it actually happened. On 5 December 1996, Federal Reserve Chairman Alan Greenspan asked in a speech how we would know when irrational exuberance had unduly escalated asset values. Markets wobbled for a day.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "1996-2002: the dot-com bubble",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "dc",
+       "x": 40,
+       "y": 70,
+       "w": 430,
+       "h": 360,
+       "title": "Nasdaq Composite, three closes",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        6000
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2000,
+         "2,000"
+        ],
+        [
+         4000,
+         "4,000"
+        ],
+        [
+         6000,
+         "6,000"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "5 Dec 1996"
+        ],
+        [
+         2,
+         "10 Mar 2000"
+        ],
+        [
+         3,
+         "9 Oct 2002"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "bars": "b1",
+       "chart": "dc",
+       "data": [
+        [
+         1,
+         1300.12,
+         "1,300",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Then the Nasdaq Composite nearly quadrupled over the next three-plus years. It closed at its peak, 5,048.62, on 10 March 2000.",
+     "speak": "Then the Nasdaq Composite nearly quadrupled over the next three-plus years. It closed at its peak, 5,048 point six two, on 10 March 2000.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "dc",
+       "data": [
+        [
+         2,
+         5048.62,
+         "5,049",
+         "amber"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "The story was a real displacement, the internet, stretched into a valuation rule: profits didn't matter yet, eyeballs and growth did. Companies with little revenue doubled on their first day.",
+     "do": [
+      {
+       "box": "st",
+       "x": 490,
+       "y": 80,
+       "w": 280,
+       "h": 110,
+       "text": "\"profits don't\nmatter yet\"",
+       "size": 21,
+       "sub": "eyeballs and growth did",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "By 9 October 2002 it closed at 1,114.11, a fall of about 78%. Many story stocks went to zero. Pets.com listed in February 2000 and was liquidating by November.",
+     "speak": "By 9 October 2002 it closed at 1,114 point one one, a fall of about 78 percent. Many story stocks went to zero. Pets dot com listed in February 2000 and was liquidating by November.",
+     "do": [
+      {
+       "bars": "b3",
+       "chart": "dc",
+       "data": [
+        [
+         3,
+         1114.11,
+         "1,114",
+         "red"
+        ]
+       ],
+       "bw": 60
+      },
+      {
+       "box": "fl",
+       "x": 490,
+       "y": 210,
+       "w": 280,
+       "h": 90,
+       "text": "−78%",
+       "size": 22,
+       "sub": "Mar 2000 → Oct 2002",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The index didn't close above its 2000 peak again until 2015. The internet did go on to change everything. The prices had simply run years ahead of it.",
+     "do": [
+      {
+       "box": "ah",
+       "x": 490,
+       "y": 320,
+       "w": 280,
+       "h": 100,
+       "text": "back above: 2015",
+       "size": 21,
+       "sub": "the price ran ahead",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Right, but too early",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The sceptics paid for being early. Julian Robertson's Tiger Management, one of the top hedge funds of the 1990s, was a value investor that would not buy the technology story.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Tiger Management: right on value, beaten by timing",
+       "size": 25,
+       "tone": "amber"
+      },
+      {
+       "icon": "tg",
+       "name": "scales",
+       "x": 350,
+       "y": 75,
+       "s": 0.9,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Fighting the bubble was a bad trade for years. After heavy losses and client withdrawals, Robertson announced at the end of March 2000 that he was closing the funds.",
+     "do": [
+      {
+       "chart": "tl",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 150,
+       "title": "",
+       "xd": [
+        1996.5,
+        2003
+       ],
+       "yd": [
+        0,
+        1
+       ],
+       "yt": [],
+       "xt": [
+        [
+         1997,
+         "1997"
+        ],
+        [
+         1998,
+         "1998"
+        ],
+        [
+         1999,
+         "1999"
+        ],
+        [
+         2000,
+         "2000"
+        ],
+        [
+         2001,
+         "2001"
+        ],
+        [
+         2002,
+         "2002"
+        ]
+       ],
+       "pl": 20,
+       "pt": 10
+      },
+      {
+       "dot": "w",
+       "chart": "tl",
+       "at": [
+        1996.93,
+        0.3
+       ],
+       "text": "Dec 1996: the warning",
+       "tone": "blue",
+       "dx": 6,
+       "dy": -22,
+       "anchor": "start"
+      },
+      {
+       "gap": "yrs",
+       "chart": "tl",
+       "top": [
+        [
+         1996.93,
+         0.6
+        ],
+        [
+         2000.19,
+         0.6
+        ]
+       ],
+       "bot": [
+        [
+         1996.93,
+         0.1
+        ],
+        [
+         2000.19,
+         0.1
+        ]
+       ],
+       "tone": "red",
+       "op": 0.15
+      },
+      {
+       "dot": "pk",
+       "chart": "tl",
+       "at": [
+        2000.19,
+        0.3
+       ],
+       "text": "10 Mar 2000: peak",
+       "tone": "amber",
+       "dx": 0,
+       "dy": -58
+      },
+      {
+       "dot": "tc",
+       "chart": "tl",
+       "at": [
+        2000.25,
+        0.3
+       ],
+       "text": "end Mar 2000: Tiger closes",
+       "tone": "red",
+       "dx": 8,
+       "dy": 22,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "That was within weeks of the top. The analysis was right. The timing was what cost him.",
+     "do": [
+      {
+       "dot": "bt",
+       "chart": "tl",
+       "at": [
+        2002.77,
+        0.3
+       ],
+       "text": "Oct 2002: −78%",
+       "tone": "green",
+       "dx": -6,
+       "dy": -22,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "So here's the uncomfortable lesson. Being early is the same as being wrong, for a while.",
+     "do": [
+      {
+       "note": "ew",
+       "x": 400,
+       "y": 395,
+       "text": "being early = being wrong, for a while",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "GameStop, 2021",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A second case, from January 2021. GameStop was a struggling video-game retailer, and a large share of its stock had been sold short by hedge funds.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "January 2021: GameStop, a story with a villain",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On the Reddit forum wallstreetbets a story spread fast. It had a villain, the short sellers. It had a mechanism anyone could follow: if enough people buy, the shorts are forced to buy back. And it gave a sense of belonging.",
+     "do": [
+      {
+       "box": "v1",
+       "x": 30,
+       "y": 75,
+       "w": 230,
+       "h": 80,
+       "text": "a villain",
+       "size": 21,
+       "sub": "the short sellers",
+       "tone": "red"
+      },
+      {
+       "box": "v2",
+       "x": 285,
+       "y": 75,
+       "w": 230,
+       "h": 80,
+       "text": "a mechanism",
+       "size": 21,
+       "sub": "force the shorts out",
+       "tone": "amber"
+      },
+      {
+       "box": "v3",
+       "x": 540,
+       "y": 75,
+       "w": 230,
+       "h": 80,
+       "text": "belonging",
+       "size": 21,
+       "sub": "join the crowd",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The stock had ended 2020 under $20, before its 2022 stock split. On 28 January it touched an intraday high of about $483.",
+     "speak": "The stock had ended 2020 under 20 dollars, before its 2022 stock split. On 28 January it touched an intraday high of about 483 dollars.",
+     "do": [
+      {
+       "box": "g1",
+       "x": 30,
+       "y": 175,
+       "w": 230,
+       "h": 80,
+       "text": "end 2020",
+       "size": 22,
+       "sub": "under $20",
+       "tone": "blue"
+      },
+      {
+       "box": "g2",
+       "x": 285,
+       "y": 175,
+       "w": 230,
+       "h": 80,
+       "text": "28 Jan 2021",
+       "size": 22,
+       "sub": "high ≈ $483",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "g1",
+        "g2"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Melvin Capital, a well-known short seller, needed an injection of $2.75 billion after heavy losses, and closed in 2022. Brokers restricted buying on 28 January as their own collateral demands jumped.",
+     "speak": "Melvin Capital, a well-known short seller, needed an injection of 2 point seven five billion dollars after heavy losses, and closed in 2022. Brokers restricted buying on 28 January as their own collateral demands jumped.",
+     "do": [
+      {
+       "box": "g3",
+       "x": 540,
+       "y": 175,
+       "w": 230,
+       "h": 80,
+       "text": "Melvin Capital",
+       "size": 22,
+       "sub": "rescued, then closed",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Within weeks the price fell back most of the way, leaving the late buyers with the losses. The herd was right about the squeeze, and wrong about the price.",
+     "do": [
+      {
+       "box": "bs",
+       "x": 110,
+       "y": 280,
+       "w": 580,
+       "h": 90,
+       "text": "shorts: early, and forced out",
+       "size": 22,
+       "sub": "the herd: right on the squeeze, wrong on the price",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Both cases run the same chain. A real new thing, then herding, where private doubts go silent. Sceptics are forced out, then leveraged late buyers are forced to sell.",
+     "do": [
+      {
+       "note": "ch",
+       "x": 400,
+       "y": 405,
+       "text": "new thing → herding → sceptics out → leveraged buyers out",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found: narrow leaders",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now, what our tests found. The desk can't test whether a bubble exists: that needs a fair value nobody agrees on. But it has tested three common crowding warnings as timing signals.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found: three crowding warnings",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The first is narrow leadership. A colleague says the index is being carried by five stocks, so a correction is coming. What do you think our evidence says? Pause and decide.",
+     "ask": {
+      "q": "The index is carried by five stocks. Does the desk's evidence say a correction is coming?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 30,
+       "y": 75,
+       "w": 740,
+       "h": 80,
+       "text": "\"five stocks carry the index, so a correction is coming\"",
+       "size": 22,
+       "sub": "the claim",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Nothing found. Over 23 years, there were 35 separate narrowing events against 267 ordinary controls. Direction twenty days later was minus 0.5%, with a band from minus 2.7 to plus 1.57, well across zero.",
+     "speak": "Nothing found. Over 23 years, there were 35 separate narrowing events against 267 ordinary controls. Direction twenty days later was minus nought point five percent, with a band from minus 2 point seven to plus 1 point five seven, well across zero.",
+     "do": [
+      {
+       "chart": "bi",
+       "x": 40,
+       "y": 190,
+       "w": 460,
+       "h": 140,
+       "title": "direction after 20 days (%)",
+       "xd": [
+        -3,
+        2
+       ],
+       "yd": [
+        0,
+        2
+       ],
+       "yt": [],
+       "xt": [
+        [
+         -3,
+         "−3"
+        ],
+        [
+         -2,
+         "−2"
+        ],
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "+1"
+        ],
+        [
+         2,
+         "+2"
+        ]
+       ],
+       "pl": 20
+      },
+      {
+       "series": "ci",
+       "chart": "bi",
+       "pts": [
+        [
+         -2.7,
+         1
+        ],
+        [
+         1.57,
+         1
+        ]
+       ],
+       "tone": "red",
+       "width": 4,
+       "ms": 700
+      },
+      {
+       "series": "z0",
+       "chart": "bi",
+       "pts": [
+        [
+         0,
+         0.3
+        ],
+        [
+         0,
+         1.7
+        ]
+       ],
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "dot": "pt",
+       "chart": "bi",
+       "at": [
+        -0.5,
+        1
+       ],
+       "text": "−0.5%",
+       "tone": "red",
+       "dy": -18
+      },
+      {
+       "box": "r1",
+       "x": 520,
+       "y": 190,
+       "w": 250,
+       "h": 140,
+       "text": "nothing found",
+       "size": 22,
+       "sub": "35 events, 23 years",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Range was a little wider, plus 0.37, but its band also crossed zero. And that near-miss died on its mirror: extreme broadening, the opposite reading, raised range just as much.",
+     "speak": "Range was a little wider, plus nought point three seven, but its band also crossed zero. And that near-miss died on its mirror: extreme broadening, the opposite reading, raised range just as much.",
+     "do": [
+      {
+       "note": "rg",
+       "x": 400,
+       "y": 360,
+       "text": "range: +0.37, band −0.10 to +0.85 · broadening did the same (+0.28)",
+       "size": 19
+      }
+     ]
+    },
+    {
+     "say": "So narrowing is real, and worth showing as a description of concentration: long the index means long those few stocks. It is not a timing signal.",
+     "do": [
+      {
+       "note": "us",
+       "x": 400,
+       "y": 405,
+       "text": "show it as concentration; not a timing signal",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Tests: crowded, then unwinding",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second warning is a crowded market: dispersion, how differently single stocks move, high and rising. Is it followed by a wild week? Nothing found.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a crowded market · a crowd unwinding",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "dw",
+       "x": 30,
+       "y": 75,
+       "w": 330,
+       "h": 230,
+       "title": "next 5 sessions' range vs control",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        -0.1,
+        0.25
+       ],
+       "yt": [
+        [
+         -0.1,
+         "−0.1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         0.1,
+         "+0.1"
+        ],
+        [
+         0.2,
+         "+0.2"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "S&P 500"
+        ],
+        [
+         2,
+         "Nasdaq"
+        ]
+       ],
+       "pl": 50,
+       "zero": true,
+       "size": 17
+      }
+     ]
+    },
+    {
+     "say": "On the latest re-run, 70 setups since 2014, next-week range was plus 0.07 on the S&P 500 and plus 0.087 on the Nasdaq, both bands across zero. Big days were about as common as usual.",
+     "speak": "On the latest re-run, 70 setups since 2014, next-week range was plus nought point nought seven on the S and P 500 and plus nought point nought eight seven on the Nasdaq, both bands across zero. Big days were about as common as usual.",
+     "do": [
+      {
+       "series": "i1",
+       "chart": "dw",
+       "pts": [
+        [
+         1,
+         -0.062
+        ],
+        [
+         1,
+         0.222
+        ]
+       ],
+       "tone": "red",
+       "width": 4,
+       "ms": 500
+      },
+      {
+       "dot": "m1",
+       "chart": "dw",
+       "at": [
+        1,
+        0.07
+       ],
+       "text": "+0.07",
+       "tone": "red",
+       "dx": 34,
+       "dy": 0
+      },
+      {
+       "series": "i2",
+       "chart": "dw",
+       "pts": [
+        [
+         2,
+         -0.041
+        ],
+        [
+         2,
+         0.225
+        ]
+       ],
+       "tone": "red",
+       "width": 4,
+       "ms": 500
+      },
+      {
+       "dot": "m2",
+       "chart": "dw",
+       "at": [
+        2,
+        0.087
+       ],
+       "text": "+0.087",
+       "tone": "red",
+       "dx": 38,
+       "dy": 0
+      },
+      {
+       "box": "cw",
+       "x": 30,
+       "y": 320,
+       "w": 330,
+       "h": 100,
+       "text": "crowded: nothing found",
+       "size": 21,
+       "sub": "big days: as usual",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A longer, twenty-session window ran wider, but only in the late half of the sample. The early half was flat. So that's context for an expected range, not a trigger.",
+     "do": [
+      {
+       "note": "lw",
+       "x": 580,
+       "y": 90,
+       "text": "the 20-session window: late half only",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The third warning: when the crowd starts to unwind, the break has started. The lesson's box says this test held up the other way round, as a calmer week. That box is now out of date.",
+     "do": [
+      {
+       "box": "ob",
+       "x": 390,
+       "y": 115,
+       "w": 380,
+       "h": 64,
+       "text": "lesson box: \"held up, calmer\"",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "cross": "ob"
+      },
+      {
+       "note": "od",
+       "x": 580,
+       "y": 198,
+       "text": "out of date: re-run 28 Nov 2026",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It was re-run on 28 November 2026 with corrected data, and the unwinding setups no longer clear their controls anywhere. With about 30 of them, it's too small to tell. Neither a break nor a calmer week is shown.",
+     "do": [
+      {
+       "box": "rr",
+       "x": 390,
+       "y": 220,
+       "w": 380,
+       "h": 90,
+       "text": "re-run: too small to tell",
+       "size": 21,
+       "sub": "about 30 setups; neither shown",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Direction was null in both arms. None of this says the folk idea is false. It says crowding gauges don't time the turn.",
+     "do": [
+      {
+       "box": "ng",
+       "x": 390,
+       "y": 325,
+       "w": 380,
+       "h": 90,
+       "text": "crowding gauges",
+       "size": 22,
+       "sub": "don't time the turn",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Not tested: timing the top",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Can a bubble's top be timed? Nothing here tests it. And the honest base rate from history is discouraging: Tiger closed within weeks of the 2000 top, after years of being right on valuation.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "not tested here: timing the top",
+       "size": 28,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The lesson sketches a fair test. Flag the biggest twelve-month run-ups, then check whether the next 60 sessions fall against controls, clearly, in both halves of the sample and after the cost of the short. Anything less is a null.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 30,
+       "y": 80,
+       "w": 740,
+       "h": 80,
+       "text": "flag: 12-month return in its own top 5%",
+       "size": 21,
+       "sub": "six indices + FX majors since 2000 · one per 60 sessions",
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 30,
+       "y": 180,
+       "w": 740,
+       "h": 80,
+       "text": "pass only if the next 60 sessions fall",
+       "size": 21,
+       "sub": "clearly, in both halves, after the cost of shorting",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Until then, what the evidence supports is positioning, knowing how concentrated your exposure is. Not timing.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 160,
+       "y": 290,
+       "w": 480,
+       "h": 70,
+       "text": "positioning, not timing",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "People say when everyone crowds onto one side of the boat, it's about to tip. Crowding didn't tell you when.",
+     "do": [
+      {
+       "note": "bt",
+       "x": 400,
+       "y": 400,
+       "text": "crowding says the boat is lopsided, not when it tips",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So how do practitioners use this? First, ask what you know that the last buyer didn't. If the honest answer is nothing, but it keeps going up, you're in a cascade.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 30,
+       "y": 75,
+       "w": 360,
+       "h": 90,
+       "text": "what do I know that",
+       "size": 22,
+       "sub": "the last buyer didn't?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, size to survive being early. If you fade a crowd, meaning bet against it, assume the move against you can double first. Most famous right-but-early losses were sizing failures.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 75,
+       "w": 360,
+       "h": 90,
+       "text": "size to survive early",
+       "size": 21,
+       "sub": "the move against you can double",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Third, separate the displacement from the price. The internet was real; Nasdaq 5,000 in 2000 was not. Write down what the story must deliver, in earnings or cash flows, to justify the price.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 30,
+       "y": 180,
+       "w": 360,
+       "h": 90,
+       "text": "story ≠ price",
+       "size": 22,
+       "sub": "what must it deliver?",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, measure concentration, not mood. When a handful of names carry the index, long the index means long those names. On this site, Market View shows dispersion as a description, not an alarm.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 180,
+       "w": 360,
+       "h": 90,
+       "text": "concentration, not mood",
+       "size": 21,
+       "sub": "Market View: a description",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Before joining or fighting a crowded trade, run a self-audit. Can I state the case without the price going up? And who is the forced seller?",
+     "do": [
+      {
+       "note": "a1",
+       "x": 400,
+       "y": 305,
+       "text": "self-audit: the case without the price ·  my own hint first",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "a2",
+       "x": 400,
+       "y": 340,
+       "text": "who buys from here? · who is forced out, and at what price?",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "a3",
+       "x": 400,
+       "y": 375,
+       "text": "if I'm six months early and the move doubles, am I still in?",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Some common pitfalls. One: calling everything a bubble. Some rapid rises are justified by a real displacement, and going up a lot is not, by itself, evidence of a bubble.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "common pitfalls",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "x1",
+       "x": 30,
+       "y": 75,
+       "w": 360,
+       "h": 80,
+       "text": "everything is a bubble",
+       "size": 21,
+       "sub": "a real displacement can justify it",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: confusing the herd is wrong with the herd is about to be shown wrong. The first can be true for years. That's the whole lesson of Tiger.",
+     "do": [
+      {
+       "box": "x2",
+       "x": 410,
+       "y": 75,
+       "w": 360,
+       "h": 80,
+       "text": "wrong ≠ about to be shown",
+       "size": 21,
+       "sub": "Tiger: right for years, closed",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three. Is doing the opposite of the crowd a cure for herding? Pause and decide.",
+     "ask": {
+      "q": "Is doing the opposite of the crowd a cure for herding?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "x3",
+       "x": 30,
+       "y": 170,
+       "w": 360,
+       "h": 80,
+       "text": "do the opposite?",
+       "size": 21,
+       "sub": "is that the cure?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "No. Contrarianism is just copying in reverse, still based on other people's actions. The cure is to write down your own hint first, and size so that being early can't force you out.",
+     "do": [
+      {
+       "sub": "x3",
+       "text": "no: copying in reverse"
+      },
+      {
+       "pulse": "x3"
+      }
+     ]
+    },
+    {
+     "say": "Four: using a crowding gauge as a trigger. It says a trade is popular, not when it will unwind. Five: forgetting that cascades are fragile. They rest on very little information, so a small piece of public news can flip them.",
+     "do": [
+      {
+       "box": "x4",
+       "x": 410,
+       "y": 170,
+       "w": 360,
+       "h": 80,
+       "text": "a gauge as a trigger",
+       "size": 21,
+       "sub": "popular ≠ about to unwind",
+       "tone": "red"
+      },
+      {
+       "box": "x5",
+       "x": 220,
+       "y": 265,
+       "w": 360,
+       "h": 80,
+       "text": "cascades are fragile",
+       "size": 21,
+       "sub": "small news can flip them",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fragility plus leverage is why bubbles tend to end suddenly, and why nobody can say in advance which news will do it.",
+     "do": [
+      {
+       "note": "fx",
+       "x": 400,
+       "y": 390,
+       "text": "fragile + leveraged → the down-leg is much faster than the up-leg",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: 5 December 1996",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "One last drill. It's 5 December 1996, and the Fed chairman has just said irrational exuberance. You run a value fund, you think tech is priced far ahead of earnings, and your clients judge you on recent results.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "scenario drill: 5 December 1996",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Four choices. One, short the Nasdaq heavily now. Two, write down your valuation case, and keep any fade small enough to survive the move doubling. Three, stay out of tech. Four, buy the tech leaders on margin.",
+     "do": [
+      {
+       "box": "o1",
+       "x": 30,
+       "y": 75,
+       "w": 360,
+       "h": 85,
+       "text": "1 · short heavily now",
+       "size": 22,
+       "sub": " ",
+       "tone": "blue"
+      },
+      {
+       "box": "o2",
+       "x": 410,
+       "y": 75,
+       "w": 360,
+       "h": 85,
+       "text": "2 · write it down, size small",
+       "size": 22,
+       "sub": " ",
+       "tone": "blue"
+      },
+      {
+       "box": "o3",
+       "x": 30,
+       "y": 175,
+       "w": 360,
+       "h": 85,
+       "text": "3 · stay out of tech",
+       "size": 22,
+       "sub": " ",
+       "tone": "blue"
+      },
+      {
+       "box": "o4",
+       "x": 410,
+       "y": 175,
+       "w": 360,
+       "h": 85,
+       "text": "4 · buy tech on margin",
+       "size": 22,
+       "sub": " ",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Which would you pick? Pause and decide.",
+     "ask": {
+      "q": "5 Dec 1996, a value fund judged on recent results: which of the four would you pick?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The heavy short is right on value but wrong on when: it had to survive more than three years of the crowd. Margin buying joins a cascade with borrowed money.",
+     "do": [
+      {
+       "cross": "o1"
+      },
+      {
+       "cross": "o4"
+      }
+     ]
+    },
+    {
+     "say": "Staying out is sound, but years of lagging a boom carry their own risk. The best answer is the written case and small size: your own information, without betting the fund on the timing.",
+     "do": [
+      {
+       "pulse": "o2"
+      },
+      {
+       "sub": "o2",
+       "text": "best: your own information"
+      },
+      {
+       "sub": "o3",
+       "text": "sound, but lagging costs"
+      },
+      {
+       "note": "wh",
+       "x": 400,
+       "y": 320,
+       "text": "what happened: the Nasdaq nearly quadrupled, then fell about 78%",
+       "size": 21
+      },
+      {
+       "note": "wh2",
+       "x": 400,
+       "y": 355,
+       "text": "Tiger closed within weeks of the March 2000 top",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Copying can be rational for each person and still wrong for the group: at p of 0.7, wrong 15.5% of the time, against 3.3% for twenty independent votes.",
+     "speak": "Let's recap. Copying can be rational for each person and still wrong for the group: at p of nought point seven, wrong 15 point five percent of the time, against 3 point three percent for twenty independent votes.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "rational copying → a crowd that stops learning",
+       "size": 22,
+       "sub": "wrong 15.5% vs 3.3% for 20 own votes",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Stories carry the cascade and leverage powers the stages, up and then down. Being early is the same as being wrong, for a while.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "story + leverage → a bubble",
+       "size": 22,
+       "sub": "being early = being wrong, for a while",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And on this desk's evidence, crowding gauges describe concentration. They don't time the turn.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "crowding gauges don't time the turn",
+       "size": 22,
+       "sub": "use them for positioning, not timing",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the cascade simulator, the practice rounds and the full self-test. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 405,
+       "text": "full lesson: the cascade simulator, practice rounds, the self-test",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
