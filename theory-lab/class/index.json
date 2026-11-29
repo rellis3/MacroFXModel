@@ -169,6 +169,13 @@
    "lesson": "lessons/event-trading-playbook.html"
   },
   {
+   "slug": "execution-algorithms",
+   "title": "Execution algorithms, from scratch",
+   "minutes": 18,
+   "blurb": "How a big order actually gets placed: TWAP, VWAP and POV schedules, Perold's Implementation Shortfall scorecard worked in dollars, and the POV order behind the 2010 Flash Crash. No background needed.",
+   "lesson": "lessons/execution-algorithms.html"
+  },
+  {
    "slug": "extreme-value-theory",
    "title": "Extreme value theory and tail risk, from scratch",
    "minutes": 19,

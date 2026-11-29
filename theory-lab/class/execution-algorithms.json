@@ -1,0 +1,2462 @@
+{
+ "slug": "execution-algorithms",
+ "title": "Execution algorithms, from scratch",
+ "lesson": "lessons/execution-algorithms.html",
+ "minutes": 18,
+ "blurb": "How a big order actually gets placed: TWAP, VWAP and POV schedules, Perold's Implementation Shortfall scorecard worked in dollars, and the POV order behind the 2010 Flash Crash. No background needed.",
+ "sources": [
+  "lessons/execution-algorithms.html",
+  "js/deskEvidence.js: execution-gate"
+ ],
+ "scenes": [
+  {
+   "title": "Too big to buy at once",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine you need to buy forty thousand shares of one stock today. Your boss, the portfolio manager, decided it at half past nine.",
+     "do": [
+      {
+       "icon": "pm",
+       "name": "person",
+       "x": 60,
+       "y": 70,
+       "s": 1.0,
+       "label": "the decision",
+       "tone": "blue"
+      },
+      {
+       "box": "ord",
+       "x": 260,
+       "y": 85,
+       "w": 300,
+       "h": 80,
+       "text": "buy 40,000 shares",
+       "sub": "decided at 9:30am",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Send it all as one big order and you push the price up against yourself, all at once. That is market impact, and the Almgren-Chriss class showed why it grows the more you dump in one go.",
+     "speak": "Send it all as one big order and you push the price up against yourself, all at once. That is market impact, and the Almgren Chriss class showed why it grows the more you dump in one go.",
+     "do": [
+      {
+       "icon": "up",
+       "name": "up",
+       "x": 610,
+       "y": 70,
+       "s": 0.9,
+       "label": "price pushed up",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "ord",
+        "up"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So you spread it out. But that brings a new risk. While you wait, the price may simply drift away from you, for reasons that have nothing to do with your own trading.",
+     "do": [
+      {
+       "box": "fast",
+       "x": 60,
+       "y": 260,
+       "w": 320,
+       "h": 100,
+       "text": "all at once",
+       "sub": "big self-inflicted impact",
+       "tone": "red"
+      },
+      {
+       "box": "slow",
+       "x": 420,
+       "y": 260,
+       "w": 320,
+       "h": 100,
+       "text": "spread it out",
+       "sub": "price may drift away",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This lesson is about the next question. Given that you must spread it out somehow, exactly what should somehow mean?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 410,
+       "text": "how, exactly, do you spread it out?",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four names, two jobs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four names come up whenever traders talk about how an order was worked. TWAP, VWAP, POV, and Implementation Shortfall.",
+     "speak": "Four names come up whenever traders talk about how an order was worked. tee-wap, vee-wap, P O V, and Implementation Shortfall.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three pacing rules, one scorecard",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "The first three are pacing rules. Each is a different way to split the same order across the day.",
+     "do": [
+      {
+       "box": "tw",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "TWAP",
+       "sub": "by the clock",
+       "tone": "blue"
+      },
+      {
+       "box": "vw",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "VWAP",
+       "sub": "by usual volume",
+       "tone": "blue"
+      },
+      {
+       "box": "pv",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 90,
+       "text": "POV",
+       "sub": "by live volume",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The fourth is not a pacing rule at all. Implementation Shortfall is the scorecard. Afterwards, it tells you in dollars how well any of the three actually did.",
+     "do": [
+      {
+       "box": "is",
+       "x": 140,
+       "y": 250,
+       "w": 520,
+       "h": 100,
+       "text": "Implementation Shortfall",
+       "sub": "the scorecard, in dollars",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "arrow": [
+        "is",
+        "vw"
+       ],
+       "label": "scores any of them",
+       "tone": "amber",
+       "dash": true,
+       "id": "a1"
+      }
+     ]
+    },
+    {
+     "say": "It also ties the threads together. Its impact piece is exactly the cost Almgren-Chriss tries to keep small.",
+     "speak": "It also ties the threads together. Its impact piece is exactly the cost Almgren Chriss tries to keep small.",
+     "do": [
+      {
+       "note": "ac",
+       "x": 400,
+       "y": 400,
+       "text": "impact cost: the Almgren-Chriss term, now in dollars",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "TWAP: drink by the clock",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with the simplest idea. Picture a bottle of water you must finish today. You drink exactly one eighth of it every half hour, no matter what.",
+     "do": [
+      {
+       "icon": "clk",
+       "name": "clock",
+       "x": 60,
+       "y": 70,
+       "s": 1.0,
+       "label": "every half hour",
+       "tone": "blue"
+      },
+      {
+       "box": "eli",
+       "x": 230,
+       "y": 90,
+       "w": 520,
+       "h": 80,
+       "text": "drink 1/8 of the bottle every 30 min",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That is TWAP, the time-weighted average price. Split the order, called X, into K equal time slots, and trade the same amount in each.",
+     "speak": "That is tee-wap, the time weighted average price. Split the order, called X, into K equal time slots, and trade the same amount in each.",
+     "do": [
+      {
+       "eq": "tw",
+       "x": 400,
+       "y": 250,
+       "size": 40,
+       "parts": [
+        [
+         "xₖ",
+         "xk",
+         "amber"
+        ],
+        [
+         "  =  ",
+         "eqs"
+        ],
+        [
+         "X",
+         "X",
+         null,
+         true
+        ],
+        [
+         " / ",
+         "sl",
+         null,
+         true
+        ],
+        [
+         "K",
+         "K",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Little x k is the shares in slot k. Big X is the whole order. Big K is how many slots. Forty thousand shares in four slots is ten thousand in each.",
+     "do": [
+      {
+       "reveal": "tw",
+       "part": [
+        "X",
+        "sl",
+        "K"
+       ]
+      },
+      {
+       "hl": "tw",
+       "part": [
+        "X",
+        "K"
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "ex",
+       "x": 200,
+       "y": 310,
+       "w": 400,
+       "h": 70,
+       "text": "40,000 / 4 = 10,000 per slot",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Its appeal is simplicity. Anyone, a client or a compliance checker, can verify with a calculator what should have traded in any slot.",
+     "do": [
+      {
+       "hl": "tw"
+      },
+      {
+       "note": "ap",
+       "x": 400,
+       "y": 415,
+       "text": "simple, predictable, easy to check",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The market's U-shaped day",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "But real markets don't trade the same amount every half hour. Volume, the number of shares changing hands, is heaviest at the open and the close.",
+     "do": [
+      {
+       "chart": "vc",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 340,
+       "title": "share of a normal day's volume",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        42
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         40,
+         "40%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "Open"
+        ],
+        [
+         2,
+         "Midday 1"
+        ],
+        [
+         3,
+         "Midday 2"
+        ],
+        [
+         4,
+         "Close"
+        ]
+       ]
+      },
+      {
+       "bars": "vb",
+       "chart": "vc",
+       "data": [
+        [
+         1,
+         35,
+         "35%",
+         "blue"
+        ],
+        [
+         2,
+         15,
+         "15%",
+         "blue"
+        ],
+        [
+         3,
+         15,
+         "15%",
+         "blue"
+        ],
+        [
+         4,
+         35,
+         "35%",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "And it is thinnest around midday. In this lesson's stylised profile, the open and close each carry thirty-five percent of the day, and each midday bucket fifteen.",
+     "do": [
+      {
+       "note": "u",
+       "x": 650,
+       "y": 100,
+       "text": "a 'U-shape'",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "note": "u2",
+       "x": 650,
+       "y": 135,
+       "text": "(illustrative: real",
+       "size": 18
+      },
+      {
+       "note": "u3",
+       "x": 650,
+       "y": 160,
+       "text": "profiles vary by stock)",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Here is the first self-test question. TWAP trades ten thousand shares in every bucket. Where does that hurt? What blind spot does a smarter schedule need to fix? Pause and decide.",
+     "speak": "Here is the first self-test question. tee-wap trades ten thousand shares in every bucket. Where does that hurt? What blind spot does a smarter schedule need to fix? Pause and decide.",
+     "ask": {
+      "q": "TWAP trades the same 10,000 shares in every bucket. Where does that hurt, and what blind spot needs fixing?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 540,
+       "y": 220,
+       "w": 230,
+       "h": 90,
+       "text": "flat 10,000\neverywhere?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "TWAP assumes volume is even, and it never is. So in the thin midday stretch, its slices are a big share of a quiet market. That is exactly where the same size costs more impact. And in the busy open and close it trades too little.",
+     "speak": "tee-wap assumes volume is even, and it never is. So in the thin midday stretch, its slices are a big share of a quiet market. That is exactly where the same size costs more impact. And in the busy open and close it trades too little.",
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "box": "ans",
+       "x": 540,
+       "y": 220,
+       "w": 230,
+       "h": 120,
+       "text": "midday: too big\nfor a thin market",
+       "sub": "more impact",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "VWAP: follow the volume",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to the water. Now you drink more when you're thirstiest, after waking and before bed, and less in the quiet middle of the day.",
+     "do": [
+      {
+       "icon": "w",
+       "name": "thermo",
+       "x": 60,
+       "y": 60,
+       "s": 0.9,
+       "label": "drink when thirsty",
+       "tone": "amber"
+      },
+      {
+       "box": "eli",
+       "x": 230,
+       "y": 80,
+       "w": 520,
+       "h": 80,
+       "text": "match your pace to real demand",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That is VWAP, the volume-weighted average price. Each slot gets a weight, w k: the share of a normal day's volume that usually trades then, read from recent past sessions.",
+     "speak": "That is vee-wap, the volume weighted average price. Each slot gets a weight, w k: the share of a normal day's volume that usually trades then, read from recent past sessions.",
+     "do": [
+      {
+       "eq": "vw",
+       "x": 400,
+       "y": 230,
+       "size": 40,
+       "parts": [
+        [
+         "xₖ",
+         "xk"
+        ],
+        [
+         "  =  X · ",
+         "X"
+        ],
+        [
+         "wₖ",
+         "w",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "vw",
+       "part": "w"
+      },
+      {
+       "hl": "vw",
+       "part": "w",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The weights must add up to one, so the slots add back up to the whole order.",
+     "do": [
+      {
+       "hl": "vw"
+      },
+      {
+       "eq": "sum",
+       "x": 400,
+       "y": 300,
+       "size": 30,
+       "tone": "blue",
+       "parts": [
+        [
+         "the weights add up to 1:  w₁ + w₂ + … = 1",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Unlike TWAP, the weight isn't fixed at one over K. It follows the stock's own volume curve, so your order trades at roughly the same pace as everyone else, all day.",
+     "speak": "Unlike tee-wap, the weight isn't fixed at one over K. It follows the stock's own volume curve, so your order trades at roughly the same pace as everyone else, all day.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "TWAP: every weight = 1/K   ·   VWAP: weights follow the curve",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: a VWAP schedule",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's numbers. Forty thousand shares, with weights of thirty-five, fifteen, fifteen and thirty-five percent.",
+     "do": [
+      {
+       "chart": "sh",
+       "x": 40,
+       "y": 70,
+       "w": 500,
+       "h": 340,
+       "title": "shares in each bucket (40,000 total)",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        16000
+       ],
+       "pl": 50,
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5000,
+         "5k"
+        ],
+        [
+         10000,
+         "10k"
+        ],
+        [
+         15000,
+         "15k"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "Open"
+        ],
+        [
+         2,
+         "Midday 1"
+        ],
+        [
+         3,
+         "Midday 2"
+        ],
+        [
+         4,
+         "Close"
+        ]
+       ]
+      },
+      {
+       "bars": "tb",
+       "chart": "sh",
+       "data": [
+        [
+         0.8,
+         10000,
+         "",
+         "blue"
+        ],
+        [
+         1.8,
+         10000,
+         "",
+         "blue"
+        ],
+        [
+         2.8,
+         10000,
+         "",
+         "blue"
+        ],
+        [
+         3.8,
+         10000,
+         "",
+         "blue"
+        ]
+       ],
+       "bw": 28
+      }
+     ]
+    },
+    {
+     "say": "The blue bars are TWAP, for comparison: a flat ten thousand in every bucket.",
+     "speak": "The blue bars are tee-wap, for comparison: a flat ten thousand in every bucket.",
+     "do": [
+      {
+       "note": "tl",
+       "x": 670,
+       "y": 110,
+       "text": "blue: TWAP 10,000",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "VWAP multiplies the order by each weight. The open gets forty thousand times nought point three five, which is fourteen thousand shares.",
+     "speak": "vee-wap multiplies the order by each weight. The open gets forty thousand times nought point three five, which is fourteen thousand shares.",
+     "do": [
+      {
+       "bars": "vb1",
+       "chart": "sh",
+       "data": [
+        [
+         1.2,
+         14000,
+         "14,000",
+         "amber"
+        ]
+       ],
+       "bw": 28
+      },
+      {
+       "box": "c1",
+       "x": 560,
+       "y": 160,
+       "w": 220,
+       "h": 50,
+       "text": "40,000 × 0.35",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Each midday bucket gets forty thousand times nought point one five, six thousand. And the close gets fourteen thousand again.",
+     "do": [
+      {
+       "bars": "vb2",
+       "chart": "sh",
+       "data": [
+        [
+         2.2,
+         6000,
+         "6,000",
+         "amber"
+        ],
+        [
+         3.2,
+         6000,
+         "6,000",
+         "amber"
+        ],
+        [
+         4.2,
+         14000,
+         "14,000",
+         "amber"
+        ]
+       ],
+       "bw": 28
+      },
+      {
+       "box": "c2",
+       "x": 560,
+       "y": 225,
+       "w": 220,
+       "h": 50,
+       "text": "40,000 × 0.15",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Check it. Fourteen plus six plus six plus fourteen is forty thousand: the whole order, in the market's own shape. You are never an outsized part of a quiet stretch.",
+     "do": [
+      {
+       "box": "chk",
+       "x": 560,
+       "y": 300,
+       "w": 220,
+       "h": 90,
+       "text": "14+6+6+14\n= 40 thousand",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "VWAP is also a benchmark",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The word VWAP has a second meaning. It is also a price: the average price everyone traded at today, weighted by how much traded at each price.",
+     "speak": "The word vee-wap has a second meaning. It is also a price: the average price everyone traded at today, weighted by how much traded at each price.",
+     "do": [
+      {
+       "eq": "vp",
+       "x": 400,
+       "y": 90,
+       "size": 30,
+       "parts": [
+        [
+         "VWAP price = ",
+         "l"
+        ],
+        [
+         "Σ(price × volume)",
+         "top",
+         "blue"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "Σ volume",
+         "bot",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On top, for each slot, multiply its price by the volume that traded there, and add them up. Underneath, divide by the total volume.",
+     "do": [
+      {
+       "reveal": "vp",
+       "part": "bot"
+      },
+      {
+       "hl": "vp",
+       "part": "bot",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "An order that follows the usual weights, trading at each slot's going price, tends to land close to that benchmark. That is why VWAP names both the schedule and the yardstick it is measured against.",
+     "speak": "An order that follows the usual weights, trading at each slot's going price, tends to land close to that benchmark. That is why vee-wap names both the schedule and the yardstick it is measured against.",
+     "do": [
+      {
+       "hl": "vp"
+      },
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 170,
+       "w": 300,
+       "h": 90,
+       "text": "VWAP the schedule",
+       "sub": "how you pace the order",
+       "tone": "blue"
+      },
+      {
+       "box": "s2",
+       "x": 460,
+       "y": 170,
+       "w": 300,
+       "h": 90,
+       "text": "VWAP the benchmark",
+       "sub": "the price you're judged by",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "cl",
+       "x": 400,
+       "y": 290,
+       "text": "tends to land close",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Hold on to one warning for later. Matching that benchmark only means you traded like the market did. It doesn't mean you got a good price.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 370,
+       "text": "matching VWAP is not the same as a good price",
+       "size": 23,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "POV: a share of live volume",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "TWAP and VWAP both fix their schedule before the day starts. POV, percentage of volume, throws the schedule away.",
+     "speak": "tee-wap and vee-wap both fix their schedule before the day starts. P O V, percentage of volume, throws the schedule away.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "POV: percentage of volume",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Water again. Drink ten percent of however much everyone else in the room is drinking, whenever they drink it. If the room gets thirsty, you speed up. If it goes quiet, you slow down.",
+     "do": [
+      {
+       "icon": "cr",
+       "name": "crowd",
+       "x": 60,
+       "y": 70,
+       "s": 1.0,
+       "label": "the room",
+       "tone": "blue"
+      },
+      {
+       "icon": "me",
+       "name": "person",
+       "x": 620,
+       "y": 70,
+       "s": 1.0,
+       "label": "you: 10% of them",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "cr",
+        "me"
+       ],
+       "label": "follow their pace",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In symbols, the shares you trade in a slot are p, your target participation rate, times the volume actually observed in that slot. Not a forecast: the real, live volume.",
+     "do": [
+      {
+       "eq": "pv",
+       "x": 400,
+       "y": 270,
+       "size": 40,
+       "parts": [
+        [
+         "xₖ",
+         "xk"
+        ],
+        [
+         "  =  ",
+         "e"
+        ],
+        [
+         "p",
+         "p",
+         "amber"
+        ],
+        [
+         " · ",
+         "dot"
+        ],
+        [
+         "Volₖ",
+         "v",
+         null,
+         true
+        ],
+        [
+         " (observed)",
+         "ko",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "pv",
+       "part": [
+        "v",
+        "ko"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So a news headline or a big trade from someone else speeds you up automatically, and a quiet patch slows you down. POV adapts to the session as it really unfolds.",
+     "speak": "So a news headline or a big trade from someone else speeds you up automatically, and a quiet patch slows you down. P O V adapts to the session as it really unfolds.",
+     "do": [
+      {
+       "hl": "pv",
+       "part": [
+        "v",
+        "ko"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "ad",
+       "x": 400,
+       "y": 370,
+       "text": "busy market: faster  ·  quiet market: slower",
+       "size": 23,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "POV's catch, and all three",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Self-test question two. With TWAP or VWAP you know when you'll finish before you start. Why can't you know that for a POV order? Pause and decide.",
+     "speak": "Self-test question two. With tee-wap or vee-wap you know when you'll finish before you start. Why can't you know that for a P O V order? Pause and decide.",
+     "ask": {
+      "q": "Why can't you know in advance when a POV order will finish?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "tw",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "TWAP / VWAP",
+       "sub": "finish time known up front",
+       "tone": "blue"
+      },
+      {
+       "box": "pv",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "POV",
+       "sub": "finish time … ?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because POV trades a fixed share of whatever volume turns up, and nobody knows in advance how much will turn up. The finish time depends on everyone else's pace, not yours.",
+     "speak": "Because P O V trades a fixed share of whatever volume turns up, and nobody knows in advance how much will turn up. The finish time depends on everyone else's pace, not yours.",
+     "do": [
+      {
+       "sub": "pv",
+       "text": "depends on how much volume shows up"
+      }
+     ]
+    },
+    {
+     "say": "An unexpectedly quiet day can leave a POV order unfinished long after a TWAP or VWAP would be done. Keep that in mind. Shares you never buy have a cost too, and the scorecard charges for it.",
+     "speak": "An unexpectedly quiet day can leave a P O V order unfinished long after a tee-wap or vee-wap would be done. Keep that in mind. Shares you never buy have a cost too, and the scorecard charges for it.",
+     "do": [
+      {
+       "box": "q",
+       "x": 60,
+       "y": 220,
+       "w": 680,
+       "h": 90,
+       "text": "quiet day: POV may not finish",
+       "sub": "unfilled shares cost something too",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Here are the three pacing rules side by side. TWAP: evenly by the clock. Simple and fully predictable, but it over-trades thin periods and under-trades heavy ones.",
+     "speak": "Here are the three pacing rules side by side. tee-wap: evenly by the clock. Simple and fully predictable, but it over-trades thin periods and under-trades heavy ones.",
+     "do": [
+      {
+       "hide": "tw"
+      },
+      {
+       "hide": "pv"
+      },
+      {
+       "hide": "q"
+      },
+      {
+       "box": "a",
+       "x": 30,
+       "y": 70,
+       "w": 740,
+       "h": 95,
+       "text": "TWAP: evenly by the clock",
+       "sub": "predictable · ignores the volume shape",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "VWAP: by the usual volume shape. Smarter, but still fixed in advance. If today doesn't look like a normal day, it can fall out of step with the real liquidity, meaning the shares actually on offer.",
+     "speak": "vee-wap: by the usual volume shape. Smarter, but still fixed in advance. If today doesn't look like a normal day, it can fall out of step with the real liquidity, meaning the shares actually on offer.",
+     "do": [
+      {
+       "box": "b",
+       "x": 30,
+       "y": 185,
+       "w": 740,
+       "h": 95,
+       "text": "VWAP: by the historical volume shape",
+       "sub": "fixed in advance · wrong if today isn't normal",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "POV: a fixed percentage of live volume. It reacts rather than commits, and the price of that is not knowing when you'll be done.",
+     "speak": "P O V: a fixed percentage of live volume. It reacts rather than commits, and the price of that is not knowing when you'll be done.",
+     "do": [
+      {
+       "box": "c",
+       "x": 30,
+       "y": 300,
+       "w": 740,
+       "h": 95,
+       "text": "POV: a fixed % of live volume",
+       "sub": "adapts · unknown finish time",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Paper versus reality",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the scorecard. In 1988 André Perold started from one sharp idea. The real cost of a trade isn't just the commission and spread on the shares you got.",
+     "speak": "Now the scorecard. In nineteen eighty-eight Andre Perold started from one sharp idea. The real cost of a trade isn't just the commission and spread on the shares you got.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Perold, 1988: Implementation Shortfall",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "Picture two worlds. In the paper world, the whole order fills instantly, at the price at the moment of the decision, for free.",
+     "do": [
+      {
+       "icon": "pap",
+       "name": "scroll",
+       "x": 110,
+       "y": 75,
+       "s": 1.0,
+       "label": "paper world",
+       "tone": "green"
+      },
+      {
+       "box": "pw",
+       "x": 40,
+       "y": 220,
+       "w": 320,
+       "h": 100,
+       "text": "all filled, instantly",
+       "sub": "at the decision price",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In the real world, execution takes time, moves the price, and sometimes never finishes at all.",
+     "do": [
+      {
+       "icon": "rl",
+       "name": "factory",
+       "x": 540,
+       "y": 75,
+       "s": 1.0,
+       "label": "real world",
+       "tone": "red"
+      },
+      {
+       "box": "rw",
+       "x": 440,
+       "y": 220,
+       "w": 320,
+       "h": 100,
+       "text": "slow, pushes price",
+       "sub": "maybe never finishes",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Implementation Shortfall is the gap between those two worlds, in dollars. And its real value is splitting that gap into three separate causes. The separate delay piece was added later, notably by Wayne Wagner.",
+     "do": [
+      {
+       "arrow": [
+        "pw",
+        "rw"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "gap",
+       "x": 400,
+       "y": 350,
+       "text": "the gap = the shortfall",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "three",
+       "x": 400,
+       "y": 400,
+       "text": "delay  +  impact  +  opportunity",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Building the scorecard",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's build it one cost at a time, for a buy order. First, delay: how far the price drifted between the decision and your first trade, charged on the shares that filled.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 80,
+       "size": 28,
+       "parts": [
+        [
+         "delay  =  ( ",
+         "a"
+        ],
+        [
+         "start",
+         "s1",
+         "red"
+        ],
+        [
+         " − decision ) × filled",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Second, impact: how far your own trading pushed your average fill above where you started. That is your footprint.",
+     "do": [
+      {
+       "eq": "i",
+       "x": 400,
+       "y": 140,
+       "size": 28,
+       "parts": [
+        [
+         "impact  =  ( avg fill − ",
+         "a"
+        ],
+        [
+         "start",
+         "s2",
+         "red"
+        ],
+        [
+         " ) × filled",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now add them. The start price appears once with a plus and once with a minus, so it cancels. Delay plus impact is simply what you paid above the decision price, on the shares you got.",
+     "do": [
+      {
+       "hl": "d",
+       "part": "s1",
+       "tone": "red"
+      },
+      {
+       "hl": "i",
+       "part": "s2",
+       "tone": "red"
+      },
+      {
+       "eq": "di",
+       "x": 400,
+       "y": 205,
+       "size": 28,
+       "tone": "blue",
+       "parts": [
+        [
+         "delay + impact  =  ( avg fill − decision ) × filled",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the start price never changes the total. It only decides how the cost on filled shares is split between the two pieces.",
+     "do": [
+      {
+       "hl": "d"
+      },
+      {
+       "hl": "i"
+      },
+      {
+       "note": "sp",
+       "x": 400,
+       "y": 250,
+       "text": "the start price only changes the split, not the total",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Third, opportunity cost: the shares you never got, valued where the price ended up, against the decision price.",
+     "do": [
+      {
+       "eq": "o",
+       "x": 400,
+       "y": 305,
+       "size": 28,
+       "parts": [
+        [
+         "opportunity  =  ( end price − decision ) × unfilled",
+         "a",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Add all three and you have the whole scorecard. Delay plus impact plus opportunity equals Implementation Shortfall.",
+     "do": [
+      {
+       "eq": "tot",
+       "x": 400,
+       "y": 380,
+       "size": 32,
+       "tone": "green",
+       "parts": [
+        [
+         "shortfall  =  delay + impact + opportunity",
+         "a"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the average fill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's numbers, on a separate, smaller trade. At half past nine, the manager decides to buy ten thousand shares. The price at that moment, the decision price, is $50.00.",
+     "speak": "Now the lesson's numbers, on a separate, smaller trade. At half past nine, the manager decides to buy ten thousand shares. The price at that moment, the decision price, is fifty dollars.",
+     "do": [
+      {
+       "box": "dp",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "decision: buy 10,000",
+       "sub": "at $50.00",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "By the time the desk actually starts trading, the price has drifted to $50.05.",
+     "speak": "By the time the desk actually starts trading, the price has drifted to fifty dollars five.",
+     "do": [
+      {
+       "box": "sp",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 80,
+       "text": "trading starts",
+       "sub": "at $50.05",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It fills in two clips: six thousand shares at $50.10, and three thousand at $50.20. A thousand shares never fill, and the day closes at $50.30.",
+     "speak": "It fills in two clips: six thousand shares at fifty dollars ten, and three thousand at fifty dollars twenty. A thousand shares never fill, and the day closes at fifty dollars thirty.",
+     "do": [
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 170,
+       "w": 230,
+       "h": 80,
+       "text": "6,000",
+       "sub": "at $50.10",
+       "tone": "green"
+      },
+      {
+       "box": "f2",
+       "x": 285,
+       "y": 170,
+       "w": 230,
+       "h": 80,
+       "text": "3,000",
+       "sub": "at $50.20",
+       "tone": "green"
+      },
+      {
+       "box": "uf",
+       "x": 530,
+       "y": 170,
+       "w": 230,
+       "h": 80,
+       "text": "1,000 unfilled",
+       "sub": "close $50.30",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The average fill is the total paid divided by shares filled. Four hundred and fifty-one thousand two hundred dollars, over nine thousand shares, is about $50.1333.",
+     "speak": "The average fill is the total paid divided by shares filled. Four hundred and fifty-one thousand two hundred dollars, over nine thousand shares, is about fifty dollars thirteen and a third.",
+     "do": [
+      {
+       "eq": "av",
+       "x": 400,
+       "y": 310,
+       "size": 30,
+       "parts": [
+        [
+         "avg fill = ",
+         "a"
+        ],
+        [
+         "(6,000 × 50.10 + 3,000 × 50.20)",
+         "n",
+         "blue"
+        ],
+        [
+         " / 9,000",
+         "dd"
+        ]
+       ]
+      },
+      {
+       "eq": "av2",
+       "x": 400,
+       "y": 375,
+       "size": 30,
+       "tone": "amber",
+       "parts": [
+        [
+         "= 451,200 / 9,000 ≈ $50.1333",
+         "a"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: three costs",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Delay. The price drifted five cents before a single share traded. Five cents times nine thousand filled shares is $450.",
+     "speak": "Delay. The price drifted five cents before a single share traded. Five cents times nine thousand filled shares is 450 dollars.",
+     "do": [
+      {
+       "box": "d",
+       "x": 30,
+       "y": 70,
+       "w": 370,
+       "h": 80,
+       "text": "delay: 0.05 × 9,000",
+       "sub": "= $450",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "chart": "ic",
+       "x": 420,
+       "y": 70,
+       "w": 350,
+       "h": 340,
+       "title": "where the $1,500 went",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        0,
+        900
+       ],
+       "pl": 46,
+       "yt": [
+        [
+         0,
+         "$0"
+        ],
+        [
+         400,
+         "$400"
+        ],
+        [
+         800,
+         "$800"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "delay"
+        ],
+        [
+         2,
+         "impact"
+        ],
+        [
+         3,
+         "unfilled"
+        ]
+       ]
+      },
+      {
+       "bars": "b1",
+       "chart": "ic",
+       "data": [
+        [
+         1,
+         450,
+         "$450",
+         "blue"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Impact. From the start at $50.05 to the average fill of about $50.1333 is about eight and a third cents. Times nine thousand is $750: your own footprint.",
+     "speak": "Impact. From the start at fifty dollars five to the average fill of about fifty dollars thirteen and a third is about eight and a third cents. Times nine thousand is 750 dollars: your own footprint.",
+     "do": [
+      {
+       "box": "i",
+       "x": 30,
+       "y": 165,
+       "w": 370,
+       "h": 80,
+       "text": "impact: 0.0833 × 9,000",
+       "sub": "= $750",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "bars": "b2",
+       "chart": "ic",
+       "data": [
+        [
+         2,
+         750,
+         "$750",
+         "amber"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Opportunity. The thousand shares you never got ended thirty cents above the decision price. That is $300.",
+     "speak": "Opportunity. The thousand shares you never got ended thirty cents above the decision price. That is 300 dollars.",
+     "do": [
+      {
+       "box": "o",
+       "x": 30,
+       "y": 260,
+       "w": 370,
+       "h": 80,
+       "text": "unfilled: 0.30 × 1,000",
+       "sub": "= $300",
+       "tone": "purple",
+       "size": 21
+      },
+      {
+       "bars": "b3",
+       "chart": "ic",
+       "data": [
+        [
+         3,
+         300,
+         "$300",
+         "purple"
+        ]
+       ],
+       "bw": 60
+      }
+     ]
+    },
+    {
+     "say": "Total: $1,500. On a five hundred thousand dollar order, that is thirty basis points, where a basis point is a hundredth of one percent. And the split tells you why: half is your footprint, the rest is hesitation and giving up.",
+     "speak": "Total: 1500 dollars. On a five hundred thousand dollar order, that is thirty basis points, where a basis point is a hundredth of one percent. And the split tells you why: half is your footprint, the rest is hesitation and giving up.",
+     "do": [
+      {
+       "box": "t",
+       "x": 30,
+       "y": 355,
+       "w": 370,
+       "h": 70,
+       "text": "total $1,500 = 30 bp",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two checks on the scorecard",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Self-test question three. Delay cost is charged only on the nine thousand filled shares, not the full ten thousand. Why? Pause and decide.",
+     "ask": {
+      "q": "Why is delay cost charged on the 9,000 filled shares, not the full 10,000-share order?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "box": "q",
+       "x": 100,
+       "y": 70,
+       "w": 600,
+       "h": 90,
+       "text": "delay × 9,000 filled",
+       "sub": "why not × 10,000?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Because the unfilled thousand already have their own cost: the opportunity term, measured straight from the decision price. Charge delay on them as well and you'd count their drift twice.",
+     "do": [
+      {
+       "box": "f",
+       "x": 60,
+       "y": 200,
+       "w": 330,
+       "h": 100,
+       "text": "9,000 filled",
+       "sub": "delay + impact",
+       "tone": "blue"
+      },
+      {
+       "box": "u",
+       "x": 410,
+       "y": 200,
+       "w": 330,
+       "h": 100,
+       "text": "1,000 unfilled",
+       "sub": "opportunity only",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "This way every share is counted exactly once. Nothing is double-counted, nothing is left out, and the three pieces add back to the total.",
+     "do": [
+      {
+       "note": "o",
+       "x": 400,
+       "y": 360,
+       "text": "every share counted exactly once",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson's predict-first puzzle. Suppose the desk had started trading at $50.00, with no delay at all. Same fills, same close. What happens to the total shortfall? Does it fall, stay the same, or rise? Pause and decide.",
+     "speak": "Here's the lesson's predict-first puzzle. Suppose the desk had started trading at fifty dollars, with no delay at all. Same fills, same close. What happens to the total shortfall? Does it fall, stay the same, or rise? Pause and decide.",
+     "ask": {
+      "q": "Start at $50.00 instead of $50.05, same fills and close. Does the $1,500 total fall, stay the same, or rise?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hide": "q"
+      },
+      {
+       "hide": "f"
+      },
+      {
+       "hide": "u"
+      },
+      {
+       "hide": "o"
+      },
+      {
+       "box": "q2",
+       "x": 100,
+       "y": 70,
+       "w": 600,
+       "h": 90,
+       "text": "start at $50.00 instead of $50.05",
+       "sub": "total: down, same, or up?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It stays at $1,500. Remember, the start price cancels. Delay drops to nothing, and impact grows to about $1,200.",
+     "speak": "It stays at 1500 dollars. Remember, the start price cancels. Delay drops to nothing, and impact grows to about 1200 dollars.",
+     "do": [
+      {
+       "box": "d0",
+       "x": 60,
+       "y": 200,
+       "w": 210,
+       "h": 80,
+       "text": "delay $0",
+       "tone": "blue"
+      },
+      {
+       "box": "i0",
+       "x": 295,
+       "y": 200,
+       "w": 210,
+       "h": 80,
+       "text": "impact ≈ $1,200",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "o0",
+       "x": 530,
+       "y": 200,
+       "w": 210,
+       "h": 80,
+       "text": "unfilled $300",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The total only compares the decision price with what you paid and where the unfilled shares ended. The start price just moves cost between the delay and impact boxes.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 350,
+       "text": "same total: $1,500",
+       "size": 28,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Choosing a schedule",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So which schedule should you pick? It comes down to two fears pulling against each other. Across: urgency, the fear that the price runs away before you're done. High conviction, a fast-moving stock, or news that could leak all push you to finish fast.",
+     "do": [
+      {
+       "line": "ax",
+       "points": [
+        [
+         120,
+         400
+        ],
+        [
+         760,
+         400
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "line": "ay",
+       "points": [
+        [
+         120,
+         400
+        ],
+        [
+         120,
+         70
+        ]
+       ],
+       "width": 3
+      },
+      {
+       "note": "xl",
+       "x": 440,
+       "y": 432,
+       "text": "urgency: fear of drift →",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Up: impact concern, the fear of moving the price yourself. A big order compared with normal daily volume, or a thinly traded stock, pushes you to be patient.",
+     "do": [
+      {
+       "note": "yl",
+       "x": 70,
+       "y": 60,
+       "text": "impact",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "note": "yl2",
+       "x": 70,
+       "y": 82,
+       "text": "concern ↑",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Low urgency, high impact concern: VWAP, patient and footprint-light. High urgency with real impact concern too: POV, the adaptive middle path.",
+     "speak": "Low urgency, high impact concern: vee-wap, patient and footprint-light. High urgency with real impact concern too: P O V, the adaptive middle path.",
+     "do": [
+      {
+       "box": "v",
+       "x": 140,
+       "y": 85,
+       "w": 290,
+       "h": 130,
+       "text": "VWAP",
+       "sub": "patient, small footprint",
+       "tone": "blue"
+      },
+      {
+       "box": "p",
+       "x": 450,
+       "y": 85,
+       "w": 290,
+       "h": 130,
+       "text": "POV",
+       "sub": "adapts, both fears real",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Neither fear pressing: plain TWAP, because simple wins. High urgency, low impact concern: an aggressive schedule that finishes fast and pays the impact.",
+     "speak": "Neither fear pressing: plain tee-wap, because simple wins. High urgency, low impact concern: an aggressive schedule that finishes fast and pays the impact.",
+     "do": [
+      {
+       "box": "t",
+       "x": 140,
+       "y": 240,
+       "w": 290,
+       "h": 130,
+       "text": "TWAP",
+       "sub": "neither fear: simple",
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 450,
+       "y": 240,
+       "w": 290,
+       "h": 130,
+       "text": "aggressive",
+       "sub": "finish fast, pay impact",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It's the same trade-off the Almgren-Chriss class captured in one number, lambda, for risk aversion. High lambda means front-load the order. Low lambda means near-even. And the lesson stresses this grid is illustrative, not a precise optimisation.",
+     "speak": "It's the same trade-off the Almgren Chriss class captured in one number, lambda, for risk aversion. High lambda means front-load the order. Low lambda means near-even. And the lesson stresses this grid is illustrative, not a precise optimisation.",
+     "do": [
+      {
+       "note": "lam",
+       "x": 440,
+       "y": 40,
+       "text": "Almgren-Chriss λ: high = front-load, low = near-even",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 6 May 2010",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real episode. The afternoon of the sixth of May, 2010. US markets are already falling on European debt worries.",
+     "speak": "Now a real episode. The afternoon of the sixth of May, twenty ten. U S markets are already falling on European debt worries.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "6 May 2010, the afternoon",
+       "size": 26
+      }
+     ]
+    },
+    {
+     "say": "A large mutual fund group decides to hedge by selling seventy-five thousand E-mini S&P 500 futures contracts. That is about $4.1bn.",
+     "speak": "A large mutual fund group decides to hedge by selling seventy-five thousand E mini S and P five hundred futures contracts. That is about four point one billion dollars.",
+     "do": [
+      {
+       "box": "h",
+       "x": 40,
+       "y": 75,
+       "w": 330,
+       "h": 100,
+       "text": "sell 75,000 E-minis",
+       "sub": "about $4.1bn, market falling",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "According to the joint SEC/CFTC staff report, the order went to an algorithm set to sell nine percent of the previous minute's volume, without regard to price or time.",
+     "speak": "According to the joint S E C and C F T C staff report, the order went to an algorithm set to sell nine percent of the previous minute's volume, without regard to price or time.",
+     "do": [
+      {
+       "box": "al",
+       "x": 430,
+       "y": 75,
+       "w": 330,
+       "h": 100,
+       "text": "POV, p = 9%",
+       "sub": "no price limit, no deadline",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "h",
+        "al"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In this lesson's words, that is POV with p equal to nine percent, and no limits at all. The same trader had sold an order that size before, mixing manual and automated trading that watched price, time and volume. That sale took more than five hours.",
+     "speak": "In this lesson's words, that is P O V with p equal to nine percent, and no limits at all. The same trader had sold an order that size before, mixing manual and automated trading that watched price, time and volume. That sale took more than five hours.",
+     "do": [
+      {
+       "box": "bf",
+       "x": 140,
+       "y": 240,
+       "w": 520,
+       "h": 90,
+       "text": "a similar sale before",
+       "sub": "price + time + volume: more than 5 hours",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The hot potato",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This time the algorithm watched only volume, and volume exploded. High-frequency traders and other intermediaries bought the first contracts, then sold them on, more and more to each other.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 60,
+       "w": 200,
+       "h": 70,
+       "text": "POV seller",
+       "tone": "red"
+      },
+      {
+       "box": "m",
+       "x": 540,
+       "y": 60,
+       "w": 220,
+       "h": 70,
+       "text": "intermediaries",
+       "tone": "blue"
+      },
+      {
+       "box": "v",
+       "x": 300,
+       "y": 215,
+       "w": 200,
+       "h": 70,
+       "text": "volume ↑",
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "s",
+        "m"
+       ],
+       "label": "sells",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In one fourteen-second stretch they traded more than twenty-seven thousand contracts, while their net position changed by only about two hundred.",
+     "speak": "In one fourteen second stretch they traded more than twenty-seven thousand contracts, while their net position changed by only about two hundred.",
+     "do": [
+      {
+       "arrow": [
+        "m",
+        "v"
+       ],
+       "label": "pass it around",
+       "tone": "blue"
+      },
+      {
+       "note": "hp",
+       "x": 400,
+       "y": 325,
+       "text": "14 seconds: 27,000+ traded, net change ≈ 200",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Every contract passed around counted as volume. So the algorithm sold faster, which put more contracts into the hot potato, which raised volume again. A feedback loop.",
+     "do": [
+      {
+       "arrow": [
+        "v",
+        "s"
+       ],
+       "label": "sell faster",
+       "tone": "amber"
+      },
+      {
+       "pulse": "v"
+      }
+     ]
+    },
+    {
+     "say": "The seventy-five thousand contracts went through in about twenty minutes. Buy-side depth fell below one percent of its morning level. The contract fell more than five percent in about four and a half minutes, until an automatic five-second trading pause let buyers come back.",
+     "speak": "The seventy-five thousand contracts went through in about twenty minutes. Buy-side depth fell below one percent of its morning level. The contract fell more than five percent in about four and a half minutes, until an automatic five second trading pause let buyers come back.",
+     "do": [
+      {
+       "note": "o1",
+       "x": 400,
+       "y": 365,
+       "text": "order done in ~20 min · buy depth < 1% of the morning's",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "note": "o2",
+       "x": 400,
+       "y": 400,
+       "text": "fell > 5% in ~4.5 min, until a 5-second pause",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Volume is not liquidity",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Where did the textbook version break? POV assumes the volume you follow has nothing to do with your own order. Trade a small share of what everyone else does, and you hide inside it.",
+     "speak": "Where did the textbook version break? P O V assumes the volume you follow has nothing to do with your own order. Trade a small share of what everyone else does, and you hide inside it.",
+     "do": [
+      {
+       "box": "as",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 90,
+       "text": "POV assumes: volume is independent of you",
+       "sub": "that afternoon, much of it was your own selling",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "That afternoon, much of the volume was the algorithm's own selling, recycled. So the rule meant to slow down in thin markets sped up instead. Depth was collapsing while volume soared.",
+     "do": [
+      {
+       "note": "v",
+       "x": 400,
+       "y": 210,
+       "text": "volume is not liquidity",
+       "size": 34,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On the lesson's urgency and impact grid, a $4.1bn hedge in a nervous market sits squarely in high impact concern. That is where patience belongs, and a POV rule with no price limit is only as patient as the market's volume.",
+     "speak": "On the lesson's urgency and impact grid, a four point one billion dollar hedge in a nervous market sits squarely in high impact concern. That is where patience belongs, and a P O V rule with no price limit is only as patient as the market's volume.",
+     "do": [
+      {
+       "box": "g",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 70,
+       "text": "huge hedge, nervous market: high impact concern",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That is why practitioners attach a price limit, and often a cap on participation, to a POV order. With a person watching.",
+     "speak": "That is why practitioners attach a price limit, and often a cap on participation, to a P O V order. With a person watching.",
+     "do": [
+      {
+       "box": "fx",
+       "x": 60,
+       "y": 350,
+       "w": 680,
+       "h": 70,
+       "text": "the fix: a price limit and a participation cap",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How desks keep it honest",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On a real desk, the choice is made trade by trade, weighing those two fears. But anyone can claim they chose the right schedule.",
+     "do": [
+      {
+       "icon": "sc",
+       "name": "scales",
+       "x": 340,
+       "y": 60,
+       "s": 1.0,
+       "label": "trade by trade",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Implementation Shortfall keeps that claim honest. Patient VWAP trades should show low impact cost. Urgent, aggressive trades should show low delay and opportunity cost.",
+     "speak": "Implementation Shortfall keeps that claim honest. Patient vee-wap trades should show low impact cost. Urgent, aggressive trades should show low delay and opportunity cost.",
+     "do": [
+      {
+       "box": "p",
+       "x": 60,
+       "y": 210,
+       "w": 320,
+       "h": 90,
+       "text": "patient VWAP trades",
+       "sub": "should show low impact",
+       "tone": "blue"
+      },
+      {
+       "box": "u",
+       "x": 420,
+       "y": 210,
+       "w": 320,
+       "h": 90,
+       "text": "urgent fast trades",
+       "sub": "low delay + opportunity",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Transaction cost analysis desks, TCA for short, exist to run this three-way split on every trade, rather than trusting one blended average cost number.",
+     "speak": "Transaction cost analysis desks, T C A for short, exist to run this three-way split on every trade, rather than trusting one blended average cost number.",
+     "do": [
+      {
+       "note": "tca",
+       "x": 400,
+       "y": 360,
+       "text": "TCA: the shortfall split, on every trade",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways this reasoning goes wrong. First: treating VWAP as good execution. If the price trended against you all day, a perfect VWAP still pays that whole trend.",
+     "speak": "Five ways this reasoning goes wrong. First: treating vee-wap as good execution. If the price trended against you all day, a perfect vee-wap still pays that whole trend.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "five common mistakes",
+       "size": 26
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 58,
+       "w": 720,
+       "h": 62,
+       "text": "matching VWAP is not a good price",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Second: forgetting VWAP's curve is history, not a promise. Surprise news can put today's volume somewhere the usual profile never expected, and POV would have coped better.",
+     "speak": "Second: forgetting vee-wap's curve is history, not a promise. Surprise news can put today's volume somewhere the usual profile never expected, and P O V would have coped better.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 130,
+       "w": 720,
+       "h": 62,
+       "text": "the volume curve is history, not a guarantee",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Third: moving the decision price after seeing the result. Pick a kinder moment afterwards and an honest scorecard becomes flattery. It is the same discipline as fixing a backtest's test period before you look.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 202,
+       "w": 720,
+       "h": 62,
+       "text": "never move the decision price afterwards",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fourth: comparing totals across trades of very different urgency without the split. Equal headline numbers can hide completely different stories.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 274,
+       "w": 720,
+       "h": 62,
+       "text": "compare the split, not just the total",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fifth: forgetting opportunity cost. An order that never finishes can look cheap if you only report the shares that traded.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 40,
+       "y": 346,
+       "w": 720,
+       "h": 62,
+       "text": "don't forget the shares you never got",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This is a concept lesson. The four schedules themselves haven't been built or tested on our desk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our own tests found",
+       "size": 26
+      },
+      {
+       "box": "c",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 75,
+       "text": "TWAP, VWAP, POV, IS on this desk",
+       "sub": "not built or tested here",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But one desk test is right next door, and it held up. It's about the cost no schedule can remove: the spread, the gap between the buying and selling price.",
+     "do": [
+      {
+       "box": "eg",
+       "x": 60,
+       "y": 165,
+       "w": 680,
+       "h": 75,
+       "text": "the execution cost gate",
+       "sub": "held up (validated)",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Measure the spread as a share of a typical day's range, called spread over ATR. Above 0.15, zero of thirty strategy and timeframe combinations were profitable. Cost outruns edge as the timeframe speeds up, and the crossover is the same across strategies.",
+     "speak": "Measure the spread as a share of a typical day's range, called spread over A T R. Above nought point one five, zero of thirty strategy and timeframe combinations were profitable. Cost outruns edge as the timeframe speeds up, and the crossover is the same across strategies.",
+     "do": [
+      {
+       "box": "r",
+       "x": 60,
+       "y": 260,
+       "w": 680,
+       "h": 75,
+       "text": "spread/ATR above 0.15",
+       "sub": "0 of 30 strategy × timeframe cells profitable",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Slicing manages impact, but it does nothing about the spread, and this desk sends single small orders where the spread is most of the cost. So the ledger's use is: check spread over ATR before any new intraday idea. Above 0.15, no schedule will save it.",
+     "speak": "Slicing manages impact, but it does nothing about the spread, and this desk sends single small orders where the spread is most of the cost. So the ledger's use is: check spread over A T R before any new intraday idea. Above nought point one five, no schedule will save it.",
+     "do": [
+      {
+       "note": "u",
+       "x": 400,
+       "y": 385,
+       "text": "check spread/ATR first: above 0.15, no schedule saves it",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Three pacing rules: TWAP slices by the clock, VWAP by the usual volume shape, and POV by a fixed share of live volume, with an unknown finish time.",
+     "speak": "Let's recap. Three pacing rules: tee-wap slices by the clock, vee-wap by the usual volume shape, and P O V by a fixed share of live volume, with an unknown finish time.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "TWAP: clock · VWAP: usual volume · POV: live volume",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Implementation Shortfall is the honest scorecard: delay, plus impact, plus opportunity. In the example, $450, $750 and $300, making $1,500, or thirty basis points.",
+     "speak": "Implementation Shortfall is the honest scorecard: delay, plus impact, plus opportunity. In the example, 450, 750 and 300 dollars, making 1500 dollars, or thirty basis points.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "shortfall = delay + impact + unfilled",
+       "sub": "$450 + $750 + $300 = $1,500",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Pick the schedule for your urgency and your footprint, and give it a price limit. Volume is not liquidity, as the Flash Crash showed. And no schedule removes the spread.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "urgency vs footprint · volume is not liquidity",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live shortfall calculator, three practice rounds, and the Flash Crash drill. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: shortfall calculator, practice rounds, the drill",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
