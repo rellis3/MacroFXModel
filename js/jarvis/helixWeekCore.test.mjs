@@ -111,3 +111,37 @@ test("the week's central-bank events (not decisions, not data), events before sp
   assert.deepEqual(n.find(x => x.ccy === 'EUR').priced, { kind: 'meeting', bp: 22, prob: 0.88, dir: 'hike' }, 'the meeting-by-meeting path where the bank has one');
   assert.equal(n.find(x => x.ccy === 'AUD').priced, null, 'no contract held: nothing invented'); assert.equal(n.length, 8);
 });
+
+// ── the week ahead explained (owner, 29 Nov 2026): the release study's usual 30-minute move against an ordinary half hour AT THE SAME CLOCK TIME, the usual week, the speakers ──
+import { usualAt, releaseExplain, weekRanges, PB_KEY } from './helixWeekCore.js';
+import { readFileSync } from 'node:fs';
+test('usualAt: the same clock half hour on the weekdays before (London time), median, null with too few days', () => {
+  const m15 = []; let k = 0;
+  for (let t = Date.parse('2026-11-02T00:00:00Z') / 1000; t < Date.parse('2026-11-28T00:00:00Z') / 1000; t += 900) {
+    const hm = new Date(t * 1000).toISOString().slice(11, 16), wide = hm === '13:30' || hm === '13:45';     // GMT in November: London = UTC
+    m15.push({ t, open: 100, close: 100 * (1 + (wide ? 0.001 : 0.0001) * (k++ % 2 ? 1 : -1)) });
+  }
+  assert.ok(Math.abs(usualAt(m15, '13:30') - 0.1) < 1e-6, String(usualAt(m15, '13:30'))); assert.ok(Math.abs(usualAt(m15, '03:00') - 0.01) < 1e-6, 'a 13:30 release is set against 13:30, not the night');
+  assert.equal(usualAt(m15.slice(0, 300), '13:30'), null, 'fewer than 8 weekdays: nothing');
+  assert.equal(usualAt([], '13:30'), null); assert.equal(usualAt(m15, 'x'), null);
+});
+test('releaseExplain: one row per release (same minute, same currency), decisions left to the meetings, the desk history for the market that moves most against an ordinary half hour', () => {
+  const rel = JSON.parse(readFileSync(new URL('../../analysis/output/release_layer1/summary.json', import.meta.url), 'utf8')).rows;
+  const ms = Date.parse('2026-12-04T13:30:00Z'), row = (event, ccy, extra = {}) => ({ date: '2026-12-04', day: 'Fri 4 Dec', time: '13:30', ms, ccy, event, forecast: null, previous: null, cb: false, tier1: false, big: true, ...extra });
+  const rows = [row('Nonfarm Payrolls', 'USD', { tier1: true, forecast: '90K', previous: '165K' }), row('Unemployment Rate', 'USD', { forecast: '4.1%' }), row('Employment Change', 'CAD'), { ...row('Cash Rate', 'AUD'), cb: true, ms: ms - 1e8, date: '2026-12-03' }];
+  const usual = (k, hm) => (hm === '13:30' ? { GOLD: 0.17, EURUSD: 0.04, NQ: 0.08 }[k] ?? null : null);
+  const x = releaseExplain(rows, { relRows: rel, usual });
+  assert.deepEqual(x.map(r => [r.ccy, r.event]), [['USD', 'Nonfarm Payrolls'], ['CAD', 'Employment Change']], 'the decision is not here; the unemployment rate rides with payrolls');
+  assert.deepEqual(x[0].also.map(a => a.event), ['Unemployment Rate']); assert.equal(x[0].family, 'NFP');
+  const h = x[0].hist; assert.ok(h && h.n >= 20 && Object.values(PB_KEY).includes(h.key) && h.x30 > 1, JSON.stringify(h)); assert.equal(+(h.abs30 / h.usual30).toFixed(1), h.x30);
+  assert.equal(x[1].hist, null, 'Canada is not in the release study: no history, nothing invented');
+  assert.equal(releaseExplain(rows, { relRows: rel })[0].hist, null, 'no ordinary half hour at that time: no multiple');
+});
+test('weekRanges and the week-ahead block carry the explained releases, the speakers and the usual weeks', () => {
+  assert.deepEqual(weekRanges([{ key: 'GOLD', usualHl: 5.144, weeks: 26 }, { key: 'X', usualHl: 1 }, { key: 'NQ', usualHl: null }]), [{ key: 'GOLD', usualHl: 5.14, weeks: 26 }]);
+  const ev = [{ country: 'US', event: 'Nonfarm Payrolls', impact: 'high', ms: Date.parse('2026-12-04T13:30:00Z'), estimate: '90K', prev: '165K' }, { country: 'EU', event: 'ECB President Lagarde Speaks', impact: 'medium', ms: Date.parse('2026-12-01T10:00:00Z') }];
+  const A = buildWeekAhead({ start: '2026-11-30', now: Date.parse('2026-11-29T18:00:00Z'), events: ev, last: { ok: true, label: 'WEEK TO FRI 27 NOV', moves: [{ key: 'GOLD', oc: 2, moveX: 1, usualHl: 5.1, weeks: 26 }, { key: 'NQ', oc: 1, moveX: 1, usualHl: 4, weeks: 26 }], breadth: null, releases: [] } });
+  assert.equal(A.explain[0].event, 'Nonfarm Payrolls'); assert.equal(A.explain[0].hist, null, 'no study rows and no bars: the history is left out');
+  assert.deepEqual(A.cbEvents.speakers.map(x => [x.event, x.time]), [['ECB President Lagarde Speaks', '10:00']]); assert.deepEqual(A.ranges.map(x => x.key), ['GOLD', 'NQ']);
+  assert.ok(!A.missing.includes('explain') && !A.missing.includes('ranges')); assert.ok(buildWeekAhead({ start: '2026-11-30', events: [] }).missing.includes('explain'));
+});

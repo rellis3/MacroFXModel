@@ -88,10 +88,10 @@ function heatHtml(w) {
   const cell = v => (v == null ? '<td class="wk-h0">·</td>' : `<td class="wk-h ${tone(v)}" style="--a:${Math.min(1, Math.abs(v) / 3).toFixed(2)}">${Math.abs(v) >= 10 ? Math.round(v) : v.toFixed(1)}</td>`);
   return `<table class="wk-heat"><thead><tr><th></th>${dates.map(d => `<th>${esc(shortDay(d).toUpperCase())}</th>`).join('')}</tr></thead><tbody>${heat.map((h, i) => `<tr style="--i:${i}"><th>${esc(label(h.key))}</th>${h.cells.map(cell).join('')}</tr>`).join('')}</tbody></table><div class="bp-foot">Each day's open-to-close move in units of that market's usual day (the median of its previous 40 sessions); green up, red down.</div>`;
 }
-function timelineHtml(rows, dates, { pylons = false } = {}) {
+function timelineHtml(rows, dates, { pylons = false, focus = null } = {}) {
   const t0 = Date.parse(`${dates[0]}T00:00:00Z`), span = 5 * 864e5, x = ms => Math.max(0, Math.min(100, ((ms - t0) / span) * 100));
-  const hgt = e => (e.cb ? 92 : e.tier1 ? 78 : e.big ? 58 : 38);
-  return `<div class="wk-tl">${dates.map((d, i) => `<div class="wk-day" style="left:${i * 20}%">${esc(shortDay(d).toUpperCase())}</div>`).join('')}${rows.slice(0, 18).map((e, i) => `<div class="wk-pin ${pylons ? 'py' : ''} ${e.cb ? 'cb' : ''}" style="left:${x(e.ms).toFixed(1)}%;--h:${pylons ? hgt(e) : 40 + (i % 4) * 14}%;--i:${i}"><span>${esc(e.time)} ${esc(e.ccy)} ${esc(String(e.event).slice(0, 26))}</span></div>`).join('')}</div>`;
+  const hgt = e => (e.cb ? 92 : e.tier1 ? 78 : e.big ? 58 : 38), dim = e => (focus && e.date && e.date !== focus ? ' off' : '');
+  return `<div class="wk-tl${focus ? ' wk-focus' : ''}">${dates.map((d, i) => `<div class="wk-day${focus === d ? ' on' : ''}" style="left:${i * 20}%">${esc(shortDay(d).toUpperCase())}</div>`).join('')}${rows.slice(0, 18).map((e, i) => `<div class="wk-pin ${pylons ? 'py' : ''} ${e.cb ? 'cb' : ''}${dim(e)}" style="left:${x(e.ms).toFixed(1)}%;--h:${pylons ? hgt(e) : 40 + (i % 4) * 14}%;--i:${i}"><span>${esc(e.time)} ${esc(e.ccy)} ${esc(String(e.event).slice(0, 26))}</span></div>`).join('')}</div>`;
 }
 function barsHtml(rows, fmt, unit) {
   const mx = Math.max(0.5, ...rows.map(r => Math.abs(r.v)));
@@ -112,6 +112,7 @@ export const WEEK_CSS = R => `
 #${R} .wk-pin span{position:absolute;bottom:100%;left:6px;white-space:nowrap;font:500 12px var(--mono,monospace);color:var(--tx);transform:rotate(-28deg);transform-origin:left bottom}
 #${R} .wk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}#${R} .wk-card{border:1px solid color-mix(in srgb,var(--bca) 40%,transparent);border-top:4px solid var(--bca);border-radius:12px;padding:14px 16px;opacity:0;animation:bp-in .6s both;animation-delay:calc(.3s + var(--i,0)*.15s)}
 #${R} .wk-card h4{margin:0 0 6px;font:600 20px Georgia,serif;color:var(--tx)}#${R} .wk-card p{margin:4px 0;font:500 15px/1.4 var(--mono,monospace);color:var(--tx2)}
+#${R} .wk-day.on{color:var(--tx);background:color-mix(in srgb,var(--bca) 22%,transparent);border-radius:4px}#${R} .wk-pin.off{filter:grayscale(1);opacity:.25!important}
 #${R} .wk-line{font-size:clamp(16px,1.4vw,21px);line-height:1.45;color:var(--tx);margin:0 0 12px;opacity:0;animation:bp-in .6s both;animation-delay:calc(.4s + var(--i,0)*.3s)}
 `;
 
@@ -188,6 +189,106 @@ export function pricedSay(x) {
   return p.kind === 'month' ? `the ${p.monthName} contract sits ${where}` : `the strip to ${p.monthName} ${p.year} sits ${where}`;
 }
 const pricedFig = x => { const p = x?.priced; if (!p || !fin(p.bp)) return 'not priced here'; const b = `${p.bp > 0 ? '+' : p.bp < 0 ? '−' : ''}${Math.abs(p.bp)} bp`; return p.kind === 'meeting' ? `${b} at the meeting` : `${b} by ${String(p.monthName).slice(0, 3).toUpperCase()}${p.kind === 'strip' ? ` ${String(p.year).slice(2)}` : ''}`; };
+
+// ── THE WEEK AHEAD, explained (owner, 29 Nov 2026: the first Sunday run lasted 2 min 50 s and listed the week without explaining it). Plain English for a lay listener, and still
+// description only: what each release measures and why markets watch it, the published consensus, what is priced, the scheduled events, and the desk's own history labelled with its
+// Evidence Book grade. Never a direction, a call or a forecast. ──
+/** What a release measures and why markets watch it, for the ear: [test(event, ccy), text]. The first match wins; a release with no entry is named, not explained. */
+export const RELEASE_EXPLAIN = [
+  [(e, c) => c === 'USD' && /non-?farm|payrolls/i.test(e), 'Nonfarm payrolls is the monthly count of jobs American employers added, leaving out farms. It is the broadest single read on the US jobs market. Markets watch it because a strong or weak jobs market feeds into wages, spending and, in the end, inflation, and so into what the Fed does with interest rates.'],
+  [(e, c) => /\bcore pce\b|\bpce price/i.test(e), 'The PCE price index tracks what American households pay for goods and services. The core version leaves out food and energy, and it is the inflation gauge the Fed itself prefers, which is why rate markets watch it so closely.'],
+  [(e, c) => /\bcpi\b|consumer price/i.test(e), c => `The consumer price index tracks the cost of a typical basket of goods and services in ${CCY_SAY[c] ?? 'that economy'}. It is the headline measure of inflation. Central banks set interest rates to hold inflation near their target, so a reading away from the consensus can change what markets price for rates.`],
+  [(e, c) => /\bism\b|\bpmi\b/i.test(e), 'This is a survey of purchasing managers, the people who order materials and services for their firms. A reading above 50 means activity is growing; below 50, shrinking. It comes out early in the month, so it is one of the first looks at how the economy is doing.'],
+  [(e, c) => /\bgdp\b/i.test(e), c => `Gross domestic product is the total output of ${CCY_SAY[c] ?? 'the economy'}: the broadest measure of whether the economy is growing. It arrives after the quarter has ended, so markets often know much of it already from other data.`],
+  [(e, c) => /retail sales/i.test(e), 'Retail sales measures how much shoppers spent in stores and online over the month. Consumer spending is the largest part of most rich economies, so it is a quick read on demand.'],
+  [(e, c) => /jobless claims|unemployment claims/i.test(e), 'Jobless claims counts the people who filed for unemployment benefit for the first time in the past week. It is the most frequent read on the US jobs market, out every Thursday.'],
+  [(e, c) => /employment change/i.test(e), c => `This is the monthly jobs count for ${CCY_SAY[c] ?? 'that economy'}: how many people gained or lost work, with the unemployment rate alongside. It is that country's equivalent of the US payrolls report.`],
+  [(e, c) => /\bppi\b|producer price/i.test(e), 'Producer prices track what firms receive for the goods they sell. They can show price pressure building before it reaches the shops.'],
+  [(e, c) => /jolts|job openings/i.test(e), 'The JOLTS report counts job openings across the US: a read on how much demand for workers there is.'],
+  [(e, c) => /unemployment rate/i.test(e), c => `The unemployment rate is the share of people in ${CCY_SAY[c] ?? 'the economy'} who want work and cannot find it.`],
+];
+export function explainSay(event, ccy) { const hit = RELEASE_EXPLAIN.find(([t]) => t(String(event ?? ''), ccy)); return hit ? (typeof hit[1] === 'function' ? hit[1](ccy) : hit[1]) : ''; }
+/** A calendar figure for the ear: "90K" is "90 thousand", "-4.7K" is "minus 4.7 thousand", "4.1%" is "4.1 percent". */
+export function figSay(v) {
+  const t = String(v ?? '').trim(); if (!t) return '';
+  const m = t.match(/^([+-]?)(\d+(?:\.\d+)?)\s*([KMBT%])?$/i); if (!m) return clean(t);
+  const unit = { K: ' thousand', M: ' million', B: ' billion', T: ' trillion', '%': ' percent' }[String(m[3] ?? '').toUpperCase()] ?? '';
+  return `${m[1] === '-' ? 'minus ' : ''}${m[2]}${unit}`;
+}
+const FAMILY_SAY = { NFP: 'payrolls', CPI: 'CPI', PCE: 'PCE', RETAIL: 'retail sales', FOMC: 'Fed', ECB: 'ECB', BOE: 'Bank of England', BOJ: 'Bank of Japan' };
+const monthYear = iso => { const d = D(String(iso).slice(0, 10)); return `${MONTH[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const BANK_SAY = { USD: 'the Fed', EUR: 'the ECB', GBP: 'the Bank of England', JPY: 'the Bank of Japan', AUD: 'the RBA', NZD: 'the RBNZ', CAD: 'the Bank of Canada', CHF: 'the SNB' };
+/** The consensus and the previous print, said once: "Economists expect 90 thousand, after 165 thousand last time." */
+function consensusSay(x, i = 0) {
+  const f = figSay(x.forecast), p = figSay(x.previous);
+  if (f && p) return [`Economists expect ${f}, after ${p} last time.`, `The consensus is ${f}; the previous reading was ${p}.`, `Forecasters have pencilled in ${f}, against ${p} last time.`][i % 3];
+  if (f) return `The published consensus is ${f}.`;
+  if (p) return `There is no published consensus in our calendar; last time it came in at ${p}.`;
+  return '';
+}
+/** The desk's own history for a release family: the usual 30-minute move after it, for the market that moves most against an ordinary half hour. History with its count. */
+function histSay(h, i = 0) {
+  if (!h || !fin(h.abs30) || !fin(h.x30)) return '';
+  const fam = FAMILY_SAY[h.family] ?? h.family, since = h.from ? ` since ${monthYear(h.from)}` : '', who = name(h.key), size = timesWords(h.x30) === 'about' ? 'about an ordinary half hour' : `about ${timesWords(h.x30)} an ordinary half hour`;
+  return [`In the desk's release history, ${h.n} ${fam} releases${since}, ${who} has usually covered about ${pctWords(h.abs30)} in the half hour after the number: ${size}, the most of the markets we follow. That is size, not direction.`,
+    `Across the ${h.n} ${fam} releases the desk has recorded${since}, the typical half hour afterwards took ${who} about ${pctWords(h.abs30)}, ${size}. Size only; it says nothing about which way.`,
+    `History for this one: over ${h.n} past releases${since}, the half hour after it has typically carried ${who} about ${pctWords(h.abs30)}, ${size}. That measures how far, not which way.`][i % 3];
+}
+const SAME_MINUTE = ['Out at the same minute', 'Alongside it', 'In the same release'];
+/** A release name inside a sentence: ordinary words in lower case, acronyms kept ("Average Hourly Earnings (YoY)" is "average hourly earnings over the year"). */
+const lc = n => clean(n).replace(/\s*\(YoY\)/i, ' over the year').replace(/\s*\(MoM\)/i, ' over the month').replace(/\b([A-Z])([a-z]+)\b/g, (m, p, q) => p.toLowerCase() + q);
+const alsoSay = y => { const n = lc(y.event); return `${/^(average|unemployment|employment|trade|current|core)/.test(n) ? 'the ' : ''}${n}`; };
+/** One scene per big release: what it is, why markets care, the consensus and the previous print, the other prints at that minute, and the desk's history after it. */
+function whyScenes(a) {
+  const ex = (a.explain ?? []).filter(x => explainSay(x.event, x.ccy) || x.hist).slice(0, 3); if (!ex.length) return null;
+  const dates = [0, 1, 2, 3, 4].map(k => isoAdd(a.from, k));
+  return ex.map((x, i) => {
+    const t = [`${i === 0 ? 'The big releases, one at a time. ' : ''}${cap1(evSay(x))}, out on ${wday(x.date)} at ${x.time}.`, explainSay(x.event, x.ccy), consensusSay(x, i)];
+    const also = (x.also ?? []).filter(y => figSay(y.forecast)).slice(0, 3).map(y => `${alsoSay(y)}, forecast at ${figSay(y.forecast)}`);
+    if (also.length) t.push(`${SAME_MINUTE[i % 3]}: ${list(also)}.`);
+    t.push(histSay(x.hist, i));
+    const rows = [[`${shortDay(x.date)} ${x.time} UK`, `${x.ccy}`], ['CONSENSUS', x.forecast ?? '–'], ['PREVIOUS', x.previous ?? '–'], ...(x.also ?? []).slice(0, 3).map(y => [String(y.event).slice(0, 28), `${y.forecast ?? '–'} (prev ${y.previous ?? '–'})`]),
+      ...(x.hist ? [[`USUAL 30 MIN · ${label(x.hist.key)}`, `±${x.hist.abs30}% · ${timesFig(x.hist.x30)} a normal 30m`], ['HISTORY', `${x.hist.n} releases${x.hist.from ? ` since ${String(x.hist.from).slice(0, 7)}` : ''}`]] : [])];
+    const html = `<div class="bp-grid bp-g2"><section class="bp-box"><h3>${esc(String(x.event).toUpperCase().slice(0, 40))}</h3>${rowsHtml(rows)}</section><section class="bp-box"><h3>THE WEEK</h3>${timelineHtml(a.events ?? [], dates, { pylons: true, focus: x.date })}</section></div><div class="bp-foot">Consensus and previous as the calendar publishes them. The usual move is the median absolute 30-minute move over the desk's past releases of this family, against an ordinary half hour of the four weeks before. Size, not direction.</div>`;
+    return { id: 'wawhy', title: `Why it matters · ${String(x.event).slice(0, 30)}`, view: 'globe', cam: { region: 'world' }, text: t.filter(Boolean).join(' '), panel: panel('wawhy', a.label, `Why it matters: ${x.ccy} ${x.event}`.slice(0, 60), html), figure: x.hist ? { value: timesFig(x.hist.x30), label: `${label(x.hist.key)} · usual 30 min` } : { value: x.time, label: `UK · ${wday(x.date).toUpperCase()}` } };
+  });
+}
+/** The day-by-day walk, Monday to Friday: one stop per day with anything on it, the timeline lit on that day; quiet days said once. */
+function dayScenes(a) {
+  const dates = [0, 1, 2, 3, 4].map(k => isoAdd(a.from, k)), ev = a.events ?? [], cbe = [...(a.cbEvents?.events ?? []), ...(a.cbEvents?.speakers ?? [])], hol = a.closures ?? [];
+  const cotDay = a.cot?.next && !a.cot.next.out && dates.includes(a.cot.next.release) ? a.cot.next.release : null;
+  const stops = [], quiet = [];
+  const OPEN = [d => `${wday(d)}, the ${ORD[D(d).getUTCDate()]}.`, d => `On to ${wday(d)}.`, d => `${wday(d)} next.`, d => `Then ${wday(d)}.`, d => `And finally ${wday(d)}.`];
+  let k = 0;
+  for (const d of dates) {
+    const t = [], groups = [];
+    for (const x of ev.filter(y => y.date === d)) { const g = groups.find(q => q.ms === x.ms && q.ccy === x.ccy); if (g) g.rows.push(x); else groups.push({ ms: x.ms, ccy: x.ccy, time: x.time, rows: [x] }); }
+    for (const g of groups) {
+      const lead = [...g.rows].sort((p, q) => (q.cb ? 3 : q.tier1 ? 2 : q.big ? 1 : 0) - (p.cb ? 3 : p.tier1 ? 2 : p.big ? 1 : 0))[0];
+      const jobs = /payrolls|employment/i.test(lead.event), what = lead.cb ? `${BANK_SAY[lead.ccy] ?? evSay(lead)}'s rate decision` : g.rows.length > 2 || (jobs && g.rows.length > 1) ? `the ${WHERE[g.ccy] ?? g.ccy} ${jobs ? 'jobs report' : 'data'}, headed by ${lc(lead.event)}` : list(g.rows.map(evSay));
+      const asia = +g.time.slice(0, 2) < 7 ? ', in the Asian session' : '', same = groups.indexOf(g) > 0 && groups[groups.indexOf(g) - 1].time === g.time;
+      t.push(same ? `At the same minute, ${what}.` : [`${cap1(what)} is due at ${g.time} UK time${asia}.`, `At ${g.time}${asia}, ${what}.`, `${g.time} brings ${what}${asia}.`][k++ % 3]);
+    }
+    const c = cbe.filter(x => x.date === d).slice(0, 2);
+    if (c.length) t.push(`From the central banks: ${list(c.map(x => `${x.speech ? clean(x.event).replace(/\bSpeaks\b/i, 'speaking') : cbEvSay(x)} at ${x.time}`))}.`);
+    for (const h of hol.filter(x => x.date === d)) t.push(`${h.market} has ${/early|half/i.test(h.kind ?? '') ? 'a half day' : 'a holiday'}: ${h.name}.`);
+    if (d === cotDay) t.push('In the evening, UK time, the CFTC publishes its delayed positioning report.');
+    const nextWd = isoAdd(d, D(d).getUTCDay() === 5 ? 3 : 1);
+    if (nextWd.slice(5, 7) !== d.slice(5, 7)) t.push(`It is also the last trading day of ${MONTH[D(d).getUTCMonth()]}: a month end.`);
+    else if (+d.slice(8) <= 3 && !dates.some(x => x < d && x.slice(5, 7) === d.slice(5, 7))) t.push(`It is the first trading day of ${MONTH[D(d).getUTCMonth()]}.`);
+    if (!t.length) { quiet.push(d); continue; }
+    stops.push({ d, t });
+  }
+  if (!stops.length) return null;
+  return stops.map((s, i) => {
+    const listRows = ev.filter(x => x.date === s.d).slice(0, 8).map(x => [`${x.time} ${x.ccy}`, String(x.event).slice(0, 34)]).concat(cbe.filter(x => x.date === s.d).slice(0, 3).map(x => [`${x.time} ${x.ccy}`, String(x.event).slice(0, 34)]));
+    const head = i === 0 ? `Now the week day by day, in UK time. ${quiet.length ? `${list(quiet.map(wday))} ${quiet.length === 1 ? 'has' : 'have'} nothing high-impact scheduled. ` : ''}` : '';
+    return { id: 'waday', title: `Day by day · ${wday(s.d)}`, view: 'globe', cam: { region: 'world' }, dayFocus: s.d,
+      text: `${head}${(i > 0 && i === stops.length - 1 ? OPEN[OPEN.length - 1] : OPEN[i % (OPEN.length - 1)])(s.d)} ${s.t.join(' ')}`,
+      panel: panel('waday', a.label, `Day by day · ${cardDate(s.d)}`, `${timelineHtml(ev, dates, { pylons: true, focus: s.d })}${listRows.length ? `<div class="bp-box">${rowsHtml(listRows)}</div>` : ''}<div class="bp-foot">UK time. The lit day is the one being described.</div>`),
+      figure: { value: String(ev.filter(x => x.date === s.d).length), label: `high-impact · ${wday(s.d).slice(0, 3).toUpperCase()}` } };
+  });
+}
 
 // ── scene builders: each returns { id, title, view, cam, text, panel, figure } or null ──
 const SC = (id, title, text, pnl, figure = null, view = 'globe', cam = { region: 'world' }) => (text ? { id, title, view, cam, text, panel: pnl, figure } : null);
@@ -325,21 +426,59 @@ export const WEEK_SCENES = {
     const ev = a.events ?? []; if (!ev.length) return null;
     const busiest = [...(a.counts?.byDay ?? [])].sort((p, q) => q.n - p.n)[0];
     const t = [`The calendar: ${numWord(ev.length)} high-impact releases between Monday and Friday${busiest?.n ? `, the busiest day ${wday(busiest.date)} with ${numWord(busiest.n)}` : ''}.`];
-    const top = a.top ?? []; if (top.length) t.push(`Ranked by impact: ${list(top.map(e => `${evSay(e)}, ${wday(e.date)} at ${e.time} UK time`))}.`);
+    const top = a.top ?? []; if (top.length && !(a.explain ?? []).length) t.push(`Ranked by impact: ${list(top.map(e => `${evSay(e)}, ${wday(e.date)} at ${e.time} UK time`))}.`);
     return SC('wacal', 'The calendar', t.join(' '), panel('wacal', a.label, 'The week on the clock: release pylons by impact', `${timelineHtml(ev, [0, 1, 2, 3, 4].map(k => new Date(Date.parse(`${a.from}T12:00:00Z`) + k * 864e5).toISOString().slice(0, 10)), { pylons: true })}<div class="bp-foot">London time. Pylon height is impact: central-bank decisions tallest, then tier-one US prints, then other headline data.</div>`), { value: String(ev.length), label: 'high-impact releases' });
   },
+  // owner, 29 Nov 2026: deeper. Each meeting this week with the published consensus, what the futures price three and twelve months out and how that moved over the past week; the
+  // week's central-bank speakers and events; then the decisions after this week with what is priced for them. A week with no meeting says so and goes straight to the next ones.
   wacb(a) {
-    const m = a.meetings ?? []; if (!m.length) return null;
-    const t = [`Central banks meeting this week: ${list(m.map(x => `${x.bank} on ${wday(x.date)}`))}.`];
-    for (const x of m.slice(0, 3)) { const p = x.priced?.m3; if (p) t.push(`For ${x.bank}, futures price ${p.bp === 0 ? 'no change from the policy rate' : `${bpWords(p.bp)} ${p.bp > 0 ? 'above' : 'below'} the policy rate`} three months out${fin(p.weekBp) && p.weekBp ? `; that path is ${bpWords(p.weekBp)} ${p.weekBp > 0 ? 'higher' : 'lower'} than a week ago` : ''}.`); }
-    return SC('wacb', 'Central banks', t.join(' '), panel('wacb', a.label, 'Central-bank meetings and what is priced', `<div class="wk-cards">${m.map((x, i) => `<div class="wk-card" style="--i:${i}"><h4>${esc(x.bank.replace(/^the /, '').toUpperCase())}</h4><p>${esc(shortDay(x.date))} ${esc(x.time)} UK</p>${x.priced?.policy != null ? `<p>Policy ${esc(x.priced.policy)}%</p>` : ''}${x.priced?.m3 ? `<p>3m priced ${x.priced.m3.bp > 0 ? '+' : ''}${esc(x.priced.m3.bp)} bp${fin(x.priced.m3.weekBp) ? ` (wk ${x.priced.m3.weekBp > 0 ? '+' : ''}${x.priced.m3.weekBp})` : ''}</p>` : ''}${x.forecast ? `<p>Expected ${esc(x.forecast)}</p>` : ''}</div>`).join('')}</div>`));
+    const m = a.meetings ?? [], nx = (a.nextDecisions ?? []).filter(x => x.date > a.to), spk = a.cbEvents?.speakers ?? [], evs = a.cbEvents?.events ?? [];
+    if (!m.length && !nx.length && !spk.length && !evs.length) return null;
+    const t = [];
+    t.push(m.length ? `Central banks meeting this week: ${list(m.map(x => `${x.bank} on ${wday(x.date)}`))}.` : 'No G10 central bank meets to set rates this week.');
+    const bp = v => (v === 0 ? 'right at the policy rate' : `${bpWords(v)} ${v > 0 ? 'above' : 'below'} the policy rate`);
+    for (const [i, x] of m.slice(0, 3).entries()) {
+      const f = figSay(x.forecast), pv = figSay(x.previous), p = x.priced;
+      if (f) t.push(f === pv ? `For ${x.bank}, economists expect no change, with the rate held at ${f}.` : `For ${x.bank}, the consensus is ${f}${pv ? `, from ${pv} now` : ''}.`);
+      if (p?.m3) t.push(`Three months out, ${p.m3.bp === 0 ? 'futures price no change from the policy rate' : `futures price ${bpWords(p.m3.bp)} of ${p.m3.bp > 0 ? 'hikes' : 'cuts'}`}${fin(p.m3.weekBp) && p.m3.weekBp ? `; a week ago that price was ${bpWords(Math.abs(p.m3.weekBp))} ${p.m3.weekBp > 0 ? 'lower' : 'higher'}` : ', little changed on the week'}.`);
+      if (p?.m12) t.push(`A year out, the strip sits ${bp(p.m12.bp)}${fin(p.m12.weekBp) && p.m12.weekBp ? `, ${bpWords(Math.abs(p.m12.weekBp))} ${p.m12.weekBp > 0 ? 'higher' : 'lower'} than a week ago` : ''}.`);
+    }
+    if (spk.length) t.push(`Speakers on the calendar: ${list(spk.slice(0, 3).map(x => `${clean(x.event).replace(/\s*Speaks\b/i, '')} on ${wday(x.date)} at ${x.time}`))}${spk.length > 3 ? `, and ${numWord(spk.length - 3)} more` : ''}.`);
+    const ev = cbEvPick(evs);
+    if (ev.length) t.push(`Also from the central banks: ${list(ev.map(e => `${cbEvSay(e)} on ${wday(e.date)}`))}.`);
+    if (nx.length) {
+      const d0 = nx[0].date, soon = nx.filter(x => x.date <= isoAdd(d0, 3)).slice(0, 4), pr = soon.filter(pricedSay).slice(0, 2);
+      t.push(`${m.length ? 'After this week, the next decisions' : 'The next decisions'}: ${list(soon.map(x => `${x.bank} on ${spokenDate(x.date)}`))}.`.replace(/(on \w+day the \w+(?:-\w+)?) of (\w+)(?=,| and)/g, '$1'));
+      if (pr.length) t.push(`${cap1(list(pr.map(x => `for ${x.bank}, ${pricedSay(x)}`)))}. That is what is priced, not a forecast.`);
+    }
+    const sgn = v => `${v > 0 ? '+' : ''}${v}`;
+    const cards = m.map((x, i) => `<div class="wk-card" style="--i:${i}"><h4>${esc(x.bank.replace(/^the /, '').toUpperCase())}</h4><p>${esc(shortDay(x.date))} ${esc(x.time)} UK</p>${x.priced?.policy != null ? `<p>Policy ${esc(x.priced.policy)}%</p>` : ''}${x.forecast ? `<p>Consensus ${esc(x.forecast)}${x.previous ? ` (now ${esc(x.previous)})` : ''}</p>` : ''}${x.priced?.m3 ? `<p>3m priced ${esc(sgn(x.priced.m3.bp))} bp${fin(x.priced.m3.weekBp) ? ` (wk ${esc(sgn(x.priced.m3.weekBp))})` : ''}</p>` : ''}${x.priced?.m12 ? `<p>12m priced ${esc(sgn(x.priced.m12.bp))} bp${fin(x.priced.m12.weekBp) ? ` (wk ${esc(sgn(x.priced.m12.weekBp))})` : ''}</p>` : ''}</div>`).join('');
+    const side = [...spk, ...evs].sort((p, q) => p.ms - q.ms).slice(0, 6);
+    const boxes = `${side.length ? `<section class="bp-box"><h3>SPEAKERS AND EVENTS · UK TIME</h3>${rowsHtml(side.map(e => [`${shortDay(e.date)} ${e.time} ${e.ccy}`, String(e.event).slice(0, 40)]))}</section>` : ''}${nx.length ? `<section class="bp-box"><h3>NEXT DECISIONS · WHAT THE FUTURES PRICE</h3>${rowsHtml(nx.slice(0, 7).map(x => [`${shortDay(x.date)} ${x.ccy}`, pricedFig(x), x.priced ? tone(x.priced.bp) : 'tx']))}</section>` : ''}`;
+    const html = `${cards ? `<div class="wk-cards">${cards}</div>` : '<div class="bp-row"><span>NO G10 RATE DECISION THIS WEEK</span></div>'}${boxes ? `<div class="bp-grid ${side.length && nx.length ? 'bp-g2' : ''}">${boxes}</div>` : ''}<div class="bp-foot">Priced, not forecast: the futures strip against the policy rate (3 and 12 months out), and each bank's next meeting from its own calendar.</div>`;
+    return SC('wacb', 'Central banks', t.join(' '), panel('wacb', a.label, 'Central banks: meetings, speakers and what is priced', html));
   },
+  // the size of a surprise, as far as the desk's validated tests go (surprise-size-pooled-fx): range only. No direction rule passed (post-release-drift-pooled, rate-surprise-*), so none is said.
+  wasurp(a) {
+    const e = (a.evidence ?? []).find(x => x.id === 'surprise-size-pooled-fx'); if (!e || !(a.explain ?? []).length) return null;
+    const t = ['A word on surprises. The surprise is the gap between the number and the consensus.', "The desk has tested what the size of that gap does: a big surprise has made the first half hour in that country's currency about 10 percent wider than a small one, and by the London close the difference has gone.", "That is how far, not which way: no rule for the direction after a surprise has passed the desk's tests.", `Evidence Book grade: ${e.verdict}.`];
+    return SC('wasurp', 'Surprises', t.join(' '), panel('wasurp', a.label, 'Surprises: what the size of a miss does', `<p class="wk-line">${esc(t.slice(0, 3).join(' '))}</p><div class="bp-foot">${esc(e.id)} · ${esc(e.verdict.toUpperCase())}. Range only, never a direction.</div>`), { value: '+10%', label: 'first 30 min, big vs small surprise' });
+  },
+  // the usual week for the main markets (median high-to-low week of the previous 26, from the week block): history, not a forecast for this week
+  warange(a) {
+    const g = (a.ranges ?? []).slice(0, 6); if (g.length < 2) return null;
+    const [f, ...rest] = g, said = rest.slice(0, 4).map(x => `${name(x.key)} about ${pctWords(x.usualHl)}`);
+    const t = [`How much ground does a normal week cover? Over the past six months, the typical week for ${name(f.key)} has spanned about ${pctWords(f.usualHl)} from its high to its low.`, `For the others: ${list(said)}.`, 'Those are medians of the last 26 weeks: a yardstick for size, not a forecast for this one.'];
+    return SC('warange', 'A typical week', t.join(' '), panel('warange', a.label, 'A typical week: the median high-to-low of the last 26', `<div class="bp-box">${barsHtml(g.map(x => ({ k: label(x.key), v: x.usualHl })), v => v.toFixed(2), '%')}</div><div class="bp-foot">Median weekly high-to-low range over the previous 26 complete weeks, as a percent of the week's open. History, not a forecast.</div>`), { value: `${f.usualHl}%`, label: `${label(f.key)} · typical week` });
+  },
+  waday(a) { return dayScenes(a); },
+  wawhy(a) { return whyScenes(a); },
   wahol(a) {
     const c = a.closures ?? []; if (!c.length) return null;
     return SC('wahol', 'Holidays', `Holidays and half days: ${list(c.map(x => `${x.market}, ${wday(x.date)}, ${x.name}${/early|half/i.test(x.kind) ? ', a half day' : ''}`))}. Thin sessions on those days are the calendar, not a calm market.`,
       panel('wahol', a.label, 'Holidays and half days', `<div class="bp-box">${rowsHtml(c.map(x => [`${shortDay(x.date)} · ${x.market}`, `${x.name}${x.kind ? ` · ${x.kind}` : ''}`]))}</div>`));
   },
-  wacot(a) { return cotScene('wacot', a.cot, a.label, 'Positioning: the starting point'); },
+  wacot(a) { return cotScene('wacot', a.cot, a.label, 'Positioning: the starting point', { ahead: isoAdd(a.from, -1) }); },
   wavol(a) {
     const v = a.vol; if (!v?.vix) return null;
     const t = [`The vol regime going in: the VIX ended last week at ${v.vix.value}${fin(v.vix.start) ? `, from ${v.vix.start} a week earlier` : ''}.`];
@@ -348,26 +487,37 @@ export const WEEK_SCENES = {
     const pos = Math.max(0, Math.min(100, ((v.vix.value - 10) / 30) * 100));
     return SC('wavol', 'The vol regime', t.join(' '), panel('wavol', a.label, 'The vol regime gauge', `<section class="bp-box"><h3>VIX · 10 TO 40</h3><div class="bp-big">${esc(v.vix.value)}</div><div class="bp-meter"><i style="left:${pos.toFixed(1)}%"></i><span>CALM</span><span>STRESSED</span></div>${rowsHtml([v.curve && ['VIX / VIX3M', `${v.curve.vix} / ${v.curve.vix3m}`, v.curve.inverted ? 'dn' : 'tx'], v.curve && ['CURVE', v.curve.inverted ? 'INVERTED' : 'UPWARD'], v.move?.value && ['MOVE', String(Math.round(v.move.value))]].filter(Boolean))}</section>`), { value: String(v.vix.value), label: 'VIX' });
   },
+  // each base rate said with its Evidence Book grade; the surprise result has its own scene, and the event map is said per release in "why it matters" when that scene plays
   waevid(a) {
-    const e = a.evidence ?? []; if (!e.length) return null;
-    return SC('waevid', 'What usually happens', `What the desk's tests say about weeks like this. ${e.slice(0, 3).map(x => x.line).join(' ')}`, panel('waevid', a.label, "The desk's validated base rates for this calendar", e.slice(0, 4).map((x, i) => `<p class="wk-line" style="--i:${i}">${esc(x.line)} <span class="bp-ch">${esc(x.id)}</span></p>`).join('')));
+    const why = (a.explain ?? []).length, e = (a.evidence ?? []).filter(x => x.id !== 'surprise-size-pooled-fx' || !why).sort((p, q) => (q.verdict === 'validated') - (p.verdict === 'validated')); if (!e.length) return null;
+    const GRADE = { validated: ['Graded validated.', 'Also validated.', 'Validated in the Evidence Book.', 'That one is validated too.'], context: ['Graded context: a description, not a tested edge.'] };
+    let k = 0; const said = e.slice(0, 3).map(x => `${x.line} ${(GRADE[x.verdict] ?? [`Graded ${x.verdict}.`])[x.verdict === 'validated' ? k++ % 4 : 0]}`);
+    return SC('waevid', 'What usually happens', `What the desk's tests say about weeks like this, each with its Evidence Book grade. ${said.join(' ')}`, panel('waevid', a.label, "The desk's base rates for this calendar, with their grades", e.slice(0, 3).map((x, i) => `<p class="wk-line" style="--i:${i}">${esc(x.line)} <span class="bp-ch">${esc(x.id)} · ${esc(String(x.verdict).toUpperCase())}</span></p>`).join('')));
   },
 };
 // owner, 28 Nov 2026: say exactly which report. The CFTC report gives positions as of a TUESDAY, published that FRIDAY (the Monday after in a week with a federal holiday on the
 // Thursday or Friday); the change is the change from the report before, never "this week".
+const isoAdd = (iso, n) => new Date(D(iso).getTime() + n * 864e5).toISOString().slice(0, 10);
 const dayMonth = iso => { const d = D(iso); return `${WDAY[d.getUTCDay()]} ${d.getUTCDate()} ${MONTH[d.getUTCMonth()]}`; };
 const dm = iso => { const d = D(iso); return `${d.getUTCDate()} ${MONTH[d.getUTCMonth()].slice(0, 3).toUpperCase()}`; };
-export function cotLine(c) {
+export function cotLine(c, { ahead = null } = {}) {
   if (!c?.reportDate) return '';
   const pub = c.published ? `, published ${dayMonth(c.published)}` : '', nx = c.next;
+  // the week ahead (owner, 29 Nov 2026): say plainly how old the latest report is and, in a holiday week, when the delayed one lands (the CFTC normally publishes on the Friday)
+  if (ahead && !c.late) {
+    const age = Math.round((D(ahead).getTime() - D(c.reportDate).getTime()) / 864e5), t = [`Positioning from the CFTC: the latest report gives positions as of ${dayMonth(c.reportDate)}${pub}, so by this ${wday(ahead)} it is ${numWord(age)} days old.`];
+    if (nx && !nx.out && nx.delayed) t.push(`The next report, for positions on ${dayMonth(nx.dataDate)}, would normally have come out on ${dayMonth(isoAdd(nx.dataDate, 3))}; ${nx.holiday ?? 'a US holiday'} delayed it to ${dayMonth(nx.release)}${isoAdd(ahead, 1) === nx.release ? ', the first day of this week' : ''}.`);
+    else if (nx && !nx.out) t.push(`The next report, for positions on ${dayMonth(nx.dataDate)}, is due ${dayMonth(nx.release)}.`);
+    return t.join(' ');
+  }
   let tail = '';
   if (c.late) tail = ` The report for positions on ${dayMonth(nx?.dataDate ?? c.reportDate)} should be out by now and is not on file yet.`;
   else if (nx && !nx.out) tail = nx.delayed ? ` The next report, positions on ${dayMonth(nx.dataDate)}, is delayed${nx.holiday ? ` by ${nx.holiday}` : ' by a US holiday'} to ${dayMonth(nx.release)}.` : ` The next report, positions on ${dayMonth(nx.dataDate)}, is due ${dayMonth(nx.release)}.`;
   return `Positioning from the CFTC: the latest report gives positions as of ${dayMonth(c.reportDate)}${pub}.${tail}`;
 }
-function cotScene(id, c, lbl, title) {
+function cotScene(id, c, lbl, title, { ahead = null } = {}) {
   if (!c?.rows?.length) return null;
-  const top = c.rows.filter(x => fin(x.chg)).slice(0, 2), t = [cotLine(c)], span = c.prevDate ? `from the report before, ${D(c.prevDate).getUTCDate()} to ${D(c.reportDate).getUTCDate()} ${MONTH[D(c.reportDate).getUTCMonth()]}` : 'from the report before';
+  const top = c.rows.filter(x => fin(x.chg)).slice(0, 2), t = [cotLine(c, { ahead })], span = c.prevDate ? `from the report before, ${D(c.prevDate).getUTCDate()} to ${D(c.reportDate).getUTCDate()} ${MONTH[D(c.reportDate).getUTCMonth()]}` : 'from the report before';
   if (top.length) t.push(`The largest changes ${span}, as speculators' net share of open interest: ${list(top.map(x => `${CUR_SAY[x.ccy] ?? x.ccy} ${x.chg > 0 ? 'up' : 'down'} ${Math.abs(x.chg).toFixed(1)} points, to ${x.share > 0 ? 'a net long' : 'a net short'} of ${Math.abs(x.share).toFixed(1)} percent`))}.`);
   const head = `SPECULATORS' NET SHARE · CHANGE ${c.prevDate ? `${dm(c.prevDate)} → ${dm(c.reportDate)}` : 'ON THE PRIOR REPORT'}, POINTS`;
   const sub = `POSITIONS AS OF ${dayMonth(c.reportDate).toUpperCase()}${c.published ? ` · PUBLISHED ${dayMonth(c.published).toUpperCase()}` : ''}${c.next && !c.next.out && c.next.delayed ? ` · NEXT (${dm(c.next.dataDate)}) DUE ${dayMonth(c.next.release).toUpperCase()}` : ''}`;
@@ -376,7 +526,8 @@ function cotScene(id, c, lbl, title) {
 /** The programmes' scene lists, in order, each its own segment (so the five programmes are told apart by the lint). */
 export const WEEK_PLAN = {
   weekly: [['wkchain', 'The Chain'], ['wkcandles', "The Week's Moves"], ['wkheat', 'Day by Day'], ['wkreleases', 'The Releases'], ['wkcb', 'Central Banks'], ['wkrates', 'Rates and Credit'], ['wkcot', 'Positioning'], ['wkscore', 'The Scorecard'], ['wknext', 'Next Week']],
-  weekahead: [['walast', 'Last Week'], ['wacal', 'The Calendar'], ['wacb', 'Central Banks'], ['wahol', 'Holidays'], ['wacot', 'Positioning'], ['wavol', 'The Vol Regime'], ['waevid', 'What Usually Happens']],
+  weekahead: [['walast', 'Last Week'], ['wacal', 'The Calendar'], ['waday', 'Day by Day'], ['wawhy', 'Why It Matters'], ['wasurp', 'Surprises'], ['wacb', 'Central Banks'], ['wahol', 'Holidays'], ['wacot', 'Positioning'],
+    ['wavol', 'The Vol Regime'], ['warange', 'A Typical Week'], ['waevid', 'What Usually Happens']],
 };
 const BUMPER_SAY = { wkchain: 'The week, looking back.', walast: 'The week ahead.' };
 
