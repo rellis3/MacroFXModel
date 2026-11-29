@@ -1,0 +1,3600 @@
+{
+ "slug": "markowitz-black-litterman",
+ "title": "Markowitz and Black-Litterman, from scratch",
+ "lesson": "lessons/markowitz-black-litterman.html",
+ "minutes": 21,
+ "blurb": "Why mixing assets can cut risk, why the optimiser that builds on that idea swings wildly on tiny guesses, and how Black-Litterman anchors it to the market. No maths background needed.",
+ "sources": [
+  "lessons/markowitz-black-litterman.html",
+  "js/deskEvidence.js: none (no ledger entry tests an optimiser against equal weights; the lesson's 'Not tested here' box stands)"
+ ],
+ "scenes": [
+  {
+   "title": "Which pair is better?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a puzzle. Two currency pairs have the same expected return and the same volatility, meaning how much the price swings. Which is the better holding?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same return, same swings: which is better?",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "a",
+       "x": 60,
+       "y": 80,
+       "w": 260,
+       "h": 80,
+       "text": "pair A",
+       "sub": "same return, same vol",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "b",
+       "x": 480,
+       "y": 80,
+       "w": 260,
+       "h": 80,
+       "text": "pair B",
+       "sub": "same return, same vol",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On its own, you can't answer that. It depends on what else you hold. Say the rest of your book is long commodity currencies and short the dollar. Pair A tends to move with that book, and pair B against it.",
+     "do": [
+      {
+       "box": "bk",
+       "x": 230,
+       "y": 300,
+       "w": 340,
+       "h": 90,
+       "text": "the rest of your book",
+       "sub": "long commodity FX, short dollar",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "a",
+        "bk"
+       ],
+       "label": "moves with it",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "b",
+        "bk"
+       ],
+       "label": "moves against it",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Then B is doing real work. It dampens the swings of everything else. A just adds more of the same. That's Harry Markowitz's insight from 1952: a position's risk depends on how it moves together with everything you hold.",
+     "speak": "Then B is doing real work. It dampens the swings of everything else. A just adds more of the same. That's Harry Markowitz's insight from nineteen fifty two: a position's risk depends on how it moves together with everything you hold.",
+     "do": [
+      {
+       "pulse": "b"
+      },
+      {
+       "cross": "a"
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson's picture. A group packs for a trip. If everyone brings the same umbrella, they carry a pile of umbrellas. If half bring sunscreen instead, useful in the opposite weather, the group is ready for more with less stuff.",
+     "do": [
+      {
+       "hide": "a"
+      },
+      {
+       "hide": "b"
+      },
+      {
+       "hide": "bk"
+      },
+      {
+       "hide": "a>bk"
+      },
+      {
+       "hide": "b>bk"
+      },
+      {
+       "hide": "t"
+      },
+      {
+       "note": "t2",
+       "x": 400,
+       "y": 40,
+       "text": "packing for a trip",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "u0",
+       "name": "umbrella",
+       "x": 40,
+       "y": 75,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "icon": "u1",
+       "name": "umbrella",
+       "x": 125,
+       "y": 75,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "icon": "u2",
+       "name": "umbrella",
+       "x": 210,
+       "y": 75,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "icon": "u3",
+       "name": "umbrella",
+       "x": 295,
+       "y": 75,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "note": "l1",
+       "x": 190,
+       "y": 195,
+       "text": "all the same: 4× the bulk",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "icon": "v0",
+       "name": "umbrella",
+       "x": 450,
+       "y": 75,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "icon": "v1",
+       "name": "umbrella",
+       "x": 535,
+       "y": 75,
+       "s": 0.7,
+       "tone": "blue"
+      },
+      {
+       "icon": "v2",
+       "name": "thermo",
+       "x": 620,
+       "y": 75,
+       "s": 0.7,
+       "tone": "amber",
+       "label": "sunscreen"
+      },
+      {
+       "note": "l2",
+       "x": 600,
+       "y": 195,
+       "text": "a mix: ready for both",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The two kinds of gear partly substitute for each other. That's exactly how diversification works in a portfolio, and we're about to see it in a formula.",
+     "do": [
+      {
+       "box": "k",
+       "x": 110,
+       "y": 270,
+       "w": 580,
+       "h": 100,
+       "text": "risk is not an average of the parts",
+       "sub": "it depends on how the parts move together",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 1: the portfolio's return",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with the easy part. A weight is the fraction of your money in each instrument. Your expected return for each one is your best guess of what it will earn.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 1: expected return",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "w1",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "60% in EURUSD",
+       "sub": "expected return 2%",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "w2",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 80,
+       "text": "40% in AUDJPY",
+       "sub": "expected return 5%",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The portfolio's return is just the weighted average. 0.6 times 2%, plus 0.4 times 5%, gives 3.2%.",
+     "speak": "The portfolio's return is just the weighted average. nought point six times 2 percent, plus nought point four times 5 percent, gives 3 point two percent.",
+     "do": [
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 220,
+       "size": 34,
+       "parts": [
+        [
+         "0.6 × 2%",
+         "p1",
+         "blue"
+        ],
+        [
+         " + ",
+         "pl"
+        ],
+        [
+         "0.4 × 5%",
+         "p2",
+         "blue"
+        ],
+        [
+         " = ",
+         "eqs"
+        ],
+        [
+         "3.2%",
+         "ans",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "r",
+       "part": "ans"
+      }
+     ]
+    },
+    {
+     "say": "In matrix shorthand, that's w transpose mu. Line up the weights, line up the returns, multiply each pair and add. It's a dot product, the simplest matrix operation there is, from the linear algebra class.",
+     "do": [
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 310,
+       "size": 40,
+       "parts": [
+        [
+         "E[Rₚ] = ",
+         "l"
+        ],
+        [
+         "wᵀ",
+         "w",
+         "blue"
+        ],
+        [
+         "μ",
+         "mu",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 380,
+       "text": "w = the weights · μ = the expected returns",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Nothing subtle here. Return really is an average. Risk is where it gets interesting.",
+     "do": [
+      {
+       "hl": "m",
+       "part": [
+        "w",
+        "mu"
+       ],
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 2: risk is not an average",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For risk we need one new object, the covariance matrix, written capital Sigma. It's a grid with one row and one column per instrument.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 2: the covariance matrix Σ",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "g11",
+       "x": 80,
+       "y": 90,
+       "w": 150,
+       "h": 80,
+       "text": "σ₁²",
+       "sub": "own variance",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "g12",
+       "x": 240,
+       "y": 90,
+       "w": 150,
+       "h": 80,
+       "text": "Cov₁₂",
+       "sub": "together",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "g21",
+       "x": 80,
+       "y": 180,
+       "w": 150,
+       "h": 80,
+       "text": "Cov₂₁",
+       "sub": "together",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "g22",
+       "x": 240,
+       "y": 180,
+       "w": 150,
+       "h": 80,
+       "text": "σ₂²",
+       "sub": "own variance",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Down the diagonal sits each instrument's own variance, its swings squared. Off the diagonal sit the covariances: how each pair moves together.",
+     "do": [
+      {
+       "pulse": "g11"
+      },
+      {
+       "pulse": "g22"
+      },
+      {
+       "pulse": "g12"
+      },
+      {
+       "pulse": "g21"
+      }
+     ]
+    },
+    {
+     "say": "Portfolio variance is w transpose Sigma w. Read it in two moves, the way the linear algebra class reads a matrix times a vector.",
+     "do": [
+      {
+       "eq": "v",
+       "x": 600,
+       "y": 130,
+       "size": 42,
+       "parts": [
+        [
+         "Var = ",
+         "l"
+        ],
+        [
+         "wᵀ",
+         "wt",
+         "purple"
+        ],
+        [
+         "Σw",
+         "sw",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, Sigma times w: the grid acts on the weights. Then w transpose folds the result back into one number, using the weights again.",
+     "do": [
+      {
+       "hl": "v",
+       "part": "sw",
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 600,
+       "y": 200,
+       "text": "1) Σ acts on the weights",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "hl": "v",
+       "part": "wt",
+       "tone": "purple"
+      },
+      {
+       "note": "n2",
+       "x": 600,
+       "y": 240,
+       "text": "2) wᵀ folds it into one number",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The weights appear twice. That's why it's called a quadratic form, and why it is not a weighted average.",
+     "do": [
+      {
+       "hl": "v"
+      },
+      {
+       "box": "k",
+       "x": 80,
+       "y": 310,
+       "w": 640,
+       "h": 90,
+       "text": "weights appear twice: a quadratic form",
+       "sub": "not a weighted average",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The cross term",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Write it out for two instruments and you can see the structure.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two instruments, written out",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "eq": "x",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "Var = ",
+         "l"
+        ],
+        [
+         "w₁²σ₁²",
+         "a",
+         "blue",
+         true
+        ],
+        [
+         " + ",
+         "p1",
+         null,
+         true
+        ],
+        [
+         "w₂²σ₂²",
+         "b",
+         "blue",
+         true
+        ],
+        [
+         " + ",
+         "p2",
+         null,
+         true
+        ],
+        [
+         "2w₁w₂Cov₁₂",
+         "c",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The first two terms are what you'd expect. Each instrument's own variance, scaled by its weight squared.",
+     "do": [
+      {
+       "reveal": "x",
+       "part": [
+        "a",
+        "p1",
+        "b"
+       ]
+      },
+      {
+       "hl": "x",
+       "part": [
+        "a",
+        "b"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The third is the one a weighted-average intuition misses completely. Two times both weights, times the covariance. This cross term is where diversification lives.",
+     "do": [
+      {
+       "reveal": "x",
+       "part": [
+        "p2",
+        "c"
+       ]
+      },
+      {
+       "hl": "x",
+       "part": "c",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "It can be positive: correlated instruments amplify each other's risk. It can be zero: unrelated instruments, the variances just add. Or it can be negative.",
+     "do": [
+      {
+       "box": "pos",
+       "x": 40,
+       "y": 190,
+       "w": 230,
+       "h": 90,
+       "text": "positive",
+       "sub": "amplifies risk",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "zer",
+       "x": 285,
+       "y": 190,
+       "w": 230,
+       "h": 90,
+       "text": "zero",
+       "sub": "variances just add",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "neg",
+       "x": 530,
+       "y": 190,
+       "w": 230,
+       "h": 90,
+       "text": "negative",
+       "sub": "subtracts risk",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A negative covariance actively subtracts from the total. The combined position can be less risky than either one held alone. That's the umbrellas and the sunscreen, as arithmetic.",
+     "do": [
+      {
+       "pulse": "neg"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 340,
+       "text": "together can be safer than either alone",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Safer together",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's use the lesson's numbers. A safe pair returning 3% a year, with volatility 8%. A risky pair returning 4%, with volatility 15%. The correlation between them is a modest 0.3.",
+     "speak": "Let's use the lesson's numbers. A safe pair returning 3 percent a year, with volatility 8 percent. A risky pair returning 4 percent, with volatility 15 percent. The correlation between them is a modest nought point three.",
+     "do": [
+      {
+       "chart": "f",
+       "x": 60,
+       "y": 60,
+       "w": 470,
+       "h": 370,
+       "title": "every mix: risk across, return up",
+       "xd": [
+        6,
+        16
+       ],
+       "yd": [
+        2.7,
+        4.3
+       ],
+       "yt": [
+        [
+         3,
+         "3%"
+        ],
+        [
+         3.5,
+         "3.5%"
+        ],
+        [
+         4,
+         "4%"
+        ]
+       ],
+       "xt": [
+        [
+         6,
+         "6%"
+        ],
+        [
+         8,
+         "8%"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         12,
+         "12%"
+        ],
+        [
+         14,
+         "14%"
+        ],
+        [
+         16,
+         "16%"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "dot": "ds",
+       "chart": "f",
+       "at": [
+        8,
+        3
+       ],
+       "text": "safe alone",
+       "tone": "blue",
+       "dx": 10,
+       "dy": 22,
+       "anchor": "start"
+      },
+      {
+       "dot": "dr",
+       "chart": "f",
+       "at": [
+        15,
+        4
+       ],
+       "text": "risky alone",
+       "tone": "red",
+       "dx": -12,
+       "dy": -14,
+       "anchor": "end"
+      },
+      {
+       "box": "in",
+       "x": 560,
+       "y": 70,
+       "w": 210,
+       "h": 120,
+       "text": "safe: 3%, vol 8%\nrisky: 4%, vol 15%",
+       "sub": "correlation 0.3",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now try every mix, from all safe to all risky. With correlation well below one, the cross term keeps risk down, and the curve bends left.",
+     "do": [
+      {
+       "series": "cv",
+       "chart": "f",
+       "pts": [
+        [
+         8.036,
+         2.99
+        ],
+        [
+         7.966,
+         3.01
+        ],
+        [
+         7.907,
+         3.03
+        ],
+        [
+         7.858,
+         3.05
+        ],
+        [
+         7.819,
+         3.07
+        ],
+        [
+         7.792,
+         3.09
+        ],
+        [
+         7.776,
+         3.11
+        ],
+        [
+         7.771,
+         3.13
+        ],
+        [
+         7.777,
+         3.15
+        ],
+        [
+         7.794,
+         3.17
+        ],
+        [
+         7.823,
+         3.19
+        ],
+        [
+         7.862,
+         3.21
+        ],
+        [
+         7.912,
+         3.23
+        ],
+        [
+         7.973,
+         3.25
+        ],
+        [
+         8.044,
+         3.27
+        ],
+        [
+         8.125,
+         3.29
+        ],
+        [
+         8.215,
+         3.31
+        ],
+        [
+         8.316,
+         3.33
+        ],
+        [
+         8.425,
+         3.35
+        ],
+        [
+         8.543,
+         3.37
+        ],
+        [
+         8.67,
+         3.39
+        ],
+        [
+         8.804,
+         3.41
+        ],
+        [
+         8.947,
+         3.43
+        ],
+        [
+         9.096,
+         3.45
+        ],
+        [
+         9.253,
+         3.47
+        ],
+        [
+         9.416,
+         3.49
+        ],
+        [
+         9.585,
+         3.51
+        ],
+        [
+         9.761,
+         3.53
+        ],
+        [
+         9.942,
+         3.55
+        ],
+        [
+         10.128,
+         3.57
+        ],
+        [
+         10.32,
+         3.59
+        ],
+        [
+         10.516,
+         3.61
+        ],
+        [
+         10.717,
+         3.63
+        ],
+        [
+         10.922,
+         3.65
+        ],
+        [
+         11.131,
+         3.67
+        ],
+        [
+         11.343,
+         3.69
+        ],
+        [
+         11.56,
+         3.71
+        ],
+        [
+         11.78,
+         3.73
+        ],
+        [
+         12.003,
+         3.75
+        ],
+        [
+         12.229,
+         3.77
+        ],
+        [
+         12.458,
+         3.79
+        ],
+        [
+         12.689,
+         3.81
+        ],
+        [
+         12.923,
+         3.83
+        ],
+        [
+         13.16,
+         3.85
+        ],
+        [
+         13.399,
+         3.87
+        ],
+        [
+         13.64,
+         3.89
+        ],
+        [
+         13.883,
+         3.91
+        ],
+        [
+         14.128,
+         3.93
+        ],
+        [
+         14.375,
+         3.95
+        ],
+        [
+         14.624,
+         3.97
+        ],
+        [
+         14.874,
+         3.99
+        ],
+        [
+         15.126,
+         4.01
+        ],
+        [
+         15.38,
+         4.03
+        ],
+        [
+         15.635,
+         4.05
+        ]
+       ],
+       "tone": "amber",
+       "ms": 2200,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Look at the leftmost point. Mostly safe pair, with a little of the risky one. Its risk is just under 8%, lower than the safe pair on its own, and it earns a bit more.",
+     "speak": "Look at the leftmost point. Mostly safe pair, with a little of the risky one. Its risk is just under 8 percent, lower than the safe pair on its own, and it earns a bit more.",
+     "do": [
+      {
+       "dot": "mv",
+       "chart": "f",
+       "at": [
+        7.771,
+        3.129
+       ],
+       "text": "≈7.8% risk",
+       "tone": "green",
+       "dx": 10,
+       "dy": -14,
+       "anchor": "start"
+      },
+      {
+       "box": "k",
+       "x": 560,
+       "y": 220,
+       "w": 210,
+       "h": 120,
+       "text": "adding a riskier\npair cut risk",
+       "sub": "the cross term",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "A riskier pair made the portfolio safer. Only a quadratic form, not an average, can do that.",
+     "do": [
+      {
+       "pulse": "mv"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 3: the efficient frontier",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now picture every possible mix of many instruments, each one a dot on a map of risk against return. Most dots are wasteful.",
+     "do": [
+      {
+       "chart": "e",
+       "x": 60,
+       "y": 60,
+       "w": 470,
+       "h": 370,
+       "title": "risk across, return up",
+       "xd": [
+        6,
+        16
+       ],
+       "yd": [
+        2.7,
+        4.3
+       ],
+       "yt": [
+        [
+         3,
+         "3%"
+        ],
+        [
+         3.5,
+         "3.5%"
+        ],
+        [
+         4,
+         "4%"
+        ]
+       ],
+       "xt": [
+        [
+         6,
+         "6%"
+        ],
+        [
+         8,
+         "8%"
+        ],
+        [
+         10,
+         "10%"
+        ],
+        [
+         12,
+         "12%"
+        ],
+        [
+         14,
+         "14%"
+        ],
+        [
+         16,
+         "16%"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "dot": "c0",
+       "chart": "e",
+       "at": [
+        9.58,
+        3.338
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c1",
+       "chart": "e",
+       "at": [
+        12.54,
+        3.382
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c2",
+       "chart": "e",
+       "at": [
+        14.92,
+        3.743
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c3",
+       "chart": "e",
+       "at": [
+        12.47,
+        3.54
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c4",
+       "chart": "e",
+       "at": [
+        13.19,
+        3.788
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c5",
+       "chart": "e",
+       "at": [
+        13.94,
+        3.612
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c6",
+       "chart": "e",
+       "at": [
+        12.43,
+        3.269
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c7",
+       "chart": "e",
+       "at": [
+        11.5,
+        3.243
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c8",
+       "chart": "e",
+       "at": [
+        9.91,
+        3.228
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c9",
+       "chart": "e",
+       "at": [
+        14.73,
+        3.771
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c10",
+       "chart": "e",
+       "at": [
+        11.02,
+        3.543
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c11",
+       "chart": "e",
+       "at": [
+        9.73,
+        3.295
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c12",
+       "chart": "e",
+       "at": [
+        12.19,
+        3.313
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c13",
+       "chart": "e",
+       "at": [
+        10.78,
+        3.223
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c14",
+       "chart": "e",
+       "at": [
+        11.97,
+        3.314
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c15",
+       "chart": "e",
+       "at": [
+        13.61,
+        3.807
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c16",
+       "chart": "e",
+       "at": [
+        12.29,
+        3.494
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c17",
+       "chart": "e",
+       "at": [
+        13.18,
+        3.788
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c18",
+       "chart": "e",
+       "at": [
+        10.05,
+        3.393
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c19",
+       "chart": "e",
+       "at": [
+        11.8,
+        3.374
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c20",
+       "chart": "e",
+       "at": [
+        11.36,
+        3.244
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c21",
+       "chart": "e",
+       "at": [
+        13.56,
+        3.739
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c22",
+       "chart": "e",
+       "at": [
+        11.72,
+        3.431
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c23",
+       "chart": "e",
+       "at": [
+        9.86,
+        3.408
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c24",
+       "chart": "e",
+       "at": [
+        13.99,
+        3.74
+       ],
+       "tone": "blue",
+       "r": 3
+      },
+      {
+       "dot": "c25",
+       "chart": "e",
+       "at": [
+        9.99,
+        3.393
+       ],
+       "tone": "blue",
+       "r": 3
+      }
+     ]
+    },
+    {
+     "say": "For any target return, there is one mix with the least possible risk. Find it for every target, and you trace the outer edge of the cloud. That edge is the efficient frontier.",
+     "do": [
+      {
+       "series": "up",
+       "chart": "e",
+       "pts": [
+        [
+         7.771,
+         3.13
+        ],
+        [
+         7.777,
+         3.15
+        ],
+        [
+         7.794,
+         3.17
+        ],
+        [
+         7.823,
+         3.19
+        ],
+        [
+         7.862,
+         3.21
+        ],
+        [
+         7.912,
+         3.23
+        ],
+        [
+         7.973,
+         3.25
+        ],
+        [
+         8.044,
+         3.27
+        ],
+        [
+         8.125,
+         3.29
+        ],
+        [
+         8.215,
+         3.31
+        ],
+        [
+         8.316,
+         3.33
+        ],
+        [
+         8.425,
+         3.35
+        ],
+        [
+         8.543,
+         3.37
+        ],
+        [
+         8.67,
+         3.39
+        ],
+        [
+         8.804,
+         3.41
+        ],
+        [
+         8.947,
+         3.43
+        ],
+        [
+         9.096,
+         3.45
+        ],
+        [
+         9.253,
+         3.47
+        ],
+        [
+         9.416,
+         3.49
+        ],
+        [
+         9.585,
+         3.51
+        ],
+        [
+         9.761,
+         3.53
+        ],
+        [
+         9.942,
+         3.55
+        ],
+        [
+         10.128,
+         3.57
+        ],
+        [
+         10.32,
+         3.59
+        ],
+        [
+         10.516,
+         3.61
+        ],
+        [
+         10.717,
+         3.63
+        ],
+        [
+         10.922,
+         3.65
+        ],
+        [
+         11.131,
+         3.67
+        ],
+        [
+         11.343,
+         3.69
+        ],
+        [
+         11.56,
+         3.71
+        ],
+        [
+         11.78,
+         3.73
+        ],
+        [
+         12.003,
+         3.75
+        ],
+        [
+         12.229,
+         3.77
+        ],
+        [
+         12.458,
+         3.79
+        ],
+        [
+         12.689,
+         3.81
+        ],
+        [
+         12.923,
+         3.83
+        ],
+        [
+         13.16,
+         3.85
+        ],
+        [
+         13.399,
+         3.87
+        ],
+        [
+         13.64,
+         3.89
+        ],
+        [
+         13.883,
+         3.91
+        ],
+        [
+         14.128,
+         3.93
+        ],
+        [
+         14.375,
+         3.95
+        ],
+        [
+         14.624,
+         3.97
+        ],
+        [
+         14.874,
+         3.99
+        ],
+        [
+         15.126,
+         4.01
+        ],
+        [
+         15.38,
+         4.03
+        ],
+        [
+         15.635,
+         4.05
+        ]
+       ],
+       "tone": "green",
+       "ms": 1600,
+       "width": 3.2
+      },
+      {
+       "series": "lo",
+       "chart": "e",
+       "pts": [
+        [
+         9.569,
+         2.75
+        ],
+        [
+         9.4,
+         2.77
+        ],
+        [
+         9.237,
+         2.79
+        ],
+        [
+         9.082,
+         2.81
+        ],
+        [
+         8.933,
+         2.83
+        ],
+        [
+         8.791,
+         2.85
+        ],
+        [
+         8.657,
+         2.87
+        ],
+        [
+         8.531,
+         2.89
+        ],
+        [
+         8.414,
+         2.91
+        ],
+        [
+         8.306,
+         2.93
+        ],
+        [
+         8.206,
+         2.95
+        ],
+        [
+         8.116,
+         2.97
+        ],
+        [
+         8.036,
+         2.99
+        ],
+        [
+         7.966,
+         3.01
+        ],
+        [
+         7.907,
+         3.03
+        ],
+        [
+         7.858,
+         3.05
+        ],
+        [
+         7.819,
+         3.07
+        ],
+        [
+         7.792,
+         3.09
+        ],
+        [
+         7.776,
+         3.11
+        ]
+       ],
+       "tone": "red",
+       "ms": 900,
+       "width": 2.4,
+       "dash": true
+      },
+      {
+       "box": "k1",
+       "x": 555,
+       "y": 70,
+       "w": 220,
+       "h": 100,
+       "text": "least risk for\nevery target",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Finding it is a constrained optimisation: least variance, given the target return and weights that add up to one. The optimisation basics class covers how such problems are solved.",
+     "do": [
+      {
+       "note": "n",
+       "x": 665,
+       "y": 200,
+       "text": "min wᵀΣw, given",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "note": "n2",
+       "x": 665,
+       "y": 226,
+       "text": "target return, Σw = 1",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The leftmost point is the minimum-variance portfolio. It's the least risk you can get from any mix, whatever return it happens to carry.",
+     "do": [
+      {
+       "dot": "mv",
+       "chart": "e",
+       "at": [
+        7.771,
+        3.129
+       ],
+       "text": "minimum variance",
+       "tone": "amber",
+       "dx": 10,
+       "dy": 22,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Notice the curve has a lower half too, drawn dashed. It's mathematically reachable. Yet nobody rational ever holds a portfolio there. Why not? Pause and decide.",
+     "ask": {
+      "q": "Why would nobody hold a portfolio on the lower branch of the frontier?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "pulse": "lo"
+      }
+     ]
+    },
+    {
+     "say": "Because straight above every point on the lower branch, there's a point on the upper branch with the same risk and more return. The lower branch is dominated. Only the upper half is called efficient.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 555,
+       "y": 270,
+       "w": 220,
+       "h": 110,
+       "text": "lower branch:\nsame risk, less return",
+       "sub": "dominated",
+       "size": 17,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 4: the hyper-literal genie",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "All of that is clean, correct maths. And for decades it was close to unusable in practice. Here's why.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 4: the famous flaw",
+       "size": 26,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The optimiser needs two kinds of input: the covariance matrix and the expected returns. Which of those two would you trust less? Pause and decide.",
+     "ask": {
+      "q": "Covariances or expected returns: which input is less reliable, and why does that matter?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "cv",
+       "x": 60,
+       "y": 90,
+       "w": 320,
+       "h": 100,
+       "text": "covariances Σ",
+       "sub": "how things move together",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "mu",
+       "x": 420,
+       "y": 90,
+       "w": 320,
+       "h": 100,
+       "text": "expected returns μ",
+       "sub": "what each will earn",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The expected returns. Covariances can be estimated fairly stably from history. A return forecast is the least reliable, most opinion-laden number in the whole model.",
+     "do": [
+      {
+       "sub": "cv",
+       "text": "fairly stable from history"
+      },
+      {
+       "sub": "mu",
+       "text": "least reliable: a guess"
+      },
+      {
+       "pulse": "mu"
+      }
+     ]
+    },
+    {
+     "say": "And the optimiser's answer depends most violently on exactly that input. It hunts for the most return per unit of risk, and that ratio swings with small changes in the return guess.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 240,
+       "text": "the output depends most on the weakest input",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Think of a hyper-literal genie. Tell it: give me the best outcome using exactly these numbers. It treats every rough guess as gospel truth. Nudge one number and its answer jumps somewhere extreme.",
+     "do": [
+      {
+       "icon": "g",
+       "name": "bolt",
+       "x": 100,
+       "y": 280,
+       "s": 0.85,
+       "tone": "amber",
+       "label": "the optimiser"
+      },
+      {
+       "box": "gn",
+       "x": 260,
+       "y": 300,
+       "w": 480,
+       "h": 90,
+       "text": "takes every guess as exact",
+       "sub": "not broken: too literal",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A half-point nudge",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's watch it happen with the lesson's two pairs. Add cash earning 2%. The optimiser looks for the tangency portfolio, the mix with the most return per unit of risk.",
+     "speak": "Let's watch it happen with the lesson's two pairs. Add cash earning 2 percent. The optimiser looks for the tangency portfolio, the mix with the most return per unit of risk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the worked example",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "in",
+       "x": 40,
+       "y": 70,
+       "w": 300,
+       "h": 140,
+       "text": "safe: 3%, vol 8%\nrisky: 4%, vol 15%\ncorrelation 0.3",
+       "sub": "cash 2%",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "chart": "b",
+       "x": 380,
+       "y": 60,
+       "w": 390,
+       "h": 360,
+       "title": "best weight in the risky pair",
+       "xd": [
+        0.4,
+        2.6
+       ],
+       "yd": [
+        0,
+        60
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         20,
+         "20%"
+        ],
+        [
+         40,
+         "40%"
+        ],
+        [
+         60,
+         "60%"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "risky at 4.0%"
+        ],
+        [
+         2,
+         "risky at 4.5%"
+        ]
+       ],
+       "pl": 48
+      }
+     ]
+    },
+    {
+     "say": "The answer looks sensible: about 62% safe, and 37.55% in the risky pair.",
+     "speak": "The answer looks sensible: about 62 percent safe, and 37 point five five percent in the risky pair.",
+     "do": [
+      {
+       "bars": "b1",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         37.55,
+         "37.55%",
+         "blue"
+        ]
+       ],
+       "bw": 90
+      }
+     ]
+    },
+    {
+     "say": "Now nudge only the risky pair's forecast, from 4% to 4.5%. Half a point, well inside any forecaster's error. What does the risky weight become? Pause and guess.",
+     "speak": "Now nudge only the risky pair's forecast, from 4 percent to 4 point five percent. Half a point, well inside any forecaster's error. What does the risky weight become? Pause and guess.",
+     "ask": {
+      "q": "Nudge the risky pair from 4% to 4.5%. What does its 37.55% weight become?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "nd",
+       "x": 40,
+       "y": 240,
+       "w": 300,
+       "h": 80,
+       "text": "4% → 4.5%",
+       "sub": "only this changes",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "About 47.88%. More than ten points of weight, from half a point of guess. Nothing about the two pairs changed. Only a guess nobody was sure of.",
+     "speak": "About 47 point eight eight percent. More than ten points of weight, from half a point of guess. Nothing about the two pairs changed. Only a guess nobody was sure of.",
+     "do": [
+      {
+       "bars": "b2",
+       "chart": "b",
+       "data": [
+        [
+         2,
+         47.88,
+         "47.88%",
+         "red"
+        ]
+       ],
+       "bw": 90
+      },
+      {
+       "box": "k",
+       "x": 40,
+       "y": 340,
+       "w": 300,
+       "h": 80,
+       "text": "+0.5 pt of forecast",
+       "sub": "+10 pts of weight",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Under the hood",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why so big? Look at excess returns, what each pair earns above the 2% cash. The risky pair's excess goes from 2 to 2.5. That's a quarter more, and the optimiser leans hard into it.",
+     "speak": "Why so big? Look at excess returns, what each pair earns above the 2 percent cash. The risky pair's excess goes from 2 to 2 point five. That's a quarter more, and the optimiser leans hard into it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the two-asset formula",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "e",
+       "x": 150,
+       "y": 70,
+       "w": 500,
+       "h": 80,
+       "text": "excess return e = return − 2%",
+       "sub": "risky pair: 2 → 2.5, a quarter more",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For two assets there's a closed form. Work in percent. Call a the safe pair's term and b the risky pair's term. The risky weight is b over a plus b.",
+     "do": [
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 180,
+       "size": 28,
+       "parts": [
+        [
+         "a = e₁σ₂² − e₂ρσ₁σ₂",
+         "a",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "eq": "fb",
+       "x": 400,
+       "y": 220,
+       "size": 28,
+       "parts": [
+        [
+         "b = e₂σ₁² − e₁ρσ₁σ₂",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "eq": "f2",
+       "x": 400,
+       "y": 265,
+       "size": 32,
+       "parts": [
+        [
+         "risky weight = ",
+         "l"
+        ],
+        [
+         "b / (a + b)",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "With the original numbers, a is 153 and b is 92. 92 over 245 is 37.55%.",
+     "speak": "With the original numbers, a is 153 and b is 92. 92 over 245 is 37 point five five percent.",
+     "do": [
+      {
+       "box": "o",
+       "x": 40,
+       "y": 300,
+       "w": 290,
+       "h": 100,
+       "text": "a = 153, b = 92",
+       "sub": "92 / 245 = 37.55%",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "With the risky pair at 4.5%, a falls to 135 and b rises to 124. 124 over 259 is 47.88%. One small input moved both terms the wrong way at once.",
+     "speak": "With the risky pair at 4 point five percent, a falls to 135 and b rises to 124. 124 over 259 is 47 point eight eight percent. One small input moved both terms the wrong way at once.",
+     "do": [
+      {
+       "box": "n",
+       "x": 470,
+       "y": 300,
+       "w": 290,
+       "h": 100,
+       "text": "a = 135, b = 124",
+       "sub": "124 / 259 = 47.88%",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "o",
+        "n"
+       ],
+       "label": "4% → 4.5%",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Error maximisation",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "And that's only two assets. Scale it up to eight or ten correlated currency pairs, with shorting allowed, and the swings get far worse.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "more assets, bigger swings",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "c1",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "huge long",
+       "sub": "where your errors look good",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "box": "c2",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 90,
+       "text": "huge short",
+       "sub": "to balance the books",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The optimiser piles into a huge long somewhere, paired with an equally extreme short elsewhere to keep the budget balanced. These are the famous corner solutions.",
+     "do": [
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ],
+       "label": "offsetting corners",
+       "tone": "red",
+       "bend": 30
+      }
+     ]
+    },
+    {
+     "say": "Richard Michaud gave it a name in 1989: error maximisation. The optimiser doesn't just fail to filter out your mistakes. It concentrates in exactly the assets where your errors happen to look most favourable.",
+     "speak": "Richard Mee-show gave it a name in nineteen eighty nine: error maximisation. The optimiser doesn't just fail to filter out your mistakes. It concentrates in exactly the assets where your errors happen to look most favourable.",
+     "do": [
+      {
+       "box": "em",
+       "x": 110,
+       "y": 220,
+       "w": 580,
+       "h": 90,
+       "text": "error maximisation",
+       "sub": "it buys your mistakes",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The optimiser isn't broken. It does exactly what it's asked. The result is a confident, extreme bet built on a vague guess.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 360,
+       "text": "confident output from a vague input",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step 5: start from the market",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In 1992, Fischer Black and Robert Litterman published the fix. They kept everything: the frontier, the covariance matrix, the quadratic form. What changes is where the expected returns come from.",
+     "speak": "In nineteen ninety two, Fischer Black and Robert Litterman published the fix. They kept everything: the frontier, the covariance matrix, the quadratic form. What changes is where the expected returns come from.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "step 5: Black-Litterman",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Their idea: market prices already hold a reasonable guess about expected returns, the same take-the-market-seriously view as the efficient markets class.",
+     "do": [
+      {
+       "box": "fw",
+       "x": 40,
+       "y": 80,
+       "w": 270,
+       "h": 90,
+       "text": "forward",
+       "sub": "returns → best weights",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "bw",
+       "x": 490,
+       "y": 80,
+       "w": 270,
+       "h": 90,
+       "text": "backwards",
+       "sub": "weights → returns",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "fw",
+        "bw"
+       ],
+       "label": "run it in reverse",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "So run the optimiser backwards. Take what the market actually holds, and ask: what returns would make that the best portfolio? The answer is called Pi.",
+     "do": [
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 230,
+       "size": 46,
+       "parts": [
+        [
+         "Π",
+         "pi",
+         "green"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "δ",
+         "d",
+         "purple",
+         true
+        ],
+        [
+         "Σ",
+         "s",
+         "blue",
+         true
+        ],
+        [
+         "wₘₖₜ",
+         "w",
+         "blue",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "w market is today's market weights. Sigma times w market is the same covariance-times-weights move from step 2, run in reverse.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": [
+        "s",
+        "w"
+       ]
+      },
+      {
+       "hl": "p",
+       "part": [
+        "s",
+        "w"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 300,
+       "text": "Σ wₘₖₜ: the market's own risk",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Delta is a single risk-aversion number, calibrated from the market portfolio's own return and variance. And Pi, the result, is the starting belief everything else updates.",
+     "do": [
+      {
+       "reveal": "p",
+       "part": "d"
+      },
+      {
+       "hl": "p",
+       "part": "d",
+       "tone": "purple"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 340,
+       "text": "δ: one risk-aversion number",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "hl": "p",
+       "part": "pi",
+       "tone": "green"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 385,
+       "text": "Π: the prior, what the market believes",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A few views, each with a confidence",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the investor is asked for something far smaller and more honest. Not a return for every asset. Just a handful of specific views, each with a stated confidence.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the prior, plus your views",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "pr",
+       "x": 40,
+       "y": 70,
+       "w": 260,
+       "h": 90,
+       "text": "prior Π",
+       "sub": "what the market holds",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "box": "vw",
+       "x": 40,
+       "y": 175,
+       "w": 260,
+       "h": 90,
+       "text": "your view",
+       "sub": "+ a confidence",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For example: I think EURUSD will beat GBPUSD by 2% over the next quarter, and I hold that view with moderate confidence.",
+     "speak": "For example: I think euro dollar will beat sterling dollar by 2 percent over the next quarter, and I hold that view with moderate confidence.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 80,
+       "text": "“EURUSD beats GBPUSD by 2% next quarter”",
+       "sub": "moderate confidence",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "If you watched the Bayesian inference class, you know this shape. The market's belief is the prior. Your view is the new evidence. Blend them by how sure each side is, and you get a posterior.",
+     "do": [
+      {
+       "box": "po",
+       "x": 480,
+       "y": 120,
+       "w": 280,
+       "h": 90,
+       "text": "posterior",
+       "sub": "fed to the optimiser",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "pr",
+        "po"
+       ],
+       "tone": "green"
+      },
+      {
+       "arrow": [
+        "vw",
+        "po"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That posterior, never the raw prior alone and never the raw view alone, is what goes into the step 3 optimiser.",
+     "do": [
+      {
+       "pulse": "po"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "everything you have no view on stays at the market's value",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Blend by confidence",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the blend in its simplest form, two estimates of the same thing. Each is weighted by its precision, which is one over its variance. More certain means more pull.",
+     "do": [
+      {
+       "eq": "b",
+       "x": 400,
+       "y": 60,
+       "size": 30,
+       "parts": [
+        [
+         "μpost = ",
+         "l"
+        ],
+        [
+         "(μ₀/σ₀² + μ₁/σ₁²)",
+         "top",
+         "amber"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "(1/σ₀² + 1/σ₁²)",
+         "bot",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 105,
+       "text": "μ₀ = market, μ₁ = your view · precision = 1/σ²",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Say the market implies 5%, you think 7%, and your view gets 40% of the total precision. That's 40% confidence. The blend moves 40% of the way: 5 plus 0.4 times 2 is 5.8%.",
+     "speak": "Say the market implies 5 percent, you think 7 percent, and your view gets 40 percent of the total precision. That's 40 percent confidence. The blend moves 40 percent of the way: 5 plus nought point four times 2 is 5 point eight percent.",
+     "do": [
+      {
+       "chart": "d",
+       "x": 80,
+       "y": 130,
+       "w": 640,
+       "h": 300,
+       "title": "posterior return vs how confident you are",
+       "xd": [
+        0,
+        100
+       ],
+       "yd": [
+        4.6,
+        7.4
+       ],
+       "yt": [
+        [
+         5,
+         "5%"
+        ],
+        [
+         6,
+         "6%"
+        ],
+        [
+         7,
+         "7%"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0%"
+        ],
+        [
+         40,
+         "40%"
+        ],
+        [
+         100,
+         "100%"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "dl",
+       "chart": "d",
+       "pts": [
+        [
+         0,
+         5.0
+        ],
+        [
+         10,
+         5.2
+        ],
+        [
+         20,
+         5.4
+        ],
+        [
+         30,
+         5.6
+        ],
+        [
+         40,
+         5.8
+        ],
+        [
+         50,
+         6.0
+        ],
+        [
+         60,
+         6.2
+        ],
+        [
+         70,
+         6.4
+        ],
+        [
+         80,
+         6.6
+        ],
+        [
+         90,
+         6.8
+        ],
+        [
+         100,
+         7.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400,
+       "width": 3
+      },
+      {
+       "dot": "d0",
+       "chart": "d",
+       "at": [
+        0,
+        5
+       ],
+       "text": "market 5%",
+       "tone": "green",
+       "dx": 10,
+       "dy": 22,
+       "anchor": "start"
+      },
+      {
+       "dot": "d4",
+       "chart": "d",
+       "at": [
+        40,
+        5.8
+       ],
+       "text": "5.8%",
+       "tone": "amber",
+       "dx": 10,
+       "dy": 24,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "A modest view gives a modest tilt. And at full confidence? You get your raw 7%, which is exactly what plain Markowitz does with every single forecast.",
+     "speak": "A modest view gives a modest tilt. And at full confidence? You get your raw 7 percent, which is exactly what plain Markowitz does with every single forecast.",
+     "do": [
+      {
+       "dot": "d10",
+       "chart": "d",
+       "at": [
+        100,
+        7
+       ],
+       "text": "raw view = raw Markowitz",
+       "tone": "red",
+       "dx": -14,
+       "dy": -16,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Confidence is the lever. Raw Markowitz is just Black-Litterman with every dial turned to 100%.",
+     "speak": "Confidence is the lever. Raw Markowitz is just Black Litterman with every dial turned to 100 percent.",
+     "do": [
+      {
+       "pulse": "d10"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The master formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The full version, with many assets and many views, is the model's master formula. It looks frightening. It's the same blend, in matrix form.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the same blend, in matrix form",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 110,
+       "size": 26,
+       "parts": [
+        [
+         "E[R] = [",
+         "o"
+        ],
+        [
+         "(τΣ)⁻¹",
+         "p1",
+         "green"
+        ],
+        [
+         " + ",
+         "a"
+        ],
+        [
+         "PᵀΩ⁻¹P",
+         "v1",
+         "amber"
+        ],
+        [
+         "]⁻¹ [",
+         "c"
+        ],
+        [
+         "(τΣ)⁻¹Π",
+         "p2",
+         "green"
+        ],
+        [
+         " + ",
+         "b"
+        ],
+        [
+         "PᵀΩ⁻¹Q",
+         "v2",
+         "amber"
+        ],
+        [
+         "]",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Tau times Sigma is the prior's uncertainty, a scaled-down covariance matrix. The prior Pi gets weighted by its inverse, its precision.",
+     "do": [
+      {
+       "hl": "m",
+       "part": [
+        "p1",
+        "p2"
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "k1",
+       "x": 40,
+       "y": 170,
+       "w": 340,
+       "h": 80,
+       "text": "τΣ",
+       "sub": "how unsure the prior is",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Q is the list of view returns, like EURUSD beating GBPUSD by 2%. P is the pick matrix: which instruments each view touches. And capital Omega is the confidence matrix, how sure you are of each view.",
+     "speak": "Q is the list of view returns, like euro dollar beating sterling dollar by 2 percent. P is the pick matrix: which instruments each view touches. And capital Omega is the confidence matrix, how sure you are of each view.",
+     "do": [
+      {
+       "hl": "m",
+       "part": [
+        "v1",
+        "v2"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "k2",
+       "x": 420,
+       "y": 170,
+       "w": 340,
+       "h": 80,
+       "text": "Q, P",
+       "sub": "the views, what they touch",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "box": "k3",
+       "x": 420,
+       "y": 270,
+       "w": 340,
+       "h": 80,
+       "text": "Ω",
+       "sub": "how sure of each view",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Precision-weighted prior plus precision-weighted views, divided by total precision. The same 5, 7 and 5.8 arithmetic, for a whole basket at once.",
+     "speak": "Precision-weighted prior plus precision-weighted views, divided by total precision. The same 5, 7 and 5 point eight arithmetic, for a whole basket at once.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "box": "k4",
+       "x": 40,
+       "y": 270,
+       "w": 340,
+       "h": 80,
+       "text": "same as 5%, 7% → 5.8%",
+       "sub": "for every asset at once",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "This is what tames step 4. A strong view on one pair is no longer an exact fact in a vacuum. It's blended with the market's belief about that pair, and everything correlated with it.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "the input is anchored, so the output stops jumping",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One view, two portfolios",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's scenario. A trader thinks the Australian dollar will beat the New Zealand dollar by about 1.5% next quarter, with moderate confidence. An ordinary view.",
+     "speak": "Here's the lesson's scenario. A trader thinks the Australian dollar will beat the New Zealand dollar by about 1 point five percent next quarter, with moderate confidence. An ordinary view.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "“AUD beats NZD by 1.5%, moderate confidence”",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fed into raw Markowitz, with every other return left at zero, it produces a large long AUD and a large short NZD. Far bigger than moderate confidence should mean.",
+     "do": [
+      {
+       "box": "raw",
+       "x": 40,
+       "y": 80,
+       "w": 340,
+       "h": 110,
+       "text": "raw Markowitz",
+       "sub": "huge long AUD, huge short NZD",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fed into Black-Litterman, it gives a real but moderate tilt. Same view, same trader. Why such a different answer? Pause and decide.",
+     "speak": "Fed into Black Litterman, it gives a real but moderate tilt. Same view, same trader. Why such a different answer? Pause and decide.",
+     "ask": {
+      "q": "Same moderate view on AUD against NZD. Why does raw Markowitz go extreme while Black-Litterman tilts moderately?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "bl",
+       "x": 420,
+       "y": 80,
+       "w": 340,
+       "h": 110,
+       "text": "Black-Litterman",
+       "sub": "a moderate tilt",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The raw optimiser can't represent moderate confidence at all. It only takes a point estimate. With nothing else in the input to compete, it treats 1.5% as certain and sizes to exploit it fully.",
+     "speak": "The raw optimiser can't represent moderate confidence at all. It only takes a point estimate. With nothing else in the input to compete, it treats 1 point five percent as certain and sizes to exploit it fully.",
+     "do": [
+      {
+       "note": "r1",
+       "x": 210,
+       "y": 225,
+       "text": "no word for “moderate”",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Black-Litterman needs a confidence, and blends the view with the market's prior for the whole basket. A moderate view pulls only partway. A high-confidence version would tilt further, a low one less.",
+     "speak": "Black Litterman needs a confidence, and blends the view with the market's prior for the whole basket. A moderate view pulls only partway. A high-confidence version would tilt further, a low one less.",
+     "do": [
+      {
+       "note": "g1",
+       "x": 590,
+       "y": 225,
+       "text": "tilt grows with confidence",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "box": "k",
+       "x": 110,
+       "y": 290,
+       "w": 580,
+       "h": 90,
+       "text": "size scales with how sure you are",
+       "sub": "the raw optimiser has no such dial",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "This wasn't just a classroom worry. By the 1980s, Markowitz's 1952 framework was taught everywhere, and computers made it cheap to run.",
+     "speak": "This wasn't just a classroom worry. By the nineteen eighties, Markowitz's nineteen fifty two framework was taught everywhere, and computers made it cheap to run.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from the frontier to the waste-paper basket",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "h1",
+       "x": 30,
+       "y": 75,
+       "w": 235,
+       "h": 100,
+       "text": "1952",
+       "sub": "Markowitz's frontier",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 283,
+       "y": 75,
+       "w": 235,
+       "h": 100,
+       "text": "1980s",
+       "sub": "weights nobody signs",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Managers who fed it real forecasts got huge long and short positions, weights that jumped with every revision, and allocations no committee would sign.",
+     "do": [
+      {
+       "pulse": "h2"
+      }
+     ]
+    },
+    {
+     "say": "Michaud named it error maximisation in 1989. In 1993, Chopra and Ziemba found errors in expected returns mattered roughly ten times as much as errors in variances.",
+     "speak": "Mee-show named it error maximisation in nineteen eighty nine. In nineteen ninety three, Chopra and Ziemba found errors in expected returns mattered roughly ten times as much as errors in variances.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 536,
+       "y": 75,
+       "w": 235,
+       "h": 100,
+       "text": "1989 · 1993",
+       "sub": "named · 10× costlier",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "At Goldman Sachs around 1990, Black and Litterman were working with clients in global bonds and currencies who kept hitting this wall. Their fix came out as a Goldman paper in 1990, then in a journal in 1992.",
+     "speak": "At Goldman Sachs around nineteen ninety, Black and Litterman were working with clients in global bonds and currencies who kept hitting this wall. Their fix came out as a Goldman paper in nineteen ninety, then in a journal in nineteen ninety two.",
+     "do": [
+      {
+       "box": "h4",
+       "x": 30,
+       "y": 200,
+       "w": 360,
+       "h": 100,
+       "text": "1990 · 1992",
+       "sub": "Black-Litterman at Goldman",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And the blunt verdict came in 2009. DeMiguel, Garlappi and Uppal ran fourteen optimisation models against simply holding equal weights, across seven datasets. None consistently beat equal weights out of sample.",
+     "speak": "And the blunt verdict came in two thousand and nine. De Miguel, Garlappi and Uppal ran fourteen optimisation models against simply holding equal weights, across seven datasets. None consistently beat equal weights out of sample.",
+     "do": [
+      {
+       "box": "h5",
+       "x": 410,
+       "y": 200,
+       "w": 360,
+       "h": 100,
+       "text": "2009",
+       "sub": "14 models vs 1/N: none won",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "By their estimate, beating equal weights with 25 assets needed thousands of months of data. Far more history than any market has.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 350,
+       "text": "25 assets: thousands of months of data needed",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "the maths was right; the inputs were the weak link",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A committee drill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's drill. It's around 1990, and you run a global bond and currency book. The optimiser's weights are extreme and jump when you revise a forecast. The committee meets tomorrow.",
+     "speak": "Now the lesson's drill. It's around nineteen ninety, and you run a global bond and currency book. The optimiser's weights are extreme and jump when you revise a forecast. The committee meets tomorrow.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what do you take to the committee?",
+       "size": 24,
+       "tone": "amber"
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "the output as it is",
+       "sub": "the maths is right",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "same forecasts,",
+       "sub": "plus tight position limits",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c3",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "start from the market",
+       "sub": "move only where you hold a view",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "c4",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "refine every forecast",
+       "sub": "to two decimal places",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Taking the output as it stands fails. The maths is right for exact inputs, and your forecasts aren't exact. Those corners are noise, not conviction.",
+     "do": [
+      {
+       "cross": "c1"
+      }
+     ]
+    },
+    {
+     "say": "Extra decimals aren't extra accuracy. More precise-looking guesses leave the optimiser just as sensitive.",
+     "do": [
+      {
+       "cross": "c4"
+      }
+     ]
+    },
+    {
+     "say": "Position limits stop the worst corners, which is why desks used them. But the answer then sits on whatever limits you chose, and still jumps around. It hides the problem rather than fixing the input.",
+     "do": [
+      {
+       "dim": "c2"
+      }
+     ]
+    },
+    {
+     "say": "The sound answer is Black and Litterman's. Start from the returns the market's own holdings imply, and move only where you hold a view, by as much as your confidence justifies.",
+     "do": [
+      {
+       "pulse": "c3"
+      },
+      {
+       "box": "ok",
+       "x": 150,
+       "y": 305,
+       "w": 500,
+       "h": 90,
+       "text": "a sensible prior + sized nudges",
+       "sub": "a modest view, a modest tilt",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Even fixed, the theory has limits. The frontier is derived as if returns and covariances were known. In practice they're estimated, and the optimiser has no term for estimation error. It treats its own noise as signal.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where the textbook version breaks",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 100,
+       "text": "inputs are estimates",
+       "sub": "noise read as signal",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The more assets, the worse it gets. The number of inputs grows with N-squared, the number of assets times itself, while the history to estimate them doesn't.",
+     "speak": "The more assets, the worse it gets. The number of inputs grows with N squared, the number of assets times itself, while the history to estimate them doesn't.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 410,
+       "y": 80,
+       "w": 350,
+       "h": 100,
+       "text": "inputs grow with N²",
+       "sub": "history doesn't",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Black-Litterman repairs the input side. But it inherits a single-period, frictionless setting, with no trading costs.",
+     "speak": "Black Litterman repairs the input side. But it inherits a single-period, frictionless setting, with no trading costs.",
+     "do": [
+      {
+       "box": "b3",
+       "x": 40,
+       "y": 200,
+       "w": 350,
+       "h": 100,
+       "text": "one period, no costs",
+       "sub": "still assumed",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And it still needs a stated confidence that nobody measures directly.",
+     "do": [
+      {
+       "box": "b4",
+       "x": 410,
+       "y": 200,
+       "w": 350,
+       "h": 100,
+       "text": "confidence Ω",
+       "sub": "nobody measures it",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In practice, essentially nobody trades raw Markowitz on raw forecasts. It wouldn't survive a risk committee.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what real desks actually run",
+       "size": 26,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "They use some mix of three tools. One: Black-Litterman or a similar shrinkage method, to calm the return inputs before they reach the optimiser.",
+     "speak": "They use some mix of three tools. One: Black Litterman or a similar shrinkage method, to calm the return inputs before they reach the optimiser.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 30,
+       "y": 80,
+       "w": 235,
+       "h": 130,
+       "text": "Black-Litterman\nor shrinkage",
+       "sub": "calm the inputs",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two: hard constraints. Cap any single position, or cap how far the optimiser can move from a benchmark or from last period's holdings.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 283,
+       "y": 80,
+       "w": 235,
+       "h": 130,
+       "text": "hard caps on\nsize & turnover",
+       "sub": "limit the swings",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three: skip expected returns entirely. Risk parity or minimum-variance-only portfolios use just the more stable covariance matrix. Less optimal on paper, far more robust.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 536,
+       "y": 80,
+       "w": 235,
+       "h": 130,
+       "text": "risk parity /\nmin-variance",
+       "sub": "no return guesses",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Black-Litterman is popular at macro desks because a manager states only the two or three views they really hold. Everything else stays at its market value, a far better default than zero.",
+     "speak": "Black Litterman is popular at macro desks because a manager states only the two or three views they really hold. Everything else stays at its market value, a far better default than zero.",
+     "do": [
+      {
+       "box": "k",
+       "x": 60,
+       "y": 240,
+       "w": 680,
+       "h": 80,
+       "text": "a few real views; the rest stays at equilibrium",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And confidence is a separate lever from the view itself. That's the same idea as the Kelly class: size should track how sure you are, not just which way you lean.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "confidence sets the tilt, like Kelly sets the size",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Five ways this goes wrong in practice. One: trusting raw optimiser output as if the inputs were exact. If the answer looks surprisingly extreme, the inputs were more uncertain than the model was told. It hasn't found a hidden edge.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "five pitfalls",
+       "size": 26,
+       "tone": "red"
+      },
+      {
+       "box": "p1",
+       "x": 30,
+       "y": 72,
+       "w": 360,
+       "h": 80,
+       "text": "1) extreme = hidden edge",
+       "sub": "no: uncertain inputs",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: treating Black-Litterman as a free pass on view quality. A confident but wrong view still pulls the answer the wrong way. Black-Litterman just stops that pull becoming an absurd position size.",
+     "speak": "Two: treating Black Litterman as a free pass on view quality. A confident but wrong view still pulls the answer the wrong way. Black Litterman just stops that pull becoming an absurd position size.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 72,
+       "w": 360,
+       "h": 80,
+       "text": "2) blending ≠ a good view",
+       "sub": "wrong views still pull",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: getting the confidence wrong either way. Too confident, and it slides back toward raw Markowitz. Too timid, and the view barely moves anything. Different reasonable choices of tau and Omega give different answers.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 30,
+       "y": 172,
+       "w": 360,
+       "h": 80,
+       "text": "3) Ω too sure or too timid",
+       "sub": "a real calibration burden",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: ignoring costs and turnover. Both frameworks are single-period and frictionless. Re-optimise every period without a turnover penalty, and you chase noisy shifts at real cost.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 172,
+       "w": 360,
+       "h": 80,
+       "text": "4) ignoring turnover",
+       "sub": "chasing noise costs money",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Five, a currency wrinkle. Equities have market-cap weights to reverse-engineer Pi from; FX has no single equivalent. Net positioning, central-bank reserves or equal weights can stand in, but each is an assumption to state openly.",
+     "speak": "Five, a currency wrinkle. Equities have market-cap weights to reverse-engineer Pi from; F X has no single equivalent. Net positioning, central-bank reserves or equal weights can stand in, but each is an assumption to state openly.",
+     "do": [
+      {
+       "box": "p5",
+       "x": 150,
+       "y": 272,
+       "w": 500,
+       "h": 90,
+       "text": "5) FX has no “market portfolio”",
+       "sub": "choose a stand-in, and say which",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk found? Here, the honest answer is: this hasn't been tested. The desk's evidence ledger has no entry for it, so the lesson's not-tested box still stands.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on this desk",
+       "size": 26,
+       "tone": "blue"
+      },
+      {
+       "box": "nt",
+       "x": 100,
+       "y": 70,
+       "w": 600,
+       "h": 90,
+       "text": "optimiser vs equal weights: not tested",
+       "sub": "no ledger entry yet",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Every strategy here is single-instrument. The desk already builds covariance matrices to count a basket's independent bets. But no optimiser has been run against simple baselines on desk data.",
+     "do": [
+      {
+       "box": "have",
+       "x": 40,
+       "y": 185,
+       "w": 340,
+       "h": 90,
+       "text": "have: covariance tools",
+       "sub": "describes concentration",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "miss",
+       "x": 420,
+       "y": 185,
+       "w": 340,
+       "h": 90,
+       "text": "missing: a tested optimiser",
+       "sub": "would prescribe weights",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The lesson lays out the test. Use the desk's daily sleeve returns, one stream per strategy. Estimate on a rolling 36-month window with no look-ahead, rebalance monthly, and charge costs on turnover.",
+     "do": [
+      {
+       "box": "how",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 70,
+       "text": "rolling 36 months · monthly rebalance · costs on turnover",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It passes only if its Sharpe ratio beats both equal weights and an equal-risk book, with a Ledoit-Wolf test p-value below 0.05. With only a few sleeves and a few years, it may be too noisy to tell them apart.",
+     "speak": "It passes only if its Sharpe ratio beats both equal weights and an equal-risk book, with a Ledwah Wolf test p-value below nought point nought five. With only a few sleeves and a few years, it may be too noisy to tell them apart.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "must beat 1/N and equal risk; it may be too noisy to tell",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Meanwhile, the Combined Book Explorer on the desk weights the sleeves by equal weight, risk parity or max Sharpe. Switch between them and watch how much the max-Sharpe weights move. Description, not advice.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 432,
+       "text": "on the desk: Combined Book Explorer",
+       "size": 18,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Portfolio risk is a quadratic form, w transpose Sigma w, not an average. The cross term is where diversification lives.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "risk = wᵀΣw: the cross term diversifies",
+       "sub": "the frontier is the least risk at each return",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Raw Markowitz takes every forecast as exact. A half-point nudge moved the risky weight from 37.55% to 47.88%. That's error maximisation.",
+     "speak": "Raw Markowitz takes every forecast as exact. A half-point nudge moved the risky weight from 37 point five five percent to 47 point eight eight percent. That's error maximisation.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "+0.5 pt guess → +10 pts weight",
+       "sub": "error maximisation",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Black-Litterman starts from what the market already holds, and moves toward your view only as far as your confidence allows. 5%, a 7% view, 40% confidence: 5.8%.",
+     "speak": "Black Litterman starts from what the market already holds, and moves toward your view only as far as your confidence allows. 5 percent, a 7 percent view, 40 percent confidence: 5 point eight percent.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "prior Π + views × confidence",
+       "sub": "5% and 7% at 40% → 5.8%",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live tangency calculator, practice rounds and the frontier chart. The maths of diversification is right. Your return forecasts are the weak link. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: live calculator, practice rounds, frontier chart",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

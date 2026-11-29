@@ -358,6 +358,13 @@
    "lesson": "lessons/market-microstructure.html"
   },
   {
+   "slug": "markowitz-black-litterman",
+   "title": "Markowitz and Black-Litterman, from scratch",
+   "minutes": 21,
+   "blurb": "Why mixing assets can cut risk, why the optimiser that builds on that idea swings wildly on tiny guesses, and how Black-Litterman anchors it to the market. No maths background needed.",
+   "lesson": "lessons/markowitz-black-litterman.html"
+  },
+  {
    "slug": "merton-jump-diffusion",
    "title": "Merton jump-diffusion, from scratch",
    "minutes": 18,
