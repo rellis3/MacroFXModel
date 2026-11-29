@@ -264,6 +264,8 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
     rolesHash: createHash('sha1').update(roles.map(r => `${r.id}\n${r.body}`).sort().join('\n')).digest('hex').slice(0, 12),
     calls: allAttempts.length,
     usage,
+    // the mids the plans were built from (js/planBuilder.js): also where the bias record starts each call (js/biasRecord.js)
+    ...(Object.keys(px).length ? { pricesAtPublication: px } : {}),
     ...(counter.resumed ? { resumed: { stages: counter.resumed } } : {}),
     // prereg A10: whether the rulings read the analyst scorecard this morning, and as of which scored day
     ...(trackRecord ? { trackRecord: { asOf: trackRecord.asOf ?? null, days: trackRecord.days ?? 0, read: ['global_manager', 'currency_manager', 'head_of_desk'].filter((_, i) => [trackRecord.global, trackRecord.currency, trackRecord.head][i]) } } : {}),

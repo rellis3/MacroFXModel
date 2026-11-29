@@ -325,6 +325,7 @@ import { EVENING_V2_ADDENDUM as _EV2_ADD } from './js/eveningPromptV2.js';
 import { moveTiming as _efTiming, timingText as _efTimingText, releasesText as _efReleases, headlinesText as _efHeadlines, ratesText as _efRates, pastEvents as _efPast, RATE_SERIES as _EF_RATES } from './js/eveningFacts.js';
 import { runDesk as _runDesk, runSummary as _deskRunSummary } from './js/deskRun.js';
 import { engineSections as _deskEngineSections } from './js/deskEngines.js';
+import { biasRecord as _biasRecord, HORIZONS as _BR_HORIZONS } from './js/biasRecord.js';
 import { compareBooks as _deskCompareBooks, consistencyText as _deskConsistencyText } from './js/deskConsistency.js';
 import { COST_REPORT_URL as _AC_URL, costReportQuery as _acQuery, parseCostReport as _acParse, dayFlag as _acFlag } from './js/anthropicCost.js';   // Anthropic's own daily cost figures (Admin API)
 import { alertStep as _spAlertStep, alertText as _spAlertText, addCall as _spAdd, emptyDay as _spEmpty, mergeDays as _spMerge, daySummary as _spSummary, capCheck as _spCap, callerFromStack as _spCaller, utcDay as _spDay, LIST_PRICES as _SP_PRICES } from './js/aiSpend.js';   // the model-spend ledger (KV, by day and caller)
@@ -5183,6 +5184,26 @@ app.post('/api/desk-run', (req, res) => {
   const job = _drStart('manual', req.query?.mode === 'quick' ? 'quick' : 'full');
   if (!job) return res.status(409).json({ ok: false, error: 'a desk run is already running', job: _drJob });
   res.status(202).json({ ok: true, job });
+});
+// GET /api/desk-bias-record: how each currency's bias in the saved books fared over the next 1, 5 and 20 sessions (js/biasRecord.js).
+// Descriptive; built from the saved runs (book biases, each day's opens, the price at publication where stored); cached for an hour.
+let _brCache = null;
+app.get('/api/desk-bias-record', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    if (_brCache && Date.now() - _brCache.at < 3_600_000) return res.json(_brCache.body);
+    const idx = (await _drLoadIndex()).filter(r => r.headOk && r.mode === 'full').slice(-120);
+    const days = [];
+    for (const r of idx) {
+      const run = await _drLoad(r.date);
+      if (!run?.head?.ok) continue;
+      const open = Object.fromEntries(Object.entries(run.head.book.instruments ?? {}).map(([n, c]) => [n, c.levels?.open]).filter(([, v]) => Number.isFinite(v)));
+      days.push({ date: run.date, biases: Object.fromEntries(Object.entries(run.head.book.currencies ?? {}).map(([c, v]) => [c, v?.bias ?? 0])), open, atPublication: run.pricesAtPublication ?? null });
+    }
+    const body = { ok: true, ..._biasRecord(days), horizons: _BR_HORIZONS, note: 'descriptive: a hit is the currency moving the bias\'s way against the other seven; no skill is claimed under 20 calls' };
+    _brCache = { at: Date.now(), body };
+    res.json(body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // Consistency trial (owner 2026-11-29): the desk run twice on one saved morning's pack, the same inputs both times, saved under
 // desk_run_trial_<date> and never as the day's book. Measures how much of the day-to-day churn is the model's own noise
