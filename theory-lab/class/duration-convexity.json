@@ -1,0 +1,4086 @@
+{
+ "slug": "duration-convexity",
+ "title": "Duration and convexity, from scratch",
+ "lesson": "lessons/duration-convexity.html",
+ "minutes": 18,
+ "blurb": "How far a bond's price moves when yields move, why a straight-line guess always undersells it, and how SVB learned the limits. No maths background needed.",
+ "sources": [
+  "lessons/duration-convexity.html",
+  "js/deskEvidence.js: none (lesson marked 'Not tested here'; no ledger entry)"
+ ],
+ "scenes": [
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the bond pricing and yield to maturity class, we saw two facts. When yields go up, bond prices go down. And the link between them is a curve, not a straight line.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two questions left over",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "f1",
+       "x": 60,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "yields up → prices down",
+       "size": 22,
+       "sub": "from bond pricing",
+       "tone": "blue"
+      },
+      {
+       "box": "f2",
+       "x": 410,
+       "y": 80,
+       "w": 330,
+       "h": 90,
+       "text": "the link is a curve",
+       "size": 22,
+       "sub": "not a straight line",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That left two questions open on purpose. First: how much does the price move, for a given move in yield? Second: how good is a straight-line guess of that move?",
+     "do": [
+      {
+       "box": "q1",
+       "x": 60,
+       "y": 200,
+       "w": 330,
+       "h": 100,
+       "text": "1. how much does it move?",
+       "size": 22,
+       "sub": "→ duration",
+       "tone": "amber"
+      },
+      {
+       "box": "q2",
+       "x": 410,
+       "y": 200,
+       "w": 330,
+       "h": 100,
+       "text": "2. is a straight line good?",
+       "size": 22,
+       "sub": "→ convexity",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Duration answers the first question. Convexity tells you exactly how wrong that first answer is, and fixes most of the error. Together they are the most-used risk measure in fixed income, the world of bonds.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 345,
+       "text": "every bond position on a rates desk is sized in duration",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And neither is a special bond trick. They're the first two terms of a Taylor series: a straight-line guess, then a correction for the bend.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "duration = term 1,  convexity = term 2",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How long do you wait?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's start with a picture. Here are two bonds. Both end in ten years.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how long until you get your money back?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "z",
+       "x": 60,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "A: zero coupon",
+       "size": 21,
+       "sub": "nothing until year 10",
+       "tone": "blue"
+      },
+      {
+       "box": "cpn",
+       "x": 410,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "B: generous coupon",
+       "size": 21,
+       "sub": "pays every year along the way",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Bond A is a zero-coupon bond. It pays nothing at all until year ten, then one lump sum. Bond B pays a generous coupon, a regular interest payment, every single year.",
+     "do": [
+      {
+       "icon": "ck",
+       "name": "clock",
+       "x": 350,
+       "y": 215,
+       "s": 0.8,
+       "label": "rates change",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now, suppose interest rates change. Which bond's value is more exposed? Bond A. Every dollar of it is tied up ten years away, open to whatever happens to rates until then.",
+     "do": [
+      {
+       "pulse": "z"
+      },
+      {
+       "note": "na",
+       "x": 225,
+       "y": 360,
+       "text": "all its money is far away",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Bond B gets some money back early, so less of its value is waiting out there. Duration captures this: the average wait for the bond's money, with each payment weighted by its worth.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 575,
+       "y": 360,
+       "text": "some money comes back early",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "nd",
+       "x": 400,
+       "y": 410,
+       "text": "duration = the weighted average wait",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The seesaw",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real bond we'll use all class. It's the same one from the bond pricing class. Five years, a 4% coupon, so $40 a year, on $1,000 face value. At a 5% yield, it costs $956.71.",
+     "speak": "Now the real bond we'll use all class. It's the same one from the bond pricing class. Five years, a 4 percent coupon, so 40 dollars a year, on 1000 dollars face value. At a 5 percent yield, it costs 956 dollars 71.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "each payment, at today's value",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "pv",
+       "x": 50,
+       "y": 70,
+       "w": 480,
+       "h": 350,
+       "title": "present value of each payment, $",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        900
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         400,
+         "$400"
+        ],
+        [
+         800,
+         "$800"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "yr 1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "pl": 52
+      }
+     ]
+    },
+    {
+     "say": "Each bar is one payment, shrunk to what it's worth today. The four coupons are worth $38.10, $36.28, $34.55 and $32.91. The last payment, coupon plus face value, is worth $814.87.",
+     "speak": "Each bar is one payment, shrunk to what it's worth today. The four coupons are worth 38 dollars 10, 36 dollars 28, 34 dollars 55 and 32 dollars 91. The last payment, coupon plus face value, is worth 814 dollars 87.",
+     "do": [
+      {
+       "bars": "pb",
+       "chart": "pv",
+       "data": [
+        [
+         1,
+         38.1,
+         "38.10",
+         "blue"
+        ],
+        [
+         2,
+         36.28,
+         "36.28",
+         "blue"
+        ],
+        [
+         3,
+         34.55,
+         "34.55",
+         "blue"
+        ],
+        [
+         4,
+         32.91,
+         "32.91",
+         "blue"
+        ],
+        [
+         5,
+         814.87,
+         "814.87",
+         "amber"
+        ]
+       ],
+       "bw": 44
+      }
+     ]
+    },
+    {
+     "say": "Picture these bars sitting on a seesaw laid along the timeline. Where would it balance? Not at year five. The small coupons pull the balance point a little toward today.",
+     "do": [
+      {
+       "dot": "bal",
+       "chart": "pv",
+       "at": [
+        4.62,
+        0
+       ],
+       "text": "balance point: 4.62",
+       "tone": "red",
+       "dx": -6,
+       "dy": -110,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "That balance point is the Macaulay duration. For this bond, it sits at about 4.62 years.",
+     "speak": "That balance point is the Macaulay duration. For this bond, it sits at about 4 point six two years.",
+     "do": [
+      {
+       "box": "dm",
+       "x": 560,
+       "y": 110,
+       "w": 210,
+       "h": 110,
+       "text": "Macaulay\nduration",
+       "size": 22,
+       "sub": "≈ 4.62 years",
+       "tone": "amber"
+      },
+      {
+       "box": "mt",
+       "x": 560,
+       "y": 250,
+       "w": 210,
+       "h": 100,
+       "text": "maturity",
+       "size": 22,
+       "sub": "5 years",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Macaulay duration, built",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's write that down, one piece at a time. We'll call it D Mac, for Macaulay duration.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a weighted-average payment date",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "m",
+       "x": 400,
+       "y": 110,
+       "size": 36,
+       "parts": [
+        [
+         "D ",
+         "D"
+        ],
+        [
+         "Mac",
+         "sub"
+        ],
+        [
+         " = ",
+         "eq"
+        ],
+        [
+         "Σ ",
+         "sig",
+         null,
+         true
+        ],
+        [
+         "t",
+         "t",
+         null,
+         true
+        ],
+        [
+         " × ",
+         "x",
+         null,
+         true
+        ],
+        [
+         "PV(CFₜ) / P",
+         "w",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "First, t. That's how many years away a payment arrives. One, two, three, four, five.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "t"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": "t",
+       "tone": "blue"
+      },
+      {
+       "note": "nt",
+       "x": 230,
+       "y": 175,
+       "text": "t: when it arrives, in years",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Next, the weight. P V of C F t is the present value of the cash flow at time t: what that one payment is worth today. Divide it by the price P, and you get its share of the whole bond.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": [
+        "x",
+        "w"
+       ]
+      },
+      {
+       "hl": "m",
+       "part": "w",
+       "tone": "amber"
+      },
+      {
+       "note": "nw",
+       "x": 560,
+       "y": 175,
+       "text": "the weight: its share of the price",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then the big sigma means add up across every payment. Multiply each date by its weight, and add.",
+     "do": [
+      {
+       "reveal": "m",
+       "part": "sig"
+      },
+      {
+       "hl": "m",
+       "part": "sig",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "All the weights are positive, and they add up to exactly one, because together they make up the whole price. So this is a true weighted average, just like an average of data points, where the points are dates.",
+     "do": [
+      {
+       "hl": "m"
+      },
+      {
+       "box": "ws",
+       "x": 150,
+       "y": 230,
+       "w": 500,
+       "h": 110,
+       "text": "weights add up to 1",
+       "size": 24,
+       "sub": "→ a true weighted average of dates",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Working it out",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the arithmetic. Multiply each payment's present value by its own year. 1 times 38.10. 2 times 36.28. And so on, up to 5 times 814.87.",
+     "speak": "Now the arithmetic. Multiply each payment's present value by its own year. 1 times 38 point one. 2 times 36 point two eight. And so on, up to 5 times 814 point eight seven.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the worked bond: 5 years, 4%, at 5%",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "38.10 + 72.56 + 103.66 + 131.63 + 4,074.34",
+       "size": 22,
+       "sub": "= 4,420.29",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Add them up and you get 4,420.29. Divide by the price, $956.71, and you get about 4.62 years.",
+     "speak": "Add them up and you get 4420 point two nine. Divide by the price, 956 dollars 71, and you get about 4 point six two years.",
+     "do": [
+      {
+       "eq": "d1",
+       "x": 400,
+       "y": 215,
+       "size": 34,
+       "parts": [
+        [
+         "D Mac = 4,420.29 ÷ 956.71 ≈ ",
+         "a"
+        ],
+        [
+         "4.62 years",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson's self-test. Why is a coupon bond's Macaulay duration always less than its time to maturity? Pause and decide.",
+     "ask": {
+      "q": "Why is a coupon bond's Macaulay duration always less than its maturity?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because duration is a weighted average of payment dates, and a coupon bond pays some of its money before the end. Those early coupons pull the average forward, here from 5 years to 4.62.",
+     "speak": "Because duration is a weighted average of payment dates, and a coupon bond pays some of its money before the end. Those early coupons pull the average forward, here from 5 years to 4 point six two.",
+     "do": [
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 270,
+       "w": 330,
+       "h": 110,
+       "text": "coupon bond",
+       "size": 20,
+       "sub": "early coupons pull it to 4.62",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Only a zero-coupon bond, with all its weight on one single date, has a duration exactly equal to its maturity. Make this bond's coupon zero, and its Macaulay duration lands on exactly 5.00.",
+     "speak": "Only a zero-coupon bond, with all its weight on one single date, has a duration exactly equal to its maturity. Make this bond's coupon zero, and its Macaulay duration lands on exactly 5.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 410,
+       "y": 270,
+       "w": 330,
+       "h": 110,
+       "text": "zero-coupon bond",
+       "size": 20,
+       "sub": "one payment: duration = 5.00",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From waiting time to price move",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Macaulay duration is measured in years. It's about timing. But a trader wants a price number: if the yield moves, what happens to the price?",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "modified duration",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "hill",
+       "name": "up",
+       "x": 60,
+       "y": 90,
+       "s": 0.9,
+       "label": "how steep, right here?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of a hill. If you know how steep the ground is right where you stand, you can guess how far you'll climb or drop after one small step. Accurate for a small step. Only a guess for a big one.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 230,
+       "y": 95,
+       "w": 510,
+       "h": 90,
+       "text": "steepness here × size of step",
+       "size": 22,
+       "sub": "= a good guess, for a small step",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Modified duration is that steepness. You get it by dividing Macaulay duration by one plus the yield, once.",
+     "do": [
+      {
+       "eq": "mo",
+       "x": 400,
+       "y": 245,
+       "size": 38,
+       "parts": [
+        [
+         "D mod",
+         "dm",
+         "amber"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "D Mac",
+         "dmac"
+        ],
+        [
+         " ÷ ",
+         "d"
+        ],
+        [
+         "(1 + y)",
+         "y",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "For our bond, 4.62 divided by 1.05 is about 4.40.",
+     "speak": "For our bond, 4 point six two divided by 1 point nought five is about 4 point four.",
+     "do": [
+      {
+       "eq": "mo2",
+       "x": 400,
+       "y": 320,
+       "size": 34,
+       "parts": [
+        [
+         "4.62 ÷ 1.05 ≈ ",
+         "a"
+        ],
+        [
+         "4.40",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's the rule of thumb. This bond's price moves about 4.40% for every one-point move in its yield, in the opposite direction.",
+     "speak": "That's the rule of thumb. This bond's price moves about 4 point four percent for every one-point move in its yield, in the opposite direction.",
+     "do": [
+      {
+       "note": "rt",
+       "x": 400,
+       "y": 400,
+       "text": "≈ 4.40% of price per 1-point move in yield",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the one plus y comes from",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "That divide by one plus y falls straight out of calculus. The slope of a curve is its derivative, so let's differentiate the price formula.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "duration is the slope",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "p",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "P = Σ CFₜ (1+y)",
+         "a"
+        ],
+        [
+         "⁻ᵗ",
+         "pw",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Each payment is divided by one plus y, raised to the power t. Differentiate that, and the power t comes down in front, and the power goes up by one.",
+     "do": [
+      {
+       "hl": "p",
+       "part": "pw",
+       "tone": "blue"
+      },
+      {
+       "eq": "dp",
+       "x": 400,
+       "y": 175,
+       "size": 30,
+       "parts": [
+        [
+         "dP/dy = Σ ",
+         "a"
+        ],
+        [
+         "−t",
+         "t",
+         "amber"
+        ],
+        [
+         " CFₜ (1+y)",
+         "b"
+        ],
+        [
+         "⁻ᵗ⁻¹",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Pull out one factor of one plus y. What's left inside is the sum of t times each payment's present value. That's exactly D Mac times P.",
+     "do": [
+      {
+       "hl": "p"
+      },
+      {
+       "eq": "dp2",
+       "x": 400,
+       "y": 250,
+       "size": 30,
+       "parts": [
+        [
+         "= −",
+         "a"
+        ],
+        [
+         "1/(1+y)",
+         "y",
+         "blue"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "D Mac × P",
+         "dp",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And D Mac over one plus y is modified duration. So the slope of the price curve is minus modified duration, times the price. Duration is nothing but that slope, turned into a percentage.",
+     "do": [
+      {
+       "eq": "dp3",
+       "x": 400,
+       "y": 325,
+       "size": 36,
+       "parts": [
+        [
+         "dP/dy = ",
+         "a"
+        ],
+        [
+         "−D mod × P",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "note": "ns",
+       "x": 400,
+       "y": 395,
+       "text": "the slope, as a percentage of price",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The straight-line guess",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Rearrange that, and you get the duration rule, written with deltas. Delta just means a change in.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the duration rule",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 105,
+       "size": 40,
+       "parts": [
+        [
+         "ΔP/P",
+         "lhs"
+        ],
+        [
+         " ≈ ",
+         "e"
+        ],
+        [
+         "−D mod",
+         "d"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "Δy",
+         "dy"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Delta y is the yield move: how far the yield moves from where we measured. Minus D mod is the slope. And delta P over P is the estimate: the predicted percentage change in price.",
+     "do": [
+      {
+       "hl": "r",
+       "part": "dy",
+       "tone": "blue"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 170,
+       "w": 230,
+       "h": 100,
+       "text": "Δy",
+       "size": 22,
+       "sub": "the yield move",
+       "tone": "blue"
+      },
+      {
+       "box": "b2",
+       "x": 285,
+       "y": 170,
+       "w": 230,
+       "h": 100,
+       "text": "−D mod",
+       "size": 22,
+       "sub": "the slope",
+       "tone": "amber"
+      },
+      {
+       "box": "b3",
+       "x": 530,
+       "y": 170,
+       "w": 230,
+       "h": 100,
+       "text": "ΔP/P",
+       "size": 22,
+       "sub": "the estimate",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now try it. The yield rises one full point, from 5% to 6%. That's 100 basis points, where one basis point is a hundredth of a percent.",
+     "speak": "Now try it. The yield rises one full point, from 5 percent to 6 percent. That's 100 basis points, where one basis point is a hundredth of a percent.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 310,
+       "text": "yield 5% → 6%:  Δy = +0.01 (100 basis points)",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Minus 4.40 times 0.01 is minus 4.40%. So the price should fall to $956.71 times 0.956, which is about $914.61.",
+     "speak": "Minus 4 point four times nought point nought one is minus 4 point four percent. So the price should fall to 956 dollars 71 times nought point nine five six, which is about 914 dollars 61.",
+     "do": [
+      {
+       "eq": "ans",
+       "x": 400,
+       "y": 375,
+       "size": 32,
+       "parts": [
+        [
+         "−4.40 × 0.01 = −4.40%  →  ",
+         "a"
+        ],
+        [
+         "$914.61",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Duration is a Taylor term",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the secret from the start of class. A Taylor series is a way to guess a curve's value near a point. Start where you stand: today's price, $956.71.",
+     "speak": "Here's the secret from the start of class. A Taylor series is a way to guess a curve's value near a point. Start where you stand: today's price, 956 dollars 71.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one Taylor term at a time",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "ty",
+       "x": 400,
+       "y": 110,
+       "size": 28,
+       "parts": [
+        [
+         "P(y₀+Δy) ≈ ",
+         "l"
+        ],
+        [
+         "P(y₀)",
+         "p0",
+         "amber"
+        ],
+        [
+         " + P′(y₀) Δy",
+         "p1",
+         null,
+         true
+        ],
+        [
+         " + ½ P″(y₀) (Δy)²",
+         "p2",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "ty",
+       "part": "p0",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then add the slope times the move. That slope is minus D mod times P. So this second piece is duration: the straight-line guess.",
+     "do": [
+      {
+       "reveal": "ty",
+       "part": "p1"
+      },
+      {
+       "hl": "ty",
+       "part": "p1",
+       "tone": "blue"
+      },
+      {
+       "box": "t1",
+       "x": 60,
+       "y": 170,
+       "w": 330,
+       "h": 100,
+       "text": "term 1: the slope",
+       "size": 22,
+       "sub": "= duration",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "And there's a next piece: half the second derivative, times the move squared. The second derivative measures how fast the slope itself changes. That's the bend.",
+     "do": [
+      {
+       "reveal": "ty",
+       "part": "p2"
+      },
+      {
+       "hl": "ty",
+       "part": "p2",
+       "tone": "purple"
+      },
+      {
+       "box": "t2",
+       "x": 410,
+       "y": 170,
+       "w": 330,
+       "h": 100,
+       "text": "term 2: the bend",
+       "size": 22,
+       "sub": "= convexity",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It grows with the square of the move, so it's tiny for a small wiggle and large for a big shock. Duration is simply calculus's straight-line guess, applied to price.",
+     "do": [
+      {
+       "hl": "ty"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 330,
+       "text": "small move: term 2 is tiny",
+       "size": 22,
+       "tone": "green"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 375,
+       "text": "big move: term 2 matters",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the line goes wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's see it. This blue curve is the bond's true price at every yield, from its exact formula. At 5%, it's $956.71.",
+     "speak": "Let's see it. This blue curve is the bond's true price at every yield, from its exact formula. At 5 percent, it's 956 dollars 71.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the curve and its straight line",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "pc",
+       "x": 60,
+       "y": 70,
+       "w": 440,
+       "h": 350,
+       "title": "price of the 5-year, 4% bond",
+       "xd": [
+        1,
+        11
+       ],
+       "yd": [
+        690,
+        1170
+       ],
+       "yt": [
+        [
+         700,
+         "$700"
+        ],
+        [
+         800,
+         "$800"
+        ],
+        [
+         900,
+         "$900"
+        ],
+        [
+         1000,
+         "$1,000"
+        ],
+        [
+         1100,
+         "$1,100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1%"
+        ],
+        [
+         3,
+         "3%"
+        ],
+        [
+         5,
+         "5%"
+        ],
+        [
+         7,
+         "7%"
+        ],
+        [
+         9,
+         "9%"
+        ],
+        [
+         11,
+         "11% yield"
+        ]
+       ],
+       "pl": 58
+      },
+      {
+       "series": "tc",
+       "chart": "pc",
+       "pts": [
+        [
+         1.0,
+         1145.6
+        ],
+        [
+         1.25,
+         1132.49
+        ],
+        [
+         1.5,
+         1119.57
+        ],
+        [
+         1.75,
+         1106.83
+        ],
+        [
+         2.0,
+         1094.27
+        ],
+        [
+         2.25,
+         1081.89
+        ],
+        [
+         2.5,
+         1069.69
+        ],
+        [
+         2.75,
+         1057.66
+        ],
+        [
+         3.0,
+         1045.8
+        ],
+        [
+         3.25,
+         1034.1
+        ],
+        [
+         3.5,
+         1022.58
+        ],
+        [
+         3.75,
+         1011.21
+        ],
+        [
+         4.0,
+         1000.0
+        ],
+        [
+         4.25,
+         988.95
+        ],
+        [
+         4.5,
+         978.05
+        ],
+        [
+         4.75,
+         967.3
+        ],
+        [
+         5.0,
+         956.71
+        ],
+        [
+         5.25,
+         946.25
+        ],
+        [
+         5.5,
+         935.95
+        ],
+        [
+         5.75,
+         925.78
+        ],
+        [
+         6.0,
+         915.75
+        ],
+        [
+         6.25,
+         905.86
+        ],
+        [
+         6.5,
+         896.11
+        ],
+        [
+         6.75,
+         886.49
+        ],
+        [
+         7.0,
+         876.99
+        ],
+        [
+         7.25,
+         867.63
+        ],
+        [
+         7.5,
+         858.39
+        ],
+        [
+         7.75,
+         849.28
+        ],
+        [
+         8.0,
+         840.29
+        ],
+        [
+         8.25,
+         831.42
+        ],
+        [
+         8.5,
+         822.67
+        ],
+        [
+         8.75,
+         814.04
+        ],
+        [
+         9.0,
+         805.52
+        ],
+        [
+         9.25,
+         797.11
+        ],
+        [
+         9.5,
+         788.82
+        ],
+        [
+         9.75,
+         780.63
+        ],
+        [
+         10.0,
+         772.55
+        ],
+        [
+         10.25,
+         764.58
+        ],
+        [
+         10.5,
+         756.71
+        ],
+        [
+         10.75,
+         748.95
+        ],
+        [
+         11.0,
+         741.29
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1800,
+       "width": 3
+      },
+      {
+       "dot": "d0",
+       "chart": "pc",
+       "at": [
+        5,
+        956.71
+       ],
+       "text": "today: 5% → $956.71",
+       "dx": 10,
+       "dy": -14,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "The dashed amber line is the duration guess. It just touches the curve at today's yield, with the same slope. Close to 5%, the two are almost the same.",
+     "speak": "The dashed amber line is the duration guess. It just touches the curve at today's yield, with the same slope. Close to 5 percent, the two are almost the same.",
+     "do": [
+      {
+       "series": "lc",
+       "chart": "pc",
+       "pts": [
+        [
+         1.0,
+         1125.1
+        ],
+        [
+         1.25,
+         1114.57
+        ],
+        [
+         1.5,
+         1104.05
+        ],
+        [
+         1.75,
+         1093.52
+        ],
+        [
+         2.0,
+         1083.0
+        ],
+        [
+         2.25,
+         1072.47
+        ],
+        [
+         2.5,
+         1061.95
+        ],
+        [
+         2.75,
+         1051.43
+        ],
+        [
+         3.0,
+         1040.9
+        ],
+        [
+         3.25,
+         1030.38
+        ],
+        [
+         3.5,
+         1019.85
+        ],
+        [
+         3.75,
+         1009.33
+        ],
+        [
+         4.0,
+         998.8
+        ],
+        [
+         4.25,
+         988.28
+        ],
+        [
+         4.5,
+         977.75
+        ],
+        [
+         4.75,
+         967.23
+        ],
+        [
+         5.0,
+         956.71
+        ],
+        [
+         5.25,
+         946.18
+        ],
+        [
+         5.5,
+         935.66
+        ],
+        [
+         5.75,
+         925.13
+        ],
+        [
+         6.0,
+         914.61
+        ],
+        [
+         6.25,
+         904.08
+        ],
+        [
+         6.5,
+         893.56
+        ],
+        [
+         6.75,
+         883.03
+        ],
+        [
+         7.0,
+         872.51
+        ],
+        [
+         7.25,
+         861.98
+        ],
+        [
+         7.5,
+         851.46
+        ],
+        [
+         7.75,
+         840.94
+        ],
+        [
+         8.0,
+         830.41
+        ],
+        [
+         8.25,
+         819.89
+        ],
+        [
+         8.5,
+         809.36
+        ],
+        [
+         8.75,
+         798.84
+        ],
+        [
+         9.0,
+         788.31
+        ],
+        [
+         9.25,
+         777.79
+        ],
+        [
+         9.5,
+         767.26
+        ],
+        [
+         9.75,
+         756.74
+        ],
+        [
+         10.0,
+         746.22
+        ],
+        [
+         10.25,
+         735.69
+        ],
+        [
+         10.5,
+         725.17
+        ],
+        [
+         10.75,
+         714.64
+        ],
+        [
+         11.0,
+         704.12
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 1400,
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "Move further away, and they peel apart. At a 10% yield, the line says $746. The true price is $773.",
+     "speak": "Move further away, and they peel apart. At a 10 percent yield, the line says 746 dollars. The true price is 773 dollars.",
+     "do": [
+      {
+       "dot": "d10",
+       "chart": "pc",
+       "at": [
+        10,
+        746
+       ],
+       "text": "line $746",
+       "tone": "amber",
+       "dx": -8,
+       "dy": 18,
+       "anchor": "end"
+      },
+      {
+       "dot": "t10",
+       "chart": "pc",
+       "at": [
+        10,
+        773
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "tl",
+       "chart": "pc",
+       "at": [
+        10,
+        850
+       ],
+       "text": "true $773",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "k1",
+       "x": 530,
+       "y": 90,
+       "w": 240,
+       "h": 110,
+       "text": "close to today:",
+       "size": 22,
+       "sub": "line ≈ curve",
+       "tone": "green"
+      },
+      {
+       "box": "k2",
+       "x": 530,
+       "y": 220,
+       "w": 240,
+       "h": 110,
+       "text": "far from today:",
+       "size": 22,
+       "sub": "line too low",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Notice something. The line is below the curve on both sides, whether yields go up or down. Keep that in mind. We'll find out why in a moment.",
+     "do": [
+      {
+       "gap": "gr",
+       "chart": "pc",
+       "top": [
+        [
+         5.0,
+         956.71
+        ],
+        [
+         5.25,
+         946.25
+        ],
+        [
+         5.5,
+         935.95
+        ],
+        [
+         5.75,
+         925.78
+        ],
+        [
+         6.0,
+         915.75
+        ],
+        [
+         6.25,
+         905.86
+        ],
+        [
+         6.5,
+         896.11
+        ],
+        [
+         6.75,
+         886.49
+        ],
+        [
+         7.0,
+         876.99
+        ],
+        [
+         7.25,
+         867.63
+        ],
+        [
+         7.5,
+         858.39
+        ],
+        [
+         7.75,
+         849.28
+        ],
+        [
+         8.0,
+         840.29
+        ],
+        [
+         8.25,
+         831.42
+        ],
+        [
+         8.5,
+         822.67
+        ],
+        [
+         8.75,
+         814.04
+        ],
+        [
+         9.0,
+         805.52
+        ],
+        [
+         9.25,
+         797.11
+        ],
+        [
+         9.5,
+         788.82
+        ],
+        [
+         9.75,
+         780.63
+        ],
+        [
+         10.0,
+         772.55
+        ],
+        [
+         10.25,
+         764.58
+        ],
+        [
+         10.5,
+         756.71
+        ],
+        [
+         10.75,
+         748.95
+        ],
+        [
+         11.0,
+         741.29
+        ]
+       ],
+       "bot": [
+        [
+         5.0,
+         956.71
+        ],
+        [
+         5.25,
+         946.18
+        ],
+        [
+         5.5,
+         935.66
+        ],
+        [
+         5.75,
+         925.13
+        ],
+        [
+         6.0,
+         914.61
+        ],
+        [
+         6.25,
+         904.08
+        ],
+        [
+         6.5,
+         893.56
+        ],
+        [
+         6.75,
+         883.03
+        ],
+        [
+         7.0,
+         872.51
+        ],
+        [
+         7.25,
+         861.98
+        ],
+        [
+         7.5,
+         851.46
+        ],
+        [
+         7.75,
+         840.94
+        ],
+        [
+         8.0,
+         830.41
+        ],
+        [
+         8.25,
+         819.89
+        ],
+        [
+         8.5,
+         809.36
+        ],
+        [
+         8.75,
+         798.84
+        ],
+        [
+         9.0,
+         788.31
+        ],
+        [
+         9.25,
+         777.79
+        ],
+        [
+         9.5,
+         767.26
+        ],
+        [
+         9.75,
+         756.74
+        ],
+        [
+         10.0,
+         746.22
+        ],
+        [
+         10.25,
+         735.69
+        ],
+        [
+         10.5,
+         725.17
+        ],
+        [
+         10.75,
+         714.64
+        ],
+        [
+         11.0,
+         704.12
+        ]
+       ],
+       "tone": "green",
+       "op": 0.25
+      },
+      {
+       "gap": "gl",
+       "chart": "pc",
+       "top": [
+        [
+         1.0,
+         1145.6
+        ],
+        [
+         1.25,
+         1132.49
+        ],
+        [
+         1.5,
+         1119.57
+        ],
+        [
+         1.75,
+         1106.83
+        ],
+        [
+         2.0,
+         1094.27
+        ],
+        [
+         2.25,
+         1081.89
+        ],
+        [
+         2.5,
+         1069.69
+        ],
+        [
+         2.75,
+         1057.66
+        ],
+        [
+         3.0,
+         1045.8
+        ],
+        [
+         3.25,
+         1034.1
+        ],
+        [
+         3.5,
+         1022.58
+        ],
+        [
+         3.75,
+         1011.21
+        ],
+        [
+         4.0,
+         1000.0
+        ],
+        [
+         4.25,
+         988.95
+        ],
+        [
+         4.5,
+         978.05
+        ],
+        [
+         4.75,
+         967.3
+        ],
+        [
+         5.0,
+         956.71
+        ]
+       ],
+       "bot": [
+        [
+         1.0,
+         1125.1
+        ],
+        [
+         1.25,
+         1114.57
+        ],
+        [
+         1.5,
+         1104.05
+        ],
+        [
+         1.75,
+         1093.52
+        ],
+        [
+         2.0,
+         1083.0
+        ],
+        [
+         2.25,
+         1072.47
+        ],
+        [
+         2.5,
+         1061.95
+        ],
+        [
+         2.75,
+         1051.43
+        ],
+        [
+         3.0,
+         1040.9
+        ],
+        [
+         3.25,
+         1030.38
+        ],
+        [
+         3.5,
+         1019.85
+        ],
+        [
+         3.75,
+         1009.33
+        ],
+        [
+         4.0,
+         998.8
+        ],
+        [
+         4.25,
+         988.28
+        ],
+        [
+         4.5,
+         977.75
+        ],
+        [
+         4.75,
+         967.23
+        ],
+        [
+         5.0,
+         956.71
+        ]
+       ],
+       "tone": "green",
+       "op": 0.25
+      },
+      {
+       "note": "n3",
+       "x": 650,
+       "y": 375,
+       "text": "the gap: in your favour",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Convexity, the second term",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "To capture the bend, we need the second derivative of the price. Differentiate once more, and another power comes down. Each payment now gets a weight of t times t plus one.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "convexity",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "c2",
+       "x": 400,
+       "y": 100,
+       "size": 30,
+       "parts": [
+        [
+         "d²P/dy² = Σ ",
+         "a"
+        ],
+        [
+         "t(t+1)",
+         "w",
+         "amber"
+        ],
+        [
+         " CFₜ (1+y)⁻ᵗ⁻²",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then rescale it, the same way we rescaled the slope, by dividing by the price. That gives convexity, C.",
+     "do": [
+      {
+       "eq": "c3",
+       "x": 400,
+       "y": 175,
+       "size": 30,
+       "parts": [
+        [
+         "C",
+         "c",
+         "purple"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "(1/P)",
+         "p",
+         "blue"
+        ],
+        [
+         " × d²P/dy²",
+         "d"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Look at that weight, t times t plus one. For year one, it's 2. For year five, it's 30. Later payments count far more than they did for duration. That's why long bonds bend much more.",
+     "do": [
+      {
+       "hl": "c2",
+       "part": "w",
+       "tone": "amber"
+      },
+      {
+       "chart": "wt",
+       "x": 150,
+       "y": 215,
+       "w": 500,
+       "h": 205,
+       "title": "weight on each year's payment",
+       "xd": [
+        0.4,
+        5.6
+       ],
+       "yd": [
+        0,
+        44
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         15,
+         "15"
+        ],
+        [
+         30,
+         "30"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "yr 1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         5,
+         "5"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "bars": "wd",
+       "chart": "wt",
+       "data": [
+        [
+         0.83,
+         1,
+         "1",
+         "blue"
+        ],
+        [
+         1.83,
+         2,
+         "2",
+         "blue"
+        ],
+        [
+         2.83,
+         3,
+         "3",
+         "blue"
+        ],
+        [
+         3.83,
+         4,
+         "4",
+         "blue"
+        ],
+        [
+         4.83,
+         5,
+         "5",
+         "blue"
+        ]
+       ],
+       "bw": 24
+      },
+      {
+       "bars": "wc",
+       "chart": "wt",
+       "data": [
+        [
+         1.17,
+         2,
+         "2",
+         "amber"
+        ],
+        [
+         2.17,
+         6,
+         "6",
+         "amber"
+        ],
+        [
+         3.17,
+         12,
+         "12",
+         "amber"
+        ],
+        [
+         4.17,
+         20,
+         "20",
+         "amber"
+        ],
+        [
+         5.17,
+         30,
+         "30",
+         "amber"
+        ]
+       ],
+       "bw": 24
+      },
+      {
+       "note": "lg1",
+       "x": 300,
+       "y": 262,
+       "text": "duration: t",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "lg2",
+       "x": 300,
+       "y": 288,
+       "text": "convexity: t(t+1)",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The fuller formula",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now put both terms together, divided through by the price. The first derivative turns into modified duration. The second turns into convexity.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "duration + convexity",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 105,
+       "size": 36,
+       "parts": [
+        [
+         "ΔP/P ≈ ",
+         "l"
+        ],
+        [
+         "−D mod Δy",
+         "a"
+        ],
+        [
+         "  +  ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "½ C (Δy)²",
+         "b",
+         null,
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "a",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The first piece is the same straight line as before.",
+     "do": [
+      {
+       "box": "b1",
+       "x": 60,
+       "y": 170,
+       "w": 330,
+       "h": 100,
+       "text": "−D mod Δy",
+       "size": 22,
+       "sub": "the straight line, as before",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The second piece is the bend correction. Half, times C, times the yield move squared.",
+     "do": [
+      {
+       "reveal": "f",
+       "part": [
+        "p",
+        "b"
+       ]
+      },
+      {
+       "hl": "f",
+       "part": "b",
+       "tone": "purple"
+      },
+      {
+       "box": "b2",
+       "x": 410,
+       "y": 170,
+       "w": 330,
+       "h": 100,
+       "text": "½ C (Δy)²",
+       "size": 22,
+       "sub": "the bend correction",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Now, a self-test question from the lesson. Why does duration alone always underestimate a plain bond's true price, whether yields rose or fell? Look at that second piece. Pause and decide.",
+     "ask": {
+      "q": "Why does duration alone always underestimate a plain bond's price, up or down?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "hl": "f"
+      }
+     ]
+    },
+    {
+     "say": "Because the correction can never be negative. A squared move is never negative, whichever way the yield went, and C is positive for a plain bond. So the true curve always sits on or above its straight line. That's what convex means.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "b",
+       "tone": "green"
+      },
+      {
+       "box": "w1",
+       "x": 150,
+       "y": 300,
+       "w": 500,
+       "h": 100,
+       "text": "½ × positive × squared ≥ 0",
+       "size": 22,
+       "sub": "the straight line is always too low",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Convexity, worked",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Back to our bond. Weight each present value by t times t plus one. 2 times 38.10, 6 times 36.28, and so on, up to 30 times 814.87. That adds to 25,812.70.",
+     "speak": "Back to our bond. Weight each present value by t times t plus one. 2 times 38 point one, 6 times 36 point two eight, and so on, up to 30 times 814 point eight seven. That adds to 25812 point seven.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the worked bond again",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "s1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 80,
+       "text": "2×38.10 + 6×36.28 + 12×34.55 + 20×32.91 + 30×814.87",
+       "size": 21,
+       "sub": "= 25,812.70",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Divide by the price times 1.05 squared, which is 1,054.77. Convexity comes out at about 24.47.",
+     "speak": "Divide by the price times 1 point nought five squared, which is 1054 point seven seven. Convexity comes out at about 24 point four seven.",
+     "do": [
+      {
+       "eq": "cc",
+       "x": 400,
+       "y": 205,
+       "size": 32,
+       "parts": [
+        [
+         "C = 25,812.70 ÷ 1,054.77 ≈ ",
+         "a"
+        ],
+        [
+         "24.47",
+         "b",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now redo the 100 basis point rise. The straight-line part is minus 4.40%. The bend adds half times 24.47 times 0.01 squared, which is plus 0.122%. Together, minus 4.278%.",
+     "speak": "Now redo the 100 basis point rise. The straight-line part is minus 4 point four percent. The bend adds half times 24 point four seven times nought point nought one squared, which is plus nought point one two two percent. Together, minus 4 point two seven eight percent.",
+     "do": [
+      {
+       "eq": "cs",
+       "x": 400,
+       "y": 270,
+       "size": 28,
+       "parts": [
+        [
+         "−4.40% ",
+         "a",
+         "blue"
+        ],
+        [
+         " + 0.122% ",
+         "b",
+         "purple"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "−4.278%",
+         "c",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So the estimate is $956.71 times 1 minus 0.04278, which is about $915.78.",
+     "speak": "So the estimate is 956 dollars 71 times 1 minus nought point nought four two seven eight, which is about 915 dollars 78.",
+     "do": [
+      {
+       "box": "e1",
+       "x": 280,
+       "y": 315,
+       "w": 240,
+       "h": 90,
+       "text": "with convexity",
+       "size": 22,
+       "sub": "$915.78",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How close did we get?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the moment of truth. Put a 6% yield straight into the exact pricing formula. The true price is $915.75. No approximation at all.",
+     "speak": "Now the moment of truth. Put a 6 percent yield straight into the exact pricing formula. The true price is 915 dollars 75. No approximation at all.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three answers for a 1-point rise",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "x1",
+       "x": 60,
+       "y": 80,
+       "w": 210,
+       "h": 110,
+       "text": "duration only",
+       "size": 22,
+       "sub": "$914.61",
+       "tone": "amber"
+      },
+      {
+       "box": "x2",
+       "x": 295,
+       "y": 80,
+       "w": 210,
+       "h": 110,
+       "text": "+ convexity",
+       "size": 22,
+       "sub": "$915.78",
+       "tone": "purple"
+      },
+      {
+       "box": "x3",
+       "x": 530,
+       "y": 80,
+       "w": 210,
+       "h": 110,
+       "text": "exact",
+       "size": 22,
+       "sub": "$915.75",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Duration alone was about $1.15 too low. It missed the bend entirely. Adding convexity got within 3 cents.",
+     "speak": "Duration alone was about 1 dollar 15 too low. It missed the bend entirely. Adding convexity got within 3 cents.",
+     "do": [
+      {
+       "note": "m1",
+       "x": 165,
+       "y": 225,
+       "text": "off by ≈ $1.15",
+       "size": 22,
+       "tone": "red"
+      },
+      {
+       "note": "m2",
+       "x": 400,
+       "y": 225,
+       "text": "off by ≈ $0.03",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Let's try one more question, from the lesson's own calculator. This 5-year bond has a modified duration of 4.40. Keep everything else the same, and make it a 10-year bond. Is the new duration 8.80? More? Less? Pause and guess.",
+     "speak": "Let's try one more question, from the lesson's own calculator. This 5-year bond has a modified duration of 4 point four. Keep everything else the same, and make it a 10-year bond. Is the new duration 8 point eight? More? Less? Pause and guess.",
+     "ask": {
+      "q": "Make the same bond 10 years long. Is its modified duration 8.80, more or less?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "It's about 7.96, less than double. The extra coupons hand money back along the way and pull the average wait forward. But convexity more than triples, from 24.47 to 78.29. Longer bonds bend much more.",
+     "speak": "It's about 7 point nine six, less than double. The extra coupons hand money back along the way and pull the average wait forward. But convexity more than triples, from 24 point four seven to 78 point two nine. Longer bonds bend much more.",
+     "do": [
+      {
+       "box": "y1",
+       "x": 60,
+       "y": 270,
+       "w": 330,
+       "h": 110,
+       "text": "10-year: D mod ≈ 7.96",
+       "size": 22,
+       "sub": "not 8.80",
+       "tone": "blue"
+      },
+      {
+       "box": "y2",
+       "x": 410,
+       "y": 270,
+       "w": 330,
+       "h": 110,
+       "text": "convexity: 24.47 → 78.29",
+       "size": 22,
+       "sub": "more than triples",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bigger moves, bigger miss",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here are all three on one chart. The true curve in blue. The straight line, dashed amber. And duration plus convexity, the purple curve.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the purple curve hugs the truth",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "pc",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 350,
+       "title": "price of the 5-year, 4% bond",
+       "xd": [
+        1,
+        11
+       ],
+       "yd": [
+        690,
+        1170
+       ],
+       "yt": [
+        [
+         700,
+         "$700"
+        ],
+        [
+         800,
+         "$800"
+        ],
+        [
+         900,
+         "$900"
+        ],
+        [
+         1000,
+         "$1,000"
+        ],
+        [
+         1100,
+         "$1,100"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1%"
+        ],
+        [
+         3,
+         "3%"
+        ],
+        [
+         5,
+         "5%"
+        ],
+        [
+         7,
+         "7%"
+        ],
+        [
+         9,
+         "9%"
+        ],
+        [
+         11,
+         "11% yield"
+        ]
+       ],
+       "pl": 58
+      },
+      {
+       "series": "tc",
+       "chart": "pc",
+       "pts": [
+        [
+         1.0,
+         1145.6
+        ],
+        [
+         1.25,
+         1132.49
+        ],
+        [
+         1.5,
+         1119.57
+        ],
+        [
+         1.75,
+         1106.83
+        ],
+        [
+         2.0,
+         1094.27
+        ],
+        [
+         2.25,
+         1081.89
+        ],
+        [
+         2.5,
+         1069.69
+        ],
+        [
+         2.75,
+         1057.66
+        ],
+        [
+         3.0,
+         1045.8
+        ],
+        [
+         3.25,
+         1034.1
+        ],
+        [
+         3.5,
+         1022.58
+        ],
+        [
+         3.75,
+         1011.21
+        ],
+        [
+         4.0,
+         1000.0
+        ],
+        [
+         4.25,
+         988.95
+        ],
+        [
+         4.5,
+         978.05
+        ],
+        [
+         4.75,
+         967.3
+        ],
+        [
+         5.0,
+         956.71
+        ],
+        [
+         5.25,
+         946.25
+        ],
+        [
+         5.5,
+         935.95
+        ],
+        [
+         5.75,
+         925.78
+        ],
+        [
+         6.0,
+         915.75
+        ],
+        [
+         6.25,
+         905.86
+        ],
+        [
+         6.5,
+         896.11
+        ],
+        [
+         6.75,
+         886.49
+        ],
+        [
+         7.0,
+         876.99
+        ],
+        [
+         7.25,
+         867.63
+        ],
+        [
+         7.5,
+         858.39
+        ],
+        [
+         7.75,
+         849.28
+        ],
+        [
+         8.0,
+         840.29
+        ],
+        [
+         8.25,
+         831.42
+        ],
+        [
+         8.5,
+         822.67
+        ],
+        [
+         8.75,
+         814.04
+        ],
+        [
+         9.0,
+         805.52
+        ],
+        [
+         9.25,
+         797.11
+        ],
+        [
+         9.5,
+         788.82
+        ],
+        [
+         9.75,
+         780.63
+        ],
+        [
+         10.0,
+         772.55
+        ],
+        [
+         10.25,
+         764.58
+        ],
+        [
+         10.5,
+         756.71
+        ],
+        [
+         10.75,
+         748.95
+        ],
+        [
+         11.0,
+         741.29
+        ]
+       ],
+       "tone": "blue",
+       "width": 3,
+       "ms": 1000
+      },
+      {
+       "series": "lc",
+       "chart": "pc",
+       "pts": [
+        [
+         1.0,
+         1125.1
+        ],
+        [
+         1.25,
+         1114.57
+        ],
+        [
+         1.5,
+         1104.05
+        ],
+        [
+         1.75,
+         1093.52
+        ],
+        [
+         2.0,
+         1083.0
+        ],
+        [
+         2.25,
+         1072.47
+        ],
+        [
+         2.5,
+         1061.95
+        ],
+        [
+         2.75,
+         1051.43
+        ],
+        [
+         3.0,
+         1040.9
+        ],
+        [
+         3.25,
+         1030.38
+        ],
+        [
+         3.5,
+         1019.85
+        ],
+        [
+         3.75,
+         1009.33
+        ],
+        [
+         4.0,
+         998.8
+        ],
+        [
+         4.25,
+         988.28
+        ],
+        [
+         4.5,
+         977.75
+        ],
+        [
+         4.75,
+         967.23
+        ],
+        [
+         5.0,
+         956.71
+        ],
+        [
+         5.25,
+         946.18
+        ],
+        [
+         5.5,
+         935.66
+        ],
+        [
+         5.75,
+         925.13
+        ],
+        [
+         6.0,
+         914.61
+        ],
+        [
+         6.25,
+         904.08
+        ],
+        [
+         6.5,
+         893.56
+        ],
+        [
+         6.75,
+         883.03
+        ],
+        [
+         7.0,
+         872.51
+        ],
+        [
+         7.25,
+         861.98
+        ],
+        [
+         7.5,
+         851.46
+        ],
+        [
+         7.75,
+         840.94
+        ],
+        [
+         8.0,
+         830.41
+        ],
+        [
+         8.25,
+         819.89
+        ],
+        [
+         8.5,
+         809.36
+        ],
+        [
+         8.75,
+         798.84
+        ],
+        [
+         9.0,
+         788.31
+        ],
+        [
+         9.25,
+         777.79
+        ],
+        [
+         9.5,
+         767.26
+        ],
+        [
+         9.75,
+         756.74
+        ],
+        [
+         10.0,
+         746.22
+        ],
+        [
+         10.25,
+         735.69
+        ],
+        [
+         10.5,
+         725.17
+        ],
+        [
+         10.75,
+         714.64
+        ],
+        [
+         11.0,
+         704.12
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "ms": 1000
+      },
+      {
+       "series": "qc",
+       "chart": "pc",
+       "pts": [
+        [
+         1.0,
+         1143.83
+        ],
+        [
+         1.25,
+         1131.03
+        ],
+        [
+         1.5,
+         1118.39
+        ],
+        [
+         1.75,
+         1105.89
+        ],
+        [
+         2.0,
+         1093.53
+        ],
+        [
+         2.25,
+         1081.33
+        ],
+        [
+         2.5,
+         1069.27
+        ],
+        [
+         2.75,
+         1057.35
+        ],
+        [
+         3.0,
+         1045.58
+        ],
+        [
+         3.25,
+         1033.96
+        ],
+        [
+         3.5,
+         1022.49
+        ],
+        [
+         3.75,
+         1011.16
+        ],
+        [
+         4.0,
+         999.97
+        ],
+        [
+         4.25,
+         988.94
+        ],
+        [
+         4.5,
+         978.05
+        ],
+        [
+         4.75,
+         967.3
+        ],
+        [
+         5.0,
+         956.71
+        ],
+        [
+         5.25,
+         946.25
+        ],
+        [
+         5.5,
+         935.95
+        ],
+        [
+         5.75,
+         925.79
+        ],
+        [
+         6.0,
+         915.78
+        ],
+        [
+         6.25,
+         905.91
+        ],
+        [
+         6.5,
+         896.19
+        ],
+        [
+         6.75,
+         886.62
+        ],
+        [
+         7.0,
+         877.19
+        ],
+        [
+         7.25,
+         867.91
+        ],
+        [
+         7.5,
+         858.78
+        ],
+        [
+         7.75,
+         849.79
+        ],
+        [
+         8.0,
+         840.95
+        ],
+        [
+         8.25,
+         832.25
+        ],
+        [
+         8.5,
+         823.7
+        ],
+        [
+         8.75,
+         815.3
+        ],
+        [
+         9.0,
+         807.04
+        ],
+        [
+         9.25,
+         798.93
+        ],
+        [
+         9.5,
+         790.97
+        ],
+        [
+         9.75,
+         783.15
+        ],
+        [
+         10.0,
+         775.48
+        ],
+        [
+         10.25,
+         767.96
+        ],
+        [
+         10.5,
+         760.58
+        ],
+        [
+         10.75,
+         753.35
+        ],
+        [
+         11.0,
+         746.26
+        ]
+       ],
+       "tone": "purple",
+       "ms": 1400,
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "say": "Close to today, all three agree. That's why duration alone is fine for a small daily wiggle of 5 or 10 basis points.",
+     "do": [
+      {
+       "dot": "d0",
+       "chart": "pc",
+       "at": [
+        5,
+        956.71
+       ],
+       "text": "today",
+       "dx": 8,
+       "dy": -14,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Further out, the straight line peels away fast, because its error grows with the square of the move. The purple curve stays much closer to the truth over a wide range.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 500,
+       "y": 120,
+       "text": "duration + convexity: close over a wide range",
+       "size": 21,
+       "tone": "purple"
+      },
+      {
+       "note": "n2",
+       "x": 300,
+       "y": 300,
+       "text": "dashed: error grows with the square",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One more thing. Both numbers are measured at today's yield, and change when it moves. A duration quoted today is a snapshot.",
+     "do": [
+      {
+       "note": "n3",
+       "x": 300,
+       "y": 335,
+       "text": "both change as the yield moves",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "DV01: duration in dollars",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On a trading desk, people rarely talk in percentages. They talk in dollars per basis point, because that's what sizing and hedging need.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "dollars per basis point",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "cs",
+       "name": "cash",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "dollars",
+       "tone": "green",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "That's called DV01, the dollar value of a basis point. It's also called PVBP, the price value of a basis point. It's modified duration, times the price, times one basis point.",
+     "speak": "That's called D V oh one, the dollar value of a basis point. It's also called P V B P, the price value of a basis point. It's modified duration, times the price, times one basis point.",
+     "do": [
+      {
+       "eq": "dv",
+       "x": 470,
+       "y": 120,
+       "size": 34,
+       "parts": [
+        [
+         "DV01 ≈ ",
+         "a",
+         "green"
+        ],
+        [
+         "D mod",
+         "d",
+         "amber"
+        ],
+        [
+         " × ",
+         "x"
+        ],
+        [
+         "P",
+         "p",
+         "blue"
+        ],
+        [
+         " × 0.0001",
+         "bp"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Same information as duration. It just answers the question a trader actually asks: if yields move one basis point, how many dollars does this position gain or lose?",
+     "do": [
+      {
+       "box": "q",
+       "x": 150,
+       "y": 200,
+       "w": 500,
+       "h": 90,
+       "text": "yields move 1 basis point:",
+       "size": 22,
+       "sub": "how many dollars do I gain or lose?",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Hedging works the same way. A trader who is long $50,000 of DV01 in bonds sells futures with a matching $50,000 of DV01. Now a small rate move costs the two sides the same dollars, in opposite directions.",
+     "speak": "Hedging works the same way. A trader who is long 50000 dollars of D V oh one in bonds sells futures with a matching 50000 dollars of D V oh one. Now a small rate move costs the two sides the same dollars, in opposite directions.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 60,
+       "y": 320,
+       "w": 280,
+       "h": 90,
+       "text": "bonds: +$50,000 DV01",
+       "size": 21,
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 460,
+       "y": 320,
+       "w": 280,
+       "h": 90,
+       "text": "futures: −$50,000 DV01",
+       "size": 21,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "nz",
+       "x": 400,
+       "y": 340,
+       "text": "nets to ≈ 0",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A hedge that only half works",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's trading scenario. A desk holds a big position in a 30-year Treasury bond. At that length, both duration and convexity are large.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "matched in DV01, not in convexity",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "b",
+       "x": 60,
+       "y": 80,
+       "w": 300,
+       "h": 100,
+       "text": "30-year bond",
+       "size": 21,
+       "sub": "big duration, big convexity",
+       "tone": "blue"
+      },
+      {
+       "box": "fu",
+       "x": 440,
+       "y": 80,
+       "w": 300,
+       "h": 100,
+       "text": "Treasury futures",
+       "size": 21,
+       "sub": "same DV01, less convexity",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It hedges with Treasury futures, sized so the total DV01 nets to about zero. For the small, everyday wiggle it was sized for, that works well.",
+     "speak": "It hedges with Treasury futures, sized so the total D V oh one nets to about zero. For the small, everyday wiggle it was sized for, that works well.",
+     "do": [
+      {
+       "arrow": [
+        "b",
+        "fu"
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "dm",
+       "x": 400,
+       "y": 210,
+       "text": "DV01 matched",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 250,
+       "text": "small move: close to no profit or loss",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But now a surprise move of 75 basis points in a single session, say around an unexpected central bank decision. The bond has more convexity than the futures. So the book isn't truly flat any more.",
+     "do": [
+      {
+       "icon": "bolt",
+       "name": "bolt",
+       "x": 370,
+       "y": 278,
+       "s": 0.6,
+       "label": "75 basis points",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A DV01 hedge is blind to that by construction. That's why credit and mortgage desks trade convexity as its own risk.",
+     "speak": "A D V oh one hedge is blind to that by construction. That's why credit and mortgage desks trade convexity as its own risk.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 400,
+       "text": "DV01 hedge: blind to the bend",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: SVB",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a real story. Silicon Valley Bank, the main bank for many US start-ups. In 2020 and 2021, its deposits roughly tripled, while rates sat near zero.",
+     "speak": "Now a real story. Silicon Valley Bank, the main bank for many U S start-ups. In 2020 and 2021, its deposits roughly tripled, while rates sat near zero.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Silicon Valley Bank, 2020 to 2023",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "bk",
+       "name": "bank",
+       "x": 40,
+       "y": 75,
+       "s": 0.8,
+       "label": "SVB",
+       "tone": "blue",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "Loans grew far more slowly, so the bank bought long-dated Treasuries and, above all, mortgage bonds. Much was labelled held to maturity, which keeps falls in value out of earnings, on the idea it will never need to sell.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 170,
+       "y": 80,
+       "w": 590,
+       "h": 90,
+       "text": "bought long bonds, labelled held to maturity",
+       "size": 21,
+       "sub": "the label assumes it never has to sell",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then the Fed raised its target range from near zero, in March 2022, to 4.50–4.75% by February 2023. Our duration rule says what that does to a bond book.",
+     "speak": "Then the Fed raised its target range from near zero, in March 2022, to 4 point five to 4 point seven five percent by February 2023. Our duration rule says what that does to a bond book.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 170,
+       "y": 190,
+       "w": 590,
+       "h": 80,
+       "text": "the Fed: near zero → 4.50–4.75%",
+       "size": 21,
+       "sub": "in under a year",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "As illustrative arithmetic only, not the bank's own figures: a book with a modified duration of 6, facing a rise in yields of 2.5 points, loses about 6 times 2.5%, or 15% of its value, on duration alone.",
+     "speak": "As illustrative arithmetic only, not the bank's own figures: a book with a modified duration of 6, facing a rise in yields of 2 point five points, loses about 6 times 2 point five percent, or 15 percent of its value, on duration alone.",
+     "do": [
+      {
+       "eq": "il",
+       "x": 465,
+       "y": 320,
+       "size": 32,
+       "parts": [
+        [
+         "6 × 2.5% ≈ ",
+         "a"
+        ],
+        [
+         "15% lost",
+         "b",
+         "red"
+        ]
+       ]
+      },
+      {
+       "note": "il2",
+       "x": 465,
+       "y": 365,
+       "text": "illustrative only, not SVB's figures",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "SVB: the run",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The mortgage bonds made it worse. As rates rose, homeowners stopped refinancing, so the bonds paid back more slowly, and their duration got longer just as yields went up. That's negative convexity. We'll come back to it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "from a paper loss to a real one",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "m",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 70,
+       "text": "mortgage bonds: duration grew as yields rose",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "By the end of 2022, the held-to-maturity bonds were worth about $15 billion less than their book value. The bank's total shareholders' equity was about $16 billion.",
+     "speak": "By the end of 2022, the held-to-maturity bonds were worth about 15 billion dollars less than their book value. The bank's total shareholders' equity was about 16 billion dollars.",
+     "do": [
+      {
+       "box": "l1",
+       "x": 60,
+       "y": 165,
+       "w": 330,
+       "h": 90,
+       "text": "paper loss ≈ $15 billion",
+       "size": 21,
+       "sub": "end of 2022",
+       "tone": "red"
+      },
+      {
+       "box": "l2",
+       "x": 410,
+       "y": 165,
+       "w": 330,
+       "h": 90,
+       "text": "equity ≈ $16 billion",
+       "size": 21,
+       "sub": "the bank's cushion",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "On March 8, 2023, SVB said it had sold about $21 billion of securities, at a loss of about $1.8 billion. Most deposits were above the insurance limit, and its depositors were a small, closely connected group.",
+     "speak": "On March 8, 2023, S V B said it had sold about 21 billion dollars of securities, at a loss of about 1 point eight billion dollars. Most deposits were above the insurance limit, and its depositors were a small, closely connected group.",
+     "do": [
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 290,
+       "w": 220,
+       "h": 100,
+       "text": "8 March: sold $21bn",
+       "size": 19,
+       "sub": "a $1.8bn loss",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "On March 9, they withdrew about $42 billion in a single day. On March 10, regulators closed the bank. The loss on paper had become a real one.",
+     "speak": "On March 9, they withdrew about 42 billion dollars in a single day. On March 10, regulators closed the bank. The loss on paper had become a real one.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 290,
+       "y": 290,
+       "w": 220,
+       "h": 100,
+       "text": "9 March",
+       "size": 19,
+       "sub": "$42bn withdrawn",
+       "tone": "red"
+      },
+      {
+       "box": "r3",
+       "x": 540,
+       "y": 290,
+       "w": 220,
+       "h": 100,
+       "text": "10 March",
+       "size": 19,
+       "sub": "bank closed",
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "r1",
+        "r2"
+       ],
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "r2",
+        "r3"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Six months earlier, the same arithmetic hit UK pension funds, through borrowing, after the September 2022 mini-budget.",
+     "speak": "Six months earlier, the same arithmetic hit U K pension funds, through borrowing, after the September 2022 mini-budget.",
+     "do": [
+      {
+       "note": "uk",
+       "x": 400,
+       "y": 420,
+       "text": "UK pension funds, September 2022: the same arithmetic, with leverage",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the textbook breaks",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So what's the lesson? Duration was right about the size of SVB's loss.",
+     "speak": "So what's the lesson? Duration was right about the size of S V B's loss.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "duration sizes the loss",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "d1",
+       "x": 60,
+       "y": 85,
+       "w": 680,
+       "h": 90,
+       "text": "duration: how much the bonds are worth",
+       "size": 22,
+       "sub": "right about the size of the loss",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "But it says nothing about whether you'll be forced to sell. Held to maturity, and duration matching, both assume deposits stay put.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 60,
+       "y": 200,
+       "w": 680,
+       "h": 90,
+       "text": "it can't tell you if you'll have to sell",
+       "size": 22,
+       "sub": "deposits decide that, not the formula",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "SVB's deposits behaved like overnight money. And its mortgage bonds had negative convexity, so the bend was no gift.",
+     "speak": "S V B's deposits behaved like overnight money. And its mortgage bonds had negative convexity, so the bend was no gift.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 345,
+       "text": "how far it tips · how it bends · not whether you're forced to sell",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On real desks, duration is the main unit of risk. A fund might say it runs about 6 years of duration, or that it's half a year short of its benchmark.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four everyday uses",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "duration as the unit",
+       "size": 21,
+       "sub": "\"this fund runs ~6 years\"",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Pension funds and insurers use duration matching, also called immunization. Their bonds' duration matches their future payments, so a parallel rate shift moves both sides about equally.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 150,
+       "text": "duration matching",
+       "size": 21,
+       "sub": "assets move with liabilities",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Convexity is traded as its own thing, especially in mortgage bonds, and in options, where long gamma is the same second-order idea. Desks that are short convexity actively hedge it.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "convexity traded",
+       "size": 21,
+       "sub": "mortgages, options' gamma",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And a barbell, very short plus very long bonds, can match a single middle bond's duration while carrying more convexity. Convexity grows faster with maturity than duration does.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 250,
+       "w": 350,
+       "h": 150,
+       "text": "barbell vs bullet",
+       "size": 21,
+       "sub": "same duration, more bend",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the traps. One: using duration alone for a big shock. Fine for a 5 to 10 basis point wiggle. Increasingly wrong for 100 or more. A stress test needs convexity, or better, a full re-price.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where it goes wrong",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "1. duration alone for a big shock",
+       "size": 19,
+       "sub": "error grows with the square",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: assuming convexity is always positive. Mortgage and callable bonds can have negative convexity, because the option to pay early changes the cash flows as yields move. Our formulas assumed fixed cash flows.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "2. convexity always positive?",
+       "size": 19,
+       "sub": "not for mortgage or callable bonds",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: forgetting that both numbers change as the yield moves. They're a snapshot.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 195,
+       "w": 350,
+       "h": 100,
+       "text": "3. treating them as fixed",
+       "size": 19,
+       "sub": "they change with the yield",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And four, a self-test question. A portfolio is built to be exactly duration neutral to a parallel shift, where every yield moves by the same amount. Is it protected against all realistic yield curve moves? Pause and decide.",
+     "ask": {
+      "q": "A book is duration neutral to a parallel shift. Is it safe from all curve moves?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 195,
+       "w": 350,
+       "h": 100,
+       "text": "4. duration neutral = safe?",
+       "size": 19,
+       "sub": "?",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "No. Real curves rarely move in parallel. Short and long yields often move by different amounts: a steepening or a flattening. A book can be perfectly duration neutral and still lose money. Finer tools, key-rate durations built on the bootstrapped curve, handle that.",
+     "do": [
+      {
+       "sub": "p4",
+       "text": "no: curves steepen and flatten"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 350,
+       "text": "duration assumes every yield moves by the same amount",
+       "size": 21,
+       "tone": "amber"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "next: key-rate durations on a bootstrapped curve",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has our own desk tested here? Nothing yet. Duration and convexity are maths, not a signal, and this lesson is marked concept, not built or tested.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "our desk: not tested",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "nt",
+       "x": 110,
+       "y": 80,
+       "w": 580,
+       "h": 90,
+       "text": "\"a duration-matched book is safe\"",
+       "size": 22,
+       "sub": "hasn't been tested here",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The claim that a duration-matched book is protected from a rate shock has no entry in our ledger. Nothing here confirms it, and nothing refutes it.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 205,
+       "text": "no ledger entry measures bond-book profit and loss",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The lesson sketches a test. Price a 10-year bond and a duration-matched mix of 2-year and 30-year bonds daily, from 1990 to 2025, with hedge costs.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 60,
+       "y": 240,
+       "w": 330,
+       "h": 100,
+       "text": "10-year bullet",
+       "size": 20,
+       "sub": "vs 2y + 30y barbell",
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 410,
+       "y": 240,
+       "w": 330,
+       "h": 100,
+       "text": "daily, 1990 to 2025",
+       "size": 20,
+       "sub": "with hedge costs",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Then check the biggest-move days against a rule fixed in advance. And the part SVB adds, how depositors behave under stress, can't be tested with market data alone.",
+     "speak": "Then check the biggest-move days against a rule fixed in advance. And the part S V B adds, how depositors behave under stress, can't be tested with market data alone.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "the liability side can't be tested with prices alone",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Macaulay duration is the weighted average wait for a bond's money: 4.62 years for our bond. Divide by one plus the yield, and modified duration, 4.40, is the slope: the first Taylor term.",
+     "speak": "Let's recap. Macaulay duration is the weighted average wait for a bond's money: 4 point six two years for our bond. Divide by one plus the yield, and modified duration, 4 point four, is the slope: the first Taylor term.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 72,
+       "w": 660,
+       "h": 84,
+       "text": "Duration = the average wait, and the slope",
+       "size": 22,
+       "sub": "4.62 years → D mod 4.40: ≈ 4.40% per point",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Convexity is the second term, the bend. For a plain bond it's always positive, so the straight line always undersells the price. For a 1-point rise: $914.61 from duration, $915.78 with convexity, and $915.75 exact.",
+     "speak": "Convexity is the second term, the bend. For a plain bond it's always positive, so the straight line always undersells the price. For a 1-point rise: 914 dollars 61 from duration, 915 dollars 78 with convexity, and 915 dollars 75 exact.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 172,
+       "w": 660,
+       "h": 84,
+       "text": "Convexity = the bend, always a bonus for plain bonds",
+       "size": 22,
+       "sub": "$914.61 → $915.78 vs exact $915.75",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the limits. Both assume parallel moves, convexity can be negative for mortgage bonds, and duration sizes a loss but can't tell you whether you'll be forced to take it.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 272,
+       "w": 660,
+       "h": 84,
+       "text": "Limits: parallel moves only, negative convexity",
+       "size": 22,
+       "sub": "and it can't say if you'll be forced to sell",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live chart and a calculator to play with. Next up is bootstrapping the yield curve. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: live price chart and duration calculator",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

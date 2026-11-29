@@ -71,6 +71,13 @@
    "lesson": "lessons/drawdowns-risk-of-ruin.html"
   },
   {
+   "slug": "duration-convexity",
+   "title": "Duration and convexity, from scratch",
+   "minutes": 18,
+   "blurb": "How far a bond's price moves when yields move, why a straight-line guess always undersells it, and how SVB learned the limits. No maths background needed.",
+   "lesson": "lessons/duration-convexity.html"
+  },
+  {
    "slug": "emh",
    "title": "The Efficient Market Hypothesis, from scratch",
    "minutes": 18,
@@ -209,6 +216,13 @@
    "minutes": 20,
    "blurb": "Why seventy tests of nothing still hand you a few winners, and how Bonferroni, Holm and the BH staircase keep you honest. No statistics background needed.",
    "lesson": "lessons/multiple-testing.html"
+  },
+  {
+   "slug": "nelson-siegel-svensson",
+   "title": "Nelson-Siegel and Svensson, from scratch",
+   "minutes": 19,
+   "blurb": "How four numbers draw a whole smooth yield curve, what each one means, why Svensson adds a second hump, and what 2022 did to the slope dial. No background needed.",
+   "lesson": "lessons/nelson-siegel-svensson.html"
   },
   {
    "slug": "open-interest-walls-max-pain",

@@ -1,0 +1,7363 @@
+{
+ "slug": "nelson-siegel-svensson",
+ "title": "Nelson-Siegel and Svensson, from scratch",
+ "lesson": "lessons/nelson-siegel-svensson.html",
+ "minutes": 19,
+ "blurb": "How four numbers draw a whole smooth yield curve, what each one means, why Svensson adds a second hump, and what 2022 did to the slope dial. No background needed.",
+ "sources": [
+  "lessons/nelson-siegel-svensson.html",
+  "js/deskEvidence.js: curve-inversion"
+ ],
+ "scenes": [
+  {
+   "title": "Why this matters",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "In the bootstrapping class, we built a yield curve one bond at a time. It reprices every bond you feed it exactly.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "exact is not the same as well behaved",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "bs",
+       "x": 60,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "bootstrapping",
+       "size": 22,
+       "sub": "hits every bond exactly",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But exact and well behaved are different things. A bootstrap only knows the maturities it was given. Between two far-apart bonds, or where bonds are thin or noisy, the curve can kink, overshoot, or imply a strange forward rate nobody actually traded.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 420,
+       "y": 80,
+       "w": 320,
+       "h": 100,
+       "text": "between the bonds",
+       "size": 22,
+       "sub": "kinks, overshoots",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One stale quote can bend the curve around it. And past the longest bond, extending the curve is close to guesswork.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 420,
+       "y": 200,
+       "w": 320,
+       "h": 100,
+       "text": "past the last bond",
+       "size": 22,
+       "sub": "close to guesswork",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Curve fitting takes a different route. Pick one smooth shape that can look like any real curve, and find the few numbers that make it pass as close as possible to the bonds, without forcing it through every one.",
+     "do": [
+      {
+       "box": "fit",
+       "x": 60,
+       "y": 320,
+       "w": 680,
+       "h": 90,
+       "text": "fit one smooth shape",
+       "size": 22,
+       "sub": "a few numbers, close to every bond, exact at none",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Dots and a smooth hill",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's a picture. Bootstrapping is like joining dots with a ruler. Perfect at every dot, but the line between them can zig and zag.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "join the dots, or sketch the hill?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 50,
+       "y": 70,
+       "w": 480,
+       "h": 340,
+       "title": "yield, % (sketch)",
+       "xd": [
+        0,
+        10.5
+       ],
+       "yd": [
+        2.8,
+        4.6
+       ],
+       "yt": [
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1y"
+        ],
+        [
+         3,
+         "3y"
+        ],
+        [
+         5,
+         "5y"
+        ],
+        [
+         7,
+         "7y"
+        ],
+        [
+         10,
+         "10y"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "dot": "d0",
+       "chart": "c",
+       "at": [
+        0.5,
+        3.0
+       ],
+       "r": 6
+      },
+      {
+       "dot": "d1",
+       "chart": "c",
+       "at": [
+        1,
+        3.25
+       ],
+       "r": 6
+      },
+      {
+       "dot": "d2",
+       "chart": "c",
+       "at": [
+        2,
+        3.2
+       ],
+       "r": 6
+      },
+      {
+       "dot": "d3",
+       "chart": "c",
+       "at": [
+        3,
+        3.9
+       ],
+       "r": 6
+      },
+      {
+       "dot": "d4",
+       "chart": "c",
+       "at": [
+        5,
+        3.75
+       ],
+       "r": 6
+      },
+      {
+       "dot": "d5",
+       "chart": "c",
+       "at": [
+        7,
+        4.35
+       ],
+       "r": 6
+      },
+      {
+       "dot": "d6",
+       "chart": "c",
+       "at": [
+        10,
+        4.15
+       ],
+       "r": 6
+      },
+      {
+       "series": "j",
+       "chart": "c",
+       "pts": [
+        [
+         0.5,
+         3.0
+        ],
+        [
+         1,
+         3.25
+        ],
+        [
+         2,
+         3.2
+        ],
+        [
+         3,
+         3.9
+        ],
+        [
+         5,
+         3.75
+        ],
+        [
+         7,
+         4.35
+        ],
+        [
+         10,
+         4.15
+        ]
+       ],
+       "width": 2,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Nelson-Siegel draws one smooth hill instead. It passes close to all the dots, without insisting on hitting each one.",
+     "speak": "Nelson Siegel draws one smooth hill instead. It passes close to all the dots, without insisting on hitting each one.",
+     "do": [
+      {
+       "series": "s",
+       "chart": "c",
+       "pts": [
+        [
+         0.544,
+         3.07
+        ],
+        [
+         0.625,
+         3.105
+        ],
+        [
+         0.711,
+         3.142
+        ],
+        [
+         0.803,
+         3.179
+        ],
+        [
+         0.9,
+         3.218
+        ],
+        [
+         1.003,
+         3.257
+        ],
+        [
+         1.111,
+         3.296
+        ],
+        [
+         1.225,
+         3.336
+        ],
+        [
+         1.344,
+         3.376
+        ],
+        [
+         1.469,
+         3.417
+        ],
+        [
+         1.6,
+         3.457
+        ],
+        [
+         1.736,
+         3.496
+        ],
+        [
+         1.878,
+         3.536
+        ],
+        [
+         2.025,
+         3.574
+        ],
+        [
+         2.178,
+         3.612
+        ],
+        [
+         2.336,
+         3.65
+        ],
+        [
+         2.5,
+         3.686
+        ],
+        [
+         2.669,
+         3.722
+        ],
+        [
+         2.844,
+         3.757
+        ],
+        [
+         3.025,
+         3.79
+        ],
+        [
+         3.211,
+         3.823
+        ],
+        [
+         3.403,
+         3.854
+        ],
+        [
+         3.6,
+         3.885
+        ],
+        [
+         3.803,
+         3.914
+        ],
+        [
+         4.011,
+         3.942
+        ],
+        [
+         4.225,
+         3.969
+        ],
+        [
+         4.444,
+         3.995
+        ],
+        [
+         4.669,
+         4.02
+        ],
+        [
+         4.9,
+         4.043
+        ],
+        [
+         5.136,
+         4.066
+        ],
+        [
+         5.378,
+         4.088
+        ],
+        [
+         5.625,
+         4.108
+        ],
+        [
+         5.878,
+         4.128
+        ],
+        [
+         6.136,
+         4.146
+        ],
+        [
+         6.4,
+         4.164
+        ],
+        [
+         6.669,
+         4.181
+        ],
+        [
+         6.944,
+         4.197
+        ],
+        [
+         7.225,
+         4.212
+        ],
+        [
+         7.511,
+         4.227
+        ],
+        [
+         7.803,
+         4.24
+        ],
+        [
+         8.1,
+         4.253
+        ],
+        [
+         8.403,
+         4.266
+        ],
+        [
+         8.711,
+         4.278
+        ],
+        [
+         9.025,
+         4.289
+        ],
+        [
+         9.344,
+         4.299
+        ],
+        [
+         9.669,
+         4.31
+        ],
+        [
+         10.0,
+         4.319
+        ]
+       ],
+       "width": 3,
+       "tone": "green"
+      },
+      {
+       "box": "lj",
+       "x": 560,
+       "y": 100,
+       "w": 200,
+       "h": 80,
+       "text": "ruler",
+       "size": 21,
+       "sub": "exact, jagged",
+       "tone": "red"
+      },
+      {
+       "box": "ls",
+       "x": 555,
+       "y": 200,
+       "w": 215,
+       "h": 80,
+       "text": "smooth hill",
+       "size": 21,
+       "sub": "close, never jagged",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Because the hill is made from smooth pieces, with no switching from one segment to the next, there is no way for it to grow a kink. That holds however sparse or noisy the bonds are.",
+     "do": [
+      {
+       "note": "n",
+       "x": 660,
+       "y": 330,
+       "text": "smooth by\nconstruction",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four dials",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Nearly every real yield curve, on nearly every day, is one of a few shapes. Roughly flat. Tilted up, which is the normal case. Tilted down, an inversion. Or one of those with a bump or a dip in the middle.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a curve machine with four dials",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Charles Nelson and Andrew Siegel, in 1987, said you don't need every point. Four dials describe the whole family.",
+     "do": [
+      {
+       "icon": "m",
+       "name": "scroll",
+       "x": 350,
+       "y": 60,
+       "s": 0.75,
+       "label": "1987",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Dial one, the level: how high the curve finally settles, far out in time. Dial two, the slope: how far below or above that the short end starts.",
+     "do": [
+      {
+       "box": "d0",
+       "x": 30,
+       "y": 170,
+       "w": 360,
+       "h": 100,
+       "text": "β₀ level",
+       "size": 22,
+       "sub": "where it settles far out",
+       "tone": "amber"
+      },
+      {
+       "box": "d1",
+       "x": 410,
+       "y": 170,
+       "w": 360,
+       "h": 100,
+       "text": "β₁ slope",
+       "size": 22,
+       "sub": "short end vs the level",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Dial three, the curvature: a bump or a dip in the belly, and how big. Dial four, the decay: where along the maturities that bump sits.",
+     "do": [
+      {
+       "box": "d2",
+       "x": 30,
+       "y": 290,
+       "w": 360,
+       "h": 100,
+       "text": "β₂ curvature",
+       "size": 22,
+       "sub": "a hump or a dip",
+       "tone": "purple"
+      },
+      {
+       "box": "d3",
+       "x": 410,
+       "y": 290,
+       "w": 360,
+       "h": 100,
+       "text": "λ decay",
+       "size": 22,
+       "sub": "where the hump sits",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Turn the dials and you always get a smooth curve. The price is that four dials can't match every bond to the last basis point. They weren't built to.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 425,
+       "text": "four numbers to store, send or forecast",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Piece one: the level",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now let's build the formula, one piece at a time. We'll use the lesson's worked numbers throughout: level 4.5%, slope minus 2, curvature 1, and decay 2.",
+     "speak": "Now let's build the formula, one piece at a time. We'll use the lesson's worked numbers throughout: level 4 point five percent, slope minus 2, curvature 1, and decay 2.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "building the formula: the level",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p",
+       "x": 120,
+       "y": 75,
+       "w": 560,
+       "h": 60,
+       "text": "β₀ = 4.5 · β₁ = −2.0 · β₂ = 1.0 · λ = 2.0",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Tau is the maturity in years. Y of tau is the yield at that maturity. Start with just the level. A flat line at 4.5%, at every maturity.",
+     "speak": "Tau is the maturity in years. Y of tau is the yield at that maturity. Start with just the level. A flat line at 4 point five percent, at every maturity.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 175,
+       "size": 34,
+       "parts": [
+        [
+         "y(τ) = ",
+         "y"
+        ],
+        [
+         "β₀",
+         "b0",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "chart": "c",
+       "x": 90,
+       "y": 200,
+       "w": 620,
+       "h": 220,
+       "title": "yield, %",
+       "xd": [
+        0,
+        31
+       ],
+       "yd": [
+        2,
+        7
+       ],
+       "yt": [
+        [
+         2.5,
+         "2.5"
+        ],
+        [
+         4.5,
+         "4.5"
+        ],
+        [
+         6.5,
+         "6.5"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5y"
+        ],
+        [
+         10,
+         "10y"
+        ],
+        [
+         20,
+         "20y"
+        ],
+        [
+         30,
+         "30y"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "lv",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         4.5
+        ],
+        [
+         30,
+         4.5
+        ]
+       ],
+       "width": 3,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Not very interesting on its own. Real curves don't sit flat. So the next two pieces bend this line, and both are built from one ingredient.",
+     "do": [
+      {
+       "note": "n",
+       "x": 560,
+       "y": 255,
+       "text": "flat at 4.5% everywhere",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The ingredient: decay",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, rescale the maturity. Call x the maturity divided by lambda. With lambda at 2, a one-year bond has x of 0.5, a ten-year bond has x of 5.",
+     "speak": "First, rescale the maturity. Call x the maturity divided by lambda. With lambda at 2, a one-year bond has x of nought point five, a ten-year bond has x of 5.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the ingredient: a fading weight",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "x = ",
+         "a"
+        ],
+        [
+         "τ",
+         "t",
+         "blue"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "λ",
+         "l",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now take e to the minus x. E is Euler's number, about 2.718. E to the minus x starts at 1 when the maturity is zero, and fades towards 0 as maturity grows.",
+     "speak": "Now take e to the minus x. E is Euler's number, about 2 point seven one eight. E to the minus x starts at 1 when the maturity is zero, and fades towards 0 as maturity grows.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 150,
+       "size": 26,
+       "parts": [
+        [
+         "e⁻ˣ",
+         "a",
+         "amber"
+        ],
+        [
+         ": starts at 1, fades to 0",
+         "b"
+        ]
+       ]
+      },
+      {
+       "chart": "c",
+       "x": 110,
+       "y": 175,
+       "w": 580,
+       "h": 240,
+       "title": "e⁻ˣ with λ = 2",
+       "xd": [
+        0,
+        10.4
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1y"
+        ],
+        [
+         2,
+         "2y"
+        ],
+        [
+         5,
+         "5y"
+        ],
+        [
+         10,
+         "10y"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "dc",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.002,
+         0.999
+        ],
+        [
+         0.006,
+         0.997
+        ],
+        [
+         0.014,
+         0.993
+        ],
+        [
+         0.025,
+         0.988
+        ],
+        [
+         0.039,
+         0.981
+        ],
+        [
+         0.056,
+         0.972
+        ],
+        [
+         0.077,
+         0.962
+        ],
+        [
+         0.1,
+         0.951
+        ],
+        [
+         0.127,
+         0.939
+        ],
+        [
+         0.156,
+         0.925
+        ],
+        [
+         0.189,
+         0.91
+        ],
+        [
+         0.225,
+         0.894
+        ],
+        [
+         0.264,
+         0.876
+        ],
+        [
+         0.306,
+         0.858
+        ],
+        [
+         0.352,
+         0.839
+        ],
+        [
+         0.4,
+         0.819
+        ],
+        [
+         0.452,
+         0.798
+        ],
+        [
+         0.506,
+         0.776
+        ],
+        [
+         0.564,
+         0.754
+        ],
+        [
+         0.625,
+         0.732
+        ],
+        [
+         0.689,
+         0.709
+        ],
+        [
+         0.756,
+         0.685
+        ],
+        [
+         0.827,
+         0.661
+        ],
+        [
+         0.9,
+         0.638
+        ],
+        [
+         0.977,
+         0.614
+        ],
+        [
+         1.056,
+         0.59
+        ],
+        [
+         1.139,
+         0.566
+        ],
+        [
+         1.225,
+         0.542
+        ],
+        [
+         1.314,
+         0.518
+        ],
+        [
+         1.406,
+         0.495
+        ],
+        [
+         1.502,
+         0.472
+        ],
+        [
+         1.6,
+         0.449
+        ],
+        [
+         1.702,
+         0.427
+        ],
+        [
+         1.806,
+         0.405
+        ],
+        [
+         1.914,
+         0.384
+        ],
+        [
+         2.025,
+         0.363
+        ],
+        [
+         2.139,
+         0.343
+        ],
+        [
+         2.256,
+         0.324
+        ],
+        [
+         2.377,
+         0.305
+        ],
+        [
+         2.5,
+         0.287
+        ],
+        [
+         2.627,
+         0.269
+        ],
+        [
+         2.756,
+         0.252
+        ],
+        [
+         2.889,
+         0.236
+        ],
+        [
+         3.025,
+         0.22
+        ],
+        [
+         3.164,
+         0.206
+        ],
+        [
+         3.306,
+         0.191
+        ],
+        [
+         3.452,
+         0.178
+        ],
+        [
+         3.6,
+         0.165
+        ],
+        [
+         3.752,
+         0.153
+        ],
+        [
+         3.906,
+         0.142
+        ],
+        [
+         4.064,
+         0.131
+        ],
+        [
+         4.225,
+         0.121
+        ],
+        [
+         4.389,
+         0.111
+        ],
+        [
+         4.556,
+         0.102
+        ],
+        [
+         4.727,
+         0.094
+        ],
+        [
+         4.9,
+         0.086
+        ],
+        [
+         5.077,
+         0.079
+        ],
+        [
+         5.256,
+         0.072
+        ],
+        [
+         5.439,
+         0.066
+        ],
+        [
+         5.625,
+         0.06
+        ],
+        [
+         5.814,
+         0.055
+        ],
+        [
+         6.006,
+         0.05
+        ],
+        [
+         6.202,
+         0.045
+        ],
+        [
+         6.4,
+         0.041
+        ],
+        [
+         6.602,
+         0.037
+        ],
+        [
+         6.806,
+         0.033
+        ],
+        [
+         7.014,
+         0.03
+        ],
+        [
+         7.225,
+         0.027
+        ],
+        [
+         7.439,
+         0.024
+        ],
+        [
+         7.656,
+         0.022
+        ],
+        [
+         7.877,
+         0.019
+        ],
+        [
+         8.1,
+         0.017
+        ],
+        [
+         8.327,
+         0.016
+        ],
+        [
+         8.556,
+         0.014
+        ],
+        [
+         8.789,
+         0.012
+        ],
+        [
+         9.025,
+         0.011
+        ],
+        [
+         9.264,
+         0.01
+        ],
+        [
+         9.506,
+         0.009
+        ],
+        [
+         9.752,
+         0.008
+        ],
+        [
+         10.0,
+         0.007
+        ]
+       ],
+       "width": 3,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Think of it as how much short-term behaviour is left. At one year, e to the minus 0.5 is 0.6065. At ten years, it's only 0.0067. Almost nothing.",
+     "speak": "Think of it as how much short-term behaviour is left. At one year, e to the minus nought point five is nought point six nought six five. At ten years, it's only nought point nought nought six seven. Almost nothing.",
+     "do": [
+      {
+       "dot": "p1",
+       "chart": "c",
+       "at": [
+        1,
+        0.6065
+       ],
+       "r": 6,
+       "tone": "blue",
+       "text": "0.6065",
+       "dx": 10,
+       "dy": -10,
+       "anchor": "start"
+      },
+      {
+       "dot": "p2",
+       "chart": "c",
+       "at": [
+        10,
+        0.0067
+       ],
+       "r": 6,
+       "tone": "blue",
+       "text": "0.0067",
+       "dx": -8,
+       "dy": -16,
+       "anchor": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Piece two: the slope",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "From that ingredient, build the slope loading. A loading is a fixed shape across maturities. The parameter in front says how much of that shape to add.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the slope loading L(τ)",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 100,
+       "size": 32,
+       "parts": [
+        [
+         "L(τ) = ",
+         "a"
+        ],
+        [
+         "(1 − e⁻ˣ)",
+         "n",
+         "blue"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "x",
+         "x",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "L starts at 1 for the shortest maturity, and fades smoothly to 0 for the longest. With lambda at 2, it's 0.7870 at one year, and 0.1987 at ten years.",
+     "speak": "L starts at 1 for the shortest maturity, and fades smoothly to 0 for the longest. With lambda at 2, it's nought point seven eight seven at one year, and nought point one nine eight seven at ten years.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 70,
+       "y": 140,
+       "w": 420,
+       "h": 280,
+       "title": "L(τ) with λ = 2",
+       "xd": [
+        0,
+        10.4
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1y"
+        ],
+        [
+         5,
+         "5y"
+        ],
+        [
+         10,
+         "10y"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "L",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.002,
+         1.0
+        ],
+        [
+         0.006,
+         0.998
+        ],
+        [
+         0.014,
+         0.996
+        ],
+        [
+         0.025,
+         0.994
+        ],
+        [
+         0.039,
+         0.99
+        ],
+        [
+         0.056,
+         0.986
+        ],
+        [
+         0.077,
+         0.981
+        ],
+        [
+         0.1,
+         0.975
+        ],
+        [
+         0.127,
+         0.969
+        ],
+        [
+         0.156,
+         0.962
+        ],
+        [
+         0.189,
+         0.954
+        ],
+        [
+         0.225,
+         0.946
+        ],
+        [
+         0.264,
+         0.937
+        ],
+        [
+         0.306,
+         0.927
+        ],
+        [
+         0.352,
+         0.917
+        ],
+        [
+         0.4,
+         0.906
+        ],
+        [
+         0.452,
+         0.895
+        ],
+        [
+         0.506,
+         0.883
+        ],
+        [
+         0.564,
+         0.871
+        ],
+        [
+         0.625,
+         0.859
+        ],
+        [
+         0.689,
+         0.846
+        ],
+        [
+         0.756,
+         0.833
+        ],
+        [
+         0.827,
+         0.819
+        ],
+        [
+         0.9,
+         0.805
+        ],
+        [
+         0.977,
+         0.791
+        ],
+        [
+         1.056,
+         0.777
+        ],
+        [
+         1.139,
+         0.762
+        ],
+        [
+         1.225,
+         0.748
+        ],
+        [
+         1.314,
+         0.733
+        ],
+        [
+         1.406,
+         0.718
+        ],
+        [
+         1.502,
+         0.703
+        ],
+        [
+         1.6,
+         0.688
+        ],
+        [
+         1.702,
+         0.673
+        ],
+        [
+         1.806,
+         0.658
+        ],
+        [
+         1.914,
+         0.644
+        ],
+        [
+         2.025,
+         0.629
+        ],
+        [
+         2.139,
+         0.614
+        ],
+        [
+         2.256,
+         0.6
+        ],
+        [
+         2.377,
+         0.585
+        ],
+        [
+         2.5,
+         0.571
+        ],
+        [
+         2.627,
+         0.557
+        ],
+        [
+         2.756,
+         0.543
+        ],
+        [
+         2.889,
+         0.529
+        ],
+        [
+         3.025,
+         0.515
+        ],
+        [
+         3.164,
+         0.502
+        ],
+        [
+         3.306,
+         0.489
+        ],
+        [
+         3.452,
+         0.476
+        ],
+        [
+         3.6,
+         0.464
+        ],
+        [
+         3.752,
+         0.451
+        ],
+        [
+         3.906,
+         0.439
+        ],
+        [
+         4.064,
+         0.428
+        ],
+        [
+         4.225,
+         0.416
+        ],
+        [
+         4.389,
+         0.405
+        ],
+        [
+         4.556,
+         0.394
+        ],
+        [
+         4.727,
+         0.383
+        ],
+        [
+         4.9,
+         0.373
+        ],
+        [
+         5.077,
+         0.363
+        ],
+        [
+         5.256,
+         0.353
+        ],
+        [
+         5.439,
+         0.343
+        ],
+        [
+         5.625,
+         0.334
+        ],
+        [
+         5.814,
+         0.325
+        ],
+        [
+         6.006,
+         0.316
+        ],
+        [
+         6.202,
+         0.308
+        ],
+        [
+         6.4,
+         0.3
+        ],
+        [
+         6.602,
+         0.292
+        ],
+        [
+         6.806,
+         0.284
+        ],
+        [
+         7.014,
+         0.277
+        ],
+        [
+         7.225,
+         0.269
+        ],
+        [
+         7.439,
+         0.262
+        ],
+        [
+         7.656,
+         0.256
+        ],
+        [
+         7.877,
+         0.249
+        ],
+        [
+         8.1,
+         0.243
+        ],
+        [
+         8.327,
+         0.236
+        ],
+        [
+         8.556,
+         0.231
+        ],
+        [
+         8.789,
+         0.225
+        ],
+        [
+         9.025,
+         0.219
+        ],
+        [
+         9.264,
+         0.214
+        ],
+        [
+         9.506,
+         0.209
+        ],
+        [
+         9.752,
+         0.204
+        ],
+        [
+         10.0,
+         0.199
+        ]
+       ],
+       "width": 3,
+       "tone": "blue"
+      },
+      {
+       "dot": "p1",
+       "chart": "c",
+       "at": [
+        1,
+        0.787
+       ],
+       "r": 6,
+       "tone": "blue",
+       "text": "0.7870",
+       "dx": 10,
+       "dy": -8,
+       "anchor": "start"
+      },
+      {
+       "dot": "p2",
+       "chart": "c",
+       "at": [
+        10,
+        0.1987
+       ],
+       "r": 6,
+       "tone": "blue",
+       "text": "0.1987",
+       "dx": -6,
+       "dy": -16,
+       "anchor": "end"
+      }
+     ]
+    },
+    {
+     "say": "Now add beta one times L to the level. The short end moves by the whole of beta one. The long end barely moves at all.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 645,
+       "y": 185,
+       "size": 24,
+       "parts": [
+        [
+         "y(τ) = β₀ ",
+         "a"
+        ],
+        [
+         "+ β₁·L(τ)",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "box": "r",
+       "x": 520,
+       "y": 220,
+       "w": 250,
+       "h": 110,
+       "text": "short end: β₀ + β₁",
+       "size": 21,
+       "sub": "long end: β₀",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "With our numbers, the curve now starts at 4.5 minus 2, which is 2.5%, and climbs towards 4.5%. A normal upward curve, from one dial.",
+     "speak": "With our numbers, the curve now starts at 4 point five minus 2, which is 2 point five percent, and climbs towards 4 point five percent. A normal upward curve, from one dial.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 520,
+       "y": 340,
+       "w": 250,
+       "h": 70,
+       "text": "4.5 − 2 = 2.5% start",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Piece three: the curvature",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The third piece is the curvature loading: L minus e to the minus x. Two curves we already have, one taken away from the other.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the curvature loading",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "L(τ)",
+         "a",
+         "blue"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "e⁻ˣ",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "At maturity zero, both are 1, so the difference is zero. Far out, both are 0, so the difference is zero again. In between, L fades more slowly than e to the minus x, so the gap bulges up.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 70,
+       "y": 140,
+       "w": 440,
+       "h": 280,
+       "title": "loadings with λ = 2",
+       "xd": [
+        0,
+        10.4
+       ],
+       "yd": [
+        0,
+        1.05
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.5,
+         "0.5"
+        ],
+        [
+         1,
+         "1"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1y"
+        ],
+        [
+         5,
+         "5y"
+        ],
+        [
+         10,
+         "10y"
+        ]
+       ],
+       "pl": 48
+      },
+      {
+       "series": "L",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.002,
+         1.0
+        ],
+        [
+         0.006,
+         0.998
+        ],
+        [
+         0.014,
+         0.996
+        ],
+        [
+         0.025,
+         0.994
+        ],
+        [
+         0.039,
+         0.99
+        ],
+        [
+         0.056,
+         0.986
+        ],
+        [
+         0.077,
+         0.981
+        ],
+        [
+         0.1,
+         0.975
+        ],
+        [
+         0.127,
+         0.969
+        ],
+        [
+         0.156,
+         0.962
+        ],
+        [
+         0.189,
+         0.954
+        ],
+        [
+         0.225,
+         0.946
+        ],
+        [
+         0.264,
+         0.937
+        ],
+        [
+         0.306,
+         0.927
+        ],
+        [
+         0.352,
+         0.917
+        ],
+        [
+         0.4,
+         0.906
+        ],
+        [
+         0.452,
+         0.895
+        ],
+        [
+         0.506,
+         0.883
+        ],
+        [
+         0.564,
+         0.871
+        ],
+        [
+         0.625,
+         0.859
+        ],
+        [
+         0.689,
+         0.846
+        ],
+        [
+         0.756,
+         0.833
+        ],
+        [
+         0.827,
+         0.819
+        ],
+        [
+         0.9,
+         0.805
+        ],
+        [
+         0.977,
+         0.791
+        ],
+        [
+         1.056,
+         0.777
+        ],
+        [
+         1.139,
+         0.762
+        ],
+        [
+         1.225,
+         0.748
+        ],
+        [
+         1.314,
+         0.733
+        ],
+        [
+         1.406,
+         0.718
+        ],
+        [
+         1.502,
+         0.703
+        ],
+        [
+         1.6,
+         0.688
+        ],
+        [
+         1.702,
+         0.673
+        ],
+        [
+         1.806,
+         0.658
+        ],
+        [
+         1.914,
+         0.644
+        ],
+        [
+         2.025,
+         0.629
+        ],
+        [
+         2.139,
+         0.614
+        ],
+        [
+         2.256,
+         0.6
+        ],
+        [
+         2.377,
+         0.585
+        ],
+        [
+         2.5,
+         0.571
+        ],
+        [
+         2.627,
+         0.557
+        ],
+        [
+         2.756,
+         0.543
+        ],
+        [
+         2.889,
+         0.529
+        ],
+        [
+         3.025,
+         0.515
+        ],
+        [
+         3.164,
+         0.502
+        ],
+        [
+         3.306,
+         0.489
+        ],
+        [
+         3.452,
+         0.476
+        ],
+        [
+         3.6,
+         0.464
+        ],
+        [
+         3.752,
+         0.451
+        ],
+        [
+         3.906,
+         0.439
+        ],
+        [
+         4.064,
+         0.428
+        ],
+        [
+         4.225,
+         0.416
+        ],
+        [
+         4.389,
+         0.405
+        ],
+        [
+         4.556,
+         0.394
+        ],
+        [
+         4.727,
+         0.383
+        ],
+        [
+         4.9,
+         0.373
+        ],
+        [
+         5.077,
+         0.363
+        ],
+        [
+         5.256,
+         0.353
+        ],
+        [
+         5.439,
+         0.343
+        ],
+        [
+         5.625,
+         0.334
+        ],
+        [
+         5.814,
+         0.325
+        ],
+        [
+         6.006,
+         0.316
+        ],
+        [
+         6.202,
+         0.308
+        ],
+        [
+         6.4,
+         0.3
+        ],
+        [
+         6.602,
+         0.292
+        ],
+        [
+         6.806,
+         0.284
+        ],
+        [
+         7.014,
+         0.277
+        ],
+        [
+         7.225,
+         0.269
+        ],
+        [
+         7.439,
+         0.262
+        ],
+        [
+         7.656,
+         0.256
+        ],
+        [
+         7.877,
+         0.249
+        ],
+        [
+         8.1,
+         0.243
+        ],
+        [
+         8.327,
+         0.236
+        ],
+        [
+         8.556,
+         0.231
+        ],
+        [
+         8.789,
+         0.225
+        ],
+        [
+         9.025,
+         0.219
+        ],
+        [
+         9.264,
+         0.214
+        ],
+        [
+         9.506,
+         0.209
+        ],
+        [
+         9.752,
+         0.204
+        ],
+        [
+         10.0,
+         0.199
+        ]
+       ],
+       "width": 2,
+       "tone": "blue",
+       "dash": true
+      },
+      {
+       "series": "d",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.002,
+         0.999
+        ],
+        [
+         0.006,
+         0.997
+        ],
+        [
+         0.014,
+         0.993
+        ],
+        [
+         0.025,
+         0.988
+        ],
+        [
+         0.039,
+         0.981
+        ],
+        [
+         0.056,
+         0.972
+        ],
+        [
+         0.077,
+         0.962
+        ],
+        [
+         0.1,
+         0.951
+        ],
+        [
+         0.127,
+         0.939
+        ],
+        [
+         0.156,
+         0.925
+        ],
+        [
+         0.189,
+         0.91
+        ],
+        [
+         0.225,
+         0.894
+        ],
+        [
+         0.264,
+         0.876
+        ],
+        [
+         0.306,
+         0.858
+        ],
+        [
+         0.352,
+         0.839
+        ],
+        [
+         0.4,
+         0.819
+        ],
+        [
+         0.452,
+         0.798
+        ],
+        [
+         0.506,
+         0.776
+        ],
+        [
+         0.564,
+         0.754
+        ],
+        [
+         0.625,
+         0.732
+        ],
+        [
+         0.689,
+         0.709
+        ],
+        [
+         0.756,
+         0.685
+        ],
+        [
+         0.827,
+         0.661
+        ],
+        [
+         0.9,
+         0.638
+        ],
+        [
+         0.977,
+         0.614
+        ],
+        [
+         1.056,
+         0.59
+        ],
+        [
+         1.139,
+         0.566
+        ],
+        [
+         1.225,
+         0.542
+        ],
+        [
+         1.314,
+         0.518
+        ],
+        [
+         1.406,
+         0.495
+        ],
+        [
+         1.502,
+         0.472
+        ],
+        [
+         1.6,
+         0.449
+        ],
+        [
+         1.702,
+         0.427
+        ],
+        [
+         1.806,
+         0.405
+        ],
+        [
+         1.914,
+         0.384
+        ],
+        [
+         2.025,
+         0.363
+        ],
+        [
+         2.139,
+         0.343
+        ],
+        [
+         2.256,
+         0.324
+        ],
+        [
+         2.377,
+         0.305
+        ],
+        [
+         2.5,
+         0.287
+        ],
+        [
+         2.627,
+         0.269
+        ],
+        [
+         2.756,
+         0.252
+        ],
+        [
+         2.889,
+         0.236
+        ],
+        [
+         3.025,
+         0.22
+        ],
+        [
+         3.164,
+         0.206
+        ],
+        [
+         3.306,
+         0.191
+        ],
+        [
+         3.452,
+         0.178
+        ],
+        [
+         3.6,
+         0.165
+        ],
+        [
+         3.752,
+         0.153
+        ],
+        [
+         3.906,
+         0.142
+        ],
+        [
+         4.064,
+         0.131
+        ],
+        [
+         4.225,
+         0.121
+        ],
+        [
+         4.389,
+         0.111
+        ],
+        [
+         4.556,
+         0.102
+        ],
+        [
+         4.727,
+         0.094
+        ],
+        [
+         4.9,
+         0.086
+        ],
+        [
+         5.077,
+         0.079
+        ],
+        [
+         5.256,
+         0.072
+        ],
+        [
+         5.439,
+         0.066
+        ],
+        [
+         5.625,
+         0.06
+        ],
+        [
+         5.814,
+         0.055
+        ],
+        [
+         6.006,
+         0.05
+        ],
+        [
+         6.202,
+         0.045
+        ],
+        [
+         6.4,
+         0.041
+        ],
+        [
+         6.602,
+         0.037
+        ],
+        [
+         6.806,
+         0.033
+        ],
+        [
+         7.014,
+         0.03
+        ],
+        [
+         7.225,
+         0.027
+        ],
+        [
+         7.439,
+         0.024
+        ],
+        [
+         7.656,
+         0.022
+        ],
+        [
+         7.877,
+         0.019
+        ],
+        [
+         8.1,
+         0.017
+        ],
+        [
+         8.327,
+         0.016
+        ],
+        [
+         8.556,
+         0.014
+        ],
+        [
+         8.789,
+         0.012
+        ],
+        [
+         9.025,
+         0.011
+        ],
+        [
+         9.264,
+         0.01
+        ],
+        [
+         9.506,
+         0.009
+        ],
+        [
+         9.752,
+         0.008
+        ],
+        [
+         10.0,
+         0.007
+        ]
+       ],
+       "width": 2,
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "series": "cv",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.002,
+         0.0
+        ],
+        [
+         0.006,
+         0.002
+        ],
+        [
+         0.014,
+         0.003
+        ],
+        [
+         0.025,
+         0.006
+        ],
+        [
+         0.039,
+         0.01
+        ],
+        [
+         0.056,
+         0.014
+        ],
+        [
+         0.077,
+         0.019
+        ],
+        [
+         0.1,
+         0.024
+        ],
+        [
+         0.127,
+         0.03
+        ],
+        [
+         0.156,
+         0.037
+        ],
+        [
+         0.189,
+         0.044
+        ],
+        [
+         0.225,
+         0.052
+        ],
+        [
+         0.264,
+         0.06
+        ],
+        [
+         0.306,
+         0.069
+        ],
+        [
+         0.352,
+         0.078
+        ],
+        [
+         0.4,
+         0.088
+        ],
+        [
+         0.452,
+         0.097
+        ],
+        [
+         0.506,
+         0.107
+        ],
+        [
+         0.564,
+         0.117
+        ],
+        [
+         0.625,
+         0.127
+        ],
+        [
+         0.689,
+         0.137
+        ],
+        [
+         0.756,
+         0.148
+        ],
+        [
+         0.827,
+         0.158
+        ],
+        [
+         0.9,
+         0.168
+        ],
+        [
+         0.977,
+         0.178
+        ],
+        [
+         1.056,
+         0.187
+        ],
+        [
+         1.139,
+         0.197
+        ],
+        [
+         1.225,
+         0.206
+        ],
+        [
+         1.314,
+         0.215
+        ],
+        [
+         1.406,
+         0.223
+        ],
+        [
+         1.502,
+         0.231
+        ],
+        [
+         1.6,
+         0.239
+        ],
+        [
+         1.702,
+         0.246
+        ],
+        [
+         1.806,
+         0.253
+        ],
+        [
+         1.914,
+         0.26
+        ],
+        [
+         2.025,
+         0.266
+        ],
+        [
+         2.139,
+         0.271
+        ],
+        [
+         2.256,
+         0.276
+        ],
+        [
+         2.377,
+         0.28
+        ],
+        [
+         2.5,
+         0.284
+        ],
+        [
+         2.627,
+         0.288
+        ],
+        [
+         2.756,
+         0.291
+        ],
+        [
+         2.889,
+         0.293
+        ],
+        [
+         3.025,
+         0.295
+        ],
+        [
+         3.164,
+         0.297
+        ],
+        [
+         3.306,
+         0.298
+        ],
+        [
+         3.452,
+         0.298
+        ],
+        [
+         3.6,
+         0.298
+        ],
+        [
+         3.752,
+         0.298
+        ],
+        [
+         3.906,
+         0.298
+        ],
+        [
+         4.064,
+         0.297
+        ],
+        [
+         4.225,
+         0.295
+        ],
+        [
+         4.389,
+         0.293
+        ],
+        [
+         4.556,
+         0.291
+        ],
+        [
+         4.727,
+         0.289
+        ],
+        [
+         4.9,
+         0.287
+        ],
+        [
+         5.077,
+         0.284
+        ],
+        [
+         5.256,
+         0.281
+        ],
+        [
+         5.439,
+         0.278
+        ],
+        [
+         5.625,
+         0.274
+        ],
+        [
+         5.814,
+         0.271
+        ],
+        [
+         6.006,
+         0.267
+        ],
+        [
+         6.202,
+         0.263
+        ],
+        [
+         6.4,
+         0.259
+        ],
+        [
+         6.602,
+         0.255
+        ],
+        [
+         6.806,
+         0.251
+        ],
+        [
+         7.014,
+         0.247
+        ],
+        [
+         7.225,
+         0.242
+        ],
+        [
+         7.439,
+         0.238
+        ],
+        [
+         7.656,
+         0.234
+        ],
+        [
+         7.877,
+         0.229
+        ],
+        [
+         8.1,
+         0.225
+        ],
+        [
+         8.327,
+         0.221
+        ],
+        [
+         8.556,
+         0.217
+        ],
+        [
+         8.789,
+         0.212
+        ],
+        [
+         9.025,
+         0.208
+        ],
+        [
+         9.264,
+         0.204
+        ],
+        [
+         9.506,
+         0.2
+        ],
+        [
+         9.752,
+         0.196
+        ],
+        [
+         10.0,
+         0.192
+        ]
+       ],
+       "width": 3,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "So it's a single hump: zero at both ends, positive in the middle. Beta two times this hump bends the belly of the curve.",
+     "do": [
+      {
+       "box": "h",
+       "x": 540,
+       "y": 150,
+       "w": 230,
+       "h": 110,
+       "text": "one hump",
+       "size": 21,
+       "sub": "zero at both ends",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A positive beta two lifts the belly above a straight short-to-long line. A negative beta two digs a dip instead.",
+     "do": [
+      {
+       "box": "s",
+       "x": 540,
+       "y": 280,
+       "w": 230,
+       "h": 120,
+       "text": "β₂ > 0: a hump\nβ₂ < 0: a dip",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole Nelson-Siegel curve",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Stack the three pieces, and that's the whole Nelson-Siegel formula.",
+     "speak": "Stack the three pieces, and that's the whole Nelson Siegel formula.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three ingredients, stacked",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 110,
+       "size": 30,
+       "parts": [
+        [
+         "y(τ) = ",
+         "y"
+        ],
+        [
+         "β₀",
+         "b0",
+         "amber"
+        ],
+        [
+         " + β₁·L(τ)",
+         "b1",
+         "blue",
+         true
+        ],
+        [
+         " + β₂·(L(τ) − e⁻ˣ)",
+         "b2",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "A baseline that never changes with maturity.",
+     "do": [
+      {
+       "hl": "e",
+       "part": "b0",
+       "tone": "amber"
+      },
+      {
+       "box": "i0",
+       "x": 40,
+       "y": 170,
+       "w": 230,
+       "h": 100,
+       "text": "level",
+       "size": 21,
+       "sub": "the same everywhere",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Plus a piece that matters a lot for short maturities and fades away for long ones.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "b1"
+      },
+      {
+       "hl": "e",
+       "part": "b1",
+       "tone": "blue"
+      },
+      {
+       "box": "i1",
+       "x": 285,
+       "y": 170,
+       "w": 230,
+       "h": 100,
+       "text": "slope",
+       "size": 21,
+       "sub": "big short, fades long",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Plus a piece that is zero at both ends but bulges in the middle.",
+     "do": [
+      {
+       "reveal": "e",
+       "part": "b2"
+      },
+      {
+       "hl": "e",
+       "part": "b2",
+       "tone": "purple"
+      },
+      {
+       "box": "i2",
+       "x": 530,
+       "y": 170,
+       "w": 230,
+       "h": 100,
+       "text": "curvature",
+       "size": 21,
+       "sub": "zero at both ends",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Mix different amounts of those three, and you can draw almost any realistic yield curve. Lambda sits inside every x. It sets the maturity scale for both bending pieces.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "lam",
+       "x": 150,
+       "y": 300,
+       "w": 500,
+       "h": 90,
+       "text": "λ inside every x",
+       "size": 22,
+       "sub": "stretches or squeezes both bends",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The short end: τ → 0",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Why are the dials called level and slope? Look at the two extremes of maturity, where the loadings collapse to simple numbers.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the very short end",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For a tiny x, e to the minus x is close to 1 minus x. So 1 minus e to the minus x is close to x. Divide by x, and L goes to 1.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 100,
+       "size": 26,
+       "parts": [
+        [
+         "e⁻ˣ ≈ 1 − x, so L = (1 − e⁻ˣ)/x → ",
+         "a"
+        ],
+        [
+         "1",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "hl": "e1",
+       "part": "b",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "E to the minus x also goes to 1. So the curvature loading is 1 minus 1, which is zero.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 160,
+       "size": 26,
+       "parts": [
+        [
+         "L − e⁻ˣ → 1 − 1 = ",
+         "a"
+        ],
+        [
+         "0",
+         "b",
+         "purple"
+        ]
+       ]
+      },
+      {
+       "hl": "e2",
+       "part": "b",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The whole formula collapses to beta nought plus beta one. That's the instantaneous short rate.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 230,
+       "size": 36,
+       "parts": [
+        [
+         "y(0) = ",
+         "a"
+        ],
+        [
+         "β₀ + β₁",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "e3",
+       "part": "b",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. What does the sign of beta one tell you about the curve's tilt, and why? Pause and decide.",
+     "ask": {
+      "q": "What does the sign of β₁ tell you about the curve's slope, and why?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "The short end is beta nought plus beta one, and far out the curve settles at beta nought. So a negative beta one puts the short end below the long-run level: a normal, upward curve. A positive beta one puts it above: an inverted curve. The sign is a literal readout of the tilt.",
+     "do": [
+      {
+       "box": "neg",
+       "x": 60,
+       "y": 290,
+       "w": 320,
+       "h": 100,
+       "text": "β₁ < 0",
+       "size": 22,
+       "sub": "short below long: normal",
+       "tone": "green"
+      },
+      {
+       "box": "pos",
+       "x": 420,
+       "y": 290,
+       "w": 320,
+       "h": 100,
+       "text": "β₁ > 0",
+       "size": 22,
+       "sub": "short above long: inverted",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The long end: τ → ∞",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the other extreme. As x grows without limit, e to the minus x goes to 0.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the very long end",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 100,
+       "size": 30,
+       "parts": [
+        [
+         "e⁻ˣ → ",
+         "a"
+        ],
+        [
+         "0",
+         "b",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "L is 1 minus almost nothing, divided by a huge number. So L goes to 0 as well. And the curvature loading is 0 minus 0.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 160,
+       "size": 26,
+       "parts": [
+        [
+         "L → 1/∞ = 0",
+         "a"
+        ],
+        [
+         " ;  ",
+         "s"
+        ],
+        [
+         "L − e⁻ˣ → 0 − 0 = 0",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Both bending pieces vanish, and only the level is left. Beta nought is exactly where the curve settles at very long maturities.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 230,
+       "size": 36,
+       "parts": [
+        [
+         "y(∞) = ",
+         "a"
+        ],
+        [
+         "β₀",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "e3",
+       "part": "b",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That gives you a sanity check. Beta nought on its own should be a sensible long-run rate. A fit that hands you an implausible beta nought means something went wrong with the fit. It's not a quirk to shrug off.",
+     "do": [
+      {
+       "box": "w",
+       "x": 130,
+       "y": 290,
+       "w": 540,
+       "h": 100,
+       "text": "β₀ must be a sensible long-run rate",
+       "size": 22,
+       "sub": "if not, distrust the fit",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lambda slides the hump",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "And the fourth dial, lambda. It rescales the maturity axis for both bending pieces.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "λ moves the hump along the maturities",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 60,
+       "y": 70,
+       "w": 500,
+       "h": 350,
+       "title": "curvature loading",
+       "xd": [
+        0,
+        15.5
+       ],
+       "yd": [
+        0,
+        0.35
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.1,
+         "0.1"
+        ],
+        [
+         0.2,
+         "0.2"
+        ],
+        [
+         0.3,
+         "0.3"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1y"
+        ],
+        [
+         5,
+         "5y"
+        ],
+        [
+         10,
+         "10y"
+        ],
+        [
+         15,
+         "15y"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "c2",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.002,
+         0.001
+        ],
+        [
+         0.009,
+         0.002
+        ],
+        [
+         0.021,
+         0.005
+        ],
+        [
+         0.038,
+         0.009
+        ],
+        [
+         0.059,
+         0.014
+        ],
+        [
+         0.084,
+         0.021
+        ],
+        [
+         0.115,
+         0.028
+        ],
+        [
+         0.15,
+         0.036
+        ],
+        [
+         0.19,
+         0.045
+        ],
+        [
+         0.234,
+         0.054
+        ],
+        [
+         0.284,
+         0.065
+        ],
+        [
+         0.337,
+         0.075
+        ],
+        [
+         0.396,
+         0.087
+        ],
+        [
+         0.459,
+         0.099
+        ],
+        [
+         0.527,
+         0.111
+        ],
+        [
+         0.6,
+         0.123
+        ],
+        [
+         0.677,
+         0.136
+        ],
+        [
+         0.759,
+         0.148
+        ],
+        [
+         0.846,
+         0.16
+        ],
+        [
+         0.938,
+         0.173
+        ],
+        [
+         1.034,
+         0.184
+        ],
+        [
+         1.134,
+         0.196
+        ],
+        [
+         1.24,
+         0.207
+        ],
+        [
+         1.35,
+         0.218
+        ],
+        [
+         1.465,
+         0.228
+        ],
+        [
+         1.584,
+         0.238
+        ],
+        [
+         1.709,
+         0.247
+        ],
+        [
+         1.837,
+         0.255
+        ],
+        [
+         1.971,
+         0.263
+        ],
+        [
+         2.109,
+         0.27
+        ],
+        [
+         2.252,
+         0.276
+        ],
+        [
+         2.4,
+         0.281
+        ],
+        [
+         2.552,
+         0.286
+        ],
+        [
+         2.709,
+         0.29
+        ],
+        [
+         2.871,
+         0.293
+        ],
+        [
+         3.038,
+         0.295
+        ],
+        [
+         3.209,
+         0.297
+        ],
+        [
+         3.384,
+         0.298
+        ],
+        [
+         3.565,
+         0.298
+        ],
+        [
+         3.75,
+         0.298
+        ],
+        [
+         3.94,
+         0.297
+        ],
+        [
+         4.134,
+         0.296
+        ],
+        [
+         4.334,
+         0.294
+        ],
+        [
+         4.538,
+         0.292
+        ],
+        [
+         4.746,
+         0.289
+        ],
+        [
+         4.959,
+         0.286
+        ],
+        [
+         5.177,
+         0.282
+        ],
+        [
+         5.4,
+         0.278
+        ],
+        [
+         5.627,
+         0.274
+        ],
+        [
+         5.859,
+         0.27
+        ],
+        [
+         6.096,
+         0.265
+        ],
+        [
+         6.338,
+         0.26
+        ],
+        [
+         6.584,
+         0.255
+        ],
+        [
+         6.834,
+         0.25
+        ],
+        [
+         7.09,
+         0.245
+        ],
+        [
+         7.35,
+         0.24
+        ],
+        [
+         7.615,
+         0.235
+        ],
+        [
+         7.884,
+         0.229
+        ],
+        [
+         8.159,
+         0.224
+        ],
+        [
+         8.438,
+         0.219
+        ],
+        [
+         8.721,
+         0.214
+        ],
+        [
+         9.009,
+         0.208
+        ],
+        [
+         9.302,
+         0.203
+        ],
+        [
+         9.6,
+         0.198
+        ],
+        [
+         9.902,
+         0.193
+        ],
+        [
+         10.209,
+         0.189
+        ],
+        [
+         10.521,
+         0.184
+        ],
+        [
+         10.837,
+         0.179
+        ],
+        [
+         11.159,
+         0.175
+        ],
+        [
+         11.484,
+         0.17
+        ],
+        [
+         11.815,
+         0.166
+        ],
+        [
+         12.15,
+         0.162
+        ],
+        [
+         12.49,
+         0.158
+        ],
+        [
+         12.834,
+         0.154
+        ],
+        [
+         13.184,
+         0.15
+        ],
+        [
+         13.537,
+         0.146
+        ],
+        [
+         13.896,
+         0.143
+        ],
+        [
+         14.259,
+         0.139
+        ],
+        [
+         14.627,
+         0.136
+        ],
+        [
+         15.0,
+         0.133
+        ]
+       ],
+       "width": 3,
+       "tone": "purple"
+      },
+      {
+       "box": "k2",
+       "x": 575,
+       "y": 110,
+       "w": 200,
+       "h": 70,
+       "text": "λ = 2",
+       "size": 21,
+       "sub": "our example",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Shrink lambda, say to 0.5, and the hump slides towards the short end. The slope loading fades faster too.",
+     "speak": "Shrink lambda, say to nought point five, and the hump slides towards the short end. The slope loading fades faster too.",
+     "do": [
+      {
+       "series": "c05",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.001,
+         0.001
+        ],
+        [
+         0.004,
+         0.004
+        ],
+        [
+         0.009,
+         0.009
+        ],
+        [
+         0.017,
+         0.016
+        ],
+        [
+         0.026,
+         0.025
+        ],
+        [
+         0.038,
+         0.036
+        ],
+        [
+         0.051,
+         0.048
+        ],
+        [
+         0.067,
+         0.061
+        ],
+        [
+         0.084,
+         0.075
+        ],
+        [
+         0.104,
+         0.091
+        ],
+        [
+         0.126,
+         0.107
+        ],
+        [
+         0.15,
+         0.123
+        ],
+        [
+         0.176,
+         0.14
+        ],
+        [
+         0.204,
+         0.156
+        ],
+        [
+         0.234,
+         0.173
+        ],
+        [
+         0.267,
+         0.188
+        ],
+        [
+         0.301,
+         0.204
+        ],
+        [
+         0.337,
+         0.218
+        ],
+        [
+         0.376,
+         0.231
+        ],
+        [
+         0.417,
+         0.244
+        ],
+        [
+         0.459,
+         0.255
+        ],
+        [
+         0.504,
+         0.265
+        ],
+        [
+         0.551,
+         0.274
+        ],
+        [
+         0.6,
+         0.281
+        ],
+        [
+         0.651,
+         0.287
+        ],
+        [
+         0.704,
+         0.292
+        ],
+        [
+         0.759,
+         0.295
+        ],
+        [
+         0.817,
+         0.297
+        ],
+        [
+         0.876,
+         0.298
+        ],
+        [
+         0.938,
+         0.298
+        ],
+        [
+         1.001,
+         0.297
+        ],
+        [
+         1.067,
+         0.295
+        ],
+        [
+         1.134,
+         0.292
+        ],
+        [
+         1.204,
+         0.288
+        ],
+        [
+         1.276,
+         0.283
+        ],
+        [
+         1.35,
+         0.278
+        ],
+        [
+         1.426,
+         0.273
+        ],
+        [
+         1.504,
+         0.267
+        ],
+        [
+         1.584,
+         0.26
+        ],
+        [
+         1.667,
+         0.254
+        ],
+        [
+         1.751,
+         0.247
+        ],
+        [
+         1.837,
+         0.24
+        ],
+        [
+         1.926,
+         0.233
+        ],
+        [
+         2.017,
+         0.226
+        ],
+        [
+         2.109,
+         0.219
+        ],
+        [
+         2.204,
+         0.212
+        ],
+        [
+         2.301,
+         0.205
+        ],
+        [
+         2.4,
+         0.198
+        ],
+        [
+         2.501,
+         0.192
+        ],
+        [
+         2.604,
+         0.185
+        ],
+        [
+         2.709,
+         0.179
+        ],
+        [
+         2.817,
+         0.173
+        ],
+        [
+         2.926,
+         0.168
+        ],
+        [
+         3.038,
+         0.162
+        ],
+        [
+         3.151,
+         0.157
+        ],
+        [
+         3.267,
+         0.151
+        ],
+        [
+         3.384,
+         0.146
+        ],
+        [
+         3.504,
+         0.142
+        ],
+        [
+         3.626,
+         0.137
+        ],
+        [
+         3.75,
+         0.133
+        ],
+        [
+         3.876,
+         0.129
+        ],
+        [
+         4.004,
+         0.124
+        ],
+        [
+         4.134,
+         0.121
+        ],
+        [
+         4.267,
+         0.117
+        ],
+        [
+         4.401,
+         0.113
+        ],
+        [
+         4.538,
+         0.11
+        ],
+        [
+         4.676,
+         0.107
+        ],
+        [
+         4.817,
+         0.104
+        ],
+        [
+         4.959,
+         0.101
+        ],
+        [
+         5.104,
+         0.098
+        ],
+        [
+         5.251,
+         0.095
+        ],
+        [
+         5.4,
+         0.093
+        ],
+        [
+         5.551,
+         0.09
+        ],
+        [
+         5.704,
+         0.088
+        ],
+        [
+         5.859,
+         0.085
+        ],
+        [
+         6.017,
+         0.083
+        ],
+        [
+         6.176,
+         0.081
+        ],
+        [
+         6.338,
+         0.079
+        ],
+        [
+         6.501,
+         0.077
+        ],
+        [
+         6.667,
+         0.075
+        ],
+        [
+         6.834,
+         0.073
+        ],
+        [
+         7.004,
+         0.071
+        ],
+        [
+         7.176,
+         0.07
+        ],
+        [
+         7.35,
+         0.068
+        ],
+        [
+         7.526,
+         0.066
+        ],
+        [
+         7.704,
+         0.065
+        ],
+        [
+         7.884,
+         0.063
+        ],
+        [
+         8.067,
+         0.062
+        ],
+        [
+         8.251,
+         0.061
+        ],
+        [
+         8.438,
+         0.059
+        ],
+        [
+         8.626,
+         0.058
+        ],
+        [
+         8.817,
+         0.057
+        ],
+        [
+         9.009,
+         0.055
+        ],
+        [
+         9.204,
+         0.054
+        ],
+        [
+         9.401,
+         0.053
+        ],
+        [
+         9.6,
+         0.052
+        ],
+        [
+         9.801,
+         0.051
+        ],
+        [
+         10.004,
+         0.05
+        ],
+        [
+         10.209,
+         0.049
+        ],
+        [
+         10.417,
+         0.048
+        ],
+        [
+         10.626,
+         0.047
+        ],
+        [
+         10.837,
+         0.046
+        ],
+        [
+         11.051,
+         0.045
+        ],
+        [
+         11.267,
+         0.044
+        ],
+        [
+         11.484,
+         0.044
+        ],
+        [
+         11.704,
+         0.043
+        ],
+        [
+         11.926,
+         0.042
+        ],
+        [
+         12.15,
+         0.041
+        ],
+        [
+         12.376,
+         0.04
+        ],
+        [
+         12.604,
+         0.04
+        ],
+        [
+         12.834,
+         0.039
+        ],
+        [
+         13.067,
+         0.038
+        ],
+        [
+         13.301,
+         0.038
+        ],
+        [
+         13.537,
+         0.037
+        ],
+        [
+         13.776,
+         0.036
+        ],
+        [
+         14.017,
+         0.036
+        ],
+        [
+         14.259,
+         0.035
+        ],
+        [
+         14.504,
+         0.034
+        ],
+        [
+         14.751,
+         0.034
+        ],
+        [
+         15.0,
+         0.033
+        ]
+       ],
+       "width": 3,
+       "tone": "amber"
+      },
+      {
+       "box": "k05",
+       "x": 575,
+       "y": 200,
+       "w": 200,
+       "h": 70,
+       "text": "λ = 0.5",
+       "size": 21,
+       "sub": "hump near front",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Make lambda bigger, and the hump moves out to longer maturities. So lambda sets where the bump sits, and how quickly the short-end behaviour fades into the long-run level.",
+     "do": [
+      {
+       "series": "c5",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.002,
+         0.0
+        ],
+        [
+         0.009,
+         0.001
+        ],
+        [
+         0.021,
+         0.002
+        ],
+        [
+         0.038,
+         0.004
+        ],
+        [
+         0.059,
+         0.006
+        ],
+        [
+         0.084,
+         0.008
+        ],
+        [
+         0.115,
+         0.011
+        ],
+        [
+         0.15,
+         0.015
+        ],
+        [
+         0.19,
+         0.019
+        ],
+        [
+         0.234,
+         0.023
+        ],
+        [
+         0.284,
+         0.027
+        ],
+        [
+         0.337,
+         0.032
+        ],
+        [
+         0.396,
+         0.038
+        ],
+        [
+         0.459,
+         0.043
+        ],
+        [
+         0.527,
+         0.049
+        ],
+        [
+         0.6,
+         0.055
+        ],
+        [
+         0.677,
+         0.062
+        ],
+        [
+         0.759,
+         0.069
+        ],
+        [
+         0.846,
+         0.076
+        ],
+        [
+         0.938,
+         0.083
+        ],
+        [
+         1.034,
+         0.09
+        ],
+        [
+         1.134,
+         0.098
+        ],
+        [
+         1.24,
+         0.105
+        ],
+        [
+         1.35,
+         0.113
+        ],
+        [
+         1.465,
+         0.121
+        ],
+        [
+         1.584,
+         0.129
+        ],
+        [
+         1.709,
+         0.136
+        ],
+        [
+         1.837,
+         0.144
+        ],
+        [
+         1.971,
+         0.152
+        ],
+        [
+         2.109,
+         0.16
+        ],
+        [
+         2.252,
+         0.168
+        ],
+        [
+         2.4,
+         0.175
+        ],
+        [
+         2.552,
+         0.183
+        ],
+        [
+         2.709,
+         0.19
+        ],
+        [
+         2.871,
+         0.198
+        ],
+        [
+         3.038,
+         0.205
+        ],
+        [
+         3.209,
+         0.212
+        ],
+        [
+         3.384,
+         0.218
+        ],
+        [
+         3.565,
+         0.225
+        ],
+        [
+         3.75,
+         0.231
+        ],
+        [
+         3.94,
+         0.237
+        ],
+        [
+         4.134,
+         0.243
+        ],
+        [
+         4.334,
+         0.248
+        ],
+        [
+         4.538,
+         0.254
+        ],
+        [
+         4.746,
+         0.259
+        ],
+        [
+         4.959,
+         0.263
+        ],
+        [
+         5.177,
+         0.268
+        ],
+        [
+         5.4,
+         0.272
+        ],
+        [
+         5.627,
+         0.276
+        ],
+        [
+         5.859,
+         0.279
+        ],
+        [
+         6.096,
+         0.282
+        ],
+        [
+         6.338,
+         0.285
+        ],
+        [
+         6.584,
+         0.288
+        ],
+        [
+         6.834,
+         0.29
+        ],
+        [
+         7.09,
+         0.292
+        ],
+        [
+         7.35,
+         0.294
+        ],
+        [
+         7.615,
+         0.295
+        ],
+        [
+         7.884,
+         0.297
+        ],
+        [
+         8.159,
+         0.297
+        ],
+        [
+         8.438,
+         0.298
+        ],
+        [
+         8.721,
+         0.298
+        ],
+        [
+         9.009,
+         0.298
+        ],
+        [
+         9.302,
+         0.298
+        ],
+        [
+         9.6,
+         0.298
+        ],
+        [
+         9.902,
+         0.297
+        ],
+        [
+         10.209,
+         0.296
+        ],
+        [
+         10.521,
+         0.295
+        ],
+        [
+         10.837,
+         0.294
+        ],
+        [
+         11.159,
+         0.293
+        ],
+        [
+         11.484,
+         0.291
+        ],
+        [
+         11.815,
+         0.289
+        ],
+        [
+         12.15,
+         0.287
+        ],
+        [
+         12.49,
+         0.285
+        ],
+        [
+         12.834,
+         0.283
+        ],
+        [
+         13.184,
+         0.281
+        ],
+        [
+         13.537,
+         0.278
+        ],
+        [
+         13.896,
+         0.275
+        ],
+        [
+         14.259,
+         0.273
+        ],
+        [
+         14.627,
+         0.27
+        ],
+        [
+         15.0,
+         0.267
+        ]
+       ],
+       "width": 3,
+       "tone": "green"
+      },
+      {
+       "box": "k5",
+       "x": 575,
+       "y": 290,
+       "w": 200,
+       "h": 70,
+       "text": "λ = 5",
+       "size": 21,
+       "sub": "hump further out",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: one year",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now plug in numbers by hand, exactly like the lesson. Level 4.5, slope minus 2, curvature 1, lambda 2. The one-year yield.",
+     "speak": "Now plug in numbers by hand, exactly like the lesson. Level 4 point five, slope minus 2, curvature 1, lambda 2. The one-year yield.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "worked example: τ = 1 year",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p",
+       "x": 120,
+       "y": 70,
+       "w": 560,
+       "h": 56,
+       "text": "β₀ = 4.5 · β₁ = −2.0 · β₂ = 1.0 · λ = 2.0",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step one. X is 1 over 2, which is 0.5. E to the minus 0.5 is about 0.6065.",
+     "speak": "Step one. X is 1 over 2, which is nought point five. E to the minus nought point five is about nought point six nought six five.",
+     "do": [
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 165,
+       "size": 26,
+       "parts": [
+        [
+         "x = 1/2 = 0.5, e^(−0.5) ≈ ",
+         "a"
+        ],
+        [
+         "0.6065",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "e1",
+       "part": "b",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Step two. L is 1 minus 0.6065, which is 0.3935, divided by 0.5. That gives 0.7870.",
+     "speak": "Step two. L is 1 minus nought point six nought six five, which is nought point three nine three five, divided by nought point five. That gives nought point seven eight seven.",
+     "do": [
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 215,
+       "size": 26,
+       "parts": [
+        [
+         "L(1) = 0.3935 / 0.5 = ",
+         "a"
+        ],
+        [
+         "0.7870",
+         "b",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "hl": "e2",
+       "part": "b",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Step three, put it together. 4.5, plus minus 2 times 0.7870, plus 1 times the gap, 0.7870 minus 0.6065.",
+     "speak": "Step three, put it together. 4 point five, plus minus 2 times nought point seven eight seven, plus 1 times the gap, nought point seven eight seven minus nought point six nought six five.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 270,
+       "size": 26,
+       "parts": [
+        [
+         "y(1) = 4.5 ",
+         "a"
+        ],
+        [
+         "− 2.0(0.7870)",
+         "b",
+         "blue"
+        ],
+        [
+         " + 1.0(0.7870 − 0.6065)",
+         "c",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The slope piece takes off 1.574. The curvature piece adds back 0.1805. So the one-year yield is 3.1065%.",
+     "speak": "The slope piece takes off 1 point five seven four. The curvature piece adds back nought point one eight nought five. So the one-year yield is 3 point one nought six five percent.",
+     "do": [
+      {
+       "eq": "e4",
+       "x": 400,
+       "y": 325,
+       "size": 28,
+       "parts": [
+        [
+         "= 4.5 − 1.574 + 0.1805 = ",
+         "a"
+        ],
+        [
+         "3.1065%",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "e4",
+       "part": "r",
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 390,
+       "text": "the slope pulls the short end down; the hump lifts it a little",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The whole curve from four numbers",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The same arithmetic, at two, five and ten years.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "four numbers, one curve",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "t2",
+       "x": 570,
+       "y": 75,
+       "w": 200,
+       "h": 64,
+       "text": "2y: 3.50%",
+       "size": 20,
+       "sub": "L = 0.6321",
+       "tone": "blue"
+      },
+      {
+       "box": "t5",
+       "x": 570,
+       "y": 150,
+       "w": 200,
+       "h": 64,
+       "text": "5y: 4.05%",
+       "size": 20,
+       "sub": "L = 0.3672",
+       "tone": "blue"
+      },
+      {
+       "box": "t10",
+       "x": 570,
+       "y": 225,
+       "w": 200,
+       "h": 64,
+       "text": "10y: 4.29%",
+       "size": 20,
+       "sub": "L = 0.1987",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "At two years, x is 1, and the yield is 3.50%. At five years, 4.05%. At ten years, 4.29%.",
+     "speak": "At two years, x is 1, and the yield is 3 point five percent. At five years, 4 point nought five percent. At ten years, 4 point two nine percent.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 510,
+       "h": 350,
+       "title": "yield, %",
+       "xd": [
+        0,
+        31
+       ],
+       "yd": [
+        2.4,
+        4.8
+       ],
+       "yt": [
+        [
+         2.5,
+         "2.5"
+        ],
+        [
+         3.5,
+         "3.5"
+        ],
+        [
+         4.5,
+         "4.5"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5y"
+        ],
+        [
+         10,
+         "10y"
+        ],
+        [
+         20,
+         "20y"
+        ],
+        [
+         30,
+         "30y"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "lv",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         4.5
+        ],
+        [
+         30,
+         4.5
+        ]
+       ],
+       "width": 2,
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "dot": "y1",
+       "chart": "c",
+       "at": [
+        1,
+        3.1065
+       ],
+       "r": 6,
+       "tone": "green"
+      },
+      {
+       "dot": "y2",
+       "chart": "c",
+       "at": [
+        2,
+        3.5
+       ],
+       "r": 6,
+       "tone": "green"
+      },
+      {
+       "dot": "y5",
+       "chart": "c",
+       "at": [
+        5,
+        4.0507
+       ],
+       "r": 6,
+       "tone": "green"
+      },
+      {
+       "dot": "y10",
+       "chart": "c",
+       "at": [
+        10,
+        4.2946
+       ],
+       "r": 6,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Join them with the formula, and you get a smooth, upward-sloping, gently humped curve. It starts at 2.5% and closes in on the 4.5% level.",
+     "speak": "Join them with the formula, and you get a smooth, upward-sloping, gently humped curve. It starts at 2 point five percent and closes in on the 4 point five percent level.",
+     "do": [
+      {
+       "series": "cv",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         2.5
+        ],
+        [
+         0.005,
+         2.504
+        ],
+        [
+         0.019,
+         2.514
+        ],
+        [
+         0.042,
+         2.531
+        ],
+        [
+         0.075,
+         2.555
+        ],
+        [
+         0.117,
+         2.586
+        ],
+        [
+         0.169,
+         2.622
+        ],
+        [
+         0.23,
+         2.664
+        ],
+        [
+         0.3,
+         2.711
+        ],
+        [
+         0.38,
+         2.762
+        ],
+        [
+         0.469,
+         2.817
+        ],
+        [
+         0.567,
+         2.876
+        ],
+        [
+         0.675,
+         2.938
+        ],
+        [
+         0.792,
+         3.001
+        ],
+        [
+         0.919,
+         3.067
+        ],
+        [
+         1.055,
+         3.133
+        ],
+        [
+         1.2,
+         3.199
+        ],
+        [
+         1.355,
+         3.266
+        ],
+        [
+         1.519,
+         3.331
+        ],
+        [
+         1.692,
+         3.396
+        ],
+        [
+         1.875,
+         3.459
+        ],
+        [
+         2.067,
+         3.521
+        ],
+        [
+         2.269,
+         3.58
+        ],
+        [
+         2.48,
+         3.637
+        ],
+        [
+         2.7,
+         3.692
+        ],
+        [
+         2.93,
+         3.744
+        ],
+        [
+         3.169,
+         3.793
+        ],
+        [
+         3.417,
+         3.84
+        ],
+        [
+         3.675,
+         3.883
+        ],
+        [
+         3.942,
+         3.924
+        ],
+        [
+         4.219,
+         3.962
+        ],
+        [
+         4.505,
+         3.998
+        ],
+        [
+         4.8,
+         4.03
+        ],
+        [
+         5.105,
+         4.061
+        ],
+        [
+         5.419,
+         4.089
+        ],
+        [
+         5.742,
+         4.115
+        ],
+        [
+         6.075,
+         4.139
+        ],
+        [
+         6.417,
+         4.161
+        ],
+        [
+         6.769,
+         4.181
+        ],
+        [
+         7.13,
+         4.199
+        ],
+        [
+         7.5,
+         4.216
+        ],
+        [
+         7.88,
+         4.232
+        ],
+        [
+         8.269,
+         4.246
+        ],
+        [
+         8.667,
+         4.259
+        ],
+        [
+         9.075,
+         4.271
+        ],
+        [
+         9.492,
+         4.282
+        ],
+        [
+         9.919,
+         4.293
+        ],
+        [
+         10.355,
+         4.302
+        ],
+        [
+         10.8,
+         4.311
+        ],
+        [
+         11.255,
+         4.319
+        ],
+        [
+         11.719,
+         4.327
+        ],
+        [
+         12.192,
+         4.334
+        ],
+        [
+         12.675,
+         4.341
+        ],
+        [
+         13.167,
+         4.347
+        ],
+        [
+         13.669,
+         4.353
+        ],
+        [
+         14.18,
+         4.358
+        ],
+        [
+         14.7,
+         4.363
+        ],
+        [
+         15.23,
+         4.368
+        ],
+        [
+         15.769,
+         4.373
+        ],
+        [
+         16.317,
+         4.377
+        ],
+        [
+         16.875,
+         4.381
+        ],
+        [
+         17.442,
+         4.385
+        ],
+        [
+         18.019,
+         4.389
+        ],
+        [
+         18.605,
+         4.392
+        ],
+        [
+         19.2,
+         4.396
+        ],
+        [
+         19.805,
+         4.399
+        ],
+        [
+         20.419,
+         4.402
+        ],
+        [
+         21.042,
+         4.405
+        ],
+        [
+         21.675,
+         4.408
+        ],
+        [
+         22.317,
+         4.41
+        ],
+        [
+         22.969,
+         4.413
+        ],
+        [
+         23.63,
+         4.415
+        ],
+        [
+         24.3,
+         4.418
+        ],
+        [
+         24.98,
+         4.42
+        ],
+        [
+         25.669,
+         4.422
+        ],
+        [
+         26.367,
+         4.424
+        ],
+        [
+         27.075,
+         4.426
+        ],
+        [
+         27.792,
+         4.428
+        ],
+        [
+         28.519,
+         4.43
+        ],
+        [
+         29.255,
+         4.432
+        ],
+        [
+         30.0,
+         4.433
+        ]
+       ],
+       "width": 3,
+       "tone": "green"
+      },
+      {
+       "dot": "y30",
+       "chart": "c",
+       "at": [
+        30,
+        4.4333
+       ],
+       "r": 6,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "At thirty years it sits at 4.4333%, almost at the level, just as the long-end limit said. A whole yield curve, drawn entirely from four numbers.",
+     "speak": "At thirty years it sits at 4 point four three three three percent, almost at the level, just as the long-end limit said. A whole yield curve, drawn entirely from four numbers.",
+     "do": [
+      {
+       "box": "t30",
+       "x": 570,
+       "y": 300,
+       "w": 200,
+       "h": 64,
+       "text": "30y: 4.43%",
+       "size": 20,
+       "sub": "nearly β₀",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Flip one dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's prediction challenge. With the worked numbers, the one-year yield is 3.11%. Now flip only the slope, from minus 2 to plus 2. What's the one-year yield now? Pause and decide.",
+     "speak": "Here's the lesson's prediction challenge. With the worked numbers, the one-year yield is 3 point one one percent. Now flip only the slope, from minus 2 to plus 2. What's the one-year yield now? Pause and decide.",
+     "ask": {
+      "q": "With β₁ flipped from −2.0 to +2.0, what is the 1-year yield?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "flip the slope's sign",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 510,
+       "h": 350,
+       "title": "yield, %",
+       "xd": [
+        0,
+        31
+       ],
+       "yd": [
+        2.4,
+        6.8
+       ],
+       "yt": [
+        [
+         2.5,
+         "2.5"
+        ],
+        [
+         4.5,
+         "4.5"
+        ],
+        [
+         6.5,
+         "6.5"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5y"
+        ],
+        [
+         10,
+         "10y"
+        ],
+        [
+         20,
+         "20y"
+        ],
+        [
+         30,
+         "30y"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "cv",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         2.5
+        ],
+        [
+         0.005,
+         2.504
+        ],
+        [
+         0.019,
+         2.514
+        ],
+        [
+         0.042,
+         2.531
+        ],
+        [
+         0.075,
+         2.555
+        ],
+        [
+         0.117,
+         2.586
+        ],
+        [
+         0.169,
+         2.622
+        ],
+        [
+         0.23,
+         2.664
+        ],
+        [
+         0.3,
+         2.711
+        ],
+        [
+         0.38,
+         2.762
+        ],
+        [
+         0.469,
+         2.817
+        ],
+        [
+         0.567,
+         2.876
+        ],
+        [
+         0.675,
+         2.938
+        ],
+        [
+         0.792,
+         3.001
+        ],
+        [
+         0.919,
+         3.067
+        ],
+        [
+         1.055,
+         3.133
+        ],
+        [
+         1.2,
+         3.199
+        ],
+        [
+         1.355,
+         3.266
+        ],
+        [
+         1.519,
+         3.331
+        ],
+        [
+         1.692,
+         3.396
+        ],
+        [
+         1.875,
+         3.459
+        ],
+        [
+         2.067,
+         3.521
+        ],
+        [
+         2.269,
+         3.58
+        ],
+        [
+         2.48,
+         3.637
+        ],
+        [
+         2.7,
+         3.692
+        ],
+        [
+         2.93,
+         3.744
+        ],
+        [
+         3.169,
+         3.793
+        ],
+        [
+         3.417,
+         3.84
+        ],
+        [
+         3.675,
+         3.883
+        ],
+        [
+         3.942,
+         3.924
+        ],
+        [
+         4.219,
+         3.962
+        ],
+        [
+         4.505,
+         3.998
+        ],
+        [
+         4.8,
+         4.03
+        ],
+        [
+         5.105,
+         4.061
+        ],
+        [
+         5.419,
+         4.089
+        ],
+        [
+         5.742,
+         4.115
+        ],
+        [
+         6.075,
+         4.139
+        ],
+        [
+         6.417,
+         4.161
+        ],
+        [
+         6.769,
+         4.181
+        ],
+        [
+         7.13,
+         4.199
+        ],
+        [
+         7.5,
+         4.216
+        ],
+        [
+         7.88,
+         4.232
+        ],
+        [
+         8.269,
+         4.246
+        ],
+        [
+         8.667,
+         4.259
+        ],
+        [
+         9.075,
+         4.271
+        ],
+        [
+         9.492,
+         4.282
+        ],
+        [
+         9.919,
+         4.293
+        ],
+        [
+         10.355,
+         4.302
+        ],
+        [
+         10.8,
+         4.311
+        ],
+        [
+         11.255,
+         4.319
+        ],
+        [
+         11.719,
+         4.327
+        ],
+        [
+         12.192,
+         4.334
+        ],
+        [
+         12.675,
+         4.341
+        ],
+        [
+         13.167,
+         4.347
+        ],
+        [
+         13.669,
+         4.353
+        ],
+        [
+         14.18,
+         4.358
+        ],
+        [
+         14.7,
+         4.363
+        ],
+        [
+         15.23,
+         4.368
+        ],
+        [
+         15.769,
+         4.373
+        ],
+        [
+         16.317,
+         4.377
+        ],
+        [
+         16.875,
+         4.381
+        ],
+        [
+         17.442,
+         4.385
+        ],
+        [
+         18.019,
+         4.389
+        ],
+        [
+         18.605,
+         4.392
+        ],
+        [
+         19.2,
+         4.396
+        ],
+        [
+         19.805,
+         4.399
+        ],
+        [
+         20.419,
+         4.402
+        ],
+        [
+         21.042,
+         4.405
+        ],
+        [
+         21.675,
+         4.408
+        ],
+        [
+         22.317,
+         4.41
+        ],
+        [
+         22.969,
+         4.413
+        ],
+        [
+         23.63,
+         4.415
+        ],
+        [
+         24.3,
+         4.418
+        ],
+        [
+         24.98,
+         4.42
+        ],
+        [
+         25.669,
+         4.422
+        ],
+        [
+         26.367,
+         4.424
+        ],
+        [
+         27.075,
+         4.426
+        ],
+        [
+         27.792,
+         4.428
+        ],
+        [
+         28.519,
+         4.43
+        ],
+        [
+         29.255,
+         4.432
+        ],
+        [
+         30.0,
+         4.433
+        ]
+       ],
+       "width": 3,
+       "tone": "green"
+      },
+      {
+       "series": "lv",
+       "chart": "c",
+       "pts": [
+        [
+         0,
+         4.5
+        ],
+        [
+         30,
+         4.5
+        ]
+       ],
+       "width": 2,
+       "tone": "amber",
+       "dash": true
+      },
+      {
+       "dot": "y1",
+       "chart": "c",
+       "at": [
+        1,
+        3.1065
+       ],
+       "r": 6,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "About 6.25%. The slope piece was minus 2 times 0.7870, which is minus 1.574. Flip the sign, and it's plus 1.574. That's a swing of 3.15 points.",
+     "speak": "About 6 point two five percent. The slope piece was minus 2 times nought point seven eight seven, which is minus 1 point five seven four. Flip the sign, and it's plus 1 point five seven four. That's a swing of 3 point one five points.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 670,
+       "y": 100,
+       "size": 22,
+       "parts": [
+        [
+         "4.5 + 1.574",
+         "a"
+        ],
+        [
+         " + 0.1805",
+         "b"
+        ]
+       ]
+      },
+      {
+       "eq": "e2",
+       "x": 670,
+       "y": 140,
+       "size": 28,
+       "parts": [
+        [
+         "≈ ",
+         "a"
+        ],
+        [
+         "6.25%",
+         "r",
+         "red"
+        ]
+       ]
+      },
+      {
+       "hl": "e2",
+       "part": "r",
+       "tone": "red"
+      },
+      {
+       "series": "iv",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         6.5
+        ],
+        [
+         0.005,
+         6.499
+        ],
+        [
+         0.019,
+         6.495
+        ],
+        [
+         0.042,
+         6.489
+        ],
+        [
+         0.075,
+         6.481
+        ],
+        [
+         0.117,
+         6.471
+        ],
+        [
+         0.169,
+         6.458
+        ],
+        [
+         0.23,
+         6.443
+        ],
+        [
+         0.3,
+         6.425
+        ],
+        [
+         0.38,
+         6.405
+        ],
+        [
+         0.469,
+         6.383
+        ],
+        [
+         0.567,
+         6.359
+        ],
+        [
+         0.675,
+         6.333
+        ],
+        [
+         0.792,
+         6.304
+        ],
+        [
+         0.919,
+         6.274
+        ],
+        [
+         1.055,
+         6.241
+        ],
+        [
+         1.2,
+         6.207
+        ],
+        [
+         1.355,
+         6.171
+        ],
+        [
+         1.519,
+         6.134
+        ],
+        [
+         1.692,
+         6.095
+        ],
+        [
+         1.875,
+         6.055
+        ],
+        [
+         2.067,
+         6.014
+        ],
+        [
+         2.269,
+         5.972
+        ],
+        [
+         2.48,
+         5.93
+        ],
+        [
+         2.7,
+         5.887
+        ],
+        [
+         2.93,
+         5.844
+        ],
+        [
+         3.169,
+         5.8
+        ],
+        [
+         3.417,
+         5.757
+        ],
+        [
+         3.675,
+         5.713
+        ],
+        [
+         3.942,
+         5.671
+        ],
+        [
+         4.219,
+         5.628
+        ],
+        [
+         4.505,
+         5.587
+        ],
+        [
+         4.8,
+         5.546
+        ],
+        [
+         5.105,
+         5.506
+        ],
+        [
+         5.419,
+         5.467
+        ],
+        [
+         5.742,
+         5.429
+        ],
+        [
+         6.075,
+         5.392
+        ],
+        [
+         6.417,
+         5.357
+        ],
+        [
+         6.769,
+         5.322
+        ],
+        [
+         7.13,
+         5.289
+        ],
+        [
+         7.5,
+         5.258
+        ],
+        [
+         7.88,
+         5.227
+        ],
+        [
+         8.269,
+         5.198
+        ],
+        [
+         8.667,
+         5.17
+        ],
+        [
+         9.075,
+         5.143
+        ],
+        [
+         9.492,
+         5.118
+        ],
+        [
+         9.919,
+         5.094
+        ],
+        [
+         10.355,
+         5.071
+        ],
+        [
+         10.8,
+         5.049
+        ],
+        [
+         11.255,
+         5.028
+        ],
+        [
+         11.719,
+         5.008
+        ],
+        [
+         12.192,
+         4.989
+        ],
+        [
+         12.675,
+         4.971
+        ],
+        [
+         13.167,
+         4.954
+        ],
+        [
+         13.669,
+         4.937
+        ],
+        [
+         14.18,
+         4.922
+        ],
+        [
+         14.7,
+         4.907
+        ],
+        [
+         15.23,
+         4.893
+        ],
+        [
+         15.769,
+         4.88
+        ],
+        [
+         16.317,
+         4.867
+        ],
+        [
+         16.875,
+         4.855
+        ],
+        [
+         17.442,
+         4.844
+        ],
+        [
+         18.019,
+         4.833
+        ],
+        [
+         18.605,
+         4.822
+        ],
+        [
+         19.2,
+         4.812
+        ],
+        [
+         19.805,
+         4.803
+        ],
+        [
+         20.419,
+         4.794
+        ],
+        [
+         21.042,
+         4.785
+        ],
+        [
+         21.675,
+         4.777
+        ],
+        [
+         22.317,
+         4.769
+        ],
+        [
+         22.969,
+         4.761
+        ],
+        [
+         23.63,
+         4.754
+        ],
+        [
+         24.3,
+         4.747
+        ],
+        [
+         24.98,
+         4.74
+        ],
+        [
+         25.669,
+         4.734
+        ],
+        [
+         26.367,
+         4.728
+        ],
+        [
+         27.075,
+         4.722
+        ],
+        [
+         27.792,
+         4.716
+        ],
+        [
+         28.519,
+         4.71
+        ],
+        [
+         29.255,
+         4.705
+        ],
+        [
+         30.0,
+         4.7
+        ]
+       ],
+       "width": 3,
+       "tone": "red"
+      },
+      {
+       "dot": "i1",
+       "chart": "c",
+       "at": [
+        1,
+        6.2545
+       ],
+       "r": 6,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The curve is now inverted. The short end starts at 6.5%, above the 4.5% level, and falls towards it. Same machine, one dial flipped.",
+     "speak": "The curve is now inverted. The short end starts at 6 point five percent, above the 4 point five percent level, and falls towards it. Same machine, one dial flipped.",
+     "do": [
+      {
+       "box": "b",
+       "x": 570,
+       "y": 200,
+       "w": 210,
+       "h": 100,
+       "text": "inverted",
+       "size": 21,
+       "sub": "short end above β₀",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Out at thirty years, both versions close in on the same level, because beta nought didn't change. Keep this picture in mind. It's what 2022 did to real Treasuries.",
+     "do": [
+      {
+       "box": "b2",
+       "x": 570,
+       "y": 320,
+       "w": 210,
+       "h": 90,
+       "text": "both settle\nnear 4.5%",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Svensson: a second hump",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Plain Nelson-Siegel has a limit. Its curvature piece can make exactly one hump or one dip. No more.",
+     "speak": "Plain Nelson Siegel has a limit. Its curvature piece can make exactly one hump or one dip. No more.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Svensson: Nelson-Siegel, twice",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "A rise-then-fall curve is still one hump, and Nelson-Siegel handles it. But think of a near-term peak where hikes are priced, a trough further out where cuts are priced, then a rise again at the long end. That's a hump and a dip.",
+     "speak": "A rise-then-fall curve is still one hump, and Nelson Siegel handles it. But think of a near-term peak where hikes are priced, a trough further out where cuts are priced, then a rise again at the long end. That's a hump and a dip.",
+     "do": [
+      {
+       "chart": "c",
+       "x": 40,
+       "y": 70,
+       "w": 400,
+       "h": 250,
+       "title": "a hump and a dip (shape only)",
+       "xd": [
+        0,
+        31
+       ],
+       "yd": [
+        3.2,
+        4.8
+       ],
+       "yt": [],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         10,
+         "10y"
+        ],
+        [
+         20,
+         "20y"
+        ],
+        [
+         30,
+         "30y"
+        ]
+       ],
+       "pl": 30
+      },
+      {
+       "series": "hd",
+       "chart": "c",
+       "pts": [
+        [
+         0.0,
+         4.2
+        ],
+        [
+         0.002,
+         4.204
+        ],
+        [
+         0.008,
+         4.215
+        ],
+        [
+         0.019,
+         4.234
+        ],
+        [
+         0.033,
+         4.259
+        ],
+        [
+         0.052,
+         4.289
+        ],
+        [
+         0.075,
+         4.324
+        ],
+        [
+         0.102,
+         4.361
+        ],
+        [
+         0.133,
+         4.399
+        ],
+        [
+         0.169,
+         4.438
+        ],
+        [
+         0.208,
+         4.474
+        ],
+        [
+         0.252,
+         4.508
+        ],
+        [
+         0.3,
+         4.538
+        ],
+        [
+         0.352,
+         4.562
+        ],
+        [
+         0.408,
+         4.581
+        ],
+        [
+         0.469,
+         4.592
+        ],
+        [
+         0.533,
+         4.597
+        ],
+        [
+         0.602,
+         4.594
+        ],
+        [
+         0.675,
+         4.584
+        ],
+        [
+         0.752,
+         4.568
+        ],
+        [
+         0.833,
+         4.545
+        ],
+        [
+         0.919,
+         4.515
+        ],
+        [
+         1.008,
+         4.481
+        ],
+        [
+         1.102,
+         4.442
+        ],
+        [
+         1.2,
+         4.399
+        ],
+        [
+         1.302,
+         4.353
+        ],
+        [
+         1.408,
+         4.305
+        ],
+        [
+         1.519,
+         4.255
+        ],
+        [
+         1.633,
+         4.204
+        ],
+        [
+         1.752,
+         4.153
+        ],
+        [
+         1.875,
+         4.102
+        ],
+        [
+         2.002,
+         4.052
+        ],
+        [
+         2.133,
+         4.002
+        ],
+        [
+         2.269,
+         3.955
+        ],
+        [
+         2.408,
+         3.909
+        ],
+        [
+         2.552,
+         3.865
+        ],
+        [
+         2.7,
+         3.823
+        ],
+        [
+         2.852,
+         3.783
+        ],
+        [
+         3.008,
+         3.746
+        ],
+        [
+         3.169,
+         3.711
+        ],
+        [
+         3.333,
+         3.678
+        ],
+        [
+         3.502,
+         3.648
+        ],
+        [
+         3.675,
+         3.62
+        ],
+        [
+         3.852,
+         3.594
+        ],
+        [
+         4.033,
+         3.571
+        ],
+        [
+         4.219,
+         3.55
+        ],
+        [
+         4.408,
+         3.531
+        ],
+        [
+         4.602,
+         3.514
+        ],
+        [
+         4.8,
+         3.5
+        ],
+        [
+         5.002,
+         3.487
+        ],
+        [
+         5.208,
+         3.476
+        ],
+        [
+         5.419,
+         3.466
+        ],
+        [
+         5.633,
+         3.459
+        ],
+        [
+         5.852,
+         3.453
+        ],
+        [
+         6.075,
+         3.448
+        ],
+        [
+         6.302,
+         3.445
+        ],
+        [
+         6.533,
+         3.443
+        ],
+        [
+         6.769,
+         3.443
+        ],
+        [
+         7.008,
+         3.443
+        ],
+        [
+         7.252,
+         3.445
+        ],
+        [
+         7.5,
+         3.448
+        ],
+        [
+         7.752,
+         3.451
+        ],
+        [
+         8.008,
+         3.456
+        ],
+        [
+         8.269,
+         3.461
+        ],
+        [
+         8.533,
+         3.467
+        ],
+        [
+         8.802,
+         3.474
+        ],
+        [
+         9.075,
+         3.481
+        ],
+        [
+         9.352,
+         3.489
+        ],
+        [
+         9.633,
+         3.497
+        ],
+        [
+         9.919,
+         3.506
+        ],
+        [
+         10.208,
+         3.515
+        ],
+        [
+         10.502,
+         3.524
+        ],
+        [
+         10.8,
+         3.534
+        ],
+        [
+         11.102,
+         3.544
+        ],
+        [
+         11.408,
+         3.554
+        ],
+        [
+         11.719,
+         3.564
+        ],
+        [
+         12.033,
+         3.574
+        ],
+        [
+         12.352,
+         3.585
+        ],
+        [
+         12.675,
+         3.595
+        ],
+        [
+         13.002,
+         3.606
+        ],
+        [
+         13.333,
+         3.616
+        ],
+        [
+         13.669,
+         3.626
+        ],
+        [
+         14.008,
+         3.637
+        ],
+        [
+         14.352,
+         3.647
+        ],
+        [
+         14.7,
+         3.657
+        ],
+        [
+         15.052,
+         3.667
+        ],
+        [
+         15.408,
+         3.677
+        ],
+        [
+         15.769,
+         3.687
+        ],
+        [
+         16.133,
+         3.697
+        ],
+        [
+         16.502,
+         3.706
+        ],
+        [
+         16.875,
+         3.716
+        ],
+        [
+         17.252,
+         3.725
+        ],
+        [
+         17.633,
+         3.734
+        ],
+        [
+         18.019,
+         3.743
+        ],
+        [
+         18.408,
+         3.752
+        ],
+        [
+         18.802,
+         3.76
+        ],
+        [
+         19.2,
+         3.769
+        ],
+        [
+         19.602,
+         3.777
+        ],
+        [
+         20.008,
+         3.785
+        ],
+        [
+         20.419,
+         3.793
+        ],
+        [
+         20.833,
+         3.8
+        ],
+        [
+         21.252,
+         3.808
+        ],
+        [
+         21.675,
+         3.815
+        ],
+        [
+         22.102,
+         3.822
+        ],
+        [
+         22.533,
+         3.829
+        ],
+        [
+         22.969,
+         3.836
+        ],
+        [
+         23.408,
+         3.843
+        ],
+        [
+         23.852,
+         3.849
+        ],
+        [
+         24.3,
+         3.855
+        ],
+        [
+         24.752,
+         3.862
+        ],
+        [
+         25.208,
+         3.868
+        ],
+        [
+         25.669,
+         3.873
+        ],
+        [
+         26.133,
+         3.879
+        ],
+        [
+         26.602,
+         3.885
+        ],
+        [
+         27.075,
+         3.89
+        ],
+        [
+         27.552,
+         3.895
+        ],
+        [
+         28.033,
+         3.901
+        ],
+        [
+         28.519,
+         3.906
+        ],
+        [
+         29.008,
+         3.911
+        ],
+        [
+         29.502,
+         3.915
+        ],
+        [
+         30.0,
+         3.92
+        ]
+       ],
+       "width": 3,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. Could any setting of Nelson-Siegel's four dials fit that shape well? Pause and decide.",
+     "speak": "Here's a question. Could any setting of Nelson Siegel's four dials fit that shape well? Pause and decide.",
+     "ask": {
+      "q": "Can plain Nelson-Siegel's four dials fit a curve with a hump AND a dip?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "No. However you tune them, one curvature term gives one bump. So in 1994 Lars Svensson bolted on a second curvature piece, the same shape, with its own decay dial, lambda two.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 360,
+       "size": 26,
+       "parts": [
+        [
+         "… + β₂(L₁ − e^(−τ/λ₁))",
+         "a"
+        ],
+        [
+         " + β₃(L₂ − e^(−τ/λ₂))",
+         "b",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "e",
+       "part": "b",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Six parameters in all: one shared level, one shared slope, and two independent humps at two different maturities. Nelson-Siegel, twice, sharing a level and a slope. Central banks like the ECB and the Fed use this version for the curves they publish.",
+     "speak": "Six parameters in all: one shared level, one shared slope, and two independent humps at two different maturities. Nelson Siegel, twice, sharing a level and a slope. Central banks like the E C B and the Fed use this version for the curves they publish.",
+     "do": [
+      {
+       "box": "s6",
+       "x": 470,
+       "y": 80,
+       "w": 300,
+       "h": 110,
+       "text": "6 parameters",
+       "size": 22,
+       "sub": "β₀ β₁ β₂ β₃ λ₁ λ₂",
+       "tone": "amber"
+      },
+      {
+       "box": "s7",
+       "x": 470,
+       "y": 210,
+       "w": 300,
+       "h": 100,
+       "text": "two humps",
+       "size": 22,
+       "sub": "two places on the curve",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fitting: turning the dials",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So far we chose the dials. In practice, you're handed real bond yields and must find the dials. Like tuning a car radio until the static clears, except a computer tries thousands of settings for you.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "fitting: nonlinear least squares",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "r",
+       "name": "dice",
+       "x": 40,
+       "y": 75,
+       "s": 0.7,
+       "label": "try settings",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The goal: make the gaps between the observed yields and the fitted curve as small as possible, squared and added up over all n bonds.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 450,
+       "y": 120,
+       "size": 28,
+       "parts": [
+        [
+         "min ",
+         "a"
+        ],
+        [
+         "Σ",
+         "s",
+         "blue"
+        ],
+        [
+         " (",
+         "b"
+        ],
+        [
+         "yᵢ obs",
+         "o",
+         "green"
+        ],
+        [
+         " − ",
+         "m"
+        ],
+        [
+         "y(τᵢ; β, λ)",
+         "f",
+         "amber"
+        ],
+        [
+         ")²",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. Why can't you solve this with ordinary linear regression? Pause and decide.",
+     "ask": {
+      "q": "Why is fitting Nelson-Siegel a nonlinear problem, not ordinary linear regression?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "If you fix lambda, the curve is just a weighted sum of fixed shapes, so the betas are linear and easy. But lambda is unknown too, and it sits inside an exponential and a division. That makes the whole problem nonlinear, with no closed-form answer.",
+     "do": [
+      {
+       "box": "lin",
+       "x": 40,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "λ fixed",
+       "size": 22,
+       "sub": "betas: linear, easy",
+       "tone": "green"
+      },
+      {
+       "box": "nl",
+       "x": 420,
+       "y": 200,
+       "w": 340,
+       "h": 100,
+       "text": "λ unknown too",
+       "size": 22,
+       "sub": "inside e and ÷: nonlinear",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So it's solved step by step. Start from a guess, improve it, and stop when the squared error stops falling. The Newton-Raphson and gradient descent lesson shows how.",
+     "do": [
+      {
+       "box": "it",
+       "x": 40,
+       "y": 320,
+       "w": 720,
+       "h": 80,
+       "text": "guess → improve → repeat until the error stops falling",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the traps. The hardest part is lambda. The error surface can have several low points, so different starting guesses can end at visibly different lambdas with about the same fit. One optimizer run isn't enough: try many starts and keep the best.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where curve fitting goes wrong",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 130,
+       "text": "1. λ has several\nlow points",
+       "size": 21,
+       "sub": "try many starts",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In Svensson it's worse if lambda one and lambda two end up close. The two humps become almost the same shape, and the fit can't tell them apart. So practitioners keep the two decay dials apart.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 130,
+       "text": "2. λ₁ ≈ λ₂:\ntwin humps",
+       "size": 21,
+       "sub": "keep them apart",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Next, chasing every wiggle. Six parameters fitted to eight bonds is barely different from joining the dots, and the stability is gone. And forcing a hump-and-dip curve into plain Nelson-Siegel will under-fit, whatever you do.",
+     "speak": "Next, chasing every wiggle. Six parameters fitted to eight bonds is barely different from joining the dots, and the stability is gone. And forcing a hump-and-dip curve into plain Nelson Siegel will under-fit, whatever you do.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 220,
+       "w": 350,
+       "h": 130,
+       "text": "3. chasing wiggles,\nor one hump for two",
+       "size": 20,
+       "sub": "lose stability, or under-fit",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Last, a question from the lesson. A fitted Svensson curve doesn't exactly reprice the bonds used to fit it. Is that a red flag, or a mispriced bond to trade? Pause and decide.",
+     "ask": {
+      "q": "A fitted curve misses a bond by a little. Red flag, or a mispriced bond to trade?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "Neither, usually. The fit was never built to reprice every bond, so a small gap is the normal cost of smoothness. Trading it is trading fitting noise, unless something independent confirms it, like a truly stale quote.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 410,
+       "y": 220,
+       "w": 350,
+       "h": 130,
+       "text": "4. a small residual\nis normal",
+       "size": 21,
+       "sub": "not an edge on its own",
+       "tone": "amber"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "confirm with independent evidence, not the fit itself",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, daily curves. Central banks refit a Nelson-Siegel or Svensson curve every trading day from that day's bond prices. The Bank of England uses smoothing splines instead.",
+     "speak": "First, daily curves. Central banks refit a Nelson Siegel or Svensson curve every trading day from that day's bond prices. The Bank of England uses smoothing splines instead.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "on real desks",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 40,
+       "y": 75,
+       "s": 0.7,
+       "label": "daily curves",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The ECB's euro area curve is built from bonds that are sparse at some maturities. A bootstrap could kink where liquidity is thin. The fitted curve changes shape gradually from day to day instead. In the US, Gürkaynak, Sack and Wright built a Svensson-style Treasury curve that the Fed still updates.",
+     "speak": "The E C B's euro area curve is built from bonds that are sparse at some maturities. A bootstrap could kink where liquidity is thin. The fitted curve changes shape gradually from day to day instead. In the U S, Gürkaynak, Sack and Wright built a Svensson-style Treasury curve that the Fed still updates.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 170,
+       "y": 80,
+       "w": 600,
+       "h": 80,
+       "text": "ECB and Fed curves",
+       "size": 21,
+       "sub": "smooth, stable, extend sensibly",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Second, odd maturities. A desk pricing a 17-year swap, between the usual 15 and 20-year points, reads the rate straight off the fitted curve.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 40,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "odd maturities",
+       "size": 21,
+       "sub": "read 17 years off the curve",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Third, risk. Level, slope and curvature become three numbers that say how the whole curve moved: level risk, steepener and flattener risk, and butterfly risk. Principal component analysis of real curve changes tends to find those same three shapes, as the lesson on it shows.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 410,
+       "y": 185,
+       "w": 350,
+       "h": 90,
+       "text": "risk in three numbers",
+       "size": 21,
+       "sub": "level · slope · curvature",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Fourth, forecasting. Diebold and Li, in 2006, treated the three fitted betas as time series, forecast each one with lambda held fixed, and rebuilt a future curve from them.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 120,
+       "y": 300,
+       "w": 560,
+       "h": 90,
+       "text": "Diebold-Li: forecast the betas",
+       "size": 21,
+       "sub": "then rebuild tomorrow's curve",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: 2022",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Level, slope and curvature are usually slow movers. In 2022 they moved fast enough to watch.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "2022: the year the factors moved",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Through 2021, the US curve had the textbook shape. A short end near zero, and a 10-year yield around 1.5%. A low beta nought, and a negative beta one.",
+     "speak": "Through 2021, the U S curve had the textbook shape. A short end near zero, and a ten-year yield around 1 point five percent. A low beta nought, and a negative beta one.",
+     "do": [
+      {
+       "box": "a",
+       "x": 30,
+       "y": 75,
+       "w": 220,
+       "h": 120,
+       "text": "2021\nshort end ≈ 0\n10-year ≈ 1.5%",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Inflation built up, and in March 2022 the Fed began raising rates. It moved faster than at any time since the early 1980s, including four 75bp increases in a row, from June to November. By December the target range was 4.25 to 4.50%.",
+     "speak": "Inflation built up, and in March 2022 the Fed began raising rates. It moved faster than at any time since the early 1980s, including four seventy-five basis point increases in a row, from June to November. By December the target range was 4 point two five to 4 point five percent.",
+     "do": [
+      {
+       "box": "b",
+       "x": 290,
+       "y": 75,
+       "w": 220,
+       "h": 120,
+       "text": "the Fed hikes\nfour 75bp moves\nin a row",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "a",
+        "b"
+       ],
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The 2-year yield went from about 0.7% to about 4.4%. The 10-year went from about 1.5% to under 4%. The short end rose more, and from July 2022 the 2-year stayed above the 10-year.",
+     "speak": "The two-year yield went from about nought point seven percent to about 4 point four percent. The ten-year went from about 1 point five percent to under 4 percent. The short end rose more, and from July 2022 the two-year stayed above the ten-year.",
+     "do": [
+      {
+       "box": "c",
+       "x": 550,
+       "y": 75,
+       "w": 220,
+       "h": 120,
+       "text": "2022\n2-year: 0.7 → 4.4%\n10-year: 1.5 → <4%",
+       "size": 19,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "b",
+        "c"
+       ],
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In Nelson-Siegel terms, beta one flipped from negative to positive. The short end, beta nought plus beta one, now sat above the long-run level. Exactly the dial we flipped a few minutes ago.",
+     "speak": "In Nelson Siegel terms, beta one flipped from negative to positive. The short end, beta nought plus beta one, now sat above the long-run level. Exactly the dial we flipped a few minutes ago.",
+     "do": [
+      {
+       "box": "f",
+       "x": 120,
+       "y": 230,
+       "w": 560,
+       "h": 90,
+       "text": "β₁: negative → positive",
+       "size": 22,
+       "sub": "the slope dial changed sign",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "At its deepest, in 2023, the 10-year yield was roughly a full percentage point below the 2-year. For holders of long bonds, 2022 was one of the worst years on record.",
+     "speak": "At its deepest, in 2023, the ten-year yield was roughly a full percentage point below the two-year. For holders of long bonds, 2022 was one of the worst years on record.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 370,
+       "text": "deepest in 2023: 10-year about 1 point below the 2-year",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A second hump, and a broken forecast",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Then came the shape Svensson was built for. Treasury bills, priced off the last hikes, yielded more than 2-year notes, which were priced for cuts. Those yielded more than 10-year bonds. Yet by late 2023, the 30-year yielded more than the 10-year again.",
+     "speak": "Then came the shape Svensson was built for. Treasury bills, priced off the last hikes, yielded more than two-year notes, which were priced for cuts. Those yielded more than ten-year bonds. Yet by late 2023, the thirty-year yielded more than the ten-year again.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "2023: Svensson's second hump at work",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "h",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 90,
+       "text": "bills > 2-year > 10-year < 30-year",
+       "size": 22,
+       "sub": "a rise, a long fall, then a turn up",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "A rise, a long fall, then a turn up at the long end. One Nelson-Siegel hump can fit the rise and fall, but not the turn back up. Svensson's second term, with its own lambda two, can.",
+     "speak": "A rise, a long fall, then a turn up at the long end. One Nelson Siegel hump can fit the rise and fall, but not the turn back up. Svensson's second term, with its own lambda two, can.",
+     "do": [
+      {
+       "box": "s",
+       "x": 60,
+       "y": 185,
+       "w": 330,
+       "h": 90,
+       "text": "Nelson-Siegel",
+       "size": 21,
+       "sub": "one hump: misses the turn",
+       "tone": "red"
+      },
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 185,
+       "w": 330,
+       "h": 90,
+       "text": "Svensson",
+       "size": 21,
+       "sub": "second hump: fits it",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And here's where the textbook breaks. A Diebold-Li model fitted on the 2010s, when the short end sat near zero for years, learned a beta one that was almost always negative. 2022 was a regime change in exactly that dial.",
+     "speak": "And here's where the textbook breaks. A Diebold Li model fitted on the 2010s, when the short end sat near zero for years, learned a beta one that was almost always negative. 2022 was a regime change in exactly that dial.",
+     "do": [
+      {
+       "box": "r",
+       "x": 60,
+       "y": 295,
+       "w": 680,
+       "h": 80,
+       "text": "the forecast's mean came from the wrong decade",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The honest response is to separate the two jobs. Nelson-Siegel still describes each day's curve well. What broke was forecasting the dials as if the old regime still applied.",
+     "speak": "The honest response is to separate the two jobs. Nelson Siegel still describes each day's curve well. What broke was forecasting the dials as if the old regime still applied.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "describe: still works · forecast across a regime change: careful",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What has this desk tested? This lesson is a concept. Nelson-Siegel isn't built or tested in this repo.",
+     "speak": "What has this desk tested? This lesson is a concept. Nelson Siegel isn't built or tested in this repo.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "c",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 70,
+       "text": "the model itself: a concept, not tested here",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The most tempting claim, that the fitted dials can be forecast well enough to trade the curve, has not been tested here. The lesson sets out how it would be tested, with the gate fixed in advance.",
+     "do": [
+      {
+       "box": "u",
+       "x": 60,
+       "y": 160,
+       "w": 680,
+       "h": 70,
+       "text": "forecasting the betas (Diebold-Li): not tested",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The slope flip's most famous reading, inversion as a recession call, was tested in its spread form, the 10-year minus the 2-year. Ten inversion episodes since 1976. A recession followed within two years after 6 of 10. That's 60%, with a range from 31% to 83%, which includes a coin flip.",
+     "speak": "The slope flip's most famous reading, inversion as a recession call, was tested in its spread form, the ten-year minus the two-year. Ten inversion episodes since 1976. A recession followed within two years after 6 of 10. That's 60 percent, with a range from 31 percent to 83 percent, which includes a coin flip.",
+     "do": [
+      {
+       "box": "r",
+       "x": 60,
+       "y": 245,
+       "w": 330,
+       "h": 100,
+       "text": "recession within 2 years",
+       "size": 21,
+       "sub": "6 of 10 · 31% to 83%",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "For shares, the Nasdaq a year after an inversion rose 10.5%, against 13.0% for matched months. That could easily be chance. And steepening episodes did worse, minus 1.1%.",
+     "speak": "For shares, the Nasdaq a year after an inversion rose 10 point five percent, against 13 percent for matched months. That could easily be chance. And steepening episodes did worse, minus 1 point one percent.",
+     "do": [
+      {
+       "box": "q",
+       "x": 410,
+       "y": 245,
+       "w": 330,
+       "h": 100,
+       "text": "Nasdaq +12 months",
+       "size": 21,
+       "sub": "+10.5% vs +13.0% control",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the verdict is nothing found. Reading the flip as a sell signal fails. And the fitted beta one itself hasn't been tested.",
+     "do": [
+      {
+       "box": "v",
+       "x": 160,
+       "y": 360,
+       "w": 480,
+       "h": 70,
+       "text": "verdict: nothing found",
+       "size": 22,
+       "sub": "curve-inversion",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Nelson-Siegel trades a little exact fit for a lot of stability. Four dials draw a whole curve that can never kink.",
+     "speak": "Let's recap. Nelson Siegel trades a little exact fit for a lot of stability. Four dials draw a whole curve that can never kink.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "four dials, one smooth curve",
+       "size": 22,
+       "sub": "trade exact fit for stability",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Each dial means something. Beta nought is the long-run level. Beta nought plus beta one is the short end, so beta one's sign is the tilt. Beta two sizes one hump, and lambda places it. Svensson adds a second hump.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "β₀ level · β₀ + β₁ short end",
+       "size": 21,
+       "sub": "β₂ one hump · λ where · Svensson a second",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Fitting is nonlinear, because lambda sits inside the exponential. Try many starts, don't trade the residuals, and trust the dials to describe more than to forecast.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "fit with care, describe > forecast",
+       "size": 21,
+       "sub": "many starts · residuals aren't an edge",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live curve with sliders, and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: live sliders and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
