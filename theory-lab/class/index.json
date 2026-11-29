@@ -568,6 +568,13 @@
    "lesson": "lessons/regime-switching-state-space.html"
   },
   {
+   "slug": "regularized-regression-lasso-ridge",
+   "title": "Ridge and LASSO, from scratch",
+   "minutes": 20,
+   "blurb": "Why a regression with too many overlapping predictors fits noise, and how Ridge shrinks every coefficient while LASSO deletes the useless ones outright. No maths background needed.",
+   "lesson": "lessons/regularized-regression-lasso-ridge.html"
+  },
+  {
    "slug": "rehypothecation-collateral-chains",
    "title": "Rehypothecation and collateral chains, from scratch",
    "minutes": 21,

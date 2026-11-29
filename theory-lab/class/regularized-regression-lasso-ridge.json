@@ -1,0 +1,7955 @@
+{
+ "slug": "regularized-regression-lasso-ridge",
+ "title": "Ridge and LASSO, from scratch",
+ "lesson": "lessons/regularized-regression-lasso-ridge.html",
+ "minutes": 20,
+ "blurb": "Why a regression with too many overlapping predictors fits noise, and how Ridge shrinks every coefficient while LASSO deletes the useless ones outright. No maths background needed.",
+ "sources": [
+  "lessons/regularized-regression-lasso-ridge.html",
+  "js/deskEvidence.js: hedge-method-comparison, yield-ladder-eurusd, bias-learner-fx"
+ ],
+ "scenes": [
+  {
+   "title": "The overpacked suitcase",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Picture a child packing for a holiday. They've been told, bring anything that might be useful. So they bring everything.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "packing a suitcase",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "kid",
+       "name": "person",
+       "x": 60,
+       "y": 80,
+       "s": 1.0,
+       "label": "\"bring anything useful\"",
+       "tone": "blue"
+      },
+      {
+       "box": "ols",
+       "x": 220,
+       "y": 90,
+       "w": 540,
+       "h": 80,
+       "text": "brings everything",
+       "sub": "even things that don't help",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The suitcase is a mess. Half of what's in it will never be used. That child is a plain regression, called least squares.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 490,
+       "y": 200,
+       "text": "= plain least squares (OLS)",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One parent says, fine, bring it all, but everything gets squeezed smaller. That parent is Ridge.",
+     "do": [
+      {
+       "box": "rid",
+       "x": 60,
+       "y": 230,
+       "w": 330,
+       "h": 90,
+       "text": "Ridge",
+       "sub": "squeeze everything smaller",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Another parent says, no. If it's not actually useful, it's not going in the bag at all. That parent is LASSO.",
+     "speak": "Another parent says, no. If it's not actually useful, it's not going in the bag at all. That parent is lasso.",
+     "do": [
+      {
+       "box": "las",
+       "x": 410,
+       "y": 230,
+       "w": 350,
+       "h": 90,
+       "text": "LASSO",
+       "sub": "useless things stay home",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "This class is about those two parents. How they work, why they behave so differently, and when to use each.",
+     "do": [
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 380,
+       "text": "shrink everything, or delete the useless",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When a regression tries too hard",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, what goes wrong. A regression takes some predictors, things you think might explain a target, and gives each one a weight. The weights are called coefficients.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what goes wrong with plain least squares",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p",
+       "x": 40,
+       "y": 80,
+       "w": 210,
+       "h": 80,
+       "text": "predictors",
+       "sub": "possible causes",
+       "tone": "blue"
+      },
+      {
+       "box": "c",
+       "x": 295,
+       "y": 80,
+       "w": 210,
+       "h": 80,
+       "text": "coefficients",
+       "sub": "one weight each",
+       "tone": "amber"
+      },
+      {
+       "box": "y",
+       "x": 550,
+       "y": 80,
+       "w": 210,
+       "h": 80,
+       "text": "target",
+       "sub": "what you predict",
+       "tone": "blue"
+      },
+      {
+       "arrow": [
+        "p",
+        "c"
+       ]
+      },
+      {
+       "arrow": [
+        "c",
+        "y"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Plain least squares has one job: fit the data as closely as it can. It does that job perfectly, even when the best fit is nonsense.",
+     "do": [
+      {
+       "box": "j",
+       "x": 40,
+       "y": 190,
+       "w": 720,
+       "h": 62,
+       "text": "its only job: the closest possible fit",
+       "tone": "none",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Hand it two predictors that are 95% the same signal, and it may give them huge weights that cancel out. Hand it pure noise, and it gives the noise a little weight, because on this sample the noise happened to line up.",
+     "speak": "Hand it two predictors that are 95 percent the same signal, and it may give them huge weights that cancel out. Hand it pure noise, and it gives the noise a little weight, because on this sample the noise happened to line up.",
+     "do": [
+      {
+       "box": "w1",
+       "x": 40,
+       "y": 272,
+       "w": 350,
+       "h": 80,
+       "text": "two near-twins",
+       "sub": "huge weights that cancel",
+       "tone": "red",
+       "size": 21
+      },
+      {
+       "box": "w2",
+       "x": 410,
+       "y": 272,
+       "w": 350,
+       "h": 80,
+       "text": "pure noise",
+       "sub": "gets some weight anyway",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The result often looks great on the data it was fitted on, a high R², a tight fit. Then it falls apart on new data. It learned the noise of one sample, and noise doesn't repeat.",
+     "speak": "The result often looks great on the data it was fitted on, a high R squared, a tight fit. Then it falls apart on new data. It learned the noise of one sample, and noise doesn't repeat.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 395,
+       "text": "great in-sample → falls apart on new data",
+       "size": 23,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two editors: a little bias for less wobble",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's other picture. A student writes an essay, told that longer is better. They pad every sentence and say the same thing three ways.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an essay padded with noise",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "sc",
+       "name": "scroll",
+       "x": 50,
+       "y": 75,
+       "s": 0.95,
+       "label": "padded essay",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "An editor steps in with a rule: every sentence you keep costs something. So only keep the ones earning their place.",
+     "do": [
+      {
+       "box": "rule",
+       "x": 200,
+       "y": 85,
+       "w": 560,
+       "h": 70,
+       "text": "rule: every sentence costs something",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A Ridge editor trims every sentence a little, but never deletes one. A LASSO editor cuts the sentences that aren't pulling weight, entirely.",
+     "speak": "A Ridge editor trims every sentence a little, but never deletes one. A lasso editor cuts the sentences that aren't pulling weight, entirely.",
+     "do": [
+      {
+       "box": "re",
+       "x": 200,
+       "y": 175,
+       "w": 270,
+       "h": 80,
+       "text": "Ridge editor",
+       "sub": "trims every sentence",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "le",
+       "x": 490,
+       "y": 175,
+       "w": 270,
+       "h": 80,
+       "text": "LASSO editor",
+       "sub": "cuts the weak ones",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Both make the same trade. The weights are no longer the pure least-squares answer, a small amount of bias. In return, the weights swing far less if you refit on a slightly different sample. That swing is called variance.",
+     "do": [
+      {
+       "box": "bv",
+       "x": 40,
+       "y": 290,
+       "w": 720,
+       "h": 90,
+       "text": "pay a little bias  →  buy a lot less variance",
+       "sub": "variance = how much the weights swing on a new sample",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "That bias for variance trade is the single idea under everything else today.",
+     "do": [
+      {
+       "pulse": "bv"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Plain least squares, written down",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's write it down. Call the target y. Call the table of predictors X, one row per observation, one column per predictor. And call the list of coefficients beta.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the starting point: least squares",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "o",
+       "x": 400,
+       "y": 130,
+       "size": 40,
+       "parts": [
+        [
+         "β̂ = argmin  ",
+         "am",
+         null
+        ],
+        [
+         "‖ y − Xβ ‖²",
+         "loss",
+         null
+        ]
+       ]
+      },
+      {
+       "box": "d1",
+       "x": 40,
+       "y": 220,
+       "w": 230,
+       "h": 80,
+       "text": "y",
+       "sub": "the target",
+       "tone": "blue"
+      },
+      {
+       "box": "d2",
+       "x": 285,
+       "y": 220,
+       "w": 230,
+       "h": 80,
+       "text": "X",
+       "sub": "the predictors",
+       "tone": "blue"
+      },
+      {
+       "box": "d3",
+       "x": 530,
+       "y": 220,
+       "w": 230,
+       "h": 80,
+       "text": "β",
+       "sub": "the coefficients",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "X times beta is the model's prediction. So y minus X beta is the miss on each row, called the residual.",
+     "do": [
+      {
+       "hl": "o",
+       "part": "loss",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The double bars with a square mean: square every miss and add them up. Argmin just means, pick the beta that makes this as small as possible. The optimisation basics class covers that word.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 340,
+       "text": "add up the squared misses, then make it as small as possible",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Ridge and LASSO both keep this exact term. They just add a second one that charges for the size of the coefficients.",
+     "speak": "Ridge and lasso both keep this exact term. They just add a second one that charges for the size of the coefficients.",
+     "do": [
+      {
+       "hl": "o"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 395,
+       "text": "Ridge and LASSO keep this, and add a price on size",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ridge: a price on size",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Ridge came from Hoerl & Kennard, in 1970. They wrote it for exactly our problem: predictors that overlap.",
+     "speak": "Ridge came from Hoerl and Kennard, in 1970. They wrote it for exactly our problem: predictors that overlap.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Ridge (Hoerl & Kennard, 1970): the L2 penalty",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 130,
+       "size": 36,
+       "parts": [
+        [
+         "‖ y − Xβ ‖²",
+         "loss"
+        ],
+        [
+         "  +  ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "λ",
+         "lam",
+         null,
+         true
+        ],
+        [
+         " ‖β‖₂²",
+         "pen",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Keep the fit term. Then add a penalty: the sum of every coefficient squared. That's called the L2 penalty.",
+     "speak": "Keep the fit term. Then add a penalty: the sum of every coefficient squared. That's called the L two penalty.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": [
+        "pl",
+        "pen"
+       ]
+      },
+      {
+       "hl": "r",
+       "part": "pen",
+       "tone": "amber"
+      },
+      {
+       "box": "s",
+       "x": 230,
+       "y": 190,
+       "w": 340,
+       "h": 66,
+       "text": "‖β‖₂² = β₁² + β₂² + β₃² …",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In front sits lambda, a dial. At zero, there's no penalty, and you're back to plain least squares. Turn it up, and every coefficient is pushed harder toward zero.",
+     "do": [
+      {
+       "reveal": "r",
+       "part": "lam"
+      },
+      {
+       "hl": "r",
+       "part": "lam",
+       "tone": "blue"
+      },
+      {
+       "box": "k0",
+       "x": 40,
+       "y": 280,
+       "w": 300,
+       "h": 80,
+       "text": "λ = 0",
+       "sub": "plain least squares",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "k1",
+       "x": 460,
+       "y": 280,
+       "w": 300,
+       "h": 80,
+       "text": "λ large",
+       "sub": "everything shrunk hard",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "arrow": [
+        "k0",
+        "k1"
+       ],
+       "label": "turn up"
+      }
+     ]
+    },
+    {
+     "say": "Squaring punishes one very big coefficient especially hard. So the cheapest way to pay is to spread the credit across overlapping predictors, rather than pile it on one. That calms the wild, cancelling weights.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "squares hit big weights hardest → credit gets shared",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ridge divides, and never reaches zero",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For a single coefficient, on its own, Ridge has a tiny formula. It just divides the least-squares answer by one plus lambda.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one coefficient: Ridge divides",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 100,
+       "size": 36,
+       "parts": [
+        [
+         "β̂ Ridge = ",
+         "l"
+        ],
+        [
+         "β̂ OLS",
+         "b",
+         "blue"
+        ],
+        [
+         " / (1 + λ)",
+         "d",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Take the lesson's number, 3.4, with lambda set to 1. Ridge gives 3.4 divided by 2, which is 1.7.",
+     "speak": "Take the lesson's number, 3 point four, with lambda set to 1. Ridge gives 3 point four divided by 2, which is 1 point seven.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 230,
+       "y": 150,
+       "w": 340,
+       "h": 70,
+       "text": "3.4 / (1 + 1) = 1.7",
+       "tone": "blue",
+       "size": 24
+      }
+     ]
+    },
+    {
+     "say": "Now turn the dial further. The curve keeps falling, but it only creeps toward zero. Dividing never gets you to zero exactly.",
+     "do": [
+      {
+       "chart": "rc",
+       "x": 60,
+       "y": 230,
+       "w": 680,
+       "h": 200,
+       "title": "Ridge coefficient as λ grows (OLS = 3.4)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        3.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1.7,
+         "1.7"
+        ],
+        [
+         3.4,
+         "3.4"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "pl": 48,
+       "zero": true
+      },
+      {
+       "series": "rs",
+       "chart": "rc",
+       "pts": [
+        [
+         0.0,
+         3.4
+        ],
+        [
+         0.25,
+         2.72
+        ],
+        [
+         0.5,
+         2.267
+        ],
+        [
+         0.75,
+         1.943
+        ],
+        [
+         1.0,
+         1.7
+        ],
+        [
+         1.25,
+         1.511
+        ],
+        [
+         1.5,
+         1.36
+        ],
+        [
+         1.75,
+         1.236
+        ],
+        [
+         2.0,
+         1.133
+        ],
+        [
+         2.25,
+         1.046
+        ],
+        [
+         2.5,
+         0.971
+        ],
+        [
+         2.75,
+         0.907
+        ],
+        [
+         3.0,
+         0.85
+        ],
+        [
+         3.25,
+         0.8
+        ],
+        [
+         3.5,
+         0.756
+        ],
+        [
+         3.75,
+         0.716
+        ],
+        [
+         4.0,
+         0.68
+        ],
+        [
+         4.25,
+         0.648
+        ],
+        [
+         4.5,
+         0.618
+        ],
+        [
+         4.75,
+         0.591
+        ],
+        [
+         5.0,
+         0.567
+        ],
+        [
+         5.25,
+         0.544
+        ],
+        [
+         5.5,
+         0.523
+        ],
+        [
+         5.75,
+         0.504
+        ],
+        [
+         6.0,
+         0.486
+        ],
+        [
+         6.25,
+         0.469
+        ],
+        [
+         6.5,
+         0.453
+        ],
+        [
+         6.75,
+         0.439
+        ],
+        [
+         7.0,
+         0.425
+        ],
+        [
+         7.25,
+         0.412
+        ],
+        [
+         7.5,
+         0.4
+        ],
+        [
+         7.75,
+         0.389
+        ],
+        [
+         8.0,
+         0.378
+        ],
+        [
+         8.25,
+         0.368
+        ],
+        [
+         8.5,
+         0.358
+        ],
+        [
+         8.75,
+         0.349
+        ],
+        [
+         9.0,
+         0.34
+        ],
+        [
+         9.25,
+         0.332
+        ],
+        [
+         9.5,
+         0.324
+        ],
+        [
+         9.75,
+         0.316
+        ],
+        [
+         10.0,
+         0.309
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1800,
+       "width": 3
+      },
+      {
+       "dot": "rd",
+       "chart": "rc",
+       "at": [
+        1,
+        1.7
+       ],
+       "text": "1.7",
+       "dx": 10,
+       "dy": -8,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's picture: Ridge turns down the volume on every instrument in a band. The loud ones get quieter, the quiet ones too. But nobody gets muted. Ridge shrinks. It does not select.",
+     "do": [
+      {
+       "dot": "r10",
+       "chart": "rc",
+       "at": [
+        10,
+        0.31
+       ],
+       "text": "still 0.31",
+       "dx": -8,
+       "dy": -14,
+       "anchor": "end",
+       "tone": "blue"
+      },
+      {
+       "icon": "vol",
+       "name": "megaphone",
+       "x": 640,
+       "y": 82,
+       "s": 0.55,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "LASSO: charge for plain sizes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "LASSO came from Tibshirani, in 1996. The name is short for least absolute shrinkage and selection operator, and that describes exactly what it does.",
+     "speak": "lasso came from Tibshirani, in 1996. The name is short for least absolute shrinkage and selection operator, and that describes exactly what it does.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "LASSO (Tibshirani, 1996): the L1 penalty",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "l",
+       "x": 400,
+       "y": 130,
+       "size": 36,
+       "parts": [
+        [
+         "‖ y − Xβ ‖²",
+         "loss"
+        ],
+        [
+         "  +  λ",
+         "lam"
+        ],
+        [
+         " ‖β‖₁",
+         "pen",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Same fit term. Same dial. The one change: instead of squaring each coefficient, add up their plain sizes, ignoring the sign. That's the L1 penalty.",
+     "speak": "Same fit term. Same dial. The one change: instead of squaring each coefficient, add up their plain sizes, ignoring the sign. That's the L one penalty.",
+     "do": [
+      {
+       "hl": "l",
+       "part": [
+        "loss",
+        "lam"
+       ],
+       "tone": "blue"
+      },
+      {
+       "reveal": "l",
+       "part": "pen"
+      },
+      {
+       "box": "s",
+       "x": 220,
+       "y": 190,
+       "w": 360,
+       "h": 66,
+       "text": "‖β‖₁ = |β₁| + |β₂| + |β₃| …",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Squares to plain sizes sounds like a cosmetic change. It's anything but. LASSO's answers regularly land with some coefficients at exactly zero, not just small.",
+     "speak": "Squares to plain sizes sounds like a cosmetic change. It's anything but. lasso's answers regularly land with some coefficients at exactly zero, not just small.",
+     "do": [
+      {
+       "hl": "l",
+       "part": "pen",
+       "tone": "amber"
+      },
+      {
+       "box": "b1",
+       "x": 40,
+       "y": 285,
+       "w": 340,
+       "h": 80,
+       "text": "Ridge: squares",
+       "sub": "everything smaller",
+       "tone": "blue",
+       "size": 21
+      },
+      {
+       "box": "b2",
+       "x": 420,
+       "y": 285,
+       "w": 340,
+       "h": 80,
+       "text": "LASSO: plain sizes",
+       "sub": "some exactly zero",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "An exact zero means that predictor is removed from the model. So LASSO picks features for you, automatically.",
+     "speak": "An exact zero means that predictor is removed from the model. So lasso picks features for you, automatically.",
+     "do": [
+      {
+       "hl": "l"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "exact zero = predictor deleted = automatic selection",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "LASSO subtracts, then stops",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For a single coefficient, LASSO has its own tiny formula. Instead of dividing, it subtracts lambda from the size. And it stops at zero.",
+     "speak": "For a single coefficient, lasso has its own tiny formula. Instead of dividing, it subtracts lambda from the size. And it stops at zero.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one coefficient: LASSO subtracts",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "f",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "β̂ LASSO = sign × ",
+         "l"
+        ],
+        [
+         "max( |β̂ OLS| − λ ,",
+         "m",
+         "amber"
+        ],
+        [
+         " 0 )",
+         "z",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Same numbers as before: 3.4, and lambda of 1. LASSO gives 3.4 minus 1, which is 2.4.",
+     "speak": "Same numbers as before: 3 point four, and lambda of 1. lasso gives 3 point four minus 1, which is 2 point four.",
+     "do": [
+      {
+       "box": "ex",
+       "x": 230,
+       "y": 140,
+       "w": 340,
+       "h": 64,
+       "text": "3.4 − 1 = 2.4",
+       "tone": "amber",
+       "size": 24
+      },
+      {
+       "chart": "lc",
+       "x": 60,
+       "y": 215,
+       "w": 680,
+       "h": 215,
+       "title": "both, as λ grows (OLS = 3.4)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        3.6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1.7,
+         "1.7"
+        ],
+        [
+         3.4,
+         "3.4"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         3.4,
+         "3.4"
+        ],
+        [
+         10,
+         "10"
+        ]
+       ],
+       "pl": 48,
+       "zero": true
+      },
+      {
+       "series": "rs",
+       "chart": "lc",
+       "pts": [
+        [
+         0.0,
+         3.4
+        ],
+        [
+         0.25,
+         2.72
+        ],
+        [
+         0.5,
+         2.267
+        ],
+        [
+         0.75,
+         1.943
+        ],
+        [
+         1.0,
+         1.7
+        ],
+        [
+         1.25,
+         1.511
+        ],
+        [
+         1.5,
+         1.36
+        ],
+        [
+         1.75,
+         1.236
+        ],
+        [
+         2.0,
+         1.133
+        ],
+        [
+         2.25,
+         1.046
+        ],
+        [
+         2.5,
+         0.971
+        ],
+        [
+         2.75,
+         0.907
+        ],
+        [
+         3.0,
+         0.85
+        ],
+        [
+         3.25,
+         0.8
+        ],
+        [
+         3.5,
+         0.756
+        ],
+        [
+         3.75,
+         0.716
+        ],
+        [
+         4.0,
+         0.68
+        ],
+        [
+         4.25,
+         0.648
+        ],
+        [
+         4.5,
+         0.618
+        ],
+        [
+         4.75,
+         0.591
+        ],
+        [
+         5.0,
+         0.567
+        ],
+        [
+         5.25,
+         0.544
+        ],
+        [
+         5.5,
+         0.523
+        ],
+        [
+         5.75,
+         0.504
+        ],
+        [
+         6.0,
+         0.486
+        ],
+        [
+         6.25,
+         0.469
+        ],
+        [
+         6.5,
+         0.453
+        ],
+        [
+         6.75,
+         0.439
+        ],
+        [
+         7.0,
+         0.425
+        ],
+        [
+         7.25,
+         0.412
+        ],
+        [
+         7.5,
+         0.4
+        ],
+        [
+         7.75,
+         0.389
+        ],
+        [
+         8.0,
+         0.378
+        ],
+        [
+         8.25,
+         0.368
+        ],
+        [
+         8.5,
+         0.358
+        ],
+        [
+         8.75,
+         0.349
+        ],
+        [
+         9.0,
+         0.34
+        ],
+        [
+         9.25,
+         0.332
+        ],
+        [
+         9.5,
+         0.324
+        ],
+        [
+         9.75,
+         0.316
+        ],
+        [
+         10.0,
+         0.309
+        ]
+       ],
+       "tone": "blue",
+       "ms": 700,
+       "width": 2.4,
+       "dash": true,
+       "label": "Ridge",
+       "lat": [
+        6.5,
+        0.46
+       ],
+       "ldy": -14
+      },
+      {
+       "series": "ls",
+       "chart": "lc",
+       "pts": [
+        [
+         0.0,
+         3.4
+        ],
+        [
+         0.25,
+         3.15
+        ],
+        [
+         0.5,
+         2.9
+        ],
+        [
+         0.75,
+         2.65
+        ],
+        [
+         1.0,
+         2.4
+        ]
+       ],
+       "tone": "amber",
+       "ms": 600,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "Here's a question. Keep the coefficient at 3.4. What is the smallest lambda that makes the LASSO coefficient exactly zero? Pause and decide.",
+     "speak": "Here's a question. Keep the coefficient at 3 point four. What is the smallest lambda that makes the lasso coefficient exactly zero? Pause and decide.",
+     "ask": {
+      "q": "OLS coefficient 3.4: what is the smallest λ that makes LASSO give exactly zero?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "It's 3.4 itself. 3.4 minus 3.4 is zero, and any bigger lambda still stops at zero. At that same lambda, Ridge gives 3.4 over 4.4, about 0.77, still clearly not zero.",
+     "speak": "It's 3 point four itself. 3 point four minus 3 point four is zero, and any bigger lambda still stops at zero. At that same lambda, Ridge gives 3 point four over 4 point four, about nought point seven seven, still clearly not zero.",
+     "do": [
+      {
+       "series": "ls2",
+       "chart": "lc",
+       "pts": [
+        [
+         1.0,
+         2.4
+        ],
+        [
+         1.25,
+         2.15
+        ],
+        [
+         1.5,
+         1.9
+        ],
+        [
+         1.75,
+         1.65
+        ],
+        [
+         2.0,
+         1.4
+        ],
+        [
+         2.25,
+         1.15
+        ],
+        [
+         2.5,
+         0.9
+        ],
+        [
+         2.75,
+         0.65
+        ],
+        [
+         3.0,
+         0.4
+        ],
+        [
+         3.25,
+         0.15
+        ],
+        [
+         3.5,
+         0.0
+        ],
+        [
+         3.75,
+         0.0
+        ],
+        [
+         4.0,
+         0.0
+        ],
+        [
+         4.25,
+         0.0
+        ],
+        [
+         4.5,
+         0.0
+        ],
+        [
+         4.75,
+         0.0
+        ],
+        [
+         5.0,
+         0.0
+        ],
+        [
+         5.25,
+         0.0
+        ],
+        [
+         5.5,
+         0.0
+        ],
+        [
+         5.75,
+         0.0
+        ],
+        [
+         6.0,
+         0.0
+        ],
+        [
+         6.25,
+         0.0
+        ],
+        [
+         6.5,
+         0.0
+        ],
+        [
+         6.75,
+         0.0
+        ],
+        [
+         7.0,
+         0.0
+        ],
+        [
+         7.25,
+         0.0
+        ],
+        [
+         7.5,
+         0.0
+        ],
+        [
+         7.75,
+         0.0
+        ],
+        [
+         8.0,
+         0.0
+        ],
+        [
+         8.25,
+         0.0
+        ],
+        [
+         8.5,
+         0.0
+        ],
+        [
+         8.75,
+         0.0
+        ],
+        [
+         9.0,
+         0.0
+        ],
+        [
+         9.25,
+         0.0
+        ],
+        [
+         9.5,
+         0.0
+        ],
+        [
+         9.75,
+         0.0
+        ],
+        [
+         10.0,
+         0.0
+        ]
+       ],
+       "tone": "amber",
+       "ms": 1400,
+       "width": 3
+      },
+      {
+       "dot": "z",
+       "chart": "lc",
+       "at": [
+        3.4,
+        0
+       ],
+       "text": "exactly 0 at λ = 3.4",
+       "dx": 10,
+       "dy": -12,
+       "anchor": "start",
+       "tone": "amber"
+      },
+      {
+       "dot": "r",
+       "chart": "lc",
+       "at": [
+        3.4,
+        0.77
+       ],
+       "text": "Ridge 0.77",
+       "dx": 10,
+       "dy": -10,
+       "anchor": "start",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Push lambda to 10. LASSO stays at zero. Ridge only creeps down to about 0.31. That floor at zero is the whole feature selection.",
+     "speak": "Push lambda to 10. lasso stays at zero. Ridge only creeps down to about nought point three one. That floor at zero is the whole feature selection.",
+     "do": [
+      {
+       "hl": "f",
+       "part": "z",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's practise with the lesson's rounds. Ridge divides by one plus lambda. LASSO subtracts lambda from the size and stops at zero.",
+     "speak": "Let's practise with the lesson's rounds. Ridge divides by one plus lambda. lasso subtracts lambda from the size and stops at zero.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "your turn: shrink one coefficient both ways",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "OLS 2.5, λ = 0.5",
+       "sub": "Ridge 2.5 / 1.5 = 1.667   ·   LASSO 2.5 − 0.5 = 2.0",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Round one. A coefficient of 2.5, lambda of 0.5. Ridge gives 2.5 over 1.5, which is 1.667. LASSO gives 2.5 minus 0.5, which is 2.0.",
+     "speak": "Round one. A coefficient of 2 point five, lambda of nought point five. Ridge gives 2 point five over 1 point five, which is 1 point six six seven. lasso gives 2 point five minus nought point five, which is 2 point nought.",
+     "do": [
+      {
+       "pulse": "q1"
+      }
+     ]
+    },
+    {
+     "say": "Round two has a negative coefficient: minus 1.8, with lambda 0.6. Both methods keep the sign, and shrink the size. Ridge gives minus 1.8 over 1.6, minus 1.125. LASSO gives minus 1.2.",
+     "speak": "Round two has a negative coefficient: minus 1 point eight, with lambda nought point six. Both methods keep the sign, and shrink the size. Ridge gives minus 1 point eight over 1 point six, minus 1 point one two five. lasso gives minus 1 point two.",
+     "do": [
+      {
+       "box": "q2",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 80,
+       "text": "OLS −1.8, λ = 0.6",
+       "sub": "Ridge −1.8 / 1.6 = −1.125   ·   LASSO −(1.8 − 0.6) = −1.2",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Round three, on your own. A coefficient of 0.9, and lambda of 1.2. What do Ridge and LASSO each give? Pause and work it out.",
+     "speak": "Round three, on your own. A coefficient of nought point nine, and lambda of 1 point two. What do Ridge and lasso each give? Pause and work it out.",
+     "ask": {
+      "q": "OLS coefficient 0.9, λ = 1.2. What do Ridge and LASSO give?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "q3",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 80,
+       "text": "OLS 0.9, λ = 1.2",
+       "sub": "Ridge ?   ·   LASSO ?",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Ridge gives 0.9 over 2.2, about 0.409. LASSO gives zero, because the penalty is bigger than the coefficient. LASSO deletes it, while Ridge keeps almost half of it.",
+     "speak": "Ridge gives nought point nine over 2 point two, about nought point four nought nine. lasso gives zero, because the penalty is bigger than the coefficient. lasso deletes it, while Ridge keeps almost half of it.",
+     "do": [
+      {
+       "sub": "q3",
+       "text": "Ridge 0.9 / 2.2 ≈ 0.409   ·   LASSO 0 (deleted)"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 400,
+       "text": "penalty bigger than the coefficient → LASSO deletes it",
+       "size": 21,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A budget: circle or diamond",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real reason LASSO makes exact zeros. It's pure geometry. There's another way to write both methods: as a budget.",
+     "speak": "Now the real reason lasso makes exact zeros. It's pure geometry. There's another way to write both methods: as a budget.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the penalty as a budget",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "line": "Lax",
+       "points": [
+        [
+         37.0,
+         330.0
+        ],
+        [
+         378.0,
+         330.0
+        ]
+       ],
+       "tone": null,
+       "width": 2,
+       "ms": 400
+      },
+      {
+       "line": "Lay",
+       "points": [
+        [
+         130.0,
+         401.3
+        ],
+        [
+         130.0,
+         159.5
+        ]
+       ],
+       "tone": null,
+       "width": 2,
+       "ms": 400
+      },
+      {
+       "note": "Llx",
+       "x": 374.0,
+       "y": 354,
+       "text": "β₁",
+       "size": 20
+      },
+      {
+       "note": "Lly",
+       "x": 112,
+       "y": 167.5,
+       "text": "β₂",
+       "size": 20
+      },
+      {
+       "line": "Rax",
+       "points": [
+        [
+         427.0,
+         330.0
+        ],
+        [
+         768.0,
+         330.0
+        ]
+       ],
+       "tone": null,
+       "width": 2,
+       "ms": 400
+      },
+      {
+       "line": "Ray",
+       "points": [
+        [
+         520.0,
+         401.3
+        ],
+        [
+         520.0,
+         159.5
+        ]
+       ],
+       "tone": null,
+       "width": 2,
+       "ms": 400
+      },
+      {
+       "note": "Rlx",
+       "x": 764.0,
+       "y": 354,
+       "text": "β₁",
+       "size": 20
+      },
+      {
+       "note": "Rly",
+       "x": 502,
+       "y": 167.5,
+       "text": "β₂",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Fit the data as well as you can, but the coefficients must stay inside an allowed region around zero. A bigger lambda means a smaller region.",
+     "do": [
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 80,
+       "text": "best fit, but the coefficients must stay inside the region",
+       "size": 20,
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "With two coefficients, Ridge's region is a circle. Beta one squared plus beta two squared stays below a limit.",
+     "do": [
+      {
+       "line": "Lreg",
+       "points": [
+        [
+         192.0,
+         330.0
+        ],
+        [
+         191.8,
+         324.6
+        ],
+        [
+         191.1,
+         319.2
+        ],
+        [
+         189.9,
+         314.0
+        ],
+        [
+         188.3,
+         308.8
+        ],
+        [
+         186.2,
+         303.8
+        ],
+        [
+         183.7,
+         299.0
+        ],
+        [
+         180.8,
+         294.4
+        ],
+        [
+         177.5,
+         290.1
+        ],
+        [
+         173.8,
+         286.2
+        ],
+        [
+         169.9,
+         282.5
+        ],
+        [
+         165.6,
+         279.2
+        ],
+        [
+         161.0,
+         276.3
+        ],
+        [
+         156.2,
+         273.8
+        ],
+        [
+         151.2,
+         271.7
+        ],
+        [
+         146.0,
+         270.1
+        ],
+        [
+         140.8,
+         268.9
+        ],
+        [
+         135.4,
+         268.2
+        ],
+        [
+         130.0,
+         268.0
+        ],
+        [
+         124.6,
+         268.2
+        ],
+        [
+         119.2,
+         268.9
+        ],
+        [
+         114.0,
+         270.1
+        ],
+        [
+         108.8,
+         271.7
+        ],
+        [
+         103.8,
+         273.8
+        ],
+        [
+         99.0,
+         276.3
+        ],
+        [
+         94.4,
+         279.2
+        ],
+        [
+         90.1,
+         282.5
+        ],
+        [
+         86.2,
+         286.2
+        ],
+        [
+         82.5,
+         290.1
+        ],
+        [
+         79.2,
+         294.4
+        ],
+        [
+         76.3,
+         299.0
+        ],
+        [
+         73.8,
+         303.8
+        ],
+        [
+         71.7,
+         308.8
+        ],
+        [
+         70.1,
+         314.0
+        ],
+        [
+         68.9,
+         319.2
+        ],
+        [
+         68.2,
+         324.6
+        ],
+        [
+         68.0,
+         330.0
+        ],
+        [
+         68.2,
+         335.4
+        ],
+        [
+         68.9,
+         340.8
+        ],
+        [
+         70.1,
+         346.0
+        ],
+        [
+         71.7,
+         351.2
+        ],
+        [
+         73.8,
+         356.2
+        ],
+        [
+         76.3,
+         361.0
+        ],
+        [
+         79.2,
+         365.6
+        ],
+        [
+         82.5,
+         369.9
+        ],
+        [
+         86.2,
+         373.8
+        ],
+        [
+         90.1,
+         377.5
+        ],
+        [
+         94.4,
+         380.8
+        ],
+        [
+         99.0,
+         383.7
+        ],
+        [
+         103.8,
+         386.2
+        ],
+        [
+         108.8,
+         388.3
+        ],
+        [
+         114.0,
+         389.9
+        ],
+        [
+         119.2,
+         391.1
+        ],
+        [
+         124.6,
+         391.8
+        ],
+        [
+         130.0,
+         392.0
+        ],
+        [
+         135.4,
+         391.8
+        ],
+        [
+         140.8,
+         391.1
+        ],
+        [
+         146.0,
+         389.9
+        ],
+        [
+         151.2,
+         388.3
+        ],
+        [
+         156.2,
+         386.2
+        ],
+        [
+         161.0,
+         383.7
+        ],
+        [
+         165.6,
+         380.8
+        ],
+        [
+         169.9,
+         377.5
+        ],
+        [
+         173.8,
+         373.8
+        ],
+        [
+         177.5,
+         369.9
+        ],
+        [
+         180.8,
+         365.6
+        ],
+        [
+         183.7,
+         361.0
+        ],
+        [
+         186.2,
+         356.2
+        ],
+        [
+         188.3,
+         351.2
+        ],
+        [
+         189.9,
+         346.0
+        ],
+        [
+         191.1,
+         340.8
+        ],
+        [
+         191.8,
+         335.4
+        ],
+        [
+         192.0,
+         330.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 3.4,
+       "ms": 900
+      },
+      {
+       "note": "c1",
+       "x": 210,
+       "y": 432,
+       "text": "Ridge: a circle",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "LASSO's region is a diamond: a square turned on its point. And look where its corners sit. Exactly on the axes, where one coefficient is zero.",
+     "speak": "lasso's region is a diamond: a square turned on its point. And look where its corners sit. Exactly on the axes, where one coefficient is zero.",
+     "do": [
+      {
+       "line": "Rreg",
+       "points": [
+        [
+         582.0,
+         330.0
+        ],
+        [
+         520.0,
+         268.0
+        ],
+        [
+         458.0,
+         330.0
+        ],
+        [
+         520.0,
+         392.0
+        ],
+        [
+         582.0,
+         330.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3.4,
+       "ms": 900
+      },
+      {
+       "note": "c2",
+       "x": 600,
+       "y": 432,
+       "text": "LASSO: a diamond",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "note": "c3",
+       "x": 588,
+       "y": 352,
+       "text": "corner: β₂ = 0",
+       "size": 18,
+       "tone": "amber",
+       "anchor": "start"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where the bowl first touches",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now add the fit. The least-squares miss forms a bowl, seen from above as rings of ellipses around the plain least-squares answer. Further out, worse fit.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the rings grow until they touch the region",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "line": "Lax",
+       "points": [
+        [
+         37.0,
+         330.0
+        ],
+        [
+         378.0,
+         330.0
+        ]
+       ],
+       "tone": null,
+       "width": 2,
+       "ms": 400
+      },
+      {
+       "line": "Lay",
+       "points": [
+        [
+         130.0,
+         401.3
+        ],
+        [
+         130.0,
+         159.5
+        ]
+       ],
+       "tone": null,
+       "width": 2,
+       "ms": 400
+      },
+      {
+       "note": "Llx",
+       "x": 374.0,
+       "y": 354,
+       "text": "β₁",
+       "size": 20
+      },
+      {
+       "note": "Lly",
+       "x": 112,
+       "y": 167.5,
+       "text": "β₂",
+       "size": 20
+      },
+      {
+       "line": "Rax",
+       "points": [
+        [
+         427.0,
+         330.0
+        ],
+        [
+         768.0,
+         330.0
+        ]
+       ],
+       "tone": null,
+       "width": 2,
+       "ms": 400
+      },
+      {
+       "line": "Ray",
+       "points": [
+        [
+         520.0,
+         401.3
+        ],
+        [
+         520.0,
+         159.5
+        ]
+       ],
+       "tone": null,
+       "width": 2,
+       "ms": 400
+      },
+      {
+       "note": "Rlx",
+       "x": 764.0,
+       "y": 354,
+       "text": "β₁",
+       "size": 20
+      },
+      {
+       "note": "Rly",
+       "x": 502,
+       "y": 167.5,
+       "text": "β₂",
+       "size": 20
+      },
+      {
+       "line": "Lreg",
+       "points": [
+        [
+         192.0,
+         330.0
+        ],
+        [
+         191.8,
+         324.6
+        ],
+        [
+         191.1,
+         319.2
+        ],
+        [
+         189.9,
+         314.0
+        ],
+        [
+         188.3,
+         308.8
+        ],
+        [
+         186.2,
+         303.8
+        ],
+        [
+         183.7,
+         299.0
+        ],
+        [
+         180.8,
+         294.4
+        ],
+        [
+         177.5,
+         290.1
+        ],
+        [
+         173.8,
+         286.2
+        ],
+        [
+         169.9,
+         282.5
+        ],
+        [
+         165.6,
+         279.2
+        ],
+        [
+         161.0,
+         276.3
+        ],
+        [
+         156.2,
+         273.8
+        ],
+        [
+         151.2,
+         271.7
+        ],
+        [
+         146.0,
+         270.1
+        ],
+        [
+         140.8,
+         268.9
+        ],
+        [
+         135.4,
+         268.2
+        ],
+        [
+         130.0,
+         268.0
+        ],
+        [
+         124.6,
+         268.2
+        ],
+        [
+         119.2,
+         268.9
+        ],
+        [
+         114.0,
+         270.1
+        ],
+        [
+         108.8,
+         271.7
+        ],
+        [
+         103.8,
+         273.8
+        ],
+        [
+         99.0,
+         276.3
+        ],
+        [
+         94.4,
+         279.2
+        ],
+        [
+         90.1,
+         282.5
+        ],
+        [
+         86.2,
+         286.2
+        ],
+        [
+         82.5,
+         290.1
+        ],
+        [
+         79.2,
+         294.4
+        ],
+        [
+         76.3,
+         299.0
+        ],
+        [
+         73.8,
+         303.8
+        ],
+        [
+         71.7,
+         308.8
+        ],
+        [
+         70.1,
+         314.0
+        ],
+        [
+         68.9,
+         319.2
+        ],
+        [
+         68.2,
+         324.6
+        ],
+        [
+         68.0,
+         330.0
+        ],
+        [
+         68.2,
+         335.4
+        ],
+        [
+         68.9,
+         340.8
+        ],
+        [
+         70.1,
+         346.0
+        ],
+        [
+         71.7,
+         351.2
+        ],
+        [
+         73.8,
+         356.2
+        ],
+        [
+         76.3,
+         361.0
+        ],
+        [
+         79.2,
+         365.6
+        ],
+        [
+         82.5,
+         369.9
+        ],
+        [
+         86.2,
+         373.8
+        ],
+        [
+         90.1,
+         377.5
+        ],
+        [
+         94.4,
+         380.8
+        ],
+        [
+         99.0,
+         383.7
+        ],
+        [
+         103.8,
+         386.2
+        ],
+        [
+         108.8,
+         388.3
+        ],
+        [
+         114.0,
+         389.9
+        ],
+        [
+         119.2,
+         391.1
+        ],
+        [
+         124.6,
+         391.8
+        ],
+        [
+         130.0,
+         392.0
+        ],
+        [
+         135.4,
+         391.8
+        ],
+        [
+         140.8,
+         391.1
+        ],
+        [
+         146.0,
+         389.9
+        ],
+        [
+         151.2,
+         388.3
+        ],
+        [
+         156.2,
+         386.2
+        ],
+        [
+         161.0,
+         383.7
+        ],
+        [
+         165.6,
+         380.8
+        ],
+        [
+         169.9,
+         377.5
+        ],
+        [
+         173.8,
+         373.8
+        ],
+        [
+         177.5,
+         369.9
+        ],
+        [
+         180.8,
+         365.6
+        ],
+        [
+         183.7,
+         361.0
+        ],
+        [
+         186.2,
+         356.2
+        ],
+        [
+         188.3,
+         351.2
+        ],
+        [
+         189.9,
+         346.0
+        ],
+        [
+         191.1,
+         340.8
+        ],
+        [
+         191.8,
+         335.4
+        ],
+        [
+         192.0,
+         330.0
+        ]
+       ],
+       "tone": "blue",
+       "width": 3.4,
+       "ms": 900
+      },
+      {
+       "line": "Rreg",
+       "points": [
+        [
+         582.0,
+         330.0
+        ],
+        [
+         520.0,
+         268.0
+        ],
+        [
+         458.0,
+         330.0
+        ],
+        [
+         520.0,
+         392.0
+        ],
+        [
+         582.0,
+         330.0
+        ]
+       ],
+       "tone": "amber",
+       "width": 3.4,
+       "ms": 900
+      },
+      {
+       "line": "Le1",
+       "points": [
+        [
+         237.7,
+         290.5
+        ],
+        [
+         236.6,
+         289.3
+        ],
+        [
+         235.6,
+         287.9
+        ],
+        [
+         234.9,
+         286.4
+        ],
+        [
+         234.2,
+         284.8
+        ],
+        [
+         233.7,
+         283.1
+        ],
+        [
+         233.4,
+         281.3
+        ],
+        [
+         233.3,
+         279.4
+        ],
+        [
+         233.3,
+         277.4
+        ],
+        [
+         233.4,
+         275.3
+        ],
+        [
+         233.7,
+         273.1
+        ],
+        [
+         234.2,
+         270.9
+        ],
+        [
+         234.9,
+         268.7
+        ],
+        [
+         235.6,
+         266.4
+        ],
+        [
+         236.6,
+         264.1
+        ],
+        [
+         237.7,
+         261.8
+        ],
+        [
+         238.9,
+         259.5
+        ],
+        [
+         240.3,
+         257.2
+        ],
+        [
+         241.8,
+         254.9
+        ],
+        [
+         243.4,
+         252.7
+        ],
+        [
+         245.1,
+         250.5
+        ],
+        [
+         246.9,
+         248.3
+        ],
+        [
+         248.8,
+         246.2
+        ],
+        [
+         250.8,
+         244.2
+        ],
+        [
+         252.9,
+         242.3
+        ],
+        [
+         255.1,
+         240.5
+        ],
+        [
+         257.3,
+         238.8
+        ],
+        [
+         259.5,
+         237.2
+        ],
+        [
+         261.8,
+         235.7
+        ],
+        [
+         264.1,
+         234.3
+        ],
+        [
+         266.4,
+         233.1
+        ],
+        [
+         268.7,
+         232.0
+        ],
+        [
+         271.0,
+         231.0
+        ],
+        [
+         273.3,
+         230.3
+        ],
+        [
+         275.5,
+         229.6
+        ],
+        [
+         277.7,
+         229.1
+        ],
+        [
+         279.9,
+         228.8
+        ],
+        [
+         282.0,
+         228.7
+        ],
+        [
+         284.0,
+         228.7
+        ],
+        [
+         285.9,
+         228.8
+        ],
+        [
+         287.7,
+         229.1
+        ],
+        [
+         289.4,
+         229.6
+        ],
+        [
+         291.0,
+         230.3
+        ],
+        [
+         292.5,
+         231.0
+        ],
+        [
+         293.9,
+         232.0
+        ],
+        [
+         295.1,
+         233.1
+        ],
+        [
+         296.2,
+         234.3
+        ],
+        [
+         297.2,
+         235.7
+        ],
+        [
+         297.9,
+         237.2
+        ],
+        [
+         298.6,
+         238.8
+        ],
+        [
+         299.1,
+         240.5
+        ],
+        [
+         299.4,
+         242.3
+        ],
+        [
+         299.5,
+         244.2
+        ],
+        [
+         299.5,
+         246.2
+        ],
+        [
+         299.4,
+         248.3
+        ],
+        [
+         299.1,
+         250.5
+        ],
+        [
+         298.6,
+         252.7
+        ],
+        [
+         297.9,
+         254.9
+        ],
+        [
+         297.2,
+         257.2
+        ],
+        [
+         296.2,
+         259.5
+        ],
+        [
+         295.1,
+         261.8
+        ],
+        [
+         293.9,
+         264.1
+        ],
+        [
+         292.5,
+         266.4
+        ],
+        [
+         291.0,
+         268.7
+        ],
+        [
+         289.4,
+         270.9
+        ],
+        [
+         287.7,
+         273.1
+        ],
+        [
+         285.9,
+         275.3
+        ],
+        [
+         284.0,
+         277.4
+        ],
+        [
+         282.0,
+         279.4
+        ],
+        [
+         279.9,
+         281.3
+        ],
+        [
+         277.7,
+         283.1
+        ],
+        [
+         275.5,
+         284.8
+        ],
+        [
+         273.3,
+         286.4
+        ],
+        [
+         271.0,
+         287.9
+        ],
+        [
+         268.7,
+         289.3
+        ],
+        [
+         266.4,
+         290.5
+        ],
+        [
+         264.1,
+         291.6
+        ],
+        [
+         261.8,
+         292.6
+        ],
+        [
+         259.5,
+         293.3
+        ],
+        [
+         257.3,
+         294.0
+        ],
+        [
+         255.1,
+         294.5
+        ],
+        [
+         252.9,
+         294.8
+        ],
+        [
+         250.8,
+         294.9
+        ],
+        [
+         248.8,
+         294.9
+        ],
+        [
+         246.9,
+         294.8
+        ],
+        [
+         245.1,
+         294.5
+        ],
+        [
+         243.4,
+         294.0
+        ],
+        [
+         241.8,
+         293.3
+        ],
+        [
+         240.3,
+         292.6
+        ],
+        [
+         238.9,
+         291.6
+        ],
+        [
+         237.7,
+         290.5
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.8,
+       "ms": 600
+      },
+      {
+       "line": "Le2",
+       "points": [
+        [
+         216.2,
+         312.0
+        ],
+        [
+         214.3,
+         309.9
+        ],
+        [
+         212.6,
+         307.5
+        ],
+        [
+         211.3,
+         304.9
+        ],
+        [
+         210.1,
+         302.1
+        ],
+        [
+         209.3,
+         299.1
+        ],
+        [
+         208.7,
+         295.9
+        ],
+        [
+         208.5,
+         292.5
+        ],
+        [
+         208.5,
+         289.0
+        ],
+        [
+         208.7,
+         285.4
+        ],
+        [
+         209.3,
+         281.6
+        ],
+        [
+         210.1,
+         277.8
+        ],
+        [
+         211.3,
+         273.9
+        ],
+        [
+         212.6,
+         269.9
+        ],
+        [
+         214.3,
+         265.8
+        ],
+        [
+         216.2,
+         261.8
+        ],
+        [
+         218.3,
+         257.8
+        ],
+        [
+         220.7,
+         253.7
+        ],
+        [
+         223.3,
+         249.7
+        ],
+        [
+         226.1,
+         245.8
+        ],
+        [
+         229.1,
+         242.0
+        ],
+        [
+         232.3,
+         238.2
+        ],
+        [
+         235.7,
+         234.6
+        ],
+        [
+         239.2,
+         231.1
+        ],
+        [
+         242.8,
+         227.7
+        ],
+        [
+         246.6,
+         224.5
+        ],
+        [
+         250.4,
+         221.5
+        ],
+        [
+         254.3,
+         218.7
+        ],
+        [
+         258.3,
+         216.1
+        ],
+        [
+         262.4,
+         213.7
+        ],
+        [
+         266.4,
+         211.6
+        ],
+        [
+         270.4,
+         209.7
+        ],
+        [
+         274.5,
+         208.0
+        ],
+        [
+         278.5,
+         206.7
+        ],
+        [
+         282.4,
+         205.5
+        ],
+        [
+         286.2,
+         204.7
+        ],
+        [
+         290.0,
+         204.1
+        ],
+        [
+         293.6,
+         203.9
+        ],
+        [
+         297.1,
+         203.9
+        ],
+        [
+         300.5,
+         204.1
+        ],
+        [
+         303.7,
+         204.7
+        ],
+        [
+         306.7,
+         205.5
+        ],
+        [
+         309.5,
+         206.7
+        ],
+        [
+         312.1,
+         208.0
+        ],
+        [
+         314.5,
+         209.7
+        ],
+        [
+         316.6,
+         211.6
+        ],
+        [
+         318.5,
+         213.7
+        ],
+        [
+         320.2,
+         216.1
+        ],
+        [
+         321.5,
+         218.7
+        ],
+        [
+         322.7,
+         221.5
+        ],
+        [
+         323.5,
+         224.5
+        ],
+        [
+         324.1,
+         227.7
+        ],
+        [
+         324.3,
+         231.1
+        ],
+        [
+         324.3,
+         234.6
+        ],
+        [
+         324.1,
+         238.2
+        ],
+        [
+         323.5,
+         242.0
+        ],
+        [
+         322.7,
+         245.8
+        ],
+        [
+         321.5,
+         249.7
+        ],
+        [
+         320.2,
+         253.7
+        ],
+        [
+         318.5,
+         257.8
+        ],
+        [
+         316.6,
+         261.8
+        ],
+        [
+         314.5,
+         265.8
+        ],
+        [
+         312.1,
+         269.9
+        ],
+        [
+         309.5,
+         273.9
+        ],
+        [
+         306.7,
+         277.8
+        ],
+        [
+         303.7,
+         281.6
+        ],
+        [
+         300.5,
+         285.4
+        ],
+        [
+         297.1,
+         289.0
+        ],
+        [
+         293.6,
+         292.5
+        ],
+        [
+         290.0,
+         295.9
+        ],
+        [
+         286.2,
+         299.1
+        ],
+        [
+         282.4,
+         302.1
+        ],
+        [
+         278.5,
+         304.9
+        ],
+        [
+         274.5,
+         307.5
+        ],
+        [
+         270.4,
+         309.9
+        ],
+        [
+         266.4,
+         312.0
+        ],
+        [
+         262.4,
+         313.9
+        ],
+        [
+         258.3,
+         315.6
+        ],
+        [
+         254.3,
+         316.9
+        ],
+        [
+         250.4,
+         318.1
+        ],
+        [
+         246.6,
+         318.9
+        ],
+        [
+         242.8,
+         319.5
+        ],
+        [
+         239.2,
+         319.7
+        ],
+        [
+         235.7,
+         319.7
+        ],
+        [
+         232.3,
+         319.5
+        ],
+        [
+         229.1,
+         318.9
+        ],
+        [
+         226.1,
+         318.1
+        ],
+        [
+         223.3,
+         316.9
+        ],
+        [
+         220.7,
+         315.6
+        ],
+        [
+         218.3,
+         313.9
+        ],
+        [
+         216.2,
+         312.0
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.8,
+       "ms": 600
+      },
+      {
+       "line": "Lcx",
+       "points": [
+        [
+         262.1,
+         266.1
+        ],
+        [
+         270.7,
+         257.5
+        ],
+        [
+         266.4,
+         261.8
+        ],
+        [
+         262.1,
+         257.5
+        ],
+        [
+         270.7,
+         266.1
+        ]
+       ],
+       "tone": null,
+       "width": 2.4,
+       "ms": 300
+      },
+      {
+       "note": "Lcl",
+       "x": 274.4,
+       "y": 249.8,
+       "text": "OLS",
+       "size": 18,
+       "anchor": "start"
+      },
+      {
+       "line": "Re1",
+       "points": [
+        [
+         626.1,
+         292.1
+        ],
+        [
+         624.9,
+         290.8
+        ],
+        [
+         623.9,
+         289.4
+        ],
+        [
+         623.1,
+         287.8
+        ],
+        [
+         622.4,
+         286.1
+        ],
+        [
+         621.9,
+         284.3
+        ],
+        [
+         621.6,
+         282.4
+        ],
+        [
+         621.4,
+         280.4
+        ],
+        [
+         621.4,
+         278.2
+        ],
+        [
+         621.6,
+         276.0
+        ],
+        [
+         621.9,
+         273.8
+        ],
+        [
+         622.4,
+         271.5
+        ],
+        [
+         623.1,
+         269.1
+        ],
+        [
+         623.9,
+         266.7
+        ],
+        [
+         624.9,
+         264.2
+        ],
+        [
+         626.1,
+         261.8
+        ],
+        [
+         627.4,
+         259.4
+        ],
+        [
+         628.8,
+         256.9
+        ],
+        [
+         630.4,
+         254.5
+        ],
+        [
+         632.1,
+         252.1
+        ],
+        [
+         633.9,
+         249.8
+        ],
+        [
+         635.8,
+         247.6
+        ],
+        [
+         637.8,
+         245.4
+        ],
+        [
+         640.0,
+         243.2
+        ],
+        [
+         642.2,
+         241.2
+        ],
+        [
+         644.4,
+         239.3
+        ],
+        [
+         646.7,
+         237.5
+        ],
+        [
+         649.1,
+         235.8
+        ],
+        [
+         651.5,
+         234.2
+        ],
+        [
+         654.0,
+         232.8
+        ],
+        [
+         656.4,
+         231.5
+        ],
+        [
+         658.8,
+         230.3
+        ],
+        [
+         661.3,
+         229.3
+        ],
+        [
+         663.7,
+         228.5
+        ],
+        [
+         666.1,
+         227.8
+        ],
+        [
+         668.4,
+         227.3
+        ],
+        [
+         670.6,
+         227.0
+        ],
+        [
+         672.8,
+         226.8
+        ],
+        [
+         675.0,
+         226.8
+        ],
+        [
+         677.0,
+         227.0
+        ],
+        [
+         678.9,
+         227.3
+        ],
+        [
+         680.7,
+         227.8
+        ],
+        [
+         682.4,
+         228.5
+        ],
+        [
+         684.0,
+         229.3
+        ],
+        [
+         685.4,
+         230.3
+        ],
+        [
+         686.7,
+         231.5
+        ],
+        [
+         687.9,
+         232.8
+        ],
+        [
+         688.9,
+         234.2
+        ],
+        [
+         689.7,
+         235.8
+        ],
+        [
+         690.4,
+         237.5
+        ],
+        [
+         690.9,
+         239.3
+        ],
+        [
+         691.2,
+         241.2
+        ],
+        [
+         691.4,
+         243.2
+        ],
+        [
+         691.4,
+         245.4
+        ],
+        [
+         691.2,
+         247.6
+        ],
+        [
+         690.9,
+         249.8
+        ],
+        [
+         690.4,
+         252.1
+        ],
+        [
+         689.7,
+         254.5
+        ],
+        [
+         688.9,
+         256.9
+        ],
+        [
+         687.9,
+         259.4
+        ],
+        [
+         686.7,
+         261.8
+        ],
+        [
+         685.4,
+         264.2
+        ],
+        [
+         684.0,
+         266.7
+        ],
+        [
+         682.4,
+         269.1
+        ],
+        [
+         680.7,
+         271.5
+        ],
+        [
+         678.9,
+         273.8
+        ],
+        [
+         677.0,
+         276.0
+        ],
+        [
+         675.0,
+         278.2
+        ],
+        [
+         672.8,
+         280.4
+        ],
+        [
+         670.6,
+         282.4
+        ],
+        [
+         668.4,
+         284.3
+        ],
+        [
+         666.1,
+         286.1
+        ],
+        [
+         663.7,
+         287.8
+        ],
+        [
+         661.3,
+         289.4
+        ],
+        [
+         658.8,
+         290.8
+        ],
+        [
+         656.4,
+         292.1
+        ],
+        [
+         654.0,
+         293.3
+        ],
+        [
+         651.5,
+         294.3
+        ],
+        [
+         649.1,
+         295.1
+        ],
+        [
+         646.7,
+         295.8
+        ],
+        [
+         644.4,
+         296.3
+        ],
+        [
+         642.2,
+         296.6
+        ],
+        [
+         640.0,
+         296.8
+        ],
+        [
+         637.8,
+         296.8
+        ],
+        [
+         635.8,
+         296.6
+        ],
+        [
+         633.9,
+         296.3
+        ],
+        [
+         632.1,
+         295.8
+        ],
+        [
+         630.4,
+         295.1
+        ],
+        [
+         628.8,
+         294.3
+        ],
+        [
+         627.4,
+         293.3
+        ],
+        [
+         626.1,
+         292.1
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.8,
+       "ms": 600
+      },
+      {
+       "line": "Re2",
+       "points": [
+        [
+         603.4,
+         314.8
+        ],
+        [
+         601.4,
+         312.6
+        ],
+        [
+         599.6,
+         310.1
+        ],
+        [
+         598.2,
+         307.3
+        ],
+        [
+         597.0,
+         304.3
+        ],
+        [
+         596.1,
+         301.2
+        ],
+        [
+         595.5,
+         297.8
+        ],
+        [
+         595.2,
+         294.2
+        ],
+        [
+         595.2,
+         290.5
+        ],
+        [
+         595.5,
+         286.7
+        ],
+        [
+         596.1,
+         282.7
+        ],
+        [
+         597.0,
+         278.7
+        ],
+        [
+         598.2,
+         274.5
+        ],
+        [
+         599.6,
+         270.3
+        ],
+        [
+         601.4,
+         266.1
+        ],
+        [
+         603.4,
+         261.8
+        ],
+        [
+         605.6,
+         257.5
+        ],
+        [
+         608.1,
+         253.3
+        ],
+        [
+         610.9,
+         249.1
+        ],
+        [
+         613.9,
+         244.9
+        ],
+        [
+         617.0,
+         240.9
+        ],
+        [
+         620.4,
+         236.9
+        ],
+        [
+         624.0,
+         233.1
+        ],
+        [
+         627.7,
+         229.4
+        ],
+        [
+         631.5,
+         225.8
+        ],
+        [
+         635.5,
+         222.4
+        ],
+        [
+         639.5,
+         219.3
+        ],
+        [
+         643.7,
+         216.3
+        ],
+        [
+         647.9,
+         213.5
+        ],
+        [
+         652.1,
+         211.0
+        ],
+        [
+         656.4,
+         208.8
+        ],
+        [
+         660.7,
+         206.8
+        ],
+        [
+         664.9,
+         205.0
+        ],
+        [
+         669.1,
+         203.6
+        ],
+        [
+         673.3,
+         202.4
+        ],
+        [
+         677.3,
+         201.5
+        ],
+        [
+         681.3,
+         200.9
+        ],
+        [
+         685.1,
+         200.6
+        ],
+        [
+         688.8,
+         200.6
+        ],
+        [
+         692.4,
+         200.9
+        ],
+        [
+         695.8,
+         201.5
+        ],
+        [
+         698.9,
+         202.4
+        ],
+        [
+         701.9,
+         203.6
+        ],
+        [
+         704.7,
+         205.0
+        ],
+        [
+         707.2,
+         206.8
+        ],
+        [
+         709.4,
+         208.8
+        ],
+        [
+         711.4,
+         211.0
+        ],
+        [
+         713.2,
+         213.5
+        ],
+        [
+         714.6,
+         216.3
+        ],
+        [
+         715.8,
+         219.3
+        ],
+        [
+         716.7,
+         222.4
+        ],
+        [
+         717.3,
+         225.8
+        ],
+        [
+         717.6,
+         229.4
+        ],
+        [
+         717.6,
+         233.1
+        ],
+        [
+         717.3,
+         236.9
+        ],
+        [
+         716.7,
+         240.9
+        ],
+        [
+         715.8,
+         244.9
+        ],
+        [
+         714.6,
+         249.1
+        ],
+        [
+         713.2,
+         253.3
+        ],
+        [
+         711.4,
+         257.5
+        ],
+        [
+         709.4,
+         261.8
+        ],
+        [
+         707.2,
+         266.1
+        ],
+        [
+         704.7,
+         270.3
+        ],
+        [
+         701.9,
+         274.5
+        ],
+        [
+         698.9,
+         278.7
+        ],
+        [
+         695.8,
+         282.7
+        ],
+        [
+         692.4,
+         286.7
+        ],
+        [
+         688.8,
+         290.5
+        ],
+        [
+         685.1,
+         294.2
+        ],
+        [
+         681.3,
+         297.8
+        ],
+        [
+         677.3,
+         301.2
+        ],
+        [
+         673.3,
+         304.3
+        ],
+        [
+         669.1,
+         307.3
+        ],
+        [
+         664.9,
+         310.1
+        ],
+        [
+         660.7,
+         312.6
+        ],
+        [
+         656.4,
+         314.8
+        ],
+        [
+         652.1,
+         316.8
+        ],
+        [
+         647.9,
+         318.6
+        ],
+        [
+         643.7,
+         320.0
+        ],
+        [
+         639.5,
+         321.2
+        ],
+        [
+         635.5,
+         322.1
+        ],
+        [
+         631.5,
+         322.7
+        ],
+        [
+         627.7,
+         323.0
+        ],
+        [
+         624.0,
+         323.0
+        ],
+        [
+         620.4,
+         322.7
+        ],
+        [
+         617.0,
+         322.1
+        ],
+        [
+         613.9,
+         321.2
+        ],
+        [
+         610.9,
+         320.0
+        ],
+        [
+         608.1,
+         318.6
+        ],
+        [
+         605.6,
+         316.8
+        ],
+        [
+         603.4,
+         314.8
+        ]
+       ],
+       "tone": "purple",
+       "width": 1.8,
+       "ms": 600
+      },
+      {
+       "line": "Rcx",
+       "points": [
+        [
+         652.1,
+         266.1
+        ],
+        [
+         660.7,
+         257.5
+        ],
+        [
+         656.4,
+         261.8
+        ],
+        [
+         652.1,
+         257.5
+        ],
+        [
+         660.7,
+         266.1
+        ]
+       ],
+       "tone": null,
+       "width": 2.4,
+       "ms": 300
+      },
+      {
+       "note": "Rcl",
+       "x": 664.4,
+       "y": 249.8,
+       "text": "OLS",
+       "size": 18,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Grow the rings outward until one first touches the region. That touching point is the regularized answer.",
+     "do": []
+    },
+    {
+     "say": "Here's the lesson's first self-test question. Which shape is more likely to be touched exactly on an axis, the smooth circle or the pointed diamond? Pause and decide.",
+     "ask": {
+      "q": "Which is more likely to be touched exactly on an axis: the circle or the diamond?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "The diamond. A circle is smooth, with no special points. So a tilted ellipse touches it somewhere along the edge, where both coefficients are nonzero.",
+     "do": [
+      {
+       "line": "Le3",
+       "points": [
+        [
+         198.7,
+         329.5
+        ],
+        [
+         196.1,
+         326.6
+        ],
+        [
+         193.9,
+         323.4
+        ],
+        [
+         192.0,
+         319.9
+        ],
+        [
+         190.5,
+         316.1
+        ],
+        [
+         189.4,
+         312.1
+        ],
+        [
+         188.7,
+         307.8
+        ],
+        [
+         188.3,
+         303.2
+        ],
+        [
+         188.3,
+         298.5
+        ],
+        [
+         188.7,
+         293.6
+        ],
+        [
+         189.4,
+         288.5
+        ],
+        [
+         190.5,
+         283.3
+        ],
+        [
+         192.0,
+         278.1
+        ],
+        [
+         193.9,
+         272.7
+        ],
+        [
+         196.1,
+         267.3
+        ],
+        [
+         198.7,
+         261.8
+        ],
+        [
+         201.6,
+         256.3
+        ],
+        [
+         204.8,
+         250.9
+        ],
+        [
+         208.3,
+         245.5
+        ],
+        [
+         212.1,
+         240.3
+        ],
+        [
+         216.1,
+         235.1
+        ],
+        [
+         220.4,
+         230.0
+        ],
+        [
+         225.0,
+         225.1
+        ],
+        [
+         229.7,
+         220.4
+        ],
+        [
+         234.6,
+         215.8
+        ],
+        [
+         239.7,
+         211.5
+        ],
+        [
+         244.9,
+         207.5
+        ],
+        [
+         250.1,
+         203.7
+        ],
+        [
+         255.5,
+         200.2
+        ],
+        [
+         260.9,
+         197.0
+        ],
+        [
+         266.4,
+         194.1
+        ],
+        [
+         271.9,
+         191.5
+        ],
+        [
+         277.3,
+         189.3
+        ],
+        [
+         282.7,
+         187.4
+        ],
+        [
+         287.9,
+         185.9
+        ],
+        [
+         293.1,
+         184.8
+        ],
+        [
+         298.2,
+         184.1
+        ],
+        [
+         303.1,
+         183.7
+        ],
+        [
+         307.8,
+         183.7
+        ],
+        [
+         312.4,
+         184.1
+        ],
+        [
+         316.7,
+         184.8
+        ],
+        [
+         320.7,
+         185.9
+        ],
+        [
+         324.5,
+         187.4
+        ],
+        [
+         328.0,
+         189.3
+        ],
+        [
+         331.2,
+         191.5
+        ],
+        [
+         334.1,
+         194.1
+        ],
+        [
+         336.7,
+         197.0
+        ],
+        [
+         338.9,
+         200.2
+        ],
+        [
+         340.8,
+         203.7
+        ],
+        [
+         342.3,
+         207.5
+        ],
+        [
+         343.4,
+         211.5
+        ],
+        [
+         344.1,
+         215.8
+        ],
+        [
+         344.5,
+         220.4
+        ],
+        [
+         344.5,
+         225.1
+        ],
+        [
+         344.1,
+         230.0
+        ],
+        [
+         343.4,
+         235.1
+        ],
+        [
+         342.3,
+         240.3
+        ],
+        [
+         340.8,
+         245.5
+        ],
+        [
+         338.9,
+         250.9
+        ],
+        [
+         336.7,
+         256.3
+        ],
+        [
+         334.1,
+         261.8
+        ],
+        [
+         331.2,
+         267.3
+        ],
+        [
+         328.0,
+         272.7
+        ],
+        [
+         324.5,
+         278.1
+        ],
+        [
+         320.7,
+         283.3
+        ],
+        [
+         316.7,
+         288.5
+        ],
+        [
+         312.4,
+         293.6
+        ],
+        [
+         307.8,
+         298.5
+        ],
+        [
+         303.1,
+         303.2
+        ],
+        [
+         298.2,
+         307.8
+        ],
+        [
+         293.1,
+         312.1
+        ],
+        [
+         287.9,
+         316.1
+        ],
+        [
+         282.7,
+         319.9
+        ],
+        [
+         277.3,
+         323.4
+        ],
+        [
+         271.9,
+         326.6
+        ],
+        [
+         266.4,
+         329.5
+        ],
+        [
+         260.9,
+         332.1
+        ],
+        [
+         255.5,
+         334.3
+        ],
+        [
+         250.1,
+         336.2
+        ],
+        [
+         244.9,
+         337.7
+        ],
+        [
+         239.7,
+         338.8
+        ],
+        [
+         234.6,
+         339.5
+        ],
+        [
+         229.7,
+         339.9
+        ],
+        [
+         225.0,
+         339.9
+        ],
+        [
+         220.4,
+         339.5
+        ],
+        [
+         216.1,
+         338.8
+        ],
+        [
+         212.1,
+         337.7
+        ],
+        [
+         208.3,
+         336.2
+        ],
+        [
+         204.8,
+         334.3
+        ],
+        [
+         201.6,
+         332.1
+        ],
+        [
+         198.7,
+         329.5
+        ]
+       ],
+       "tone": "purple",
+       "width": 2.6,
+       "ms": 900
+      },
+      {
+       "line": "Ltp",
+       "points": [
+        [
+         195.4,
+         313.8
+        ],
+        [
+         195.0,
+         311.6
+        ],
+        [
+         193.8,
+         309.8
+        ],
+        [
+         192.0,
+         308.6
+        ],
+        [
+         189.8,
+         308.2
+        ],
+        [
+         187.7,
+         308.6
+        ],
+        [
+         185.9,
+         309.8
+        ],
+        [
+         184.7,
+         311.6
+        ],
+        [
+         184.3,
+         313.8
+        ],
+        [
+         184.7,
+         315.9
+        ],
+        [
+         185.9,
+         317.7
+        ],
+        [
+         187.7,
+         318.9
+        ],
+        [
+         189.8,
+         319.4
+        ],
+        [
+         192.0,
+         318.9
+        ],
+        [
+         193.8,
+         317.7
+        ],
+        [
+         195.0,
+         315.9
+        ],
+        [
+         195.4,
+         313.8
+        ]
+       ],
+       "tone": "red",
+       "width": 3.4,
+       "ms": 300
+      },
+      {
+       "note": "a1",
+       "x": 210,
+       "y": 432,
+       "text": "touch off the axes: both ≠ 0",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The diamond's corners stick out, and they catch the ellipse for a big range of shapes and tilts. Here it touches the corner, so beta two is exactly zero.",
+     "do": [
+      {
+       "line": "Re3",
+       "points": [
+        [
+         584.9,
+         333.3
+        ],
+        [
+         582.2,
+         330.2
+        ],
+        [
+         579.8,
+         326.9
+        ],
+        [
+         577.9,
+         323.2
+        ],
+        [
+         576.3,
+         319.2
+        ],
+        [
+         575.1,
+         314.9
+        ],
+        [
+         574.3,
+         310.3
+        ],
+        [
+         573.9,
+         305.6
+        ],
+        [
+         573.9,
+         300.6
+        ],
+        [
+         574.3,
+         295.4
+        ],
+        [
+         575.1,
+         290.0
+        ],
+        [
+         576.3,
+         284.6
+        ],
+        [
+         577.9,
+         279.0
+        ],
+        [
+         579.8,
+         273.3
+        ],
+        [
+         582.2,
+         267.6
+        ],
+        [
+         584.9,
+         261.8
+        ],
+        [
+         588.0,
+         256.0
+        ],
+        [
+         591.3,
+         250.3
+        ],
+        [
+         595.0,
+         244.6
+        ],
+        [
+         599.0,
+         239.0
+        ],
+        [
+         603.3,
+         233.6
+        ],
+        [
+         607.9,
+         228.2
+        ],
+        [
+         612.6,
+         223.0
+        ],
+        [
+         617.6,
+         218.0
+        ],
+        [
+         622.8,
+         213.3
+        ],
+        [
+         628.2,
+         208.7
+        ],
+        [
+         633.6,
+         204.4
+        ],
+        [
+         639.2,
+         200.4
+        ],
+        [
+         644.9,
+         196.7
+        ],
+        [
+         650.6,
+         193.4
+        ],
+        [
+         656.4,
+         190.3
+        ],
+        [
+         662.2,
+         187.6
+        ],
+        [
+         667.9,
+         185.2
+        ],
+        [
+         673.6,
+         183.3
+        ],
+        [
+         679.2,
+         181.7
+        ],
+        [
+         684.6,
+         180.5
+        ],
+        [
+         690.0,
+         179.7
+        ],
+        [
+         695.2,
+         179.3
+        ],
+        [
+         700.2,
+         179.3
+        ],
+        [
+         704.9,
+         179.7
+        ],
+        [
+         709.5,
+         180.5
+        ],
+        [
+         713.8,
+         181.7
+        ],
+        [
+         717.8,
+         183.3
+        ],
+        [
+         721.5,
+         185.2
+        ],
+        [
+         724.8,
+         187.6
+        ],
+        [
+         727.9,
+         190.3
+        ],
+        [
+         730.6,
+         193.4
+        ],
+        [
+         733.0,
+         196.7
+        ],
+        [
+         734.9,
+         200.4
+        ],
+        [
+         736.5,
+         204.4
+        ],
+        [
+         737.7,
+         208.7
+        ],
+        [
+         738.5,
+         213.3
+        ],
+        [
+         738.9,
+         218.0
+        ],
+        [
+         738.9,
+         223.0
+        ],
+        [
+         738.5,
+         228.2
+        ],
+        [
+         737.7,
+         233.6
+        ],
+        [
+         736.5,
+         239.0
+        ],
+        [
+         734.9,
+         244.6
+        ],
+        [
+         733.0,
+         250.3
+        ],
+        [
+         730.6,
+         256.0
+        ],
+        [
+         727.9,
+         261.8
+        ],
+        [
+         724.8,
+         267.6
+        ],
+        [
+         721.5,
+         273.3
+        ],
+        [
+         717.8,
+         279.0
+        ],
+        [
+         713.8,
+         284.6
+        ],
+        [
+         709.5,
+         290.0
+        ],
+        [
+         704.9,
+         295.4
+        ],
+        [
+         700.2,
+         300.6
+        ],
+        [
+         695.2,
+         305.6
+        ],
+        [
+         690.0,
+         310.3
+        ],
+        [
+         684.6,
+         314.9
+        ],
+        [
+         679.2,
+         319.2
+        ],
+        [
+         673.6,
+         323.2
+        ],
+        [
+         667.9,
+         326.9
+        ],
+        [
+         662.2,
+         330.2
+        ],
+        [
+         656.4,
+         333.3
+        ],
+        [
+         650.6,
+         336.0
+        ],
+        [
+         644.9,
+         338.4
+        ],
+        [
+         639.2,
+         340.3
+        ],
+        [
+         633.6,
+         341.9
+        ],
+        [
+         628.2,
+         343.1
+        ],
+        [
+         622.8,
+         343.9
+        ],
+        [
+         617.6,
+         344.3
+        ],
+        [
+         612.6,
+         344.3
+        ],
+        [
+         607.9,
+         343.9
+        ],
+        [
+         603.3,
+         343.1
+        ],
+        [
+         599.0,
+         341.9
+        ],
+        [
+         595.0,
+         340.3
+        ],
+        [
+         591.3,
+         338.4
+        ],
+        [
+         588.0,
+         336.0
+        ],
+        [
+         584.9,
+         333.3
+        ]
+       ],
+       "tone": "purple",
+       "width": 2.6,
+       "ms": 900
+      },
+      {
+       "line": "Rtp",
+       "points": [
+        [
+         587.6,
+         330.0
+        ],
+        [
+         587.2,
+         327.9
+        ],
+        [
+         585.9,
+         326.1
+        ],
+        [
+         584.1,
+         324.8
+        ],
+        [
+         582.0,
+         324.4
+        ],
+        [
+         579.9,
+         324.8
+        ],
+        [
+         578.1,
+         326.1
+        ],
+        [
+         576.8,
+         327.9
+        ],
+        [
+         576.4,
+         330.0
+        ],
+        [
+         576.8,
+         332.1
+        ],
+        [
+         578.1,
+         333.9
+        ],
+        [
+         579.9,
+         335.2
+        ],
+        [
+         582.0,
+         335.6
+        ],
+        [
+         584.1,
+         335.2
+        ],
+        [
+         585.9,
+         333.9
+        ],
+        [
+         587.2,
+         332.1
+        ],
+        [
+         587.6,
+         330.0
+        ]
+       ],
+       "tone": "red",
+       "width": 3.4,
+       "ms": 300
+      },
+      {
+       "note": "a2",
+       "x": 600,
+       "y": 432,
+       "text": "touch at a corner: β₂ = 0 exactly",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's balloon picture: squeeze a balloon against a diamond, and it keeps catching on a corner. Those corners sit where a number is zero, so that number gets deleted, not just shrunk.",
+     "do": [
+      {
+       "note": "il",
+       "x": 400,
+       "y": 80,
+       "text": "illustrative geometry, not fitted data",
+       "size": 18,
+       "tone": "none"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Elastic Net: the honest middle",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "LASSO has one weak spot. When several predictors are strongly correlated, it tends to pick one of them almost at random and zero the rest, even if they were all useful together.",
+     "speak": "lasso has one weak spot. When several predictors are strongly correlated, it tends to pick one of them almost at random and zero the rest, even if they were all useful together.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "Elastic Net (Zou & Hastie, 2005)",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "w",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 80,
+       "text": "LASSO's weak spot: a correlated group",
+       "sub": "keeps one, close to a coin flip; zeroes the rest",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Zou & Hastie, in 2005, blended the two penalties. This is Elastic Net.",
+     "speak": "Zou and Hastie, in 2005, blended the two penalties. This is Elastic Net.",
+     "do": [
+      {
+       "eq": "e",
+       "x": 400,
+       "y": 210,
+       "size": 32,
+       "parts": [
+        [
+         "‖ y − Xβ ‖² + λ ( ",
+         "a"
+        ],
+        [
+         "ρ ‖β‖₁",
+         "l1",
+         "amber"
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "(1 − ρ) ‖β‖₂²",
+         "l2",
+         "blue"
+        ],
+        [
+         " )",
+         "c"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Rho is a mixing weight between zero and one. At one, it's pure LASSO. At zero, pure Ridge.",
+     "speak": "Rho is a mixing weight between zero and one. At one, it's pure lasso. At zero, pure Ridge.",
+     "do": [
+      {
+       "hl": "e",
+       "part": [
+        "l1",
+        "l2"
+       ],
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 260,
+       "w": 340,
+       "h": 70,
+       "text": "ρ = 1: pure LASSO",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "box": "r0",
+       "x": 420,
+       "y": 260,
+       "w": 340,
+       "h": 70,
+       "text": "ρ = 0: pure Ridge",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The Ridge part keeps a correlated group together, shrunk, instead of one member surviving at full strength. The LASSO part still zeroes the predictors that are genuinely useless.",
+     "speak": "The Ridge part keeps a correlated group together, shrunk, instead of one member surviving at full strength. The lasso part still zeroes the predictors that are genuinely useless.",
+     "do": [
+      {
+       "hl": "e"
+      },
+      {
+       "box": "both",
+       "x": 40,
+       "y": 350,
+       "w": 720,
+       "h": 70,
+       "text": "sparsity from L1  +  grouped stability from L2",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The worked example: three predictors",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example. We build a toy dataset where we know the truth. The target is 2 times the first predictor, plus noise.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "a toy dataset where we know the truth",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "t",
+       "x": 400,
+       "y": 105,
+       "size": 36,
+       "parts": [
+        [
+         "y = ",
+         "a"
+        ],
+        [
+         "2.0",
+         "two",
+         "green"
+        ],
+        [
+         " × x₁ + noise",
+         "b"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Predictor one is the real driver. Predictor two is a near-duplicate of it, with a correlation of about 0.9, like a second proxy for the same thing. Predictor three is pure noise.",
+     "speak": "Predictor one is the real driver. Predictor two is a near-duplicate of it, with a correlation of about nought point nine, like a second proxy for the same thing. Predictor three is pure noise.",
+     "do": [
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 160,
+       "w": 230,
+       "h": 90,
+       "text": "x₁",
+       "sub": "the real driver",
+       "tone": "green"
+      },
+      {
+       "box": "x2",
+       "x": 285,
+       "y": 160,
+       "w": 230,
+       "h": 90,
+       "text": "x₂",
+       "sub": "near-twin, ρ ≈ 0.9",
+       "tone": "blue"
+      },
+      {
+       "box": "x3",
+       "x": 530,
+       "y": 160,
+       "w": 230,
+       "h": 90,
+       "text": "x₃",
+       "sub": "pure noise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "All three are standardized first: same average, same spread. We'll see why that matters later.",
+     "do": [
+      {
+       "note": "s",
+       "x": 400,
+       "y": 285,
+       "text": "all standardized: mean 0, spread 1",
+       "size": 20,
+       "tone": "none"
+      }
+     ]
+    },
+    {
+     "say": "So the right answer is 2, 0 and 0. Now let's see what each method finds on one sample.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 200,
+       "y": 320,
+       "w": 400,
+       "h": 80,
+       "text": "truth: 2.0, 0, 0",
+       "tone": "green",
+       "size": 26
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Least squares splits the credit",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Plain least squares gives 3.4, minus 1.3, and 0.4.",
+     "speak": "Plain least squares gives 3 point four, minus 1 point three, and nought point four.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "plain least squares on this sample",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "b",
+       "x": 40,
+       "y": 70,
+       "w": 470,
+       "h": 350,
+       "title": "coefficients (truth: 2, 0, 0)",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        -1.8,
+        3.8
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "x₁"
+        ],
+        [
+         2,
+         "x₂"
+        ],
+        [
+         3,
+         "x₃"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "series": "tru",
+       "chart": "b",
+       "pts": [
+        [
+         0.55,
+         2
+        ],
+        [
+         1.6,
+         2
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "label": "true 2.0",
+       "lat": [
+        1.62,
+        2.0
+       ],
+       "ldy": -12
+      },
+      {
+       "bars": "ols",
+       "chart": "b",
+       "data": [
+        [
+         1,
+         3.4,
+         "3.4",
+         "red"
+        ],
+        [
+         2,
+         -1.3,
+         "−1.3",
+         "red"
+        ],
+        [
+         3,
+         0.4,
+         "0.4",
+         "red"
+        ]
+       ],
+       "bw": 46
+      }
+     ]
+    },
+    {
+     "say": "Here's the lesson's third self-test question. Predictor two has no real negative link to the target at all. So why did it get minus 1.3? Pause and think.",
+     "speak": "Here's the lesson's third self-test question. Predictor two has no real negative link to the target at all. So why did it get minus 1 point three? Pause and think.",
+     "ask": {
+      "q": "x₂ has no true negative link to y. Why did least squares give it −1.3?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Because predictors one and two are near-twins, least squares can't tell which one deserves the credit. Many combinations fit almost equally well.",
+     "do": [
+      {
+       "box": "w",
+       "x": 530,
+       "y": 80,
+       "w": 240,
+       "h": 110,
+       "text": "can't tell\nthe twins apart",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "So it inflated one and gave the other a compensating negative weight. Their sum, 3.4 minus 1.3, is 2.1, close to the true 2. But neither number means anything on its own.",
+     "speak": "So it inflated one and gave the other a compensating negative weight. Their sum, 3 point four minus 1 point three, is 2 point one, close to the true 2. But neither number means anything on its own.",
+     "do": [
+      {
+       "box": "s",
+       "x": 530,
+       "y": 210,
+       "w": 240,
+       "h": 90,
+       "text": "3.4 − 1.3",
+       "sub": "= 2.1 ≈ 2",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And the noise column picked up 0.4, just because it happened to line up a little on this sample.",
+     "speak": "And the noise column picked up nought point four, just because it happened to line up a little on this sample.",
+     "do": [
+      {
+       "box": "n",
+       "x": 530,
+       "y": 320,
+       "w": 240,
+       "h": 90,
+       "text": "noise: 0.4",
+       "sub": "luck of the sample",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ridge and LASSO on the same data",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Same data, three fits. Each penalty's lambda is chosen by cross-validation, testing on data the fit didn't see. Here's least squares again, in red.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same data, three fits",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "g",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 280,
+       "title": "OLS · Ridge · LASSO",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        -1.8,
+        3.8
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "x₁ real"
+        ],
+        [
+         2,
+         "x₂ twin"
+        ],
+        [
+         3,
+         "x₃ noise"
+        ]
+       ],
+       "pl": 46
+      },
+      {
+       "bars": "o",
+       "chart": "g",
+       "data": [
+        [
+         0.75,
+         3.4,
+         "3.4",
+         "red"
+        ],
+        [
+         1.75,
+         -1.3,
+         "−1.3",
+         "red"
+        ],
+        [
+         2.75,
+         0.4,
+         "0.4",
+         "red"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Ridge gives 2.2, minus 0.2, and 0.36. Every coefficient moved toward zero. The cancelling twin shrank the most, so the sign flip almost disappears, while the pair's sum stays near 2.",
+     "speak": "Ridge gives 2 point two, minus nought point two, and nought point three six. Every coefficient moved toward zero. The cancelling twin shrank the most, so the sign flip almost disappears, while the pair's sum stays near 2.",
+     "do": [
+      {
+       "bars": "r",
+       "chart": "g",
+       "data": [
+        [
+         1.0,
+         2.2,
+         "2.2",
+         "blue"
+        ],
+        [
+         2.0,
+         -0.2,
+         "−0.2",
+         "blue"
+        ],
+        [
+         3.0,
+         0.36,
+         "0.36",
+         "blue"
+        ]
+       ],
+       "bw": 40
+      },
+      {
+       "box": "rk",
+       "x": 40,
+       "y": 360,
+       "w": 345,
+       "h": 70,
+       "text": "Ridge: all shrink",
+       "sub": "none exactly zero",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The noise only shrank a little. Ridge doesn't know it's useless. It only knows the coefficient is small, and shrinks it accordingly.",
+     "do": [
+      {
+       "pulse": "r"
+      }
+     ]
+    },
+    {
+     "say": "LASSO gives 1.9, zero, and zero. The twin and the noise are deleted outright, and all the signal goes to predictor one, close to the true 2.",
+     "speak": "lasso gives 1 point nine, zero, and zero. The twin and the noise are deleted outright, and all the signal goes to predictor one, close to the true 2.",
+     "do": [
+      {
+       "bars": "l",
+       "chart": "g",
+       "data": [
+        [
+         1.25,
+         1.9,
+         "1.9",
+         "amber"
+        ],
+        [
+         2.25,
+         0,
+         "0",
+         "amber"
+        ],
+        [
+         3.25,
+         0,
+         "0",
+         "amber"
+        ]
+       ],
+       "bw": 40
+      },
+      {
+       "box": "lk",
+       "x": 415,
+       "y": 360,
+       "w": 345,
+       "h": 70,
+       "text": "LASSO: exact zeros",
+       "sub": "twin and noise deleted",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "One honest caveat. Which twin survives is close to arbitrary. On a slightly different sample, LASSO might keep predictor two instead. The sparse model is the point, not which twin.",
+     "speak": "One honest caveat. Which twin survives is close to arbitrary. On a slightly different sample, lasso might keep predictor two instead. The sparse model is the point, not which twin.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Shrinkage paths as the dial turns",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's what happens as you slowly turn lambda up from zero. Left, Ridge. Right, LASSO. These are illustrative paths, built from the worked example.",
+     "speak": "Here's what happens as you slowly turn lambda up from zero. Left, Ridge. Right, lasso. These are illustrative paths, built from the worked example.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the same three coefficients as λ grows",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "pr",
+       "x": 30,
+       "y": 70,
+       "w": 360,
+       "h": 300,
+       "title": "Ridge",
+       "xd": [
+        0,
+        1.5
+       ],
+       "yd": [
+        -1.5,
+        3.6
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1.35,
+         "λ →"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "chart": "pa",
+       "x": 410,
+       "y": 70,
+       "w": 360,
+       "h": 300,
+       "title": "LASSO",
+       "xd": [
+        0,
+        1.5
+       ],
+       "yd": [
+        -1.5,
+        3.6
+       ],
+       "zero": true,
+       "yt": [
+        [
+         -1,
+         "−1"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1.35,
+         "λ →"
+        ]
+       ],
+       "pl": 44
+      },
+      {
+       "note": "k1",
+       "x": 220,
+       "y": 410,
+       "text": "β₁ real",
+       "size": 19,
+       "tone": "green"
+      },
+      {
+       "note": "k2",
+       "x": 400,
+       "y": 410,
+       "text": "β₂ twin",
+       "size": 19,
+       "tone": "blue"
+      },
+      {
+       "note": "k3",
+       "x": 580,
+       "y": 410,
+       "text": "β₃ noise",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Ridge's three curves all head toward the zero line. The cancelling pair moves fastest, the uncorrelated noise barely at all. None of them reaches zero.",
+     "do": [
+      {
+       "series": "r1",
+       "chart": "pr",
+       "pts": [
+        [
+         0.0,
+         3.4
+        ],
+        [
+         0.025,
+         3.178
+        ],
+        [
+         0.05,
+         3.018
+        ],
+        [
+         0.075,
+         2.897
+        ],
+        [
+         0.1,
+         2.801
+        ],
+        [
+         0.125,
+         2.724
+        ],
+        [
+         0.15,
+         2.66
+        ],
+        [
+         0.175,
+         2.606
+        ],
+        [
+         0.2,
+         2.559
+        ],
+        [
+         0.225,
+         2.518
+        ],
+        [
+         0.25,
+         2.482
+        ],
+        [
+         0.275,
+         2.45
+        ],
+        [
+         0.3,
+         2.421
+        ],
+        [
+         0.325,
+         2.395
+        ],
+        [
+         0.35,
+         2.371
+        ],
+        [
+         0.375,
+         2.349
+        ],
+        [
+         0.4,
+         2.329
+        ],
+        [
+         0.425,
+         2.31
+        ],
+        [
+         0.45,
+         2.292
+        ],
+        [
+         0.475,
+         2.276
+        ],
+        [
+         0.5,
+         2.26
+        ],
+        [
+         0.525,
+         2.245
+        ],
+        [
+         0.55,
+         2.231
+        ],
+        [
+         0.575,
+         2.218
+        ],
+        [
+         0.6,
+         2.205
+        ],
+        [
+         0.625,
+         2.193
+        ],
+        [
+         0.65,
+         2.182
+        ],
+        [
+         0.675,
+         2.17
+        ],
+        [
+         0.7,
+         2.16
+        ],
+        [
+         0.725,
+         2.149
+        ],
+        [
+         0.75,
+         2.139
+        ],
+        [
+         0.775,
+         2.13
+        ],
+        [
+         0.8,
+         2.12
+        ],
+        [
+         0.825,
+         2.111
+        ],
+        [
+         0.85,
+         2.102
+        ],
+        [
+         0.875,
+         2.094
+        ],
+        [
+         0.9,
+         2.085
+        ],
+        [
+         0.925,
+         2.077
+        ],
+        [
+         0.95,
+         2.069
+        ],
+        [
+         0.975,
+         2.061
+        ],
+        [
+         1.0,
+         2.054
+        ],
+        [
+         1.025,
+         2.046
+        ],
+        [
+         1.05,
+         2.039
+        ],
+        [
+         1.075,
+         2.032
+        ],
+        [
+         1.1,
+         2.025
+        ],
+        [
+         1.125,
+         2.018
+        ],
+        [
+         1.15,
+         2.011
+        ],
+        [
+         1.175,
+         2.004
+        ],
+        [
+         1.2,
+         1.998
+        ],
+        [
+         1.225,
+         1.991
+        ],
+        [
+         1.25,
+         1.985
+        ],
+        [
+         1.275,
+         1.979
+        ],
+        [
+         1.3,
+         1.972
+        ],
+        [
+         1.325,
+         1.966
+        ],
+        [
+         1.35,
+         1.96
+        ],
+        [
+         1.375,
+         1.954
+        ],
+        [
+         1.4,
+         1.949
+        ],
+        [
+         1.425,
+         1.943
+        ],
+        [
+         1.45,
+         1.937
+        ],
+        [
+         1.475,
+         1.932
+        ],
+        [
+         1.5,
+         1.926
+        ]
+       ],
+       "tone": "green",
+       "ms": 1200,
+       "width": 2.6
+      },
+      {
+       "series": "r2",
+       "chart": "pr",
+       "pts": [
+        [
+         0.0,
+         -1.3
+        ],
+        [
+         0.025,
+         -1.083
+        ],
+        [
+         0.05,
+         -0.929
+        ],
+        [
+         0.075,
+         -0.812
+        ],
+        [
+         0.1,
+         -0.722
+        ],
+        [
+         0.125,
+         -0.65
+        ],
+        [
+         0.15,
+         -0.591
+        ],
+        [
+         0.175,
+         -0.542
+        ],
+        [
+         0.2,
+         -0.5
+        ],
+        [
+         0.225,
+         -0.464
+        ],
+        [
+         0.25,
+         -0.433
+        ],
+        [
+         0.275,
+         -0.406
+        ],
+        [
+         0.3,
+         -0.382
+        ],
+        [
+         0.325,
+         -0.361
+        ],
+        [
+         0.35,
+         -0.342
+        ],
+        [
+         0.375,
+         -0.325
+        ],
+        [
+         0.4,
+         -0.31
+        ],
+        [
+         0.425,
+         -0.295
+        ],
+        [
+         0.45,
+         -0.283
+        ],
+        [
+         0.475,
+         -0.271
+        ],
+        [
+         0.5,
+         -0.26
+        ],
+        [
+         0.525,
+         -0.25
+        ],
+        [
+         0.55,
+         -0.241
+        ],
+        [
+         0.575,
+         -0.232
+        ],
+        [
+         0.6,
+         -0.224
+        ],
+        [
+         0.625,
+         -0.217
+        ],
+        [
+         0.65,
+         -0.21
+        ],
+        [
+         0.675,
+         -0.203
+        ],
+        [
+         0.7,
+         -0.197
+        ],
+        [
+         0.725,
+         -0.191
+        ],
+        [
+         0.75,
+         -0.186
+        ],
+        [
+         0.775,
+         -0.181
+        ],
+        [
+         0.8,
+         -0.176
+        ],
+        [
+         0.825,
+         -0.171
+        ],
+        [
+         0.85,
+         -0.167
+        ],
+        [
+         0.875,
+         -0.163
+        ],
+        [
+         0.9,
+         -0.159
+        ],
+        [
+         0.925,
+         -0.155
+        ],
+        [
+         0.95,
+         -0.151
+        ],
+        [
+         0.975,
+         -0.148
+        ],
+        [
+         1.0,
+         -0.144
+        ],
+        [
+         1.025,
+         -0.141
+        ],
+        [
+         1.05,
+         -0.138
+        ],
+        [
+         1.075,
+         -0.135
+        ],
+        [
+         1.1,
+         -0.133
+        ],
+        [
+         1.125,
+         -0.13
+        ],
+        [
+         1.15,
+         -0.127
+        ],
+        [
+         1.175,
+         -0.125
+        ],
+        [
+         1.2,
+         -0.123
+        ],
+        [
+         1.225,
+         -0.12
+        ],
+        [
+         1.25,
+         -0.118
+        ],
+        [
+         1.275,
+         -0.116
+        ],
+        [
+         1.3,
+         -0.114
+        ],
+        [
+         1.325,
+         -0.112
+        ],
+        [
+         1.35,
+         -0.11
+        ],
+        [
+         1.375,
+         -0.108
+        ],
+        [
+         1.4,
+         -0.107
+        ],
+        [
+         1.425,
+         -0.105
+        ],
+        [
+         1.45,
+         -0.103
+        ],
+        [
+         1.475,
+         -0.102
+        ],
+        [
+         1.5,
+         -0.1
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200,
+       "width": 2.6
+      },
+      {
+       "series": "r3",
+       "chart": "pr",
+       "pts": [
+        [
+         0.0,
+         0.4
+        ],
+        [
+         0.025,
+         0.39
+        ],
+        [
+         0.05,
+         0.381
+        ],
+        [
+         0.075,
+         0.372
+        ],
+        [
+         0.1,
+         0.364
+        ],
+        [
+         0.125,
+         0.356
+        ],
+        [
+         0.15,
+         0.348
+        ],
+        [
+         0.175,
+         0.34
+        ],
+        [
+         0.2,
+         0.333
+        ],
+        [
+         0.225,
+         0.327
+        ],
+        [
+         0.25,
+         0.32
+        ],
+        [
+         0.275,
+         0.314
+        ],
+        [
+         0.3,
+         0.308
+        ],
+        [
+         0.325,
+         0.302
+        ],
+        [
+         0.35,
+         0.296
+        ],
+        [
+         0.375,
+         0.291
+        ],
+        [
+         0.4,
+         0.286
+        ],
+        [
+         0.425,
+         0.281
+        ],
+        [
+         0.45,
+         0.276
+        ],
+        [
+         0.475,
+         0.271
+        ],
+        [
+         0.5,
+         0.267
+        ],
+        [
+         0.525,
+         0.262
+        ],
+        [
+         0.55,
+         0.258
+        ],
+        [
+         0.575,
+         0.254
+        ],
+        [
+         0.6,
+         0.25
+        ],
+        [
+         0.625,
+         0.246
+        ],
+        [
+         0.65,
+         0.242
+        ],
+        [
+         0.675,
+         0.239
+        ],
+        [
+         0.7,
+         0.235
+        ],
+        [
+         0.725,
+         0.232
+        ],
+        [
+         0.75,
+         0.229
+        ],
+        [
+         0.775,
+         0.225
+        ],
+        [
+         0.8,
+         0.222
+        ],
+        [
+         0.825,
+         0.219
+        ],
+        [
+         0.85,
+         0.216
+        ],
+        [
+         0.875,
+         0.213
+        ],
+        [
+         0.9,
+         0.211
+        ],
+        [
+         0.925,
+         0.208
+        ],
+        [
+         0.95,
+         0.205
+        ],
+        [
+         0.975,
+         0.203
+        ],
+        [
+         1.0,
+         0.2
+        ],
+        [
+         1.025,
+         0.198
+        ],
+        [
+         1.05,
+         0.195
+        ],
+        [
+         1.075,
+         0.193
+        ],
+        [
+         1.1,
+         0.19
+        ],
+        [
+         1.125,
+         0.188
+        ],
+        [
+         1.15,
+         0.186
+        ],
+        [
+         1.175,
+         0.184
+        ],
+        [
+         1.2,
+         0.182
+        ],
+        [
+         1.225,
+         0.18
+        ],
+        [
+         1.25,
+         0.178
+        ],
+        [
+         1.275,
+         0.176
+        ],
+        [
+         1.3,
+         0.174
+        ],
+        [
+         1.325,
+         0.172
+        ],
+        [
+         1.35,
+         0.17
+        ],
+        [
+         1.375,
+         0.168
+        ],
+        [
+         1.4,
+         0.167
+        ],
+        [
+         1.425,
+         0.165
+        ],
+        [
+         1.45,
+         0.163
+        ],
+        [
+         1.475,
+         0.162
+        ],
+        [
+         1.5,
+         0.16
+        ]
+       ],
+       "tone": "red",
+       "ms": 1200,
+       "width": 2.6
+      }
+     ]
+    },
+    {
+     "say": "LASSO's curves hit the zero line one by one, and then go flat, exactly on it. The noise goes first, then the twin. The real signal stays clearly above zero.",
+     "speak": "lasso's curves hit the zero line one by one, and then go flat, exactly on it. The noise goes first, then the twin. The real signal stays clearly above zero.",
+     "do": [
+      {
+       "series": "l1",
+       "chart": "pa",
+       "pts": [
+        [
+         0.0,
+         3.4
+        ],
+        [
+         0.025,
+         3.325
+        ],
+        [
+         0.05,
+         3.25
+        ],
+        [
+         0.075,
+         3.175
+        ],
+        [
+         0.1,
+         3.1
+        ],
+        [
+         0.125,
+         3.025
+        ],
+        [
+         0.15,
+         2.95
+        ],
+        [
+         0.175,
+         2.875
+        ],
+        [
+         0.2,
+         2.8
+        ],
+        [
+         0.225,
+         2.725
+        ],
+        [
+         0.25,
+         2.65
+        ],
+        [
+         0.275,
+         2.575
+        ],
+        [
+         0.3,
+         2.5
+        ],
+        [
+         0.325,
+         2.425
+        ],
+        [
+         0.35,
+         2.35
+        ],
+        [
+         0.375,
+         2.275
+        ],
+        [
+         0.4,
+         2.2
+        ],
+        [
+         0.425,
+         2.125
+        ],
+        [
+         0.45,
+         2.05
+        ],
+        [
+         0.475,
+         1.975
+        ],
+        [
+         0.5,
+         1.9
+        ],
+        [
+         0.525,
+         1.892
+        ],
+        [
+         0.55,
+         1.885
+        ],
+        [
+         0.575,
+         1.877
+        ],
+        [
+         0.6,
+         1.87
+        ],
+        [
+         0.625,
+         1.862
+        ],
+        [
+         0.65,
+         1.855
+        ],
+        [
+         0.675,
+         1.847
+        ],
+        [
+         0.7,
+         1.84
+        ],
+        [
+         0.725,
+         1.832
+        ],
+        [
+         0.75,
+         1.825
+        ],
+        [
+         0.775,
+         1.817
+        ],
+        [
+         0.8,
+         1.81
+        ],
+        [
+         0.825,
+         1.802
+        ],
+        [
+         0.85,
+         1.795
+        ],
+        [
+         0.875,
+         1.787
+        ],
+        [
+         0.9,
+         1.78
+        ],
+        [
+         0.925,
+         1.772
+        ],
+        [
+         0.95,
+         1.765
+        ],
+        [
+         0.975,
+         1.757
+        ],
+        [
+         1.0,
+         1.75
+        ],
+        [
+         1.025,
+         1.742
+        ],
+        [
+         1.05,
+         1.735
+        ],
+        [
+         1.075,
+         1.728
+        ],
+        [
+         1.1,
+         1.72
+        ],
+        [
+         1.125,
+         1.712
+        ],
+        [
+         1.15,
+         1.705
+        ],
+        [
+         1.175,
+         1.697
+        ],
+        [
+         1.2,
+         1.69
+        ],
+        [
+         1.225,
+         1.682
+        ],
+        [
+         1.25,
+         1.675
+        ],
+        [
+         1.275,
+         1.667
+        ],
+        [
+         1.3,
+         1.66
+        ],
+        [
+         1.325,
+         1.652
+        ],
+        [
+         1.35,
+         1.645
+        ],
+        [
+         1.375,
+         1.637
+        ],
+        [
+         1.4,
+         1.63
+        ],
+        [
+         1.425,
+         1.622
+        ],
+        [
+         1.45,
+         1.615
+        ],
+        [
+         1.475,
+         1.607
+        ],
+        [
+         1.5,
+         1.6
+        ]
+       ],
+       "tone": "green",
+       "ms": 1200,
+       "width": 2.6
+      },
+      {
+       "series": "l2",
+       "chart": "pa",
+       "pts": [
+        [
+         0.0,
+         -1.3
+        ],
+        [
+         0.025,
+         -1.235
+        ],
+        [
+         0.05,
+         -1.17
+        ],
+        [
+         0.075,
+         -1.105
+        ],
+        [
+         0.1,
+         -1.04
+        ],
+        [
+         0.125,
+         -0.975
+        ],
+        [
+         0.15,
+         -0.91
+        ],
+        [
+         0.175,
+         -0.845
+        ],
+        [
+         0.2,
+         -0.78
+        ],
+        [
+         0.225,
+         -0.715
+        ],
+        [
+         0.25,
+         -0.65
+        ],
+        [
+         0.275,
+         -0.585
+        ],
+        [
+         0.3,
+         -0.52
+        ],
+        [
+         0.325,
+         -0.455
+        ],
+        [
+         0.35,
+         -0.39
+        ],
+        [
+         0.375,
+         -0.325
+        ],
+        [
+         0.4,
+         -0.26
+        ],
+        [
+         0.425,
+         -0.195
+        ],
+        [
+         0.45,
+         -0.13
+        ],
+        [
+         0.475,
+         -0.065
+        ],
+        [
+         0.5,
+         0.0
+        ],
+        [
+         0.525,
+         0.0
+        ],
+        [
+         0.55,
+         0.0
+        ],
+        [
+         0.575,
+         0.0
+        ],
+        [
+         0.6,
+         0.0
+        ],
+        [
+         0.625,
+         0.0
+        ],
+        [
+         0.65,
+         0.0
+        ],
+        [
+         0.675,
+         0.0
+        ],
+        [
+         0.7,
+         0.0
+        ],
+        [
+         0.725,
+         0.0
+        ],
+        [
+         0.75,
+         0.0
+        ],
+        [
+         0.775,
+         0.0
+        ],
+        [
+         0.8,
+         0.0
+        ],
+        [
+         0.825,
+         0.0
+        ],
+        [
+         0.85,
+         0.0
+        ],
+        [
+         0.875,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         0.925,
+         0.0
+        ],
+        [
+         0.95,
+         0.0
+        ],
+        [
+         0.975,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ],
+        [
+         1.025,
+         0.0
+        ],
+        [
+         1.05,
+         0.0
+        ],
+        [
+         1.075,
+         0.0
+        ],
+        [
+         1.1,
+         0.0
+        ],
+        [
+         1.125,
+         0.0
+        ],
+        [
+         1.15,
+         0.0
+        ],
+        [
+         1.175,
+         0.0
+        ],
+        [
+         1.2,
+         0.0
+        ],
+        [
+         1.225,
+         0.0
+        ],
+        [
+         1.25,
+         0.0
+        ],
+        [
+         1.275,
+         0.0
+        ],
+        [
+         1.3,
+         0.0
+        ],
+        [
+         1.325,
+         0.0
+        ],
+        [
+         1.35,
+         0.0
+        ],
+        [
+         1.375,
+         0.0
+        ],
+        [
+         1.4,
+         0.0
+        ],
+        [
+         1.425,
+         0.0
+        ],
+        [
+         1.45,
+         0.0
+        ],
+        [
+         1.475,
+         0.0
+        ],
+        [
+         1.5,
+         0.0
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1200,
+       "width": 2.6
+      },
+      {
+       "series": "l3",
+       "chart": "pa",
+       "pts": [
+        [
+         0.0,
+         0.4
+        ],
+        [
+         0.025,
+         0.375
+        ],
+        [
+         0.05,
+         0.35
+        ],
+        [
+         0.075,
+         0.325
+        ],
+        [
+         0.1,
+         0.3
+        ],
+        [
+         0.125,
+         0.275
+        ],
+        [
+         0.15,
+         0.25
+        ],
+        [
+         0.175,
+         0.225
+        ],
+        [
+         0.2,
+         0.2
+        ],
+        [
+         0.225,
+         0.175
+        ],
+        [
+         0.25,
+         0.15
+        ],
+        [
+         0.275,
+         0.125
+        ],
+        [
+         0.3,
+         0.1
+        ],
+        [
+         0.325,
+         0.075
+        ],
+        [
+         0.35,
+         0.05
+        ],
+        [
+         0.375,
+         0.025
+        ],
+        [
+         0.4,
+         0.0
+        ],
+        [
+         0.425,
+         0.0
+        ],
+        [
+         0.45,
+         0.0
+        ],
+        [
+         0.475,
+         0.0
+        ],
+        [
+         0.5,
+         0.0
+        ],
+        [
+         0.525,
+         0.0
+        ],
+        [
+         0.55,
+         0.0
+        ],
+        [
+         0.575,
+         0.0
+        ],
+        [
+         0.6,
+         0.0
+        ],
+        [
+         0.625,
+         0.0
+        ],
+        [
+         0.65,
+         0.0
+        ],
+        [
+         0.675,
+         0.0
+        ],
+        [
+         0.7,
+         0.0
+        ],
+        [
+         0.725,
+         0.0
+        ],
+        [
+         0.75,
+         0.0
+        ],
+        [
+         0.775,
+         0.0
+        ],
+        [
+         0.8,
+         0.0
+        ],
+        [
+         0.825,
+         0.0
+        ],
+        [
+         0.85,
+         0.0
+        ],
+        [
+         0.875,
+         0.0
+        ],
+        [
+         0.9,
+         0.0
+        ],
+        [
+         0.925,
+         0.0
+        ],
+        [
+         0.95,
+         0.0
+        ],
+        [
+         0.975,
+         0.0
+        ],
+        [
+         1.0,
+         0.0
+        ],
+        [
+         1.025,
+         0.0
+        ],
+        [
+         1.05,
+         0.0
+        ],
+        [
+         1.075,
+         0.0
+        ],
+        [
+         1.1,
+         0.0
+        ],
+        [
+         1.125,
+         0.0
+        ],
+        [
+         1.15,
+         0.0
+        ],
+        [
+         1.175,
+         0.0
+        ],
+        [
+         1.2,
+         0.0
+        ],
+        [
+         1.225,
+         0.0
+        ],
+        [
+         1.25,
+         0.0
+        ],
+        [
+         1.275,
+         0.0
+        ],
+        [
+         1.3,
+         0.0
+        ],
+        [
+         1.325,
+         0.0
+        ],
+        [
+         1.35,
+         0.0
+        ],
+        [
+         1.375,
+         0.0
+        ],
+        [
+         1.4,
+         0.0
+        ],
+        [
+         1.425,
+         0.0
+        ],
+        [
+         1.45,
+         0.0
+        ],
+        [
+         1.475,
+         0.0
+        ],
+        [
+         1.5,
+         0.0
+        ]
+       ],
+       "tone": "red",
+       "ms": 1200,
+       "width": 2.6
+      }
+     ]
+    },
+    {
+     "say": "True or false? Turn Ridge's lambda up far enough, and a coefficient will eventually land on exactly zero, just like LASSO. Pause and decide.",
+     "speak": "True or false? Turn Ridge's lambda up far enough, and a coefficient will eventually land on exactly zero, just like lasso. Pause and decide.",
+     "ask": {
+      "q": "True or false: with a big enough λ, Ridge sets a coefficient to exactly zero.",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "False. Ridge's shrinking fades as it gets closer, so the coefficient approaches zero but, apart from odd edge cases, never lands on it. Only the diamond's corners force exact zeros. That's a difference in kind, not in degree.",
+     "do": []
+    }
+   ]
+  },
+  {
+   "title": "Fifteen predictors for one currency",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the lesson's trading scenario. A researcher wants to predict a currency pair's monthly return, using fifteen macro predictors.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an FX model with fifteen predictors",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "icon": "g",
+       "name": "globe",
+       "x": 40,
+       "y": 70,
+       "s": 0.8,
+       "label": "one currency pair",
+       "tone": "blue"
+      },
+      {
+       "box": "p",
+       "x": 190,
+       "y": 80,
+       "w": 570,
+       "h": 90,
+       "text": "15 predictors",
+       "sub": "2y, 5y, 10y spreads · inflation · commodities · vol …",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Several are yield-curve spreads at different maturities that move almost in lockstep. Others were thrown in just in case. Several are almost certainly irrelevant to this pair.",
+     "do": [
+      {
+       "note": "n0",
+       "x": 475,
+       "y": 195,
+       "text": "many overlap, some are probably noise",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Run LASSO, with lambda chosen by cross-validation, and roughly nine of the fifteen are zeroed. What's left is a compact six-predictor model: easy to explain, easy to monitor.",
+     "speak": "Run lasso, with lambda chosen by cross-validation, and roughly nine of the fifteen are zeroed. What's left is a compact six-predictor model: easy to explain, easy to monitor.",
+     "do": [
+      {
+       "box": "l",
+       "x": 40,
+       "y": 225,
+       "w": 345,
+       "h": 100,
+       "text": "LASSO",
+       "sub": "≈ 9 zeroed, 6 kept",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Run Ridge instead, and all fifteen stay in, with smaller, steadier coefficients. That's reasonable if you believe most of them carry a little information, and you don't want to gamble on LASSO's arbitrary pick among the spreads.",
+     "speak": "Run Ridge instead, and all fifteen stay in, with smaller, steadier coefficients. That's reasonable if you believe most of them carry a little information, and you don't want to gamble on lasso's arbitrary pick among the spreads.",
+     "do": [
+      {
+       "box": "r",
+       "x": 415,
+       "y": 225,
+       "w": 345,
+       "h": 100,
+       "text": "Ridge",
+       "sub": "all 15 kept, shrunk",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Neither answer is more correct in the abstract. It depends on your honest prior, and on how much a short, readable model is worth to you.",
+     "do": [
+      {
+       "note": "n",
+       "x": 400,
+       "y": 350,
+       "text": "the choice depends on your prior, not on the method",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That's the lesson's trade-off in one line. Ridge assumes most predictors matter a little. LASSO assumes most are noise. Which is closer to the truth is a question about your data, and neither method can answer it alone. Elastic Net hedges between them.",
+     "speak": "That's the lesson's trade-off in one line. Ridge assumes most predictors matter a little. lasso assumes most are noise. Which is closer to the truth is a question about your data, and neither method can answer it alone. Elastic Net hedges between them.",
+     "do": [
+      {
+       "box": "e",
+       "x": 150,
+       "y": 375,
+       "w": 500,
+       "h": 56,
+       "text": "not sure?  Elastic Net hedges",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the real history. Return data is short and noisy, and the list of candidate predictors keeps growing. Plain least squares with many correlated predictors fits the noise.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "hundreds of predictors, a few decades of returns",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Goyal & Welch, in 2008, showed that the classic market-timing regressions mostly failed out of sample. And portfolio optimisers fed raw estimates produced extreme, unstable weights.",
+     "speak": "Goyal and Welch, in 2008, showed that the classic market-timing regressions mostly failed out of sample. And portfolio optimisers fed raw estimates produced extreme, unstable weights.",
+     "do": [
+      {
+       "box": "gw",
+       "x": 40,
+       "y": 280,
+       "w": 220,
+       "h": 90,
+       "text": "2008",
+       "sub": "Goyal & Welch",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Shrinkage was developed in engineering and statistics: Ridge in 1970, the LASSO in 1996. Finance took it up in stages. Philippe Jorion, in 1986, shrank expected returns toward a common average.",
+     "speak": "Shrinkage was developed in engineering and statistics: Ridge in 1970, the lasso in 1996. Finance took it up in stages. Philippe Jorion, in 1986, shrank expected returns toward a common average.",
+     "do": [
+      {
+       "box": "r70",
+       "x": 40,
+       "y": 150,
+       "w": 150,
+       "h": 80,
+       "text": "1970",
+       "sub": "Ridge",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "box": "j86",
+       "x": 200,
+       "y": 150,
+       "w": 160,
+       "h": 80,
+       "text": "1986",
+       "sub": "Jorion",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "box": "t96",
+       "x": 370,
+       "y": 150,
+       "w": 150,
+       "h": 80,
+       "text": "1996",
+       "sub": "LASSO",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Olivier Ledoit and Michael Wolf, in 2003 and 2004, shrank the covariance matrix, now a standard input to risk models.",
+     "do": [
+      {
+       "box": "lw",
+       "x": 530,
+       "y": 150,
+       "w": 230,
+       "h": 80,
+       "text": "2003–04",
+       "sub": "Ledoit & Wolf",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Then in 2011, John Cochrane called the hundreds of published return predictors a zoo. The LASSO became a way to tame it.",
+     "speak": "Then in 2011, John Cochrane called the hundreds of published return predictors a zoo. The lasso became a way to tame it.",
+     "do": [
+      {
+       "box": "z",
+       "x": 280,
+       "y": 280,
+       "w": 220,
+       "h": 90,
+       "text": "2011",
+       "sub": "the factor zoo",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "In 2020, Feng, Giglio & Xiu used LASSO-based selection to test which factors add anything new, and Kozak, Nagel & Santosh shrank the factor weights across the whole market.",
+     "speak": "In 2020, Feng, Giglio and Xiu used lasso-based selection to test which factors add anything new, and Kozak, Nagel and Santosh shrank the factor weights across the whole market.",
+     "do": [
+      {
+       "box": "f20",
+       "x": 520,
+       "y": 280,
+       "w": 240,
+       "h": 90,
+       "text": "2020",
+       "sub": "LASSO picks factors",
+       "tone": "amber",
+       "size": 21
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 410,
+       "text": "on desks: the default for combining many signals into one forecast",
+       "size": 19,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Setting the dial",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How do practitioners choose lambda? Here's a question first. If you picked lambda by whichever gives the best fit on the training data itself, which lambda would win? Pause and decide.",
+     "ask": {
+      "q": "If you choose λ by the best in-sample fit, which λ always wins?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how to choose λ",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Zero, every time. No penalty always fits the training data at least as well. So choosing by in-sample fit always says, don't regularize, which defeats the whole point.",
+     "do": [
+      {
+       "box": "no",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 100,
+       "text": "in-sample fit",
+       "sub": "always picks λ = 0",
+       "tone": "red",
+       "size": 22
+      },
+      {
+       "cross": "no"
+      }
+     ]
+    },
+    {
+     "say": "Instead, sweep lambda over a grid, and pick the value with the smallest error on held-out folds of data. That's cross-validation. Occasionally an information criterion is used instead.",
+     "do": [
+      {
+       "box": "yes",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 100,
+       "text": "cross-validation",
+       "sub": "least error on held-out data",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Trees are a different answer to the same too-many-predictors problem. A tree splits on the single most useful predictor at each step, so useless ones are just ignored, and it can capture curves and interactions.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 40,
+       "y": 215,
+       "w": 345,
+       "h": 110,
+       "text": "trees and boosting",
+       "sub": "curves and interactions",
+       "tone": "purple",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Ridge and LASSO stay linear. But they give one clean coefficient per predictor, and LASSO's exact zeros. Reach for them when the link is roughly a straight line and you want to read the model.",
+     "speak": "Ridge and lasso stay linear. But they give one clean coefficient per predictor, and lasso's exact zeros. Reach for them when the link is roughly a straight line and you want to read the model.",
+     "do": [
+      {
+       "box": "lin",
+       "x": 415,
+       "y": 215,
+       "w": 345,
+       "h": 110,
+       "text": "Ridge and LASSO",
+       "sub": "linear, readable coefficients",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways this gets misused. One: forgetting to standardize. Here's the lesson's last question. Why must predictors be put on the same scale before Ridge or LASSO, when plain least squares doesn't care? Pause and think.",
+     "speak": "Four ways this gets misused. One: forgetting to standardize. Here's the lesson's last question. Why must predictors be put on the same scale before Ridge or lasso, when plain least squares doesn't care? Pause and think.",
+     "ask": {
+      "q": "Why must predictors be standardized before Ridge or LASSO, but not for plain least squares?",
+      "wait": 8
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where regularization goes wrong",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 68,
+       "w": 720,
+       "h": 76,
+       "text": "1. not standardizing the predictors first",
+       "sub": "why does it matter?",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The penalty acts on the coefficient's raw size, and that size depends on the predictor's units. A predictor in basis points gets a tiny coefficient for reasons that have nothing to do with importance. Least squares has no penalty, so it doesn't care.",
+     "do": [
+      {
+       "sub": "p1",
+       "text": "the penalty would punish units, not importance"
+      }
+     ]
+    },
+    {
+     "say": "Two: treating LASSO selected it as proof. Among a correlated group, the pick can flip on a slightly different sample. Check selection across bootstrap resamples, or use Elastic Net.",
+     "speak": "Two: treating lasso selected it as proof. Among a correlated group, the pick can flip on a slightly different sample. Check selection across bootstrap resamples, or use Elastic Net.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 156,
+       "w": 720,
+       "h": 62,
+       "text": "2. \"LASSO selected it\" is not proof",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The lesson's drill makes this real. Last month, LASSO kept the five-year spread. This month, with one extra month of data, it keeps the ten-year instead. That's not news about the economy. It's the coin flip among twins.",
+     "speak": "The lesson's drill makes this real. Last month, lasso kept the five-year spread. This month, with one extra month of data, it keeps the ten-year instead. That's not news about the economy. It's the coin flip among twins.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 244,
+       "text": "drill: 5y kept last month, 10y this month → test stability first",
+       "size": 19,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Three: both are still straight-line models. A beautifully sparse model can still have the wrong shape if the true link curves.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 268,
+       "w": 720,
+       "h": 62,
+       "text": "3. still linear underneath the penalty",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Four: picking lambda once and never revisiting it. The right amount of shrinkage depends on the noise in the current data, and that drifts.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 40,
+       "y": 346,
+       "w": 720,
+       "h": 62,
+       "text": "4. choosing λ once and never revisiting it",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. This lesson is marked as a concept. Ridge runs here as a fixed-strength combining step in one walk-forward model. LASSO isn't used anywhere.",
+     "speak": "Now our own desk. This lesson is marked as a concept. Ridge runs here as a fixed-strength combining step in one walk-forward model. lasso isn't used anywhere.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "st",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 70,
+       "text": "status: concept · Ridge used in one model, LASSO nowhere",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The lesson has no desk verdict of its own, but ridge shows up inside three tests in our evidence book. First, hedge sizing. A ridge hedge ratio removed only 0.13 percentage points more daily variance than the plain 60-day least-squares ratio. That's within noise.",
+     "speak": "The lesson has no desk verdict of its own, but ridge shows up inside three tests in our evidence book. First, hedge sizing. A ridge hedge ratio removed only nought point one three percentage points more daily variance than the plain 60-day least-squares ratio. That's within noise.",
+     "do": [
+      {
+       "box": "h",
+       "x": 40,
+       "y": 155,
+       "w": 720,
+       "h": 80,
+       "text": "hedge sizing: ridge +0.13 points = within noise",
+       "sub": "what held up: a recency-weighted ratio, about +1.1 points",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Second, rates forecasting EUR/USD. Cross-validation turned the ridge dial to 100 to 1,000, so heavy that the forecasts were mostly the yearly average. The verdict is too small to tell, not proven false.",
+     "speak": "Second, rates forecasting euro dollar. Cross-validation turned the ridge dial to a hundred to a thousand, so heavy that the forecasts were mostly the yearly average. The verdict is too small to tell, not proven false.",
+     "do": [
+      {
+       "box": "y",
+       "x": 40,
+       "y": 250,
+       "w": 720,
+       "h": 80,
+       "text": "rates → EUR/USD: λ 100 to 1,000, forecast ≈ the average",
+       "sub": "too small to tell: the shrinkage hid any moderate effect",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Third, a heavily regularized learner for FX direction, over morning readings. It didn't beat the base rate. Nothing found. None of this is a trade signal: it's a description of what the method did here.",
+     "speak": "Third, a heavily regularized learner for F X direction, over morning readings. It didn't beat the base rate. Nothing found. None of this is a trade signal: it's a description of what the method did here.",
+     "do": [
+      {
+       "box": "b",
+       "x": 40,
+       "y": 345,
+       "w": 720,
+       "h": 80,
+       "text": "regularized FX direction learner",
+       "sub": "did not beat the base rate: nothing found",
+       "tone": "red",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Plain least squares fits noise when predictors overlap or are useless. A penalty on coefficient size trades a little bias for a lot less variance.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 38,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "a1",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 84,
+       "text": "penalize size: a little bias, much less variance",
+       "sub": "choose λ by cross-validation, standardize first",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Ridge squares the coefficients. It shrinks everything smoothly and never hits zero. LASSO uses plain sizes. Its diamond's corners make exact zeros, which deletes predictors.",
+     "speak": "Ridge squares the coefficients. It shrinks everything smoothly and never hits zero. lasso uses plain sizes. Its diamond's corners make exact zeros, which deletes predictors.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 60,
+       "y": 172,
+       "w": 680,
+       "h": 84,
+       "text": "Ridge divides; LASSO subtracts and stops at zero",
+       "sub": "circle vs diamond: the corners make exact zeros",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "And among correlated twins, LASSO's pick is close to a coin flip. Elastic Net keeps groups together, and a selected list is never proof on its own.",
+     "speak": "And among correlated twins, lasso's pick is close to a coin flip. Elastic Net keeps groups together, and a selected list is never proof on its own.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 60,
+       "y": 274,
+       "w": 680,
+       "h": 84,
+       "text": "LASSO's pick is not proof",
+       "sub": "test its stability; Elastic Net for correlated groups",
+       "tone": "green",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live shrinkage calculator and more practice. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: the shrinkage calculator and practice rounds",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
