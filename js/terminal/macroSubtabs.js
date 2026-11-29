@@ -10,7 +10,7 @@ export const MACRO_SUBS = [
   // so old #macro/policy links and the remembered section still land here. The summary row per bank leads; every board below it is FOLDED (foldHtml), closed
   // by default and remembered per viewer (FOLD_LS).
   { id: 'policy', alias: 'policy', label: 'Rates & central banks',
-    blocks: ['panel.macro.cbsummary', 'panel.macro.cbcards', 'panel.macro.cbboard', 'panel.macro.cbfutures', 'panel.macro.ratediff', 'panel.macro.pathdiff', 'panel.macro.ratesboard', 'panel.macro.fedyields', 'panel.macro.boepath', 'panel.macro.ratecycle', 'panel.macro.fomcstrip', 'panel.macro.speakers', 'panel.macro.speechdrift'] },
+    blocks: ['panel.macro.cbsummary', 'panel.macro.cbpricing', 'panel.macro.cbcards', 'panel.macro.cbboard', 'panel.macro.cbfutures', 'panel.macro.ratediff', 'panel.macro.pathdiff', 'panel.macro.ratesboard', 'panel.macro.fedyields', 'panel.macro.boepath', 'panel.macro.ratecycle', 'panel.macro.fomcstrip', 'panel.macro.speakers', 'panel.macro.speechdrift'] },
   { id: 'rates', alias: 'rates', label: 'Curve & yields',
     blocks: ['panel.macro.legchart', 'panel.macro.curve', 'panel.macro.globalyields', 'panel.macro.realyields', 'panel.macro.termprem', 'panel.macro.jgb', 'panel.macro.inflation', 'panel.macro.fiscalauct'] },
   { id: 'economy', alias: 'economy', label: 'Economy',
@@ -34,7 +34,7 @@ const shortOf = b => b.replace(/^panel\.macro\./, '');
 /** The feeds ONLY the Macro tab reads, per section: fetched the first time the section opens, not on page load. Everything the Overview map layers
  *  or another tab reads (world-rates, fed-path, global-yields, bank-credit, fair-value, cb-board, macro-engines-board) stays on the page-load list. */
 export const SUB_FEEDS = {
-  policy: ['speech-drift', 'policy-extra', 'rates-board', 'cb-path/boe'],
+  policy: ['speech-drift', 'policy-extra', 'rates-board', 'cb-path/boe', 'cb-pricing'],
   rates: ['curve-board', 'term-premium', 'rates-extra', 'real-yields'],
   economy: ['nowcast', 'leading-indicators', 'releases-board'],
   credit: ['credit-board', 'liquidity-board', 'xccy-basis', 'funding-read?spark=0', 'credit-liquidity'],

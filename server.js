@@ -396,12 +396,14 @@ import { INTRADAY_SYMS as _CBOE_INTRA_SYMS, INTRADAY_FIELDS as _CBOE_INTRA_FIELD
 import { chooseIndexBook as _chooseIndexBook, IBKR_BOOK_KEYS as _IBKR_BOOK_KEYS } from './js/indexBookSource.js';   // Cboe chain first, else the laptop's IBKR book from KV (scripts/ibkr/refresh_index_smile.py)
 import { CBOE_PAIRS as _CBOE_PAIRS, cboeUrl as _cboeUrl, parseCboeChain as _parseCboeChain, cboeLadder as _cboeLadder, cboeSnapshotRow as _cboeSnapshotRow, cboeOverlayInst as _cboeOverlayInst, cfdCashOffset as _cfdCashOffset, cboeShift as _cboeShift, cashRefTime as _cashRefTime } from './js/cboeChain.js';   // free delayed Cboe index-options chain (additive to CME; dashboard toggle + tracking)   // per-expiry strike ladder for oi-dashboard (built on read, never stored)
 import { meetingProbabilities as _zqMeetingProbs } from './js/fedPathZq.js';
-import { buildDocument as _boeBuildDoc, mergeHistory as _boeMergeHist, snapOnOrBefore as _boeSnapBefore, compactRates as _boeCompactRates, fetchLatestCurve as _boeFetchCurve, fetchArchiveSince as _boeFetchArchive, fetchBankRates as _boeFetchRates, fetchMpcDates as _boeFetchMpc, MPC_DATES as _BOE_MPC_DATES } from './js/boePath.js';   // the Bank of England OIS path (route /api/cb-path/boe)
+import { buildDocument as _boeBuildDoc, mergeHistory as _boeMergeHist, snapOnOrBefore as _boeSnapBefore, compactRates as _boeCompactRates, fetchLatestCurve as _boeFetchCurve, fetchArchiveSince as _boeFetchArchive, fetchBankRates as _boeFetchRates, fetchMpcDates as _boeFetchMpc, MPC_DATES as _BOE_MPC_DATES, pricedPath as _boePricedPath, bankRateOn as _boeBankRateOn } from './js/boePath.js';   // the Bank of England OIS path (route /api/cb-path/boe)
 import { readEntry as _zipReadEntry, readRemoteEntry as _zipReadRemote } from './js/zipRead.js';
 import { releaseHistory as _relHistory } from './js/releaseHistory.js';   // the Calendar drill's past prints of one release (route /api/release-history)
 import { SHARED_KV as _SR_KV, SHARED_KINDS as _SR_KINDS, dayKey as _srDayKey, rollStore as _srRoll, readToday as _srReadToday, readLatest as _srReadLatest, putRead as _srPutRead, countCall as _srCountCall, callsToday as _srCallsToday, decideRead as _srDecide, createSingleFlight as _srCreateSingleFlight, normInst as _srNormInst, CHAIN_WINDOWS as _SR_CHAIN_WINDOWS } from './js/deskSharedReads.js';
 import { CB_BANKS as _CB_BOARD_BANKS, CB_HISTORY as _CB_BOARD_HISTORY, pastDates as _cbbPastDates, shapeBank as _cbbShape, boardPayload as _cbbPayload, stanceOf as _cbbStance } from './js/terminal/cbBoardCore.js';
 import { buildRatesBoard as _buildRatesBoard } from './js/terminal/ratesBoardCore.js';
+import { buildPricing as _cbpBuildPricing, datesOf as _cbpDatesOf } from './js/terminal/cbPricingCore.js';   // meeting-by-meeting pricing, all eight banks (route /api/cb-pricing)
+import { MEETINGS as _CBMP_MEETINGS } from './js/cbMeetingPath.js';   // the 2027 ECB / BoE / BoJ decision days (route /api/cb-pricing)
 import { rebuildGexProfile as _oiRebuildGex, buildOIEntry as _oiBuildEntry, oiDayBandFrac as _oiDayBand, oiRefreshBasis as _oiRefreshBasis, oiRegimeAtSpot as _oiRegimeAtSpot, oiCtxFrom as _oiCtxFrom, oiContextByDate as _oiContextByDate, oiRefMoveForDTE as _oiRefMoveForDTE, OI_PRODUCT_SPEC as _OI_SPEC } from './js/oi.js';   // self-heal a quota-trimmed gexProfile · headless re-analyse · day trading band · live basis control · canonical pin/breakout regime · shared oiCtx shaping (live + backfill) · day-expiry-scaled reference move
 import { buildOIZones, explainNoZones, oiSizeCalibrationStats as _oiSizeCalibrationStats } from './js/oiZones.js';
 import { gammaFlip as computeGammaFlip, distanceToFlip, flipDrift, rolloffSummary } from './js/gammaFlow.js';
@@ -22222,6 +22224,64 @@ app.get('/api/cb-path/boe', async (_req, res) => {
 });
 svcInterval('boePath', () => _boePathTick().catch(e => console.error('[boe-path]', e.message)), 3 * 3600_000);
 svcBoot('boePath', () => _boePathTick().catch(e => console.error('[boe-path]', e.message)), 100_000, 2 * 3600_000);
+// ── /api/cb-pricing — meeting-by-meeting pricing for all eight banks, Bloomberg WIRP style (js/terminal/cbPricingCore.js) ──────────────────────────
+// Per bank and meeting: the implied rate after it, the bp priced against today's policy rate, the chance of a 25bp move ((after - before) / 25bp, chained),
+// and the change over a week and since the bank's last meeting where a copy that old is held. Read-through of what is already held, nothing fetched:
+//   futures  KV cb_rate_futures_v1 (the laptop's IBKR pull: ZQ, ESTR, SONIA, TONA, SARON, CORRA, ASX 30-day; stale when the laptop is off, and said so)
+//   BoE      KV boe_ois_path_v1 + boe_ois_hist_v1 (the Bank's own OIS curve, the /api/cb-path/boe store; the BoE's first source)
+//   policy   _policyRatesNow() (js/policyRates.js); calendars: js/*Calendar.js (+ the 2027 ECB and BoJ dates in js/cbMeetingPath.js)
+//   since the last meeting: the FULL desk snapshot (js/deskSnapshotStore.js readFull, feed cb-expectations) of the day before that meeting, within 4 days;
+//            the BoE from its own curve history. The daily snapshots start 2026-11-15, so the column fills in from each bank's next meeting on.
+// Cached 5 minutes in this process (the inputs change once a day). The RBNZ has no pricing source held: its calendar is served with the words, no numbers.
+const _cbpCal = () => ({ USD: FOMC_MEETINGS, EUR: [...ECB_MEETINGS, ...(_CBMP_MEETINGS.EUR?.dates ?? [])], GBP: [...BOE_MEETINGS, ...(_CBMP_MEETINGS.GBP?.dates ?? [])], JPY: [...BOJ_MEETINGS, ...(_CBMP_MEETINGS.JPY?.dates ?? [])],
+  CHF: SNB_MEETINGS, CAD: BOC_MEETINGS, AUD: RBA_MEETINGS, NZD: RBNZ_MEETINGS });
+let _cbpCache = { at: 0, body: null };
+const _cbpHistCache = new Map();   // 'YYYY-MM-DD' (the day before a meeting) -> the cb-expectations feed of the nearest FULL snapshot on or before it, or null
+async function _cbpSnapshotBefore(meetingIso) {
+  const day = new Date(Date.parse(meetingIso + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  if (_cbpHistCache.has(day)) return _cbpHistCache.get(day);
+  let found = null;
+  for (let k = 0; k < 4 && !found; k++) {
+    const d = new Date(Date.parse(day + 'T00:00:00Z') - k * 86400000).toISOString().slice(0, 10);
+    try { const r = await _deskSnap.readFull(d, ['cb-expectations']); const j = r?.ok ? r.snapshot?.feeds?.['cb-expectations']?.json : null; if (j?.ok && j.banks) found = { day: d, json: j }; } catch { /* no copy that day */ }
+  }
+  _cbpHistCache.set(day, found);
+  return found;
+}
+async function _cbpBuild(now = Date.now()) {
+  const raw = await kv.get('cb_rate_futures_v1').catch(() => null), p = raw ? JSON.parse(raw) : null, futures = p?.data ?? p;
+  const pr = await _policyRatesNow().catch(() => ({ rates: {} }));
+  const cals = Object.fromEntries(Object.entries(_cbpCal()).map(([c, l]) => [c, _cbpDatesOf(l)]));
+  const today = new Date(now).toISOString().slice(0, 10), dayBefore = d => new Date(Date.parse(d + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  let boe = null, boeSince = null;
+  try {
+    const rawS = await kv.get(BOE_PATH_KV);
+    if (rawS) {
+      const st = JSON.parse(rawS), hist = JSON.parse((await kv.get(BOE_HIST_KV)) ?? '[]');
+      boe = _boeBuildDoc({ latest: { months: st.months, snap: st.snap }, hist, rates: st.rates ?? [], meetings: st.meetings ?? undefined, fetched: { lastModified: st.lastModified ?? null, fetchedAt: st.fetchedAt ?? null } });
+      // since the last MPC meeting: the curve held on or before the day before it, read with the same arithmetic
+      const mdates = st.meetings?.dates ?? _BOE_MPC_DATES, last = [...new Set([...mdates, ...cals.GBP])].filter(d => d <= today).sort().at(-1);
+      const s = last ? _boeSnapBefore(hist, dayBefore(last), 4) : null, br = s ? _boeBankRateOn(st.rates ?? [], s.d) : null;
+      if (s && Number.isFinite(br)) boeSince = { asOf: s.d, byMeeting: Object.fromEntries(_boePricedPath({ curve: { months: st.months, f: s.f }, valuation: s.d, bankRate: br, meetings: mdates }).rows.map(r => [r.date, r.levelPct])) };
+    }
+  } catch (e) { boe = { ok: false, error: e.message }; }
+  // the futures strip as it stood the day before each bank's last meeting, where a FULL snapshot holds it
+  const hist = {};
+  await Promise.all(Object.keys(futures?.banks ?? {}).map(async c => {
+    const last = (cals[c] ?? []).filter(d => d <= today).at(-1); if (!last) return;
+    const h = await _cbpSnapshotBefore(last), b = h?.json?.banks?.[c];
+    if (b?.rungs?.length) hist[c] = { asOf: h.json.asOf ?? `${h.day}T06:30:00Z`, policy: h.json.policy?.[c]?.rate ?? b.policy ?? null, kind: b.kind, rungs: b.rungs };
+  }));
+  const body = _cbpBuildPricing({ futures, boe, boeSince, policy: pr.rates ?? {}, calendars: cals, hist, now });
+  return { ...body, ...(futures?.banks ? {} : { futuresNote: 'no futures pull held: run scripts/rates_line/run_cb_expectations.bat on the laptop (IB Gateway open)' }) };
+}
+app.get('/api/cb-pricing', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!_cbpCache.body || Date.now() - _cbpCache.at > 5 * 60_000) _cbpCache = { at: Date.now(), body: await _cbpBuild() };
+    res.json(_cbpCache.body);
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 
 // ── /api/data-health — when did each feed last actually update? ──────────────
 // Reads what is ALREADY cached rather than re-fetching anything: every number below is a
