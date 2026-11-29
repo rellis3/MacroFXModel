@@ -78,6 +78,13 @@
    "lesson": "lessons/arima-var.html"
   },
   {
+   "slug": "bayesian-conjugate-priors",
+   "title": "Conjugate priors, from scratch",
+   "minutes": 20,
+   "blurb": "Watch a belief about the trend-day rate narrow, update after update: pretend counts, the Beta curve, precision that adds up, and why a narrow curve is not a validated edge. No maths background needed.",
+   "lesson": "lessons/bayesian-conjugate-priors.html"
+  },
+  {
    "slug": "bayesian-inference",
    "title": "Bayesian inference, from scratch",
    "minutes": 20,
