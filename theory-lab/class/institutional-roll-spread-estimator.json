@@ -1,0 +1,2955 @@
+{
+ "slug": "institutional-roll-spread-estimator",
+ "title": "Roll's spread estimator, from scratch",
+ "lesson": "lessons/institutional-roll-spread-estimator.html",
+ "minutes": 16,
+ "blurb": "How the bid-ask bounce leaves a fingerprint in trade prices alone, how Roll turns it into a spread, and why it sometimes returns no answer at all.",
+ "sources": [
+  "lessons/institutional-roll-spread-estimator.html",
+  "js/deskEvidence.js: hl-spread-estimator, execution-gate"
+ ],
+ "scenes": [
+  {
+   "title": "Prices, but no quotes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine you're handed years of trade prices for a thin market. Each record says only two things: when a trade happened, and the price. No bid, no ask, no order book.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "all you have: the tape",
+       "size": 28
+      },
+      {
+       "box": "tape",
+       "x": 60,
+       "y": 90,
+       "w": 300,
+       "h": 170,
+       "text": "10:01   100.05\n10:02    99.97\n10:03    99.99\n10:04   100.11",
+       "sub": "time · price",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "c1",
+       "x": 460,
+       "y": 95,
+       "w": 200,
+       "h": 46,
+       "text": "bid",
+       "tone": "red"
+      },
+      {
+       "box": "c2",
+       "x": 460,
+       "y": 157,
+       "w": 200,
+       "h": 46,
+       "text": "ask",
+       "tone": "red"
+      },
+      {
+       "box": "c3",
+       "x": 460,
+       "y": 219,
+       "w": 200,
+       "h": 46,
+       "text": "order book",
+       "tone": "red"
+      },
+      {
+       "cross": "c1"
+      },
+      {
+       "cross": "c2"
+      },
+      {
+       "cross": "c3"
+      }
+     ]
+    },
+    {
+     "say": "But your backtest still has to pay the spread. That's the gap between the price a buyer pays and the price a seller gets. With no quotes, how could you know how big it was?",
+     "do": [
+      {
+       "note": "q",
+       "x": 400,
+       "y": 320,
+       "text": "how wide was the spread?",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "In 1984, Richard Roll showed that you can. The spread leaves a fingerprint in the trade prices themselves. This class is about reading that fingerprint.",
+     "do": [
+      {
+       "note": "fp",
+       "x": 400,
+       "y": 390,
+       "text": "Roll, 1984: the spread leaves a fingerprint in the prices",
+       "size": 22,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "For most of market history, a tape like that is all there is. Decades of daily closing prices exist. But intraday quote data for US stocks, called TAQ, only begins in 1993. And many over-the-counter markets never published quotes at all.",
+     "speak": "For most of market history, a tape like that is all there is. Decades of daily closing prices exist. But intraday quote data for US stocks, called T A Q, only begins in 1993. And many over-the-counter markets never published quotes at all.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how it reached trading",
+       "size": 28
+      },
+      {
+       "box": "h0",
+       "x": 40,
+       "y": 75,
+       "w": 720,
+       "h": 62,
+       "text": "prices for decades · US stock quotes (TAQ) only from 1993",
+       "tone": "blue",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Roll's 1984 paper backed the spread out of trade prices alone. Hasbrouck, in 2009, made it far more usable, with a Bayesian version that works on daily data.",
+     "do": [
+      {
+       "box": "h1",
+       "x": 40,
+       "y": 155,
+       "w": 345,
+       "h": 80,
+       "text": "1984: Roll",
+       "sub": "spread from prices alone",
+       "tone": "amber",
+       "size": 22
+      },
+      {
+       "box": "h2",
+       "x": 415,
+       "y": 155,
+       "w": 345,
+       "h": 80,
+       "text": "2009: Hasbrouck",
+       "sub": "a Bayesian version, daily data",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Bao, Pan and Wang, in 2011, used the same idea to measure how illiquid corporate bonds are. And Corwin and Schultz, in 2012, offered a different route, using each day's high and low. We'll meet them near the end.",
+     "do": [
+      {
+       "box": "h3",
+       "x": 40,
+       "y": 250,
+       "w": 345,
+       "h": 80,
+       "text": "2011: Bao, Pan & Wang",
+       "sub": "corporate bond illiquidity",
+       "tone": "blue",
+       "size": 22
+      },
+      {
+       "box": "h4",
+       "x": 415,
+       "y": 250,
+       "w": 345,
+       "h": 80,
+       "text": "2012: Corwin & Schultz",
+       "sub": "from daily highs and lows",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Today, a Roll-type estimate is a first-pass cost for long backtests, and for markets without clean quotes. It's also a standard liquidity control in research.",
+     "do": [
+      {
+       "note": "today",
+       "x": 400,
+       "y": 380,
+       "text": "today: a first-pass cost when there are no quotes",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The bid-ask bounce",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Start with an everyday picture. A see-saw, perfectly balanced, that never tips over. That's the true price: calm, and not moving at all.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the bid-ask bounce",
+       "size": 28
+      },
+      {
+       "chart": "fl",
+       "x": 60,
+       "y": 70,
+       "w": 680,
+       "h": 290,
+       "title": "true value never moves",
+       "xd": [
+        0,
+        8.6
+       ],
+       "yd": [
+        99.9,
+        100.1
+       ],
+       "yt": [
+        [
+         99.95,
+         "bid"
+        ],
+        [
+         100,
+         "true"
+        ],
+        [
+         100.05,
+         "ask"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "trade 1"
+        ],
+        [
+         8,
+         "trade 9"
+        ]
+       ],
+       "pl": 60
+      },
+      {
+       "series": "tv",
+       "chart": "fl",
+       "pts": [
+        [
+         0,
+         100
+        ],
+        [
+         8.6,
+         100
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "Now someone taps one end, then the other. A buyer who crosses the gap pays the ask. A seller who crosses gets the bid.",
+     "do": [
+      {
+       "series": "ak",
+       "chart": "fl",
+       "pts": [
+        [
+         0,
+         100.05
+        ],
+        [
+         8.6,
+         100.05
+        ]
+       ],
+       "tone": "green",
+       "dash": true,
+       "ms": 600
+      },
+      {
+       "series": "bd",
+       "chart": "fl",
+       "pts": [
+        [
+         0,
+         99.95
+        ],
+        [
+         8.6,
+         99.95
+        ]
+       ],
+       "tone": "red",
+       "dash": true,
+       "ms": 600
+      }
+     ]
+    },
+    {
+     "say": "Suppose the trades go ask, bid, ask, bid. Look only at the printed prices, and the price seems to fall, rise, fall, rise. It looks just like real volatility. But the true value never moved a cent.",
+     "do": [
+      {
+       "series": "zz",
+       "chart": "fl",
+       "pts": [
+        [
+         0,
+         100.05
+        ],
+        [
+         1,
+         99.95
+        ],
+        [
+         2,
+         100.05
+        ],
+        [
+         3,
+         99.95
+        ],
+        [
+         4,
+         100.05
+        ],
+        [
+         5,
+         99.95
+        ],
+        [
+         6,
+         100.05
+        ],
+        [
+         7,
+         99.95
+        ],
+        [
+         8,
+         100.05
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1800,
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "That's the bid-ask bounce. Noise put into the prices only by which side each trade happened to hit.",
+     "do": [
+      {
+       "note": "bb",
+       "x": 400,
+       "y": 405,
+       "text": "apparent moves that aren't real moves",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A true price plus a bounce",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Roll's insight is that this noise has a structure. And the structure depends on just one unknown: the spread.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "structured noise",
+       "size": 28
+      },
+      {
+       "eq": "pm",
+       "x": 400,
+       "y": 140,
+       "size": 44,
+       "parts": [
+        [
+         "Pₜ",
+         "p",
+         "blue"
+        ],
+        [
+         " = ",
+         "e",
+         null,
+         true
+        ],
+        [
+         "mₜ",
+         "m",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "(s/2)",
+         "h",
+         "amber",
+         true
+        ],
+        [
+         "·qₜ",
+         "q",
+         "purple",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Call the printed price P. That's the only thing that's ever recorded. The true price, m, is never printed anywhere.",
+     "do": [
+      {
+       "reveal": "pm",
+       "part": [
+        "e",
+        "m"
+       ]
+      },
+      {
+       "hl": "pm",
+       "part": [
+        "p",
+        "m"
+       ],
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "A trade at the ask sits half a spread above the true price. A trade at the bid sits half a spread below. So we add half the spread, s over two.",
+     "do": [
+      {
+       "reveal": "pm",
+       "part": [
+        "pl",
+        "h"
+       ]
+      },
+      {
+       "hl": "pm",
+       "part": "h",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Times q, the side of the trade. Plus one when it hits the ask, minus one when it hits the bid.",
+     "do": [
+      {
+       "reveal": "pm",
+       "part": "q"
+      },
+      {
+       "hl": "pm",
+       "part": "q",
+       "tone": "purple"
+      },
+      {
+       "box": "qa",
+       "x": 90,
+       "y": 230,
+       "w": 290,
+       "h": 80,
+       "text": "q = +1",
+       "sub": "trade at the ask",
+       "tone": "green"
+      },
+      {
+       "box": "qb",
+       "x": 420,
+       "y": 230,
+       "w": 290,
+       "h": 80,
+       "text": "q = −1",
+       "sub": "trade at the bid",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So every print is the true price, nudged up or down by half a spread. The spread s is the number we want to find.",
+     "do": [
+      {
+       "hl": "pm"
+      },
+      {
+       "note": "want",
+       "x": 400,
+       "y": 370,
+       "text": "s = the unknown we solve for",
+       "size": 26,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two assumptions",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The model rests on two assumptions. First, the true price is a random walk. Its changes have no memory: one change tells you nothing about the next. It's the random walk from the stationarity class.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "two assumptions",
+       "size": 28
+      },
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 120,
+       "text": "1. true price:\na random walk",
+       "sub": "its changes have no memory",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Second, each trade's side is a coin flip. Ask or bid, roughly half and half. No memory from one trade to the next, and no link to how the true price moves.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 120,
+       "text": "2. trade side:\na coin flip",
+       "sub": "no memory, half and half",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Hold on to that second one. Real order flow can break it. Think of a run of buyers during a genuine rally. That's one of the ways the estimator can fail, and we'll come back to it.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 160,
+       "y": 230,
+       "w": 480,
+       "h": 76,
+       "text": "can break: a run of buyers in a rally",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And one simplification. The spread is taken to be the same size for the whole sample.",
+     "do": [
+      {
+       "note": "a4",
+       "x": 400,
+       "y": 360,
+       "text": "and the spread s stays constant",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "From a price to a price change",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "We don't analyse the prices themselves. We analyse the change from one trade to the next. Take the change of both sides of the equation.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the change, trade to trade",
+       "size": 28
+      },
+      {
+       "eq": "dp",
+       "x": 400,
+       "y": 140,
+       "size": 40,
+       "parts": [
+        [
+         "ΔPₜ",
+         "p",
+         "blue"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "Δmₜ",
+         "m",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "pl",
+         null,
+         true
+        ],
+        [
+         "(s/2)(qₜ − qₜ₋₁)",
+         "b",
+         "amber",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The change has two pieces. A genuine move in the true value, usually tiny.",
+     "do": [
+      {
+       "reveal": "dp",
+       "part": "m"
+      },
+      {
+       "hl": "dp",
+       "part": "m",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Plus a bounce term. It depends only on which sides the last two trades hit.",
+     "do": [
+      {
+       "reveal": "dp",
+       "part": [
+        "pl",
+        "b"
+       ]
+      },
+      {
+       "hl": "dp",
+       "part": "b",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's one to try. Two trades in a row both hit the ask. How big is the bounce term? Pause and decide.",
+     "ask": {
+      "q": "Two trades in a row both hit the ask. How big is the bounce term?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Zero. q minus q is one minus one. Same side twice, no bounce. But when the trades flip sides, the bounce is a whole spread, up or down.",
+     "do": [
+      {
+       "hl": "dp"
+      },
+      {
+       "box": "ss",
+       "x": 90,
+       "y": 240,
+       "w": 290,
+       "h": 86,
+       "text": "same side twice",
+       "sub": "bounce = 0",
+       "tone": "blue"
+      },
+      {
+       "box": "fp",
+       "x": 420,
+       "y": 240,
+       "w": 290,
+       "h": 86,
+       "text": "sides flip",
+       "sub": "bounce = ± s, full spread",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Each move undoes the last",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now another picture. A ball bounces between a low wall and a high wall. You can't see the walls. You only measure how far the ball moved each time.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a ball between two walls",
+       "size": 28
+      },
+      {
+       "line": "w1",
+       "points": [
+        [
+         290,
+         100
+        ],
+        [
+         290,
+         400
+        ]
+       ],
+       "tone": "red",
+       "width": 5
+      },
+      {
+       "line": "w2",
+       "points": [
+        [
+         510,
+         100
+        ],
+        [
+         510,
+         400
+        ]
+       ],
+       "tone": "green",
+       "width": 5
+      },
+      {
+       "note": "wl",
+       "x": 230,
+       "y": 240,
+       "text": "low wall",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "note": "wh",
+       "x": 575,
+       "y": 240,
+       "text": "high wall",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "You'd notice something reliable. A move toward the high wall is almost always followed by a move back toward the low wall.",
+     "do": [
+      {
+       "line": "bp",
+       "points": [
+        [
+         302,
+         115
+        ],
+        [
+         498,
+         160
+        ],
+        [
+         302,
+         205
+        ],
+        [
+         498,
+         250
+        ],
+        [
+         302,
+         295
+        ],
+        [
+         498,
+         340
+        ],
+        [
+         302,
+         385
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      }
+     ]
+    },
+    {
+     "say": "The moves aren't pointing every which way. They're anti-correlated, because the ball is trapped between the same two walls.",
+     "do": [
+      {
+       "note": "anti",
+       "x": 400,
+       "y": 432,
+       "text": "each move tends to undo the one before",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The distance between the walls is the spread. And the bounce pattern lets you measure that distance without ever seeing the walls.",
+     "do": [
+      {
+       "note": "dist",
+       "x": 400,
+       "y": 80,
+       "text": "wall gap = the spread",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Covariance: only the bounce is left",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Statisticians measure 'tends to undo' with covariance. It's positive when two things move together, and negative when one tends to undo the other.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "covariance with the move before",
+       "size": 28
+      },
+      {
+       "box": "cp",
+       "x": 60,
+       "y": 75,
+       "w": 320,
+       "h": 76,
+       "text": "move together",
+       "sub": "covariance > 0",
+       "tone": "green",
+       "size": 22
+      },
+      {
+       "box": "cn",
+       "x": 420,
+       "y": 75,
+       "w": 320,
+       "h": 76,
+       "text": "one undoes the other",
+       "sub": "covariance < 0",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Here, we covary each price change with the one just before it. That's the lag-one covariance, gamma of one, from the stationarity class.",
+     "do": [
+      {
+       "eq": "c1",
+       "x": 400,
+       "y": 205,
+       "size": 34,
+       "parts": [
+        [
+         "Cov(ΔPₜ , ΔPₜ₋₁)",
+         "l",
+         "blue"
+        ],
+        [
+         " =",
+         "e"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Every term with a true-price change drops out. Those changes have no memory, and they're unrelated to the trade sides. So only the bounce terms are left to meet each other.",
+     "do": [
+      {
+       "eq": "c2",
+       "x": 400,
+       "y": 275,
+       "size": 34,
+       "parts": [
+        [
+         "(s/2)²",
+         "h",
+         "amber",
+         true
+        ],
+        [
+         " · ",
+         "d",
+         null,
+         true
+        ],
+        [
+         "Cov(qₜ − qₜ₋₁ , qₜ₋₁ − qₜ₋₂)",
+         "b",
+         "purple",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "c2",
+       "part": [
+        "d",
+        "b"
+       ]
+      },
+      {
+       "hl": "c2",
+       "part": "b",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "And the half-spread comes out in front, squared. Each bounce term carries one half-spread, and covariance multiplies two of them.",
+     "do": [
+      {
+       "reveal": "c2",
+       "part": "h"
+      },
+      {
+       "hl": "c2",
+       "part": "h",
+       "tone": "amber"
+      },
+      {
+       "note": "dm",
+       "x": 400,
+       "y": 355,
+       "text": "the true-price moves add nothing",
+       "size": 24,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four pieces, one survivor",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now expand that covariance of the two brackets. It splits into four pieces.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "expand the brackets",
+       "size": 28
+      },
+      {
+       "box": "k1",
+       "x": 35,
+       "y": 90,
+       "w": 160,
+       "h": 90,
+       "text": "Cov(qₜ,qₜ₋₁)",
+       "sub": "",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "note": "m1",
+       "x": 210,
+       "y": 142,
+       "text": "−",
+       "size": 30
+      },
+      {
+       "box": "k2",
+       "x": 225,
+       "y": 90,
+       "w": 160,
+       "h": 90,
+       "text": "Cov(qₜ,qₜ₋₂)",
+       "sub": "",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "note": "m2",
+       "x": 400,
+       "y": 142,
+       "text": "−",
+       "size": 30
+      },
+      {
+       "box": "k3",
+       "x": 415,
+       "y": 90,
+       "w": 160,
+       "h": 90,
+       "text": "Var(qₜ₋₁)",
+       "sub": "",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "note": "m3",
+       "x": 590,
+       "y": 142,
+       "text": "+",
+       "size": 30
+      },
+      {
+       "box": "k4",
+       "x": 605,
+       "y": 90,
+       "w": 160,
+       "h": 90,
+       "text": "Cov(qₜ₋₁,qₜ₋₂)",
+       "sub": "",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Three of them pair two different trades. Trade sides are coin flips with no memory, so each of those is zero.",
+     "do": [
+      {
+       "sub": "k1",
+       "text": "= 0"
+      },
+      {
+       "sub": "k2",
+       "text": "= 0"
+      },
+      {
+       "sub": "k4",
+       "text": "= 0"
+      },
+      {
+       "dim": "k1"
+      },
+      {
+       "dim": "k2"
+      },
+      {
+       "dim": "k4"
+      }
+     ]
+    },
+    {
+     "say": "The third piece is the same trade paired with itself. That's its variance. q is plus or minus one, equally likely. Its average is zero and its square is always one, so its variance is exactly one.",
+     "do": [
+      {
+       "sub": "k3",
+       "text": "= 1"
+      },
+      {
+       "pulse": "k3"
+      }
+     ]
+    },
+    {
+     "say": "It's subtracted, because it sits with a minus sign in one bracket and a plus in the other. So the four pieces add up to minus one.",
+     "do": [
+      {
+       "eq": "m1r",
+       "x": 400,
+       "y": 240,
+       "size": 32,
+       "parts": [
+        [
+         "0 − 0 − 1 + 0 = ",
+         "a"
+        ],
+        [
+         "−1",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Put it back in front of the half-spread squared, and we have Roll's central result. The covariance of each move with the one before is minus s squared over four.",
+     "do": [
+      {
+       "eq": "res",
+       "x": 400,
+       "y": 345,
+       "size": 42,
+       "parts": [
+        [
+         "Cov(ΔPₜ , ΔPₜ₋₁) = ",
+         "l"
+        ],
+        [
+         "−s²/4",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why minus, why four",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Pause on that four. Why is the answer minus s squared over four, and not minus s squared? Pause and decide.",
+     "ask": {
+      "q": "Why is Roll's result minus s squared over four, and not minus s squared?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "why −s²/4, and not −s²?",
+       "size": 28
+      },
+      {
+       "eq": "r",
+       "x": 400,
+       "y": 110,
+       "size": 40,
+       "parts": [
+        [
+         "Cov = ",
+         "l"
+        ],
+        [
+         "−",
+         "n",
+         "red"
+        ],
+        [
+         "(s/2)²",
+         "h",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Because each bounce moves the price by half a spread, not a whole one. Covariance multiplies two of those half-spreads. Half the spread, squared, is s squared over four. The four isn't arbitrary.",
+     "do": [
+      {
+       "hl": "r",
+       "part": "h",
+       "tone": "amber"
+      },
+      {
+       "box": "w4",
+       "x": 40,
+       "y": 160,
+       "w": 345,
+       "h": 90,
+       "text": "why four?",
+       "sub": "half a spread, squared",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And why minus? A bounce up is, on average, undone by the next bounce down. Real news moves have no reason to reverse like that. The bounce does it mechanically.",
+     "do": [
+      {
+       "hl": "r",
+       "part": "n",
+       "tone": "red"
+      },
+      {
+       "box": "wm",
+       "x": 415,
+       "y": 160,
+       "w": 345,
+       "h": 90,
+       "text": "why minus?",
+       "sub": "a bounce is undone by the next",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "One more consequence. Trade sides have no memory at all, so the bounce only links neighbouring moves. The model says the covariance two trades apart, or more, is zero.",
+     "do": [
+      {
+       "hl": "r"
+      },
+      {
+       "chart": "lg",
+       "x": 200,
+       "y": 268,
+       "w": 400,
+       "h": 160,
+       "title": "covariance at each lag",
+       "xd": [
+        0.4,
+        3.6
+       ],
+       "yd": [
+        -1.2,
+        0.4
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         -1,
+         "−s²/4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "lag 1"
+        ],
+        [
+         2,
+         "lag 2"
+        ],
+        [
+         3,
+         "lag 3"
+        ]
+       ],
+       "zero": true,
+       "pl": 60
+      },
+      {
+       "bars": "lb",
+       "chart": "lg",
+       "data": [
+        [
+         1,
+         -1,
+         "",
+         "red"
+        ],
+        [
+         2,
+         0.0,
+         "0"
+        ],
+        [
+         3,
+         0.0,
+         "0"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Solve for the spread",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now turn the result around. Multiply both sides by minus four, and take the square root. Out comes the spread.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "solve for s",
+       "size": 28
+      },
+      {
+       "eq": "sv",
+       "x": 400,
+       "y": 130,
+       "size": 46,
+       "parts": [
+        [
+         "s = ",
+         "s",
+         "green"
+        ],
+        [
+         "2",
+         "two",
+         null,
+         true
+        ],
+        [
+         "√",
+         "rt",
+         null,
+         true
+        ],
+        [
+         "( − Cov )",
+         "c",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "reveal": "sv",
+       "part": [
+        "two",
+        "rt",
+        "c"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "That's Roll's estimator. Its only input is the measured covariance of price changes, which you can compute from trade prices alone.",
+     "do": [
+      {
+       "hl": "sv",
+       "part": "c",
+       "tone": "amber"
+      },
+      {
+       "note": "in",
+       "x": 400,
+       "y": 200,
+       "text": "the input: trade prices only",
+       "size": 24,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Try one. The covariance comes out at minus 0.0025. What spread does that imply? Pause and work it out.",
+     "speak": "Try one. The covariance comes out at minus nought point nought nought two five. What spread does that imply? Pause and work it out.",
+     "ask": {
+      "q": "The covariance is minus 0.0025. What spread does Roll's estimator imply?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "hl": "sv"
+      }
+     ]
+    },
+    {
+     "say": "Minus minus 0.0025 is plus 0.0025. Its square root is 0.05. Twice that is 0.10. A spread of 0.10, in whatever units the prices are in.",
+     "speak": "Minus minus nought point nought nought two five is plus nought point nought nought two five. Its square root is nought point nought five. Twice that is nought point one. A spread of nought point one, in whatever units the prices are in.",
+     "do": [
+      {
+       "eq": "ex",
+       "x": 400,
+       "y": 280,
+       "size": 32,
+       "parts": [
+        [
+         "2√0.0025 = 2 × 0.05 = ",
+         "a"
+        ],
+        [
+         "0.10",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The lesson's first practice round works the same way. A covariance of minus 0.000900 has a root of 0.0300. So the spread is 0.06.",
+     "speak": "The lesson's first practice round works the same way. A covariance of minus nought point nought nought nought nine has a root of nought point nought three. So the spread is nought point nought six.",
+     "do": [
+      {
+       "eq": "ex2",
+       "x": 400,
+       "y": 360,
+       "size": 28,
+       "parts": [
+        [
+         "Cov = −0.000900 → 2 × 0.0300 = ",
+         "a"
+        ],
+        [
+         "0.06",
+         "r",
+         "green"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The catch: sometimes no answer",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the single most important practical fact. Look at the minus sign under the square root.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the catch",
+       "size": 28
+      },
+      {
+       "eq": "sv",
+       "x": 400,
+       "y": 110,
+       "size": 44,
+       "parts": [
+        [
+         "s = 2√( ",
+         "a"
+        ],
+        [
+         "−",
+         "n",
+         "red"
+        ],
+        [
+         " Cov )",
+         "c"
+        ]
+       ]
+      },
+      {
+       "hl": "sv",
+       "part": "n",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The estimator only exists when the measured covariance really comes out negative. Roll's result is about the average, under an ideal model. It's no promise about one short, noisy sample.",
+     "do": [
+      {
+       "box": "avg",
+       "x": 150,
+       "y": 160,
+       "w": 500,
+       "h": 76,
+       "text": "−s²/4 is the average, in an ideal model",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "So, a real sample gives a covariance of plus 0.0004. What does Roll's estimator say? Pause and decide.",
+     "speak": "So, a real sample gives a covariance of plus nought point nought nought nought four. What does Roll's estimator say? Pause and decide.",
+     "ask": {
+      "q": "A real sample gives a lag-one covariance of plus 0.0004. What does Roll's estimator say?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "Nothing at all. Minus a positive number is negative, and no real number has a negative square. The estimator is undefined. Not noisy, not imprecise: undefined.",
+     "do": [
+      {
+       "box": "und",
+       "x": 150,
+       "y": 255,
+       "w": 500,
+       "h": 76,
+       "text": "Cov = +0.0004 → no estimate",
+       "sub": "undefined, not just imprecise",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "And it's routine, not rare. Short windows, strong trends, momentum, one-sided order flow. Any of them can flip the sign. Above all, it does not mean the spread was close to zero.",
+     "do": [
+      {
+       "note": "rt",
+       "x": 400,
+       "y": 380,
+       "text": "common in short or trending samples, and never 'spread ≈ 0'",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: 14 prints",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's test it on the lesson's worked example. The true price starts at 100.00, and drifts up 0.02 every trade. A genuine trend, not a flat line.",
+     "speak": "Let's test it on the lesson's worked example. The true price starts at a hundred, and drifts up nought point nought two every trade. A genuine trend, not a flat line.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "the lesson's worked example",
+       "size": 28
+      },
+      {
+       "chart": "px",
+       "x": 40,
+       "y": 65,
+       "w": 720,
+       "h": 300,
+       "title": "14 trade prints",
+       "xd": [
+        0,
+        13.6
+       ],
+       "yd": [
+        99.9,
+        100.36
+       ],
+       "yt": [
+        [
+         100,
+         "100.00"
+        ],
+        [
+         100.1,
+         "100.10"
+        ],
+        [
+         100.2,
+         "100.20"
+        ],
+        [
+         100.3,
+         "100.30"
+        ]
+       ],
+       "xt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         13,
+         "13"
+        ]
+       ],
+       "pl": 66
+      },
+      {
+       "series": "m",
+       "chart": "px",
+       "pts": [
+        [
+         0,
+         100.0
+        ],
+        [
+         1,
+         100.02
+        ],
+        [
+         2,
+         100.04
+        ],
+        [
+         3,
+         100.06
+        ],
+        [
+         4,
+         100.08
+        ],
+        [
+         5,
+         100.1
+        ],
+        [
+         6,
+         100.12
+        ],
+        [
+         7,
+         100.14
+        ],
+        [
+         8,
+         100.16
+        ],
+        [
+         9,
+         100.18
+        ],
+        [
+         10,
+         100.2
+        ],
+        [
+         11,
+         100.22
+        ],
+        [
+         12,
+         100.24
+        ],
+        [
+         13,
+         100.26
+        ]
+       ],
+       "tone": null,
+       "dash": true,
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "say": "The true spread is exactly 0.10. So the ask sits 0.05 above the true price, and the bid sits 0.05 below.",
+     "speak": "The true spread is exactly nought point one. So the ask sits nought point nought five above the true price, and the bid sits nought point nought five below.",
+     "do": [
+      {
+       "gap": "band",
+       "chart": "px",
+       "top": [
+        [
+         0,
+         100.05
+        ],
+        [
+         1,
+         100.07
+        ],
+        [
+         2,
+         100.09
+        ],
+        [
+         3,
+         100.11
+        ],
+        [
+         4,
+         100.13
+        ],
+        [
+         5,
+         100.15
+        ],
+        [
+         6,
+         100.17
+        ],
+        [
+         7,
+         100.19
+        ],
+        [
+         8,
+         100.21
+        ],
+        [
+         9,
+         100.23
+        ],
+        [
+         10,
+         100.25
+        ],
+        [
+         11,
+         100.27
+        ],
+        [
+         12,
+         100.29
+        ],
+        [
+         13,
+         100.31
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         99.95
+        ],
+        [
+         1,
+         99.97
+        ],
+        [
+         2,
+         99.99
+        ],
+        [
+         3,
+         100.01
+        ],
+        [
+         4,
+         100.03
+        ],
+        [
+         5,
+         100.05
+        ],
+        [
+         6,
+         100.07
+        ],
+        [
+         7,
+         100.09
+        ],
+        [
+         8,
+         100.11
+        ],
+        [
+         9,
+         100.13
+        ],
+        [
+         10,
+         100.15
+        ],
+        [
+         11,
+         100.17
+        ],
+        [
+         12,
+         100.19
+        ],
+        [
+         13,
+         100.21
+        ]
+       ],
+       "tone": "purple",
+       "op": 0.18
+      }
+     ]
+    },
+    {
+     "say": "Each of the fourteen trades is put on the ask or the bid by a hand-picked pattern. It mixes runs and flips, the way real order flow does.",
+     "do": [
+      {
+       "series": "p",
+       "chart": "px",
+       "pts": [
+        [
+         0,
+         100.05
+        ],
+        [
+         1,
+         99.97
+        ],
+        [
+         2,
+         99.99
+        ],
+        [
+         3,
+         100.11
+        ],
+        [
+         4,
+         100.13
+        ],
+        [
+         5,
+         100.15
+        ],
+        [
+         6,
+         100.07
+        ],
+        [
+         7,
+         100.19
+        ],
+        [
+         8,
+         100.21
+        ],
+        [
+         9,
+         100.13
+        ],
+        [
+         10,
+         100.25
+        ],
+        [
+         11,
+         100.17
+        ],
+        [
+         12,
+         100.19
+        ],
+        [
+         13,
+         100.31
+        ]
+       ],
+       "tone": "blue",
+       "ms": 1500,
+       "width": 3
+      },
+      {
+       "dot": "d0",
+       "chart": "px",
+       "at": [
+        0,
+        100.05
+       ],
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "dot": "d1",
+       "chart": "px",
+       "at": [
+        1,
+        99.97
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "dot": "d2",
+       "chart": "px",
+       "at": [
+        2,
+        99.99
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "dot": "d3",
+       "chart": "px",
+       "at": [
+        3,
+        100.11
+       ],
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "dot": "d4",
+       "chart": "px",
+       "at": [
+        4,
+        100.13
+       ],
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "dot": "d5",
+       "chart": "px",
+       "at": [
+        5,
+        100.15
+       ],
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "dot": "d6",
+       "chart": "px",
+       "at": [
+        6,
+        100.07
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "dot": "d7",
+       "chart": "px",
+       "at": [
+        7,
+        100.19
+       ],
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "dot": "d8",
+       "chart": "px",
+       "at": [
+        8,
+        100.21
+       ],
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "dot": "d9",
+       "chart": "px",
+       "at": [
+        9,
+        100.13
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "dot": "d10",
+       "chart": "px",
+       "at": [
+        10,
+        100.25
+       ],
+       "text": "",
+       "tone": "green"
+      },
+      {
+       "dot": "d11",
+       "chart": "px",
+       "at": [
+        11,
+        100.17
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "dot": "d12",
+       "chart": "px",
+       "at": [
+        12,
+        100.19
+       ],
+       "text": "",
+       "tone": "red"
+      },
+      {
+       "dot": "d13",
+       "chart": "px",
+       "at": [
+        13,
+        100.31
+       ],
+       "text": "",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Only these blue prints would be in your data. The true price and the quotes stay hidden.",
+     "do": [
+      {
+       "note": "hid",
+       "x": 400,
+       "y": 405,
+       "text": "data = the blue prints · green = ask, red = bid",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Computing the covariance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Take the thirteen price changes. They come in three sizes. Minus 0.08 when the side flips down. Plus 0.12 when it flips up. And plus 0.02 when the side stays the same, which is just the drift.",
+     "speak": "Take the thirteen price changes. They come in three sizes. Minus nought point nought eight when the side flips down. Plus nought point one two when it flips up. And plus nought point nought two when the side stays the same, which is just the drift.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "13 changes, 12 pairs",
+       "size": 28
+      },
+      {
+       "chart": "dc",
+       "x": 40,
+       "y": 65,
+       "w": 440,
+       "h": 260,
+       "title": "price change, trade to trade",
+       "xd": [
+        0.4,
+        13.6
+       ],
+       "yd": [
+        -0.12,
+        0.16
+       ],
+       "yt": [
+        [
+         0.12,
+         "+0.12"
+        ],
+        [
+         0.02,
+         "+0.02"
+        ],
+        [
+         -0.08,
+         "−0.08"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         13,
+         "13"
+        ]
+       ],
+       "zero": true,
+       "pl": 60
+      },
+      {
+       "bars": "db",
+       "chart": "dc",
+       "data": [
+        [
+         1,
+         -0.08,
+         "",
+         "red"
+        ],
+        [
+         2,
+         0.02,
+         "",
+         "blue"
+        ],
+        [
+         3,
+         0.12,
+         "",
+         "green"
+        ],
+        [
+         4,
+         0.02,
+         "",
+         "blue"
+        ],
+        [
+         5,
+         0.02,
+         "",
+         "blue"
+        ],
+        [
+         6,
+         -0.08,
+         "",
+         "red"
+        ],
+        [
+         7,
+         0.12,
+         "",
+         "green"
+        ],
+        [
+         8,
+         0.02,
+         "",
+         "blue"
+        ],
+        [
+         9,
+         -0.08,
+         "",
+         "red"
+        ],
+        [
+         10,
+         0.12,
+         "",
+         "green"
+        ],
+        [
+         11,
+         -0.08,
+         "",
+         "red"
+        ],
+        [
+         12,
+         0.02,
+         "",
+         "blue"
+        ],
+        [
+         13,
+         0.12,
+         "",
+         "green"
+        ]
+       ],
+       "bw": 20
+      }
+     ]
+    },
+    {
+     "say": "Pair each change with the one before it. That gives twelve pairs. After a move of minus 0.08, the next move averaged plus 0.07. After plus 0.12, it averaged about minus 0.01. Moves tend to undo the move before.",
+     "speak": "Pair each change with the one before it. That gives twelve pairs. After a move of minus nought point nought eight, the next move averaged plus nought point nought seven. After plus nought point one two, it averaged about minus nought point nought one. Moves tend to undo the move before.",
+     "do": [
+      {
+       "box": "pat",
+       "x": 500,
+       "y": 75,
+       "w": 270,
+       "h": 110,
+       "text": "after −0.08 → +0.07\nafter +0.12 → −0.01",
+       "sub": "next move, on average",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "Now the covariance, done the way the correlation primer does it. Take each series' own mean, 0.0283 and 0.0117. Multiply the deviations pair by pair, add them up, and divide by twelve.",
+     "speak": "Now the covariance, done the way the correlation primer does it. Take each series' own mean, nought point nought two eight three and nought point nought one one seven. Multiply the deviations pair by pair, add them up, and divide by twelve.",
+     "do": [
+      {
+       "eq": "cv",
+       "x": 400,
+       "y": 360,
+       "size": 30,
+       "parts": [
+        [
+         "Cov = −0.02917 ÷ 12 = ",
+         "a"
+        ],
+        [
+         "−0.002431",
+         "r",
+         "red"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Negative, as Roll predicts. Twice the square root of 0.002431 is about 0.0986.",
+     "speak": "Negative, as Roll predicts. Twice the square root of nought point nought nought two four three one is about nought point nought nine eight six.",
+     "do": [
+      {
+       "eq": "sr",
+       "x": 400,
+       "y": 415,
+       "size": 30,
+       "parts": [
+        [
+         "s = 2√0.002431 ≈ ",
+         "a"
+        ],
+        [
+         "0.0986",
+         "r",
+         "green"
+        ],
+        [
+         "  (true: 0.10)",
+         "t"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The true spread was 0.10. From fourteen prints alone, that's within about 1.4%. And the upward drift didn't spoil it. A smooth drift with no memory adds nothing to the lag-one covariance. The bounce does all the work.",
+     "speak": "The true spread was nought point one. From fourteen prints alone, that's within about one point four percent. And the upward drift didn't spoil it. A smooth drift with no memory adds nothing to the lag-one covariance. The bounce does all the work.",
+     "do": [
+      {
+       "box": "ok",
+       "x": 500,
+       "y": 200,
+       "w": 270,
+       "h": 110,
+       "text": "about 1.4% low",
+       "sub": "the drift adds nothing",
+       "tone": "green",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A series that only trends",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a different series. It rises every trade, by a little more each time, with no bounce at all. What will Roll report? About 0.10 again, a bigger spread, or no estimate at all? Pause and decide.",
+     "speak": "Now a different series. It rises every trade, by a little more each time, with no bounce at all. What will Roll report? About nought point one again, a bigger spread, or no estimate at all? Pause and decide.",
+     "ask": {
+      "q": "A series rises every trade, a bit more each time, with no bounce. About 0.10, a bigger spread, or no estimate?",
+      "wait": 7
+     },
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "a trend with no bounce",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "No estimate. The moves are 0.01, 0.02, 0.03, and so on. Each move is bigger than the last, so a big move is followed by a bigger one.",
+     "speak": "No estimate. The moves are nought point nought one, nought point nought two, nought point nought three, and so on. Each move is bigger than the last, so a big move is followed by a bigger one.",
+     "do": [
+      {
+       "chart": "tc",
+       "x": 60,
+       "y": 70,
+       "w": 420,
+       "h": 300,
+       "title": "price change, trade to trade",
+       "xd": [
+        0.4,
+        13.6
+       ],
+       "yd": [
+        0,
+        0.14
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         0.05,
+         "0.05"
+        ],
+        [
+         0.1,
+         "0.10"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "1"
+        ],
+        [
+         13,
+         "13"
+        ]
+       ],
+       "pl": 56
+      },
+      {
+       "bars": "tb",
+       "chart": "tc",
+       "data": [
+        [
+         1,
+         0.01,
+         "",
+         "red"
+        ],
+        [
+         2,
+         0.02,
+         "",
+         "red"
+        ],
+        [
+         3,
+         0.03,
+         "",
+         "red"
+        ],
+        [
+         4,
+         0.04,
+         "",
+         "red"
+        ],
+        [
+         5,
+         0.05,
+         "",
+         "red"
+        ],
+        [
+         6,
+         0.06,
+         "",
+         "red"
+        ],
+        [
+         7,
+         0.07,
+         "",
+         "red"
+        ],
+        [
+         8,
+         0.08,
+         "",
+         "red"
+        ],
+        [
+         9,
+         0.09,
+         "",
+         "red"
+        ],
+        [
+         10,
+         0.1,
+         "",
+         "red"
+        ],
+        [
+         11,
+         0.11,
+         "",
+         "red"
+        ],
+        [
+         12,
+         0.12,
+         "",
+         "red"
+        ],
+        [
+         13,
+         0.13,
+         "",
+         "red"
+        ]
+       ],
+       "bw": 20
+      }
+     ]
+    },
+    {
+     "say": "The covariance comes out at plus 0.001192. Positive. Roll needs a negative number under the square root, so the estimator is undefined.",
+     "speak": "The covariance comes out at plus nought point nought nought one one nine two. Positive. Roll needs a negative number under the square root, so the estimator is undefined.",
+     "do": [
+      {
+       "box": "tcv",
+       "x": 510,
+       "y": 90,
+       "w": 250,
+       "h": 110,
+       "text": "Cov = +0.001192",
+       "sub": "Roll: undefined",
+       "tone": "red",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "A trend with momentum looks nothing like a bounce. Moves that build on each other are the opposite of moves that undo each other.",
+     "do": [
+      {
+       "box": "mom",
+       "x": 510,
+       "y": 230,
+       "w": 250,
+       "h": 110,
+       "text": "momentum ≠ bounce",
+       "sub": "moves build, not undo",
+       "tone": "amber",
+       "size": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Beyond Roll: highs and lows",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Roll's estimator founded a whole family of price-only estimators. The modern one most worth knowing by name is Corwin and Schultz, from 2012.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "Corwin & Schultz (2012)",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "It doesn't use the covariance of trade prices. It uses each day's high and low. The high print gets pushed up toward the ask. The low print gets pulled down toward the bid.",
+     "do": [
+      {
+       "line": "wick",
+       "points": [
+        [
+         200,
+         90
+        ],
+        [
+         200,
+         380
+        ]
+       ],
+       "tone": null,
+       "width": 3
+      },
+      {
+       "box": "body",
+       "x": 175,
+       "y": 170,
+       "w": 50,
+       "h": 130,
+       "text": "",
+       "tone": "blue"
+      },
+      {
+       "note": "hi",
+       "x": 225,
+       "y": 98,
+       "text": "high: pushed toward the ask",
+       "size": 21,
+       "tone": "green",
+       "anchor": "start"
+      },
+      {
+       "note": "lo",
+       "x": 225,
+       "y": 385,
+       "text": "low: pulled toward the bid",
+       "size": 21,
+       "tone": "red",
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "So a day's range holds two things: real volatility, and the spread. Volatility grows differently over one day than over two days. The spread's share doesn't.",
+     "do": [
+      {
+       "box": "rg",
+       "x": 420,
+       "y": 150,
+       "w": 340,
+       "h": 86,
+       "text": "range = volatility + spread",
+       "sub": "compare 1-day and 2-day ranges",
+       "tone": "amber",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Comparing one-day and two-day ranges lets the spread be separated out. The lesson names it so you'll know it on sight, but doesn't derive it.",
+     "do": [
+      {
+       "note": "nd",
+       "x": 590,
+       "y": 275,
+       "text": "named here, not derived",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Because it never needs a negative covariance, it fails to give an answer far less often. That's why the lesson calls it the more robust successor. Hold that thought, because our own test of it is coming up.",
+     "do": [
+      {
+       "box": "rb",
+       "x": 420,
+       "y": 300,
+       "w": 340,
+       "h": 76,
+       "text": "rarely returns nothing",
+       "sub": "our own test: coming up",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "On a desk, Roll is rarely the final word on cost. It's a cheap check that needs no quotes, and the cheapness is the point. Three habits follow.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28
+      }
+     ]
+    },
+    {
+     "say": "One: compute it over rolling windows, and expect gaps. Some windows will return nothing. Treat that as a normal outcome, not an error to hide.",
+     "do": [
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "1. rolling windows: expect gaps",
+       "sub": "'no estimate' is a normal result",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Two: where you can, cross-check against Corwin and Schultz. If they broadly agree, that's reassuring. And if Roll gives nothing where the other gives a number, that tells you how little bounce that window held. But be warned: on our own data, that cross-check failed, as you will see shortly.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 80,
+       "text": "2. cross-check with a high-low estimator",
+       "sub": "agreement reassures · a gap is informative",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Three: use it only when quotes really aren't there. If you have the real bid and ask, the measured spread almost always beats any estimate.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 80,
+       "text": "3. real quotes on hand? use them",
+       "sub": "Roll is for when they're missing",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: a month with no spread",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now a drill. You're backfilling a monthly spread history for a thin FX cross from trade prints. Most months give a sensible Roll estimate. But one volatile, trending month gives a positive covariance, so Roll returns nothing.",
+     "speak": "Now a drill. You're backfilling a monthly spread history for a thin F X cross from trade prints. Most months give a sensible Roll estimate. But one volatile, trending month gives a positive covariance, so Roll returns nothing.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "one month comes back empty",
+       "size": 28
+      },
+      {
+       "box": "A",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "A. put in zero",
+       "sub": "no estimate, no spread",
+       "size": 20
+      },
+      {
+       "box": "B",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 90,
+       "text": "B. copy last month",
+       "sub": "quietly, forward",
+       "size": 20
+      },
+      {
+       "box": "C",
+       "x": 40,
+       "y": 180,
+       "w": 350,
+       "h": 90,
+       "text": "C. missing, with a flag",
+       "sub": "cross-check, state the cost",
+       "size": 20
+      },
+      {
+       "box": "D",
+       "x": 410,
+       "y": 180,
+       "w": 350,
+       "h": 90,
+       "text": "D. widen to two months",
+       "sub": "until it turns negative",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "The backtest needs a number for every month. What goes in that cell? Pause and choose.",
+     "ask": {
+      "q": "Zero, copy last month, record it as missing with a flag, or widen the window?",
+      "wait": 7
+     },
+     "do": []
+    },
+    {
+     "say": "C. Record it as missing, with a flag. Cross-check with a high-low estimator. And charge the backtest a cost you state openly for that month, as a labelled assumption.",
+     "do": [
+      {
+       "pulse": "C"
+      },
+      {
+       "dim": "A"
+      },
+      {
+       "dim": "B"
+      },
+      {
+       "dim": "D"
+      },
+      {
+       "box": "why",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 76,
+       "text": "C keeps the gap visible",
+       "sub": "the cost there is a stated assumption, not a fake measurement",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "A is wrong: a volatile month usually has a wider spread, not a smaller one. B hides the failure from anyone reading later. D can give a number, but it blurs exactly the month you care about. It's a rough fill at best, if you say so.",
+     "do": [
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 405,
+       "text": "this is an illustrative case, not a real episode",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three ways Roll's estimator gets misread. One: treating an undefined result as 'the spread is about zero'. A positive covariance means the assumptions broke for that window. Usually a trend, a short sample, or one-sided order flow. It says nothing about the spread being small.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "three pitfalls",
+       "size": 28
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 720,
+       "h": 80,
+       "text": "1. undefined is not 'spread ≈ 0'",
+       "sub": "it means the assumptions failed",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Two: mixing up two uses of the same phrase. In the Hurst and variance ratio lesson, the bid-ask bounce is a nuisance to be filtered out. Here, the bounce is the very signal being measured. Same mechanism, opposite role.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 40,
+       "y": 180,
+       "w": 720,
+       "h": 80,
+       "text": "2. bounce: noise elsewhere, the signal here",
+       "sub": "same mechanism, opposite role",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "Three: assuming the spread stays constant. A real spread widens around news, and changes as sessions hand over. One Roll estimate averages over all of that. It doesn't track it through the window.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 280,
+       "w": 720,
+       "h": 80,
+       "text": "3. one estimate averages a changing spread",
+       "sub": "it doesn't track it",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now our own desk. Roll's estimator itself hasn't been tested here. The lesson's status box says no file in this repo computes it, and that's still the case.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28
+      },
+      {
+       "box": "t1",
+       "x": 40,
+       "y": 72,
+       "w": 720,
+       "h": 62,
+       "text": "Roll's estimator: not tested here",
+       "tone": "blue",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "But on one point the lesson is out of date. The high-low estimator it recommends, Corwin and Schultz, has been tested here. So has a close cousin, from Abdi and Ranaldo.",
+     "do": [
+      {
+       "box": "t2",
+       "x": 40,
+       "y": 148,
+       "w": 720,
+       "h": 62,
+       "text": "lesson out of date: the high-low estimators were tested",
+       "tone": "amber",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "We compared their monthly values with the real quoted spread, on 34 instruments, from 2016 to 2026. Both missed every bar we set. They overstated the spread about 6 to 11 times, and didn't rank the instruments in the right order.",
+     "do": [
+      {
+       "box": "t3",
+       "x": 40,
+       "y": 224,
+       "w": 720,
+       "h": 80,
+       "text": "nothing found: overstated about 6 to 11 times",
+       "sub": "34 instruments · did not rank them either",
+       "tone": "red",
+       "size": 22
+      }
+     ]
+    },
+    {
+     "say": "A check that paired the months at random agreed almost as well. So on our data, these estimators follow the shared swings in volatility, not the spread.",
+     "do": [
+      {
+       "note": "t4",
+       "x": 400,
+       "y": 332,
+       "text": "they track the volatility cycle, not the spread",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So our costs come from measured bid and ask prices, from October 2016 on. Results from before then are kept as before-cost numbers. And why costs matter so much: when the spread is more than 0.15 of the average daily range, none of the thirty strategy and timeframe combinations we tried came out profitable.",
+     "speak": "So our costs come from measured bid and ask prices, from October 2016 on. Results from before then are kept as before-cost numbers. And why costs matter so much: when the spread is more than nought point one five of the average daily range, none of the thirty strategy and timeframe combinations we tried came out profitable.",
+     "do": [
+      {
+       "box": "t5",
+       "x": 40,
+       "y": 352,
+       "w": 720,
+       "h": 80,
+       "text": "costs: real bid/ask since Oct 2016",
+       "sub": "spread over 0.15 of average daily range: 0 of 30 profitable",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Every print is the true price plus or minus half a spread. That bid-ask bounce makes each move tend to undo the one before.",
+     "do": [
+      {
+       "note": "ttl",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 70,
+       "y": 75,
+       "w": 660,
+       "h": 80,
+       "text": "print = true price ± half a spread",
+       "sub": "the bounce makes moves undo each other",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The true price drops out, and the lag-one covariance is minus s squared over four. Solve backwards: the spread is twice the square root of minus the covariance. The worked example got 0.0986 against a true 0.10.",
+     "speak": "The true price drops out, and the lag-one covariance is minus s squared over four. Solve backwards: the spread is twice the square root of minus the covariance. The worked example got nought point nought nine eight six against a true nought point one.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 70,
+       "y": 175,
+       "w": 660,
+       "h": 80,
+       "text": "Cov = −s²/4  →  s = 2√(−Cov)",
+       "sub": "worked example: 0.0986 vs a true 0.10",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "And the catch. A positive covariance means no estimate at all. Record it as missing, never as zero. And on our own data, the high-low alternative didn't reproduce the real spread.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 70,
+       "y": 275,
+       "w": 660,
+       "h": 80,
+       "text": "positive Cov → no estimate: missing, not zero",
+       "sub": "high-low estimators failed on our data",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has a live calculator where you can feed in your own prices, and three practice rounds. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 400,
+       "text": "full lesson: a live Roll calculator and practice rounds",
+       "size": 19
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2817 @@
+{
+ "slug": "institutional-fama-macbeth",
+ "title": "Fama-MacBeth, from scratch",
+ "lesson": "lessons/institutional-fama-macbeth.html",
+ "minutes": 18,
+ "blurb": "How to measure what the market pays per unit of factor exposure, and why the honest error bar comes from month-by-month prices, not one pooled regression.",
+ "sources": [
+  "lessons/institutional-fama-macbeth.html",
+  "js/deskEvidence.js: no Fama-MacBeth entry (not tested here)"
+ ],
+ "scenes": [
+  {
+   "title": "Exposure is not payment",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Imagine you know exactly how wet each kid in a class gets when it rains. Some get soaked, some barely get damp. That tells you who is exposed to the rain. It doesn't tell you whether anyone gets paid for standing in it.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "exposure is not payment",
+       "size": 30,
+       "tone": "amber"
+      },
+      {
+       "icon": "u",
+       "name": "umbrella",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "how exposed?",
+       "tone": "blue"
+      },
+      {
+       "icon": "c",
+       "name": "coin",
+       "x": 620,
+       "y": 80,
+       "s": 0.9,
+       "label": "how much paid?",
+       "tone": "green",
+       "sym": "$"
+      }
+     ]
+    },
+    {
+     "say": "Markets have the same two questions. The Fama-French and Carhart class gave every asset a beta, a factor loading: how much it moves when a risk factor moves.",
+     "do": [
+      {
+       "box": "b",
+       "x": 200,
+       "y": 95,
+       "w": 400,
+       "h": 80,
+       "text": "beta = how exposed",
+       "size": 22,
+       "sub": "from the Fama-French class",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But an investor holding that exposure needs a second, separate answer. Does the market pay for bearing that risk, and how much per unit of exposure? That price is called the factor's risk premium, written lambda.",
+     "do": [
+      {
+       "box": "l",
+       "x": 200,
+       "y": 205,
+       "w": 400,
+       "h": 80,
+       "text": "λ = price paid per unit of beta",
+       "size": 22,
+       "sub": "the risk premium",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Getting a rough number for lambda is easy. Getting an error bar you can trust is the hard part, because a bad month hits nearly every asset at once. In 1973, Eugene Fama and James MacBeth answered both, one period at a time. It's still the textbook method fifty years later.",
+     "speak": "Getting a rough number for lambda is easy. Getting an error bar you can trust is the hard part, because a bad month hits nearly every asset at once. In 1973, Eugene Fama and James Mac Beth answered both, one period at a time. It's still the textbook method fifty years later.",
+     "do": [
+      {
+       "box": "fm",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 80,
+       "text": "Fama & MacBeth (1973)",
+       "size": 22,
+       "sub": "the price of risk, with an honest error bar",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The assembly line",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's picture is an assembly line. A desk holds a basket of currency portfolios. Each one has a known sensitivity to a carry factor, measured once from years of history.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "measure once, price every month",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "s1",
+       "x": 30,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "STAGE 1",
+       "size": 24,
+       "sub": "measure each exposure once",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Now take one month. Across all the portfolios, ask: this month, did more carry exposure go with a better return, and by how much per unit? That's one number, that month's price of carry risk.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 440,
+       "y": 80,
+       "w": 330,
+       "h": 110,
+       "text": "STAGE 2",
+       "size": 24,
+       "sub": "one price of risk per month",
+       "tone": "purple"
+      },
+      {
+       "arrow": [
+        "s1",
+        "s2"
+       ],
+       "tone": "blue"
+      },
+      {
+       "note": "fb",
+       "x": 195,
+       "y": 218,
+       "text": "frozen, then reused every month",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Repeat that for every month. The exposures never change. The price bounces around, because each month brings different shocks. Some months carry pays handsomely, other months it's punished.",
+     "do": [
+      {
+       "chip": "m1",
+       "x": 470,
+       "y": 215,
+       "text": "month 1: +",
+       "tone": "green"
+      },
+      {
+       "chip": "m2",
+       "x": 610,
+       "y": 215,
+       "text": "month 2: −",
+       "tone": "red"
+      },
+      {
+       "chip": "m3",
+       "x": 470,
+       "y": 260,
+       "text": "month 3: +",
+       "tone": "green"
+      },
+      {
+       "chip": "m4",
+       "x": 610,
+       "y": 260,
+       "text": "month 4: +",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The premium is just the average of those monthly prices. And here's the whole trick. The error bar comes from how much the monthly prices bounce around, not from pretending every asset in every month was an independent coin flip.",
+     "do": [
+      {
+       "box": "tr",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 90,
+       "text": "premium = average of the monthly prices",
+       "size": 22,
+       "sub": "error bar = how much they disagree",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One formula, two axes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Both stages use the same tool you met in the correlation and regression primer: ordinary least squares, or OLS. The slope is the covariance of x and y, divided by the variance of x.",
+     "speak": "Both stages use the same tool you met in the correlation and regression primer: ordinary least squares, or O L S. The slope is the covariance of x and y, divided by the variance of x.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "same slope formula, both stages",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "o",
+       "x": 400,
+       "y": 105,
+       "size": 34,
+       "parts": [
+        [
+         "slope = ",
+         "s"
+        ],
+        [
+         "Cov(X, Y)",
+         "c",
+         "purple"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "Var(X)",
+         "v",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Picture the data as a grid. Each row is one asset. Each column is one month. Every cell is one asset's return in one month.",
+     "do": [
+      {
+       "note": "ca",
+       "x": 95,
+       "y": 165,
+       "text": "asset",
+       "size": 18,
+       "tone": "blue"
+      },
+      {
+       "note": "rl0",
+       "x": 95,
+       "y": 212,
+       "text": "A",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "rl1",
+       "x": 95,
+       "y": 272,
+       "text": "B",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "rl2",
+       "x": 95,
+       "y": 332,
+       "text": "C",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "cl0",
+       "x": 220,
+       "y": 165,
+       "text": "month 1",
+       "size": 18,
+       "tone": "purple"
+      },
+      {
+       "note": "cl1",
+       "x": 350,
+       "y": 165,
+       "text": "month 2",
+       "size": 18,
+       "tone": "purple"
+      },
+      {
+       "note": "cl2",
+       "x": 480,
+       "y": 165,
+       "text": "month 3",
+       "size": 18,
+       "tone": "purple"
+      },
+      {
+       "note": "cl3",
+       "x": 610,
+       "y": 165,
+       "text": "month 4",
+       "size": 18,
+       "tone": "purple"
+      },
+      {
+       "box": "g00",
+       "x": 165,
+       "y": 185,
+       "w": 110,
+       "h": 50,
+       "text": "R A,1",
+       "size": 18
+      },
+      {
+       "box": "g01",
+       "x": 295,
+       "y": 185,
+       "w": 110,
+       "h": 50,
+       "text": "R A,2",
+       "size": 18
+      },
+      {
+       "box": "g02",
+       "x": 425,
+       "y": 185,
+       "w": 110,
+       "h": 50,
+       "text": "R A,3",
+       "size": 18
+      },
+      {
+       "box": "g03",
+       "x": 555,
+       "y": 185,
+       "w": 110,
+       "h": 50,
+       "text": "R A,4",
+       "size": 18
+      },
+      {
+       "box": "g10",
+       "x": 165,
+       "y": 245,
+       "w": 110,
+       "h": 50,
+       "text": "R B,1",
+       "size": 18
+      },
+      {
+       "box": "g11",
+       "x": 295,
+       "y": 245,
+       "w": 110,
+       "h": 50,
+       "text": "R B,2",
+       "size": 18
+      },
+      {
+       "box": "g12",
+       "x": 425,
+       "y": 245,
+       "w": 110,
+       "h": 50,
+       "text": "R B,3",
+       "size": 18
+      },
+      {
+       "box": "g13",
+       "x": 555,
+       "y": 245,
+       "w": 110,
+       "h": 50,
+       "text": "R B,4",
+       "size": 18
+      },
+      {
+       "box": "g20",
+       "x": 165,
+       "y": 305,
+       "w": 110,
+       "h": 50,
+       "text": "R C,1",
+       "size": 18
+      },
+      {
+       "box": "g21",
+       "x": 295,
+       "y": 305,
+       "w": 110,
+       "h": 50,
+       "text": "R C,2",
+       "size": 18
+      },
+      {
+       "box": "g22",
+       "x": 425,
+       "y": 305,
+       "w": 110,
+       "h": 50,
+       "text": "R C,3",
+       "size": 18
+      },
+      {
+       "box": "g23",
+       "x": 555,
+       "y": 305,
+       "w": 110,
+       "h": 50,
+       "text": "R C,4",
+       "size": 18
+      }
+     ]
+    },
+    {
+     "say": "Stage 1 runs along a row. Time is the sample, and the asset is held fixed.",
+     "do": [
+      {
+       "pulse": "g00"
+      },
+      {
+       "pulse": "g01"
+      },
+      {
+       "pulse": "g02"
+      },
+      {
+       "pulse": "g03"
+      },
+      {
+       "line": "row",
+       "points": [
+        [
+         156,
+         180
+        ],
+        [
+         694,
+         180
+        ],
+        [
+         694,
+         240
+        ],
+        [
+         156,
+         240
+        ],
+        [
+         156,
+         180
+        ]
+       ],
+       "tone": "blue",
+       "width": 3
+      },
+      {
+       "note": "rn",
+       "x": 720,
+       "y": 214,
+       "text": "stage 1",
+       "size": 18,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Stage 2 runs down a column. Assets are the sample, and the month is held fixed. Keeping that one swap straight is the whole procedure.",
+     "do": [
+      {
+       "pulse": "g00"
+      },
+      {
+       "pulse": "g10"
+      },
+      {
+       "pulse": "g20"
+      },
+      {
+       "line": "col",
+       "points": [
+        [
+         159,
+         176
+        ],
+        [
+         281,
+         176
+        ],
+        [
+         281,
+         364
+        ],
+        [
+         159,
+         364
+        ],
+        [
+         159,
+         176
+        ]
+       ],
+       "tone": "purple",
+       "width": 3
+      },
+      {
+       "note": "cn",
+       "x": 220,
+       "y": 385,
+       "text": "stage 2",
+       "size": 18,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 1: measure exposure",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Stage 1. For one asset at a time, regress its returns on the factor, across every period in the sample.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "stage 1: one regression per asset, over time",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "s1",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "R(i,t)",
+         "r",
+         "purple"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "a(i)",
+         "a",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "β(i)",
+         "b",
+         "amber",
+         true
+        ],
+        [
+         " · F(t)",
+         "f",
+         null,
+         true
+        ],
+        [
+         " + ε(i,t)",
+         "eps",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "On the left, asset i's return in period t. F of t is the factor's return in that same period, for example a carry-factor return.",
+     "do": [
+      {
+       "reveal": "s1",
+       "part": [
+        "p",
+        "b",
+        "f"
+       ]
+      },
+      {
+       "hl": "s1",
+       "part": [
+        "r",
+        "f"
+       ],
+       "tone": "purple"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "this asset's return, and the factor's return, each period",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Beta of i is the asset's exposure to the factor. And epsilon is whatever this period's return isn't explained by the factor.",
+     "do": [
+      {
+       "reveal": "s1",
+       "part": [
+        "a",
+        "eps"
+       ]
+      },
+      {
+       "hl": "s1",
+       "part": "b",
+       "tone": "amber"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 170,
+       "text": "β: the exposure, estimated once, fixed forever after",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The fitted beta is the primer's slope formula, with time running over the sample. Do this once for every asset. That's N separate regressions, one per asset, each over the same T periods.",
+     "do": [
+      {
+       "hl": "s1"
+      },
+      {
+       "eq": "bh",
+       "x": 400,
+       "y": 245,
+       "size": 30,
+       "parts": [
+        [
+         "β̂(i) = ",
+         "l",
+         "amber"
+        ],
+        [
+         "Cov_t(R(i), F)",
+         "c",
+         "purple"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "Var_t(F)",
+         "v",
+         "blue"
+        ],
+        [
+         "   (over time)",
+         "n"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The lesson's picture for a five-year-old: measure how sensitive each kid's mood is to rainy days, using a whole year per kid. Write that number down, and stop touching it.",
+     "do": [
+      {
+       "icon": "k",
+       "name": "umbrella",
+       "x": 80,
+       "y": 300,
+       "s": 0.8,
+       "tone": "blue"
+      },
+      {
+       "box": "eli",
+       "x": 200,
+       "y": 310,
+       "w": 520,
+       "h": 90,
+       "text": "one sensitivity per kid, from a year of data",
+       "size": 21,
+       "sub": "written down, then frozen",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 2: price it each period",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Stage 2 flips the axes. Pick one period and hold it fixed. Look across all N assets at once, and regress that period's returns on the frozen betas.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "stage 2: one regression per period, across assets",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "eq": "s2",
+       "x": 400,
+       "y": 110,
+       "size": 32,
+       "parts": [
+        [
+         "R(i,t)",
+         "r",
+         "purple"
+        ],
+        [
+         " = ",
+         "e"
+        ],
+        [
+         "λ0(t)",
+         "l0",
+         null,
+         true
+        ],
+        [
+         " + ",
+         "p"
+        ],
+        [
+         "λ(t)",
+         "l",
+         "green",
+         true
+        ],
+        [
+         " · β̂(i)",
+         "b",
+         "amber"
+        ],
+        [
+         " + η(i,t)",
+         "eta",
+         null,
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now the frozen beta is the x, the regressor. And this period's actual returns, across every asset, are what's being explained.",
+     "do": [
+      {
+       "hl": "s2",
+       "part": [
+        "b",
+        "r"
+       ],
+       "tone": "amber"
+      },
+      {
+       "note": "n1",
+       "x": 400,
+       "y": 170,
+       "text": "the frozen betas are now the x",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The slope, lambda of t, is this period's price of factor risk. It's the return earned per unit of exposure, in this one period alone.",
+     "do": [
+      {
+       "reveal": "s2",
+       "part": "l"
+      },
+      {
+       "hl": "s2",
+       "part": "l",
+       "tone": "green"
+      },
+      {
+       "hide": "n1"
+      },
+      {
+       "note": "n2",
+       "x": 400,
+       "y": 170,
+       "text": "λ(t): this period's price of risk",
+       "size": 20,
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "The intercept, lambda zero, is the zero-beta return. That's what a made-up asset with no factor exposure at all would have earned this period.",
+     "do": [
+      {
+       "reveal": "s2",
+       "part": [
+        "l0",
+        "eta"
+       ]
+      },
+      {
+       "hl": "s2",
+       "part": "l0",
+       "tone": "blue"
+      },
+      {
+       "hide": "n2"
+      },
+      {
+       "note": "n3",
+       "x": 400,
+       "y": 170,
+       "text": "λ0(t): what zero exposure earned",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "It's the identical slope formula. Only now the covariance and the variance are taken across assets, within one period. The spread of the betas never changes. The returns do, so Stage 2 reruns from scratch every period, giving T separate lambdas.",
+     "do": [
+      {
+       "hl": "s2"
+      },
+      {
+       "hide": "n3"
+      },
+      {
+       "eq": "lh",
+       "x": 400,
+       "y": 240,
+       "size": 30,
+       "parts": [
+        [
+         "λ̂(t) = ",
+         "l",
+         "green"
+        ],
+        [
+         "Cov_i(β̂, R(t))",
+         "c",
+         "purple"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "Var_i(β̂)",
+         "v",
+         "blue"
+        ]
+       ]
+      },
+      {
+       "box": "vv",
+       "x": 120,
+       "y": 300,
+       "w": 560,
+       "h": 70,
+       "text": "i = across assets · Var_i(β̂) stays fixed",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "For the five-year-old: every day, ask the class again. Today, did the kids with higher rain-sensitivity end up moodier, and by how much per point? A fresh answer each day, though each kid's number never moves.",
+     "do": [
+      {
+       "note": "eli",
+       "x": 400,
+       "y": 405,
+       "text": "same kids, same numbers, a fresh answer every day",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which way does each stage run?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A self-test question from the lesson. Say precisely what happens in each stage. Which regression runs how many times, and along which axis of the data? Pause and decide.",
+     "ask": {
+      "q": "Stage 1 and Stage 2: how many regressions each, and along which axis?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "self-test: count the regressions",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "q1",
+       "x": 40,
+       "y": 90,
+       "w": 345,
+       "h": 120,
+       "text": "Stage 1",
+       "size": 24,
+       "sub": "? regressions, along ?",
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 415,
+       "y": 90,
+       "w": 345,
+       "h": 120,
+       "text": "Stage 2",
+       "size": 24,
+       "sub": "? regressions, along ?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Stage 1 runs once per asset, across time. That's N regressions, one fixed beta each.",
+     "do": [
+      {
+       "sub": "q1",
+       "text": "N regressions, across time"
+      },
+      {
+       "pulse": "q1"
+      }
+     ]
+    },
+    {
+     "say": "Stage 2 runs once per period, across assets. That's T regressions, one lambda each. The axis that plays the sample swaps completely between the two stages.",
+     "do": [
+      {
+       "sub": "q2",
+       "text": "T regressions, across assets"
+      },
+      {
+       "pulse": "q2"
+      },
+      {
+       "box": "sw",
+       "x": 120,
+       "y": 260,
+       "w": 560,
+       "h": 90,
+       "text": "the sample swaps: time, then assets",
+       "size": 22,
+       "sub": "same OLS formula both times",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Average, then the honest error bar",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Stage 2 hands back T numbers, one price of risk per period. The Fama-MacBeth risk premium is simply their plain average.",
+     "speak": "Stage 2 hands back T numbers, one price of risk per period. The Fama Mac Beth risk premium is simply their plain average.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the final step",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "a",
+       "x": 400,
+       "y": 100,
+       "size": 34,
+       "parts": [
+        [
+         "λ̄ = ",
+         "l",
+         "green"
+        ],
+        [
+         "(1/T) Σ",
+         "s",
+         "amber"
+        ],
+        [
+         " λ̂(t)",
+         "x"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The error bar is where the method earns its keep. Treat the T monthly lambdas as T observations of one random variable, and use the ordinary standard error of a sample mean.",
+     "do": [
+      {
+       "eq": "sd",
+       "x": 400,
+       "y": 180,
+       "size": 28,
+       "parts": [
+        [
+         "s_λ = ",
+         "l",
+         "amber"
+        ],
+        [
+         "√( Σ (λ̂(t) − λ̄)² / (T − 1) )",
+         "r"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "S lambda is the sample standard deviation of the monthly lambdas: how much they disagree. Divide it by the square root of T. That's the standard error, SE. It shrinks as you add more periods, like any sample mean.",
+     "speak": "S lambda is the sample standard deviation of the monthly lambdas: how much they disagree. Divide it by the square root of T. That's the standard error, S E. It shrinks as you add more periods, like any sample mean.",
+     "do": [
+      {
+       "hl": "sd",
+       "part": "l",
+       "tone": "amber"
+      },
+      {
+       "eq": "se",
+       "x": 400,
+       "y": 260,
+       "size": 32,
+       "parts": [
+        [
+         "SE(λ̄) = ",
+         "l",
+         "blue"
+        ],
+        [
+         "s_λ",
+         "s",
+         "amber"
+        ],
+        [
+         " / ",
+         "d"
+        ],
+        [
+         "√T",
+         "t",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The test statistic is the average divided by its standard error. Below about 2, the average can't be told apart from zero, however large it looks.",
+     "do": [
+      {
+       "hl": "sd"
+      },
+      {
+       "eq": "tt",
+       "x": 400,
+       "y": 340,
+       "size": 32,
+       "parts": [
+        [
+         "t = ",
+         "l",
+         "green"
+        ],
+        [
+         "λ̄ / SE(λ̄)",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "note": "two",
+       "x": 400,
+       "y": 400,
+       "text": "below about 2: can't tell it from zero",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Notice what's missing. Nothing here touches the correlation between assets within a month. That's deliberate, and it's the entire point of the next scene.",
+     "do": [
+      {
+       "pulse": "se"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why pooling is wrong",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the obvious alternative. Stack every asset's return in every period into one giant table of N times T rows. Run one pooled regression of return on beta.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the pooling trap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "pool",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 120,
+       "text": "POOLED OLS",
+       "size": 24,
+       "sub": "N×T rows, one regression",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Its point estimate is not even unreasonable. Its standard error is badly wrong, and always in the same direction: too small.",
+     "do": [
+      {
+       "note": "pe",
+       "x": 212,
+       "y": 230,
+       "text": "estimate: fine · error bar: too small",
+       "size": 20,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. Why does pooling understate the standard error? Think about what the OLS formula assumes. Pause and decide.",
+     "speak": "A self-test question. Why does pooling understate the standard error? Think about what the O L S formula assumes. Pause and decide.",
+     "ask": {
+      "q": "Why does one pooled N×T regression understate the standard error?",
+      "wait": 9
+     },
+     "do": []
+    },
+    {
+     "say": "Because the OLS formula assumes every observation's error is independent of every other one. That's badly false within a period. A rate surprise, a risk-off day or a dollar-funding squeeze hits nearly every asset at once, in the same direction.",
+     "speak": "Because the O L S formula assumes every observation's error is independent of every other one. That's badly false within a period. A rate surprise, a risk-off day or a dollar-funding squeeze hits nearly every asset at once, in the same direction.",
+     "do": [
+      {
+       "box": "ind",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 120,
+       "text": "OLS assumes",
+       "size": 24,
+       "sub": "every error independent",
+       "tone": "blue"
+      },
+      {
+       "icon": "bolt",
+       "name": "bolt",
+       "x": 540,
+       "y": 205,
+       "s": 0.7,
+       "label": "same-month shock",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "So the pooled table isn't N times T independent facts. It's closer to T monthly stories, each told N times, with a little asset noise on top. Counting it as N times T overstates the real sample size enormously, and understates the error bar to match.",
+     "do": [
+      {
+       "box": "st",
+       "x": 120,
+       "y": 330,
+       "w": 560,
+       "h": 85,
+       "text": "N×T rows ≈ T stories, each told N times",
+       "size": 22,
+       "sub": "the formula counts every echo as a fresh vote",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Echoes are not votes",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's picture for a five-year-old. Ask 30 kids in one class, and 30 in another, whether they liked a rainy field trip. Call it 60 independent opinions.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "echoes are not votes",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "cl1",
+       "name": "crowd",
+       "x": 60,
+       "y": 80,
+       "s": 0.9,
+       "label": "class 1, one rainy day",
+       "tone": "blue"
+      },
+      {
+       "icon": "cl2",
+       "name": "crowd",
+       "x": 250,
+       "y": 80,
+       "s": 0.9,
+       "label": "class 2, one rainy day",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "But each class stood in the same rain at the same time. Their answers are one shared experience, echoed 30 times.",
+     "do": [
+      {
+       "box": "ec",
+       "x": 470,
+       "y": 90,
+       "w": 290,
+       "h": 90,
+       "text": "60 answers",
+       "size": 22,
+       "sub": "≈ 2 real experiences",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Now ask 100 classes on 100 different days, and keep only each class's overall verdict. That's 100 genuinely separate opinions. Noisier, day to day, but honestly counted.",
+     "do": [
+      {
+       "box": "hv",
+       "x": 120,
+       "y": 230,
+       "w": 560,
+       "h": 80,
+       "text": "100 days → 100 verdicts, one per day",
+       "size": 22,
+       "sub": "noisier, but honestly counted",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Fama-MacBeth doesn't remove the correlation between assets. It makes it irrelevant. Each period's whole cross-section is squeezed into one number, lambda of t, before it reaches the average. The final step only ever sees T numbers, one per period.",
+     "speak": "Fama Mac Beth doesn't remove the correlation between assets. It makes it irrelevant. Each period's whole cross-section is squeezed into one number, lambda of t, before it reaches the average. The final step only ever sees T numbers, one per period.",
+     "do": [
+      {
+       "box": "ir",
+       "x": 120,
+       "y": 330,
+       "w": 560,
+       "h": 85,
+       "text": "one number per period → the echo can't fool you",
+       "size": 22,
+       "sub": "correlation made irrelevant, not removed",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: the setup",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the lesson's worked example, by hand. Three currency carry portfolios, A, B and C. Their carry-factor betas were already estimated in Stage 1: 0.7, 1.0 and 1.3.",
+     "speak": "Now the lesson's worked example, by hand. Three currency carry portfolios, A, B and C. Their carry-factor betas were already estimated in Stage 1: nought point seven, 1 point nought and 1 point three.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "three carry portfolios, four months",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "ba",
+       "x": 60,
+       "y": 80,
+       "w": 200,
+       "h": 80,
+       "text": "A",
+       "size": 24,
+       "sub": "β = 0.7",
+       "tone": "blue"
+      },
+      {
+       "box": "bb",
+       "x": 300,
+       "y": 80,
+       "w": 200,
+       "h": 80,
+       "text": "B",
+       "size": 24,
+       "sub": "β = 1.0",
+       "tone": "blue"
+      },
+      {
+       "box": "bc",
+       "x": 540,
+       "y": 80,
+       "w": 200,
+       "h": 80,
+       "text": "C",
+       "size": 24,
+       "sub": "β = 1.3",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The mean beta is 1.0. The deviations from it are minus 0.3, zero, and plus 0.3.",
+     "speak": "The mean beta is 1 point nought. The deviations from it are minus nought point three, zero, and plus nought point three.",
+     "do": [
+      {
+       "note": "dv",
+       "x": 400,
+       "y": 195,
+       "text": "mean 1.0 · deviations −0.3, 0, +0.3",
+       "size": 22,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Square them, add them, divide by three. The variance of the betas is 0.18 over 3, which is 0.06. It's the same three assets every month, so this never changes.",
+     "speak": "Square them, add them, divide by three. The variance of the betas is nought point one eight over 3, which is nought point nought six. It's the same three assets every month, so this never changes.",
+     "do": [
+      {
+       "eq": "vb",
+       "x": 400,
+       "y": 250,
+       "size": 30,
+       "parts": [
+        [
+         "Var(β̂) = ",
+         "l",
+         "blue"
+        ],
+        [
+         "(0.09 + 0 + 0.09) / 3",
+         "m"
+        ],
+        [
+         " = 0.06",
+         "r",
+         "amber"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "And four months of illustrative returns, in percent. Month 1: 1.0, 2.0 and 3.5. Month 2: minus 0.5, minus 1.0 and minus 2.0. Month 3: 0.8, 1.0 and 1.1. Month 4: minus 1.0, zero, and 1.3.",
+     "speak": "And four months of illustrative returns, in percent. Month 1: 1 point nought, 2 point nought and 3 point five. Month 2: minus nought point five, minus 1 point nought and minus 2 point nought. Month 3: nought point eight, 1 point nought and 1 point one. Month 4: minus 1 point nought, zero, and 1 point three.",
+     "do": [
+      {
+       "box": "tb",
+       "x": 100,
+       "y": 290,
+       "w": 600,
+       "h": 130,
+       "text": "M1: 1.0, 2.0, 3.5  ·  M2: −0.5, −1.0, −2.0\nM3: 0.8, 1.0, 1.1  ·  M4: −1.0, 0.0, 1.3",
+       "size": 21,
+       "sub": "returns, % (A, B, C)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Month 1, worked",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Month 1. Plot each portfolio's beta against its return that month. A at 1.0%, B at 2.0%, C at 3.5%.",
+     "speak": "Month 1. Plot each portfolio's beta against its return that month. A at 1 point nought percent, B at 2 point nought percent, C at 3 point five percent.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "month 1: one cross-sectional regression",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 60,
+       "w": 420,
+       "h": 370,
+       "title": "month 1 return, %",
+       "xd": [
+        0.6,
+        1.4
+       ],
+       "yd": [
+        -0.5,
+        4.0
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         1,
+         "1"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         3,
+         "3"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         0.7,
+         "0.7"
+        ],
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.3,
+         "1.3"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      },
+      {
+       "dot": "p0",
+       "chart": "k",
+       "at": [
+        0.7,
+        1.0
+       ],
+       "text": "A",
+       "dx": -14,
+       "dy": -8,
+       "tone": "blue"
+      },
+      {
+       "dot": "p1",
+       "chart": "k",
+       "at": [
+        1.0,
+        2.0
+       ],
+       "text": "B",
+       "dx": -14,
+       "dy": -8,
+       "tone": "blue"
+      },
+      {
+       "dot": "p2",
+       "chart": "k",
+       "at": [
+        1.3,
+        3.5
+       ],
+       "text": "C",
+       "dx": -14,
+       "dy": -8,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The average return is 2.1667. The deviations from it are minus 1.1667, minus 0.1667, and plus 1.3333.",
+     "speak": "The average return is 2 point one six six seven. The deviations from it are minus 1 point one six six seven, minus nought point one six six seven, and plus 1 point three three three three.",
+     "do": [
+      {
+       "box": "mr",
+       "x": 480,
+       "y": 70,
+       "w": 290,
+       "h": 70,
+       "text": "mean R = 2.1667",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Multiply each by its beta deviation, add, and divide by three. That's 0.35 plus zero plus 0.40, over 3. The covariance is 0.25.",
+     "speak": "Multiply each by its beta deviation, add, and divide by three. That's nought point three five plus zero plus nought point four, over 3. The covariance is nought point two five.",
+     "do": [
+      {
+       "box": "cv",
+       "x": 480,
+       "y": 155,
+       "w": 290,
+       "h": 80,
+       "text": "Cov = 0.75 / 3",
+       "size": 21,
+       "sub": "= 0.25",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Divide by the variance of the betas, 0.06. Lambda for month 1 is 4.1667. The intercept is 2.1667 minus 4.1667, which is minus 2.",
+     "speak": "Divide by the variance of the betas, nought point nought six. Lambda for month 1 is 4 point one six six seven. The intercept is 2 point one six six seven minus 4 point one six six seven, which is minus 2.",
+     "do": [
+      {
+       "box": "lm",
+       "x": 480,
+       "y": 250,
+       "w": 290,
+       "h": 80,
+       "text": "λ̂₁ = 0.25 / 0.06",
+       "size": 21,
+       "sub": "= 4.1667",
+       "tone": "green"
+      },
+      {
+       "series": "f1",
+       "chart": "k",
+       "pts": [
+        [
+         0.6,
+         0.5
+        ],
+        [
+         1.4,
+         3.833
+        ]
+       ],
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So in month 1, each unit of carry exposure earned about 4.17 extra percent. The fitted line misses each point by under a fifth of a point, and the misses sum to zero, as OLS requires.",
+     "speak": "So in month 1, each unit of carry exposure earned about 4 point one seven extra percent. The fitted line misses each point by under a fifth of a point, and the misses sum to zero, as O L S requires.",
+     "do": [
+      {
+       "box": "in",
+       "x": 480,
+       "y": 345,
+       "w": 290,
+       "h": 80,
+       "text": "intercept −2.0",
+       "size": 21,
+       "sub": "misses sum to 0",
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Four months, four prices",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Do the same for every month. The betas never change. Only that month's returns do.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "same betas, a new slope every month",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 60,
+       "w": 470,
+       "h": 370,
+       "title": "return, %",
+       "xd": [
+        0.6,
+        1.4
+       ],
+       "yd": [
+        -2.5,
+        4.0
+       ],
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         0.7,
+         "0.7"
+        ],
+        [
+         1.0,
+         "1.0"
+        ],
+        [
+         1.3,
+         "1.3"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      },
+      {
+       "series": "f1",
+       "chart": "k",
+       "pts": [
+        [
+         0.6,
+         0.5
+        ],
+        [
+         1.4,
+         3.833
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "box": "l1",
+       "x": 540,
+       "y": 70,
+       "w": 230,
+       "h": 60,
+       "text": "λ̂₁ = 4.1667",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Month 2 was a bad month. The covariance is minus 0.15, so lambda is minus 2.5. More exposure meant a worse return.",
+     "speak": "Month 2 was a bad month. The covariance is minus nought point one five, so lambda is minus 2 point five. More exposure meant a worse return.",
+     "do": [
+      {
+       "series": "f2",
+       "chart": "k",
+       "pts": [
+        [
+         0.6,
+         -0.167
+        ],
+        [
+         1.4,
+         -2.167
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "box": "l2",
+       "x": 540,
+       "y": 145,
+       "w": 230,
+       "h": 60,
+       "text": "λ̂₂ = −2.5000",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Month 3 was quiet. The covariance is 0.03, so lambda is just 0.5.",
+     "speak": "Month 3 was quiet. The covariance is nought point nought three, so lambda is just nought point five.",
+     "do": [
+      {
+       "series": "f3",
+       "chart": "k",
+       "pts": [
+        [
+         0.6,
+         0.767
+        ],
+        [
+         1.4,
+         1.167
+        ]
+       ],
+       "tone": "purple"
+      },
+      {
+       "box": "l3",
+       "x": 540,
+       "y": 220,
+       "w": 230,
+       "h": 60,
+       "text": "λ̂₃ = 0.5000",
+       "size": 21,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Month 4: the covariance is 0.23, so lambda is 3.8333. Four months, four very different prices for the same exposure.",
+     "speak": "Month 4: the covariance is nought point two three, so lambda is 3 point eight three three three. Four months, four very different prices for the same exposure.",
+     "do": [
+      {
+       "series": "f4",
+       "chart": "k",
+       "pts": [
+        [
+         0.6,
+         -1.433
+        ],
+        [
+         1.4,
+         1.633
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "box": "l4",
+       "x": 540,
+       "y": 295,
+       "w": 230,
+       "h": 60,
+       "text": "λ̂₄ = 3.8333",
+       "size": 21,
+       "tone": "green"
+      },
+      {
+       "note": "sw",
+       "x": 655,
+       "y": 395,
+       "text": "the price swings month to month",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Average, spread and t",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the final step. Add the four prices: 4.1667, minus 2.5, plus 0.5, plus 3.8333. That's 6.0. Divide by four, and the average is 1.50.",
+     "speak": "Now the final step. Add the four prices: 4 point one six six seven, minus 2 point five, plus nought point five, plus 3 point eight three three three. That's 6 point nought. Divide by four, and the average is 1 point five.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 36,
+       "text": "the premium and its error bar",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "chart": "k",
+       "x": 40,
+       "y": 60,
+       "w": 450,
+       "h": 370,
+       "title": "λ̂(t), % per unit of beta",
+       "xd": [
+        0,
+        5.2
+       ],
+       "yd": [
+        -3.2,
+        5
+       ],
+       "yt": [
+        [
+         -2,
+         "−2"
+        ],
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "M1"
+        ],
+        [
+         2,
+         "M2"
+        ],
+        [
+         3,
+         "M3"
+        ],
+        [
+         4,
+         "M4"
+        ]
+       ],
+       "pl": 46,
+       "zero": true
+      },
+      {
+       "bars": "bl",
+       "chart": "k",
+       "data": [
+        [
+         1,
+         4.17,
+         "4.17",
+         "blue"
+        ],
+        [
+         2,
+         -2.4999999999999996,
+         "−2.50",
+         "red"
+        ],
+        [
+         3,
+         0.5,
+         "0.50",
+         "purple"
+        ],
+        [
+         4,
+         3.83,
+         "3.83",
+         "green"
+        ]
+       ],
+       "bw": 40
+      },
+      {
+       "series": "av",
+       "chart": "k",
+       "pts": [
+        [
+         0.5,
+         1.5
+        ],
+        [
+         4.9,
+         1.5
+        ]
+       ],
+       "tone": "amber",
+       "dash": true,
+       "label": "1.50",
+       "lat": [
+        4.9,
+        1.5
+       ]
+      }
+     ]
+    },
+    {
+     "say": "The deviations from 1.50 are 2.67, minus 4, minus 1, and 2.33. Their squares add to 29.56. Divide by T minus 1, which is 3, and take the square root. S lambda is about 3.14.",
+     "speak": "The deviations from 1 point five are 2 point six seven, minus 4, minus 1, and 2 point three three. Their squares add to 29 point five six. Divide by T minus 1, which is 3, and take the square root. S lambda is about 3 point one four.",
+     "do": [
+      {
+       "box": "sl",
+       "x": 510,
+       "y": 70,
+       "w": 260,
+       "h": 80,
+       "text": "s_λ = √(29.56 / 3)",
+       "size": 21,
+       "sub": "≈ 3.1388",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Divide by the square root of 4, which is 2. The standard error is about 1.57.",
+     "speak": "Divide by the square root of 4, which is 2. The standard error is about 1 point five seven.",
+     "do": [
+      {
+       "box": "se",
+       "x": 510,
+       "y": 165,
+       "w": 260,
+       "h": 80,
+       "text": "SE = 3.1388 / 2",
+       "size": 21,
+       "sub": "≈ 1.5694",
+       "tone": "blue"
+      },
+      {
+       "gap": "band",
+       "chart": "k",
+       "top": [
+        [
+         0.5,
+         3.069
+        ],
+        [
+         4.9,
+         3.069
+        ]
+       ],
+       "bot": [
+        [
+         0.5,
+         -0.069
+        ],
+        [
+         4.9,
+         -0.069
+        ]
+       ],
+       "tone": "amber",
+       "op": 0.18
+      }
+     ]
+    },
+    {
+     "say": "So the t-statistic is 1.50 divided by 1.57, about 0.96. The amber band, one standard error either side, reaches below zero.",
+     "speak": "So the t-statistic is 1 point five divided by 1 point five seven, about nought point nine six. The amber band, one standard error either side, reaches below zero.",
+     "do": [
+      {
+       "box": "tt",
+       "x": 510,
+       "y": 260,
+       "w": 260,
+       "h": 80,
+       "text": "t = 1.50 / 1.5694",
+       "size": 21,
+       "sub": "≈ 0.96",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "1.50% per unit of carry exposure looks economically sizable. But it's nowhere near the usual bar of 2. That's not a flaw in the arithmetic. It's an honest error bar refusing to oversell a noisy average.",
+     "speak": "1 point five percent per unit of carry exposure looks economically sizable. But it's nowhere near the usual bar of 2. That's not a flaw in the arithmetic. It's an honest error bar refusing to oversell a noisy average.",
+     "do": [
+      {
+       "box": "hn",
+       "x": 510,
+       "y": 355,
+       "w": 260,
+       "h": 70,
+       "text": "looks big, isn't shown",
+       "size": 21,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Is 1.50 a real premium?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Another self-test question. A colleague says the 1.50% average is clearly a real, tradable carry premium, because it's a big number. What do you say? Pause and decide.",
+     "speak": "Another self-test question. A colleague says the 1 point five percent average is clearly a real, tradable carry premium, because it's a big number. What do you say? Pause and decide.",
+     "ask": {
+      "q": "t is about 0.96. Is the 1.50% average a real, tradable premium?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "self-test: a big number, t ≈ 0.96",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "col",
+       "name": "person",
+       "x": 60,
+       "y": 90,
+       "s": 0.9,
+       "label": "the colleague",
+       "tone": "blue"
+      },
+      {
+       "box": "cl",
+       "x": 220,
+       "y": 100,
+       "w": 540,
+       "h": 80,
+       "text": "“1.50% is a big, real premium”",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "No. An average you can't tell apart from zero isn't evidence of a reliable premium, however large it looks. And with only four periods, even the error bar itself is far too noisy to say much either way.",
+     "do": [
+      {
+       "cross": "cl"
+      },
+      {
+       "box": "no",
+       "x": 220,
+       "y": 210,
+       "w": 540,
+       "h": 80,
+       "text": "t ≈ 0.96 < 2: not shown",
+       "size": 22,
+       "sub": "and T = 4 is far too few periods",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Even a longer, careful run that clears the bar only says the premium was reliably non-zero in that sample, for that factor definition. Whether the factor was chosen after looking at the same data, and whether it survives new data and costs, are separate questions.",
+     "do": [
+      {
+       "box": "sep",
+       "x": 120,
+       "y": 320,
+       "w": 560,
+       "h": 90,
+       "text": "an honest t is about the estimator",
+       "size": 22,
+       "sub": "not a certificate of tradable edge",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "One month flips everything",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The lesson's predict-first question. Suppose month 2 had gone the other way, so its price was plus 2.5 instead of minus 2.5. The other three stay the same. What happens to the t-statistic? Pause and predict.",
+     "speak": "The lesson's predict-first question. Suppose month 2 had gone the other way, so its price was plus 2 point five instead of minus 2 point five. The other three stay the same. What happens to the t-statistic? Pause and predict.",
+     "ask": {
+      "q": "Month 2 becomes +2.5 instead of −2.5. What happens to t?",
+      "wait": 9
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "flip one month",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "o",
+       "x": 40,
+       "y": 90,
+       "w": 345,
+       "h": 150,
+       "text": "as worked\n4.17, −2.50, 0.50, 3.83",
+       "size": 22,
+       "sub": "t ≈ 0.96",
+       "tone": "blue"
+      },
+      {
+       "box": "n",
+       "x": 415,
+       "y": 90,
+       "w": 345,
+       "h": 150,
+       "text": "month 2 flipped\n4.17, +2.50, 0.50, 3.83",
+       "size": 22,
+       "sub": "t = ?",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "It jumps to about 3.31. The average rises from 1.50 to 2.75.",
+     "speak": "It jumps to about 3 point three one. The average rises from 1 point five to 2 point seven five.",
+     "do": [
+      {
+       "sub": "n",
+       "text": "average 2.75 · t ≈ 3.31"
+      },
+      {
+       "pulse": "n"
+      }
+     ]
+    },
+    {
+     "say": "More important, the four numbers now agree much better. S lambda falls from 3.14 to 1.66. The standard error falls from 1.57 to 0.83. And 2.75 divided by 0.83 is about 3.31.",
+     "speak": "More important, the four numbers now agree much better. S lambda falls from 3 point one four to 1 point six six. The standard error falls from 1 point five seven to nought point eight three. And 2 point seven five divided by nought point eight three is about 3 point three one.",
+     "do": [
+      {
+       "box": "ag",
+       "x": 120,
+       "y": 270,
+       "w": 560,
+       "h": 80,
+       "text": "s_λ 3.14 → 1.66 · SE 1.57 → 0.83",
+       "size": 22,
+       "sub": "the prices agree, so the error bar shrinks",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "One month moved both the average and the spread. If all four months gave exactly the same price, the spread would be zero, and t would be infinite.",
+     "do": [
+      {
+       "note": "inf",
+       "x": 400,
+       "y": 395,
+       "text": "zero spread → infinite t",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Noisy betas and Shanken's fix",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "There's a second, separate wrinkle. Stage 2 treats each fitted beta as if it were the asset's true, exactly-known beta. It isn't. It was fitted from a finite history, so it carries its own error.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the betas are estimates too",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "tb",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 100,
+       "text": "true beta",
+       "size": 22,
+       "sub": "never observed",
+       "tone": "blue"
+      },
+      {
+       "box": "eb",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 100,
+       "text": "fitted beta",
+       "size": 22,
+       "sub": "true beta + noise",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Using a noisy regressor in place of the true one is called errors in variables. It biases the Stage-2 slope toward zero. That's attenuation bias: some of the real link between exposure and return gets mistaken for extra noise.",
+     "do": [
+      {
+       "box": "at",
+       "x": 120,
+       "y": 205,
+       "w": 560,
+       "h": 85,
+       "text": "noisy x → slope pulled toward zero",
+       "size": 22,
+       "sub": "attenuation bias",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "A self-test question. What does the Shanken correction actually do about it? Pause and decide.",
+     "ask": {
+      "q": "What does Shanken's 1992 correction change: the average, or the error bar?",
+      "wait": 8
+     },
+     "do": []
+    },
+    {
+     "say": "Jay Shanken, in 1992, derived the standard correction. It inflates the Fama-MacBeth standard errors, to account for the extra uncertainty from the estimated betas. It doesn't change the average itself, only how confidently you can report it.",
+     "speak": "Jay Shanken, in 1992, derived the standard correction. It inflates the Fama Mac Beth standard errors, to account for the extra uncertainty from the estimated betas. It doesn't change the average itself, only how confidently you can report it.",
+     "do": [
+      {
+       "box": "sh",
+       "x": 120,
+       "y": 310,
+       "w": 560,
+       "h": 95,
+       "text": "Shanken (1992): widen the error bars",
+       "size": 22,
+       "sub": "the average λ̄ is unchanged",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So plain Fama-MacBeth standard errors are usually too optimistic. That's a second source of flattering significance, on top of the pooling mistake.",
+     "speak": "So plain Fama Mac Beth standard errors are usually too optimistic. That's a second source of flattering significance, on top of the pooling mistake.",
+     "do": [
+      {
+       "note": "two",
+       "x": 400,
+       "y": 425,
+       "text": "two separate reasons the plain error bar is too tight",
+       "size": 18,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How it reached trading",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How did this reach trading? Researchers who pooled every stock-month into one regression got error bars far too small, and kept finding significant premia that weren't there.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "does the market actually pay for this signal?",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "pr",
+       "x": 40,
+       "y": 75,
+       "w": 345,
+       "h": 110,
+       "text": "pooled stock-months",
+       "size": 21,
+       "sub": "“premia” that weren't there",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Fama and MacBeth's 1973 test of CAPM ran one cross-sectional regression per month, and judged the premium by how much the monthly estimates varied. It became the default method in empirical asset pricing. Petersen, in 2009, later surveyed how often finance papers' standard errors ignored this kind of correlation.",
+     "speak": "Fama and Mac Beth's 1973 test of cap M ran one cross-sectional regression per month, and judged the premium by how much the monthly estimates varied. It became the default method in empirical asset pricing. Petersen, in 2009, later surveyed how often finance papers' standard errors ignored this kind of correlation.",
+     "do": [
+      {
+       "box": "fm",
+       "x": 415,
+       "y": 75,
+       "w": 345,
+       "h": 110,
+       "text": "1973: a regression\nevery month",
+       "size": 21,
+       "sub": "the default ever since",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "On quant equity desks, it's how a new signal is vetted. Regress next month's returns on today's characteristic, average the slope, and judge it by its time-series t-statistic. Commercial risk models estimate their factor returns the same way.",
+     "do": [
+      {
+       "box": "qd",
+       "x": 40,
+       "y": 205,
+       "w": 720,
+       "h": 85,
+       "text": "the signal test: next month's return on today's characteristic",
+       "size": 21,
+       "sub": "average the slope · judge it by its time-series t",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson's currency version: a desk has a Stage-1 carry beta for every pair, across G10 and liquid emerging-market currencies. It runs one regression per month across the pairs, then asks whether the average lambda is reliably above zero. With few pairs or few years, you can easily get what the worked example got: a premium that looks big, honestly reported as noise.",
+     "speak": "The lesson's currency version: a desk has a Stage-1 carry beta for every pair, across G ten and liquid emerging-market currencies. It runs one regression per month across the pairs, then asks whether the average lambda is reliably above zero. With few pairs or few years, you can easily get what the worked example got: a premium that looks big, honestly reported as noise.",
+     "do": [
+      {
+       "icon": "g",
+       "name": "globe",
+       "x": 50,
+       "y": 305,
+       "s": 0.8,
+       "tone": "blue"
+      },
+      {
+       "box": "fx",
+       "x": 170,
+       "y": 310,
+       "w": 590,
+       "h": 90,
+       "text": "FX carry: one λ̂ per month across the pairs",
+       "size": 21,
+       "sub": "few pairs or few years → looks big, reads as noise",
+       "tone": "purple"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways it's used in practice. One: it's the standard procedure for pricing a factor. It appears in nearly every asset-pricing paper that estimates a lambda rather than just a beta.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how practitioners use it",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 140,
+       "text": "1. the standard way\nto price a factor",
+       "size": 21,
+       "sub": "λ, not just β",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Two: Shanken-corrected standard errors are commonly reported alongside the raw ones, or instead of them.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 140,
+       "text": "2. Shanken-corrected\nerror bars",
+       "size": 21,
+       "sub": "reported as the default",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Three: a second correction for runs. The plain formula assumes the monthly lambdas are uncorrelated with each other. If the price of risk trends across neighbouring months, a Newey-West style robust standard error is applied to the lambda series, on top of Shanken's.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 240,
+       "w": 345,
+       "h": 140,
+       "text": "3. Newey-West for\ntrending λ̂(t)",
+       "size": 21,
+       "sub": "on top of Shanken",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Four: a factor report card. A premium that survives both corrections is treated as evidence the factor is priced. One that doesn't says the beta, however cleanly measured, isn't being paid. That's a much harder bar than just having a well-measured exposure.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 415,
+       "y": 240,
+       "w": 345,
+       "h": 140,
+       "text": "4. a factor report card",
+       "size": 21,
+       "sub": "survives both → priced",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Four ways Fama-MacBeth quietly goes wrong. One: quoting plain, uncorrected standard errors. A result that looks significant can lose it entirely once Shanken's correction is applied.",
+     "speak": "Four ways Fama Mac Beth quietly goes wrong. One: quoting plain, uncorrected standard errors. A result that looks significant can lose it entirely once Shanken's correction is applied.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where it quietly goes wrong",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 140,
+       "text": "1. plain error bars\nonly",
+       "size": 21,
+       "sub": "Shanken can erase it",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Two: too few periods. The worked example used four months only so the arithmetic fits by hand. A reliable estimate generally needs decades of monthly data.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 140,
+       "text": "2. too few periods",
+       "size": 21,
+       "sub": "T = 4 was for the arithmetic",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Three: ignoring runs in the monthly lambdas. If the price of risk trends in stretches, the plain formula understates the error, just like autocorrelated residuals in an ordinary regression.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 40,
+       "y": 240,
+       "w": 345,
+       "h": 140,
+       "text": "3. ignoring runs\nin λ̂(t)",
+       "size": 21,
+       "sub": "use a robust error bar",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Four: treating Stage-1 betas as fixed truths forever. Real betas can drift over long samples. Applied work sometimes re-estimates them on a rolling window, which changes the trade-offs without changing how Stage 2 or the averaging works.",
+     "do": [
+      {
+       "box": "p4",
+       "x": 415,
+       "y": 240,
+       "w": 345,
+       "h": 140,
+       "text": "4. betas fixed\nforever",
+       "size": 21,
+       "sub": "real betas drift",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Drill: a t-statistic of 4",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A drill from the lesson, an illustrative research meeting with made-up numbers. A colleague tests a carry signal on 25 pairs over 120 months. She stacks all 3,000 pair-months into one regression, and reports a t-statistic of 4.0.",
+     "speak": "A drill from the lesson, an illustrative research meeting with made-up numbers. A colleague tests a carry signal on 25 pairs over 120 months. She stacks all 3,000 pair-months into one regression, and reports a t-statistic of 4 point nought.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "an illustrative meeting, made-up numbers",
+       "size": 26,
+       "tone": "amber"
+      },
+      {
+       "box": "pool",
+       "x": 40,
+       "y": 80,
+       "w": 345,
+       "h": 90,
+       "text": "pooled: 3,000 rows",
+       "size": 24,
+       "sub": "t = 4.0",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "You rerun it Fama-MacBeth style: one regression per month, then the average slope and its time-series standard error. That gives t equals 1.4.",
+     "speak": "You rerun it Fama Mac Beth style: one regression per month, then the average slope and its time-series standard error. That gives t equals 1 point four.",
+     "do": [
+      {
+       "box": "fmb",
+       "x": 415,
+       "y": 80,
+       "w": 345,
+       "h": 90,
+       "text": "Fama-MacBeth: 120 months",
+       "size": 24,
+       "sub": "t = 1.4",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Four options. A: go with the pooled result. B: report 1.4 as the headline, add both corrections, and call the signal unproven. C: add 25 more pairs to push t up. D: drop the carry-crash months as outliers. Pause and decide.",
+     "speak": "Four options. A: go with the pooled result. B: report 1 point four as the headline, add both corrections, and call the signal unproven. C: add 25 more pairs to push t up. D: drop the carry-crash months as outliers. Pause and decide.",
+     "ask": {
+      "q": "The team wants to back the signal. A, B, C or D?",
+      "wait": 10
+     },
+     "do": [
+      {
+       "box": "oa",
+       "x": 40,
+       "y": 190,
+       "w": 345,
+       "h": 60,
+       "text": "A: trust t = 4",
+       "size": 21
+      },
+      {
+       "box": "ob",
+       "x": 415,
+       "y": 190,
+       "w": 345,
+       "h": 60,
+       "text": "B: headline 1.4, unproven",
+       "size": 21
+      },
+      {
+       "box": "oc",
+       "x": 40,
+       "y": 265,
+       "w": 345,
+       "h": 60,
+       "text": "C: add 25 more pairs",
+       "size": 21
+      },
+      {
+       "box": "od",
+       "x": 415,
+       "y": 265,
+       "w": 345,
+       "h": 60,
+       "text": "D: drop the crash months",
+       "size": 21
+      }
+     ]
+    },
+    {
+     "say": "B. A dollar shock moves most of the 25 pairs together, so the pooled run counts each month about 25 times. More pairs don't average away a shared monthly shock. And the crash months are exactly the risk the premium is meant to pay for. Deleting them is choosing the answer, not measuring it.",
+     "do": [
+      {
+       "cross": "oa"
+      },
+      {
+       "cross": "oc"
+      },
+      {
+       "cross": "od"
+      },
+      {
+       "pulse": "ob"
+      },
+      {
+       "box": "rule",
+       "x": 120,
+       "y": 345,
+       "w": 560,
+       "h": 75,
+       "text": "count each month once",
+       "size": 22,
+       "sub": "both corrections can only widen it",
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "And what has our desk found? Here, the honest answer is: nothing yet, because it hasn't been tested here.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what our tests found",
+       "size": 28,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The lesson notes that a search of the codebase found no Fama-MacBeth implementation, or any per-period cross-sectional regression like it. The evidence ledger has no Fama-MacBeth result either.",
+     "speak": "The lesson notes that a search of the codebase found no Fama Mac Beth implementation, or any per-period cross-sectional regression like it. The evidence ledger has no Fama Mac Beth result either.",
+     "do": [
+      {
+       "box": "nt",
+       "x": 120,
+       "y": 90,
+       "w": 560,
+       "h": 100,
+       "text": "Fama-MacBeth on this desk",
+       "size": 24,
+       "sub": "hasn't been tested here",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "So this class is about method, not about a result. It's the test that tells you whether a factor or signal has actually been paid, with an error bar you can trust. Description, not advice.",
+     "do": [
+      {
+       "box": "why",
+       "x": 120,
+       "y": 230,
+       "w": 560,
+       "h": 100,
+       "text": "why you'd care",
+       "size": 22,
+       "sub": "the test before money goes behind a factor",
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's recap. Stage 1 measures each asset's exposure once, over time. Stage 2 prices that exposure fresh every period, across assets. Same OLS slope formula, two different axes.",
+     "speak": "Let's recap. Stage 1 measures each asset's exposure once, over time. Stage 2 prices that exposure fresh every period, across assets. Same O L S slope formula, two different axes.",
+     "do": [
+      {
+       "note": "rc",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 30
+      },
+      {
+       "box": "r1",
+       "x": 60,
+       "y": 75,
+       "w": 680,
+       "h": 90,
+       "text": "measure once, price every period",
+       "size": 22,
+       "sub": "stage 1 over time · stage 2 across assets",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The premium is the plain average of the period prices. Its error bar is their spread, divided by the square root of T, never a pooled regression's. Pooling counts each shared shock N times.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 60,
+       "y": 180,
+       "w": 680,
+       "h": 90,
+       "text": "error bar = s_λ / √T",
+       "size": 22,
+       "sub": "not a pooled regression: echoes aren't votes",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Noisy betas pull the slope toward zero, and Shanken widens the error bars to match. And even an honest, significant premium is a statement about the estimator, not proof of tradable edge.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 60,
+       "y": 285,
+       "w": 680,
+       "h": 90,
+       "text": "Shanken widens it · Newey-West for runs",
+       "size": 22,
+       "sub": "significant ≠ tradable edge",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "The full lesson has the live calculator, three practice rounds and the reading list. Thanks for watching.",
+     "do": [
+      {
+       "note": "end",
+       "x": 400,
+       "y": 410,
+       "text": "full lesson: the calculator, practice rounds and reading list",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

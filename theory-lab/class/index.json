@@ -386,6 +386,13 @@
    "lesson": "lessons/institutional-fama-french-carhart.html"
   },
   {
+   "slug": "institutional-fama-macbeth",
+   "title": "Fama-MacBeth, from scratch",
+   "minutes": 18,
+   "blurb": "How to measure what the market pays per unit of factor exposure, and why the honest error bar comes from month-by-month prices, not one pooled regression.",
+   "lesson": "lessons/institutional-fama-macbeth.html"
+  },
+  {
    "slug": "institutional-garman-klass-yang-zhang",
    "title": "Garman-Klass and Yang-Zhang, from scratch",
    "minutes": 20,
@@ -412,6 +419,13 @@
    "minutes": 16,
    "blurb": "Why a giant stock and a tiny one follow the same rule once you measure bets in risk, and how that lets a cost model travel to a thin market. No maths background needed.",
    "lesson": "lessons/institutional-kyle-obizhaeva-invariance.html"
+  },
+  {
+   "slug": "institutional-roll-spread-estimator",
+   "title": "Roll's spread estimator, from scratch",
+   "minutes": 16,
+   "blurb": "How the bid-ask bounce leaves a fingerprint in trade prices alone, how Roll turns it into a spread, and why it sometimes returns no answer at all.",
+   "lesson": "lessons/institutional-roll-spread-estimator.html"
   },
   {
    "slug": "interest-rate-parity",
