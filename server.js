@@ -325,6 +325,7 @@ import { EVENING_V2_ADDENDUM as _EV2_ADD } from './js/eveningPromptV2.js';
 import { moveTiming as _efTiming, timingText as _efTimingText, releasesText as _efReleases, headlinesText as _efHeadlines, ratesText as _efRates, pastEvents as _efPast, RATE_SERIES as _EF_RATES } from './js/eveningFacts.js';
 import { runDesk as _runDesk, runSummary as _deskRunSummary } from './js/deskRun.js';
 import { engineSections as _deskEngineSections } from './js/deskEngines.js';
+import { compareBooks as _deskCompareBooks, consistencyText as _deskConsistencyText } from './js/deskConsistency.js';
 import { COST_REPORT_URL as _AC_URL, costReportQuery as _acQuery, parseCostReport as _acParse, dayFlag as _acFlag } from './js/anthropicCost.js';   // Anthropic's own daily cost figures (Admin API)
 import { alertStep as _spAlertStep, alertText as _spAlertText, addCall as _spAdd, emptyDay as _spEmpty, mergeDays as _spMerge, daySummary as _spSummary, capCheck as _spCap, callerFromStack as _spCaller, utcDay as _spDay, LIST_PRICES as _SP_PRICES } from './js/aiSpend.js';   // the model-spend ledger (KV, by day and caller)
 import { styleExamples as _deskStyleExamples, renderDeskNewsletter as _renderDeskNewsletter } from './js/deskNewsletter.js';
@@ -5182,6 +5183,58 @@ app.post('/api/desk-run', (req, res) => {
   const job = _drStart('manual', req.query?.mode === 'quick' ? 'quick' : 'full');
   if (!job) return res.status(409).json({ ok: false, error: 'a desk run is already running', job: _drJob });
   res.status(202).json({ ok: true, job });
+});
+// Consistency trial (owner 2026-11-29): the desk run twice on one saved morning's pack, the same inputs both times, saved under
+// desk_run_trial_<date> and never as the day's book. Measures how much of the day-to-day churn is the model's own noise
+// (js/deskConsistency.js). No yesterday, no engines, no newsletter or economist: the analysts, debate, Head and control only.
+let _dtJob = null;
+const _DT_KEY = date => `desk_run_trial_${date}`;
+async function _deskTrial(date, n, job) {
+  const pack = await _dpLoad(date);
+  if (!pack) throw new Error(`no saved desk pack for ${date}`);
+  const roles = _deskLoadRoles().filter(r => !['newsletter_writer', 'economist'].includes(r.id));
+  const runs = [];
+  for (let i = 0; i < n; i++) {
+    job.stage = `run ${i + 1} of ${n}`;
+    const run = await _runDesk({
+      pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode: 'full', releases: [], engines: [], yesterday: null,
+      bookRisk: _bkrDraftRead, exposureCap: Number(process.env.DESK_EXPOSURE_CAP ?? 4), styleExamples: [],
+      parseJson: (txt, label) => _parseModelJson(txt, label),
+      callModel: async ({ task, system, prompt, maxTokens, label }) => {
+        const r = await callModel({ task, system, prompt, maxTokens, label: `trial:${label}`, ...(maxTokens >= 24_000 ? { timeoutMs: 600_000 } : {}) });
+        return { text: r.text ?? _antText(r), usage: r.usage ?? null, model: r.model ?? null, truncated: !!r.truncated, stopReason: r.stopReason ?? r.stop_reason ?? null };
+      },
+      onProgress: p => { job.stage = `run ${i + 1} of ${n}: ${p.label ?? p.stage}`; },
+    });
+    const slim = b => (b ? { currencies: b.currencies, instruments: Object.fromEntries(Object.entries(b.instruments ?? {}).map(([k, c]) => [k, { rating: c.rating, size: c.size ?? null, conviction: c.conviction, why: c.why }])), headline: b.headline } : null);
+    runs.push({ finishedAt: run.finishedAt, headOk: !!run.head?.ok, book: slim(run.head?.book), control: slim(run.control?.book), usage: run.usage, calls: run.calls });
+  }
+  const ok = runs.filter(r => r.headOk);
+  const out = { date, packBuiltAt: pack.builtAt, startedAt: new Date(job.startedAt).toISOString(), finishedAt: new Date().toISOString(), rolesNote: 'role files as of the trial, not as of the date', runs,
+    compare: ok.length >= 2 ? _deskCompareBooks(ok[0].book, ok[1].book) : null,
+    compareControl: ok.length >= 2 && ok[0].control && ok[1].control ? _deskCompareBooks(ok[0].control, ok[1].control) : null };
+  out.summary = out.compare ? _deskConsistencyText(out.compare) : `only ${ok.length} of ${n} runs finished`;
+  await kv.put(_DT_KEY(date), zlib.gzipSync(Buffer.from(JSON.stringify(out))).toString('base64'));
+  return out;
+}
+app.post('/api/desk-run/trial', _ownerOnly, (req, res) => {
+  if (!_aiAnyKey()) return res.status(503).json({ ok: false, error: 'no model provider configured' });
+  if (_dtJob?.status === 'running' || _drJob?.status === 'running') return res.status(409).json({ ok: false, error: 'a desk run or trial is already running', job: _dtJob });
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? '')) ? String(req.query.date) : null;
+  if (!date) return res.status(400).json({ ok: false, error: 'date=YYYY-MM-DD (a day with a saved desk pack) is required' });
+  const n = Math.max(2, Math.min(3, Number(req.query.n) || 2));
+  const job = _dtJob = { status: 'running', date, n, stage: 'starting', startedAt: Date.now(), finishedAt: null, error: null, summary: null };
+  _deskTrial(date, n, job).then(r => { job.status = 'done'; job.summary = r.summary; })
+    .catch(e => { job.status = 'error'; job.error = e.message; console.error('[desk-trial]', e.message); })
+    .finally(() => { job.finishedAt = Date.now(); });
+  res.status(202).json({ ok: true, job });
+});
+app.get('/api/desk-run/trial', _ownerOnly, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const date = String(req.query.date ?? '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.json({ ok: true, job: _dtJob });
+  try { const raw = await kv.get(_DT_KEY(date)); res.json({ ok: true, job: _dtJob, trial: raw ? JSON.parse(zlib.gunzipSync(Buffer.from(raw, 'base64')).toString('utf8')) : null }); }
+  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // GET /api/desk-run: today's run (or the latest saved); ?date=YYYY-MM-DD a saved day; ?summary=1 headlines and ratings only
 app.get('/api/desk-run', async (req, res) => {
