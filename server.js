@@ -324,6 +324,7 @@ import { timelineText as _evTlText } from './js/eveningTimeline.js';
 import { EVENING_V2_ADDENDUM as _EV2_ADD } from './js/eveningPromptV2.js';
 import { moveTiming as _efTiming, timingText as _efTimingText, releasesText as _efReleases, headlinesText as _efHeadlines, ratesText as _efRates, pastEvents as _efPast, RATE_SERIES as _EF_RATES } from './js/eveningFacts.js';
 import { runDesk as _runDesk, runSummary as _deskRunSummary } from './js/deskRun.js';
+import { engineSections as _deskEngineSections } from './js/deskEngines.js';
 import { COST_REPORT_URL as _AC_URL, costReportQuery as _acQuery, parseCostReport as _acParse, dayFlag as _acFlag } from './js/anthropicCost.js';   // Anthropic's own daily cost figures (Admin API)
 import { alertStep as _spAlertStep, alertText as _spAlertText, addCall as _spAdd, emptyDay as _spEmpty, mergeDays as _spMerge, daySummary as _spSummary, capCheck as _spCap, callerFromStack as _spCaller, utcDay as _spDay, LIST_PRICES as _SP_PRICES } from './js/aiSpend.js';   // the model-spend ledger (KV, by day and caller)
 import { styleExamples as _deskStyleExamples, renderDeskNewsletter as _renderDeskNewsletter } from './js/deskNewsletter.js';
@@ -5071,8 +5072,14 @@ async function _deskRun(trigger, job, mode = 'full') {
     const [ev, ca] = await Promise.all(['events', 'calendar-ahead'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 60_000 })));
     releases = _rpUpcoming(_calDedupe([...(Array.isArray(ev.json) ? ev.json : ev.json?.events ?? []), ...(ca.json?.rows ?? [])]), rows, Date.now());
   } catch (e) { console.warn('[desk-run] releases ahead:', e.message); }
+  // single voice (prereg A19): the bias engine and the Bias process are inputs the Head reconciles with, not rival calls on the site
+  let engines = [];
+  try {
+    const [be, bp] = await Promise.all(['bias-engine', 'desk-bias-process'].map(p => _dpFetchFeed({ id: p, path: p, timeoutMs: 60_000 })));
+    engines = _deskEngineSections(be.json, bp.json);
+  } catch (e) { console.warn('[desk-run] engines:', e.message); }
   const run = await _runDesk({
-    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases,
+    pack, roles, ledger: DESK_EVIDENCE, now: Date.now, concurrency: 4, mode, checkpoint, releases, engines,
     trackRecord: await _ascTrackRecord(),   // the analyst scorecard for the rulings: null unless service analystScorecardFeedback is on (prereg A10)
     bookRisk: _bkrDraftRead,   // §9ak: factor exposure, VaR and scenarios on the draft book, for the risk desk and the Head
     // the price when the book is published, for the code-built plans (js/planBuilder.js): OANDA mids, one batch call

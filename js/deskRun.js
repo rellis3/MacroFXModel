@@ -106,7 +106,7 @@ async function pool(items, limit, fn) {
  * roles: parsed role files (js/deskRoles.js parseRole), analysts plus one with id head_of_desk.
  * Returns the run record that the server saves and the pages read.
  */
-export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null }) {
+export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, concurrency = 4, onProgress = () => {}, mode = 'full', rounds = 2, retryDelayMs = 4000, exposureCap = 4, styleExamples = [], checkpoint = null, releases = [], trackRecord = null, bookRisk = null, prices = null, engines = [] }) {
   if (!pack?.skills) throw new Error('no desk pack to run on');
   const head = roles.find(r => r.id === 'head_of_desk');
   if (!head) throw new Error('role head_of_desk is missing');
@@ -156,6 +156,8 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
       ...(debate.global.view ? [] : [['Global analysts', reportsText(results, 'global')]]),
       ...(debate.currency.view ? [] : [['Currency analysts', reportsText(results, 'currency')]]),
       ['Analysts\' headlines', Object.fromEntries(good.map(r => [r.id, r.report.headline]))],
+      // single voice (prereg A19): the desk's rule engines are inputs the Head reconciles with, not rival calls (js/deskEngines.js)
+      ...(engines ?? []),
       ['Instruments (with the currency legs each is read from)', universeText()],
       ...(debate.redTeam?.view?.challenges?.length ? [['Red team challenges (answer each one)', debate.redTeam.view]] : []),
       ['Analyst track record (scorecard)', trackRecord?.head ?? null],   // js/analystScorecard.js; only when service analystScorecardFeedback is on (prereg A10)
@@ -168,7 +170,7 @@ export async function runDesk({ pack, roles, ledger, callModel, parseJson, now, 
     headOut = { ok: r.ok, book: r.value ?? null, notes: r.notes ?? [], errors: r.errors ?? [], attempts: r.attempts };
   } else {
     const reports = Object.fromEntries(good.map(r => [r.id, { skill: r.id, layer: r.layer, report: r.report }]));
-    const { system, prompt } = buildHeadPrompt({ role: head, pack, reports, failed });
+    const { system, prompt } = buildHeadPrompt({ role: head, pack, reports, failed, engines });
     const r = await ask({ callModel, parseJson, retryDelayMs, task: TASK[head.tier], system, prompt, maxTokens: CAPS.head, label: 'desk:head',
       validate: o => validateHeadBook(o, allInstruments()) });
     headOut = { ok: r.ok, book: r.value ?? null, notes: r.notes ?? [], errors: r.errors ?? [], attempts: r.attempts };

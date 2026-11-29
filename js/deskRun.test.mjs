@@ -247,6 +247,15 @@ await t('head prompt lists every instrument with its legs and the analysts in gl
   assert.ok(p.prompt.includes('failed today') && p.prompt.includes('options_oi'));
 });
 
+await t('head prompt carries the rule engines as inputs to reconcile with (single voice, prereg A19)', () => {
+  const reports = { global_market: { skill: 'global_market', layer: 'global', report: { confidence: 'low' } } };
+  const engines = [['Bias process, per market', { markets: { EURUSD: 'BEARISH c3 (system)' } }]];
+  const p = buildHeadPrompt({ role: roles.find(r => r.id === 'head_of_desk'), pack, reports, engines });
+  assert.ok(p.prompt.includes('## Bias process, per market') && p.prompt.includes('BEARISH c3 (system)'));
+  assert.ok(p.system.includes('Reconcile with the desk'));
+  assert.ok(!buildHeadPrompt({ role: roles.find(r => r.id === 'head_of_desk'), pack, reports }).prompt.includes('Bias process'));
+});
+
 await t('runDesk: a run cut off mid-way (server restart) picks up from its checkpoint without paying again', async () => {
   const store = new Map(), checkpoint = { get: k => store.get(k), put: async (k, v) => { store.set(k, structuredClone(v)); } };
   // First process: dies after 15 model calls; calls after that never answer, as when the server is killed.

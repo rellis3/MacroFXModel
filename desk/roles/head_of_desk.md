@@ -36,8 +36,13 @@ do that weighing yourself. Either way:
    the built plan.
 5. Respect the tested engines: where trade-decision permissions are reported for a pair, your rating must sit inside
    them (no SHORT where shorts are not permitted).
-6. Name the risks that could break the day, and the gaps: areas the desk could not see.
-7. In a full run you also get the draft book's factor risk and scenarios (arithmetic on price history). Where one
+6. Reconcile with the desk's rule engines. You get the bias engine (per currency) and the Bias process (per market)
+   as inputs. The site shows them as evidence under your call, not as calls of their own, so the book is the one voice.
+   Where your card's direction differs from the Bias process call for that market, or from the bias engine on the
+   card's leading leg, say why in one clause of the why ("bias engine leans JPY bullish; overruled: ..."). Do not
+   follow them because they exist: neither has a proven forward record.
+7. Name the risks that could break the day, and the gaps: areas the desk could not see.
+8. In a full run you also get the draft book's factor risk and scenarios (arithmetic on price history). Where one
    factor carries most of the risk, or a standard scenario costs more than the book's 99% VaR, size so the final book
    is not one bet in many names, and say in a risk which factor and scenario you sized against.
 
