@@ -332,5 +332,7 @@ ${p.banks.map(b => bankHtml(b, { call, flag, now })).join('')}
 
 /** ccy -> the bank's one line, for the summary row (js/terminal/cbSummaryCore.js). */
 export const headlines = p => Object.fromEntries((p?.banks ?? []).filter(b => b.headline).map(b => [b.ccy, b.headline]));
+/** ccy -> { bp, date, source } priced by about 12 months: the one 12-month figure the summary row shows too (single voice, 2026-11-29). */
+export const m12Priced = p => Object.fromEntries((p?.banks ?? []).filter(b => b.m12 && fin(b.m12.bp)).map(b => [b.ccy, { bp: b.m12.bp, date: b.m12.date, source: b.source?.label ?? null, laptop: !!b.source?.laptop }]));
 /** ccy -> { date, text } for the next meeting ("72% chance of a 25bp hike"), for the summary row's next-meeting cell. */
 export const nextPriced = p => Object.fromEntries((p?.banks ?? []).filter(b => b.meetings?.[0]).map(b => [b.ccy, { date: b.meetings[0].date, text: probWords(b.meetings[0].prob), laptop: !!b.source?.laptop }]));

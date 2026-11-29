@@ -5,8 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { postFromAverage, stepProb, monthlyPath, quarterlyPath, tableRows, diffBy, thirdWednesday, withExpiry, stripFromExpectations, bankPricing, buildPricing,
-  BANKS, probWords, headline, headlines, panelHtml, stripHtml, ageChip, deskChip, m12Of, datesOf } from './cbPricingCore.js';
+  BANKS, probWords, headline, headlines, m12Priced, nextPriced, panelHtml, stripHtml, ageChip, deskChip, m12Of, datesOf } from './cbPricingCore.js';
 import { meetingPath } from '../cbMeetingPath.js';
+import { rows as summaryRows, summaryHtml } from './cbSummaryCore.js';
 import { meetingProbabilities } from '../fedPathZq.js';
 import { FOMC_MEETINGS } from '../fomcCalendar.js';
 import { ECB_MEETINGS } from '../ecbCalendar.js';
@@ -197,4 +198,18 @@ test('the panel: the strip for all eight, one folded table per bank, the age chi
   assert.equal(panelHtml(null), ''); assert.match(panelHtml({ ok: false, error: 'x' }), /not available: x/);
   assert.match(deskChip(null), /no call/);
   assert.equal(m12Of({ meetings: [{ date: '2027-01-01', cumBp: 5 }, { date: '2028-06-01', cumBp: 9 }] }, NOW).bp, 5);
+});
+
+test('single voice: the summary row\'s 12-month path is the panel\'s number (BoE +64bp from its OIS curve, not +84bp from the SONIA futures rung)', () => {
+  const P = buildPricing({ futures: stripFromExpectations(FIX.cbx), boe: FIX.boe, policy: FIX.policy, calendars: CALS, now: NOW });
+  const cbx = { GBP: { m3: { bp: 29 }, m12: { bp: 84 } }, NZD: { m12: { bp: -20 } } };
+  const ccys = P.banks.map(b => b.ccy), r = summaryRows({ ccys, cbx, priced: nextPriced(P), priced12: m12Priced(P) });
+  for (const b of P.banks) { const row = r.find(x => x.ccy === b.ccy); if (b.m12) assert.equal(row.m12, b.m12.bp, `${b.ccy} agrees with the panel`); }
+  const gbp = r.find(x => x.ccy === 'GBP');
+  assert.equal(gbp.m12, 64); assert.equal(P.banks.find(b => b.ccy === 'GBP').m12.bp, 64);
+  assert.match(gbp.m12Source, /Bank of England OIS curve/);
+  // no 12-month figure on the panel (the RBNZ): the old source stays, and says so
+  const nzd = r.find(x => x.ccy === 'NZD');
+  assert.equal(nzd.m12, -20); assert.match(nzd.m12Source, /cb-expectations/);
+  assert.match(summaryHtml(r), /title="meeting by meeting, by the 2027-11-04 meeting \(Bank of England OIS curve/);
 });
