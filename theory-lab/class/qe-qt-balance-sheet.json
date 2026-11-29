@@ -1,0 +1,3403 @@
+{
+ "slug": "qe-qt-balance-sheet",
+ "title": "QE and QT, from scratch",
+ "lesson": "lessons/qe-qt-balance-sheet.html",
+ "minutes": 21,
+ "blurb": "What the Fed actually does when it buys or stops replacing bonds: four small balance sheets, three channels to yields, and the day reserves ran short.",
+ "sources": [
+  "lessons/qe-qt-balance-sheet.html",
+  "js/deskEvidence.js: funding-stress, repo-stress-range"
+ ],
+ "scenes": [
+  {
+   "title": "Printing money?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "You'll often hear that the Fed is printing money. That's half right, and half misleading. By the end you'll be able to draw exactly what happens.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "“The Fed is printing money”",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "qe",
+       "x": 60,
+       "y": 80,
+       "w": 330,
+       "h": 80,
+       "text": "QE: the Fed buys bonds",
+       "size": 22,
+       "sub": "quantitative easing",
+       "tone": "green"
+      },
+      {
+       "box": "qt",
+       "x": 410,
+       "y": 80,
+       "w": 330,
+       "h": 80,
+       "text": "QT: the pile shrinks",
+       "size": 22,
+       "sub": "quantitative tightening",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In the corridor class, the Fed steered the overnight rate between a floor and a ceiling. That only works with enough reserves. QE made most of today's reserves; QT drains them.",
+     "speak": "In the corridor class, the Fed steered the overnight rate between a floor and a ceiling. That only works with enough reserves. Q E made most of today's reserves; Q T drains them.",
+     "do": [
+      {
+       "box": "cor",
+       "x": 160,
+       "y": 180,
+       "w": 480,
+       "h": 70,
+       "text": "the corridor needs enough reserves",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "First, a picture. Imagine a playground where kids trade marbles and tokens. The marbles are bonds. The tokens are reserves, the special money banks use to pay each other.",
+     "do": [
+      {
+       "hide": "qe"
+      },
+      {
+       "hide": "qt"
+      },
+      {
+       "hide": "cor"
+      },
+      {
+       "icon": "kids",
+       "name": "crowd",
+       "x": 60,
+       "y": 90,
+       "s": 1.0,
+       "label": "the kids",
+       "tone": "blue"
+      },
+      {
+       "icon": "teach",
+       "name": "person",
+       "x": 620,
+       "y": 90,
+       "s": 1.0,
+       "label": "head teacher",
+       "tone": "amber"
+      },
+      {
+       "chip": "m",
+       "x": 400,
+       "y": 110,
+       "text": "marble = bond",
+       "tone": "blue"
+      },
+      {
+       "chip": "k",
+       "x": 400,
+       "y": 160,
+       "text": "token = reserve",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The head teacher can make brand-new tokens. Buy marbles with new tokens, and fewer marbles go round, so they get pricier. That's QE: bond prices up, yields down.",
+     "speak": "The head teacher can make brand-new tokens. Buy marbles with new tokens, and fewer marbles go round, so they get pricier. That's Q E: bond prices up, yields down.",
+     "do": [
+      {
+       "box": "p1",
+       "x": 40,
+       "y": 250,
+       "w": 230,
+       "h": 110,
+       "text": "teacher buys\nmarbles",
+       "size": 22,
+       "sub": "QE: yields down",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now the teacher stops replacing marbles as they get used up. Tokens quietly disappear from the playground. That's QT.",
+     "speak": "Now the teacher stops replacing marbles as they get used up. Tokens quietly disappear from the playground. That's Q T.",
+     "do": [
+      {
+       "box": "p2",
+       "x": 285,
+       "y": 250,
+       "w": 230,
+       "h": 110,
+       "text": "marbles not\nreplaced",
+       "size": 22,
+       "sub": "QT: tokens drain",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "If tokens get too rare, trading suddenly jams. That's September 2019, later on.",
+     "do": [
+      {
+       "box": "p3",
+       "x": 530,
+       "y": 250,
+       "w": 230,
+       "h": 110,
+       "text": "tokens too rare",
+       "size": 22,
+       "sub": "trading jams",
+       "tone": "red"
+      },
+      {
+       "icon": "w",
+       "name": "warn",
+       "x": 610,
+       "y": 368,
+       "s": 0.5,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The swap, one term at a time",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "First, a tool. A balance sheet has two columns: what you own, your assets, and what you owe, your liabilities plus capital. The two sides always balance.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "QE is a swap, not a gift",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "note": "fed",
+       "x": 210,
+       "y": 80,
+       "text": "the Fed",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "fa",
+       "x": 135,
+       "y": 108,
+       "text": "assets",
+       "size": 19
+      },
+      {
+       "note": "fl",
+       "x": 285,
+       "y": 108,
+       "text": "liabilities",
+       "size": 19
+      },
+      {
+       "line": "fh",
+       "points": [
+        [
+         60,
+         124
+        ],
+        [
+         360,
+         124
+        ]
+       ]
+      },
+      {
+       "line": "fv",
+       "points": [
+        [
+         210,
+         124
+        ],
+        [
+         210,
+         225
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Say the Fed buys X dollars of Treasuries, which are US government bonds, or of mortgage-backed securities. Its assets grow by X.",
+     "speak": "Say the Fed buys X dollars of Treasuries, which are U S government bonds, or of mortgage-backed securities. Its assets grow by X.",
+     "do": [
+      {
+       "chip": "c1",
+       "x": 135,
+       "y": 160,
+       "text": "Treasuries +X",
+       "tone": "amber"
+      },
+      {
+       "eq": "e1",
+       "x": 400,
+       "y": 280,
+       "size": 32,
+       "parts": [
+        [
+         "Δ Fed securities",
+         "s",
+         "blue"
+        ],
+        [
+         " = ",
+         "q1"
+        ],
+        [
+         "Δ reserves",
+         "r",
+         "purple",
+         true
+        ],
+        [
+         " = ",
+         "q2",
+         null,
+         true
+        ],
+        [
+         "X",
+         "x",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "e1",
+       "part": [
+        "s",
+        "x"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "How does it pay? It credits the seller's bank with new reserves, just an entry on its own books. Nothing is borrowed first. So its liabilities grow by the same X.",
+     "do": [
+      {
+       "chip": "c2",
+       "x": 285,
+       "y": 160,
+       "text": "Reserves +X",
+       "tone": "purple"
+      },
+      {
+       "reveal": "e1",
+       "part": [
+        "r",
+        "q2"
+       ]
+      },
+      {
+       "hl": "e1",
+       "part": "r",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Now follow a seller that isn't a bank, like a pension fund. It hands over the bond, and gets a bank deposit of the same size.",
+     "do": [
+      {
+       "hl": "e1"
+      },
+      {
+       "note": "pf",
+       "x": 590,
+       "y": 80,
+       "text": "pension fund",
+       "size": 24,
+       "tone": "blue"
+      },
+      {
+       "note": "pa",
+       "x": 515,
+       "y": 108,
+       "text": "assets",
+       "size": 19
+      },
+      {
+       "note": "pl",
+       "x": 665,
+       "y": 108,
+       "text": "liabilities",
+       "size": 19
+      },
+      {
+       "line": "ph",
+       "points": [
+        [
+         440,
+         124
+        ],
+        [
+         740,
+         124
+        ]
+       ]
+      },
+      {
+       "line": "pv",
+       "points": [
+        [
+         590,
+         124
+        ],
+        [
+         590,
+         225
+        ]
+       ]
+      },
+      {
+       "chip": "c3",
+       "x": 515,
+       "y": 160,
+       "text": "Treasuries −X",
+       "tone": "red"
+      },
+      {
+       "chip": "c4",
+       "x": 515,
+       "y": 205,
+       "text": "Deposits +X",
+       "tone": "blue"
+      },
+      {
+       "eq": "e2",
+       "x": 400,
+       "y": 335,
+       "size": 28,
+       "parts": [
+        [
+         "Δ seller's bonds = −X",
+         "b",
+         "red"
+        ],
+        [
+         ",   Δ seller's deposits = +X",
+         "d",
+         "blue"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "So its wealth changes by minus X plus X. Zero. Nobody is richer. That's the whole of the printing: a real new pile of reserves, matched one for one by a bond the Fed now owns.",
+     "do": [
+      {
+       "eq": "e3",
+       "x": 400,
+       "y": 395,
+       "size": 32,
+       "parts": [
+        [
+         "Δ seller's wealth = −X + X = ",
+         "w",
+         "green"
+        ],
+        [
+         "0",
+         "z",
+         "amber"
+        ]
+       ]
+      },
+      {
+       "hl": "e3",
+       "part": "z"
+      }
+     ]
+    },
+    {
+     "say": "The real balance sheet has other liabilities too, like currency and the Treasury's account, which also move reserves. We leave them out here. QT runs these same entries with the signs flipped.",
+     "speak": "The real balance sheet has other liabilities too, like currency and the Treasury's account, which also move reserves. We leave them out here. Q T runs these same entries with the signs flipped.",
+     "do": [
+      {
+       "hl": "e3"
+      },
+      {
+       "pulse": "e1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: three balance sheets",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "A question from the lesson. The Fed buys 200 billion dollars of Treasuries from a pension fund. What changes on the Fed's, the banks' and the fund's balance sheets? Pause and decide.",
+     "ask": {
+      "q": "The Fed buys $200bn of Treasuries from a pension fund. What changes on each balance sheet?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "$200bn of Treasuries from a pension fund",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "b",
+       "name": "bank",
+       "x": 350,
+       "y": 150,
+       "s": 1.0,
+       "label": "the Fed",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The Fed: assets up 200 billion in Treasuries, liabilities up 200 billion in reserves.",
+     "do": [
+      {
+       "hide": "b"
+      },
+      {
+       "box": "r1",
+       "x": 50,
+       "y": 80,
+       "w": 700,
+       "h": 70,
+       "text": "the Fed:   assets +200 Treasuries  |  liabilities +200 reserves",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The banks: assets up 200 billion in reserves, liabilities up 200 billion in the fund's deposits.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 50,
+       "y": 170,
+       "w": 700,
+       "h": 70,
+       "text": "the banks:   assets +200 reserves  |  liabilities +200 deposits",
+       "size": 20,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The pension fund: minus 200 billion in Treasuries, plus 200 billion in deposits. Every sheet balances, and the fund's wealth is unchanged. It swapped a bond for a deposit.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 50,
+       "y": 260,
+       "w": 700,
+       "h": 70,
+       "text": "the fund:   assets −200 Treasuries, +200 deposits",
+       "size": 20,
+       "tone": "green"
+      },
+      {
+       "note": "n",
+       "x": 400,
+       "y": 380,
+       "text": "every sheet balances  ·  nobody's wealth went up",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Run the machine",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Let's run the lesson's little machine. Reserves start at 3,000 billion dollars; the Fed holds 5,000 billion of securities. Each operation is 250 billion. The starting numbers and zones are made up; the accounting is exact.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "each operation: $250bn",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "res",
+       "x": 40,
+       "y": 75,
+       "w": 220,
+       "h": 90,
+       "text": "reserves",
+       "size": 22,
+       "sub": "3,000 $bn",
+       "tone": "purple"
+      },
+      {
+       "box": "sec",
+       "x": 290,
+       "y": 75,
+       "w": 220,
+       "h": 90,
+       "text": "Fed securities",
+       "size": 22,
+       "sub": "5,000 $bn",
+       "tone": "blue"
+      },
+      {
+       "box": "dep",
+       "x": 540,
+       "y": 75,
+       "w": 220,
+       "h": 90,
+       "text": "deposits",
+       "size": 22,
+       "sub": "start"
+      },
+      {
+       "box": "z1",
+       "x": 40,
+       "y": 330,
+       "w": 144,
+       "h": 50,
+       "text": "scarce",
+       "size": 18,
+       "tone": "red"
+      },
+      {
+       "box": "z2",
+       "x": 184,
+       "y": 330,
+       "w": 144,
+       "h": 50,
+       "text": "near the edge",
+       "size": 18,
+       "tone": "amber"
+      },
+      {
+       "box": "z3",
+       "x": 328,
+       "y": 330,
+       "w": 432,
+       "h": 50,
+       "text": "ample",
+       "size": 18,
+       "tone": "green"
+      },
+      {
+       "note": "zn",
+       "x": 400,
+       "y": 405,
+       "text": "illustrative zones: nobody knows the real line in advance",
+       "size": 18
+      },
+      {
+       "chip": "mk",
+       "x": 400,
+       "y": 300,
+       "text": "▼ 3,000",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Three operations: QE buying from a bank, QE buying from a pension fund, then QT, where a Fed bond matures and isn't replaced. Where do reserves end? Pause and decide.",
+     "speak": "Three operations: Q E buying from a bank, Q E buying from a pension fund, then Q T, where a Fed bond matures and isn't replaced. Where do reserves end? Pause and decide.",
+     "ask": {
+      "q": "Bank sale, pension-fund sale, then one QT runoff, $250bn each. Where do reserves end up?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "Buying from a bank: reserves up 250 billion, to 3,250, and the Fed's securities up the same 250. Deposits don't change: the bank just swapped one asset for another.",
+     "do": [
+      {
+       "sub": "res",
+       "text": "3,250 $bn"
+      },
+      {
+       "sub": "sec",
+       "text": "5,250 $bn"
+      },
+      {
+       "sub": "dep",
+       "text": "no change"
+      },
+      {
+       "hide": "mk"
+      },
+      {
+       "chip": "mk2",
+       "x": 430,
+       "y": 300,
+       "text": "▼ 3,250",
+       "tone": "purple"
+      },
+      {
+       "pulse": "res"
+      }
+     ]
+    },
+    {
+     "say": "Buying from a pension fund: reserves to 3,500, securities to 5,500. This time the fund's bank grows on both sides, so deposits rise by 250 too. Most QE bonds came from non-banks like this, through dealers.",
+     "speak": "Buying from a pension fund: reserves to 3,500, securities to 5,500. This time the fund's bank grows on both sides, so deposits rise by 250 too. Most Q E bonds came from non-banks like this, through dealers.",
+     "do": [
+      {
+       "sub": "res",
+       "text": "3,500 $bn"
+      },
+      {
+       "sub": "sec",
+       "text": "5,500 $bn"
+      },
+      {
+       "sub": "dep",
+       "text": "+250"
+      },
+      {
+       "hide": "mk2"
+      },
+      {
+       "chip": "mk3",
+       "x": 460,
+       "y": 300,
+       "text": "▼ 3,500",
+       "tone": "purple"
+      },
+      {
+       "pulse": "dep"
+      },
+      {
+       "note": "nb",
+       "x": 400,
+       "y": 225,
+       "text": "most QE: bought from non-banks, via dealers, so deposits grew too",
+       "size": 20,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Then QT takes 250 back out. The answer is 3,250. Who sells to the Fed doesn't change the reserve effect, only the deposits. And the Fed's securities move in step, from 5,000 to 5,250.",
+     "speak": "Then Q T takes 250 back out. The answer is 3,250. Who sells to the Fed doesn't change the reserve effect, only the deposits. And the Fed's securities move in step, from 5,000 to 5,250.",
+     "do": [
+      {
+       "sub": "res",
+       "text": "3,250 $bn"
+      },
+      {
+       "sub": "sec",
+       "text": "5,250 $bn"
+      },
+      {
+       "sub": "dep",
+       "text": "−250"
+      },
+      {
+       "hide": "mk3"
+      },
+      {
+       "chip": "mk4",
+       "x": 430,
+       "y": 300,
+       "text": "▼ 3,250",
+       "tone": "purple"
+      },
+      {
+       "pulse": "res"
+      },
+      {
+       "pulse": "sec"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A long yield in two pieces",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "So why would a swap move yields at all? Split a long yield into two pieces. The first is the market's guess of the average policy rate over the bond's life.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "why would a swap move yields?",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "eq": "y",
+       "x": 400,
+       "y": 140,
+       "size": 28,
+       "parts": [
+        [
+         "n-year yield",
+         "y",
+         "blue"
+        ],
+        [
+         "  ≈  ",
+         "a"
+        ],
+        [
+         "expected policy path",
+         "e",
+         "purple"
+        ],
+        [
+         "  +  ",
+         "p",
+         null,
+         true
+        ],
+        [
+         "term premium",
+         "t",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "y",
+       "part": "e",
+       "tone": "purple"
+      },
+      {
+       "note": "ex",
+       "x": 400,
+       "y": 200,
+       "text": "expected path = average of the short rates expected over n years",
+       "size": 19,
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "The second piece is the term premium: extra pay for tying your money up for years, instead of rolling short loans.",
+     "do": [
+      {
+       "reveal": "y",
+       "part": [
+        "p",
+        "t"
+       ]
+      },
+      {
+       "hl": "y",
+       "part": "t",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "QE leans on both pieces, through different channels. Signalling works on the expected path. Portfolio balance works on the term premium.",
+     "speak": "Q E leans on both pieces, through different channels. Signalling works on the expected path. Portfolio balance works on the term premium.",
+     "do": [
+      {
+       "hl": "y"
+      },
+      {
+       "box": "sg",
+       "x": 60,
+       "y": 250,
+       "w": 320,
+       "h": 80,
+       "text": "signalling",
+       "size": 22,
+       "sub": "works on the expected path",
+       "tone": "purple"
+      },
+      {
+       "box": "pb",
+       "x": 420,
+       "y": 250,
+       "w": 320,
+       "h": 80,
+       "text": "portfolio balance",
+       "size": 22,
+       "sub": "works on the term premium",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "One warning. The term premium isn't something you can see on a screen. It's estimated by models, and the estimates disagree.",
+     "do": [
+      {
+       "note": "w",
+       "x": 400,
+       "y": 385,
+       "text": "term premium: not observed; model estimates disagree",
+       "size": 22,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Channel one: portfolio balance",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The first channel is called portfolio balance, or duration extraction. Duration is a bond's sensitivity to interest rates. Long bonds swing a lot when rates move, so they carry a lot of risk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "portfolio balance: duration extraction",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "c1",
+       "x": 40,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "Fed buys\nlong bonds",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "The Fed removes long bonds, and their interest-rate risk, from private portfolios. Investors who still want them bid up what's left, so the term premium gets squeezed.",
+     "do": [
+      {
+       "box": "c2",
+       "x": 290,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "fewer left in\nprivate hands",
+       "size": 22,
+       "tone": "purple"
+      },
+      {
+       "box": "c3",
+       "x": 540,
+       "y": 80,
+       "w": 220,
+       "h": 100,
+       "text": "bid up the rest:\nterm premium ↓",
+       "size": 22,
+       "tone": "amber"
+      },
+      {
+       "arrow": [
+        "c1",
+        "c2"
+       ]
+      },
+      {
+       "arrow": [
+        "c2",
+        "c3"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Some investors get pushed into substitutes instead: corporate bonds, mortgages or equities. That spreads the effect beyond Treasuries.",
+     "do": [
+      {
+       "note": "sub",
+       "x": 400,
+       "y": 240,
+       "text": "pushed elsewhere:",
+       "size": 22
+      },
+      {
+       "chip": "s1",
+       "x": 200,
+       "y": 300,
+       "text": "corporate bonds",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "chip": "s2",
+       "x": 400,
+       "y": 300,
+       "text": "mortgages",
+       "tone": "green",
+       "size": 20
+      },
+      {
+       "chip": "s3",
+       "x": 600,
+       "y": 300,
+       "text": "equities",
+       "tone": "green",
+       "size": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Signalling, liquidity, and the reserves myth",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "The second channel is signalling. A central bank buying trillions of long bonds is unlikely to raise rates soon. So QE makes low for long more believable, lowering the expected path.",
+     "speak": "The second channel is signalling. A central bank buying trillions of long bonds is unlikely to raise rates soon. So Q E makes low for long more believable, lowering the expected path.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "two more channels",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "icon": "mg",
+       "name": "megaphone",
+       "x": 60,
+       "y": 75,
+       "s": 0.9,
+       "label": "signalling",
+       "tone": "purple"
+      },
+      {
+       "box": "sg",
+       "x": 190,
+       "y": 85,
+       "w": 560,
+       "h": 80,
+       "text": "“we're unlikely to raise rates soon”",
+       "size": 22,
+       "sub": "expected path ↓",
+       "tone": "purple"
+      }
+     ]
+    },
+    {
+     "say": "Here's a question from the lesson. Why can a QE announcement move yields before a single bond is bought? Pause and decide.",
+     "speak": "Here's a question from the lesson. Why can a Q E announcement move yields before a single bond is bought? Pause and decide.",
+     "ask": {
+      "q": "Why can a QE announcement move yields before any bonds are bought?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "Through signalling. The expected path drops the moment the commitment is believed, and markets price the future squeeze on the term premium as soon as the purchases are known.",
+     "do": [
+      {
+       "note": "an",
+       "x": 470,
+       "y": 195,
+       "text": "the announcement moves yields, not the buying",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "The third channel is liquidity. When a market is broken, sellers and no buyers, a buyer of last resort gets trading going again. That's about stopping a fire sale, not the level of yields.",
+     "do": [
+      {
+       "icon": "fi",
+       "name": "fire",
+       "x": 60,
+       "y": 225,
+       "s": 0.9,
+       "label": "liquidity",
+       "tone": "red"
+      },
+      {
+       "box": "lq",
+       "x": 190,
+       "y": 235,
+       "w": 560,
+       "h": 80,
+       "text": "a buyer when nobody else will buy",
+       "size": 22,
+       "sub": "stops a fire sale",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "And the reserves themselves? Banks can't lend them to the public or move them off the Fed's books, only swap them between themselves. So the old story of reserves multiplied into loans is a poor description of today's system.",
+     "do": [
+      {
+       "note": "my",
+       "x": 400,
+       "y": 380,
+       "text": "“reserves get multiplied into loans” — a poor description today",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Worked example: how much risk?",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "How much interest-rate risk does a 100 billion dollar purchase take out of the market? Take a 10-year Treasury at par, meaning it trades at face value, with a 4% coupon paid twice a year.",
+     "speak": "How much interest-rate risk does a 100 billion dollar purchase take out of the market? Take a 10-year Treasury at par, meaning it trades at face value, with a 4 percent coupon paid twice a year.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "$100bn of 10-year Treasuries",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chip": "i1",
+       "x": 150,
+       "y": 85,
+       "text": "10 years",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "chip": "i2",
+       "x": 310,
+       "y": 85,
+       "text": "4% coupon",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "chip": "i3",
+       "x": 490,
+       "y": 85,
+       "text": "paid twice a year",
+       "tone": "blue",
+       "size": 20
+      },
+      {
+       "chip": "i4",
+       "x": 660,
+       "y": 85,
+       "text": "at par",
+       "tone": "blue",
+       "size": 20
+      }
+     ]
+    },
+    {
+     "say": "Modified duration is the percentage a bond's price moves when its yield moves by one percentage point. For a par bond there's a short formula.",
+     "do": [
+      {
+       "eq": "d",
+       "x": 400,
+       "y": 150,
+       "size": 30,
+       "parts": [
+        [
+         "D mod = ",
+         "a"
+        ],
+        [
+         "(1/y)",
+         "b",
+         "blue"
+        ],
+        [
+         " × (1 − 1/(1 + y/2)",
+         "c",
+         "purple"
+        ],
+        [
+         "²ⁿ",
+         "n",
+         "purple"
+        ],
+        [
+         ")",
+         "c2",
+         "purple"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "say": "One over 0.04 is 25.",
+     "speak": "One over zero point zero four is 25.",
+     "do": [
+      {
+       "eq": "d2",
+       "x": 400,
+       "y": 215,
+       "size": 30,
+       "parts": [
+        [
+         "= 25",
+         "p1",
+         "blue"
+        ],
+        [
+         " × (1 − 1/1.02²⁰)",
+         "p2",
+         "purple",
+         true
+        ],
+        [
+         " = 25 × 0.3270",
+         "p3",
+         null,
+         true
+        ],
+        [
+         " ≈ 8.18",
+         "p4",
+         "amber",
+         true
+        ]
+       ]
+      },
+      {
+       "hl": "d",
+       "part": "b",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Half the yield is 2%, and ten years is 20 half-years. One over 1.02 to the power 20 is 0.6730. So we get 25 times 0.3270, which is about 8.18.",
+     "speak": "Half the yield is 2 percent, and ten years is 20 half-years. One over one point zero two to the power 20 is zero point six seven three zero. So we get 25 times zero point three two seven zero, which is about eight point one eight.",
+     "do": [
+      {
+       "hl": "d",
+       "part": [
+        "c",
+        "n",
+        "c2"
+       ],
+       "tone": "purple"
+      },
+      {
+       "reveal": "d2",
+       "part": [
+        "p2",
+        "p3",
+        "p4"
+       ]
+      },
+      {
+       "hl": "d2",
+       "part": "p4",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Now DV01, the dollar value of one basis point: what a holding gains or loses when its yield moves one hundredth of a percent. Holding, times duration, times 0.0001: about 82 million dollars.",
+     "speak": "Now D V oh one, the dollar value of one basis point: what a holding gains or loses when its yield moves one hundredth of a percent. Holding, times duration, times zero point zero zero zero one: about 82 million dollars.",
+     "do": [
+      {
+       "hl": "d"
+      },
+      {
+       "hl": "d2"
+      },
+      {
+       "eq": "dv",
+       "x": 400,
+       "y": 290,
+       "size": 30,
+       "parts": [
+        [
+         "DV01 = ",
+         "a"
+        ],
+        [
+         "$100bn",
+         "h",
+         "blue"
+        ],
+        [
+         " × 8.18",
+         "m",
+         "purple"
+        ],
+        [
+         " × 0.0001",
+         "b"
+        ],
+        [
+         " ≈ $82m per bp",
+         "r",
+         "green"
+        ]
+       ]
+      },
+      {
+       "hl": "dv",
+       "part": "r",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "So private investors as a group now carry about 82 million dollars less exposure per basis point. That risk sits with the Fed. Repeat it across trillions, and that's the portfolio-balance argument.",
+     "do": [
+      {
+       "hl": "dv"
+      },
+      {
+       "note": "so",
+       "x": 400,
+       "y": 360,
+       "text": "≈ $82m less private risk per basis point, per $100bn",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Swap the bond for a 2-year note, with a duration under 2, and the same 100 billion takes out only a fraction as much risk. That's why later programmes leaned toward longer maturities when the goal was the long end.",
+     "do": [
+      {
+       "note": "sh",
+       "x": 400,
+       "y": 405,
+       "text": "a 2-year note: duration under 2, a fraction of the risk",
+       "size": 20,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Your turn: the same sum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Your turn. The Fed buys 50 billion dollars of a 7-year 3% par bond. Its duration works out at 6.27. What's the DV01? Pause and work it out.",
+     "speak": "Your turn. The Fed buys 50 billion dollars of a 7-year 3 percent par bond. Its duration works out at six point two seven. What's the D V oh one? Pause and work it out.",
+     "ask": {
+      "q": "$50bn of a 7-year 3% par bond, duration 6.27. What is the DV01?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "DV01 = holding × D mod × 0.0001",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "r1",
+       "x": 40,
+       "y": 80,
+       "w": 350,
+       "h": 90,
+       "text": "$50bn, 7-year, 3%",
+       "size": 22,
+       "sub": "D mod 6.27",
+       "tone": "blue"
+      },
+      {
+       "chart": "bc",
+       "x": 420,
+       "y": 70,
+       "w": 350,
+       "h": 340,
+       "title": "duration of each bond",
+       "xd": [
+        0.4,
+        4.6
+       ],
+       "yd": [
+        0,
+        18
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         10,
+         "10"
+        ],
+        [
+         15,
+         "15"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "5-yr"
+        ],
+        [
+         2,
+         "7-yr"
+        ],
+        [
+         3,
+         "10-yr"
+        ],
+        [
+         4,
+         "30-yr"
+        ]
+       ],
+       "pl": 44
+      }
+     ]
+    },
+    {
+     "say": "50 billion times 6.27 times 0.0001 is about 31 million dollars per basis point.",
+     "speak": "50 billion times six point two seven times zero point zero zero zero one is about 31 million dollars per basis point.",
+     "do": [
+      {
+       "sub": "r1",
+       "text": "D mod 6.27 → DV01 ≈ $31m"
+      },
+      {
+       "bars": "b7",
+       "chart": "bc",
+       "data": [
+        [
+         2,
+         6.27,
+         "6.27",
+         "blue"
+        ]
+       ],
+       "bw": 40
+      },
+      {
+       "bars": "b10",
+       "chart": "bc",
+       "data": [
+        [
+         3,
+         8.18,
+         "8.18",
+         "purple"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Now 200 billion of a 30-year 5% bond. Its duration is about 15.45, so the DV01 is about 309 million dollars per basis point.",
+     "speak": "Now 200 billion of a 30-year 5 percent bond. Its duration is about fifteen point four five, so the D V oh one is about 309 million dollars per basis point.",
+     "do": [
+      {
+       "box": "r2",
+       "x": 40,
+       "y": 190,
+       "w": 350,
+       "h": 90,
+       "text": "$200bn, 30-year, 5%",
+       "size": 22,
+       "sub": "D mod 15.45 → DV01 ≈ $309m",
+       "tone": "amber"
+      },
+      {
+       "bars": "b30",
+       "chart": "bc",
+       "data": [
+        [
+         4,
+         15.45,
+         "15.45",
+         "amber"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "And 80 billion of a 5-year 2% note. Its duration is about 4.74, and the DV01 about 38 million.",
+     "speak": "And 80 billion of a 5-year 2 percent note. Its duration is about four point seven four, and the D V oh one about 38 million.",
+     "do": [
+      {
+       "box": "r3",
+       "x": 40,
+       "y": 300,
+       "w": 350,
+       "h": 90,
+       "text": "$80bn, 5-year, 2%",
+       "size": 22,
+       "sub": "D mod 4.74 → DV01 ≈ $38m",
+       "tone": "green"
+      },
+      {
+       "bars": "b5",
+       "chart": "bc",
+       "data": [
+        [
+         1,
+         4.74,
+         "4.74",
+         "green"
+        ]
+       ],
+       "bw": 40
+      }
+     ]
+    },
+    {
+     "say": "Look at the bars. Per dollar spent, the 30-year bond takes out more than three times the duration of the 5-year note.",
+     "do": [
+      {
+       "pulse": "b30"
+      },
+      {
+       "pulse": "b5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "QT: runoff, not selling",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now QT. It's like not refilling a cookie jar as cookies get eaten, instead of tipping them out. Only so many go each month, so nobody panics.",
+     "speak": "Now Q T. It's like not refilling a cookie jar as cookies get eaten, instead of tipping them out. Only so many go each month, so nobody panics.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "QT: don't refill the jar",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "j1",
+       "x": 80,
+       "y": 90,
+       "w": 300,
+       "h": 80,
+       "text": "don't refill the jar",
+       "size": 22,
+       "sub": "slow, on a schedule",
+       "tone": "green"
+      },
+      {
+       "box": "j2",
+       "x": 420,
+       "y": 90,
+       "w": 300,
+       "h": 80,
+       "text": "tip the cookies out",
+       "size": 22,
+       "sub": "fast, visible",
+       "tone": "red"
+      },
+      {
+       "cross": "j2"
+      }
+     ]
+    },
+    {
+     "say": "In both QT programmes, 2017 to 2019 and 2022 to 2025, the Fed didn't sell. It let bonds mature without reinvesting, up to a monthly cap; anything above the cap was reinvested.",
+     "speak": "In both Q T programmes, 2017 to 2019 and 2022 to 2025, the Fed didn't sell. It let bonds mature without reinvesting, up to a monthly cap; anything above the cap was reinvested.",
+     "do": [
+      {
+       "note": "cap",
+       "x": 400,
+       "y": 215,
+       "text": "runoff up to a monthly cap; above the cap, reinvested",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Here's another question from the lesson. How does QT reduce reserves, if the Fed never sells a bond? Pause and decide.",
+     "speak": "Here's another question from the lesson. How does Q T reduce reserves, if the Fed never sells a bond? Pause and decide.",
+     "ask": {
+      "q": "How does QT reduce reserves if the Fed never sells a bond?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "Follow the money. A Fed-held bond matures. The Treasury repays the Fed by selling a new bond to the public. The buyer pays from a bank deposit, and that bank loses the same amount in reserves.",
+     "do": [
+      {
+       "hide": "j1"
+      },
+      {
+       "hide": "j2"
+      },
+      {
+       "hide": "cap"
+      },
+      {
+       "box": "q1",
+       "x": 160,
+       "y": 70,
+       "w": 480,
+       "h": 50,
+       "text": "a Fed-held bond matures, not reinvested",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "q2",
+       "x": 160,
+       "y": 140,
+       "w": 480,
+       "h": 50,
+       "text": "Treasury repays it by selling a new bond",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "q3",
+       "x": 160,
+       "y": 210,
+       "w": 480,
+       "h": 50,
+       "text": "a private buyer pays from a bank deposit",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "q4",
+       "x": 160,
+       "y": 280,
+       "w": 480,
+       "h": 50,
+       "text": "its bank loses that much in reserves",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "q1",
+        "q2"
+       ]
+      },
+      {
+       "arrow": [
+        "q2",
+        "q3"
+       ]
+      },
+      {
+       "arrow": [
+        "q3",
+        "q4"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Net result: Fed securities down X, reserves down X, private Treasuries up X. Selling would do the same faster, with a visible price impact. Runoff does it quietly, on a known schedule, while the policy rate does the active work.",
+     "do": [
+      {
+       "note": "net",
+       "x": 400,
+       "y": 380,
+       "text": "net: Fed securities −X · reserves −X · private Treasuries +X",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ample versus scarce",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Before 2008, reserves were scarce: a thin layer, and the Fed nudged the overnight rate by adding or draining small amounts daily.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how reserves meet the overnight rate",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "dc",
+       "x": 30,
+       "y": 60,
+       "w": 520,
+       "h": 350,
+       "title": "overnight rate vs reserves (shape only)",
+       "xd": [
+        0,
+        10
+       ],
+       "yd": [
+        0,
+        7
+       ],
+       "yt": [
+        [
+         0.5,
+         "floor"
+        ]
+       ],
+       "xt": [
+        [
+         1,
+         "few"
+        ],
+        [
+         9,
+         "lots of reserves"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "cv",
+       "chart": "dc",
+       "pts": [
+        [
+         0.0,
+         6.5
+        ],
+        [
+         0.25,
+         5.537
+        ],
+        [
+         0.5,
+         4.728
+        ],
+        [
+         0.75,
+         4.049
+        ],
+        [
+         1.0,
+         3.48
+        ],
+        [
+         1.25,
+         3.001
+        ],
+        [
+         1.5,
+         2.6
+        ],
+        [
+         1.75,
+         2.263
+        ],
+        [
+         2.0,
+         1.98
+        ],
+        [
+         2.25,
+         1.742
+        ],
+        [
+         2.5,
+         1.543
+        ],
+        [
+         2.75,
+         1.375
+        ],
+        [
+         3.0,
+         1.235
+        ],
+        [
+         3.25,
+         1.117
+        ],
+        [
+         3.5,
+         1.018
+        ],
+        [
+         3.75,
+         0.935
+        ],
+        [
+         4.0,
+         0.865
+        ],
+        [
+         4.25,
+         0.806
+        ],
+        [
+         4.5,
+         0.757
+        ],
+        [
+         4.75,
+         0.716
+        ],
+        [
+         5.0,
+         0.681
+        ],
+        [
+         5.25,
+         0.652
+        ],
+        [
+         5.5,
+         0.628
+        ],
+        [
+         5.75,
+         0.607
+        ],
+        [
+         6.0,
+         0.59
+        ],
+        [
+         6.25,
+         0.576
+        ],
+        [
+         6.5,
+         0.563
+        ],
+        [
+         6.75,
+         0.553
+        ],
+        [
+         7.0,
+         0.545
+        ],
+        [
+         7.25,
+         0.538
+        ],
+        [
+         7.5,
+         0.531
+        ],
+        [
+         7.75,
+         0.526
+        ],
+        [
+         8.0,
+         0.522
+        ],
+        [
+         8.25,
+         0.519
+        ],
+        [
+         8.5,
+         0.516
+        ],
+        [
+         8.75,
+         0.513
+        ],
+        [
+         9.0,
+         0.511
+        ],
+        [
+         9.25,
+         0.509
+        ],
+        [
+         9.5,
+         0.508
+        ],
+        [
+         9.75,
+         0.507
+        ],
+        [
+         10.0,
+         0.505
+        ]
+       ],
+       "tone": "blue"
+      },
+      {
+       "series": "fl",
+       "chart": "dc",
+       "pts": [
+        [
+         0,
+         0.5
+        ],
+        [
+         10,
+         0.5
+        ]
+       ],
+       "tone": "green",
+       "dash": true
+      },
+      {
+       "dot": "d1",
+       "chart": "dc",
+       "at": [
+        1.2,
+        3.09
+       ],
+       "text": "before 2008: scarce",
+       "dx": 14,
+       "dy": -4,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "QE flooded the system, so reserves became ample: so many that the overnight rate sits on the floor the Fed pays on them, IORB.",
+     "speak": "Q E flooded the system, so reserves became ample: so many that the overnight rate sits on the floor the Fed pays on them, I O R B.",
+     "do": [
+      {
+       "dot": "d2",
+       "chart": "dc",
+       "at": [
+        7.5,
+        0.5
+       ],
+       "text": "after QE: ample, on the floor",
+       "dx": -20,
+       "dy": -26,
+       "anchor": "middle"
+      }
+     ]
+    },
+    {
+     "say": "When reserves are ample, small changes barely move rates. But ample has no sign on it. Drain with QT, and at some unknown point the curve turns steep: a little less cash means a much higher repo rate.",
+     "speak": "When reserves are ample, small changes barely move rates. But ample has no sign on it. Drain with Q T, and at some unknown point the curve turns steep: a little less cash means a much higher repo rate.",
+     "do": [
+      {
+       "dot": "d3",
+       "chart": "dc",
+       "at": [
+        3.5,
+        1.02
+       ],
+       "text": "where does it turn steep?",
+       "dx": 8,
+       "dy": -58,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "Here's the trap. The danger point isn't visible from total reserves. It depends on how they're spread across banks, what each bank wants to hold, and calendar days that drain cash all at once. The Fed has only ever found the line by crossing it.",
+     "do": [
+      {
+       "box": "k1",
+       "x": 570,
+       "y": 80,
+       "w": 200,
+       "h": 80,
+       "text": "how reserves are\nspread across banks",
+       "size": 17,
+       "tone": "amber"
+      },
+      {
+       "box": "k2",
+       "x": 570,
+       "y": 180,
+       "w": 200,
+       "h": 80,
+       "text": "what each bank\nwants to hold",
+       "size": 17,
+       "tone": "amber"
+      },
+      {
+       "box": "k3",
+       "x": 570,
+       "y": 280,
+       "w": 200,
+       "h": 80,
+       "text": "calendar days that\ndrain cash at once",
+       "size": 17,
+       "tone": "amber"
+      },
+      {
+       "note": "kn",
+       "x": 670,
+       "y": 395,
+       "text": "found only by crossing it",
+       "size": 19,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The balance sheet since 2007",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Here's the shape of the Fed's balance sheet, drawn by hand, not plotted from data. Before the crisis it was under a trillion dollars. QE1, QE2 and QE3 took it to roughly 4.5 trillion.",
+     "speak": "Here's the shape of the Fed's balance sheet, drawn by hand, not plotted from data. Before the crisis it was under a trillion dollars. Q E one, Q E two and Q E three took it to roughly four point five trillion.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the Fed's total assets: shape only",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "chart": "bs",
+       "x": 30,
+       "y": 60,
+       "w": 740,
+       "h": 350,
+       "title": "",
+       "xd": [
+        2007,
+        2026
+       ],
+       "yd": [
+        0,
+        10.5
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         5,
+         "5"
+        ],
+        [
+         9,
+         "9 $tn"
+        ]
+       ],
+       "xt": [
+        [
+         2007,
+         "2007"
+        ],
+        [
+         2010,
+         "2010"
+        ],
+        [
+         2013,
+         "2013"
+        ],
+        [
+         2016,
+         "2016"
+        ],
+        [
+         2019,
+         "2019"
+        ],
+        [
+         2022,
+         "2022"
+        ],
+        [
+         2025,
+         "2025"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "series": "sa",
+       "chart": "bs",
+       "pts": [
+        [
+         2007,
+         0.9
+        ],
+        [
+         2008.6,
+         0.9
+        ],
+        [
+         2009.1,
+         2.1
+        ],
+        [
+         2010.6,
+         2.3
+        ],
+        [
+         2011.4,
+         2.85
+        ],
+        [
+         2012.8,
+         2.9
+        ],
+        [
+         2014.8,
+         4.5
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "dot": "l1",
+       "chart": "bs",
+       "at": [
+        2007.3,
+        0.9
+       ],
+       "text": "≈ $0.9tn",
+       "dy": -18,
+       "anchor": "start"
+      },
+      {
+       "dot": "l2",
+       "chart": "bs",
+       "at": [
+        2014.8,
+        4.5
+       ],
+       "text": "≈ $4.5tn",
+       "dy": -18
+      },
+      {
+       "note": "q1",
+       "x": 0,
+       "y": 0,
+       "text": "QE1",
+       "size": 18,
+       "tone": "green",
+       "chart": "bs",
+       "at": [
+        2009.0,
+        3.0
+       ]
+      },
+      {
+       "note": "q2",
+       "x": 0,
+       "y": 0,
+       "text": "QE2",
+       "size": 18,
+       "tone": "green",
+       "chart": "bs",
+       "at": [
+        2011.0,
+        3.7
+       ]
+      },
+      {
+       "note": "q3",
+       "x": 0,
+       "y": 0,
+       "text": "QE3",
+       "size": 18,
+       "tone": "green",
+       "chart": "bs",
+       "at": [
+        2013.6,
+        4.6
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Then QT1 shrank it, slowly, until September 2019.",
+     "speak": "Then Q T one shrank it, slowly, until September 2019.",
+     "do": [
+      {
+       "series": "sb",
+       "chart": "bs",
+       "pts": [
+        [
+         2014.8,
+         4.5
+        ],
+        [
+         2017.8,
+         4.45
+        ],
+        [
+         2019.6,
+         3.8
+        ],
+        [
+         2020.15,
+         4.15
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "t1",
+       "x": 0,
+       "y": 0,
+       "text": "QT1",
+       "size": 18,
+       "tone": "red",
+       "chart": "bs",
+       "at": [
+        2018.4,
+        5.0
+       ]
+      },
+      {
+       "dot": "s19",
+       "chart": "bs",
+       "at": [
+        2019.7,
+        3.8
+       ],
+       "text": "Sept 2019",
+       "dy": 22
+      }
+     ]
+    },
+    {
+     "say": "In 2020 it exploded, past 7 trillion within about three months, and kept growing to close to 9 trillion by 2022.",
+     "do": [
+      {
+       "series": "sc",
+       "chart": "bs",
+       "pts": [
+        [
+         2020.15,
+         4.15
+        ],
+        [
+         2020.45,
+         7.1
+        ],
+        [
+         2021.3,
+         7.8
+        ],
+        [
+         2022.3,
+         8.95
+        ]
+       ],
+       "tone": "green"
+      },
+      {
+       "note": "y20",
+       "x": 0,
+       "y": 0,
+       "text": "2020",
+       "size": 18,
+       "tone": "green",
+       "chart": "bs",
+       "at": [
+        2019.6,
+        6.6
+       ]
+      },
+      {
+       "dot": "l3",
+       "chart": "bs",
+       "at": [
+        2022.3,
+        8.95
+       ],
+       "text": "≈ $9tn",
+       "dy": -18
+      }
+     ]
+    },
+    {
+     "say": "Then QT2 brought it down again. Only the three labelled levels are figures; the rest is shape.",
+     "speak": "Then Q T two brought it down again. Only the three labelled levels are figures; the rest is shape.",
+     "do": [
+      {
+       "series": "sd",
+       "chart": "bs",
+       "pts": [
+        [
+         2022.3,
+         8.95
+        ],
+        [
+         2023.5,
+         7.8
+        ],
+        [
+         2024.6,
+         7.0
+        ],
+        [
+         2025.9,
+         6.6
+        ]
+       ],
+       "tone": "red"
+      },
+      {
+       "note": "t2",
+       "x": 0,
+       "y": 0,
+       "text": "QT2",
+       "size": 18,
+       "tone": "red",
+       "chart": "bs",
+       "at": [
+        2024.4,
+        8.2
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: QE1 and the taper tantrum",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Late November 2008, rates heading to zero after Lehman. The Fed said it would buy up to 100 billion dollars of Fannie Mae and Freddie Mac debt, and up to 500 billion of mortgage-backed securities.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "2008–09 and 2013",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "e1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 100,
+       "text": "Nov 2008: QE1",
+       "size": 22,
+       "sub": "$100bn agency debt, $500bn MBS",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "In March 2009 it expanded that and added up to 300 billion of longer-term Treasuries. The 10-year yield fell by about half a percentage point on the day of that announcement.",
+     "do": [
+      {
+       "box": "e2",
+       "x": 40,
+       "y": 195,
+       "w": 350,
+       "h": 100,
+       "text": "Mar 2009: + $300bn",
+       "size": 22,
+       "sub": "10-year ≈ 0.5 pt lower that day",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Now May 2013, with QE3 running. Chairman Bernanke tells Congress the Fed could begin to slow its purchases within the next few meetings. Nothing has been sold or stopped. A colleague says nothing has changed for yields. Is that right? Pause and decide.",
+     "speak": "Now May 2013, with Q E three running. Chairman Bernanke tells Congress the Fed could begin to slow its purchases within the next few meetings. Nothing has been sold or stopped. A colleague says nothing has changed for yields. Is that right? Pause and decide.",
+     "ask": {
+      "q": "May 2013: a hint that purchases may slow, nothing sold. Has anything changed for yields?",
+      "wait": 6
+     },
+     "do": [
+      {
+       "chart": "tt",
+       "x": 420,
+       "y": 70,
+       "w": 350,
+       "h": 300,
+       "title": "US 10-year yield, 2013",
+       "xd": [
+        0,
+        4.2
+       ],
+       "yd": [
+        1,
+        3.5
+       ],
+       "yt": [
+        [
+         1.5,
+         "1.5%"
+        ],
+        [
+         2.5,
+         "2.5%"
+        ],
+        [
+         3.5,
+         "3.5%"
+        ]
+       ],
+       "xt": [
+        [
+         0.2,
+         "1 May"
+        ],
+        [
+         4.0,
+         "5 Sep"
+        ]
+       ],
+       "pl": 50
+      },
+      {
+       "dot": "m1",
+       "chart": "tt",
+       "at": [
+        0.2,
+        1.66
+       ],
+       "text": "1.66%",
+       "dx": 10,
+       "dy": -16,
+       "anchor": "start"
+      }
+     ]
+    },
+    {
+     "say": "No. The 10-year climbed from around 1.6% in early May to near 3% by September, and emerging-market currencies and bonds sold off hard. The actual taper didn't begin until January 2014.",
+     "speak": "No. The 10-year climbed from around one point six percent in early May to near 3 percent by September, and emerging-market currencies and bonds sold off hard. The actual taper didn't begin until January 2014.",
+     "do": [
+      {
+       "series": "tl",
+       "chart": "tt",
+       "pts": [
+        [
+         0.2,
+         1.66
+        ],
+        [
+         4.0,
+         2.98
+        ]
+       ],
+       "tone": "red",
+       "dash": true
+      },
+      {
+       "dot": "m2",
+       "chart": "tt",
+       "at": [
+        4.0,
+        2.98
+       ],
+       "text": "2.98%",
+       "dx": -8,
+       "dy": -18,
+       "anchor": "end"
+      },
+      {
+       "box": "e3",
+       "x": 40,
+       "y": 315,
+       "w": 350,
+       "h": 80,
+       "text": "taper itself: Jan 2014",
+       "size": 22,
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "That's the cleanest real case of signalling in reverse. Markets repriced the expected policy path on a hint, before any purchase changed.",
+     "do": [
+      {
+       "note": "sg",
+       "x": 595,
+       "y": 410,
+       "text": "signalling, in reverse",
+       "size": 22,
+       "tone": "amber"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: September 2019",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "QT1 began in October 2017, with caps that started at 10 billion dollars a month and stepped up. The Fed ended the runoff in 2019.",
+     "speak": "Q T one began in October 2017, with caps that started at 10 billion dollars a month and stepped up. The Fed ended the runoff in 2019.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "September 2019: QT finds the floor",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "a1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "Oct 2017: QT1 starts",
+       "size": 22,
+       "sub": "caps from $10bn a month",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "In mid-September 2019, corporate tax payments and a Treasury settlement both pulled cash out on the same day.",
+     "do": [
+      {
+       "box": "a2",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "mid-Sept: tax day +",
+       "size": 22,
+       "sub": "Treasury settlement, same day",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Overnight repo rates spiked far above the Fed's target range. SOFR printed above 5%, against a range of 2.00 to 2.25%.",
+     "speak": "Overnight repo rates spiked far above the Fed's target range. Sofer printed above five percent, against a range of two to two and a quarter percent.",
+     "do": [
+      {
+       "chart": "sf",
+       "x": 420,
+       "y": 70,
+       "w": 350,
+       "h": 330,
+       "title": "overnight rate, %",
+       "xd": [
+        0,
+        3
+       ],
+       "yd": [
+        0,
+        6
+       ],
+       "yt": [
+        [
+         0,
+         "0"
+        ],
+        [
+         2,
+         "2"
+        ],
+        [
+         4,
+         "4"
+        ],
+        [
+         6,
+         "6"
+        ]
+       ],
+       "xt": [],
+       "pl": 44
+      },
+      {
+       "gap": "rg",
+       "chart": "sf",
+       "top": [
+        [
+         0,
+         2.25
+        ],
+        [
+         3,
+         2.25
+        ]
+       ],
+       "bot": [
+        [
+         0,
+         2.0
+        ],
+        [
+         3,
+         2.0
+        ]
+       ],
+       "tone": "green",
+       "op": 0.35
+      },
+      {
+       "dot": "rgl",
+       "chart": "sf",
+       "at": [
+        0.6,
+        2.0
+       ],
+       "text": "target range",
+       "dy": 22
+      },
+      {
+       "dot": "sp",
+       "chart": "sf",
+       "at": [
+        2.0,
+        5.0
+       ],
+       "text": "SOFR above 5%",
+       "dy": -18
+      }
+     ]
+    },
+    {
+     "say": "The Fed ran its first repo operations in over a decade, then bought Treasury bills to rebuild reserves, stressing this was not QE.",
+     "speak": "The Fed ran its first repo operations in over a decade, then bought Treasury bills to rebuild reserves, stressing this was not Q E.",
+     "do": [
+      {
+       "box": "a3",
+       "x": 40,
+       "y": 275,
+       "w": 350,
+       "h": 80,
+       "text": "repo operations, then bills",
+       "size": 22,
+       "sub": "“this is not QE”",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Reserves had crossed from ample toward scarce, and nobody saw it coming. The corridor class covers that morning in detail; it later led to the standing repo facility, the corridor's ceiling.",
+     "do": [
+      {
+       "note": "ln",
+       "x": 215,
+       "y": 395,
+       "text": "the line, found by crossing it",
+       "size": 21,
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "It actually happened: March 2020 and QT2",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "March 2020, the dash for cash. Even Treasuries, the safest, most liquid market in the world, stopped trading normally, as investors sold whatever they could.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "2020 buying, 2022–25 runoff",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "m1",
+       "x": 40,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "March 2020: dash for cash",
+       "size": 21,
+       "sub": "even Treasuries stopped working",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "On 15 March the Fed announced at least 500 billion dollars of Treasury purchases and 200 billion of mortgage-backed ones. On 23 March it dropped the limit, buying in the amounts needed for smooth market functioning. Liquidity, in its purest form.",
+     "do": [
+      {
+       "box": "m2",
+       "x": 40,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "15 Mar: $500bn + $200bn",
+       "size": 21,
+       "sub": "23 Mar: “in the amounts needed”",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "With inflation high, QT began on 1 June 2022. Caps were 30 billion a month in Treasuries and 17.5 billion in mortgage-backed securities, doubling after three months.",
+     "speak": "With inflation high, Q T began on 1 June 2022. Caps were 30 billion a month in Treasuries and seventeen point five billion in mortgage-backed securities, doubling after three months.",
+     "do": [
+      {
+       "box": "n1",
+       "x": 410,
+       "y": 75,
+       "w": 350,
+       "h": 80,
+       "text": "1 June 2022: QT2",
+       "size": 20,
+       "sub": "$30bn + $17.5bn a month, ×2 later",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "It slowed the Treasury cap in June 2024 and again in 2025, saying it wanted to approach the line between ample and scarce gradually. And it ended the runoff on 1 December 2025.",
+     "do": [
+      {
+       "box": "n2",
+       "x": 410,
+       "y": 175,
+       "w": 350,
+       "h": 80,
+       "text": "2024, 2025: slower caps",
+       "size": 21,
+       "sub": "approach the line gradually",
+       "tone": "amber"
+      },
+      {
+       "box": "n3",
+       "x": 410,
+       "y": 275,
+       "w": 350,
+       "h": 80,
+       "text": "1 Dec 2025: runoff ends",
+       "size": 21,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Reading a balance-sheet headline",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Put the stories together and you get one chain, from the Fed's purchase to the term premium to the floor. QT runs it backwards, until at an unknown point repo spikes.",
+     "speak": "Put the stories together and you get one chain, from the Fed's purchase to the term premium to the floor. Q T runs it backwards, until at an unknown point repo spikes.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "one chain",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "h1",
+       "x": 50,
+       "y": 65,
+       "w": 700,
+       "h": 50,
+       "text": "1  Fed buys long bonds, pays with new reserves",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "h2",
+       "x": 50,
+       "y": 133,
+       "w": 700,
+       "h": 50,
+       "text": "2  sellers swap duration for deposits",
+       "size": 20,
+       "tone": "blue"
+      },
+      {
+       "box": "h3",
+       "x": 50,
+       "y": 201,
+       "w": 700,
+       "h": 50,
+       "text": "3  fewer long bonds in private hands: term premium squeezed",
+       "size": 20,
+       "tone": "amber"
+      },
+      {
+       "box": "h4",
+       "x": 50,
+       "y": 269,
+       "w": 700,
+       "h": 50,
+       "text": "4  banks hold far more reserves: overnight rate on the floor",
+       "size": 20,
+       "tone": "purple"
+      },
+      {
+       "box": "h5",
+       "x": 50,
+       "y": 337,
+       "w": 700,
+       "h": 50,
+       "text": "5  QT reverses it, until at an unknown point repo spikes",
+       "size": 20,
+       "tone": "red"
+      },
+      {
+       "arrow": [
+        "h1",
+        "h2"
+       ]
+      },
+      {
+       "arrow": [
+        "h2",
+        "h3"
+       ]
+      },
+      {
+       "arrow": [
+        "h3",
+        "h4"
+       ]
+      },
+      {
+       "arrow": [
+        "h4",
+        "h5"
+       ]
+      }
+     ]
+    },
+    {
+     "say": "Now use it. A Fed statement says the monthly cap on Treasury runoff will be cut. A trader asks three questions, in order.",
+     "do": [
+      {
+       "hide": "h1"
+      },
+      {
+       "hide": "h2"
+      },
+      {
+       "hide": "h3"
+      },
+      {
+       "hide": "h4"
+      },
+      {
+       "hide": "h5"
+      },
+      {
+       "hide": "h1>h2"
+      },
+      {
+       "hide": "h2>h3"
+      },
+      {
+       "hide": "h3>h4"
+      },
+      {
+       "hide": "h4>h5"
+      },
+      {
+       "hide": "t"
+      },
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "“The runoff cap will be cut”",
+       "size": 28,
+       "tone": "blue"
+      },
+      {
+       "box": "x1",
+       "x": 40,
+       "y": 80,
+       "w": 230,
+       "h": 120,
+       "text": "signal or\nplumbing?",
+       "size": 22,
+       "sub": "",
+       "tone": "purple"
+      },
+      {
+       "box": "x2",
+       "x": 285,
+       "y": 80,
+       "w": 230,
+       "h": 120,
+       "text": "duration?",
+       "size": 22,
+       "sub": "",
+       "tone": "amber"
+      },
+      {
+       "box": "x3",
+       "x": 530,
+       "y": 80,
+       "w": 230,
+       "h": 120,
+       "text": "funding?",
+       "size": 22,
+       "sub": "",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "First, signal or plumbing? The Fed has framed a slower runoff as plumbing, avoiding another 2019, not as easing. So the expected rate path should barely move.",
+     "do": [
+      {
+       "sub": "x1",
+       "text": "plumbing: path ≈ flat"
+      },
+      {
+       "pulse": "x1"
+      }
+     ]
+    },
+    {
+     "say": "Second, duration. A lower cap means slightly less duration lands in private hands each month. Any effect should show up, if at all, in the long-end term premium.",
+     "do": [
+      {
+       "sub": "x2",
+       "text": "long-end premium?"
+      },
+      {
+       "pulse": "x2"
+      }
+     ]
+    },
+    {
+     "say": "Third, funding. Reserves drain more slowly, so month-end and mid-month repo pressure should be a little less acute.",
+     "do": [
+      {
+       "sub": "x3",
+       "text": "a bit less pressure"
+      },
+      {
+       "pulse": "x3"
+      }
+     ]
+    },
+    {
+     "say": "Notice what's missing: a confident call on the 10-year. The honest read is which channel the news touches, not how many basis points, because this desk hasn't measured that.",
+     "do": [
+      {
+       "box": "miss",
+       "x": 140,
+       "y": 250,
+       "w": 520,
+       "h": 110,
+       "text": "missing on purpose:",
+       "size": 24,
+       "sub": "a basis-point call on the 10-year",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How practitioners use it",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Desks watch the Fed's weekly balance sheet, the H.4.1 release. They read total assets, reserves, the Treasury's cash account and reverse repo together, because reserves are what's left after the others move.",
+     "speak": "Desks watch the Fed's weekly balance sheet, the H four one release. They read total assets, reserves, the Treasury's cash account and reverse repo together, because reserves are what's left after the others move.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "how desks use this",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "u1",
+       "x": 40,
+       "y": 70,
+       "w": 350,
+       "h": 120,
+       "text": "the weekly balance sheet",
+       "size": 21,
+       "sub": "H.4.1: read the pieces together",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Since the term premium isn't observed, desks lean on published model estimates, like the New York Fed's. The models disagree, so treat them as a lens, not a measurement.",
+     "do": [
+      {
+       "box": "u2",
+       "x": 410,
+       "y": 70,
+       "w": 350,
+       "h": 120,
+       "text": "term-premium models",
+       "size": 21,
+       "sub": "a lens, not a measurement",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Tax and settlement dates, and month and quarter ends, drain reserves in lumps. In a QT world, expect repo to print high then, as calendar, not crisis.",
+     "speak": "Tax and settlement dates, and month and quarter ends, drain reserves in lumps. In a Q T world, expect repo to print high then, as calendar, not crisis.",
+     "do": [
+      {
+       "box": "u3",
+       "x": 40,
+       "y": 210,
+       "w": 350,
+       "h": 120,
+       "text": "the funding calendar",
+       "size": 20,
+       "sub": "repo spikes: calendar, not crisis",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "And parse the language: not QE, in 2019, and smooth market functioning, in 2020, each named the channel. On our site, the Global liquidity page tracks the big central banks' balance sheets weekly. Read it through these channels, not as a yield forecast.",
+     "speak": "And parse the language: not Q E, in 2019, and smooth market functioning, in 2020, each named the channel. On our site, the Global liquidity page tracks the big central banks' balance sheets weekly. Read it through these channels, not as a yield forecast.",
+     "do": [
+      {
+       "box": "u4",
+       "x": 410,
+       "y": 210,
+       "w": 350,
+       "h": 120,
+       "text": "parse the words",
+       "size": 21,
+       "sub": "“not QE” · “smooth functioning”",
+       "tone": "purple"
+      },
+      {
+       "note": "gl",
+       "x": 400,
+       "y": 380,
+       "text": "on the desk: Global liquidity, read by channel, not as a yield forecast",
+       "size": 19,
+       "tone": "blue"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Common pitfalls",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Pitfall one: QE floods the economy with new money. In fact it creates reserves, which stay inside the banking system. Any effect runs through prices and yields.",
+     "speak": "Pitfall one: Q E floods the economy with new money. In fact it creates reserves, which stay inside the banking system. Any effect runs through prices and yields.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "where QE and QT get misread",
+       "size": 28,
+       "tone": "red"
+      },
+      {
+       "box": "f1",
+       "x": 40,
+       "y": 66,
+       "w": 720,
+       "h": 76,
+       "text": "“QE floods the economy with new money”",
+       "size": 21,
+       "sub": "reserves stay inside the banks; it works through prices and yields",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Pitfall two: QT means the Fed is dumping bonds. In this cycle it has been capped runoff. The Treasury, not the Fed, sells the replacement bonds.",
+     "speak": "Pitfall two: Q T means the Fed is dumping bonds. In this cycle it has been capped runoff. The Treasury, not the Fed, sells the replacement bonds.",
+     "do": [
+      {
+       "box": "f2",
+       "x": 40,
+       "y": 152,
+       "w": 720,
+       "h": 76,
+       "text": "“QT means the Fed dumps bonds”",
+       "size": 21,
+       "sub": "capped runoff; the Treasury sells the replacement bonds",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Pitfall three: QE always lowers yields. During QE2 and QE3, long yields at times rose, as markets priced a stronger recovery. QE can push one piece of the yield down while the outlook pushes the other up.",
+     "speak": "Pitfall three: Q E always lowers yields. During Q E two and Q E three, long yields at times rose, as markets priced a stronger recovery. Q E can push one piece of the yield down while the outlook pushes the other up.",
+     "do": [
+      {
+       "box": "f3",
+       "x": 40,
+       "y": 238,
+       "w": 720,
+       "h": 76,
+       "text": "“QE always lowers yields”",
+       "size": 21,
+       "sub": "in QE2 and QE3 long yields at times rose, on a better outlook",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "Pitfall four: SOFR above the floor means stress. On this desk it has meant the calendar, month-end and mid-month, far more often than stress. That's next.",
+     "speak": "Pitfall four: Sofer above the floor means stress. On this desk it has meant the calendar, month-end and mid-month, far more often than stress. That's next.",
+     "do": [
+      {
+       "box": "f4",
+       "x": 40,
+       "y": 324,
+       "w": 720,
+       "h": 76,
+       "text": "“SOFR above the floor means stress”",
+       "size": 21,
+       "sub": "on this desk it has mostly meant the calendar",
+       "tone": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Not tested here: QE and yields",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Now the honest part. The central folk claim, QE pushes long yields down and QT pushes them up, has not been tested on this desk.",
+     "speak": "Now the honest part. The central folk claim, Q E pushes long yields down and Q T pushes them up, has not been tested on this desk.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "what the desk has NOT tested",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "nt",
+       "x": 100,
+       "y": 70,
+       "w": 600,
+       "h": 90,
+       "text": "QE → yields, QT as the mirror",
+       "size": 24,
+       "sub": "not tested here: an open study",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Both series are on hand. The planned test takes every balance-sheet announcement since November 2008 and compares the two-day move in the 10-year with Fed meeting days that had no balance-sheet news.",
+     "do": [
+      {
+       "box": "pl",
+       "x": 40,
+       "y": 185,
+       "w": 720,
+       "h": 80,
+       "text": "every QE start, taper, QT start, cap change since Nov 2008",
+       "size": 20,
+       "sub": "two-day 10-year move vs plain Fed meeting days",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "With fewer than 20 events, it would be banked as too small to tell. Until it runs, the yield channels in this class are explained, not measured. No number from this desk supports or rejects them.",
+     "do": [
+      {
+       "note": "em",
+       "x": 400,
+       "y": 295,
+       "text": "until then: explained, not measured",
+       "size": 24,
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Academic event studies of the 2008 and 2009 announcements found sizeable falls in long yields on the day. But the channels are debated, and later rounds are generally found to matter less. None of this is a desk result.",
+     "do": [
+      {
+       "box": "ac",
+       "x": 100,
+       "y": 330,
+       "w": 600,
+       "h": 80,
+       "text": "academic event studies: real, but debated",
+       "size": 21,
+       "sub": "not a desk result"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What our tests found",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "What the desk has tested is the other end of the chain: the plumbing that QT drains. The funding-stress test looked at 2,123 SOFR sessions, from 2018 to 2026. Result: nothing found.",
+     "speak": "What the desk has tested is the other end of the chain: the plumbing that Q T drains. The funding-stress test looked at 2,123 Sofer sessions, from 2018 to 2026. Result: nothing found.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "the plumbing end: what the desk tested",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "fs",
+       "x": 40,
+       "y": 70,
+       "w": 720,
+       "h": 80,
+       "text": "funding-stress: nothing found",
+       "size": 24,
+       "sub": "2,123 SOFR sessions, 2018 to 2026",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "SOFR at least 3 basis points over the floor, away from month-end, happened just 15 times, too few to test against the pre-set minimum of 20. And 12 of the 15 fell on the 14th to the 18th of a month: tax and settlement dates, like September 2019.",
+     "speak": "Sofer at least three basis points over the floor, away from month-end, happened just fifteen times, too few to test against the pre-set minimum of twenty. And twelve of the fifteen fell on the fourteenth to the eighteenth of a month: tax and settlement dates, like September twenty nineteen.",
+     "do": [
+      {
+       "box": "s1",
+       "x": 40,
+       "y": 170,
+       "w": 350,
+       "h": 110,
+       "text": "SOFR ≥ 3bp over floor",
+       "size": 21,
+       "sub": "15 episodes, 12 mid-month",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "When the Standing Repo Facility was drawn, the S&P 500 was calmer over the next five sessions than a matched control, not wilder: about 0.56 of an average daily range narrower. Direction was null throughout. And the facility is drawn on 31% of sessions, so using it is routine plumbing.",
+     "speak": "When the Standing Repo Facility was drawn, the S and P five hundred was calmer over the next five sessions than a matched control, not wilder: about nought point five six of an average daily range narrower. Direction was null throughout. And the facility is drawn on thirty one percent of sessions, so using it is routine plumbing.",
+     "do": [
+      {
+       "box": "s2",
+       "x": 410,
+       "y": 170,
+       "w": 350,
+       "h": 110,
+       "text": "repo facility drawn",
+       "size": 21,
+       "sub": "on 31% of sessions; calmer after",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "That calmer reading is not proof the backstop works; the sample has no crisis before 2018. A related check, repo-stress-range, found 26 episodes of SOFR's 99th percentile 10 basis points over the floor, and the next week wasn't measurably wider. Month-end plumbing, not stress.",
+     "speak": "That calmer reading is not proof the backstop works; the sample has no crisis before twenty eighteen. A related check, repo stress range, found twenty six episodes of Sofer's ninety ninth percentile ten basis points over the floor, and the next week wasn't measurably wider. Month-end plumbing, not stress.",
+     "do": [
+      {
+       "box": "rs",
+       "x": 40,
+       "y": 300,
+       "w": 720,
+       "h": 70,
+       "text": "repo-stress-range: context only",
+       "size": 20,
+       "sub": "26 episodes, week not measurably wider",
+       "tone": "blue"
+      }
+     ]
+    },
+    {
+     "say": "Last question from the lesson. A colleague says SOFR printed 4 basis points over the floor mid-month and the repo facility was drawn, so risk-off is coming. What does the desk evidence say? Pause and decide.",
+     "speak": "Last question from the lesson. A colleague says Sofer printed four basis points over the floor mid-month and the repo facility was drawn, so risk-off is coming. What does the desk evidence say? Pause and decide.",
+     "ask": {
+      "q": "SOFR 4bp over the floor mid-month and the SRF drawn: is risk-off coming?",
+      "wait": 6
+     },
+     "do": []
+    },
+    {
+     "say": "Calendar plumbing. Mid-month prints cluster on tax and settlement dates, the facility is drawn on nearly a third of sessions, and markets were calmer after a draw. Unless something else is going on, that's the honest read.",
+     "do": [
+      {
+       "note": "ans",
+       "x": 400,
+       "y": 410,
+       "text": "the honest read: calendar plumbing",
+       "size": 26,
+       "tone": "green"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Recap",
+   "w": 800,
+   "h": 450,
+   "steps": [
+    {
+     "say": "Three ideas to keep. One: QE is a swap. The Fed's securities and the banks' reserves rise by the same amount, and nobody's wealth goes up.",
+     "speak": "Three ideas to keep. One: Q E is a swap. The Fed's securities and the banks' reserves rise by the same amount, and nobody's wealth goes up.",
+     "do": [
+      {
+       "note": "t",
+       "x": 400,
+       "y": 40,
+       "text": "recap",
+       "size": 28,
+       "tone": "amber"
+      },
+      {
+       "box": "k1",
+       "x": 30,
+       "y": 80,
+       "w": 240,
+       "h": 150,
+       "text": "QE is a swap",
+       "size": 22,
+       "sub": "nobody gets richer",
+       "tone": "green"
+      }
+     ]
+    },
+    {
+     "say": "Two: three channels. Portfolio balance on the term premium, signalling on the expected path, liquidity on market functioning.",
+     "do": [
+      {
+       "box": "k2",
+       "x": 280,
+       "y": 80,
+       "w": 240,
+       "h": 150,
+       "text": "three channels",
+       "size": 18,
+       "sub": "premium · path · liquidity",
+       "tone": "amber"
+      }
+     ]
+    },
+    {
+     "say": "Three: QT is capped runoff, and it drains reserves. The line between ample and scarce is invisible until it's crossed, as in September 2019.",
+     "speak": "Three: Q T is capped runoff, and it drains reserves. The line between ample and scarce is invisible until it's crossed, as in September 2019.",
+     "do": [
+      {
+       "box": "k3",
+       "x": 530,
+       "y": 80,
+       "w": 240,
+       "h": 150,
+       "text": "QT drains reserves",
+       "size": 20,
+       "sub": "the line is invisible",
+       "tone": "red"
+      }
+     ]
+    },
+    {
+     "say": "From the desk: QE and yields is untested here, and funding stress found nothing but the calendar. The full lesson has the interactive balance sheets and practice sums. Thanks for watching.",
+     "speak": "From the desk: Q E and yields is untested here, and funding stress found nothing but the calendar. The full lesson has the interactive balance sheets and practice sums. Thanks for watching.",
+     "do": [
+      {
+       "note": "d",
+       "x": 400,
+       "y": 290,
+       "text": "desk: QE → yields untested · funding stress: nothing found",
+       "size": 22,
+       "tone": "blue"
+      },
+      {
+       "note": "e",
+       "x": 400,
+       "y": 360,
+       "text": "full lesson: QE and QT, in the Theory Lab",
+       "size": 22
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

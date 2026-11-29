@@ -344,6 +344,13 @@
    "lesson": "lessons/purchasing-power-parity.html"
   },
   {
+   "slug": "qe-qt-balance-sheet",
+   "title": "QE and QT, from scratch",
+   "minutes": 21,
+   "blurb": "What the Fed actually does when it buys or stops replacing bonds: four small balance sheets, three channels to yields, and the day reserves ran short.",
+   "lesson": "lessons/qe-qt-balance-sheet.html"
+  },
+  {
    "slug": "rehypothecation-collateral-chains",
    "title": "Rehypothecation and collateral chains, from scratch",
    "minutes": 21,
