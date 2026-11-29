@@ -1,6 +1,13 @@
 {
  "classes": [
   {
+   "slug": "action-vol-to-size",
+   "title": "From a volatility forecast to a position size",
+   "minutes": 20,
+   "blurb": "Turn a volatility forecast into pips, a stop and a lot size: per-trade risk, volatility targeting, why you pick one, and why a calm forecast needs a cap. No maths background needed.",
+   "lesson": "lessons/action-vol-to-size.html"
+  },
+  {
    "slug": "bayesian-inference",
    "title": "Bayesian inference, from scratch",
    "minutes": 20,
