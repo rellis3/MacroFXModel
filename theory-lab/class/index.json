@@ -351,6 +351,13 @@
    "lesson": "lessons/hidden-markov-models.html"
   },
   {
+   "slug": "hierarchical-risk-parity",
+   "title": "Hierarchical Risk Parity, from scratch",
+   "minutes": 21,
+   "blurb": "Why inverting a covariance matrix gets wobbly when assets move together, and how to sidestep it: group the assets into a tree, then split the money down it, calmer side first. No maths background needed.",
+   "lesson": "lessons/hierarchical-risk-parity.html"
+  },
+  {
    "slug": "hurst-variance-ratio",
    "title": "The Hurst exponent and the variance ratio, from scratch",
    "minutes": 19,
