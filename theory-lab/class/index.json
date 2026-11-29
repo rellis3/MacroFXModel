@@ -43,6 +43,13 @@
    "lesson": "lessons/action-expected-value.html"
   },
   {
+   "slug": "action-trade-plan",
+   "title": "From a view to a trade plan, from scratch",
+   "minutes": 22,
+   "blurb": "Turn a market view into five written numbers: entry, invalidation, stop, target and size, plus a time limit and a gap line. Why the stop comes from your reason, not your pain. No maths background needed.",
+   "lesson": "lessons/action-trade-plan.html"
+  },
+  {
    "slug": "action-vol-to-size",
    "title": "From a volatility forecast to a position size",
    "minutes": 20,
