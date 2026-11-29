@@ -291,6 +291,7 @@ html[data-role="owner"] .disclaimer{display:none}
     <div class="tabgrp" role="presentation" data-grp="markets">
       <button role="tab" aria-selected="false" data-t="ccy" data-surface="tab.ccy">Currencies</button>
       <button role="tab" aria-selected="false" data-t="assets" data-surface="tab.assets">Assets</button>
+      <button role="tab" aria-selected="false" data-t="world" data-surface="tab.world" title="World monitor, FX performance and currency against currency, from daily closes">World</button>
       <button role="tab" aria-selected="false" data-t="monitor" data-surface="tab.monitor" title="A table of the markets you pick, with live columns (preview)">Monitor</button>
       <button role="tab" aria-selected="false" data-t="pair" data-surface="tab.pair">Pair</button>
       <button role="tab" aria-selected="false" data-t="deep" data-surface="tab.deep" title="The reference cards for one market, in four sections (preview)">Deep dive</button>
@@ -327,8 +328,10 @@ html[data-role="owner"] .disclaimer{display:none}
   <section id="overview" data-surface="tab.overview"></section>
   <section id="ccy" hidden data-surface="tab.ccy"></section>
   <section id="assets" hidden data-surface="tab.assets"></section>
+  <section id="world" hidden data-surface="tab.world"></section>
   <section id="macro" hidden data-surface="tab.macro"></section>
   <section id="pos" hidden data-surface="tab.pos"></section>
+  <div id="cal-eco" hidden data-surface="panel.cal.ecogrid"></div>
   <div id="cal-drills" hidden data-surface="panel.cal.drills"></div>
   <section id="cal" hidden data-surface="tab.cal"></section>
   <section id="ana" hidden data-surface="tab.ana"></section>
@@ -2006,6 +2009,7 @@ setInterval(() => { if (!document.hidden) { ANA = null; ASC = null; load(); if (
 </script>
 <script type="module" src="js/terminal/dataAge.js"></script>
 <script type="module" src="js/terminal/ccyMacroStrip.js"></script>
+<script type="module" src="js/terminal/worldBoards.js"></script>
 <script type="module" src="js/terminal/liveLayer.js"></script>
 <script type="module" src="js/terminal/biasRecordView.js"></script>
 <script type="module" src="js/terminal/access.js"></script>
